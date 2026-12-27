@@ -52,8 +52,8 @@ search either: the list's lines show where everything is, and a search would nee
 
 ## Navigation and scroll
 
-- The open category and each page's scroll last the session, so Settings reopens where it was left. Only a press of its
-  own item scrolls to the top, then goes to where the screen starts: the list, or General beside the pane.
+- The open category (in the saved state, so that a page's saved question is not asked later over another) and each page's
+  scroll last the session, so Settings reopens where it was left. Only a press of its own item scrolls to the top, then goes to where the screen starts: the list, or General beside the pane.
 - Back from a category goes there first, so predictive back previews it. **The wide layout never keeps General as the
   open category** (`Navigator.settingsCategory` is null then), or Back would have a step that changes nothing.
 - Scroll-to-top requests are collected with **`collectLatest`**: a touch interrupting the scroll throws

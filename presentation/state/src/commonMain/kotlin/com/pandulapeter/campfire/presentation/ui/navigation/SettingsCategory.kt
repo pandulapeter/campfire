@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import kotlinx.serialization.Serializable
+
 /**
  * The categories of the settings screen, in the order they are read in: what sets the app up (General, where else the
  * library goes, what it holds here, and which of the app's parts it has at all), then the other pages of the Preferences
@@ -16,8 +18,10 @@ package com.pandulapeter.campfire.presentation.ui.navigation
  * audience screen looks), each, as General, the same component the Preferences sheet shows under the same name; and what
  * the app is last. A narrow window opens on the list of them, a wide one on [HOME] beside it, whose first row is read
  * only mode: that switch decides what the rest of the app is still allowed to do, and it is the only way back out of the
- * mode, so it must never be something to go looking for.
+ * mode, so it must never be something to go looking for. Serializable because the open one is saved with the back stack, see
+ * [SettingsSession].
  */
+@Serializable
 enum class SettingsCategory {
     GENERAL,
     SYNC,

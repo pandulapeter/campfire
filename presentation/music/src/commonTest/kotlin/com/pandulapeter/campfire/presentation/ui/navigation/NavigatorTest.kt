@@ -507,6 +507,16 @@ class NavigatorTest {
     }
 
     @Test
+    fun `a restored process comes back on the settings category it was on`() = runTest {
+        val navigator = navigator(backgroundScope)
+        assertNull(navigator.settingsCategory)
+        navigator.settingsCategory = SettingsCategory.SYNC
+        assertEquals(SettingsCategory.SYNC, navigator(backgroundScope).settingsCategory)
+        navigator.settingsCategory = null
+        assertNull(navigator(backgroundScope).settingsCategory)
+    }
+
+    @Test
     fun `a renamed song’s screens are rewritten in place on the page they were on`() = runTest {
         val navigator = navigator(backgroundScope)
         val pager = CampfireDestination.SongDetails(songFileNames = listOf("a.cho", "b.cho"), setlistFileName = null, initialIndex = 0)

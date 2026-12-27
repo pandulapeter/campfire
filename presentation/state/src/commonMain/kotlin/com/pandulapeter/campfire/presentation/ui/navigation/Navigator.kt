@@ -97,26 +97,26 @@ class Navigator(
 
     /**
      * Where each of these top level screens is scrolled to - the settings screen once per category, since each of its
-     * tabs scrolls on its own - kept here because a tab that is left is taken off the back stack and loses everything
+     * pages scrolls on its own - kept here because a tab that is left is taken off the back stack and loses everything
      * it remembered with it, see [ScrollPosition].
      */
     val metronomeScrollPosition = ScrollPosition()
     val backingScrollPosition = ScrollPosition()
     val tunerScrollPosition = ScrollPosition()
 
-    val settingsSession = SettingsSession()
+    val settingsSession = SettingsSession(savedStateStore)
 
     /**
      * Which category of the settings screen is open, or null while none is picked: a narrow window then shows the list of
      * them, a wide one [SettingsCategory.HOME] beside it (and never keeps that one as picked, so that Back has no step to
-     * take that changes nothing). Kept here so that the sync consent can reach it, and for the session, as the scroll
-     * positions above. It is a state because the web build's address names the category, and follows it.
+     * take that changes nothing). Kept here so that the sync consent can reach it. It is a state because the
+     * web build's address names the category, and follows it.
      */
-    var settingsCategory by mutableStateOf<SettingsCategory?>(null)
+    var settingsCategory by settingsSession::category
 
     /**
      * The tool that was on screen last, which the chrome's Tools item opens again (see `toolsItemDestination`),
-     * starting on the Metronome. Like [settingsCategory] it lasts for the session.
+     * starting on the Metronome. It lasts for the session, as the scroll positions above.
      */
     var lastTool by mutableStateOf(backStack.lastTool() ?: CampfireDestination.Metronome)
         private set
