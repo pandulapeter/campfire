@@ -44,6 +44,7 @@ internal class ExportState(
     pageView: MutableState<PageView>,
     layoutFailed: MutableState<Boolean>,
     leftOut: MutableState<Set<ChordProExtra>>,
+    player: MutableState<PrintPlayer>,
 ) {
     /** The options the preview is laid out with, ahead of the saved preferences until those catch up. */
     var settings by settings
@@ -78,6 +79,12 @@ internal class ExportState(
      */
     var leftOut by leftOut
 
+    /** Who the PDF is for. */
+    var player by player
+
+    /** The [player] that [source] was analysed for, behind it while the songs are read again for another. */
+    var analysedPlayer by mutableStateOf(player.value)
+
     /** [source] as the library's own files write it, without [leftOut]. */
     val filesSource get() = source?.without(leftOut)
 }
@@ -105,6 +112,7 @@ internal fun rememberExportState(
         pageView = rememberSaveable(dialog, stateSaver = PAGE_VIEW_SAVER) { mutableStateOf(PageView()) },
         layoutFailed = remember { mutableStateOf(false) },
         leftOut = rememberLeftOutExtras(dialog),
+        player = rememberPrintPlayer(dialog),
     )
     LaunchedEffect(stored) {
         if (pendingSettings() == null) state.settings = stored.copy(format = state.settings.format)

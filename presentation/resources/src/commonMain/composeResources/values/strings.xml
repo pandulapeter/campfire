@@ -1971,6 +1971,8 @@
         <item quantity="other">%1$d songs are missing or unreadable and are left out.</item>
     </plurals>
     <string name="print_section_page">Page</string>
+    <string name="print_section_player">Chords and instrument</string>
+    <string name="print_section_player_description">For this PDF alone. The app’s own settings stay as they are.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Portrait</string>

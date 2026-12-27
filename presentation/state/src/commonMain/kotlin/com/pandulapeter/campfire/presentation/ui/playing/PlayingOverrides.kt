@@ -191,9 +191,12 @@ class PlayingOverrides(
         }
     }
 
-    /** The tempo a song plays at where it is opened, the override waiting to be written included. */
-    fun effectiveTempoOf(songFileName: String, setlistFileName: String?) =
-        effectiveTempo(song = readingOf(songFileName), setlistFileName = setlistFileName, tempos = tempos.value, songFileName = songFileName)
+    /**
+     * The tempo a song plays at where it is opened, the override waiting to be written included, over what its file says to
+     * the reader, or to another player as [reading] has it.
+     */
+    fun effectiveTempoOf(songFileName: String, setlistFileName: String?, reading: Song? = null) =
+        effectiveTempo(song = reading ?: readingOf(songFileName), setlistFileName = setlistFileName, tempos = tempos.value, songFileName = songFileName)
 
     /** One step of the tempo stepper, in the setlist the song was opened from or in the preferences, like a transposition. */
     fun stepTempo(songFileName: String, setlistFileName: String?, delta: Int) =
@@ -263,9 +266,9 @@ class PlayingOverrides(
         return isWritten
     }
 
-    /** The fret a song is capoed at where it is opened, the override waiting to be written included. */
-    fun effectiveCapoOf(songFileName: String, setlistFileName: String?) =
-        effectiveCapo(song = readingOf(songFileName), setlistFileName = setlistFileName, capos = capos.value, songFileName = songFileName)
+    /** The fret a song is capoed at where it is opened, as [effectiveTempoOf] answers its tempo. */
+    fun effectiveCapoOf(songFileName: String, setlistFileName: String?, reading: Song? = null) =
+        effectiveCapo(song = reading ?: readingOf(songFileName), setlistFileName = setlistFileName, capos = capos.value, songFileName = songFileName)
 
     /** The song as the library lists it, or as its file was just written to say ([WrittenSong]) until it does. */
     private fun readingOf(songFileName: String) = songsByFileName.value[songFileName]?.let { song -> holds.writtenSongs.value[songFileName]?.applyTo(song) ?: song }

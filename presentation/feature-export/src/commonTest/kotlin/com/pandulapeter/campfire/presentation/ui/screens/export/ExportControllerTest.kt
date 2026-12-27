@@ -54,6 +54,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -295,6 +296,27 @@ class ExportControllerTest {
     }
 
     @Test
+    fun `a PDF for another instrument reads the directives written for its players`() = runTest {
+        val text = "{key-guitar: C}\n{key-ukulele: G}\n{capo-ukulele: 2}\n[C]Home\n{start_of_verse-ukulele}\n[G]Only [D]here\n{end_of_verse-ukulele}"
+        val (controller, _, _) = controller(
+            visibleDialog = null,
+            songFiles = FakeSongFiles(mapOf("a.cho" to text)),
+            preferences = testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR),
+        )
+        val dialog = DialogType.Export(song = song("a.cho").copy(key = "C"))
+        val read = controller.printSources.read(dialog)
+        suspend fun printedFor(player: PrintPlayer) = controller.printSources.analysed(read, dialog, tabNoticeLabels, sectionLabels, player)
+        fun PrintSource.chords() = songs.single().chords.map { it.name }
+        val own = printedFor(PrintPlayer())
+        assertEquals(listOf(null, listOf("C")), listOf(own.songs.single().song?.metadata?.capo, own.chords()))
+        val ukulele = printedFor(PrintPlayer(instrument = UserPreferences.Instrument.UKULELE))
+        assertEquals(listOf(2, listOf("C", "G", "D"), "G"), listOf(ukulele.songs.single().song?.metadata?.capo, ukulele.chords(), ukulele.songs.single().shapesKey))
+        assertEquals(UserPreferences.Instrument.UKULELE, ukulele.instrument)
+        // The files are still the reader's.
+        assertEquals(UserPreferences.Instrument.GUITAR, read.instrument)
+    }
+
+    @Test
     fun `a song naming a picture the library holds is offered as the zip it is exported as`() = runTest {
         val (controller, _, _) = controller(
             visibleDialog = null,
@@ -371,6 +393,7 @@ class ExportControllerTest {
         visibleDialog: DialogType?,
         capo: EffectiveCapo = EffectiveCapo(fret = 0, songFret = 0),
         songFiles: FakeSongFiles = FakeSongFiles(),
+        preferences: UserPreferences? = null,
     ): Triple<ExportController, DialogHost, MessageSink> {
         val dialogHost = DialogHost(backgroundScope).apply { setVisibleDialog(visibleDialog) }
         val messageSink = MessageSink(backgroundScope)
@@ -379,10 +402,10 @@ class ExportControllerTest {
             dialogHost = dialogHost,
             messageSink = messageSink,
             screenData = MutableStateFlow(DataState.Loading(null)),
-            userPreferencesState = MutableStateFlow(DataState.Loading(null)),
+            userPreferencesState = MutableStateFlow(DataState.Loading(preferences)),
             transpositions = MutableStateFlow(Transpositions()),
-            effectiveTempoOf = { _, _ -> EffectiveTempo(bpm = 120, source = EffectiveTempo.Source.DEFAULT, songBpm = 120) },
-            effectiveCapoOf = { _, _ -> capo },
+            effectiveTempoOf = { _, _, _ -> EffectiveTempo(bpm = 120, source = EffectiveTempo.Source.DEFAULT, songBpm = 120) },
+            effectiveCapoOf = { _, _, reading -> reading?.capo?.let { EffectiveCapo(fret = it, songFret = it) } ?: capo },
             songRenderer = testSongRenderer(),
             getSongContent = songFiles,
             useCases = ExportUseCases(

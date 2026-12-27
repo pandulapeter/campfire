@@ -1961,6 +1961,8 @@
         <item quantity="other">%1$d canzoni mancano o sono illeggibili e vengono escluse.</item>
     </plurals>
     <string name="print_section_page">Pagina</string>
+    <string name="print_section_player">Accordi e strumento</string>
+    <string name="print_section_player_description">Solo per questo PDF. Le impostazioni dell’app restano invariate.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Lettera US</string>
     <string name="print_portrait">Verticale</string>

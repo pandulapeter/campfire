@@ -10,12 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -71,18 +67,18 @@ import com.pandulapeter.campfire.presentation.resources.song_details_text_size
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size_increase
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
-import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
 import com.pandulapeter.campfire.presentation.ui.components.preferences.ChordDistanceSlider
 import com.pandulapeter.campfire.presentation.ui.components.preferences.LineSpacingSlider
+import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * A PDF's options in the sections of the document they shape, each under one heading: the page every sheet is printed
- * on, then a setlist's running order, then the song sheets. Within a section the options follow the order the PDF prints
+ * on, then a setlist's running order, then who the sheets are for, then the song sheets. Within a section the options follow the order the PDF prints
  * what they choose, and each section has its own columns where it has any, so that nothing chosen for one is found among
  * the options of another. Each of what is printed is offered only while its feature is on in Settings, so that somebody
  * who switched off the metronome is not asked about it here either. How the reader has songs drawn on the screen decides
@@ -92,18 +88,20 @@ import org.jetbrains.compose.resources.painterResource
 internal fun PdfOptions(
     source: PrintSource,
     settings: PrintSettings,
-    isMetronomeEnabled: Boolean,
-    areScalesEnabled: Boolean,
+    preferences: UserPreferences,
+    player: PrintPlayer,
     onSettings: (PrintSettings) -> Unit,
+    onPlayer: (PrintPlayer) -> Unit,
 ) {
     PageOptions(settings = settings, onSettings = onSettings)
     // Several songs that are not a setlist have no running order to print before their sheets.
     if (source.hasRunningOrder) RunningOrderOptions(settings = settings, onSettings = onSettings)
+    PlayerOptions(source = source, preferences = preferences, player = player, onPlayer = onPlayer)
     SongSheetOptions(
         source = source,
         settings = settings,
-        isMetronomeEnabled = isMetronomeEnabled,
-        areScalesEnabled = areScalesEnabled,
+        isMetronomeEnabled = preferences.isMetronomeEnabled,
+        areScalesEnabled = FeatureSwitches.of(preferences).areScalesEnabled,
         onSettings = onSettings,
     )
 }
@@ -129,7 +127,7 @@ private fun PageOptions(
         onSelected = { onSettings(settings.copy(isLandscape = it)) },
     )
     Spacer(Modifier.height(8.dp))
-    PrintStepperRow(stringResource(Res.string.song_details_text_size)) {
+    PrintOptionRow(stringResource(Res.string.song_details_text_size)) {
         Stepper(
             value = stringResource(Res.string.print_font_size, settings.fontSize),
             isDefault = true,
@@ -149,7 +147,7 @@ private fun PageOptions(
         lineSpacing = settings.lineSpacing,
         onLineSpacingChanged = { onSettings(settings.copy(lineSpacing = it)) },
     )
-    PrintStepperRow(stringResource(Res.string.print_margins)) {
+    PrintOptionRow(stringResource(Res.string.print_margins)) {
         Stepper(
             value = stringResource(Res.string.print_margin, settings.marginMm),
             isDefault = true,
@@ -378,7 +376,7 @@ private fun PrintSource.hasLine(predicate: (ChordProLine) -> Boolean) = songs.an
 private fun ColumnsStepperRow(
     columns: Int,
     onColumns: (Int) -> Unit,
-) = PrintStepperRow(stringResource(Res.string.print_columns)) {
+) = PrintOptionRow(stringResource(Res.string.print_columns)) {
     Stepper(
         value = columns.toString(),
         isDefault = true,
@@ -394,20 +392,6 @@ private fun ColumnsStepperRow(
         onReset = null,
     )
 }
-
-/**
- * A label and a stepper on one line at the screen's own keyline, the label going above the stepper where a word of it
- * would no longer fit beside it.
- */
-@Composable
-private fun PrintStepperRow(
-    label: String,
-    stepper: @Composable () -> Unit,
-) = LabeledControlRow(
-    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp),
-    label = { Text(label, style = MaterialTheme.typography.bodyLarge) },
-    controls = stepper,
-)
 
 private const val MIN_FONT_SIZE = 8
 

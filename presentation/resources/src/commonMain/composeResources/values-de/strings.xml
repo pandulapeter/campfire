@@ -1961,6 +1961,8 @@
         <item quantity="other">%1$d Songs fehlen oder sind nicht lesbar und werden ausgelassen.</item>
     </plurals>
     <string name="print_section_page">Seite</string>
+    <string name="print_section_player">Akkorde und Instrument</string>
+    <string name="print_section_player_description">Nur für dieses PDF. Die Einstellungen der App bleiben, wie sie sind.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Hochformat</string>

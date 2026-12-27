@@ -1961,6 +1961,8 @@
         <item quantity="other">%1$d τραγούδια λείπουν ή δεν διαβάζονται και παραλείπονται.</item>
     </plurals>
     <string name="print_section_page">Σελίδα</string>
+    <string name="print_section_player">Συγχορδίες και όργανο</string>
+    <string name="print_section_player_description">Μόνο για αυτό το PDF. Οι ρυθμίσεις της εφαρμογής μένουν όπως είναι.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Κατακόρυφα</string>

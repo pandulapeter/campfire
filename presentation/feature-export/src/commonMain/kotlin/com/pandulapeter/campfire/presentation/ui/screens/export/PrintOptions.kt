@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.print_extras
@@ -53,11 +54,12 @@ internal fun PrintOptions(
     settings: PrintSettings,
     leftOut: Set<ChordProExtra>,
     formats: List<PrintSettings.Format>,
-    isMetronomeEnabled: Boolean,
-    areScalesEnabled: Boolean,
+    preferences: UserPreferences,
+    player: PrintPlayer,
     bottomPadding: Dp,
     header: (@Composable () -> Unit)? = null,
     onSettings: (PrintSettings) -> Unit,
+    onPlayer: (PrintPlayer) -> Unit,
     onLeftOut: (Set<ChordProExtra>) -> Unit,
     linkOptions: @Composable () -> Unit,
 ) {
@@ -107,9 +109,10 @@ internal fun PrintOptions(
                 PdfOptions(
                     source = source,
                     settings = settings,
-                    isMetronomeEnabled = isMetronomeEnabled,
-                    areScalesEnabled = areScalesEnabled,
+                    preferences = preferences,
+                    player = player,
                     onSettings = onSettings,
+                    onPlayer = onPlayer,
                 )
             }
         }

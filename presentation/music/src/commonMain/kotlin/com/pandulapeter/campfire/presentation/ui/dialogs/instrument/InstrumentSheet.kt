@@ -16,31 +16,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_choose
-import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.InstrumentList
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 
 /**
  * The instrument in the player's hands, the one instrument picker the song details screen, the Tuner tab, the Chords tab,
- * and Settings all open: every instrument the app knows ([InstrumentList]). Its tuning is the [TuningSheet]'s, so that
- * neither list is long enough to hide the other. A pick is written at once and closes the sheet, so that the diagrams or
+ * and Settings all open, and the export screen for the player its PDF is for: every instrument the app knows ([InstrumentList]). Its tuning is the [TuningSheet]'s, so that
+ * neither list is long enough to hide the other. A pick is handed to [onSelected] at once and closes the sheet, so that the diagrams or
  * the strings it changes are what is seen next.
  */
 @Composable
 fun InstrumentSheet(
-    preferencesController: PreferencesController,
+    selected: UserPreferences.Instrument,
+    onSelected: (UserPreferences.Instrument) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
-    val preferences = userPreferences ?: return
     CampfireBottomSheet(
         title = stringResource(Res.string.instrument_choose),
         onDismiss = onDismiss,
@@ -57,9 +54,9 @@ fun InstrumentSheet(
                 .padding(bottom = 8.dp),
         ) {
             InstrumentList(
-                selected = preferences.instrument,
+                selected = selected,
                 onSelected = { instrument ->
-                    preferencesController.setInstrument(instrument)
+                    onSelected(instrument)
                     closeSheet()
                 },
             )

@@ -58,9 +58,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
-import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.localization.plainPluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.grouped
@@ -81,7 +79,6 @@ import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.print.PrintRenderer
 import com.pandulapeter.campfire.presentation.ui.print.pdfFileName
-import com.pandulapeter.campfire.presentation.ui.print.withinFeatures
 import com.pandulapeter.campfire.presentation.ui.share.StopSharingConfirmation
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabNoticeLabels
 import kotlinx.coroutines.Dispatchers
@@ -103,9 +100,10 @@ internal fun ExportScreen(
     holders: ExportHolders,
     dialog: DialogType.Export,
 ) {
-    val preferences by holders.userPreferences.collectAsStateWithLifecycle()
-    val initialSettings = preferences?.printSettings ?: return
-    val followedLink = followedLinkOf(dialog, preferences?.followedLinks.orEmpty())
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
+    val preferences = userPreferences ?: return
+    val initialSettings = preferences.printSettings
+    val followedLink = followedLinkOf(dialog, preferences.followedLinks)
     val formats = exportFormatsOf(dialog, isSyncAvailable = holders.syncController.syncProviders.isNotEmpty(), followedLink = followedLink)
     val state = rememberExportState(dialog, stored = initialSettings, pendingSettings = { holders.exportController.pendingPrintSettings.value }) { pickedFormat ->
         openingSettingsOf(
@@ -121,7 +119,9 @@ internal fun ExportScreen(
     val newRenderer = rememberPrintRendererFactory()
     val renderer = remember(newRenderer) { newRenderer() }
     val tabNoticeLabels = rememberTabNoticeLabels()
-    val labels = rememberPrintLabels(preferences)
+    // The player the songs were read for, not one just picked, whom the pages are of only once they are read again.
+    val printPreferences = preferences.of(state.analysedPlayer)
+    val labels = rememberPrintLabels(printPreferences)
     PrintSourceEffect(state = state, holders = holders, dialog = dialog, tabNoticeLabels = tabNoticeLabels, labels = labels)
     val moveToSongFile = rememberMoveToSongFile(holders, dialog, state.source)
     val date = rememberSetlistDateText(dialog.setlist?.date)
@@ -135,19 +135,12 @@ internal fun ExportScreen(
             )
         }
     }
-    // What the Features tab switched off is left out of the file whatever the options say, the options themselves being
-    // kept for the switch to be turned back on.
-    val isMetronomeEnabled = preferences?.isMetronomeEnabled != false
-    val areScalesEnabled = FeatureSwitches.of(preferences).areScalesEnabled
-    val printedSettings = state.settings.withinFeatures(
-        areScalesEnabled = areScalesEnabled,
-        isMetronomeEnabled = isMetronomeEnabled,
-    )
+    val printedSettings = state.settings.withinFeaturesOf(preferences)
     val printedSource = rememberPrintScales(
         source = titledSource,
         isShown = printedSettings.showScales,
         areSectionsNumbered = printedSettings.showSectionNumbers,
-        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
+        notation = printPreferences.chordSpelling.notation.toChordNotation(),
     )
     val laidOut by produceLaidOutDocument(
         state = state,
@@ -160,7 +153,7 @@ internal fun ExportScreen(
     )
     // Only a document laid out from what the screen shows now may be saved: the producer restarts a frame after an option
     // changes, and a Save in that frame would otherwise export the old options.
-    val isCurrent = laidOut?.isLaidOutFrom(printedSource, printedSettings, labels, renderer) == true
+    val isCurrent = state.analysedPlayer == state.player && laidOut?.isLaidOutFrom(printedSource, printedSettings, labels, renderer) == true
     // The screen stays composed while it slides away, after its settings were flushed and its drawing cancelled, so
     // nothing tapped in that moment may change an option or start an export. Equality, since an equal export opened
     // again during the slide is this one.
@@ -383,12 +376,13 @@ internal fun ExportScreen(
                                         settings = state.settings,
                                         leftOut = state.leftOut,
                                         formats = formats,
-                                        isMetronomeEnabled = isMetronomeEnabled,
-                                        areScalesEnabled = areScalesEnabled,
+                                        preferences = preferences,
+                                        player = state.player,
                                         // Scroll under the controls, with enough trailing space to bring the last option above them.
                                         bottomPadding = bottomInset + if (isSideBySide) 8.dp else FLOATING_CONTROLS_CLEARANCE,
                                         header = if (isSideBySide) null else { { preview(Modifier.fillMaxWidth()) } },
                                         onSettings = update,
+                                        onPlayer = { if (isOpen) state.player = it },
                                         onLeftOut = { if (isOpen) state.leftOut = it },
                                         linkOptions = {
                                             LinkOptions(

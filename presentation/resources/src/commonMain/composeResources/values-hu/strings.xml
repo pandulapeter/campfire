@@ -1960,6 +1960,8 @@
         <item quantity="other">%1$d dal hiányzik vagy olvashatatlan, ezért kimarad.</item>
     </plurals>
     <string name="print_section_page">Oldal</string>
+    <string name="print_section_player">Akkordok és hangszer</string>
+    <string name="print_section_player_description">Csak ehhez a PDF-hez. Az alkalmazás beállításai nem változnak.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Álló tájolás</string>

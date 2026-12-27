@@ -33,10 +33,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipeUp
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
 import com.pandulapeter.campfire.presentation.resources.export_setlist_saved
 import com.pandulapeter.campfire.presentation.resources.export_songs_saved
+import com.pandulapeter.campfire.presentation.resources.instrument_choose
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.print_as_played
 import com.pandulapeter.campfire.presentation.resources.print_as_written
 import com.pandulapeter.campfire.presentation.resources.print_as_written_description
@@ -68,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -139,6 +144,32 @@ internal class PdfExportFlowTest {
     }
 
     @Test
+    fun `a PDF for a player of another instrument is for them alone`() = runAppTest(window = TestWindow.DESKTOP) {
+        val instrument = hasClickLabel(string(Res.string.instrument_choose))
+        fun openPdf() {
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+            awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+            tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+            awaitNode(instrument)
+        }
+        tap(hasText(HOUSE_TITLE) and hasClickAction())
+        openPdf()
+        onNode(instrument).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        tap(hasText(string(Res.string.instrument_ukulele)) and hasClickAction())
+        awaitNode(instrument and hasText(string(Res.string.instrument_ukulele)))
+        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
+        val lines = pdfLines(savedFiles.values.single())
+        assertTrue(lines.any { it.startsWith("C|") }, "No tab on the ukulele's strings in $lines")
+        assertEquals(UserPreferences.Instrument.GUITAR, viewModel.preferencesController.userPreferences.value?.instrument, "The reader's own instrument moved with the PDF's.")
+
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.print_save))).fetchSemanticsNodes().isEmpty() }
+        openPdf()
+        awaitNode(instrument and hasText(string(Res.string.instrument_guitar)))
+    }
+
+    @Test
     fun `a song drawn on offers to leave the drawings out of its PDF and remembers the choice`() =
         runAppTest(libraryFiles = mapOf("songs/$DRAWN_FILE" to DRAWN_SONG.encodeToByteArray())) {
             tap(hasText(DRAWN_TITLE) and hasClickAction())
@@ -180,8 +211,8 @@ internal class PdfExportFlowTest {
         tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
         awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
         tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
-        toggle(Res.string.print_new_page, isOff())
         toggle(Res.string.print_overview_details, isOff())
+        toggle(Res.string.print_new_page, isOff())
         toggle(Res.string.print_song_sheets_include, isOff())
         // A running order left alone could not be taken out too, which would print nothing.
         awaitNode(box(Res.string.print_overview) and isOn())

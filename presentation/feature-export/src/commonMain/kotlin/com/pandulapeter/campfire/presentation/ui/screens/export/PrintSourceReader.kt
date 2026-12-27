@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.export
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.export.IsExportedWithPicturesUseCase
@@ -37,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.songReadingOf
 import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
 import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
 import com.pandulapeter.campfire.presentation.ui.playing.withCapo
+import com.pandulapeter.campfire.presentation.ui.playing.writtenSongOf
 import com.pandulapeter.campfire.presentation.ui.print.PrintSong
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.print.printChordsOf
@@ -66,8 +68,8 @@ class PrintSourceReader(
     private val screenData: StateFlow<DataState<ScreenData>>,
     private val userPreferencesState: StateFlow<DataState<UserPreferences>>,
     private val transpositions: StateFlow<Transpositions>,
-    private val effectiveTempoOf: (songFileName: String, setlistFileName: String?) -> EffectiveTempo,
-    private val effectiveCapoOf: (songFileName: String, setlistFileName: String?) -> EffectiveCapo,
+    private val effectiveTempoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveTempo,
+    private val effectiveCapoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveCapo,
     private val songRenderer: SongRenderer,
     private val getSongContent: GetSongContentUseCase,
     private val isExportedWithPictures: IsExportedWithPicturesUseCase,
@@ -111,16 +113,20 @@ class PrintSourceReader(
     }
 
     /**
-     * [source], which [read] made of [dialog], with its songs as they are printed: from the texts it holds, so that the
-     * pages and the files are of the same songs.
+     * [source], which [read] made of [dialog], with its songs as they are printed for [player]: from the texts it holds, so
+     * that the pages and the files are of the same songs.
      */
-    suspend fun analysed(
+    internal suspend fun analysed(
         source: PrintSource,
         dialog: DialogType.Export,
         tabNoticeLabels: TabNoticeLabels,
         sectionLabels: DefaultSectionLabels,
+        player: PrintPlayer = PrintPlayer(),
     ): PrintSource = withContext(Dispatchers.Default) {
-        val preferences = userPreferencesState.value.data
+        val readerPreferences = userPreferencesState.value.data
+        val preferences = readerPreferences?.of(player)
+        // The library lists each song as the reader's instrument reads it (`Song.readBy`), so for another its text is read again.
+        val otherInstrument = preferences?.instrument?.takeIf { it != readerPreferences.instrument }
         val songs = songsByFileName()
         val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
         // Collected whether or not the export asks for the diagrams and their degrees, so that ticking them lays the pages out
@@ -135,8 +141,14 @@ class PrintSourceReader(
         val printSongs = source.songs.map { printSong ->
             // Each is milliseconds of work, on the web's only thread.
             yield()
-            val song = songs.songOf(printSong.fileName, dialog)
-            val playback = playbackOf(printSong.fileName, dialog.playedSetlistFileName, preferences)
+            val listed = songs.songOf(printSong.fileName, dialog)
+            val songForPlayer = if (otherInstrument != null && listed != null) {
+                printSong.text?.let { writtenSongOf(fileName = printSong.fileName, text = it, selectors = otherInstrument.selectors).applyTo(listed) }
+            } else {
+                null
+            }
+            val song = songForPlayer ?: listed
+            val playback = playbackOf(printSong.fileName, dialog.playedSetlistFileName, preferences, songForPlayer)
             // The pages name the chords as the screen does, what sounds or the shapes above the capo ([shapeNames]); the diagrams
             // are the shapes played above the capo, none on the keyboard, which prints the capo where the screen shows it.
             val transposition = playback.soundingTransposition
@@ -198,7 +210,7 @@ class PrintSourceReader(
                 ),
             )
         }
-        source.copy(songs = printSongs, isAnalysed = true)
+        source.copy(songs = printSongs, instrument = preferences?.instrument, isAnalysed = true)
     }
 
     private fun songsByFileName() = screenData.value.data?.run { unfilteredSongs + followedSongs }.orEmpty().associateBy { it.fileName }
@@ -213,10 +225,10 @@ class PrintSourceReader(
      */
     private val DialogType.Export.playedSetlistFileName get() = setlist?.fileName ?: songSetlistFileName
 
-    private fun playbackOf(songFileName: String, setlistFileName: String?, preferences: UserPreferences?) = SongPlayback(
+    private fun playbackOf(songFileName: String, setlistFileName: String?, preferences: UserPreferences?, reading: Song? = null) = SongPlayback(
         transposition = transpositions.value[songFileName, setlistFileName],
-        capo = effectiveCapoOf(songFileName, setlistFileName),
-        tempo = effectiveTempoOf(songFileName, setlistFileName),
+        capo = effectiveCapoOf(songFileName, setlistFileName, reading),
+        tempo = effectiveTempoOf(songFileName, setlistFileName, reading),
         capoKeepsKey = preferences?.capoKeepsKey == true,
     )
 }

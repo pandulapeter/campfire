@@ -1961,6 +1961,8 @@
         <item quantity="other">%1$d nummers ontbreken of zijn onleesbaar en worden weggelaten.</item>
     </plurals>
     <string name="print_section_page">Pagina</string>
+    <string name="print_section_player">Akkoorden en instrument</string>
+    <string name="print_section_player_description">Alleen voor deze PDF. De instellingen van de app blijven zoals ze zijn.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Staand</string>

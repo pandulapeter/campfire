@@ -1971,6 +1971,8 @@
         <item quantity="other">%1$d آهنگ گم شده یا خواندنی نیستند و کنار گذاشته می‌شوند.</item>
     </plurals>
     <string name="print_section_page">صفحه</string>
+    <string name="print_section_player">آکوردها و ساز</string>
+    <string name="print_section_player_description">فقط برای این PDF. تنظیمات برنامه تغییری نمی‌کند.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">عمودی</string>

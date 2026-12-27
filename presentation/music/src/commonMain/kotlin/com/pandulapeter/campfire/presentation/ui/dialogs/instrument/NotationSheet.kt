@@ -18,15 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_notation_choose
-import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.chords.description
 import com.pandulapeter.campfire.presentation.ui.chords.label
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
@@ -34,17 +31,16 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 
 /**
- * The notation chords are written in, opened from its chip in Settings: the five as a list, each with its example under
- * it, which is what tells them apart to somebody who has only ever read one of them. A pick is written at once and
+ * The notation chords are written in, opened from its chip in Settings and on the export screen: the five as a list, each with its example under
+ * it, which is what tells them apart to somebody who has only ever read one of them. A pick is handed to [onSelected] at once and
  * closes the sheet, as the [TuningSheet]'s does, since a choice is its whole answer.
  */
 @Composable
 fun NotationSheet(
-    preferencesController: PreferencesController,
+    selected: UserPreferences.Notation,
+    onSelected: (UserPreferences.Notation) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
-    val selected = (userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation
     CampfireBottomSheet(
         title = stringResource(Res.string.settings_notation_choose),
         onDismiss = onDismiss,
@@ -67,7 +63,7 @@ fun NotationSheet(
                     description = stringResource(notation.description),
                     isSelected = notation == selected,
                     onSelected = {
-                        preferencesController.setNotation(notation)
+                        onSelected(notation)
                         closeSheet()
                     },
                 )

@@ -443,10 +443,11 @@ private fun PreferenceDialog(
     dismissSheet: () -> Unit,
 ) {
     val preferencesController = viewModel.preferencesController
+    val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     when (dialog) {
-        DialogType.Instrument -> InstrumentSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
-        DialogType.Tuning -> TuningSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
-        DialogType.Notation -> NotationSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
+        DialogType.Instrument -> userPreferences?.let { InstrumentSheet(selected = it.instrument, onSelected = preferencesController::setInstrument, onDismiss = dismissSheet) }
+        DialogType.Tuning -> userPreferences?.let { TuningSheet(preferences = it, onSelected = preferencesController::setTuning, onDismiss = dismissSheet) }
+        DialogType.Notation -> userPreferences?.let { NotationSheet(selected = it.chordSpelling.notation, onSelected = preferencesController::setNotation, onDismiss = dismissSheet) }
         is DialogType.Preferences -> PreferencesSheet(
             preferencesController = preferencesController,
             metronomeController = viewModel.metronomeController,

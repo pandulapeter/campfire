@@ -9,9 +9,10 @@
 -->
 # :presentation — ui/instrument
 
-One instrument for the whole app, with a tuning per instrument. This package is the one place joining `:data:model`'s
-instruments, the tuner's tunings, and `:libs:chordpro`'s shapes; every caller goes through it. The scales read the
-tuning's strings directly (every stringed instrument, not only the five with shapes).
+One instrument for the whole app, with a tuning per instrument; a PDF alone can be for another (`ui/screens/export`).
+This package is the one place joining `:data:model`'s instruments, the tuner's tunings, and `:libs:chordpro`'s shapes;
+every caller goes through it. The scales read the tuning's strings directly (every stringed instrument, not only the
+five with shapes).
 
 - `InstrumentPill`: two halves (the tuning half only for an instrument with more than one), no chevrons, one line: the
   tuning's name is cut first, down to 40% of the pill, then the instrument's; on a tool's line with trailing controls
@@ -49,4 +50,4 @@ tuning's strings directly (every stringed instrument, not only the five with sha
 - Takes no capo (`playsWithoutCapo`): its chords are always named as they sound (the Chord names row is disabled
   for it), its diagrams the sounding chords, the effective capo counted in. It still shows the capo stepper and line, a
   capo raising the band's pitch, except where the reader keeps the key, when a capo changes nothing for it. The PDF
-  follows the screen.
+  follows the screen, for the instrument it is made for.

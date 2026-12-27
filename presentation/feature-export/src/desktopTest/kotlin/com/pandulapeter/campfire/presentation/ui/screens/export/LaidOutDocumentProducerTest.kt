@@ -159,5 +159,6 @@ internal class LaidOutDocumentProducerTest {
         pageView = mutableStateOf(PageView()),
         layoutFailed = mutableStateOf(false),
         leftOut = mutableStateOf(emptySet()),
+        player = mutableStateOf(PrintPlayer()),
     )
 }

@@ -1962,6 +1962,8 @@
         <item quantity="other">%1$d músicas estão faltando ou ilegíveis e ficaram de fora.</item>
     </plurals>
     <string name="print_section_page">Página</string>
+    <string name="print_section_player">Acordes e instrumento</string>
+    <string name="print_section_player_description">Só para este PDF. As configurações do app não mudam.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Carta</string>
     <string name="print_portrait">Retrato</string>

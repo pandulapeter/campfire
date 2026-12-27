@@ -2035,6 +2035,8 @@
         <item quantity="other">%1$d пісень немає або їх не вдається прочитати, тому їх пропущено.</item>
     </plurals>
     <string name="print_section_page">Сторінка</string>
+    <string name="print_section_player">Акорди та інструмент</string>
+    <string name="print_section_player_description">Лише для цього PDF. Налаштування застосунку не зміняться.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Книжкова</string>

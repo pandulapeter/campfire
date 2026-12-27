@@ -59,6 +59,7 @@ fun writtenSongOf(fileName: String, text: String, selectors: List<String>): Writ
         fileName = fileName,
         text = text,
         key = key,
+        transpose = metadata.transpose,
         tempo = ChordProTempo.parse(metadata.tempo),
         capo = metadata.capo,
         capoChartKey = if (key == null || (metadata.capo ?: 0) == 0) null else SongKeys.capoChartKeyOf(ChordProParser.parse(read)),

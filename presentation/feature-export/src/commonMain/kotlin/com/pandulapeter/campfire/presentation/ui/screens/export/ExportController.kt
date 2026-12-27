@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
@@ -62,8 +63,8 @@ class ExportController(
     screenData: StateFlow<DataState<ScreenData>>,
     userPreferencesState: StateFlow<DataState<UserPreferences>>,
     transpositions: StateFlow<Transpositions>,
-    effectiveTempoOf: (songFileName: String, setlistFileName: String?) -> EffectiveTempo,
-    effectiveCapoOf: (songFileName: String, setlistFileName: String?) -> EffectiveCapo,
+    effectiveTempoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveTempo,
+    effectiveCapoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveCapo,
     songRenderer: SongRenderer,
     getSongContent: GetSongContentUseCase,
     private val useCases: ExportUseCases,

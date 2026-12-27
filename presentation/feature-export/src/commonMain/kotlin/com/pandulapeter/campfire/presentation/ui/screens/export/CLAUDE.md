@@ -41,13 +41,17 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - **How the reader has songs drawn never reaches a PDF**: every such choice of the Preferences' Song page (the chords
   hidden, inline, or on backgrounds, their distance and change lines, the diagrams, scale suggestions, spacing, bold
   lyrics, numbered sections) and the degrees has an option of its own here (`PrintSettings`), so a singer reading the
-  lyrics alone still makes the band's sheets; a new song preference that draws gets one too. What the chords are named
-  and played as is the reader's in both: notation, instrument, capo, and transposition.
+  lyrics alone still makes the band's sheets; a new song preference that draws gets one too.
+- **Who a PDF is for is picked for that PDF alone** (`PrintPlayer`: notation, accidentals, instrument, tuning, and chord
+  names under a capo), starting from the reader's own each time, never stored, synced, or written to the app: a sheet
+  made for a ukulele once would otherwise go on being one, noticed only on paper. The transposition, the capo's fret, and
+  Capo keeps the key stay the reader's, being how the song is played rather than who reads it. The library's own files
+  and links are the reader's throughout.
 - **The Features switches reach the export**: an option whose Feature is off (Metronome, Scales, Drawings) is neither
   offered nor printed (`PrintSettings.withinFeatures`), but the choice is kept for when the switch comes back.
-- The PDF's options are **sections of the document, one heading each** (Page, Running order, Song sheets), a sheet's
-  items in the order they print. Columns are a stepper inside the section they shape, never between sections; a new
-  option goes into the section, and at the place, where it prints.
+- The PDF's options are **sections of the document, one heading each** (Page, Running order, Chords and instrument, Song
+  sheets), a sheet's items in the order they print. Columns are a stepper inside the section they shape, never between
+  sections; a new option goes into the section, and at the place, where it prints.
 - **Title is offered for one song only** (`PrintSettings.showTitle`): a setlist's and several songs' sheets always print
   theirs, which tell the sheets apart and are what the running order's numbers point to.
 - **Only what is printed goes into a PDF**: no original ChordPro or excluded metadata. No platform print service: the

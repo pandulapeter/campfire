@@ -18,14 +18,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_tuning_choose
-import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
@@ -35,20 +33,20 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.tuningStringsL
 import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningLabel
+import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**
  * The tuning of the instrument in the player's hands, opened from the instrument pill's tuning half wherever that pill
  * is: its tunings as a list, standard first, each named the way the tuner names it and with its open strings under it in
- * the chord notation, since those are what the diagrams are drawn on and the tuner listens for. A pick is written at once
- * and closes the sheet, as the [InstrumentSheet]'s does.
+ * the chord notation, since those are what the diagrams are drawn on and the tuner listens for. A pick is handed to
+ * [onSelected] at once and closes the sheet, as the [InstrumentSheet]'s does.
  */
 @Composable
 fun TuningSheet(
-    preferencesController: PreferencesController,
+    preferences: UserPreferences,
+    onSelected: (InstrumentTuning) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
-    val preferences = userPreferences ?: return
     // Only an instrument with a choice of tunings has the chip that opens this, so any other has nothing to list here.
     if (preferences.instrument.tunings.size <= 1) return LaunchedEffect(Unit) { onDismiss() }
     val notation = preferences.chordSpelling.notation.toChordNotation()
@@ -77,7 +75,7 @@ fun TuningSheet(
                     description = tuningStringsLabel(tuning, notation),
                     isSelected = tuning == selected,
                     onSelected = {
-                        preferencesController.setTuning(tuning)
+                        onSelected(tuning)
                         closeSheet()
                     },
                 )

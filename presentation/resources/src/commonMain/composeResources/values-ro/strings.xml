@@ -2035,6 +2035,8 @@
         <item quantity="other">%1$d de cântece lipsesc sau nu pot fi citite și sunt omise.</item>
     </plurals>
     <string name="print_section_page">Pagină</string>
+    <string name="print_section_player">Acorduri și instrument</string>
+    <string name="print_section_player_description">Doar pentru acest PDF. Setările aplicației rămân neschimbate.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Portret</string>

@@ -2032,6 +2032,8 @@
         <item quantity="other">%1$d שירים חסרים או לא קריאים, ולכן הושמטו.</item>
     </plurals>
     <string name="print_section_page">עמוד</string>
+    <string name="print_section_player">אקורדים וכלי נגינה</string>
+    <string name="print_section_player_description">רק עבור ה-PDF הזה. הגדרות האפליקציה נשארות כפי שהן.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">לאורך</string>

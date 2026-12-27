@@ -105,20 +105,22 @@ internal class SaveHolds {
 
 /**
  * What a song's file says it is played with, as one reader reads it, right after Save to song wrote [text] into it: what
- * the library will list once it reads the file again (`Song.playedAs`), which the screens read in the meantime.
+ * the library will list once it reads the file again (`Song.playedAs`), which the screens read in the meantime; and a song
+ * read for a player of another instrument than the reader's, whom the PDF is for.
  */
 data class WrittenSong(
     val fileName: String,
     val text: String,
     val key: String?,
+    val transpose: Int,
     val tempo: Int?,
     val capo: Int?,
     val capoChartKey: String?,
 ) {
 
     /** [song] as this says it is played. */
-    fun applyTo(song: Song) = song.copy(key = key, tempo = tempo, capo = capo, capoChartKey = capoChartKey)
+    fun applyTo(song: Song) = song.copy(key = key, transpose = transpose, tempo = tempo, capo = capo, capoChartKey = capoChartKey)
 
     /** Whether [song], as the library lists it, already says what this does. */
-    fun isListedIn(song: Song) = song.key == key && song.tempo == tempo && song.capo == capo && song.capoChartKey == capoChartKey
+    fun isListedIn(song: Song) = song.key == key && song.transpose == transpose && song.tempo == tempo && song.capo == capo && song.capoChartKey == capoChartKey
 }

@@ -2032,6 +2032,8 @@
         <item quantity="other">%1$d piesní chýba alebo sa nedá prečítať, a preto je vynechaných.</item>
     </plurals>
     <string name="print_section_page">Strana</string>
+    <string name="print_section_player">Akordy a nástroj</string>
+    <string name="print_section_player_description">Len pre toto PDF. Nastavenia aplikácie zostanú bez zmeny.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Na výšku</string>

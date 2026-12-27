@@ -21,7 +21,9 @@ import com.pandulapeter.campfire.presentation.ui.tabs.TabNoticeLabels
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /**
@@ -41,7 +43,7 @@ internal fun PrintSourceEffect(
         val sources = holders.exportController.printSources
         state.readSource(
             read = { sources.read(dialog) },
-            analysed = { sources.analysed(it, dialog, tabNoticeLabels, labels.sections) },
+            analysed = { source, player -> sources.analysed(source, dialog, tabNoticeLabels, labels.sections, player) },
         )
     } catch (exception: CancellationException) {
         throw exception
@@ -53,19 +55,24 @@ internal fun PrintSourceEffect(
 /**
  * Shows what [read] answers and waits with [analysed], which takes seconds for a whole library, until the PDF, which alone
  * needs it, is the format picked. Read with the PDF on already, the source is shown without it only once it is found to
- * take a moment, as the options for what the songs hold would otherwise fold out right after the rest.
+ * take a moment, as the options for what the songs hold would otherwise fold out right after the rest. Another player picked
+ * for the PDF has it analysed again, the source shown staying the last player's meanwhile, so that no option folds away and
+ * back.
  */
 internal suspend fun ExportState.readSource(
     read: suspend () -> PrintSource,
-    analysed: suspend (PrintSource) -> PrintSource,
+    analysed: suspend (PrintSource, PrintPlayer) -> PrintSource,
 ) = coroutineScope {
     val unanalysed = read()
     val showing = launch {
         if (settings.format == PrintSettings.Format.PDF) delay(LOADING_INDICATOR_DELAY)
         source = unanalysed
     }
-    snapshotFlow { settings.format }.first { it == PrintSettings.Format.PDF }
-    val printed = analysed(unanalysed)
-    showing.cancel()
-    source = printed
+    snapshotFlow { player.takeIf { settings.format == PrintSettings.Format.PDF } }.filterNotNull().distinctUntilChanged().collectLatest { picked ->
+        if (picked != PrintPlayer()) println("Share screen: PDF for $picked")
+        val printed = analysed(unanalysed, picked)
+        showing.cancel()
+        source = printed
+        analysedPlayer = picked
+    }
 }

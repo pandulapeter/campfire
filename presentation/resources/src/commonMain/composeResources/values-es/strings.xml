@@ -1961,6 +1961,8 @@
         <item quantity="other">Faltan %1$d canciones o no se pueden leer, así que se omiten.</item>
     </plurals>
     <string name="print_section_page">Página</string>
+    <string name="print_section_player">Acordes e instrumento</string>
+    <string name="print_section_player_description">Solo para este PDF. Los ajustes de la aplicación no cambian.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Carta</string>
     <string name="print_portrait">Vertical</string>

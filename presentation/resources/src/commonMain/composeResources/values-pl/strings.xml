@@ -2023,6 +2023,8 @@
         <item quantity="other">%1$d piosenek jest niedostępnych lub nieczytelnych i zostaje pominiętych.</item>
     </plurals>
     <string name="print_section_page">Strona</string>
+    <string name="print_section_player">Akordy i instrument</string>
+    <string name="print_section_player_description">Tylko dla tego pliku PDF. Ustawienia aplikacji pozostają bez zmian.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Pionowo</string>

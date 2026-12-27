@@ -1967,6 +1967,8 @@
         <item quantity="other">%1$d chansons sont introuvables ou illisibles et seront omises.</item>
     </plurals>
     <string name="print_section_page">Page</string>
+    <string name="print_section_player">Accords et instrument</string>
+    <string name="print_section_player_description">Pour ce PDF uniquement. Les réglages de l’application ne changent pas.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Lettre US</string>
     <string name="print_portrait">Portrait</string>

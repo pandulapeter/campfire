@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,7 +32,7 @@ class PrintSourceEffectTest {
 
     private val unanalysed = PrintSource(title = "Songs", kind = PrintSource.Kind.SONGS, songs = emptyList(), isAnalysed = false)
     private val printed = unanalysed.copy(isAnalysed = true)
-    private val analysis = CompletableDeferred<PrintSource>()
+    private var analysis = CompletableDeferred<PrintSource>()
     private var analysisCount = 0
 
     @Test
@@ -77,6 +78,25 @@ class PrintSourceEffectTest {
         assertEquals(printed, state.source)
     }
 
+    @Test
+    fun `another player has the songs analysed again and the last ones stay shown until they are`() = runTest {
+        val state = reading(PrintSettings.Format.PDF)
+        analysis.complete(printed)
+        runCurrent()
+        val ukulele = PrintPlayer(instrument = UserPreferences.Instrument.UKULELE)
+        analysis = CompletableDeferred()
+        state.player = ukulele
+        Snapshot.sendApplyNotifications()
+        advanceTimeBy(10.seconds)
+        assertEquals(printed to PrintPlayer(), state.source to state.analysedPlayer)
+
+        val forUkulele = printed.copy(instrument = UserPreferences.Instrument.UKULELE)
+        analysis.complete(forUkulele)
+        runCurrent()
+        assertEquals(forUkulele to ukulele, state.source to state.analysedPlayer)
+        assertEquals(2, analysisCount)
+    }
+
     private fun TestScope.reading(format: PrintSettings.Format) = ExportState(
         settings = mutableStateOf(PrintSettings(format = format)),
         pickedFormat = mutableStateOf(null),
@@ -87,11 +107,12 @@ class PrintSourceEffectTest {
         pageView = mutableStateOf(PageView()),
         layoutFailed = mutableStateOf(false),
         leftOut = mutableStateOf(emptySet()),
+        player = mutableStateOf(PrintPlayer()),
     ).also { state ->
         backgroundScope.launch {
             state.readSource(
                 read = { unanalysed },
-                analysed = {
+                analysed = { _, _ ->
                     analysisCount++
                     analysis.await()
                 },

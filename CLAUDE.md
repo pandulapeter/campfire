@@ -184,8 +184,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   words fitted as large as they go, those outside the section a backing plays dimmed, on black or on white, none of the
   performer's drawings, black outside a song and in a blackout: `presentation/feature-audience`.
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
-- One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
-  `ui/tabs`.
+- One instrument and tuning for the whole app (a PDF alone can be made for another player, which is never remembered);
+  tabs are moved to it, and only its own are shown: `ui/instrument`, `ui/tabs`, `ui/screens/export`.
 - A tab that can sound plays once at its place in the song's order unless its file leaves it out (`play="false"`, its
   chip then looping it alone), and under a section sung over it, as written, on its own instrument, silent where its
   columns do not say when: `chordpro/tabs`, `ui/backing`.

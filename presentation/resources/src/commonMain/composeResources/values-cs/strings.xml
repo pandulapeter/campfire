@@ -2028,6 +2028,8 @@
         <item quantity="other">Vynecháno %1$d písní, které chybí nebo nejdou přečíst.</item>
     </plurals>
     <string name="print_section_page">Stránka</string>
+    <string name="print_section_player">Akordy a nástroj</string>
+    <string name="print_section_player_description">Jen pro toto PDF. Nastavení aplikace zůstane beze změny.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Na výšku</string>
