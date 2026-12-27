@@ -42,7 +42,9 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_keep_both
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_files
+import com.pandulapeter.campfire.presentation.resources.import_preview_already_there
 import com.pandulapeter.campfire.presentation.resources.import_preview_choices
+import com.pandulapeter.campfire.presentation.resources.import_preview_confirm_others
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_import_as_copy
 import com.pandulapeter.campfire.presentation.resources.import_preview_include
@@ -252,6 +254,23 @@ internal class ImportPreviewTest {
                 assertTrue(textLayout(hasText(label) and hasAnyAncestor(isSelectable())).isWhole, "${language.id}: \"$label\" is cut short.")
             }
         }
+    }
+
+    @Test
+    fun `a song the library holds says only that on its page of the review, whose Import counts the others`() = runAppTest(window = TestWindow.PHONE) {
+        val held = ImportedFile(name = HOUSE_OF_THE_RISING_SUN, bytes = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readBytes())
+        runOnIdle { viewModel.importController.importFiles(listOf(newSong, held)) }
+        val reviewImport = pluralString(Res.plurals.import_review_confirm, 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithContentDescription(reviewImport).fetchSemanticsNodes().isNotEmpty() }
+        val heldRow = hasText(COLLISION_TITLE, substring = true) and hasClickAction()
+        onNode(hasScrollToNodeAction()).performScrollToNode(heldRow)
+        onNode(heldRow).performClick()
+        waitForText(string(Res.string.import_preview_already_there))
+        waitForIdle()
+        onAllNodesWithText(string(Res.string.import_preview_title)).assertCountEquals(0)
+        onAllNodesWithText(reviewImport).assertCountEquals(0)
+        onNode(hasText(pluralString(Res.plurals.import_preview_confirm_others, 1)) and hasClickAction()).performClick()
+        waitForLibrary { NEW_SONG in songFileNames() }
     }
 
     @Test

@@ -304,6 +304,10 @@
     <string name="import_preview_name_taken_choice">Naam in gebruik: %1$s</string>
     <string name="import_preview_left_out">Weggelaten uit de import</string>
     <string name="import_preview_already_there">Al in je bibliotheek, niets te importeren</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">%1$d ander bestand importeren</item>
+        <item quantity="other">%1$d andere bestanden importeren</item>
+    </plurals>
     <string name="import_preview_import">Importeren</string>
     <string name="import_preview_import_as_copy">Importeren als kopie</string>
     <string name="import_preview_importing">Het nummer importeren</string>

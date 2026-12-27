@@ -304,6 +304,10 @@
     <string name="import_preview_name_taken_choice">نام تکراری: %1$s</string>
     <string name="import_preview_left_out">کنار گذاشته شده</string>
     <string name="import_preview_already_there">از قبل در کتابخانهٔ شما است، چیزی برای وارد کردن نیست</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">وارد کردن %1$d فایل دیگر</item>
+        <item quantity="other">وارد کردن %1$d فایل دیگر</item>
+    </plurals>
     <string name="import_preview_import">وارد کردن</string>
     <string name="import_preview_import_as_copy">وارد کردن به‌صورت رونوشت</string>
     <string name="import_preview_importing">در حال وارد کردن آهنگ</string>

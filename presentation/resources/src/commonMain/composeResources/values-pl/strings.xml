@@ -343,6 +343,11 @@
     <string name="import_preview_name_taken_choice">Nazwa zajęta: %1$s</string>
     <string name="import_preview_left_out">Pominięta w imporcie</string>
     <string name="import_preview_already_there">Już w bibliotece, nic do zaimportowania</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">Importuj %1$d inny plik</item>
+        <item quantity="few">Importuj %1$d inne pliki</item>
+        <item quantity="other">Importuj %1$d innych plików</item>
+    </plurals>
     <string name="import_preview_import">Importuj</string>
     <string name="import_preview_import_as_copy">Importuj jako kopię</string>
     <string name="import_preview_importing">Importowanie piosenki</string>

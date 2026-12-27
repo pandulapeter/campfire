@@ -304,6 +304,10 @@
     <string name="import_preview_name_taken_choice">Όνομα σε χρήση: %1$s</string>
     <string name="import_preview_left_out">Εκτός εισαγωγής</string>
     <string name="import_preview_already_there">Υπάρχει ήδη στη βιβλιοθήκη σου, τίποτα για εισαγωγή</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">Εισαγωγή %1$d άλλου αρχείου</item>
+        <item quantity="other">Εισαγωγή %1$d άλλων αρχείων</item>
+    </plurals>
     <string name="import_preview_import">Εισαγωγή</string>
     <string name="import_preview_import_as_copy">Εισαγωγή ως αντίγραφο</string>
     <string name="import_preview_importing">Εισαγωγή του τραγουδιού</string>

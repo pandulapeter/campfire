@@ -348,6 +348,11 @@
     <string name="import_preview_name_taken_choice">השם תפוס: %1$s</string>
     <string name="import_preview_left_out">הושמט מהייבוא</string>
     <string name="import_preview_already_there">כבר בספרייה, אין מה לייבא</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">ייבוא קובץ אחד נוסף</item>
+        <item quantity="two">ייבוא שני קבצים נוספים</item>
+        <item quantity="other">ייבוא %1$d קבצים נוספים</item>
+    </plurals>
     <string name="import_preview_import">ייבוא</string>
     <string name="import_preview_import_as_copy">ייבוא כעותק</string>
     <string name="import_preview_importing">מייבאים את השיר</string>

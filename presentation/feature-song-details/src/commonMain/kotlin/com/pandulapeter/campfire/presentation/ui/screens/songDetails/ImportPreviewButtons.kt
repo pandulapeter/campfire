@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_duplicate
 import com.pandulapeter.campfire.presentation.resources.ic_import
 import com.pandulapeter.campfire.presentation.resources.ic_update
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
+import com.pandulapeter.campfire.presentation.resources.import_preview_confirm_others
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_import_as_copy
 import com.pandulapeter.campfire.presentation.resources.import_preview_importing
@@ -68,7 +69,8 @@ internal fun ImportPreviewState.canImport(primary: ImportPreviewAction, isAdding
  * once, side by side where the card has room for them, one over the other at its end where it has not, travelling from
  * one to the other as the window changes. The primary one is filled, the other outlined. While what a press started is
  * being written the primary one shows it and nothing takes a press. They leave, scaling away, where the preview has
- * nothing to import.
+ * nothing to import. On a page whose song the library already holds, the review's Import counts the files as other ones,
+ * since it would otherwise read as importing the very song the card says there is no need to.
  *
  * @param isAddingToReview Whether a batch is being read into the review, whose Import waits for it.
  */
@@ -76,6 +78,7 @@ internal fun ImportPreviewState.canImport(primary: ImportPreviewAction, isAdding
 internal fun ImportPreviewButtons(
     modifier: Modifier = Modifier,
     importPreview: ImportPreviewState,
+    currentPage: Int,
     isAddingToReview: Boolean,
     onAction: (ImportPreviewAction) -> Unit,
 ) {
@@ -114,6 +117,7 @@ internal fun ImportPreviewButtons(
                 modifier = placement,
                 action = actions.primary,
                 importPreview = importPreview,
+                isAboutOthers = importPreview.isPageInLibrary(currentPage),
                 isPrimary = true,
                 isEnabled = isEnabled,
                 onClick = { onAction(actions.primary) },
@@ -130,6 +134,7 @@ private fun PreviewButton(
     importPreview: ImportPreviewState,
     isPrimary: Boolean,
     isEnabled: Boolean,
+    isAboutOthers: Boolean = false,
     onClick: () -> Unit,
 ) {
     val label = when (action) {
@@ -138,7 +143,7 @@ private fun PreviewButton(
         ImportPreviewAction.REPLACE -> stringResource(Res.string.import_conflicts_replace)
         ImportPreviewAction.FOLLOW -> stringResource(Res.string.followed_follow)
         ImportPreviewAction.IMPORT_REVIEW -> importReviewSummary(importPreview.review.plan, importPreview.review.choices).importCount.let { count ->
-            pluralTextResource(Res.plurals.import_review_confirm, count, count.grouped())
+            pluralTextResource(if (isAboutOthers && count > 0) Res.plurals.import_preview_confirm_others else Res.plurals.import_review_confirm, count, count.grouped())
         }
     }
     val isWriting = isPrimary && importPreview.isWriting

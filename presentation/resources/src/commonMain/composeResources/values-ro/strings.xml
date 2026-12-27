@@ -349,6 +349,11 @@
     <string name="import_preview_name_taken_choice">Nume ocupat: %1$s</string>
     <string name="import_preview_left_out">Omis din import</string>
     <string name="import_preview_already_there">Deja în bibliotecă, nimic de importat</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">Importă %1$d alt fișier</item>
+        <item quantity="few">Importă alte %1$d fișiere</item>
+        <item quantity="other">Importă alte %1$d de fișiere</item>
+    </plurals>
     <string name="import_preview_import">Importă</string>
     <string name="import_preview_import_as_copy">Importă ca o copie</string>
     <string name="import_preview_importing">Se importă cântecul</string>

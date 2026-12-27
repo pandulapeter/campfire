@@ -28,23 +28,17 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -77,9 +71,7 @@ import com.pandulapeter.campfire.presentation.resources.import_preview_name_take
 import com.pandulapeter.campfire.presentation.resources.import_preview_shared_update
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.import_review_parts_left_out
-import com.pandulapeter.campfire.presentation.ui.components.controls.segmentShape
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
-import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewAction
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewPage
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewPageChoice
@@ -187,6 +179,7 @@ private fun PreviewCard(
         buttons = {
             ImportPreviewButtons(
                 importPreview = shown,
+                currentPage = currentPage,
                 isAddingToReview = isAddingToReview,
                 onAction = onAction,
             )
@@ -201,7 +194,16 @@ private fun PreviewMessage(
     onChosenChange: (ImportEntryKey, Boolean) -> Unit,
     onResolutionSelected: (ImportEntryKey, ImportConflictResolution) -> Unit,
 ) = Column {
-    MessageTitle(isLeftOut = importPreview.pages.getOrNull(currentPage)?.let { isLeftOut(it, importPreview) } == true)
+    AnimatedContent(
+        targetState = importPreview.isPageInLibrary(currentPage),
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+    ) { isInLibrary ->
+        if (isInLibrary) {
+            TitleText(text = stringResource(Res.string.import_preview_already_there), isSaid = true)
+        } else {
+            MessageTitle(isLeftOut = importPreview.pages.getOrNull(currentPage)?.let { isLeftOut(it, importPreview) } == true)
+        }
+    }
     // The page's own line and choices change with the page, as the title in the bar above does.
     AnimatedContent(
         targetState = importPreview.pages.getOrNull(currentPage),
@@ -258,6 +260,10 @@ private fun TitleText(
 /** Whether any page's message ends in the choice between keeping both and replacing ([ResolutionChoice]): the buttons keep their place from page to page. */
 private val ImportPreviewState.hasResolutionChoice
     get() = preview.isReviewPager && pages.any { importPreviewPageChoiceOf(it.entry, it.key, review.choices) is ImportPreviewPageChoice.NameTaken }
+
+/** Whether the library holds the song of [page] as it is, so that an import of the review is only ever about the others. */
+internal fun ImportPreviewState.isPageInLibrary(page: Int) =
+    preview.isReviewPager && pages.getOrNull(page)?.entry?.status == ImportPlan.Status.IDENTICAL
 
 /** Whether the page's song is unticked over the review, which the title says in place of its own. */
 private fun isLeftOut(page: ImportPreviewPage, importPreview: ImportPreviewState) = importPreview.preview.isReviewPager &&
@@ -381,7 +387,8 @@ private fun PageChoice(
     onResolutionSelected: (ImportEntryKey, ImportConflictResolution) -> Unit,
 ) {
     val leftOutParts = leftOutPartsText(page.entry)
-    if (!importPreview.preview.isReviewPager && page.entry.status != ImportPlan.Status.CONFLICTING && leftOutParts == null) return
+    val hasChoice = if (importPreview.preview.isReviewPager) page.entry.status != ImportPlan.Status.IDENTICAL else page.entry.status == ImportPlan.Status.CONFLICTING
+    if (!hasChoice && leftOutParts == null) return
     Column(
         modifier = Modifier.padding(top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -394,7 +401,8 @@ private fun PageChoice(
             return@Column
         }
         when (val choice = importPreviewPageChoiceOf(page.entry, page.key, importPreview.review.choices)) {
-            ImportPreviewPageChoice.AlreadyInLibrary -> MessageLine(stringResource(Res.string.import_preview_already_there))
+            // The title says it.
+            ImportPreviewPageChoice.AlreadyInLibrary -> Unit
             is ImportPreviewPageChoice.New -> IncludeToggle(isChosen = choice.isChosen, onChosenChange = { onChosenChange(page.key, it) })
 
             is ImportPreviewPageChoice.NameTaken -> {
@@ -445,45 +453,6 @@ private fun IncludeToggle(
         text = stringResource(Res.string.import_preview_include),
         style = MaterialTheme.typography.labelLarge,
     )
-}
-
-/**
- * Keep both and Replace side by side, so that which one the review's Import does is plain without opening anything. The
- * chosen one is filled with the primary colour, since the segmented buttons' own fill is the card's colour.
- */
-@Composable
-private fun ResolutionChoice(
-    modifier: Modifier = Modifier,
-    resolution: ImportConflictResolution,
-    onResolutionSelected: (ImportConflictResolution) -> Unit,
-) = SingleChoiceSegmentedButtonRow(modifier = modifier) {
-    val options = listOf(
-        ImportConflictResolution.KEEP_BOTH to stringResource(Res.string.import_conflicts_keep_both),
-        ImportConflictResolution.REPLACE to stringResource(Res.string.import_conflicts_replace),
-    )
-    options.forEachIndexed { index, (value, label) ->
-        SegmentedButton(
-            selected = value == resolution,
-            onClick = { onResolutionSelected(value) },
-            shape = segmentShape(index = index, count = options.size),
-            colors = SegmentedButtonDefaults.colors(
-                activeContainerColor = MaterialTheme.colorScheme.primary,
-                activeContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-            // The fill marks the choice, and the check mark would take the room a label needs on a phone.
-            icon = {},
-            label = {
-                Text(
-                    // The row is as wide as its segments' least widths, which a label gives as its longest word's.
-                    modifier = Modifier.width(IntrinsicSize.Max),
-                    text = label,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
-                )
-            },
-        )
-    }
 }
 
 /** The pill's room before the box, which the pill takes out of the card's own padding (16 dp) to keep the box aligned. */

@@ -349,6 +349,11 @@
     <string name="import_preview_name_taken_choice">Назва зайнята: %1$s</string>
     <string name="import_preview_left_out">Пропущено під час імпорту</string>
     <string name="import_preview_already_there">Уже є в бібліотеці, нічого імпортувати</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">Імпортувати %1$d інший файл</item>
+        <item quantity="few">Імпортувати %1$d інші файли</item>
+        <item quantity="other">Імпортувати %1$d інших файлів</item>
+    </plurals>
     <string name="import_preview_import">Імпортувати</string>
     <string name="import_preview_import_as_copy">Імпортувати як копію</string>
     <string name="import_preview_importing">Імпорт пісні</string>

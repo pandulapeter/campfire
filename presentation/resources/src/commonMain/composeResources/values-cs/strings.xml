@@ -346,6 +346,11 @@
     <string name="import_preview_name_taken_choice">Název obsazen: %1$s</string>
     <string name="import_preview_left_out">Vynecháno z importu</string>
     <string name="import_preview_already_there">Už je v knihovně, není co importovat</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">Importovat %1$d další soubor</item>
+        <item quantity="few">Importovat %1$d další soubory</item>
+        <item quantity="other">Importovat %1$d dalších souborů</item>
+    </plurals>
     <string name="import_preview_import">Importovat</string>
     <string name="import_preview_import_as_copy">Importovat jako kopii</string>
     <string name="import_preview_importing">Importování písně</string>

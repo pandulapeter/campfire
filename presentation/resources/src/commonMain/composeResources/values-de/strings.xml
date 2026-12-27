@@ -304,6 +304,10 @@
     <string name="import_preview_name_taken_choice">Name schon vergeben: %1$s</string>
     <string name="import_preview_left_out">Vom Import ausgenommen</string>
     <string name="import_preview_already_there">Schon in deiner Bibliothek, nichts zu importieren</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">%1$d andere Datei importieren</item>
+        <item quantity="other">%1$d andere Dateien importieren</item>
+    </plurals>
     <string name="import_preview_import">Importieren</string>
     <string name="import_preview_import_as_copy">Als Kopie importieren</string>
     <string name="import_preview_importing">Song wird importiert</string>

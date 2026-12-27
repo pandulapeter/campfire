@@ -304,6 +304,10 @@
     <string name="import_preview_name_taken_choice">A név foglalt: %1$s</string>
     <string name="import_preview_left_out">Kimarad az importálásból</string>
     <string name="import_preview_already_there">Már megvan a könyvtáradban, nincs mit importálni</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">%1$d másik fájl importálása</item>
+        <item quantity="other">%1$d másik fájl importálása</item>
+    </plurals>
     <string name="import_preview_import">Importálás</string>
     <string name="import_preview_import_as_copy">Importálás másolatként</string>
     <string name="import_preview_importing">A dal importálása folyamatban</string>

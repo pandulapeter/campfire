@@ -304,6 +304,10 @@
     <string name="import_preview_name_taken_choice">Nombre en uso: %1$s</string>
     <string name="import_preview_left_out">Excluida de la importación</string>
     <string name="import_preview_already_there">Ya está en tu biblioteca, nada que importar</string>
+    <plurals name="import_preview_confirm_others">
+        <item quantity="one">Importar %1$d archivo más</item>
+        <item quantity="other">Importar %1$d archivos más</item>
+    </plurals>
     <string name="import_preview_import">Importar</string>
     <string name="import_preview_import_as_copy">Importar como copia</string>
     <string name="import_preview_importing">Importando la canción</string>
