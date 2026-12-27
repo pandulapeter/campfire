@@ -273,7 +273,8 @@ internal object PageTextCrop {
     /**
      * [page] converted ([convertedAsRead]) under the names it states itself ([CroppedPage.stated]) where another title, or
      * no artist, was read. An artist printed beside the right title stays, as it is spelled with more care than the page's
-     * data, which may name the writer; and so does whatever ChordPro names itself.
+     * data, which may name the writer; so do both where the page's own title names them and the stated one is another's of
+     * which only words of the read title are, a song the page links to; and so does whatever ChordPro names itself.
      */
     fun converted(page: CroppedPage): ConvertedPage? {
         val converted = convertedAsRead(page) ?: return null
@@ -283,13 +284,22 @@ internal object PageTextCrop {
         val artist = metadata.artist?.ifBlank { null } ?: converted.artist
         val isTitleRead = title != null && stated.isSameTitle(title)
         if (isTitleRead && (artist != null || stated.artist == null)) return converted
-        val named = PageTitle(title = if (isTitleRead) title else stated.title, artist = stated.artist ?: artist?.takeUnless(stated::isSameTitle))
-        val song = convert(page, page.body ?: page.text, guessesTitle = false, knownTitle = named)?.flatMap(ChordProSplitter::split)?.singleOrNull() ?: return converted
+        val read = title?.let { PageTitle(it, artist) }
+        val isReadNamed = read != null && page.pageTitle != null && read.isNamedBy(page.pageTitle)
+        val isAnothers = artist != null && stated.artist?.let(PageTitle(artist, null)::isSameTitle) == false
+        if (isReadNamed && isAnothers && PageTitle(stated.title, null).isNamedBy(title)) return converted
+        // A title read as the artist was read the wrong way round, and what was read as the title is then the artist.
+        val isSwapped = isReadNamed && artist?.let(stated::isSameTitle) == true && !PageTitle(stated.title, null).isNamedBy(title)
+        val named = PageTitle(title = if (isTitleRead) title else stated.title, artist = stated.artist ?: if (isSwapped) title else artist?.takeUnless(stated::isSameTitle))
+        // With no line known to head the song, the text still opens with the heading the title was read from, which only
+        // the converter that read it leaves out.
+        val songs = if (page.body == null && isReadNamed) converted.songs else convert(page, page.body ?: page.text, guessesTitle = false, knownTitle = named)
+        val song = songs?.flatMap(ChordProSplitter::split)?.singleOrNull() ?: return converted
         val declared = ChordProParser.parseMetadata(song)
         val fields = buildMap {
             if (page.tempo != null && declared.tempo.isNullOrBlank()) put(ChordProMetadataFields.Field.TEMPO, page.tempo.toString())
             if (!declared.title.isNullOrBlank()) put(ChordProMetadataFields.Field.TITLE, named.title)
-            if (!declared.artist.isNullOrBlank()) named.artist?.let { put(ChordProMetadataFields.Field.ARTIST, it) }
+            if (!declared.artist.isNullOrBlank()) put(ChordProMetadataFields.Field.ARTIST, named.artist.orEmpty())
         }
         return ConvertedPage(songs = listOf(if (fields.isEmpty()) song else ChordProMetadataFields.set(song, fields)), title = named.title, artist = named.artist)
     }

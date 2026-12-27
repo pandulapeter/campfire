@@ -29,6 +29,26 @@ class PageStatedTitleTest {
     }
 
     @Test
+    fun `of several stated songs the page’s title names the one that is its own is chosen`() {
+        val page = "Lantern Hill Chords by Dana Levi"
+        assertEquals("Lantern Hill" to "Dana Levi", stated(page, "Hill" to "The Invented Band", "Lantern Hill" to "Dana Levi"))
+        assertEquals("Lantern Hill" to "Dana Levi", stated(page, "Lantern Hill" to "The Invented Band", "Lantern Hill" to "Dana Levi"))
+        // Neither a word of the artist nor one of the site is the song, however much longer than its own title.
+        val own = "Run" to "The Invented Band"
+        assertEquals(own, stated("Run Chords by The Invented Band | Songs for Guitar", own, "Invented" to "Dana Levi", "The Invented Band" to "Dana Levi", "Songs" to "Dana Levi"))
+        assertEquals("Run" to null, stated("Run Chords by The Invented Band", "Invented" to null, "Run" to null))
+    }
+
+    @Test
+    fun `a song named after its artist is the page’s only where the page’s title means the song`() {
+        val named = "The Invented Band" to "The Invented Band"
+        assertEquals("Riverlight" to "The Invented Band", stated("Riverlight Chords by The Invented Band", named, "Riverlight" to "The Invented Band"))
+        assertNull(stated("Riverlight Chords by The Invented Band", named))
+        assertEquals(named, stated("The Invented Band Chords by The Invented Band", named))
+        assertEquals(named, stated("The Invented Band Chords | Songbook", named))
+    }
+
+    @Test
     fun `the page’s words are left out of a stated name but never out of a title that ends in them`() {
         assertEquals("Riverlight" to "Dana Levi", stated("Riverlight Chords by DANA LEVI | Tuner", "Riverlight chords by Dana Levi" to "Dana Levi"))
         assertEquals("Riverlight" to "Dana Levi", stated("Riverlight Chords by Dana Levi", "Riverlight chords by Dana Levi" to null))

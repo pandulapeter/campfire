@@ -451,6 +451,50 @@ class PageTextCropTest {
         assertEquals("Lantern Hill" to "Dána Levi", converted("Lantern Hill Chords by Dána Levi", StatedSong("Lantern Hill", "A Writer")).names())
     }
 
+    @Test
+    fun `a page that states only a song it links to keeps the names read from its heading`() = runTest {
+        val converted = PageTextCrop.cropped(
+            text = "Menu\nLantern Hill Chords by Dana Levi\n\nEm7      G\nLanterns swing along the hill\n\nMenu",
+            marks = null,
+            cropper = FakePageCropper { songLines(3, 4, titleLine = 1, headerLines = listOf(1)) },
+            logger = Logger { },
+            pageTitle = "Lantern Hill Chords by Dana Levi | Songbook",
+            statedSongs = listOf(StatedSong("Hill", "The Invented Band")),
+        )?.let(PageTextCrop::converted)!!
+        val metadata = ChordProParser.parseMetadata(converted.songs.single())
+        assertEquals("Lantern Hill" to "Dana Levi", (metadata.title ?: converted.title) to (metadata.artist ?: converted.artist))
+    }
+
+    @Test
+    fun `a heading only the converter read is no lyric of a song the page states`() = runTest {
+        val converted = PageTextCrop.cropped(
+            text = "Menu\nPieśń Lantern Hill\n\nEm7      G\nLanterns swing along the hill\n\nMenu",
+            marks = null,
+            cropper = FakePageCropper { songLines(1, 3, 4) },
+            logger = Logger { },
+            pageTitle = "Pieśń Lantern Hill | Songbook",
+            statedSongs = listOf(StatedSong("Lantern Hill", "Dana Levi")),
+        )?.let(PageTextCrop::converted)!!
+        val song = converted.songs.single()
+        val metadata = ChordProParser.parseMetadata(song)
+        assertEquals("Lantern Hill" to "Dana Levi", (metadata.title ?: converted.title) to (metadata.artist ?: converted.artist))
+        assertEquals("[Em7]Lanterns [G]swing along the hill", song.lines().filterNot { it.startsWith("{") || it.isBlank() }.joinToString("\n"))
+    }
+
+    @Test
+    fun `two names read the wrong way round are turned by the title a page states without an artist`() = runTest {
+        val converted = PageTextCrop.cropped(
+            text = "Menu\nLantern Hill - Dana Levi\n\nEm7      G\nLanterns swing along the hill\n\nMenu",
+            marks = null,
+            cropper = FakePageCropper { songLines(1, 3, 4) },
+            logger = Logger { },
+            pageTitle = "Lantern Hill - Dana Levi | Songbook",
+            statedSongs = listOf(StatedSong("Lantern Hill", null)),
+        )?.let(PageTextCrop::converted)!!
+        val metadata = ChordProParser.parseMetadata(converted.songs.single())
+        assertEquals("Lantern Hill" to "Dana Levi", (metadata.title ?: converted.title) to (metadata.artist ?: converted.artist))
+    }
+
     private fun marks(isLink: Boolean, isNewBlock: Boolean = false, isRightToLeft: Boolean? = null) = PageLineMarks(
         size = 1f,
         isBold = false,

@@ -34,11 +34,14 @@ public data class PageTitle(
     /** Whether this title and [other] are the same words, however each is written. */
     public fun isSameTitle(other: String): Boolean = PageHeading.comparable(title) == PageHeading.comparable(other)
 
+    /** Whether the page's own title [pageTitle] holds this title, and this artist where there is one, word for word. */
+    public fun isNamedBy(pageTitle: String): Boolean = PageStatedTitle.isNamed(this, pageTitle)
+
     public companion object {
 
         /**
-         * The song a page states in its own data for search engines, of the ones [stated] there in the page's order: the
-         * first that the page's own title [pageTitle] names too ([PageStatedTitle]); null where it names none of them.
+         * The song a page states in its own data for search engines, of the ones [stated] there: the one that the page's
+         * own title [pageTitle] names too ([PageStatedTitle]); null where it names none of them.
          */
         public fun ofStated(stated: List<PageTitle>, pageTitle: String): PageTitle? = PageStatedTitle.of(stated, pageTitle)
 
