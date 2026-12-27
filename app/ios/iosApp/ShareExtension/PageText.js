@@ -1256,13 +1256,16 @@ function readPage() {
             return value && typeof value === 'object' ? nameOf(value.name) : '';
         };
         const visit = (node) => {
-            if (!node || typeof node !== 'object' || songs.length >= 8) return;
+            if (!node || typeof node !== 'object' || songs.length >= 50) return;
             const isSong = [].concat(node['@type']).some((type) => /(?:^|\/)(?:MusicRecording|MusicComposition|SheetMusic)$/.test(type));
             const title = isSong ? nameOf(node.name) : '';
             if (title && title.length <= 300) {
                 const recorded = [].concat(node.recordedAs).map((recording) => recording && recording.byArtist);
-                const artist = [node.byArtist, recorded, node.author, node.creator, node.composer].map(nameOf).find((name) => name) || '';
-                songs.push({title: title, artist: artist.length <= 300 ? artist : ''});
+                // The author of the page's data is often the site itself.
+                const isSite = (value) => [].concat(value && value['@type']).some((type) => /(?:^|\/)(?:Organization|WebSite)$/.test(type));
+                const credited = [node.author, node.creator].map((value) => [].concat(value).filter((one) => !isSite(one)));
+                const artist = [node.byArtist, recorded, ...credited, node.composer].map(nameOf).find((name) => name) || '';
+                songs.push({title: title, artist: artist.length <= 300 && !/&[a-z]+;/i.test(artist) ? artist : ''});
             }
             Object.values(node).forEach(visit);
         };

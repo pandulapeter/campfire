@@ -39,6 +39,18 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a page’s own song is read behind the many it links to and neither the site nor a broken name is its artist`() {
+        fun data(json: String) = "<script type=\"application/ld+json\">$json</script><p>Am</p>"
+        val links = (1..20).joinToString(",") { """{"@type":"MusicRecording","name":"Link $it"}""" }
+        assertTrue(songsOf(data("""[$links,{"@type":"MusicRecording","name":"Lantern Hill"}]""")).endsWith("Lantern Hill / "))
+        val site = """{"@type":"Organization","name":"Songbook"}"""
+        assertEquals("Lantern Hill / ", songsOf(data("""{"@type":"MusicComposition","name":"Lantern Hill","author":$site}""")))
+        assertEquals("Lantern Hill / Dana Levi", songsOf(data("""{"@type":"MusicComposition","name":"Lantern Hill","author":[$site,{"@type":["Thing","Person"],"name":"Dana Levi"}]}""")))
+        assertEquals("Lantern Hill / Dana Levi", songsOf(data("""{"@type":"MusicComposition","name":"Lantern Hill","author":$site,"composer":"Dana Levi"}""")))
+        assertEquals("Lantern Hill / ", songsOf(data("""{"@type":"MusicRecording","name":"Lantern Hill","byArtist":"Ren&eacute;e"}""")))
+    }
+
+    @Test
     fun `a chord in a box lifted over a zero-width anchor inside a word is written whole in a chord row over its syllable`() {
         val text = snapshotTextOf(
             """
