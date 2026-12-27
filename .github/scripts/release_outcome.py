@@ -34,7 +34,8 @@ a fix on main reaches it, and a test that passed on a later try is never repeate
    README's images likewise, from the run that framed them, rendered again (twice at most) where no run framed them.
 
 The switches come from the release-plan artifact publish-all.yml's prepare job left; a run without one stopped before
-any test (unreadable notes, a wrong version) and is left alone.
+any test (unreadable notes, a wrong version) and is left alone. A store whose submission the release's description has
+switched off since (`submit: false`) is not submitted to: that is how one is held back after the release started.
 """
 
 import argparse
@@ -47,6 +48,7 @@ import zipfile
 from datetime import datetime, timedelta, timezone
 
 from job_verdict import FAILED, PASSED, RUNNING, expected_tests, outcome, tests_verdict, units
+from release_description import SWITCH
 from unacquired_jobs import NOT_SETTLED
 
 GIVE_UP_AFTER = timedelta(hours=24)
@@ -118,6 +120,13 @@ def store_inputs(store, tag, plan, screenshots_run, attempts):
     return inputs
 
 
+def without_held_back(plan, description):
+    """The plan without the submissions the description switches off now; it never switches one on."""
+    held = {f"{store.replace('-', '_')}_submit": "false" for store, switch, value in SWITCH.findall(description)
+            if switch == "submit" and value.lower() == "false"}
+    return {**plan, **{key: value for key, value in held.items() if key in plan}}
+
+
 def images_run(repo, run, tag, wanted):
     """The run whose artifacts hold every wanted one, the release's own first; and the dispatched renders."""
     if wanted <= repo.artifacts(run["id"]):
@@ -142,6 +151,7 @@ def next_step(repo, now):
     if plan is None:
         return "finished", []
     tag, created = run["head_branch"], run["created_at"]
+    plan = without_held_back(plan, repo.description(tag))
     release_jobs = repo.jobs(run["id"], run["run_attempt"])
 
     sources = []
@@ -234,6 +244,9 @@ class GitHub:
         archive = subprocess.run(["gh", "api", f"repos/{self.repository}/actions/artifacts/{found}/zip"], check=True, capture_output=True).stdout
         with zipfile.ZipFile(io.BytesIO(archive)) as file:
             return json.loads(file.read("plan.json"))
+
+    def description(self, tag):
+        return json.loads(self.get(f"releases/tags/{tag}"))["body"] or ""
 
     def dispatched(self, workflow, since, title=None, head_sha=None):
         lines = self.get(f"actions/workflows/{workflow}/runs?event=workflow_dispatch&created=%3E%3D{since}&per_page=100",

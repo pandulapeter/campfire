@@ -50,10 +50,11 @@ class Repo:
     """The API as next_step asks it, with one release run (id 1) and whatever was dispatched since."""
 
     def __init__(self, release_jobs, *, conclusion="failure", status="completed", created="2026-12-03T10:00:00Z", plan=PLAN,
-                 artifacts=(), dispatched=()):
+                 artifacts=(), dispatched=(), description=""):
         self.run = {"id": 1, "run_attempt": 1, "status": status, "conclusion": conclusion, "created_at": created,
                     "head_branch": "6.1.0", "head_sha": "abc"}
         self.release_jobs, self.plan_, self.artifacts_ = release_jobs, plan, {1: set(artifacts)}
+        self.description_ = description
         self.runs = {}  # workflow: [run]
         self.run_jobs = {1: release_jobs}
         for index, (workflow, run_jobs, extra) in enumerate(dispatched, start=2):
@@ -62,6 +63,9 @@ class Repo:
             self.runs.setdefault(workflow, []).append(run)
             self.run_jobs[index] = run_jobs
             self.artifacts_[index] = set(extra.get("artifacts", ()))
+
+    def description(self, tag):
+        return self.description_
 
     def latest_release(self):
         return self.run
@@ -157,6 +161,15 @@ class NextStepTest(unittest.TestCase):
                           "publish-ios.yml": {"release_tag": "6.1.0", "submit": "false", "listings": "true", "upload": "true", "screenshots_run": ""}},
                          {action["workflow"]: action["inputs"] for action in actions})
         self.assertEqual({MAIN_REF}, {action["ref"] for action in actions})
+
+    def test_a_submission_the_description_switches_off_later_is_held_back_and_none_is_switched_on(self):
+        jobs = passed_tests() + [entry for entry in store_jobs() if not entry["name"].startswith(("Android", "iOS", "macOS"))]
+        description = "<!-- mac-app-store submit: false -->\n<!-- app-store submit: true -->"
+        _, actions = self.next_step(Repo(jobs, description=description))
+        submits = {action["workflow"]: action["inputs"].get("submit") for action in actions}
+        self.assertEqual("false", submits["publish-macos.yml"])
+        self.assertEqual("false", submits["publish-ios.yml"])
+        self.assertEqual("true", submits["publish-android.yml"])
 
     def test_an_app_store_build_already_uploaded_is_not_built_again(self):
         steps = [{"name": "Set up job", "conclusion": "success"}, {"name": WAITING_STEP, "conclusion": "failure"}]
