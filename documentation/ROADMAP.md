@@ -21,9 +21,9 @@ What's planned for Campfire, grouped by area.
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 - **The website after the Settings redesign**, with the release that ships it: sync, Sync preferences, and shared links are
-  now under Settings → Sync, no longer Settings → Library (import, export, storage, and recently deleted songs stay there).
-  The home page, the privacy policy, the support pages, and every language's `i18n` file still say Library, and the sync
-  guide's screenshot (`guide-sync-devices`) shows the old tabs, as may any other picture of Settings.
+  now under Settings → Sync, no longer Settings → Library (importing, deleting the library, and Recently deleted stay
+  there). The sync guide (`support/sync-devices`) and the privacy policy's "Stop sharing everything" still say Library, in
+  every language (`i18n`), and the guide's picture (`guide-sync-devices`) shows the old tabs.
 
 ## Long-term
 
