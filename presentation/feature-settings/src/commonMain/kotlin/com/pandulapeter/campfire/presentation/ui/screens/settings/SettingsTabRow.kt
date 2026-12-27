@@ -20,6 +20,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.controls.IndicatorSpan
 import com.pandulapeter.campfire.presentation.ui.components.controls.pagerIndicatorSpan
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
@@ -66,9 +68,13 @@ internal fun SettingsTabRow(
     endPadding: Dp,
     onTabSelected: (SettingsTab) -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth().clipToBounds()) {
+    // A tab whose feature was just switched off is drawn until it has shrunk away, but the pager no longer has it, so the
+    // row's own indices are not the pager's.
+    val presences = rememberSettingsTabPresences(tabs)
+    val selectedIndex = presences.indexOfFirst { it.tab == selectedTab }.coerceAtLeast(0)
     PrimaryScrollableTabRow(
         modifier = Modifier.overflowNarrowerInset(startPadding = startPadding, endPadding = endPadding),
-        selectedTabIndex = tabs.indexOf(selectedTab).coerceAtLeast(0),
+        selectedTabIndex = selectedIndex,
         scrollState = scrollState,
         containerColor = Color.Transparent,
         edgePadding = maxOf(startPadding, endPadding),
@@ -78,34 +84,42 @@ internal fun SettingsTabRow(
                     val span = pagerIndicatorSpan(
                         position = indicatorPosition(),
                         // Under the tab's name rather than across the whole tab, as Material's own indicator is.
-                        spans = tabPositions.map { IndicatorSpan(start = (it.left + (it.width - it.contentWidth) / 2).toPx(), width = it.contentWidth.toPx()) },
+                        spans = tabPositions.filterIndexed { index, _ -> presences.getOrNull(index)?.isShown == true }
+                            .map { IndicatorSpan(start = (it.left + (it.width - it.contentWidth) / 2).toPx(), width = it.contentWidth.toPx()) },
                     )
                     val width = span?.width?.roundToInt() ?: 0
                     val placeable = measurable.measure(Constraints(minWidth = width, maxWidth = width, maxHeight = constraints.maxHeight))
                     // The row centers what this reports inside the selected tab on its own, so that centering is taken
                     // back off the span, which is measured from the start of the row. Both are logical, as the tab
                     // positions and the pager's position are, and placeRelative mirrors them in a right-to-left row.
-                    val rowOffset = tabPositions.getOrNull(tabs.indexOf(selectedTab))?.let { ((it.width - it.contentWidth) / 2).toPx() } ?: 0f
+                    val rowOffset = tabPositions.getOrNull(selectedIndex)?.let { ((it.width - it.contentWidth) / 2).toPx() } ?: 0f
                     layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(((span?.start ?: 0f) - rowOffset).roundToInt(), 0) }
                 },
                 width = Dp.Unspecified,
             )
         },
         divider = {},
+        // The tabs keep it themselves (collapsingTab): the row would hold one that is leaving at it.
+        minTabWidth = 0.dp,
     ) {
-        tabs.forEach { tab ->
-            Tab(
-                // Material's tab draws its hover and press feedback as a rectangle; the app's controls round theirs.
-                modifier = Modifier.clip(MaterialTheme.shapes.medium),
-                selected = tab == selectedTab,
-                onClick = { onTabSelected(tab) },
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                text = {
-                    BadgedBox(badge = { if (tab == badgedTab) Badge() }) {
-                        Text(text = label(tab), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                },
-            )
+        presences.forEach { item ->
+            key(item.tab) {
+                Tab(
+                    // Material's tab draws its hover and press feedback as a rectangle; the app's controls round theirs.
+                    modifier = Modifier
+                        .collapsingTab(presence = item.presence, minWidth = TabRowDefaults.ScrollableTabRowMinTabWidth)
+                        .clip(MaterialTheme.shapes.medium),
+                    selected = item.tab == selectedTab,
+                    onClick = { onTabSelected(item.tab) },
+                    enabled = item.isShown,
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = {
+                        BadgedBox(badge = { if (item.tab == badgedTab) Badge() }) {
+                            Text(text = label(item.tab), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    },
+                )
+            }
         }
     }
 }
