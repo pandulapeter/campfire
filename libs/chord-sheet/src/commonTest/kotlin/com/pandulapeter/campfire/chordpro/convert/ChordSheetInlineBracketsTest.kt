@@ -72,6 +72,13 @@ class ChordSheetInlineBracketsTest {
     }
 
     @Test
+    fun `a chord in brackets whose name ends in parentheses is a chord like any other`() {
+        val song = ChordSheetConverter.convert(ChordSheet(listOf(page("Tin Lantern", "[Bb(add9)]Lantern in the [E7(#9)]window", "[C]Lantern on the [G]wall")))).single()
+
+        assertTrue("[Bb(add9)]Lantern in the [E7(#9)]window\n[C]Lantern on the [G]wall" in song, song)
+    }
+
+    @Test
     fun `a short song of chords spaced in brackets keeps them and loses its empty ones`() {
         val song = ChordSheetConverter.convert(ChordSheet(listOf(page("Tin Lantern", "[G] Lantern in the [D] window", "Lantern [] on the wall")))).single()
 

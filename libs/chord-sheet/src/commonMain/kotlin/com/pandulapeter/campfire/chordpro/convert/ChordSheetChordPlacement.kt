@@ -76,8 +76,9 @@ internal object ChordSheetChordPlacement {
         for (bracket in ChordProDirectives.brackets(text)) {
             val name = bracket.content.trim('(', ')', ',', ' ', '\'', '*')
             // A sheet's own signs (`[F♯]`) are written the way the song's other chords are.
-            if (chord(bracket.content)) chordName(bracket.content).takeIf { it.length == bracket.content.length }?.forEachIndexed { index, char -> restored[bracket.range.first + 1 + index] = char }
-            if (bracket.content.startsWith(ANNOTATION_MARKER) || name.none(Char::isLetter) || name.length == 1 || name in noChord || chord(name)) {
+            val isChord = chord(bracket.content)
+            if (isChord) chordName(bracket.content).takeIf { it.length == bracket.content.length }?.forEachIndexed { index, char -> restored[bracket.range.first + 1 + index] = char }
+            if (isChord || bracket.content.startsWith(ANNOTATION_MARKER) || name.none(Char::isLetter) || name.length == 1 || name in noChord || chord(name)) {
                 restored[bracket.range.first] = '['
                 restored[bracket.range.last] = ']'
             }
