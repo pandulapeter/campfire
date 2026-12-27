@@ -25,7 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.title
 
 /**
  * [source] with each song's suggested scales put in words where they are printed ([isShown]), in the app's language and
- * the reader's [notation], each row titled as the song's Scales section titles it: the words are resources the layout,
+ * the reader's [notation], each row titled as the song's Scales section titles it, its sections numbered where the sheet's are
+ * ([areSectionsNumbered]): the words are resources the layout,
  * which runs off the composition, cannot read. The same instance while the words are, so that a layout already made from
  * it stays current.
  */
@@ -33,11 +34,12 @@ import com.pandulapeter.campfire.presentation.ui.songView.title
 internal fun rememberPrintScales(
     source: PrintSource?,
     isShown: Boolean,
+    areSectionsNumbered: Boolean,
     notation: ChordNotation,
 ): PrintSource? {
     val other = stringResource(Res.string.song_details_scales_other)
     val unheld = stringResource(Res.string.song_details_scales_unheld)
-    val rows = if (source == null || !isShown) null else source.songs.map { song -> printScaleRowsOf(song.scaleGroups, notation, other, unheld) }
+    val rows = if (source == null || !isShown) null else source.songs.map { song -> printScaleRowsOf(if (areSectionsNumbered) song.numberedScaleGroups else song.scaleGroups, notation, other, unheld) }
     return remember(source, rows) {
         if (source == null || rows == null) source else source.copy(songs = source.songs.mapIndexed { index, song -> song.copy(scales = rows[index]) })
     }

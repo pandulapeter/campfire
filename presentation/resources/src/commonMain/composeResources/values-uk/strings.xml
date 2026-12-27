@@ -653,7 +653,7 @@
     <string name="settings_chord_change_lines">Лінії на зміні акордів</string>
     <string name="settings_chord_change_lines_description">Тонка лінія від кожного акорду вниз крізь текст, там, де акорд змінюється. Найкорисніша в піснях, що пишуться справа наліво.</string>
     <string name="settings_chord_diagrams">Діаграми акордів</string>
-    <string name="settings_chord_diagrams_description">Показувати, як грати кожен акорд пісні, поруч із піснею та в її PDF.</string>
+    <string name="settings_chord_diagrams_description">Показувати, як грати кожен акорд пісні, поруч із піснею.</string>
     <string name="settings_chord_degrees">Ступені акордів</string>
     <string name="settings_chord_degrees_description">Позначати на кожній діаграмі ступінь тональності пісні, на якому побудовано акорд, наприклад V7 поруч із G7.</string>
     <string name="settings_chord_names">Назви акордів з каподастром</string>

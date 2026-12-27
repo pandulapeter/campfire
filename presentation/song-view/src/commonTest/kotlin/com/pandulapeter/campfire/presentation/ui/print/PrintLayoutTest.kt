@@ -660,7 +660,7 @@ internal class PrintLayoutTest {
         val unnamed = ChordProBlock.Section(SectionType.Verse, null, lyrics(2, "Plain"))
         val named = ChordProBlock.Section(SectionType.Verse, "Verse 2", lyrics(2, "Named"))
         val paragraph = ChordProBlock.Section(SectionType.Paragraph, null, lyrics(2, "Loose"))
-        val texts = layout(source(song(emptyList(), listOf(unnamed, named, paragraph)))).pages.flatMap { it.texts }
+        val texts = layout(source(song(emptyList(), listOf(unnamed, named, paragraph))), PrintSettings(showSectionNumbers = false)).pages.flatMap { it.texts }
         assertEquals(1, texts.count { it.text == "Verse" && it.style.bold })
         assertEquals(1, texts.count { it.text == "Verse 2" && it.style.bold })
         assertTrue(texts.first { it.text == "Verse" }.y < texts.first { it.text == "Plain 1" }.y)
@@ -1035,7 +1035,7 @@ internal class PrintLayoutTest {
 
     @Test fun `a second name is printed on a line over its name - the same line for every cell`() = runTest {
         val chords = listOf(guitarChord("5").copy(letterName = "G"), guitarChord("G7").copy(degree = "V7"), guitarChord("Xyz"))
-        val texts = layout(source(song(lyrics(1)).copy(chords = chords)), PrintSettings(showChordDiagrams = true)).pages.single().texts
+        val texts = layout(source(song(lyrics(1)).copy(chords = chords)), PrintSettings(showChordDiagrams = true, showChordDegrees = true)).pages.single().texts
         val names = listOf("5", "G7", "Xyz").map { name -> texts.single { it.text == name } }
         val seconds = listOf("G", "V7").map { second -> texts.single { it.text == second } }
         assertEquals(1, names.map { it.y }.distinct().size)
@@ -1139,15 +1139,9 @@ internal class PrintLayoutTest {
 
     @Test fun `the feature switches leave out what they take away whatever the options say`() {
         val chosen = PrintSettings(showChords = true, showTabs = true, showChordDiagrams = true, showScales = true, showKey = true, showTempo = true)
-        // The sheet's own box is what the chords follow where the app hides them, and everything about them follows it.
-        assertEquals(chosen, chosen.withinFeatures(areChordsEnabled = false, areScaleSuggestionsEnabled = true, isMetronomeEnabled = true))
-        assertEquals(
-            chosen.copy(showChords = false, showTabs = false, showSheetMusic = false, showChordDiagrams = false, showScales = false, showKey = false),
-            chosen.copy(showChords = false).withinFeatures(areChordsEnabled = false, areScaleSuggestionsEnabled = true, isMetronomeEnabled = true),
-        )
-        assertEquals(chosen.copy(showScales = false), chosen.withinFeatures(areChordsEnabled = true, areScaleSuggestionsEnabled = false, isMetronomeEnabled = true))
-        assertEquals(chosen.copy(showTempo = false), chosen.withinFeatures(areChordsEnabled = true, areScaleSuggestionsEnabled = true, isMetronomeEnabled = false))
-        assertEquals(chosen, chosen.withinFeatures(areChordsEnabled = true, areScaleSuggestionsEnabled = true, isMetronomeEnabled = true))
+        assertEquals(chosen.copy(showScales = false), chosen.withinFeatures(areScalesEnabled = false, isMetronomeEnabled = true))
+        assertEquals(chosen.copy(showTempo = false), chosen.withinFeatures(areScalesEnabled = true, isMetronomeEnabled = false))
+        assertEquals(chosen, chosen.withinFeatures(areScalesEnabled = true, isMetronomeEnabled = true))
     }
 
     @Test fun `a hidden grid prints nothing - its section and heading neither`() = runTest {

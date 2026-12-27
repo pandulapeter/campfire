@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.selectShape
 
 /**
  * One row of a scale's chords under [title]: a cell per degree that stacks into a chord, its numeral over it while
- * [showsDegrees] (the Chord degrees switch, as in a song's Chords section and its PDF), drawn with
+ * [showsDegrees] (the Chord degrees switch, as in a song's Chords section), drawn with
  * the shape the songs draw it with, scrolling sideways where the sheet is narrower than seven cells, so that the triads
  * and the sevenths each stay one row the eye can run along.
  */

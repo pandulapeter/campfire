@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -58,11 +59,19 @@ internal class PrintLyricRows(
         annotationStyle: PrintStyle,
     ): PrintedLine {
         // A chord row's repeat counts and bar lines are read with its chords, so they go with them rather than with the comments.
-        val visible = line.copy(chords = line.chords.filter { if (it.isAnnotation && !it.isMark) options.showComments else options.showChords })
+        val visible = line.copy(
+            chords = line.chords.filter { if (it.isAnnotation && !it.isMark) options.showComments else options.showChords },
+            // Markup rather than a bold style, so that the text layer stays regular: a bold word that is a chord's name would be read back as one.
+            formatting = if (options.showLyricsBold) line.formatting + Formatting(start = 0, end = line.text.length, style = Formatting.Style.BOLD) else line.formatting,
+        )
         // Hiding a chord-only line must also remove the empty lyric row beneath it.
         if (line.chords.isNotEmpty() && visible.chords.isEmpty() && visible.text.isPrintBlank() && visible.pictures.isEmpty()) return PrintedLine(line, emptyList())
-        val rooms = visible.withPictureRooms(em = lyricStyle.size, paddingWidth = measure(" ", lyricStyle), columnWidth = lineWidth, marksPadding = true)
+        val rooms = visible.withPictureRooms(em = lyricStyle.size, paddingWidth = measure(" ", lyricStyle.ofWords()), columnWidth = lineWidth, marksPadding = true)
         if (visible.chords.isEmpty()) return layOut(rooms.line, rooms, lineWidth, lyricStyle, chordStyle, annotationStyle, missingPadding = null)
+        if (options.showChordsInline) {
+            val inline = PrintInlineChords(rooms, isRightToLeft = lyricStyle.isRightToLeft)
+            return layOut(inline.line, rooms, lineWidth, lyricStyle, chordStyle, annotationStyle, missingPadding = null, inline = inline)
+        }
         val extraPadding = mutableMapOf<Int, Int>()
         repeat(if (lyricStyle.isRightToLeft) MAX_PADDING_PASSES else 0) {
             val missingPadding = mutableMapOf<Int, Int>()
@@ -88,16 +97,30 @@ internal class PrintLyricRows(
         chordWidths = visible.chords.map { chord ->
             minOf(measure(chord.name, styleOf(chord, chordStyle, annotationStyle)), lineWidth)
         },
-        gap = measure(" ", lyricStyle),
-        paddingWidth = measure(" ", lyricStyle),
-        measureWidth = { measure(it, lyricStyle) },
+        gap = chordGapOf(lyricStyle),
+        paddingWidth = measure(" ", lyricStyle.ofWords()),
+        measureWidth = { measure(it, lyricStyle.ofWords()) },
         paragraphDirection = lyricStyle.direction ?: WritingDirection.LEFT_TO_RIGHT,
         marksPadding = true,
         extraPadding = extraPadding,
     )
 
+    /** The style the words are measured in, bold where every one of them is. */
+    private fun PrintStyle.ofWords() = copy(bold = options.showLyricsBold)
+
+    /** The least room between two chords of a row over words in [lyricStyle]. */
+    private fun chordGapOf(lyricStyle: PrintStyle) =
+        measure(" ", lyricStyle).let { if (options.showChordBackgrounds) maxOf(it, printChordBackgroundGap(lyricStyle.size)) else it }
+
+    /** The backgrounds of the chords' names among [parts], which are all that is set in [chordStyle]. */
+    private fun backgroundsOf(parts: List<Part>, chordStyle: PrintStyle) = if (options.showChordBackgrounds) {
+        parts.filter { it.style == chordStyle }.map { printChordBackground(it.x, it.y, width = measure(it.text, it.style), size = it.style.size) }
+    } else {
+        emptyList()
+    }
+
     /**
-     * The rows of [lyrics], the line of [rooms] padded. Where [missingPadding] is given, the first chord of each row that has
+     * The rows of [lyrics], the line of [rooms] padded, or with its chords written into it ([inline]). Where [missingPadding] is given, the first chord of each row that has
      * to move off its edge records there the padding it lacks, by the offset of that line's text it goes before.
      */
     private fun layOut(
@@ -108,6 +131,7 @@ internal class PrintLyricRows(
         chordStyle: PrintStyle,
         annotationStyle: PrintStyle,
         missingPadding: MutableMap<Int, Int>?,
+        inline: PrintInlineChords? = null,
     ): PrintedLine {
         val original = rooms.written
         val isRightToLeft = lyricStyle.isRightToLeft
@@ -121,7 +145,9 @@ internal class PrintLyricRows(
         var start = 0
         // One on a chord's name goes with it, whatever comments are printed beside it.
         val shownMarks = original.marks.filter { mark -> areMarksShown() && (!mark.isOnChord || options.showChords || original.chords.any { it.position == mark.position }) }
-        val marks = PrintLyricMarks(shownMarks, lyricStyle, rooms.placesIn(WordPlaces(rooms.line.chords.map { it.position }, lyrics.chords.map { it.position })), measureLyric, measure)
+        val places = inline?.places ?: rooms.placesIn(WordPlaces(rooms.line.chords.map { it.position }, lyrics.chords.map { it.position }))
+        val chordStarts = inline?.chordStarts.orEmpty()
+        val marks = PrintLyricMarks(shownMarks, lyricStyle, places, chordStarts, measureLyric, measure)
         val rows = buildList {
             fragments.forEachIndexed { fragmentIndex, fragment ->
                 val end = start + fragment.length
@@ -130,11 +156,14 @@ internal class PrintLyricRows(
                 val chords = chordIndices.map { lyrics.chords[it] }
                 val pictures = PrintLinePictures(lyrics, rooms.boxes, start until end, isLast = fragmentIndex == fragments.lastIndex, lyricStyle)
                 val offsets = chords.map { (it.position - start).coerceIn(0, fragment.length) } + pictures.offsets
-                val layout = if (measureLyric != null && (isRightToLeft || fragment.any { isStrongRtl(it.code) })) {
+                val isMeasured = measureLyric != null && (isRightToLeft || fragment.any { isStrongRtl(it.code) })
+                val fragmentStart = start
+                fun layoutOf(offsets: List<Int>) = if (measureLyric != null && isMeasured) {
                     measureLyric(fragment, lyricStyle, formatting, offsets)
                 } else {
-                    arithmeticLyricLayout(styledPieces(lyrics.formatting, start, fragment, lyricStyle), fragment.length, offsets, isRightToLeft, measure)
+                    arithmeticLyricLayout(styledPieces(lyrics.formatting, fragmentStart, fragment, lyricStyle), fragment.length, offsets, isRightToLeft, measure)
                 }
+                val layout = layoutOf(offsets)
                 val lyricX = if (isRightToLeft) lineWidth - layout.width else 0f
                 // Chords anchored at the same character are kept beside each other; if the chord run is wider than the
                 // column, extra chord-only rows keep every symbol readable.
@@ -170,7 +199,7 @@ internal class PrintLyricRows(
                                     ?.takeIf { it > index && !layout.anchors[it].isRightToLeft && rooms.line.text.leftToRightRunStart(positionOf(it), rowStart) == runStart }
                                     ?.let(::positionOf) ?: runStart
                             }
-                            missingPadding[before] = ceil(overlap / measure(" ", lyricStyle)).toInt()
+                            missingPadding[before] = ceil(overlap / measure(" ", lyricStyle.ofWords())).toInt()
                         }
                     }
                     var x = printChordLeft(lyricX + anchor.x, chordWidth, lineWidth, previousChordEdge, anchor.isRightToLeft, isRightToLeft)
@@ -192,32 +221,47 @@ internal class PrintLyricRows(
                     if (options.showChordChangeLines && !isChordsOnly && hasChordChangeLine(lyrics, chord)) {
                         val wantedLeft = lyricX + anchor.x - if (anchor.isRightToLeft) chordWidth else 0f
                         val isAtChange = names.size == 1 && chordStandsAtItsChange(x, wantedLeft)
-                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top = if (isAtChange) chordY + style.size * (TabEngraving.ASCENT_PER_EM - TabEngraving.CAP_HEIGHT_PER_EM) else null)
+                        val top = when {
+                            // From under the background, as on screen, whether or not the name was pushed along.
+                            options.showChordBackgrounds -> chordY + printChordBackgroundBottom(style.size)
+                            isAtChange -> chordY + style.size * (TabEngraving.ASCENT_PER_EM - TabEngraving.CAP_HEIGHT_PER_EM)
+                            else -> null
+                        }
+                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top)
                     }
                     val lastWidth = if (names.size == 1) chordWidth else measure(names.last(), style)
-                    previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
+                    previousChordEdge = if (isRightToLeft) x - chordGapOf(lyricStyle) else x + lastWidth + chordGapOf(lyricStyle)
                 }
                 // What the pictures of this fragment need over its words, whichever of its chord lines they reach into.
                 val extraRoom = if (parts.isEmpty()) pictures.extraRoom() else pictures.extraRoom(distance, chordRow = chordLineHeight)
                 val lyricY = extraRoom + if (parts.isEmpty()) 0f else chordY + chordLineHeight + distance - lift
                 val unliftedLyricY = extraRoom + if (isChordsOnly || parts.isEmpty()) chordY else chordY + chordLineHeight + distance
                 val images = pictures.images(layout, anchorsFrom = chords.size, lyricX = lyricX, lyricY = lyricY)
+                chordStarts.forEach { (position, chordStart) -> if (chordStart in start until end) nameTops[position] = lyricY }
                 // Words of nothing but padding under chords are not printed, and what was drawn there was drawn at the chords.
                 marks.addFragment(fragment, start, formatting, x = lyricX, y = if (isChordsOnly) chordY else lyricY, names = nameTops)
-                if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
+                val backgrounds = if (inline != null && options.showChordBackgrounds) {
+                    inline.backgroundsIn(start until end, lyricX, lyricY, lyricStyle.size, ::layoutOf)
+                } else {
+                    backgroundsOf(parts, chordStyle)
+                }
+                val hidden = if (inline != null && options.showChordBackgrounds) inline.hiddenIn(start until end) else emptyList()
+                if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting, hidden = hidden)
                 val rowHeight = unliftedLyricY + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {
                     marks.placeFragment(row = size, top = 0f)
-                    add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * TEXT_HEIGHT) }, images = images))
+                    add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * TEXT_HEIGHT) }, boxes = backgrounds, images = images))
                 } else {
                     // A very long annotation can span a page by itself. Keep its final line with the lyrics while
                     // allowing its preceding lines to flow through the document.
                     val byLine = parts.groupBy { it.y }.entries.toList()
-                    byLine.dropLast(2).forEach { (_, values) -> add(Row(values.map { it.copy(y = 0f) }, chordLineHeight)) }
+                    byLine.dropLast(2).forEach { (_, values) -> values.map { it.copy(y = 0f) }.let { line -> add(Row(line, chordLineHeight, boxes = backgroundsOf(line, chordStyle))) } }
                     val last = byLine.takeLast(2)
                     val top = last.first().key
                     marks.placeFragment(row = size, top = top)
-                    add(Row(last.flatMap { it.value }.map { it.copy(y = it.y - top) }, options.fontSize * 2.75f * spacing + distance + extraRoom, images = images.map { it.copy(y = it.y - top) }))
+                    val lastParts = last.flatMap { it.value }.map { it.copy(y = it.y - top) }
+                    val lastBackgrounds = if (inline == null) backgroundsOf(lastParts, chordStyle) else backgrounds.map { it.copy(y = it.y - top) }
+                    add(Row(lastParts, options.fontSize * 2.75f * spacing + distance + extraRoom, boxes = lastBackgrounds, images = images.map { it.copy(y = it.y - top) }))
                 }
                 start = end
             }

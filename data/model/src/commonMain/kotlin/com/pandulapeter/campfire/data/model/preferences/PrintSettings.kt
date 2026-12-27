@@ -13,7 +13,8 @@ package com.pandulapeter.campfire.data.model.preferences
  * The export screen's choices, independent of how a song is read on screen: the [format] the file is
  * written in, [exportsAsPlayed] for the library's own files, and the rest for how a PDF is laid out. Every
  * box of what is printed starts ticked, so that a new user's first PDF holds everything and what they untick is
- * remembered from then on.
+ * remembered from then on; those of how it is drawn ([showChordsInline], [showChordBackgrounds], and the like) start as
+ * song details' own do.
  */
 data class PrintSettings(
     val format: Format = Format.LINK,
@@ -28,9 +29,13 @@ data class PrintSettings(
     val columns: Int = 1,
     /** The chords over the lyrics and the chord grids. */
     val showChords: Boolean = true,
+    /** The chords written among the words in brackets rather than over them, only with [showChords]. */
+    val showChordsInline: Boolean = false,
+    /** Every chord on a rounded background, wherever it is printed, only with [showChords]. */
+    val showChordBackgrounds: Boolean = false,
     /**
      * A line from beside each chord's name down through the words where it changes, as song details' Chord change lines
-     * draw it, only with [showChords]. Unticked at first, unlike the boxes of what is printed: it adds nothing to the
+     * draw it, only with [showChords] and never with [showChordsInline]. Unticked at first, unlike the boxes of what is printed: it adds nothing to the
      * sheet, only marks it.
      */
     val showChordChangeLines: Boolean = false,
@@ -40,6 +45,8 @@ data class PrintSettings(
     val showSheetMusic: Boolean = true,
     /** The diagram of every chord a song plays under its heading, apart from [showChords]: a player can learn the shapes without the sheet. */
     val showChordDiagrams: Boolean = true,
+    /** The step of the key each chord stands on over its diagram, only with [showChordDiagrams]. */
+    val showChordDegrees: Boolean = false,
     /**
      * The scales each part of a song is played over, as its Scales section suggests them, apart from [showChords] like the
      * diagrams. On at first, as everything printed is, until the user's own choice is stored.
@@ -49,6 +56,10 @@ data class PrintSettings(
     val showKey: Boolean = true,
     /** The tempo and the time signature, under a song's heading and where the song changes them. */
     val showTempo: Boolean = true,
+    /** The number after the name of a section that has several of its kind ("Verse 2"). */
+    val showSectionNumbers: Boolean = true,
+    /** The lyrics in bold, for a sheet read from a distance. */
+    val showLyricsBold: Boolean = false,
     val showComments: Boolean = true,
     /** What is drawn on the songs, while the Drawings feature shows it: a clean sheet can be printed for somebody else. */
     val showDrawings: Boolean = true,

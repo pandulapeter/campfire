@@ -13,8 +13,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 
 /**
- * Which of a song's sections the preferences draw, decided once for the song details screen and the PDF, so that a page
- * and its printout never disagree on what a song shows.
+ * Which of a song's sections the preferences draw on the song details screen. The PDF has options of its own
+ * (`PrintSettings`), which none of these decide.
  *
  * @property areDiagramsShown Whether the Chords section is drawn: with the chords and the Chord diagrams switch, and
  *   never before the preferences are read, since the diagrams are drawn in the player's tuning.

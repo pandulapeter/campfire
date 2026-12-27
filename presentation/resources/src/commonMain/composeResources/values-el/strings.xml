@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">Γραμμές στις αλλαγές συγχορδιών</string>
     <string name="settings_chord_change_lines_description">Μια λεπτή γραμμή από κάθε συγχορδία προς τα κάτω μέσα από τους στίχους, εκεί όπου αλλάζει η συγχορδία. Πιο χρήσιμη σε τραγούδια που γράφονται από δεξιά προς τα αριστερά.</string>
     <string name="settings_chord_diagrams">Διαγράμματα συγχορδιών</string>
-    <string name="settings_chord_diagrams_description">Δείχνει πώς παίζεται κάθε συγχορδία ενός τραγουδιού, μαζί με το τραγούδι και στο PDF του.</string>
+    <string name="settings_chord_diagrams_description">Δείχνει πώς παίζεται κάθε συγχορδία ενός τραγουδιού, μαζί με το τραγούδι.</string>
     <string name="settings_chord_degrees">Βαθμίδες συγχορδιών</string>
     <string name="settings_chord_degrees_description">Δείχνει σε κάθε διάγραμμα σε ποια βαθμίδα του τόνου του τραγουδιού βρίσκεται η συγχορδία, όπως V7 δίπλα στη G7.</string>
     <string name="settings_chord_names">Ονόματα συγχορδιών με καπό</string>

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
@@ -91,7 +92,7 @@ class PrintRenderer(
     /** The laid out texts and painted notation systems of the pages drawn last, which the preview draws on every frame. */
     private val layouts = PrintPageCache { page ->
         PrintPageLayouts(
-            texts = page.texts.map { text(it.text, it.style, it.formatting) },
+            texts = page.texts.map { text(it.text, it.style, it.formatting, it.hidden) },
             drawings = paintsOf(page.images.map { it.drawing }),
             notations = page.notations.map { notationPainter.paintSystem(it.drawing.systems[it.system], unitSize = it.scale) },
         )
@@ -126,8 +127,8 @@ class PrintRenderer(
         },
     ).withUnroundedAdvances()
 
-    private fun text(value: String, style: PrintStyle, formatting: List<Formatting> = emptyList()) = measurer.measure(
-        text = value.withSpans(formatting),
+    private fun text(value: String, style: PrintStyle, formatting: List<Formatting> = emptyList(), hidden: List<Int> = emptyList()) = measurer.measure(
+        text = value.withSpans(formatting, hidden),
         style = style.toTextStyle(value),
         softWrap = false,
         density = Density(1f, 1f),
@@ -236,7 +237,9 @@ class PrintRenderer(
                         scale = notation.scale,
                         unitSize = notation.scale,
                         color = Color.Black,
-                        chordColor = Color.Black,
+                        // With backgrounds this is their color, on which the names are drawn in black.
+                        chordColor = if (notation.hasChordBackgrounds) CHORD_BACKGROUND_COLOR else Color.Black,
+                        hasChordBackgrounds = notation.hasChordBackgrounds,
                         background = Color.White,
                     )
                 }
@@ -349,17 +352,19 @@ class PrintRenderer(
  */
 private class PrintPageLayouts(val texts: List<TextLayoutResult>, val drawings: List<SvgPaint?>, val notations: List<NotationSystemPaint>)
 
-private fun String.withSpans(formatting: List<Formatting>): AnnotatedString {
-    if (formatting.isEmpty()) return AnnotatedString(this)
+private fun String.withSpans(formatting: List<Formatting>, hidden: List<Int>): AnnotatedString {
+    if (formatting.isEmpty() && hidden.isEmpty()) return AnnotatedString(this)
     return buildAnnotatedString {
         append(this@withSpans)
         formattingSpans(formatting, background = null).forEach { addStyle(it.item, it.start, it.end) }
+        hidden.forEach { addStyle(SpanStyle(color = Color.Transparent), it, it + 1) }
     }
 }
 
 // The page is gray, so the root a diagram draws in the accent on screen is a mid gray here, darker than the paler shade a
 // keyboard's other pressed keys are mixed from it and white, and lighter than the black of every other dot.
 private val DIAGRAM_ROOT_COLOR = Color(110, 110, 110)
+private val CHORD_BACKGROUND_COLOR = Color(CHORD_BACKGROUND_GRAY, CHORD_BACKGROUND_GRAY, CHORD_BACKGROUND_GRAY)
 private val DIAGRAM_MUTED_COLOR = Color(90, 90, 90)
 
 /**

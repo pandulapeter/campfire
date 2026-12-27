@@ -649,7 +649,7 @@
     <string name="settings_chord_change_lines">Čáry při změně akordu</string>
     <string name="settings_chord_change_lines_description">Tenká čára od každého akordu dolů přes text, kde se akord mění. Nejvíc pomůže v písních psaných zprava doleva.</string>
     <string name="settings_chord_diagrams">Diagramy akordů</string>
-    <string name="settings_chord_diagrams_description">Ukazovat, jak se hraje každý akord písně, spolu s písní a v jejím PDF.</string>
+    <string name="settings_chord_diagrams_description">Ukazovat, jak se hraje každý akord písně, spolu s písní.</string>
     <string name="settings_chord_degrees">Stupně akordů</string>
     <string name="settings_chord_degrees_description">Ukazovat u každého diagramu, na kterém stupni tóniny písně akord stojí, například V7 vedle G7.</string>
     <string name="settings_chord_names">Názvy akordů s kapodastrem</string>

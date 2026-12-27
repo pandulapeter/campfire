@@ -50,7 +50,7 @@ internal class PrintDiagramRows(
             val diagramWidth = options.fontSize * if (isFretted) FRETTED_DIAGRAM_WIDTH else KEYBOARD_DIAGRAM_WIDTH
             val diagramHeight = options.fontSize * if (isFretted) FRETTED_DIAGRAM_HEIGHT else KEYBOARD_DIAGRAM_HEIGHT
             // A degree is music too ("♭VII"), which a right-to-left paragraph would turn into "VII♭".
-            val secondLines = (chord.letterName ?: chord.degree)?.let { wrappedNameLines(it, printRows.detailStyle.copy(direction = WritingDirection.LEFT_TO_RIGHT)) }.orEmpty()
+            val secondLines = (chord.letterName ?: chord.degree.takeIf { options.showChordDegrees })?.let { wrappedNameLines(it, printRows.detailStyle.copy(direction = WritingDirection.LEFT_TO_RIGHT)) }.orEmpty()
             val nameLines = wrappedNameLines(chord.name, printRows.chordStyle)
             val nameEnd = (secondLines + nameLines).maxOf { line -> line.maxOf { printRows.measure(it.text, it.style) } }
             DiagramCell(chord, diagramWidth, diagramHeight, maxOf(diagramWidth, nameEnd).coerceAtMost(columnWidth), secondLines, nameLines)

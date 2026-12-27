@@ -161,6 +161,8 @@ internal data class PrintSettingsDocument(
     val marginMm: Int = 15,
     val columns: Int = 1,
     val showChords: Boolean = true,
+    val showChordsInline: Boolean = false,
+    val showChordBackgrounds: Boolean = false,
     val showChordChangeLines: Boolean = false,
     /** Null in a document from before the tablature had a box of its own, when [showChords] printed it, so that its choice still holds. */
     val showTabs: Boolean? = null,
@@ -172,6 +174,7 @@ internal data class PrintSettingsDocument(
      */
     val showSheetMusic: Boolean? = null,
     val showChordDiagrams: Boolean = true,
+    val showChordDegrees: Boolean = false,
     val showScales: Boolean = true,
     /**
      * Null in a document from before the key and the tempo had boxes of their own, when [showMetadata] printed them, so
@@ -180,6 +183,8 @@ internal data class PrintSettingsDocument(
     val showKey: Boolean? = null,
     /** As [showKey]. */
     val showTempo: Boolean? = null,
+    val showSectionNumbers: Boolean = true,
+    val showLyricsBold: Boolean = false,
     val showComments: Boolean = true,
     val showDrawings: Boolean = true,
     val showTitle: Boolean = true,

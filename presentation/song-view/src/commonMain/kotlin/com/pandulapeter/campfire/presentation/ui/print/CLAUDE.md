@@ -17,8 +17,8 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 ### Source
 
 - Read once, when the screen opens; a missing file keeps its slot. Chords are collected whether or not diagrams are
-  asked for, so toggling re-lays out rather than re-reads; none while chords or diagrams are off in the app. Degrees
-  follow the Chord degrees switch (no option of their own). Scale texts are worded by the screen, since the layout
+  asked for, and so are their degrees and the scales named by numbered and unnumbered sections, so toggling re-lays out
+  rather than re-reads. Scale texts are worded by the screen, since the layout
   cannot read resources.
 
 ### Layout
@@ -45,6 +45,12 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
   chord stays nearer its words than the line above, and the import still reads it back.
 - **Chord change lines** (`PrintSettings.showChordChangeLines`, unticked at first, the export screen's own) are rules
   beside each chord as on screen, so never in the text layer the import reads.
+- **Chords inline** (`PrintInlineChords`) are the screen's own text (`inlineChordText`), laid out as a line with no chords.
+  Their brackets are always in the text layer, which is how the import tells them; under backgrounds they are only not
+  drawn (`PrintText.hidden`).
+- **Chord backgrounds** are light gray under black names, never the screen's solid colour: black boxes cost ink and copy
+  badly.
+- **Bold lyrics** are markup over the whole line, never a bold style, for the text layer's sake (above).
 - A chorus bar is a rule per row, so it continues across columns and pages. Wrapping never breaks inside a grapheme
   cluster.
 - **Not `isSelectable`**, since read back they'd be chords or a lyric: diagram names, the instrument/tuning line above

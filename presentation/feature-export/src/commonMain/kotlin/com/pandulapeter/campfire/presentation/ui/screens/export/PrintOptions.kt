@@ -53,9 +53,8 @@ internal fun PrintOptions(
     settings: PrintSettings,
     leftOut: Set<ChordProExtra>,
     formats: List<PrintSettings.Format>,
-    areChordsEnabled: Boolean,
     isMetronomeEnabled: Boolean,
-    areScaleSuggestionsEnabled: Boolean,
+    areScalesEnabled: Boolean,
     bottomPadding: Dp,
     header: (@Composable () -> Unit)? = null,
     onSettings: (PrintSettings) -> Unit,
@@ -108,9 +107,8 @@ internal fun PrintOptions(
                 PdfOptions(
                     source = source,
                     settings = settings,
-                    areChordsEnabled = areChordsEnabled,
                     isMetronomeEnabled = isMetronomeEnabled,
-                    areScaleSuggestionsEnabled = areScaleSuggestionsEnabled,
+                    areScalesEnabled = areScalesEnabled,
                     onSettings = onSettings,
                 )
             }

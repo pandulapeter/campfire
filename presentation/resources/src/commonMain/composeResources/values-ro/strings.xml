@@ -653,7 +653,7 @@
     <string name="settings_chord_change_lines">Linii la schimbarea acordurilor</string>
     <string name="settings_chord_change_lines_description">O linie subțire de la fiecare acord în jos prin versuri, unde se schimbă acordul. Cel mai util în cântecele scrise de la dreapta la stânga.</string>
     <string name="settings_chord_diagrams">Diagrame de acorduri</string>
-    <string name="settings_chord_diagrams_description">Arată cum se cântă fiecare acord al cântecului, împreună cu cântecul și în PDF-ul lui.</string>
+    <string name="settings_chord_diagrams_description">Arată cum se cântă fiecare acord al cântecului, împreună cu cântecul.</string>
     <string name="settings_chord_degrees">Treptele acordurilor</string>
     <string name="settings_chord_degrees_description">Arată pe fiecare diagramă treapta acordului în tonalitatea cântecului, de exemplu V7 lângă G7.</string>
     <string name="settings_chord_names">Numele acordurilor cu capodastru</string>

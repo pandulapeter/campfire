@@ -606,7 +606,7 @@
     <string name="settings_chord_change_lines">Lignes aux changements d’accord</string>
     <string name="settings_chord_change_lines_description">Un trait fin qui descend de chaque accord à travers les paroles, là où l’accord change. Surtout utile pour les chansons écrites de droite à gauche.</string>
     <string name="settings_chord_diagrams">Diagrammes d\'accords</string>
-    <string name="settings_chord_diagrams_description">Montre comment se joue chaque accord de la chanson, avec la chanson et dans son PDF.</string>
+    <string name="settings_chord_diagrams_description">Montre comment se joue chaque accord de la chanson, avec la chanson.</string>
     <string name="settings_chord_degrees">Degrés des accords</string>
     <string name="settings_chord_degrees_description">Indique sur chaque diagramme le degré de l\'accord dans la tonalité de la chanson, comme V7 à côté de G7.</string>
     <string name="settings_chord_names">Noms des accords avec un capo</string>

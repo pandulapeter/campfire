@@ -13,8 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- The PDF export screen should contain all customization options (inline chord, chord backgrounds) and should be independent
-  from the preferences set for the app's song viewer.
 - The import on sites nobody has seen. Both ship only where they are clearly better, judged blind on pages never trained 
   or tuned on: of the 110 pages of 65 sites in the page corpus (`unseen-2026-12-26`), the half no fix was developed on.
   - **A page's own data read for its title and artist**: many sites state both for search engines (JSON-LD and the page's

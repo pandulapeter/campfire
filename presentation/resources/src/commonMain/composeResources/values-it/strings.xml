@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">Linee ai cambi di accordo</string>
     <string name="settings_chord_change_lines_description">Una linea sottile da ogni accordo giù attraverso il testo, dove l’accordo cambia. Utile soprattutto nelle canzoni scritte da destra a sinistra.</string>
     <string name="settings_chord_diagrams">Diagrammi degli accordi</string>
-    <string name="settings_chord_diagrams_description">Mostra come si suona ogni accordo della canzone, insieme alla canzone e nel suo PDF.</string>
+    <string name="settings_chord_diagrams_description">Mostra come si suona ogni accordo della canzone, insieme alla canzone.</string>
     <string name="settings_chord_degrees">Gradi degli accordi</string>
     <string name="settings_chord_degrees_description">Mostra su ogni diagramma il grado dell\'accordo nella tonalità della canzone, ad esempio V7 accanto a G7.</string>
     <string name="settings_chord_names">Nomi degli accordi con il capotasto</string>

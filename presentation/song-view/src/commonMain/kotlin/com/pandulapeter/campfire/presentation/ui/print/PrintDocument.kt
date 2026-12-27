@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.svg.SvgPicture
+import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
 import com.pandulapeter.campfire.presentation.ui.drawing.StrokePiece
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
@@ -105,15 +106,16 @@ data class PrintSong(
     val asPlayed: SongAsPlayed? = null,
     /**
      * Every chord the song plays, in the order it is first played, with the shape its Chords section draws it with in
-     * the reader's tuning; empty where the chord diagrams are switched off in the app, whatever the export asks for.
+     * the reader's tuning, whether or not the export asks for them.
      */
     val chords: List<PrintChord> = emptyList(),
     /**
      * The scales the song's parts are played over, as its Scales section suggests them in the key it is printed in;
-     * empty where the app suggests none (the Scales, the Scale suggestions, or the Chords switch off), whatever the
-     * export asks for.
+     * empty with the Scales switched off in the app, whatever the export asks for.
      */
     val scaleGroups: List<SongScaleGroup> = emptyList(),
+    /** [scaleGroups] named by the sections' numbers, for [PrintSettings.showSectionNumbers]. */
+    val numberedScaleGroups: List<SongScaleGroup> = emptyList(),
     /** [scaleGroups] in words, which the export screen puts them in only while they are to be printed. */
     val scales: List<PrintScaleRow> = emptyList(),
     /** How the chords over the lyrics are named, which an engraved ABC tune's staff and chord symbols follow. */
@@ -249,6 +251,8 @@ data class PrintStyle(
  *   bold word that is a chord name back as a chord.
  * @property isDrawn False for a text that is only in the selectable text: engraved tablature is drawn as figures and
  *   rules, and its lines reach the text layer as the file has them, under the drawing.
+ * @property hidden Offsets into [text] of characters that are only in the selectable text, their room left empty: the
+ *   brackets of a chord among the words that a background stands in for.
  */
 data class PrintText(
     val text: String,
@@ -258,6 +262,7 @@ data class PrintText(
     val isSelectable: Boolean = true,
     val formatting: List<ChordProLine.Lyrics.Formatting> = emptyList(),
     val isDrawn: Boolean = true,
+    val hidden: List<Int> = emptyList(),
 )
 
 /** A filled rectangle, the way frames and bars are drawn; in PDF points like the texts, [gray] from 0 (black) to 255. */
@@ -295,7 +300,7 @@ data class PrintDiagram(
 
 /**
  * One staff system of an engraved ABC tune, the [system]-th of [drawing], its top left corner at [x], [y] and [scale]
- * points to its SVG unit, in PDF points like the texts.
+ * points to its SVG unit, in PDF points like the texts, its chord symbols on backgrounds where it [hasChordBackgrounds].
  */
 data class PrintNotation(
     val drawing: NotationDrawing,
@@ -303,6 +308,7 @@ data class PrintNotation(
     val x: Float,
     val y: Float,
     val scale: Float,
+    val hasChordBackgrounds: Boolean = false,
 )
 
 /**

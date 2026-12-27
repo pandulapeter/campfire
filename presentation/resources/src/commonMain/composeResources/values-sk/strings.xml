@@ -650,7 +650,7 @@
     <string name="settings_chord_change_lines">Čiary pri zmene akordu</string>
     <string name="settings_chord_change_lines_description">Tenká čiara od každého akordu nadol cez text, kde sa akord mení. Najviac pomôže v piesňach písaných sprava doľava.</string>
     <string name="settings_chord_diagrams">Diagramy akordov</string>
-    <string name="settings_chord_diagrams_description">Ukazuje, ako sa hrá každý akord piesne, spolu s piesňou aj v jej PDF.</string>
+    <string name="settings_chord_diagrams_description">Ukazuje, ako sa hrá každý akord piesne, spolu s piesňou.</string>
     <string name="settings_chord_degrees">Stupne akordov</string>
     <string name="settings_chord_degrees_description">Ukazuje pri každom diagrame, na ktorom stupni tóniny piesne akord stojí, napríklad V7 vedľa G7.</string>
     <string name="settings_chord_names">Názvy akordov s kapodastrom</string>

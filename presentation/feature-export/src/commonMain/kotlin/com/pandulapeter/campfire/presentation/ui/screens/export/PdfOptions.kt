@@ -58,10 +58,15 @@ import com.pandulapeter.campfire.presentation.resources.print_sheet_music
 import com.pandulapeter.campfire.presentation.resources.print_tabs
 import com.pandulapeter.campfire.presentation.resources.print_tempo
 import com.pandulapeter.campfire.presentation.resources.print_title
+import com.pandulapeter.campfire.presentation.resources.settings_bold_lyrics
+import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
+import com.pandulapeter.campfire.presentation.resources.settings_chord_degrees
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_drawings
+import com.pandulapeter.campfire.presentation.resources.settings_number_sections
 import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestions
+import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size_increase
@@ -72,7 +77,6 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
 import com.pandulapeter.campfire.presentation.ui.components.preferences.ChordDistanceSlider
 import com.pandulapeter.campfire.presentation.ui.components.preferences.LineSpacingSlider
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
-import com.pandulapeter.campfire.presentation.ui.print.printsChords
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
 
@@ -81,16 +85,15 @@ import org.jetbrains.compose.resources.painterResource
  * on, then a setlist's running order, then the song sheets. Within a section the options follow the order the PDF prints
  * what they choose, and each section has its own columns where it has any, so that nothing chosen for one is found among
  * the options of another. Each of what is printed is offered only while its feature is on in Settings, so that somebody
- * who switched off the metronome is not asked about it here either; the chords alone are always asked about, and with
- * them off in the app whatever belongs to them follows that box ([printsChords]).
+ * who switched off the metronome is not asked about it here either. How the reader has songs drawn on the screen decides
+ * nothing here: what the song preferences hide there is offered all the same, and drawn as this screen's own options say.
  */
 @Composable
 internal fun PdfOptions(
     source: PrintSource,
     settings: PrintSettings,
-    areChordsEnabled: Boolean,
     isMetronomeEnabled: Boolean,
-    areScaleSuggestionsEnabled: Boolean,
+    areScalesEnabled: Boolean,
     onSettings: (PrintSettings) -> Unit,
 ) {
     PageOptions(settings = settings, onSettings = onSettings)
@@ -99,9 +102,8 @@ internal fun PdfOptions(
     SongSheetOptions(
         source = source,
         settings = settings,
-        areChordsEnabled = areChordsEnabled,
         isMetronomeEnabled = isMetronomeEnabled,
-        areScaleSuggestionsEnabled = areScaleSuggestionsEnabled,
+        areScalesEnabled = areScalesEnabled,
         onSettings = onSettings,
     )
 }
@@ -202,20 +204,19 @@ private fun RunningOrderOptions(
 /**
  * The song sheets: for a setlist whether they are printed at all, then, folding out while they are, their columns, and
  * for several songs whether each starts a page, then what each sheet prints, in the order it prints it: the artist under
- * the title, the key and the tempo, the chord diagrams and the scales, then the song's chords (with the lines at their changes and the distance from their words),
- * tablature, sheet music, comments, and what is drawn over all of it.
+ * the title, the key and the tempo, the chord diagrams and the scales, then the numbers of the sections, the weight of the
+ * lyrics, the song's chords and how they are drawn ([PrintedChordsOptions]), tablature, sheet music, comments, and what is
+ * drawn over all of it.
  * Like the running order, they cannot be left out while it is.
  */
 @Composable
 private fun SongSheetOptions(
     source: PrintSource,
     settings: PrintSettings,
-    areChordsEnabled: Boolean,
     isMetronomeEnabled: Boolean,
-    areScaleSuggestionsEnabled: Boolean,
+    areScalesEnabled: Boolean,
     onSettings: (PrintSettings) -> Unit,
 ) {
-    val printsChords = settings.printsChords(areChordsEnabled)
     SettingsSectionTitle(text = stringResource(if (source.hasSeveralSongs) Res.string.print_song_sheets else Res.string.print_song_sheet))
     if (source.hasRunningOrder) {
         CheckboxListItem(
@@ -247,13 +248,11 @@ private fun SongSheetOptions(
             isChecked = settings.showMetadata,
             onCheckedChange = { onSettings(settings.copy(showMetadata = it)) },
         )
-        FoldingOption(modifier = Modifier, isVisible = printsChords) {
-            CheckboxListItem(
-                title = stringResource(Res.string.print_key),
-                isChecked = settings.showKey,
-                onCheckedChange = { onSettings(settings.copy(showKey = it)) },
-            )
-        }
+        CheckboxListItem(
+            title = stringResource(Res.string.print_key),
+            isChecked = settings.showKey,
+            onCheckedChange = { onSettings(settings.copy(showKey = it)) },
+        )
         if (isMetronomeEnabled) {
             CheckboxListItem(
                 title = stringResource(Res.string.print_tempo),
@@ -261,38 +260,54 @@ private fun SongSheetOptions(
                 onCheckedChange = { onSettings(settings.copy(showTempo = it)) },
             )
         }
-        // Only where a song has a chord to draw, which none has with the diagrams switched off in the app.
-        FoldingOption(modifier = Modifier, isVisible = printsChords && source.songs.any { it.chords.isNotEmpty() }) {
+        // Only where a song has a chord to draw.
+        FoldingOption(modifier = Modifier, isVisible = source.songs.any { it.chords.isNotEmpty() }) {
             CheckboxListItem(
                 title = stringResource(Res.string.settings_chord_diagrams),
                 isChecked = settings.showChordDiagrams,
                 onCheckedChange = { onSettings(settings.copy(showChordDiagrams = it)) },
             )
         }
-        // Only where a song has a scale to suggest, which none has with the suggestions switched off in the app.
-        FoldingOption(modifier = Modifier, isVisible = printsChords && areScaleSuggestionsEnabled && source.songs.any { it.scaleGroups.isNotEmpty() }) {
+        FoldingOption(modifier = Modifier, isVisible = settings.showChordDiagrams && source.songs.any { song -> song.chords.any { it.degree != null && it.letterName == null } }) {
+            CheckboxListItem(
+                title = stringResource(Res.string.settings_chord_degrees),
+                isChecked = settings.showChordDegrees,
+                onCheckedChange = { onSettings(settings.copy(showChordDegrees = it)) },
+            )
+        }
+        // Only where a song has a scale to suggest, which none has with the scales switched off in the app.
+        FoldingOption(modifier = Modifier, isVisible = areScalesEnabled && source.songs.any { it.scaleGroups.isNotEmpty() }) {
             CheckboxListItem(
                 title = stringResource(Res.string.settings_scale_suggestions),
                 isChecked = settings.showScales,
                 onCheckedChange = { onSettings(settings.copy(showScales = it)) },
             )
         }
-        // Offered with the chords off in the app too: the sheet may be for somebody who plays them.
+        CheckboxListItem(
+            title = stringResource(Res.string.settings_number_sections),
+            isChecked = settings.showSectionNumbers,
+            onCheckedChange = { onSettings(settings.copy(showSectionNumbers = it)) },
+        )
+        CheckboxListItem(
+            title = stringResource(Res.string.settings_bold_lyrics),
+            isChecked = settings.showLyricsBold,
+            onCheckedChange = { onSettings(settings.copy(showLyricsBold = it)) },
+        )
         CheckboxListItem(
             title = stringResource(Res.string.print_chords),
             isChecked = settings.showChords,
             onCheckedChange = { onSettings(settings.copy(showChords = it)) },
         )
-        ChordsOverWordsOptions(settings = settings, printsChords = printsChords, onSettings = onSettings)
+        PrintedChordsOptions(settings = settings, onSettings = onSettings)
         // Only where a song has tablature to leave out, like the diagrams and the scales.
-        FoldingOption(modifier = Modifier, isVisible = printsChords && source.hasTabs()) {
+        FoldingOption(modifier = Modifier, isVisible = source.hasTabs()) {
             CheckboxListItem(
                 title = stringResource(Res.string.print_tabs),
                 isChecked = settings.showTabs,
                 onCheckedChange = { onSettings(settings.copy(showTabs = it)) },
             )
         }
-        FoldingOption(modifier = Modifier, isVisible = printsChords && source.hasSheetMusic()) {
+        FoldingOption(modifier = Modifier, isVisible = source.hasSheetMusic()) {
             CheckboxListItem(
                 title = stringResource(Res.string.print_sheet_music),
                 isChecked = settings.showSheetMusic,
@@ -316,25 +331,36 @@ private fun SongSheetOptions(
     }
 }
 
-/** How the chords stand over their words, folding out while they are printed: the lines at their changes and their distance. */
+/**
+ * How the chords are drawn, folding out while they are printed: among the words or over them, on backgrounds, and, only over
+ * the words, how far from them and with the lines at their changes, in the order of the Preferences' Song page.
+ */
 @Composable
-private fun ChordsOverWordsOptions(
+private fun PrintedChordsOptions(
     settings: PrintSettings,
-    printsChords: Boolean,
     onSettings: (PrintSettings) -> Unit,
 ) {
-    FoldingOption(modifier = Modifier, isVisible = printsChords) {
+    FoldingOption(modifier = Modifier, isVisible = settings.showChords) {
         CheckboxListItem(
-            title = stringResource(Res.string.settings_chord_change_lines),
-            isChecked = settings.showChordChangeLines,
-            isEnabled = settings.showChords,
-            onCheckedChange = { onSettings(settings.copy(showChordChangeLines = it)) },
+            title = stringResource(Res.string.settings_show_chords_inline),
+            isChecked = settings.showChordsInline,
+            onCheckedChange = { onSettings(settings.copy(showChordsInline = it)) },
+        )
+        CheckboxListItem(
+            title = stringResource(Res.string.settings_chord_backgrounds),
+            isChecked = settings.showChordBackgrounds,
+            onCheckedChange = { onSettings(settings.copy(showChordBackgrounds = it)) },
         )
     }
-    FoldingOption(modifier = Modifier, isVisible = printsChords && settings.showChords) {
+    FoldingOption(modifier = Modifier, isVisible = settings.showChords && !settings.showChordsInline) {
         ChordDistanceSlider(
             chordDistance = settings.chordDistance,
             onChordDistanceChanged = { onSettings(settings.copy(chordDistance = it)) },
+        )
+        CheckboxListItem(
+            title = stringResource(Res.string.settings_chord_change_lines),
+            isChecked = settings.showChordChangeLines,
+            onCheckedChange = { onSettings(settings.copy(showChordChangeLines = it)) },
         )
     }
 }

@@ -73,7 +73,7 @@ internal class PrintRows(
     val overviewArtistStyle = PrintStyle(size = options.fontSize.toFloat(), gray = 90)
     private val tabStyle = PrintStyle(size = options.fontSize.toFloat(), monospace = true, direction = WritingDirection.LEFT_TO_RIGHT)
     private val gridStyle = PrintStyle(size = options.fontSize.toFloat(), bold = true, monospace = true, direction = WritingDirection.LEFT_TO_RIGHT)
-    private val tabEngraver = PrintTabEngraver(options.fontSize.toFloat(), ::measure)
+    private val tabEngraver = PrintTabEngraver(options.fontSize.toFloat(), options.showChordBackgrounds, ::measure)
     private val lyricRows = PrintLyricRows(options, capacity, ::measure, measureLyric, areMarksShown = { areMarksShown })
     private val labelSpace = options.fontSize * 0.3f
     private val isRightToLeft get() = direction == WritingDirection.RIGHT_TO_LEFT
@@ -263,7 +263,7 @@ internal class PrintRows(
         val scale = minOf(printNotationUnit(options), lineWidth / pageWidth)
         val x = if (isRightToLeft) lineWidth - pageWidth * scale else 0f
         return drawing.systems.mapIndexed { index, system ->
-            Row(parts = emptyList(), height = system.height * scale, notations = listOf(PrintNotation(drawing, index, x = x, y = 0f, scale = scale)))
+            Row(parts = emptyList(), height = system.height * scale, notations = listOf(PrintNotation(drawing, index, x = x, y = 0f, scale = scale, hasChordBackgrounds = options.showChordBackgrounds)))
         }
     }
 
@@ -277,12 +277,21 @@ internal class PrintRows(
         ChordProTabWrapper.wrapPreformatted(run, characters, notation).forEach { system ->
             val rows = system.flatMap { (line) ->
                 if (!isSelectable || !ChordProTabWrapper.isChordLine(line, notation)) return@flatMap wrapped(line, tabStyle, lineWidth, isSelectable)
-                wrapped(line, gridStyle, lineWidth, isSelectable = false).map { row -> row.copy(parts = row.parts + row.parts.map(tabEngraver::selectable)) }
+                wrapped(line, gridStyle, lineWidth, isSelectable = false).map { row ->
+                    val backgrounds = if (options.showChordBackgrounds) row.parts.flatMap { printChordBackgrounds(it.text, it.x, it.y, measure("M", gridStyle), it.style.size) } else emptyList()
+                    row.copy(parts = row.parts + row.parts.map(tabEngraver::selectable), boxes = backgrounds)
+                }
             }
             val systemHeight = rows.sumOf { it.height.toDouble() }.toFloat()
             if (systemHeight <= capacity) {
-                var rowY = 0f
-                add(Row(rows.flatMap { row -> row.parts.map { it.copy(y = rowY) }.also { rowY += row.height } }, systemHeight))
+                val tops = rows.runningFold(0f) { top, row -> top + row.height }
+                add(
+                    Row(
+                        parts = rows.flatMapIndexed { index, row -> row.parts.map { it.copy(y = tops[index]) } },
+                        height = systemHeight,
+                        boxes = rows.flatMapIndexed { index, row -> row.boxes.map { it.copy(y = it.y + tops[index]) } },
+                    ),
+                )
             } else {
                 addAll(rows)
             }
@@ -290,7 +299,7 @@ internal class PrintRows(
     }
 
     private fun gridRows(lines: List<ChordProLine>, lineWidth: Float): List<Row> =
-        printGridRows(lines.filterIsInstance<ChordProLine.Grid>(), lineWidth, capacity, options.fontSize.toFloat(), isRightToLeft, ::measure)
+        printGridRows(lines.filterIsInstance<ChordProLine.Grid>(), lineWidth, capacity, options.fontSize.toFloat(), isRightToLeft, options.showChordBackgrounds, ::measure)
 
     /**
      * The key a `{transpose}` further down takes the song to, for a song that declares one, as the heading names its
@@ -395,7 +404,9 @@ internal class PrintRows(
             maxOf(row.parts.maxOfOrNull { it.x + measure(it.text, it.style) } ?: 0f, row.rules.maxOfOrNull { it.x + it.width } ?: 0f)
         }
         val shift = (lineWidth - extent).coerceAtLeast(0f)
-        return map { row -> row.copy(parts = row.parts.map { it.copy(x = it.x + shift) }, rules = row.rules.map { it.copy(x = it.x + shift) }) }
+        return map { row ->
+            row.copy(parts = row.parts.map { it.copy(x = it.x + shift) }, rules = row.rules.map { it.copy(x = it.x + shift) }, boxes = row.boxes.map { it.copy(x = it.x + shift) })
+        }
     }
 
     /** The space above a label belongs to its first row, so that it never ends a column on its own or opens one with a gap. */
@@ -445,35 +456,6 @@ internal class PrintRows(
         )
     }
 }
-
-/**
- * A text of a [Row], placed relative to its top left corner, with [PrintText.formatting]'s markup, drawn as
- * [PrintText.isDrawn] says.
- */
-internal data class Part(
-    val text: String,
-    val x: Float = 0f,
-    val y: Float = 0f,
-    val style: PrintStyle,
-    val isSelectable: Boolean = true,
-    val formatting: List<ChordProLine.Lyrics.Formatting> = emptyList(),
-    val isDrawn: Boolean = true,
-)
-
-/**
- * The unit [PrintLayouter.place] never splits: a lyric line with its chords, a tab system, a row of chord diagrams, a
- * staff system.
- */
-internal data class Row(
-    val parts: List<Part>,
-    val height: Float,
-    val rules: List<PrintRule> = emptyList(),
-    val diagrams: List<PrintDiagram> = emptyList(),
-    val notations: List<PrintNotation> = emptyList(),
-    val boxes: List<PrintBox> = emptyList(),
-    val images: List<PrintImage> = emptyList(),
-    val marks: List<PrintMark> = emptyList(),
-)
 
 /**
  * What stands between two values on the line that says how a song is played: wide enough a gap for the importer to read

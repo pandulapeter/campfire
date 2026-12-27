@@ -197,6 +197,15 @@ internal fun songScaleAnalysisOf(song: ChordProSong, labels: DefaultSectionLabel
     return SongScaleAnalysis(numbered = numbered, groups = SongScaleSuggestions.of(song.copy(blocks = numbered)))
 }
 
+/** [this] with its sections numbered as [labels] number them, for a walk of sections not numbered yet. */
+fun SongScaleAnalysis.withSectionsNumbered(labels: DefaultSectionLabels): SongScaleAnalysis {
+    val renumbered = numbered.withNumberedSections(labels)
+    return SongScaleAnalysis(
+        numbered = renumbered,
+        groups = groups.map { group -> group.copy(blocks = group.blocks.map { block -> renumbered[numbered.indexOfFirst { it === block }] }) },
+    )
+}
+
 /** The heading the page gives a section or a recall, null for a continuation, which has none, and any other block. */
 private fun ChordProBlock.headingOf(labels: DefaultSectionLabels) = when (this) {
     is ChordProBlock.Section -> takeIf { !it.isContinuation }?.header(labels)

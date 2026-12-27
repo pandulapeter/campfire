@@ -103,6 +103,18 @@ class PdfRoundTripTest {
         listOf(LineSpacing.MIN, 0, LineSpacing.MAX).forEach { assertRoundTrips(PrintSettings(lineSpacing = it, chordDistance = ChordDistance.MAX)) }
 
     @Test
+    fun `a song printed with its chords on backgrounds and its lyrics in bold and imported back keeps every chord on its word`() =
+        assertRoundTrips(PrintSettings(showChordBackgrounds = true, showLyricsBold = true))
+
+    @Test
+    fun `a song printed with its chords inline and imported back keeps every chord on its word`() {
+        // An annotation (`[*Riff]`) is only words in brackets once it is among the others.
+        fun chordsOnly(text: String) = text.replace("[*Riff]", "").replace("[*twice]", "")
+        assertRoundTrips(PrintSettings(showChordsInline = true), ::chordsOnly)
+        assertRoundTrips(PrintSettings(showChordsInline = true, showChordBackgrounds = true, showLyricsBold = true), ::chordsOnly)
+    }
+
+    @Test
     fun `a song drawn all over is imported back from its PDF as one with no drawing`() = runBlocking {
         val text = "{title: River song}\n\n{start_of_verse}\n[Bm]Hello [A]river\nFlow on to the sea\n{end_of_verse}\n"
         val stroke = "{x_campfire_mark: tool=\"%s\" color=\"red\" at=\"0\" to=\"8\" span=\"400\" path=\"-20 -30 440 0\"}\n"
@@ -137,9 +149,9 @@ class PdfRoundTripTest {
         }
     }.filter { it > 0 }
 
-    private fun assertRoundTrips(settings: PrintSettings) = runBlocking {
+    private fun assertRoundTrips(settings: PrintSettings, prepare: (String) -> String = { it }) = runBlocking {
         val failures = corpus.mapNotNull { (name, text) ->
-            val original = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+            val original = songRenderer.transposedSong(prepare(text), transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
             val imported = roundTrip(original, settings)
             val expected = lyricsOf(original)
             val actual = lyricsOf(imported)

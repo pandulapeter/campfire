@@ -87,25 +87,27 @@ Backing page `ui/backing`'s `BackingSection`).
 
 ## What each song preference takes
 
-Song preferences (the Song and Chords pages), each hidden while another preference takes what it adds:
+Song preferences (the Song and Chords pages), each hidden while another preference takes what it adds. **None of the Song
+page's, nor the degrees, reaches the PDF**, which has options of its own on the export screen (`PrintSettings`,
+`ui/screens/export`):
 
 - **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo.
 - **Show chords inline** (`areChordsShownInline`, off by default): hidden while chords are off. Song
-  details and the editor's Visual pane; the PDF is laid out with them over the words.
+  details and the editor's Visual pane.
 - **Background behind chords** (`areChordBackgroundsShown`, off by default): hidden while chords are off, there for
   inline ones too, and for every chord of the page (grids, tabs, and sheet music). Song details and the editor's Visual
-  pane; not the PDF, which prints every chord black, nor the audience screen, which follows only the Audience page.
+  pane; not the audience screen, which follows only the Audience page.
 - **Chord change lines** (`areChordChangeLinesShown`, off by default): hidden while chords are off or inline; a line at
   the starting edge of each chord sung over words, from the top of its capitals (neither above them nor halfway down) down
   through the words (annotations and marks none), in a softer tint of the chord's color (a neutral gray looked like the
-  words'). Song details and the editor's Visual pane, as Line spacing: the PDF has a box of its own (`PrintSettings.showChordChangeLines`).
+  words'). Song details and the editor's Visual pane, as Line spacing.
 - **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): hidden
-  while chords are off; takes a song's diagrams (the dock's, the PDF's, and a `{chord}`'s), the dock's
+  while chords are off; takes a song's diagrams (the dock's and a `{chord}`'s), the dock's
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
   shapes kept.
 - **Chord degrees** (`areChordDegreesEnabled`): off by default, since numerals a reader never asked for look like the
   notation gone wrong; hidden while no diagram it labels is drawn (a song's in no numbering, or a scale sheet's,
-  which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
+  which needs the Scales and Chords tabs); takes the degree over each diagram's name and the scale
   sheet's numerals.
 - **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the chords and the Chords tab both off (read off
   their chords); takes the dock's scale chips and the chord sheets' scales.
@@ -119,15 +121,13 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
   scrolling** only while one column is.
 - **Line spacing** (`lineSpacing`, under the layout): a slider of `LineSpacing`'s steps, a tenth of the lines' height
   each, leaning tighter (to 80 %, about the height of a line's text itself) than looser (to 140 %). Song
-  details and the editor's Visual pane (the PDF has a slider of its own on the export screen,
-  `PrintSettings.lineSpacing`); the
-  headers, cards, and gaps between sections keep their room.
+  details and the editor's Visual pane; the headers, cards, and gaps between sections keep their room.
 - **Chord distance** (`chordDistance`, under Show chords, gone with Chord change lines): only ever further than the
   default, which is as near as descenders and accents allow, and the line grows by it, so a chord never nears the line
-  above. Apart from Line spacing, which must not be what sets a chord from its words. The PDF has its own, as there.
+  above. Apart from Line spacing, which must not be what sets a chord from its words.
 - **Bold lyrics** (`areLyricsBold`, off by default, under Line spacing): the words in bold, for reading from a distance;
   the chords, bold already, stand out by their color and row alone. Song details and the editor's Visual pane, as Line
-  spacing; not the PDF.
+  spacing.
 - **Collapsible sections** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
 - **Links beside the title** (`areTitleLinksShown`, on by default): shown at every window size though a narrow bar has no

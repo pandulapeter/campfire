@@ -27,26 +27,15 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
- * [this] with what the app's own feature switches take away left out too: the tablature, the sheet music, the diagrams, the
- * scales, and the key with the Chords switch where the sheet has no chords either ([printsChords]), the scales with the
- * Scale suggestions one too, the tempo and the time signature with the Metronome one. The options themselves are kept as they
- * were chosen, since a switch only hides, and switched back on the export prints them again.
+ * [this] with what the app's own Features take away left out too: the scales with the Scales switch, and the tempo and the
+ * time signature with the Metronome one. The options themselves are kept as they were chosen, since a switch only hides, and
+ * switched back on the export prints them again. The song preferences, how the reader has songs drawn on the screen, take
+ * nothing away.
  */
-fun PrintSettings.withinFeatures(areChordsEnabled: Boolean, areScaleSuggestionsEnabled: Boolean, isMetronomeEnabled: Boolean) = copy(
-    showTabs = showTabs && printsChords(areChordsEnabled),
-    showSheetMusic = showSheetMusic && printsChords(areChordsEnabled),
-    showChordDiagrams = showChordDiagrams && printsChords(areChordsEnabled),
-    showScales = showScales && printsChords(areChordsEnabled) && areScaleSuggestionsEnabled,
-    showKey = showKey && printsChords(areChordsEnabled),
+fun PrintSettings.withinFeatures(areScalesEnabled: Boolean, isMetronomeEnabled: Boolean) = copy(
+    showScales = showScales && areScalesEnabled,
     showTempo = showTempo && isMetronomeEnabled,
 )
-
-/**
- * Whether what belongs to the chords is offered and printed: with the Chords switch on, and with it off while the sheet's
- * own [PrintSettings.showChords] is ticked, since a singer's sheets are for the band too. Unticked there, one box leaves the
- * lyrics alone.
- */
-fun PrintSettings.printsChords(areChordsEnabled: Boolean) = areChordsEnabled || showChords
 
 /**
  * A single layout for the preview and export. Measuring is supplied by the same Compose text renderer that draws
@@ -204,7 +193,7 @@ private class PrintLayouter(
             } else {
                 margin + column * (columnWidth + gutter)
             }
-            row.parts.forEach { part -> pages.last().texts.add(PrintText(part.text, x + part.x, y + part.y, part.style, part.isSelectable, part.formatting, part.isDrawn)) }
+            row.parts.forEach { part -> pages.last().texts.add(PrintText(part.text, x + part.x, y + part.y, part.style, part.isSelectable, part.formatting, part.isDrawn, part.hidden)) }
             row.rules.forEach { rule -> pages.last().rules.add(rule.copy(x = x + rule.x, y = y + rule.y)) }
             row.boxes.forEach { box -> pages.last().boxes.add(box.copy(x = x + box.x, y = y + box.y)) }
             row.diagrams.forEach { diagram -> pages.last().diagrams.add(diagram.copy(x = x + diagram.x, y = y + diagram.y)) }
@@ -270,7 +259,7 @@ private class PrintLayouter(
         // a column together, otherwise its first two rows, after which it flows on from under its heading. A break before
         // the first segment is ignored, since the heading has just started the song where it is. The blocks are grouped
         // as the screen groups them, which joins a change of tempo or time or a diagram over exactly where it is not shown.
-        val groups = entry.song?.withPictureSizes(imageSizes)?.blocks.orEmpty().withNumberedSections(labels.sections).joinCutSections(
+        val groups = entry.song?.withPictureSizes(imageSizes)?.blocks.orEmpty().withNumberedSections(labels.sections.copy(shouldNumberSections = options.showSectionNumbers)).joinCutSections(
             joinsTimings = !options.showTempo,
             joinsDiagram = { place -> !options.showChordDiagrams || entry.chords.none { place in it.places } },
         )

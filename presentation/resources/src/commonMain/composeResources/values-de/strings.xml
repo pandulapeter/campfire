@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">Linien bei Akkordwechseln</string>
     <string name="settings_chord_change_lines_description">Eine dünne Linie von jedem Akkord nach unten durch den Text, wo der Akkord wechselt. Am hilfreichsten bei Songs, die von rechts nach links geschrieben sind.</string>
     <string name="settings_chord_diagrams">Akkorddiagramme</string>
-    <string name="settings_chord_diagrams_description">Zeigt beim Song und in seinem PDF, wie jeder seiner Akkorde gegriffen wird.</string>
+    <string name="settings_chord_diagrams_description">Zeigt beim Song, wie jeder seiner Akkorde gegriffen wird.</string>
     <string name="settings_chord_degrees">Akkordstufen</string>
     <string name="settings_chord_degrees_description">Zeigt bei jedem Akkorddiagramm, auf welcher Stufe der Tonart des Songs der Akkord steht, etwa V7 neben G7.</string>
     <string name="settings_chord_names">Akkordnamen mit Capo</string>

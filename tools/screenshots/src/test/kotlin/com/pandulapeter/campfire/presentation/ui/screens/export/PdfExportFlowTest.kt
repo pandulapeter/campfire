@@ -45,7 +45,6 @@ import com.pandulapeter.campfire.presentation.resources.print_chords
 import com.pandulapeter.campfire.presentation.resources.print_format_chordpro
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
 import com.pandulapeter.campfire.presentation.resources.print_format_zip
-import com.pandulapeter.campfire.presentation.resources.print_key
 import com.pandulapeter.campfire.presentation.resources.print_new_page
 import com.pandulapeter.campfire.presentation.resources.print_overview
 import com.pandulapeter.campfire.presentation.resources.print_overview_details
@@ -56,6 +55,8 @@ import com.pandulapeter.campfire.presentation.resources.select_all
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.settings_chord_distance
+import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
+import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_drawings
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
@@ -113,25 +114,29 @@ internal class PdfExportFlowTest {
     }
 
     @Test
-    fun `with the chords hidden in the app a PDF still offers them and what belongs to them follows`() =
-        runAppTest(extraPreferences = mapOf("isLyricsOnlyModeEnabled" to JsonPrimitive(true))) {
-            tap(hasText(HOUSE_TITLE) and hasClickAction())
-            tap(hasContentDescription(string(Res.string.songs_actions)))
-            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
-            awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
-            tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
-            toggle(Res.string.print_chords, isOff())
-            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.print_key))).fetchSemanticsNodes().isEmpty() }
-            // The list ends soon after the box now, so it is pressed where it stands rather than scrolled to.
-            onNode(hasText(string(Res.string.print_chords)) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
-            awaitNode(box(Res.string.print_chords) and isOn())
-            awaitNode(hasText(string(Res.string.print_key)))
-            tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+    fun `what the song preferences hide in the app a PDF still offers and prints as its own options say`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        extraPreferences = mapOf("isLyricsOnlyModeEnabled" to JsonPrimitive(true), "areChordDiagramsEnabled" to JsonPrimitive(false), "areChordsShownInline" to JsonPrimitive(false)),
+    ) {
+        tap(hasText(HOUSE_TITLE) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        awaitNode(box(Res.string.settings_chord_diagrams) and isOn())
+        val distance = hasContentDescription(string(Res.string.settings_chord_distance))
+        awaitNode(distance)
+        toggle(Res.string.settings_show_chords_inline, isOn())
+        // The chords no longer stand over the words, so nothing says how far.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(distance).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.preferencesController.userPreferences.value?.printSettings?.showChordsInline == true }
+        assertEquals(false, viewModel.preferencesController.userPreferences.value?.areChordsShownInline, "The reader's own choice moved with the PDF's.")
+        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
 
-            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
-            val lines = pdfLines(savedFiles.values.single())
-            assertTrue(lines.any { "Am" in it.split(' ') }, "No chords in $lines")
-        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
+        val lines = pdfLines(savedFiles.values.single())
+        assertTrue(lines.any { "[Am]" in it }, "No chords among the words in $lines")
+    }
 
     @Test
     fun `a song drawn on offers to leave the drawings out of its PDF and remembers the choice`() =

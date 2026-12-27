@@ -32,8 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.components.isDarkerMoreLegible
  * Whether each chord of a song is drawn on a rounded background of its colour, over the words and among them, in grids
  * and tablature, and over sheet music alike, the reader's Background behind chords
  * (`UserPreferences.areChordBackgroundsShown`). Provided by song details, each page holding what its chords had until
- * they faded out of it ([SongChange]), the song editor's Visual pane, and the onboarding's preview; the PDF, which
- * prints every chord black, has none.
+ * they faded out of it ([SongChange]), the song editor's Visual pane, and the onboarding's preview; the PDF has
+ * settings of its own.
  */
 val LocalChordBackgrounds = staticCompositionLocalOf { false }
 
@@ -48,6 +48,9 @@ internal fun chordNameColorOn(fill: Color) = if (isDarkerMoreLegible(fill)) Colo
 
 /** How far a background reaches past its chord's name on either side, in lyrics of [fontSize] pixels. */
 internal fun chordBackgroundMargin(fontSize: Float) = fontSize * MARGIN_PER_EM
+
+/** How round a background's corners are, in lyrics of [fontSize] pixels. */
+internal fun chordBackgroundCorner(fontSize: Float) = fontSize * CORNER_PER_EM
 
 /**
  * The least room between the names of two chords of a row, in lyrics of [fontSize] pixels. Backgrounds hang into the room
@@ -86,7 +89,7 @@ internal fun chordBackgroundBounds(left: Float, width: Float, baseline: Float, f
  * told from every solid one whatever the colours are.
  */
 internal fun DrawScope.drawChordOnBackground(name: TextLayoutResult, topLeft: Offset, bounds: Rect, color: Color, litColor: Color, lit: Float, alpha: Float) {
-    val corner = CornerRadius(name.layoutInput.style.fontSize.toPx() * CORNER_PER_EM)
+    val corner = CornerRadius(chordBackgroundCorner(name.layoutInput.style.fontSize.toPx()))
     drawRoundRect(color = if (lit > 0f) lerp(color, litColor, lit) else color, topLeft = bounds.topLeft, size = bounds.size, cornerRadius = corner, alpha = alpha)
     if (lit > 0f) {
         val stroke = LIT_OUTLINE.toPx()

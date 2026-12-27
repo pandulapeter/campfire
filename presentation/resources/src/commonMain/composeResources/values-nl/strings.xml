@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">Lijnen bij akkoordwissels</string>
     <string name="settings_chord_change_lines_description">Een dunne lijn van elk akkoord omlaag door de tekst, waar het akkoord wisselt. Het nuttigst bij nummers die van rechts naar links worden geschreven.</string>
     <string name="settings_chord_diagrams">Akkoorddiagrammen</string>
-    <string name="settings_chord_diagrams_description">Laat zien hoe elk akkoord van een nummer wordt gespeeld, bij het nummer en in de PDF ervan.</string>
+    <string name="settings_chord_diagrams_description">Laat zien hoe elk akkoord van een nummer wordt gespeeld, bij het nummer.</string>
     <string name="settings_chord_degrees">Akkoordtrappen</string>
     <string name="settings_chord_degrees_description">Noem bij elk akkoorddiagram de trap in de toonsoort van het nummer, zoals V7 naast G7.</string>
     <string name="settings_chord_names">Akkoordnamen met capo</string>

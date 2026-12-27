@@ -137,17 +137,16 @@ internal fun ExportScreen(
     }
     // What the Features tab switched off is left out of the file whatever the options say, the options themselves being
     // kept for the switch to be turned back on.
-    val areChordsEnabled = preferences?.areChordsEnabled != false
     val isMetronomeEnabled = preferences?.isMetronomeEnabled != false
-    val areScaleSuggestionsEnabled = FeatureSwitches.of(preferences).areScaleSuggestionsEnabled
+    val areScalesEnabled = FeatureSwitches.of(preferences).areScalesEnabled
     val printedSettings = state.settings.withinFeatures(
-        areChordsEnabled = areChordsEnabled,
-        areScaleSuggestionsEnabled = areScaleSuggestionsEnabled,
+        areScalesEnabled = areScalesEnabled,
         isMetronomeEnabled = isMetronomeEnabled,
     )
     val printedSource = rememberPrintScales(
         source = titledSource,
         isShown = printedSettings.showScales,
+        areSectionsNumbered = printedSettings.showSectionNumbers,
         notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
     )
     val laidOut by produceLaidOutDocument(
@@ -384,9 +383,8 @@ internal fun ExportScreen(
                                         settings = state.settings,
                                         leftOut = state.leftOut,
                                         formats = formats,
-                                        areChordsEnabled = areChordsEnabled,
                                         isMetronomeEnabled = isMetronomeEnabled,
-                                        areScaleSuggestionsEnabled = areScaleSuggestionsEnabled,
+                                        areScalesEnabled = areScalesEnabled,
                                         // Scroll under the controls, with enough trailing space to bring the last option above them.
                                         bottomPadding = bottomInset + if (isSideBySide) 8.dp else FLOATING_CONTROLS_CLEARANCE,
                                         header = if (isSideBySide) null else { { preview(Modifier.fillMaxWidth()) } },

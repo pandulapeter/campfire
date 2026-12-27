@@ -24,12 +24,14 @@ import com.pandulapeter.campfire.presentation.ui.drawing.pointsFrom
 /**
  * The strokes [marks] of a line of lyrics as its printed rows hold them, set as on screen: gathered from the fragments the line
  * is wrapped into as each is laid out ([addFragment]) and given its row ([placeFragment]), since a stroke along the words may
- * run over several of them. [places] says where the line's words are in the padded text the fragments are cut from.
+ * run over several of them. [places] says where the line's words are in the text the fragments are cut from, padded or with its
+ * chords written into it, [chordStarts] then saying where each of those starts by its place in the words.
  */
 internal class PrintLyricMarks(
     private val marks: List<LyricMark>,
     private val style: PrintStyle,
     private val places: WordPlaces,
+    private val chordStarts: Map<Int, Int>,
     private val measureLyric: PrintLyricMeasure?,
     private val measure: (String, PrintStyle) -> Float,
 ) {
@@ -78,8 +80,10 @@ internal class PrintLyricMarks(
 
     private fun placeAt(index: Int, x: Float) = Place(row = fragments[index].row, x = x, baseline = wordRows[index].baseline)
 
-    private fun wordStartOf(position: Int): WordStart {
-        val offset = places.drawnOf(position)
+    private fun wordStartOf(position: Int) = startAt(places.drawnOf(position))
+
+    /** Where the character at [offset] of the text the fragments are cut from starts. */
+    private fun startAt(offset: Int): WordStart {
         val index = fragments.indexOfLast { it.start <= offset }.coerceAtLeast(0)
         val fragment = fragments[index]
         return WordStart(row = index, x = fragment.x + layoutOf(fragment, listOf((offset - fragment.start).coerceIn(0, fragment.text.length))).anchors.single().x)
@@ -104,7 +108,7 @@ internal class PrintLyricMarks(
 
     /** [mark] on the name of its chord, set in the size of the words and so standing as far under its top as they do; null where no chords are printed. */
     private fun onChord(mark: LyricMark): Pair<Int, PrintMark>? {
-        val start = wordStartOf(mark.position)
+        val start = chordStarts[mark.position]?.let(::startAt) ?: wordStartOf(mark.position)
         val fragment = fragments[start.row]
         val nameTop = fragment.names[mark.position] ?: fragment.names.values.firstOrNull() ?: return null
         val origin = Offset(start.x, wordRows[start.row].baseline + nameTop - fragment.y)

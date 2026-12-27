@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">Líneas en los cambios de acorde</string>
     <string name="settings_chord_change_lines_description">Una línea fina desde cada acorde hacia abajo a través de la letra, donde cambia el acorde. Más útil en canciones escritas de derecha a izquierda.</string>
     <string name="settings_chord_diagrams">Diagramas de acordes</string>
-    <string name="settings_chord_diagrams_description">Muestra cómo se toca cada acorde de la canción, con la canción y en su PDF.</string>
+    <string name="settings_chord_diagrams_description">Muestra cómo se toca cada acorde de la canción, con la canción.</string>
     <string name="settings_chord_degrees">Grados de los acordes</string>
     <string name="settings_chord_degrees_description">Muestra en cada diagrama el grado que ocupa el acorde en la tonalidad de la canción, como V7 junto a G7.</string>
     <string name="settings_chord_names">Nombres de los acordes con capo</string>

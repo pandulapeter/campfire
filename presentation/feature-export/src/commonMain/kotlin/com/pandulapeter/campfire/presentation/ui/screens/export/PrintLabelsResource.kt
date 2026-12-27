@@ -60,7 +60,7 @@ internal fun rememberPrintLabels(preferences: UserPreferences?): PrintLabels {
     val capoWithShapes = plainTextResource(Res.string.song_details_capo_shapes, LABELLED_VALUE, SHAPES_KEY)
     val capoSounding = plainTextResource(Res.string.print_capo_sounding, LABELLED_VALUE)
     val imageNotFound = plainTextResource(Res.string.song_image_not_found, LABELLED_VALUE)
-    val sections = rememberDefaultSectionLabels(shouldNumberSections = preferences?.shouldNumberSections == true)
+    val sections = rememberDefaultSectionLabels()
     val chordTuning = preferences?.let { preferences ->
         preferences.chordTuning()?.let { tuning ->
             listOfNotNull(

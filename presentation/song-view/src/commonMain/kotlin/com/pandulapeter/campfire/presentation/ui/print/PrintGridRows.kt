@@ -39,6 +39,7 @@ internal fun printGridRows(
     capacity: Float,
     fontSize: Float,
     isRightToLeft: Boolean,
+    hasChordBackgrounds: Boolean,
     measure: (String, PrintStyle) -> Float,
 ): List<Row> {
     val styles = PrintGridStyles(fontSize)
@@ -49,7 +50,7 @@ internal fun printGridRows(
         val written = lines[index].writtenText()
         // The line as written is wider than its drawing, and a text running into the next column would be read with it.
         val writtenStyle = styles.written.let { style -> style.copy(size = style.size * minOf(1f, lineWidth / measure(written, style))) }
-        PrintGridLine(placement, layout.metrics, styles, measure).rows(written, writtenStyle, shift, capacity)
+        PrintGridLine(placement, layout.metrics, styles, hasChordBackgrounds, measure).rows(written, writtenStyle, shift, capacity)
     }
 }
 
@@ -77,6 +78,7 @@ private class PrintGridLine(
     private val placement: GridLinePlacement,
     private val metrics: GridMetrics,
     private val styles: PrintGridStyles,
+    private val hasChordBackgrounds: Boolean,
     private val measure: (String, PrintStyle) -> Float,
 ) {
     private val parts = mutableListOf<Part>()
@@ -116,7 +118,7 @@ private class PrintGridLine(
         }
         placed.segments.forEach { segment ->
             when (val drawn = segment.segment) {
-                is GridSegment.Chord -> drawn(gridSegmentLabel(drawn)!!, segment.x + metrics.segmentPadding, top, styles.chord)
+                is GridSegment.Chord -> chord(gridSegmentLabel(drawn)!!, segment.x + metrics.segmentPadding, top)
                 is GridSegment.Hold -> {
                     val width = segment.width - metrics.segmentPadding * 2
                     val thickness = metrics.holdWidth
@@ -158,6 +160,11 @@ private class PrintGridLine(
         rules += PrintRule(placed.x - stroke / 2, y, stroke, bottom - y, gray = SIGN_GRAY)
         val height = styles.volta.size * TEXT_HEIGHT
         parts += Part(label, x = placed.x + metrics.segmentPadding, y = y + (bottom - y - height) / 2, style = styles.volta, isSelectable = false)
+    }
+
+    private fun chord(name: String, x: Float, top: Float) {
+        drawn(name, x, top, styles.chord)
+        if (hasChordBackgrounds) boxes += printChordBackground(x, parts.last().y, width = measure(name, styles.chord), size = styles.chord.size)
     }
 
     /** A drawn text, centred in the height of a box on the row starting at [top], which only the drawing has. */

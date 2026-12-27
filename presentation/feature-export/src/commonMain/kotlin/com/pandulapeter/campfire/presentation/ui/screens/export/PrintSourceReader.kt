@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
+import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
@@ -44,7 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.print.printScaleGroupsOf
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.state.SongSections
+import com.pandulapeter.campfire.presentation.ui.songView.model.withSectionsNumbered
 import com.pandulapeter.campfire.presentation.ui.tabs.TabNoticeLabels
 import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
 import com.pandulapeter.campfire.presentation.ui.tabs.tabReadingOf
@@ -122,16 +123,13 @@ class PrintSourceReader(
         val preferences = userPreferencesState.value.data
         val songs = songsByFileName()
         val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
-        // Collected whether or not the export asks for the diagrams, so that ticking them lays the pages out again rather
-        // than reading the songs again; with the feature switched off the export does not offer them at all.
-        val sections = SongSections.of(preferences)
-        val chordTuning = preferences?.takeIf { sections.areDiagramsShown }?.chordTuning()
+        // Collected whether or not the export asks for the diagrams and their degrees, so that ticking them lays the pages out
+        // again rather than reading the songs again.
+        val chordTuning = preferences?.chordTuning()
         val storedChordShapes = chordTuning?.let { preferences.storedChordShapes(it) }.orEmpty()
-        // Read whether or not the export asks for them, as the chords are, and only where the song details screen suggests
-        // them, which is also where the export offers them.
-        val suggestsScales = sections.areScaleSuggestionsShown
-        // The diagrams name their degrees in print wherever they do on the screen.
-        val showsDegrees = sections.areDegreesShown
+        // Read whether or not the export asks for them, as the chords are, and only with the feature on, which is also where
+        // the export offers them.
+        val suggestsScales = FeatureSwitches.of(preferences).areScalesEnabled
         // The tabs are printed for the reader as the screen shows them: theirs, moved to their strings.
         val tabs = preferences?.let { tabReadingOf(preferences = it, labels = tabNoticeLabels) }
         val printSongs = source.songs.map { printSong ->
@@ -159,6 +157,12 @@ class PrintSourceReader(
             val capo = playback.capo.takeUnless { it.isDefault }?.fret
             // One walk answers the scales, the keys the chords are grouped by, and the degrees, as on the screen.
             val analysis = if (reading != null && (suggestsScales || chordTuning != null)) printScaleAnalysisOf(reading.transposed, sectionLabels) else null
+            fun scaleGroupsBy(labels: DefaultSectionLabels) = if (reading != null && suggestsScales) {
+                printScaleGroupsOf(reading.transposed, labels, spelling.notation.toChordNotation(), analysis?.withSectionsNumbered(labels), inferredChordsKey,
+                    namedSong = reading.named, nameCapo = reading.nameCapo, namedInferredKey = reading.namedInferredKey)
+            } else {
+                emptyList()
+            }
             printSong.copy(
                 // Read again with the chords it moves, as sync may have changed it since [read].
                 transposition = playback.transposition,
@@ -169,7 +173,7 @@ class PrintSourceReader(
                         notation = spelling.notation.toChordNotation(),
                         tuning = chordTuning,
                         storedShapes = storedChordShapes,
-                        showsDegrees = showsDegrees,
+                        showsDegrees = true,
                         analysis = analysis,
                         capo = shapeCapo,
                         inferredKey = inferredChordsKey,
@@ -180,12 +184,8 @@ class PrintSourceReader(
                 } else {
                     emptyList()
                 },
-                scaleGroups = if (reading != null && suggestsScales) {
-                    printScaleGroupsOf(reading.transposed, sectionLabels, spelling.notation.toChordNotation(), analysis, inferredChordsKey,
-                        namedSong = reading.named, nameCapo = reading.nameCapo, namedInferredKey = reading.namedInferredKey)
-                } else {
-                    emptyList()
-                },
+                scaleGroups = scaleGroupsBy(sectionLabels),
+                numberedScaleGroups = scaleGroupsBy(sectionLabels.copy(shouldNumberSections = true)),
                 shapesKey = shapeNames?.shapesKey,
                 // A capo printed over chords that have no shape names is one they are named as they sound over.
                 areChordsSounding = shapeNames == null,

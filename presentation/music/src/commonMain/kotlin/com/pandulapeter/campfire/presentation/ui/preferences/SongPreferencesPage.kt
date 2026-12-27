@@ -280,7 +280,7 @@ private fun SetlistsSection(
 
 /**
  * What song details' dock holds, every switch that adds to it in one place: the diagrams of a song's chords and its scale
- * suggestions (each also in the PDF), its click, and the tuner in its instrument card. A switch whose Feature is off (the
+ * suggestions, its click, and the tuner in its instrument card. A switch whose Feature is off (the
  * Scales, the Metronome, the Tuner), or whose chords are (but the click's, and the scale suggestions' while the Chords
  * tab is on), is hidden, fading and folding away (`FeatureRows.kt`); with no row left, the section goes with its heading
  * ([isDockSectionShown]). The app bar's key chip has no switch: it is the only way to the transposition and the capo.

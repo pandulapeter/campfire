@@ -15,6 +15,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * Whether the chords of a lyric line are written among its words in brackets rather than drawn over them, the reader's Show
  * chords inline (`UserPreferences.areChordsShownInline`). Provided by song details, each page holding the place its
  * chords have until they faded out of it ([SongChange]), the song editor's Visual pane, and the onboarding's preview; the PDF
- * is laid out with them over the words.
+ * has settings of its own.
  */
 val LocalChordsInline = staticCompositionLocalOf { false }

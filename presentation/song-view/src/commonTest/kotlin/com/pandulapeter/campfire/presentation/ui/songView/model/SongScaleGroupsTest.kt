@@ -58,6 +58,16 @@ class SongScaleGroupsTest {
     }
 
     @Test
+    fun `sections numbered after the walk name the groups as ones numbered before it do`() {
+        val song = ChordProParser.parse("{key: C}\n" + verse + chorus + verse + modulated.replace("bridge", "verse") + verse)
+        val walked = songScaleAnalysisOf(song, unnumbered)
+        val numbered = songScaleGroupsOf(song, labels, ChordNotation.STANDARD)
+        assertEquals(numbered, songScaleGroupsOf(song, labels, ChordNotation.STANDARD, walked.withSectionsNumbered(labels)))
+        assertEquals(listOf(null, "Verse 3"), numbered.map { it.label })
+        assertEquals(listOf(null, "Verse (3)"), songScaleGroupsOf(song, unnumbered, ChordNotation.STANDARD, walked).map { it.label })
+    }
+
+    @Test
     fun `a song with a home names only its moments`() {
         val groups = groups("{key: C}\n" + verse + chorus + modulated + verse)
         assertEquals(listOf(null, "Bridge"), groups.map { it.label })

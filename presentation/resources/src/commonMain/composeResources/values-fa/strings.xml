@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">خط‌های تغییر آکورد</string>
     <string name="settings_chord_change_lines_description">خطی باریک از هر آکورد به پایین، از میان کلمه‌ها، که جای تغییرش را نشان می‌دهد. بیشترین کمک را در آهنگ‌هایی دارد که از راست به چپ نوشته شده‌اند.</string>
     <string name="settings_chord_diagrams">نمودارهای آکورد</string>
-    <string name="settings_chord_diagrams_description">نشان دادن روش نواختن هر آکورد آهنگ، کنار آهنگ و در PDF آن.</string>
+    <string name="settings_chord_diagrams_description">نشان دادن روش نواختن هر آکورد آهنگ، کنار آهنگ.</string>
     <string name="settings_chord_degrees">درجه‌های آکورد</string>
     <string name="settings_chord_degrees_description">نمایش درجهٔ هر آکورد در گام آهنگ روی نمودار آن، مثلاً V7 کنار G7.</string>
     <string name="settings_chord_names">نام آکوردها با کاپو</string>

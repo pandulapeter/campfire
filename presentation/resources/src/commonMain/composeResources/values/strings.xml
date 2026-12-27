@@ -603,7 +603,7 @@
     <string name="settings_chord_change_lines">Chord change lines</string>
     <string name="settings_chord_change_lines_description">A thin line from each chord down through the words, marking where it changes. Most helpful in songs written from right to left.</string>
     <string name="settings_chord_diagrams">Chord diagrams</string>
-    <string name="settings_chord_diagrams_description">Show how every chord of a song is played, with the song and in its PDF.</string>
+    <string name="settings_chord_diagrams_description">Show how every chord of a song is played, with the song.</string>
     <string name="settings_chord_degrees">Chord degrees</string>
     <string name="settings_chord_degrees_description">Show the degree of each chord in the song\'s key on its diagram, such as V7 beside G7.</string>
     <string name="settings_chord_names">Chord names with a capo</string>

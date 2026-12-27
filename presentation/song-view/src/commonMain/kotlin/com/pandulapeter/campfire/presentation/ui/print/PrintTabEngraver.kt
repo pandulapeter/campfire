@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.tabStaffGeometryOf
  */
 internal class PrintTabEngraver(
     private val fontSize: Float,
+    private val hasChordBackgrounds: Boolean,
     private val measure: (text: String, style: PrintStyle) -> Float,
 ) {
 
@@ -66,14 +67,16 @@ internal class PrintTabEngraver(
 
     private fun systemRow(system: List<TabRowLine>, notation: ChordNotation): Row {
         val tops = system.runningFold(0f) { top, line -> top + heightOf(line) }
+        val boxes = mutableListOf<PrintBox>()
         val parts = system.flatMapIndexed { index, line ->
             val top = tops[index]
             // The invisible line shares its baseline with what is drawn of it: a string's, or a line of words'.
             val baseline = if (line.isStaffLine) top + (stringSpacing + textStyle.size * MONOSPACE_CAP_HEIGHT_PER_EM) / 2 else top + fontSize * TabEngraving.ASCENT_PER_EM
             val drawn = if (line.isStaffLine) staffParts(line, top) else wordParts(line.text, top, notation)
+            if (hasChordBackgrounds) drawn.filter { it.style == chordStyle }.mapTo(boxes) { printChordBackground(it.x, it.y, width = measure(it.text, it.style), size = it.style.size) }
             drawn + Part(line.text, y = baseline - textStyle.size * MONOSPACE_ASCENT_PER_EM, style = textStyle, isDrawn = false)
         }
-        return Row(parts = parts, height = tops.last(), rules = staffRules(system, tops))
+        return Row(parts = parts, height = tops.last(), rules = staffRules(system, tops), boxes = boxes)
     }
 
     private fun staffParts(line: TabRowLine, top: Float): List<Part> {

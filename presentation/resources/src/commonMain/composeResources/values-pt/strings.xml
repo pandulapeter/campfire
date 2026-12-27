@@ -604,7 +604,7 @@
     <string name="settings_chord_change_lines">Linhas nas trocas de acorde</string>
     <string name="settings_chord_change_lines_description">Uma linha fina de cada acorde para baixo, atravessando a letra, onde o acorde muda. Mais útil em músicas escritas da direita para a esquerda.</string>
     <string name="settings_chord_diagrams">Diagramas de acordes</string>
-    <string name="settings_chord_diagrams_description">Mostra como se toca cada acorde da música, junto com a música e no PDF dela.</string>
+    <string name="settings_chord_diagrams_description">Mostra como se toca cada acorde da música, junto com a música.</string>
     <string name="settings_chord_degrees">Graus dos acordes</string>
     <string name="settings_chord_degrees_description">Mostra em cada diagrama o grau do acorde no tom da música, como V7 ao lado de G7.</string>
     <string name="settings_chord_names">Nomes dos acordes com capotraste</string>
