@@ -161,8 +161,9 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 
 - **Plain `actions/cache` entries only** (MIT). Never setup-gradle's caching (its default provider is proprietary; it
   stays only to check the wrapper jar) nor any other closed or paid cache service.
-- **Each `tests.yml` job has a build cache entry of its own**, restored as the newest of its job's, so a changed build
-  file still starts warm. Only a push to `main` saves one, holding only the entries its tasks read or wrote this run.
+- **Each `tests.yml` job has a build cache entry of its own** (the screenshots' render only reads the unit tests'),
+  restored as the newest of its job's, so a changed build file still starts warm. Only a push to `main` saves one, holding
+  only the entries its tasks read or wrote this run.
 - `prune-caches.yml` is a workflow of its own for `actions: write`, which the call from `publish-all.yml` cannot grant.
 - **Budget**: within the 10 GB past which GitHub evicts the least recently used (about 7 GB in use).
 - **A cached result cannot differ from a run**: every test task declares the files, variables, and platform it depends
