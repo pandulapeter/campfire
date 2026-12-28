@@ -17,6 +17,7 @@ from check_sizes import (
     FUNCTION_LINES,
     changed,
     checked_tree,
+    checkouts,
     constructors,
     judged,
     measure,
@@ -255,9 +256,8 @@ class ChangedTest(unittest.TestCase):
             with open(os.path.join(source, "Shrunk.kt"), "w") as file:
                 file.write("x\n" * FILE_LINES)
             working_directory = os.getcwd()
-            os.chdir(directory)
             try:
-                failures = checked_tree()
+                failures = checked_tree(directory)
             finally:
                 os.chdir(working_directory)
             self.assertEqual(1, len(failures))
@@ -275,13 +275,38 @@ class ChangedTest(unittest.TestCase):
             with open(os.path.join(directory, "module", "src", "commonMain", "Untracked.kt"), "w") as file:
                 file.write("x\n" * (FILE_LINES + 1))
             working_directory = os.getcwd()
-            os.chdir(directory)
             try:
-                failures = checked_tree()
+                failures = checked_tree(directory)
             finally:
                 os.chdir(working_directory)
             self.assertEqual(1, len(failures))
             self.assertIn("Untracked.kt", failures[0])
+
+    def test_the_shell_hook_judges_the_checkout_it_runs_in_and_each_worktree_the_command_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = os.path.realpath(directory)
+
+            def run(*arguments):
+                subprocess.run(["git", "-C", directory, *arguments], check=True, capture_output=True)
+
+            run("init", "-q")
+            run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base")
+            worktrees = os.path.join(directory, ".claude", "worktrees")
+            for name in ("one", "one-more", "other"):
+                run("worktree", "add", "-q", "--detach", os.path.join(worktrees, name))
+            working_directory = os.getcwd()
+            os.chdir(directory)
+            try:
+                self.assertEqual([directory], checkouts("ls"))
+                self.assertEqual(
+                    [directory, os.path.join(worktrees, "one")],
+                    checkouts(f"python3 edit.py {worktrees}/one/module/File.kt && git -C .claude/worktrees/one add ."),
+                )
+                self.assertEqual([directory], checkouts("ls .claude/worktrees/removed"))
+                os.chdir(tempfile.gettempdir())
+                self.assertEqual([], checkouts("ls"))
+            finally:
+                os.chdir(working_directory)
 
 
 if __name__ == "__main__":

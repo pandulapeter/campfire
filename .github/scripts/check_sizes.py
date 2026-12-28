@@ -30,7 +30,8 @@ tree against that revision (tests.yml, on a pull request or a push to main). `--
 file is split while it is being written; an edit that adds words to a CLAUDE.md gets the note.
 `--shell-hook` is the Claude Code hook after a shell command, which may have written any file without the edit hook
 seeing it: it judges the working tree against HEAD, files git does not track yet included, and reports failures only,
-since a note would repeat after every command.
+since a note would repeat after every command. It judges the checkout around the current directory and every worktree the
+command names, since a command may write into one it was not run in.
 """
 
 import fnmatch
@@ -70,6 +71,7 @@ PARAMETER = re.compile(
     r"(?:(?:val|var)\s+)?[\w`]+\s*:"
 )
 TEST_SOURCES = re.compile(r"/src/\w*[Tt]est/")
+WORKTREE = re.compile(r"[\w./~$-]*\.claude/worktrees/([\w.-]+)")
 CONTINUATION = tuple(".?:+-*/&|=")
 
 
@@ -326,12 +328,18 @@ def checked_edit(hook_input):
     return failures, notes
 
 
-def checked_tree():
-    """For the Claude Code shell hook: the failures of the working tree against HEAD, in the checkout around the current
-    directory, untracked files included, as a new one is untracked until it is staged; none outside a checkout."""
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
-    if not top:
-        return []
+def checkouts(command):
+    """The checkout around the current directory, and the worktrees of its clone that a shell command names."""
+    listed = subprocess.run(["git", "worktree", "list", "--porcelain"], capture_output=True, text=True).stdout
+    worktrees = [line.removeprefix("worktree ") for line in listed.splitlines() if line.startswith("worktree ")]
+    named = set(WORKTREE.findall(command))
+    around = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+    return [path for path in worktrees if os.path.isdir(path) and (path == around or os.path.basename(path) in named)]
+
+
+def checked_tree(top):
+    """For the Claude Code shell hook: the failures of a checkout's working tree against HEAD, untracked files included,
+    as a new one is untracked until it is staged."""
     os.chdir(top)
     paths = changed("HEAD", False)
     for path in git("ls-files", "--others", "--exclude-standard", "-z").split("\0"):
@@ -343,7 +351,8 @@ def checked_tree():
 
 def main(arguments):
     if "--shell-hook" in arguments:
-        failures = checked_tree()
+        command = (json.load(sys.stdin).get("tool_input") or {}).get("command") or ""
+        failures = [failure for top in checkouts(command) for failure in checked_tree(top)]
         if failures:
             print("\n".join(failures), file=sys.stderr)
             return 2
