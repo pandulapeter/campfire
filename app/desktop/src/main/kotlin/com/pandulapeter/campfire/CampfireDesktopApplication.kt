@@ -24,6 +24,7 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.configureSwingGlobalsForCompose
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
@@ -48,6 +49,7 @@ import javax.swing.SwingUtilities
 import kotlin.coroutines.resume
 import kotlin.system.exitProcess
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.compose.viewmodel.koinViewModel
@@ -115,7 +117,11 @@ fun main(args: Array<String>) {
     startCampfireDependencyGraph()
     if (isScreenTour) loadOfflineDefinitions()
     application {
-        val windowState = rememberPlacedWindowState(places = if (isScreenTour) null else WindowPlaceStore(desktopDataDirectory()))
+        var isScreenFilled by remember { mutableStateOf(false) }
+        val windowState = rememberPlacedWindowState(
+            places = if (isScreenTour) null else WindowPlaceStore(desktopDataDirectory()),
+            isScreenFilled = { isScreenFilled },
+        )
         val scope = rememberCoroutineScope()
         val leave = { end: () -> Unit, stay: () -> Unit ->
             scope.launch { desktopExit.leave(end = end, stay = stay) }
@@ -142,14 +148,7 @@ fun main(args: Array<String>) {
         ) {
             WindowInputEffects(window = window, viewModel = viewModel)
             StartupLogEffect(window = window)
-            // Another process was asked to open Campfire and handed over to this one, so this is the window the
-            // user is looking for.
-            LaunchedEffect(Unit) {
-                for (activation in activations) {
-                    windowState.isMinimized = false
-                    window.bringForward()
-                }
-            }
+            ActivationEffect(activations = activations, window = window, windowState = windowState)
             TitleBarInsets(
                 titleBar = titleBar,
                 isFullscreen = rememberIsFullscreen(window = window, windowState = windowState),
@@ -157,6 +156,7 @@ fun main(args: Array<String>) {
                 val currentViewModel = koinViewModel<CampfireViewModel>()
                 SideEffect { viewModel.value = currentViewModel }
                 TrainingRunEffect(viewModel = currentViewModel, exit = { leave(::exitApplication) { } })
+                SongFullscreenEffect(window, currentViewModel.navigator.songFullscreen, currentViewModel.audienceController) { isScreenFilled = it }
                 AudienceScreensEffect(controller = currentViewModel.audienceController, appWindow = window)
                 titleBar?.let { TitleBarAppearance(window = window, titleBar = it, viewModel = currentViewModel) }
                 val app = @Composable {
@@ -178,6 +178,15 @@ fun main(args: Array<String>) {
         ZoomBeforeShownEffect(window = { appWindow })
         // Beside the app's window rather than in it, gone with it as the app leaves.
         viewModel.value?.takeUnless { desktopExit.isLeaving }?.let { AudienceWindow(controller = it.audienceController, icon = appIcon(it), appWindow = appWindow) }
+    }
+}
+
+/** Another process was asked to open Campfire and handed over to this one, so this is the window the user is looking for. */
+@Composable
+private fun ActivationEffect(activations: ReceiveChannel<Unit>, window: ComposeWindow, windowState: WindowState) = LaunchedEffect(Unit) {
+    for (activation in activations) {
+        windowState.isMinimized = false
+        window.bringForward()
     }
 }
 

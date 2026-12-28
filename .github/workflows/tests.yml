@@ -207,12 +207,13 @@ jobs:
       # pre-commit hook) for the gigabytes it writes.
       - name: Run the large-archive import test
         run: bash .github/scripts/gradlew_retrying.sh :data:source:local:implementation:largeArchiveImportTest
-      # The audience's window and the app's as the system has them, which takes a display; kept out of desktopTest, since it
+      # The app's window and the audience's as the system has them, which takes a display; kept out of desktopTest, since it
       # takes the focus of whoever is at the computer.
-      - name: Run the audience window's test
+      # A window manager is what fills the screen with a window on X11.
+      - name: Run the windows' tests
         run: |
-          command -v xvfb-run > /dev/null || { sudo apt-get update && sudo apt-get install --yes xvfb; }
-          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest
+          sudo apt-get update && sudo apt-get install --yes xvfb openbox
+          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash -c 'openbox & bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest'
       # The build logic is a build of its own (gradle/), whose tests the unqualified task above does not reach.
       - name: Run the build logic's tests
         run: bash .github/scripts/gradlew_retrying.sh -p gradle :build-logic:test
@@ -576,7 +577,7 @@ jobs:
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh desktopTest --continue
       # A hosted runner has a desktop of its own, where the audience's window meets Windows' own handling of keys and focus.
-      - name: Run the audience window's test
+      - name: Run the windows' tests
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest
       # The web view helper over WebView2, with MSVC and the pinned WebView2 SDK, as the Microsoft Store build makes it.

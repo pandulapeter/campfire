@@ -109,7 +109,7 @@ internal fun rememberIsFullscreen(
 ): Boolean {
     var isMacFullScreen by remember(window) { mutableStateOf<Boolean?>(null) }
     DisposableEffect(window) {
-        val stopListening = window.listenForMacFullScreen { isFullScreen -> isMacFullScreen = isFullScreen }
+        val stopListening = window.listenForMacFullScreen(onChanged = { isFullScreen -> isMacFullScreen = isFullScreen })
         onDispose { stopListening?.invoke() }
     }
     return isMacFullScreen ?: (windowState.placement == WindowPlacement.Fullscreen)
@@ -120,11 +120,11 @@ internal fun rememberIsFullscreen(
  * (see `TouchpadMagnification.kt`), exists only in a JDK built for macOS and is not exported by `java.desktop`, so it is
  * reached through reflection and the macOS build starts with the `--add-exports` that opens it. The change is reported
  * as the animation starts rather than once it is over, so that the content moves with the window instead of jumping
- * after it.
+ * after it; its end is [onSettled]'s, before which macOS ignores being asked for another.
  *
  * @return What unregisters the listener, or null where none was registered.
  */
-private fun Window.listenForMacFullScreen(onChanged: (Boolean) -> Unit): (() -> Unit)? {
+internal fun Window.listenForMacFullScreen(onChanged: (Boolean) -> Unit, onSettled: (Boolean) -> Unit = {}): (() -> Unit)? {
     if (!isMacOs) return null
     return try {
         val utilities = Class.forName("$EAWT_PACKAGE.FullScreenUtilities")
@@ -133,6 +133,8 @@ private fun Window.listenForMacFullScreen(onChanged: (Boolean) -> Unit): (() -> 
             when (method.name) {
                 "windowEnteringFullScreen" -> onChanged(true)
                 "windowExitingFullScreen" -> onChanged(false)
+                "windowEnteredFullScreen" -> onSettled(true)
+                "windowExitedFullScreen" -> onSettled(false)
                 // The JDK keeps its listeners in a list, which finds the one to remove by equals.
                 "equals" -> return@newProxyInstance proxy === arguments[0]
                 "hashCode" -> return@newProxyInstance System.identityHashCode(proxy)
@@ -147,6 +149,16 @@ private fun Window.listenForMacFullScreen(onChanged: (Boolean) -> Unit): (() -> 
     } catch (exception: Exception) {
         println("Full screen notifications are not available: $exception")
         null
+    }
+}
+
+/** Has macOS take the window into its full screen or out of it, as the green button does. */
+internal fun Window.toggleMacFullScreen() {
+    try {
+        val application = Class.forName("$EAWT_PACKAGE.Application")
+        application.getMethod("requestToggleFullScreen", Window::class.java).invoke(application.getMethod("getApplication").invoke(null), this)
+    } catch (exception: Exception) {
+        println("The full screen is not available: $exception")
     }
 }
 

@@ -34,9 +34,12 @@ import kotlinx.coroutines.withContext
 /**
  * The window's state, opening it where [places] remembers it ([windowOpeningOf]) and writing there where it comes to rest;
  * with no [places], it opens as on a first launch and nothing is kept.
+ *
+ * @param isScreenFilled Whether the window fills the screen by a way [WindowState] knows nothing of ([X11WindowFullscreen]),
+ *   from a snapshot state.
  */
 @Composable
-internal fun rememberPlacedWindowState(places: WindowPlaceStore?): WindowState {
+internal fun rememberPlacedWindowState(places: WindowPlaceStore?, isScreenFilled: () -> Boolean): WindowState {
     val opened = remember { places?.read() }
     val state = remember {
         val opening = windowOpeningOf(
@@ -58,7 +61,7 @@ internal fun rememberPlacedWindowState(places: WindowPlaceStore?): WindowState {
     if (places != null) {
         LaunchedEffect(state) {
             var last = opened
-            snapshotFlow { state.read() }.collectLatest { window ->
+            snapshotFlow { state.read(isScreenFilled = isScreenFilled()) }.collectLatest { window ->
                 // A drag reports every step of it, and maximizing the bounds and the placement apart, the bounds of an
                 // animation among them.
                 delay(SETTLE_DELAY)
@@ -91,7 +94,7 @@ internal fun ComposeWindow.setMinimumSizeWithinScreen() {
 /** What [WindowState] says at one moment; no [bounds] until the platform has picked a place. */
 private data class WindowReading(val bounds: WindowBounds?, val placement: WindowPlacement, val isMinimized: Boolean)
 
-private fun WindowState.read() = WindowReading(
+private fun WindowState.read(isScreenFilled: Boolean) = WindowReading(
     bounds = position.takeIf { it.isSpecified }?.let {
         WindowBounds(
             x = it.x.value.roundToInt(),
@@ -100,7 +103,7 @@ private fun WindowState.read() = WindowReading(
             height = size.height.value.roundToInt(),
         )
     },
-    placement = placement,
+    placement = if (isScreenFilled) WindowPlacement.Fullscreen else placement,
     isMinimized = isMinimized,
 )
 

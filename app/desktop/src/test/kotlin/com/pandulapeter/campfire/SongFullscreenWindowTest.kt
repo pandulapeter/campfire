@@ -1,0 +1,161 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import java.awt.EventQueue
+import java.awt.Frame
+import java.awt.Rectangle
+import kotlin.concurrent.thread
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flowOf
+
+/** The app's window following a song's fullscreen mode, a real one, which takes a display: run by `audienceWindowTest` alone. */
+class SongFullscreenWindowTest {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val song = CampfireDestination.SongDetails(songFileNames = listOf("song.cho"), setlistFileName = null, initialIndex = 0)
+    private val backStack = mutableStateListOf<CampfireDestination>(song)
+    private val mode = SongFullscreen(backStack)
+    private var window: ComposeWindow? = null
+    private var isScreenFilled by mutableStateOf(false)
+    private var isOver by mutableStateOf(false)
+    private val app = thread {
+        application(exitProcessOnExit = false) {
+            if (isOver) {
+                LaunchedEffect(Unit) { exitApplication() }
+            } else {
+                Window(onCloseRequest = {}, title = "App") {
+                    val audienceController = remember { AudienceController(scope, flowOf(true), MessageSink(scope)) }
+                    SongFullscreenEffect(window, mode, audienceController) { isScreenFilled = it }
+                    LaunchedEffect(window) { this@SongFullscreenWindowTest.window = window }
+                }
+            }
+        }
+    }
+
+    @AfterTest
+    fun closeWindow() {
+        isOver = true
+        app.join(WAIT)
+        scope.cancel()
+    }
+
+    @Test
+    fun `the window fills the screen for the mode and goes back to where it was`() = withFullscreen {
+        val before = settledBounds()
+        repeat(2) {
+            onEventThread { mode.toggle() }
+            waitUntil("the window fills the screen") { isScreenFilled && isFillingScreen() }
+            onEventThread { mode.toggle() }
+            waitUntil("the window is back") { !isScreenFilled && window!!.bounds == before }
+        }
+    }
+
+    @Test
+    fun `a maximized window is maximized again`() = withFullscreen {
+        settledBounds()
+        onEventThread { window!!.extendedState = Frame.MAXIMIZED_BOTH }
+        waitUntil("the window is maximized") { window!!.extendedState == Frame.MAXIMIZED_BOTH }
+        val before = settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window fills the screen") { isScreenFilled && isFillingScreen() }
+        onEventThread { mode.toggle() }
+        waitUntil("the window is back") { !isScreenFilled && window!!.bounds == before && window!!.extendedState == Frame.MAXIMIZED_BOTH }
+    }
+
+    @Test
+    fun `leaving the full screen by the system leaves the mode`() = withFullscreen { fullscreen ->
+        settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window fills the screen") { isScreenFilled }
+        onEventThread { fullscreen.fill(false) }
+        waitUntil("the mode has ended") { !mode.isOnTop && !isScreenFilled }
+    }
+
+    @Test
+    fun `a change of mind at once ends as the last one said`() = withFullscreen {
+        val before = settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the mode is asked for") { mode.isOnTop }
+        Thread.sleep(50)
+        onEventThread { mode.toggle() }
+        Thread.sleep(3_000)
+        assertEquals(false to before, onEventThread { isScreenFilled to window!!.bounds })
+    }
+
+    @Test
+    fun `another screen over the song lets go of the full screen until it is gone`() = withFullscreen {
+        settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window fills the screen") { isScreenFilled }
+        onEventThread { backStack += CampfireDestination.Settings }
+        waitUntil("the window is back") { !isScreenFilled }
+        onEventThread { backStack.removeAt(backStack.lastIndex) }
+        waitUntil("the window fills the screen again") { isScreenFilled && mode.isOnTop }
+    }
+
+    /** Runs [test] where the window has a full screen of the system's at all ([fullscreen]). */
+    private fun withFullscreen(test: (WindowFullscreen) -> Unit) {
+        waitUntil("the window is open") { window?.isShowing == true }
+        onEventThread { window!!.fullscreen() }?.let(test)
+    }
+
+    /** Where the window has come to rest, the window manager having put its frame around it. */
+    private fun settledBounds(): Rectangle {
+        var bounds = onEventThread { window!!.bounds }
+        while (true) {
+            Thread.sleep(SETTLE_WAIT)
+            val now = onEventThread { window!!.bounds }
+            if (now == bounds) return now
+            bounds = now
+        }
+    }
+
+    /** Of its width: a laptop's screen is not filled beside its camera. */
+    private fun isFillingScreen() = window!!.let { it.contentPane.width == it.graphicsConfiguration.bounds.width && it.height > it.graphicsConfiguration.bounds.height * 9 / 10 }
+
+    private fun <T> onEventThread(action: () -> T): T {
+        var result: Result<T>? = null
+        EventQueue.invokeAndWait { result = runCatching(action) }
+        return checkNotNull(result).getOrThrow()
+    }
+
+    private fun waitUntil(what: String, condition: () -> Boolean) {
+        val end = System.nanoTime() + WAIT * 1_000_000
+        while (!onEventThread(condition)) {
+            Thread.sleep(20)
+            check(System.nanoTime() < end) { "Never so that $what: mode ${mode.isOnTop}, filled $isScreenFilled, bounds ${window?.bounds}." }
+        }
+    }
+
+    private companion object {
+        const val WAIT = 20_000L
+        const val SETTLE_WAIT = 500L
+    }
+}

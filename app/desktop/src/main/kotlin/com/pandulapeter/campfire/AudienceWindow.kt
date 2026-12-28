@@ -195,7 +195,7 @@ private fun AudienceWindow(
  * is left on a screen unplugged: there a window with no frame as large as the screen is what the system takes for a full
  * screen, as a browser's is ([CoveredScreen]).
  */
-private fun canFillWithSystemFullScreen(): Boolean {
+internal fun canFillWithSystemFullScreen(): Boolean {
     val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
     return isWayland || isMacOs && (screens.size == 1 || screens.all { Toolkit.getDefaultToolkit().getScreenInsets(it.defaultConfiguration).top > 0 })
 }

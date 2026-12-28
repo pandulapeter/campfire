@@ -57,17 +57,20 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     filter.excludeTestsMatching("*AudienceWindowTest")
+    filter.excludeTestsMatching("*SongFullscreenWindowTest")
 }
 
-/** The test that opens windows, which takes a display and the focus of it: run by CI under Xvfb and on Windows, never beside the others. */
+/** The tests that open windows, which take a display and the focus of it: run by CI under Xvfb and on Windows, never beside the others. */
 tasks.register<Test>("audienceWindowTest") {
     val test = tasks.test.get()
     testClassesDirs = test.testClassesDirs
     classpath = test.classpath
     useJUnitPlatform()
     filter.includeTestsMatching("*AudienceWindowTest")
-    // As the app has it, whose full screen macOS reports through it.
+    filter.includeTestsMatching("*SongFullscreenWindowTest")
+    // As the app has them, whose full screen is asked for and reported through them.
     if (isMacHost) jvmArgs("--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED")
+    if (isLinuxHost) jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED", "--add-exports=java.desktop/sun.awt=ALL-UNNAMED")
 }
 
 /** The name the multiplatform modules' tests run by on the desktop, so that whatever runs those runs these with them. */
@@ -160,7 +163,8 @@ compose.desktop {
         // private field of a package java.desktop does not export. Only on a Linux host, since jpackage packages for
         // the machine it runs on and an --add-opens naming a package the runtime does not have warns on every start.
         if (isLinuxHost) {
-            jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
+            // The window manager's full screen is reached there too, by the peer sun.awt knows (X11WindowFullscreen.kt).
+            jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED", "--add-exports=java.desktop/sun.awt=ALL-UNNAMED")
         }
         // The packages the JDK hands a trackpad pinch and the full screen notifications to only exist on macOS, and
         // are not exported either (see TouchpadMagnification.kt and TitleBar.kt), nor is the way to its main thread
