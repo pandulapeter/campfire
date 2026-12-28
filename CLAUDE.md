@@ -90,7 +90,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     audio-session                     iOS's one audio session, counted: shared by the metronome and the tuner
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
-    midi:api                          MIDI messages, how devices take a sound's number, the seam to the system's outputs
+    midi:api / :implementation        MIDI messages, how devices take a sound's number, sending them to the system's outputs
       midi:testing                    simulated MIDI devices for any module's tests
     tuner:api / :implementation       pitch detection, tones, mic input
   tools:baseline-profile              Baseline Profile generator for app:android, run by hand

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.midi.api
 
+import com.pandulapeter.campfire.midi.api.model.MidiFailure
 import com.pandulapeter.campfire.midi.api.model.MidiListing
 import com.pandulapeter.campfire.midi.api.model.MidiOpening
 import com.pandulapeter.campfire.midi.api.model.MidiOutput
@@ -19,7 +20,8 @@ import com.pandulapeter.campfire.midi.api.model.MidiOutput
  *
  * **No call here or on a [MidiPort] can be relied on to return**, nor to end when it is cancelled: each one is a driver's,
  * and a driver that hangs cannot be interrupted. A caller waits for one from outside, with a job it can give up on, never
- * with a timeout around the call itself, which would wait for the call to end.
+ * with a timeout around the call itself, which would wait for the call to end. Calls come from several threads at once, and
+ * a port is closed on another thread than the one it was opened on.
  */
 public interface MidiPorts {
 
@@ -27,8 +29,9 @@ public interface MidiPorts {
     public suspend fun outputs(): MidiListing
 
     /**
-     * Opens [output], which has to come from the last [outputs]. Its [MidiOutput.handle] may have become another device's
-     * since, so it is opened only where the output found there still has its name, and is [MidiOpening.Missing] otherwise.
+     * Opens [output], listed by [outputs] just before, though others may have asked for the list again since. Its
+     * [MidiOutput.handle] may have become another device's meanwhile, so it is opened only where the output found there
+     * still has its name, and is [MidiFailure.Missing] otherwise.
      */
     public suspend fun open(output: MidiOutput): MidiOpening
 }

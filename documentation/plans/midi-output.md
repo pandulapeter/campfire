@@ -9,9 +9,9 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 1
-below**. This is written to be picked up by a session that has read nothing else: what is built is described where it
-is, and only what is still to do is here.
+**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 2
+below** (1, what decides how to send, is done). This is written to be picked up by a session that has read nothing else:
+what is built is described where it is, and only what is still to do is here.
 
 ## Goal
 
@@ -29,33 +29,35 @@ the work rests on manuals, the simulator, and the owner's two devices.
 
 ## What is built
 
-Read `libs/midi/api/CLAUDE.md` and `libs/midi/testing/CLAUDE.md` first.
+Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/midi/testing` first.
 
 - **`:libs:midi:api`**: `MidiMessage` and `MidiStep` (a message and the pause before it); `SoundSelection`, the kinds,
   which turn the numbers typed into messages (`Program` with an optional `Bank`, and `Parameter`, whose
   `KORG_PA_SONG_BOOK` is the preset for the Korg); and `MidiPorts` / `MidiPort`, the seam a platform implements: list,
-  open, send, close.
+  open, send, close. Above it is `Midi`, what the app calls: `outputs()`, and `send(sender, target, steps)`, answered
+  with a `MidiSending`. `MidiTarget` is an output as it was picked (what "What is stored" keeps on this installation), and
+  its `findIn` tells the sheet and Settings whether it is connected.
+- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, tested on virtual time over the
+  simulator. Nothing builds one yet: no Koin module, and no `MidiPorts` of a real system.
 - **`:libs:midi:testing`**: `SimulatedMidiPorts`, a system with simulated devices (`KorgPa`, `HxStompXl`, `BankedSynth`)
   and everything that can go wrong with one.
 
 ## Order of work
 
-### 1. What decides how to send
-
-`:libs:midi:implementation`, common code behind a `Midi` interface in the api, built whole against the simulator. It
-takes `List<MidiStep>` for an output, never a kind, a device's setup, or a song, and implements what "Sending" says of
-workers, the newest song, opening and closing, two seconds without an answer, "Send again", and names compared without
-"2- ".
-
-- What opens a song is the presentation's to decide (step 4); this only sends what it is asked to.
-- Tests on virtual time: a sound never cut half-way, the newest of those waiting alone sent, an output gone or in use,
-  one device stuck while another is still sent to, a hung send that returns late neither reported as sent nor sent
-  twice, and a port closed after every failure. Each ends with `SimulatedMidiPorts.verify()`.
-
 ### 2. The native library
 
 `MidiPorts` on the desktop, as "The platforms" says: macOS first, then Windows on the owner's Windows machine. Where the
-platform cannot send, the app has to know it without asking (a property of `Midi`), since the page is then not there.
+platform cannot send, the app has to know it without asking (a property of `Midi`, still to be added), since the page is
+then not there.
+
+- **Wiring**: a Koin module in `:libs:midi:implementation` (as `MetronomeImpl` builds its engine), named in `app/di`.
+  `MidiSender`'s `driver` dispatcher blocks for good on a hung call, so it needs a daemon thread to spare for each: a
+  cached pool of daemon threads, or a view of `Dispatchers.IO` with a limit of its own, never `Dispatchers.Default`.
+- **Tried on virtual time only so far**: one test here has to block a real thread and see another output still sent to.
+- **To check on macOS**: whether a device keeps its unique ID on another USB port. `MidiTarget` finds an output by its ID
+  alone (a choice of the session that built it, not the owner's), so if it does not, the device has to be picked again
+  after each move, and that choice is worth another look.
+
 The definition reaching the system is replaced in the UI tests and the screen tour, as `loadOfflineDefinitions` does for
 the network (`app/di`).
 
@@ -171,21 +173,16 @@ program", and "Korg Pa SongBook".
 - **What does not**: returning from the editor, Settings, or a sheet, fullscreen mode entered or left, a resized window,
   a file saved or renamed, a sync that changes a number, a device's setup edited, an output coming back, and a song
   shown again as the app starts. So the last song opened is remembered by a holder of the screen's, not by an effect.
-- **A worker thread per output**, a daemon that quitting never waits for, so a driver that hangs (a native call cannot
-  be cancelled) silences its own device alone, and never the list of outputs. It is waited for from outside, never with
-  a timeout around the call, which would wait for the call to end. A song's messages to a device are sent whole, never
-  cut off half-way; of the songs waiting behind them only the newest is sent. A worker stuck past the two seconds below
-  is left behind, and "Send again" starts another, once.
-- **The output is looked up and opened for each send, then closed**: a device plugged in again just works, and older
-  versions of Windows, where one program holds an output at a time, stay free for others. Nothing is reset on closing,
-  which would silence held notes.
-- **An output that is gone, in use, or not answering for two seconds** gives a message over the song naming the device,
-  with "Send again" on it, once until a send succeeds, and stays on its row in the sheet and in Settings. Nothing is
-  sent later by itself: the next song does, or "Send again".
-- **The log keeps what was sent**: the outputs found, a device's kind and options, each message's bytes, and each error.
-  A user whose device does not react can then send a log that says whether Campfire, the setup, or the device is wrong.
-- **An output's name is not an identity on Windows**, which may put "2- " before it. It is compared without that, never
-  guessed between two alike; the user picks again.
+- **How it goes out is built** (`libs/midi/implementation`): whole, one sound at a time for an output, only the newest of
+  those waiting, given up on after two seconds, and never sent later by itself. The caller passes the device's ID as the
+  `sender`, so that two devices set up on one output do not take each other's place, and calls `send` as a song opens, on
+  "Send again", and in Test alike.
+- **An output that is gone, in use, or not answering** (every `MidiSending` but `Sent` and `Superseded`) gives a message
+  over the song naming the device, with "Send again" on it, once until a send succeeds, and stays on its row in the sheet
+  and in Settings. `Ambiguous` asks for the output to be picked again.
+- **The log keeps what was sent**: `MidiSender` logs each sound's output, bytes, and outcome. Still to be logged are the
+  outputs found (as Settings lists them) and a device's kind and options. A user whose device does not react can then
+  send a log that says whether Campfire, the setup, or the device is wrong.
 
 ## The platforms
 

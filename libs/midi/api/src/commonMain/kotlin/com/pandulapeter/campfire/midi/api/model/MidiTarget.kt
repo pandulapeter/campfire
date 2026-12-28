@@ -1,0 +1,37 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.midi.api.model
+
+/** An output as it was picked once, to be found again among those there are now. */
+public data class MidiTarget(
+    val name: String,
+    val uniqueId: Int? = null,
+) {
+    /** [name] without the number Windows may put before it, and change each time the device is plugged in. */
+    public val plainName: String get() = name.withoutNumber()
+
+    /**
+     * Those of [outputs] this can be: one where it is found, none where it is gone, and several where only the player can
+     * tell which.
+     *
+     * Where the system knows its outputs for good, only the one picked will do: another of its name is another device. Where
+     * it has names alone, the very name picked comes first, so that picking one of two alike again settles which is meant.
+     */
+    public fun findIn(outputs: List<MidiOutput>): List<MidiOutput> = when (uniqueId) {
+        null -> outputs.filter { it.name == name }.ifEmpty { outputs.filter { it.name.withoutNumber() == plainName } }
+        else -> outputs.filter { it.uniqueId == uniqueId }
+    }
+
+    private fun String.withoutNumber() = replace(NUMBER, "")
+
+    private companion object {
+        private val NUMBER = Regex("^\\d+- ")
+    }
+}
