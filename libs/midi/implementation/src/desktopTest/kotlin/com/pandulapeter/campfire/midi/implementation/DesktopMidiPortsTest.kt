@@ -82,6 +82,8 @@ class DesktopMidiPortsTest {
             val lines = device.inputStream.bufferedReader()
             assertEquals("READY $name", lines.readLine())
             val output = waitFor { outputs().firstOrNull { it.name == name } }
+            // Its ID is another one each time its program starts, so picked by it, it would never be found again.
+            assertNull(output.uniqueId)
             val steps = assertNotNull(SoundSelection.Parameter.KORG_PA_SONG_BOOK.stepsFor(channel = 15, values = listOf(511)))
             assertEquals(MidiSending.Sent, midi.send(sender = "korg", target = MidiTarget(name, output.uniqueId), steps = steps))
             assertEquals(

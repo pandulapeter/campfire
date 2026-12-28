@@ -126,7 +126,11 @@ JNIEXPORT jint JNICALL Java_com_pandulapeter_campfire_midi_implementation_Native
         jstring name = javaNameOf(env, endpoint);
         if (name == NULL) continue;
         SInt32 uniqueId = 0;
-        MIDIObjectGetIntegerProperty(endpoint, kMIDIPropertyUniqueID, &uniqueId);
+        MIDIEntityRef entity = 0;
+        // Another program's endpoint, which belongs to no device, gets a new ID each time that program starts.
+        if (MIDIEndpointGetEntity(endpoint, &entity) == noErr && entity != 0) {
+            MIDIObjectGetIntegerProperty(endpoint, kMIDIPropertyUniqueID, &uniqueId);
+        }
         jint handle = (jint) endpoint, identity = uniqueId;
         (*env)->SetIntArrayRegion(env, handles, count, 1, &handle);
         (*env)->SetIntArrayRegion(env, uniqueIds, count, 1, &identity);

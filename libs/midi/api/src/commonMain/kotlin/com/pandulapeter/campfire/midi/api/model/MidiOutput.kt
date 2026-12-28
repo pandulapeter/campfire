@@ -15,7 +15,8 @@ package com.pandulapeter.campfire.midi.api.model
  * @param name What the system calls it, which is no identity: two devices of a model may share one, and Windows may put
  *   "2- " before it, or before its part in brackets.
  * @param handle Where the system has it now, valid only until the outputs change, and never stored.
- * @param uniqueId What the system knows it by for good, null where it has nothing of the kind (Windows).
+ * @param uniqueId What the system knows it by for good, null where it has nothing of the kind: on Windows, and
+ *   on macOS for an output of another program.
  */
 public data class MidiOutput(
     val name: String,
