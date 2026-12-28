@@ -231,19 +231,27 @@ internal object PdfRunningLines {
      * [pages], those starting or ending on the baseline that half of them and three at least do having what is printed there
      * among their [Page.edges]: a wide margin sets the header or the footer inside the band every page has. There songs start and
      * end as well, but no two of their first or last lines are the same, but for a footer's page number, while one header
-     * stands on a chapter's every page; the chords and headings that may open several pages, and the chords and calls for a chorus that may close them, are songs' all the same. A number alone on every page is only a running one if it counts them ([firstPageNumber]).
+     * stands on a chapter's every page; the chords and headings that may open several pages, and the chords and calls for a chorus that may close them without counting them, are songs' all the same. A number alone on every page is only a running one if it counts them ([firstPageNumber]).
      */
     fun withSharedMargins(pages: List<Page>): List<Page> {
         val head = sharedBaseline(pages.map { it.head }) { it }
         val foot = sharedBaseline(pages.map { it.foot }) { it.replace(number, "") }
-        return pages.map { page ->
-            val shared = page.copy(head = page.head.takeIf { row -> head != null && baseline(row) == head && row.none { isOfSong(it.text.trim(), pages.size) } }.orEmpty(), foot = page.foot.takeIf { row -> foot != null && baseline(row) == foot && row.none(::isSongEnd) }.orEmpty())
+        val counts = pages.flatMapIndexed { index, page -> page.foot.map { countKey(it, index) } }.groupingBy { it }.eachCount()
+        fun isCount(line: Line, index: Int) = '#' in line.text.replace(number, "#") && counts.getValue(countKey(line, index)) >= FEWEST_COUNTED
+        return pages.mapIndexed { index, page ->
+            val shared = page.copy(head = page.head.takeIf { row -> head != null && baseline(row) == head && row.none { isOfSong(it.text.trim(), pages.size) } }.orEmpty(), foot = page.foot.takeIf { row -> foot != null && baseline(row) == foot && row.none { isSongEnd(it) && !isCount(it, index) } }.orEmpty())
             shared.copy(edges = shared.head + page.edges + shared.foot)
         }
     }
 
-    /** Whether [line] is the chords or the call for a chorus that a song ends in. A lone letter is as likely a thumb index's. */
-    private fun isSongEnd(line: Line) = line.text.trim().let { it.length > 1 && ChordSheetConverter.isSongEnd(it) }
+    /** The words of [line] with how far its numbers are ahead of the page's [index], which a footer counting the pages shares with others. */
+    private fun countKey(line: Line, index: Int) = line.text.trim().replace(number, "#") to numbersOf(line).map { it - index }
+
+    /**
+     * Whether [line] is the chords or the call for a chorus that a song ends in. A lone letter is as likely a thumb index's, and
+     * a number of three digits (`Ref. 1234`) counts no chorus.
+     */
+    private fun isSongEnd(line: Line) = line.text.trim().let { it.length > 1 && !longNumber.containsMatchIn(it) && ChordSheetConverter.isSongEnd(it) }
 
     private fun baseline(rows: List<Line>) = rows.firstOrNull()?.y?.roundToInt()
 
@@ -268,12 +276,14 @@ internal object PdfRunningLines {
     } ?: false
 
     private val number = Regex("[0-9]+")
+    private val longNumber = Regex("[0-9]{3}")
     private val ruled = Regex("__#|#__")
     private const val MAX_DIGITS = 15
 
     /** How many lines of a margin are looked at as running over a stretch. */
     private const val DEEPEST_RUNNING = 4
     private const val FEWEST_OF_THUMB_INDEX = 5
+    private const val FEWEST_COUNTED = 3
     private val ownPageCountPattern = Regex("(?:page\\s+)?([0-9]+)\\s+of\\s+([0-9]+)|page\\s+([0-9]+)\\s*/\\s*([0-9]+)", RegexOption.IGNORE_CASE)
     private val pageCountPattern = Regex("(?:page\\s+)?([0-9]+)(?:\\s*/\\s*|\\s+of\\s+)([0-9]+)", RegexOption.IGNORE_CASE)
 }

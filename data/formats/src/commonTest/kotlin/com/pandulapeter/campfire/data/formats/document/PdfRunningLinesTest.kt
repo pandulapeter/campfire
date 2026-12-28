@@ -212,6 +212,15 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `a footer that reads as a chorus but counts the pages or holds a long number is dropped`() = runTest {
+        listOf<(Int) -> String>({ "Ref. 1234" }, { "Chorus $it" }).forEach { foot ->
+            val pages = extract(8) { "1 0 0 1 50 700 Tm (A line sung on page $it) Tj 1 0 0 1 50 200 Tm (${foot(it)}) Tj" }
+
+            assertEquals((1..8).map { listOf("A line sung on page $it") }, pages)
+        }
+    }
+
+    @Test
     fun `a chapter’s name on every other page of its stretch is dropped after its first`() = runTest {
         val pages = extract(20) { page ->
             val header = if (page in 6..12 && page % 2 == 0) "1 0 0 1 ${if (page % 4 == 0) 50 else 80} 780 Tm (Songs of the sea) Tj " else ""
