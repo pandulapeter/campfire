@@ -14,7 +14,8 @@ import kotlin.test.assertEquals
 
 internal class DockPanelGridTest {
 
-    private fun xsOf(widths: List<Int>) = dockPanelGridOf(widths = widths, maxWidth = 140, gap = 8).lines.map { line -> line.map { it.x } }
+    private fun xsOf(widths: List<Int>, headers: Set<Int> = emptySet()) =
+        dockPanelGridOf(widths = widths, headers = headers, maxWidth = 140, gap = 8).lines.map { line -> line.map { it.x } }
 
     @Test
     fun `diagrams that fit two to a line make two columns`() {
@@ -39,5 +40,27 @@ internal class DockPanelGridTest {
     @Test
     fun `a narrow diagram pushed onto a line of its own by a wide one is centred`() {
         assertEquals(listOf(listOf(0, 72), listOf(36), listOf(28)), xsOf(listOf(64, 64, 64, 80)))
+    }
+
+    @Test
+    fun `a header takes a line of its own over columns centred in the panel`() {
+        assertEquals(
+            listOf(listOf(0), listOf(2, 74), listOf(0), listOf(2, 74)),
+            xsOf(widths = listOf(140, 64, 64, 140, 64, 64), headers = setOf(0, 3)),
+        )
+    }
+
+    @Test
+    fun `an odd last diagram under each header stays in the first column`() {
+        assertEquals(
+            listOf(listOf(0), listOf(2, 74), listOf(2), listOf(0), listOf(2, 74), listOf(2)),
+            xsOf(widths = listOf(140, 64, 64, 64, 140, 64, 64, 64), headers = setOf(0, 4)),
+        )
+    }
+
+    @Test
+    fun `a panel with a header is as wide as its room`() {
+        assertEquals(140, dockPanelGridOf(widths = listOf(140, 64), headers = setOf(0), maxWidth = 140, gap = 8).width)
+        assertEquals(64, dockPanelGridOf(widths = listOf(64), headers = emptySet(), maxWidth = 140, gap = 8).width)
     }
 }

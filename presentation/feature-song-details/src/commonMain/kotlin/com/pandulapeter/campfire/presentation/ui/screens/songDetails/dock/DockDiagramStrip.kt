@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -63,12 +64,14 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * are and the rest faded back ([DIMMED_ALPHA]), so that the page's chords are found at a glance with no colour spent on
  * them and the others still read as playable, never as disabled. Nothing is faded while no chord is known to be on the
  * screen. [cells] come in the order the dock puts them ([dockCellOrder]: the screen's chords first once it has
- * settled), each gliding to its new place.
+ * settled), each gliding to its new place. In the side panel ([isInPanel]) a key's label heads its chords on a line of
+ * its own, as wide as the panel ([DockPanelGrid]).
  */
 @Composable
 internal fun DockDiagramStrip(
     cells: List<ChordCell>,
     isSmall: Boolean,
+    isInPanel: Boolean,
     rowHeight: Dp,
     markedChords: Set<String>,
     onChordClicked: ((chordName: String) -> Unit)?,
@@ -87,7 +90,7 @@ internal fun DockDiagramStrip(
         if (keyName != null && (index == 0 || cells[index - 1].keyName != keyName)) {
             key("key $keyName") {
                 Text(
-                    modifier = placement.keyLabelWidth(),
+                    modifier = if (isInPanel) placement.layoutId(DOCK_PANEL_HEADER) else placement.keyLabelWidth(),
                     text = textResource(Res.string.song_details_key_change, keyName),
                     style = typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -12,7 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- Vertical dock: chord diagram headers should span the full dock width
 - Bug: in read only mode all setlist are expanded and they cannot be collapsed
 - Fullscreen mode for song details...?
 - Text size and layout mode should be saved by screen size (foldable support)

@@ -60,7 +60,8 @@ itself starting at its first line. The first section's key and capo are the app 
   a row runs to it, padded instead. Over a bottom inset the vertical padding is halved, the inset parting them from the
   edge.
 - **In the side panel** the pill and the tempo chip are as wide as the panel's content (never widening it) and stand
-  still, the diagrams scrolling between them; an odd last diagram no wider than the one above stays in that column.
+  still, the diagrams scrolling between them; an odd last diagram no wider than the one above stays in that column. A
+  key's label heads its chords on a line of its own, as wide as that content, never a cell among the diagrams.
 - **Beside the panel the scale suggestions are one row under the song**, never in the panel, where wrapped they break
   into ragged stacks, a chip a line pushes the diagrams down, and a row scrolling sideways shows too little.
 

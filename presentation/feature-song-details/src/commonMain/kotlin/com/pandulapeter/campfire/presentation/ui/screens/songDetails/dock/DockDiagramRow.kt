@@ -74,6 +74,7 @@ internal fun DockDiagramRow(
             DockDiagramStrip(
                 cells = order.cells,
                 isSmall = sizePart == DockPart.SMALL_DIAGRAMS,
+                isInPanel = false,
                 rowHeight = layout.diagramRowHeight,
                 markedChords = order.chordsOnScreen,
                 onChordClicked = content.chordDiagrams?.onChordClicked,

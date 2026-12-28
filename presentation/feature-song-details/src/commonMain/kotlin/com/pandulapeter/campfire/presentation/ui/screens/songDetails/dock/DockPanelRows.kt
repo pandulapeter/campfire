@@ -43,13 +43,14 @@ internal fun DockPanelRows(
     )
     ScrollWithDockOrder(order = order.cells, isKnown = true, scrollState = scrollState, target = { 0 })
     DockPanelGrid(
-        // As wide as its widest line, centred as a block over the tempo chip.
+        // As wide as its widest line where no key's label spans the panel, centred as a block over the tempo chip.
         modifier = modifier.fillMaxWidth().padding(horizontal = DOCK_PANEL_PADDING).wrapContentWidth(),
         gap = DOCK_ITEM_GAP,
     ) {
         DockDiagramStrip(
             cells = order.cells,
             isSmall = false,
+            isInPanel = true,
             rowHeight = layout.diagramRowHeight,
             markedChords = order.chordsOnScreen,
             onChordClicked = content.chordDiagrams?.onChordClicked,

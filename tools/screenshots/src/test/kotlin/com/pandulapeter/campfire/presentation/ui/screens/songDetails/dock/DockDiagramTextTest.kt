@@ -63,6 +63,15 @@ internal class DockDiagramTextTest {
     fun `the side panel breaks the longest label of a key between its words at twice the text size`() =
         runTwoKeysTest(TestAppearance(language = AppLanguage.UKRAINIAN, textScale = 2f), TestWindow.DESKTOP) { assertLabelsWhole(AppLanguage.UKRAINIAN) }
 
+    @Test
+    fun `a label of a key spans the side panel over its chords`() = runTwoKeysTest(TestAppearance(), TestWindow.DESKTOP) {
+        val diagramWidth = drawnDiagram().width
+        listOf("G", "A♭").map { keyLabel(it) }.forEach { label ->
+            assertEquals(1, label.lineCount)
+            assertTrue(label.size.width >= diagramWidth * 2, "The label is ${label.size.width} wide over diagrams of $diagramWidth.")
+        }
+    }
+
     private fun runTwoKeysTest(appearance: TestAppearance, window: TestWindow = TestWindow.PHONE, test: suspend AppTestScope.() -> Unit) = runAppTest(
         window = window,
         appearance = appearance,
