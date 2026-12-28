@@ -14,7 +14,7 @@ package com.pandulapeter.campfire.presentation.ui
  * means and the system takes its time over a change.
  *
  * Only a full screen asked for here is ever left again: one the window was already in is the user's, and stays as it was.
- * One asked for here that ends unasked was left by the user, which [onLeft] is told. Nothing is asked for while the last
+ * One that ends unasked while the app wants it, whoever asked for it, was left by the user, which [onLeft] is told. Nothing is asked for while the last
  * request is still being carried out, since macOS ignores what it hears during its animation; what is wanted by then is
  * asked for once it has ended.
  *
@@ -46,8 +46,9 @@ class SystemFullscreenFollower(
         if (this.isFilled == isFilled) return
         this.isFilled = isFilled
         val previous = state
+        val isLeftByUser = !isFilled && (previous == State.OWNED || previous == State.NOT_OWNED && isWanted)
         state = if (isFilled && previous == State.ENTERING) State.OWNED else if (isFilled) previous else State.NOT_OWNED
-        if (previous == State.OWNED && !isFilled) onLeft() else follow(isWanted)
+        if (isLeftByUser) onLeft() else follow(isWanted)
     }
 
     /**

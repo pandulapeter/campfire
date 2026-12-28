@@ -47,10 +47,17 @@ class SystemFullscreenFollowerTest {
         val follower = follower(isFilled = true)
         follower.follow(true)
         follower.follow(false)
+        assertEquals(emptyList(), requests)
+        assertEquals(0, timesLeft)
+    }
+
+    @Test
+    fun `the user leaving a full screen of their own while the app wants one is not sent back into it`() {
+        val follower = follower(isFilled = true)
         follower.follow(true)
         follower.onSystemChanged(false)
-        assertEquals(0, timesLeft)
-        assertEquals(listOf(true), requests)
+        assertEquals(emptyList(), requests)
+        assertEquals(1, timesLeft)
     }
 
     @Test
