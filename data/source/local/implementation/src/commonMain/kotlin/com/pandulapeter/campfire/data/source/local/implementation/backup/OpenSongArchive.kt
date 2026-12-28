@@ -45,10 +45,18 @@ internal object OpenSongArchive {
             val text = files[index].bytes.decodeLibraryText()
             val path = OpenSongSet.folders(entryNames[index])
             val (folders, name) = pathOf(folders = path.dropLast(1), fileName = path.lastOrNull() ?: files[index].name)
-            val song = OpenSongSong.read(text, fallbackTitle = name) ?: return@mapNotNull null
-            val batchName = ForeignSongHeader.uniqueName(base = name, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames)
-            translated[index] = ImportedFile(name = batchName, bytes = song.encodeToByteArray())
-            ArchiveSong(folders = folders.map(LibraryFiles::identityKey), name = name, title = TITLE.find(song)?.groupValues?.get(1)?.trim(), batchName = batchName)
+            val file = translated(files[index].name) {
+                val song = OpenSongSong.read(text, fallbackTitle = name) ?: return@mapNotNull null
+                ImportedFile(name = ForeignSongHeader.uniqueName(base = name, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames), bytes = song.encodeToByteArray())
+            }
+            translated[index] = file
+            if (file.unreadReason != null) return@mapNotNull null
+            ArchiveSong(
+                folders = folders.map(LibraryFiles::identityKey),
+                name = name,
+                title = TITLE.find(file.bytes.decodeToString())?.groupValues?.get(1)?.trim(),
+                batchName = file.name,
+            )
         }
         val leftOut = mutableListOf<ImportedFile>()
         setIndices.forEach { index ->

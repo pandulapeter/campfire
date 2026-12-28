@@ -19,6 +19,11 @@ public object ChordSheetLimits {
     /** Whether [text] has more lines, directives, and bracketed chords than ChordPro is parsed with, however few bytes they take. */
     public fun hasTooManyMarks(text: String): Boolean = text.count { it == '\n' || it == '[' || it == '{' } > MAX_MARKS
 
+    /** Throws a [ChordSheetTooLargeException] where [text] [hasTooManyMarks]. */
+    public fun requireReadable(text: String) {
+        if (hasTooManyMarks(text)) throw ChordSheetTooLargeException()
+    }
+
     /** Whether [text] is more than [ChordSheet.ofPlainText] lays out: ChordPro, which is kept as it is, is held to its marks alone. */
     public fun isTooLong(text: String): Boolean =
         hasTooManyMarks(text) || (text.length > MAX_CHARACTERS || piecesOf(text) > MAX_PIECES) && !ChordSheetConverter.isWritten(text)

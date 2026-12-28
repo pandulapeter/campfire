@@ -140,7 +140,8 @@ archive holding one is looked inside; none is an Open with type but on iOS, for 
 each reader's KDoc.
 
 - **Whatever a library says it holds is imported or reported**: a reader goes over its songs and sets with
-  `translatedOrUnread`, which names what no file could be made of; only what was deleted there is taken out before.
+  `translatedOrUnread` (one song with `translated`), which names what no file could be made of, and one song too long to
+  convert, which never costs the rest; only what was deleted there is taken out before.
 - Lenient: SongbookPro's format is unpublished and writes numbers and booleans as strings.
 - Header values are written only where the text does not declare them.
 - Songs are named by title, numbered within the batch, which is what the setlists point at. A set's own

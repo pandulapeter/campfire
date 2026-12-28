@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
@@ -68,6 +69,7 @@ internal object OnSongFile {
         songsOf(text).joinToString("\n{new_song}\n") { read(it, fallbackTitle, details = null).text }
 
     fun read(text: String, fallbackTitle: String, details: Details?): Read {
+        ChordSheetLimits.requireReadable(text)
         val lines = text.replace("\r\n", "\n").replace('\r', '\n').lines().dropWhile { it.isBlank() }
         val labelled = mutableMapOf<String, String>()
         val bare = mutableListOf<String>()

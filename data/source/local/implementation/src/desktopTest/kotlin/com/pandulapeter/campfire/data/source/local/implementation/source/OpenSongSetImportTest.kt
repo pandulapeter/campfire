@@ -57,6 +57,24 @@ class OpenSongSetImportTest {
     }
 
     @Test
+    fun `a song too long to convert is left out by itself from an archive with a set`() = runBlocking {
+        val long = song("Endless", "Duo").replace(" Water", " Water\n.G\n Water".repeat(200_000))
+        val bundle = ZipWriter.write(
+            listOf(
+                ZipEntry("World Night.osts", set(name = "World Night", *WORLD_NIGHT).encodeToByteArray()),
+                ZipEntry("Evening__River Song.ost", song("River Song", "Tom Gray").encodeToByteArray()),
+                ZipEntry("Main__Endless.ost", long.encodeToByteArray()),
+            ),
+        )
+
+        val files = unpacks.unpack(bundle)
+
+        assertTrue(files.any { it.name == "World Night.setlist.json" && it.unreadReason == null })
+        assertTrue(files.any { it.name == "River Song.cho" && it.unreadReason == null })
+        assertEquals(ImportedFile.UnreadReason.TOO_LARGE, files.single { "Endless" in it.name }.unreadReason)
+    }
+
+    @Test
     fun `a sets backup names every song by title with two of one title kept apart`() = runBlocking {
         val backup = ZipWriter.write(
             listOf(

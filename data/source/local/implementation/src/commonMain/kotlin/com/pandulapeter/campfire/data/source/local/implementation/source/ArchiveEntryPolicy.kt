@@ -187,7 +187,7 @@ internal object ArchiveEntryPolicy {
             val text = file.bytes.decodeLibraryText()
             if (file.name.endsWith(LibraryFiles.ABC_EXTENSION, ignoreCase = true)) return AbcFile.read(text, fallbackTitle = file.baseName).ifEmpty { null }
             if (file.name.endsWith(LibraryFiles.SCORE_EXTENSION, ignoreCase = true)) return listOf(scoreOf(file, text))
-            if (ChordSheetLimits.hasTooManyMarks(text)) throw ChordSheetTooLargeException()
+            ChordSheetLimits.requireReadable(text)
             val song = when {
                 file.name.endsWith(LibraryFiles.CHORDPRO_MANAGER_EXTENSION, ignoreCase = true) -> ChordProManagerFile.read(text, fallbackTitle = file.baseName)
                 else -> OnSongFile.read(text, fallbackTitle = file.baseName)

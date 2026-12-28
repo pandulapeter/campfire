@@ -44,7 +44,7 @@ internal object MusicXmlArchive {
         }
         val opus = byName[root]?.let(::parsed)?.takeIf { it.localName == "opus" } ?: return null
         val folder = root.substringBeforeLast('/', "")
-        val songs = scoresOf(opus).map { pathOf(if (folder.isEmpty()) it else "$folder/$it") }.distinct().translatedOrUnread(nameOf = { it.substringAfterLast('/') }) { path ->
+        val songs = scoresOf(opus).map { pathOf(if (folder.isEmpty()) it else "$folder/$it") }.distinct().translatedOrUnread(nameOf = { it.substringAfterLast('/') }) { path, _ ->
             val score = byName[path] ?: return@translatedOrUnread null
             if (score.unreadReason != null) score else MusicXmlFile.read(score.bytes.decodeLibraryText(), fallbackTitle = titleOf(path), usedNames = usedNames)
         }

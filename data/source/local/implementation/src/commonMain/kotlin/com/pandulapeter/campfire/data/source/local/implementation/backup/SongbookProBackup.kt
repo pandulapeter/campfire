@@ -97,20 +97,20 @@ internal object SongbookProBackup {
         val usedNames = BatchNames()
         val files = songs.filterIsInstance<JsonObject>().filterNot { it.isDeleted }.translatedOrUnread(
             nameOf = { song -> ForeignSongHeader.uniqueName(base = song.text("name") ?: "untitled", extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames) },
-        ) { song ->
+        ) { song, name ->
             // A song that is a PDF or a picture in SongbookPro keeps its file outside the backup, and has no text here.
             val content = song.text("content") ?: return@translatedOrUnread null
             val title = song.text("name")
             val declaresCapo = ChordProParser.parseMetadata(content).capo != null
             val file = ImportedFile(
-                name = ForeignSongHeader.uniqueName(base = title ?: "untitled", extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames),
+                name = name,
                 bytes = songText(song = song, title = title, content = content, declaresCapo = declaresCapo, folderNames = folderNames).encodeToByteArray(),
             )
             song.int("Id")?.let { id -> songFiles[id] = SongFile(name = file.name, capo = song.capo ?: 0, declaresCapo = declaresCapo) }
             file
         }
         val sets = library.array("sets").orEmpty().withIndex().filterNot { (_, set) -> (set as? JsonObject)?.objectOf("details")?.isDeleted == true }
-        val setlists = sets.translatedOrUnread(nameOf = { (index) -> "#${index + 1}${LibraryFiles.SETLIST_EXTENSION}" }) { (index, element) ->
+        val setlists = sets.translatedOrUnread(nameOf = { (index) -> "#${index + 1}${LibraryFiles.SETLIST_EXTENSION}" }) { (index, element), _ ->
             val set = element as? JsonObject ?: return@translatedOrUnread null
             val details = set.objectOf("details") ?: return@translatedOrUnread null
             val date = details.text("date")?.take(ISO_DATE_LENGTH)?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }

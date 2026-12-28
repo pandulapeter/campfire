@@ -282,7 +282,7 @@ internal class PrepareImportUseCaseImpl(
         val (file, origin) = incoming
         if (file.leftOutPartCount > 0) logger.log("Import: ${file.leftOutPartCount} parts of a score left out.")
         val original = if (isDocument) null else file.bytes.decodeImportedSongText()
-        if (original != null && ChordSheetLimits.hasTooManyMarks(original)) throw ChordSheetTooLargeException()
+        original?.let(ChordSheetLimits::requireReadable)
         var wholePage: List<String>? = null
         var croppedPage: PageTextCrop.ConvertedPage? = null
         var cutAfterLines: Int? = null

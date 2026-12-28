@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 import com.pandulapeter.campfire.data.formats.plist.KeyedArchive
 import com.pandulapeter.campfire.data.formats.plist.PropertyListException
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import kotlinx.datetime.TimeZone
 
 /**
@@ -24,11 +25,15 @@ import kotlinx.datetime.TimeZone
  */
 internal object OnSongArchive {
 
-    /** The songs of the set [bytes] hold, then its setlist, within [maxSize] of text, or null where they are no such set. */
+    /** The songs of the set [bytes] hold, then its setlist, within [maxSize] of text, or null where they are no such set. An item without its song is reported. */
     fun files(bytes: ByteArray, maxSize: Long, timeZone: TimeZone): List<ImportedFile>? {
+        val songless: List<ImportedFile>
         val library = try {
             val set = KeyedArchive.read(bytes)?.root?.takeIf { it.className == "SongSet" } ?: return null
             val items = set.node("songs")?.nodes("collection").orEmpty()
+            songless = items.withIndex().filter { (_, item) -> item.node("song") == null }.map { (index) ->
+                ImportedFile.unread("#${index + 1}${LibraryFiles.SONG_EXTENSION}", ImportedFile.UnreadReason.COULD_NOT_READ)
+            }
             OnSongDatabase.ofSet(
                 set = NodeFields(set),
                 entries = items.mapNotNull { item -> item.node("song")?.let { NodeFields(item) to NodeFields(it) } },
@@ -39,7 +44,8 @@ internal object OnSongArchive {
         } catch (_: DamagedLibraryException) {
             return null
         }
-        return OnSongBackup(library = library, entryNames = emptyList(), timeZone = timeZone).files(entries = emptyMap(), tooLarge = emptySet()).ifEmpty { null }
+        val files = OnSongBackup(library = library, entryNames = emptyList(), timeZone = timeZone).files(entries = emptyMap(), tooLarge = emptySet())
+        return (files + songless).ifEmpty { null }
     }
 
     private class NodeFields(private val node: KeyedArchive.Node) : OnSongDatabase.Fields {

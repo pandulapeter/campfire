@@ -68,7 +68,7 @@ internal class OnSongBackup(private val library: OnSongDatabase, entryNames: Lis
             )
             when {
                 document != null -> ImportedFile(name = name, bytes = document).also { songsById[song.id] = SongFile(name, read = null) }
-                text != null -> {
+                text != null -> translated(name) {
                     val read = OnSongFile.read(text = text, fallbackTitle = base, details = detailsOf(song))
                     songsById[song.id] = SongFile(name, read)
                     ImportedFile(name = name, bytes = read.text.encodeToByteArray())

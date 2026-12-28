@@ -45,6 +45,16 @@ class OnSongArchiveTest {
     }
 
     @Test
+    fun `a song too long to convert and an item without its song are reported beside the rest of the set`() {
+        val long = song("b", "Long", "G   C\nwe gather here\n".repeat(150_000), key = "G")
+        val files = read(set(listOf(item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G")), item(1, long), mapOf("\$class" to "SongSetItem", "orderIndex" to 2))))
+
+        assertEquals(listOf("Riverlight.cho", "Long.cho", "Evening.setlist.json", "#3.cho"), files.map { it.name })
+        assertEquals(listOf(null, ImportedFile.UnreadReason.TOO_LARGE, null, ImportedFile.UnreadReason.COULD_NOT_READ), files.map { it.unreadReason })
+        assertTrue("Long.cho" !in files[2].text)
+    }
+
+    @Test
     fun `a property list of another program is none`() = runTest {
         assertNull(OnSongArchive.files(keyedArchive(mapOf("\$class" to "Drawing", "title" to "Evening")), ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC))
         assertNull(ArchiveEntryPolicy.foreignSongs(ImportedFile("Drawing.archive", keyedArchive(mapOf("\$class" to "Drawing")))))
