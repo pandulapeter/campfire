@@ -11,8 +11,8 @@ package com.pandulapeter.campfire.chordpro.grid
 
 /**
  * The chart's one-press suggestion: lyric sections with no backing whose chords are a grid's, sung over it in one edit.
- * Each section is offered the first grid it matches ([LyricSection.matchingGrids]: the fewest passes first), a recall
- * never (it follows its chorus), and only a grid found by a name of its own, so that the directive written plays it.
+ * Each section is offered the first grid it matches ([LyricSection.matchingGrids]: the fewest passes first) of those found
+ * by a name of their own, so that the directive written plays it; a recall never is (it follows its chorus).
  */
 public object ChordProSungSuggestions {
 
@@ -25,9 +25,10 @@ public object ChordProSungSuggestions {
      * its grids are found by ([ChordProSungSections.gridNamesOf]).
      */
     public fun suggestionsOf(sections: List<LyricSection>, names: Map<Int, String>): List<SungSuggestion> = sections
-        .filter { !it.isRecall && it.grid == null && it.matchingGrids.isNotEmpty() }
-        .groupBy { it.matchingGrids.first().environment }
-        .mapNotNull { (environment, matched) -> names[environment]?.let { SungSuggestion(environment, it, matched) } }
+        .filter { !it.isRecall && it.grid == null }
+        .mapNotNull { section -> section.matchingGrids.firstOrNull { it.environment in names }?.let { it.environment to section } }
+        .groupBy({ it.first }, { it.second })
+        .map { (environment, matched) -> SungSuggestion(environment, names.getValue(environment), matched) }
         .sortedBy { it.environment }
 
     /**

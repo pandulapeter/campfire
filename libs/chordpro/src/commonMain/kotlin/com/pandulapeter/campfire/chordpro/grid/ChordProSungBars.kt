@@ -147,6 +147,9 @@ public object ChordProSungBars {
     /** [matches] for a section's chords and a play's bars each read once. */
     internal fun matches(written: Written, heard: Heard): Boolean = of(written, heard) != null
 
+    /** Whether [heard], which [written] matches, plays every chord of it and no other: no pickup and no turnaround left out ([of]). */
+    internal fun isWhole(written: Written, heard: Heard): Boolean = written.runs.map { it.first().name } == heard.runs.map { it.first().name }
+
     /**
      * The chords over a section's lyrics ([lyricChordsOf]) and their runs of one name, read once for every play they are
      * tried against, the runs left after each count of pickups kept as they are first asked for.

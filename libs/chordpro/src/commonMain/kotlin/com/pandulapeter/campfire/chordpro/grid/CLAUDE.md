@@ -86,7 +86,8 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   (`GridFinder`, built once per reading).
 - Hidden grids are written directives first, then grids bottom up, as a grid inserted shifts the indices after it.
   Suggestions put the fewest passes first, since a grid played through once is the section's own part and one going
-  round is a fragment of it.
+  round is a fragment of it; among equals, the one of the section's name, then one playing its chords
+  whole, then the one nearest its length at the song's own bars per line, never at an assumed pace (`GridFit`).
 
 ## Writing: the chord lane
 

@@ -27,8 +27,8 @@ internal class BackingPlan(private val text: String) {
     /** A grid to be written as [block] before the line [line], and what [GridPlays] reads of it. */
     private class NewGrid(val name: String, val line: Int, val block: List<String>, val plays: GridPlays)
 
-    /** A grid matching a section as it is written: its [name], the [times] it goes round, and the line it is or will be at. */
-    private class Match(val name: String, val times: Int, val line: Int)
+    /** A grid matching a section as it is written, found by its [name]. */
+    private class Match(val name: String, val grid: MatchingGrid)
 
     private val newGrids = mutableListOf<NewGrid>()
 
@@ -41,7 +41,6 @@ internal class BackingPlan(private val text: String) {
     /** The lyric sections, recalls aside; a section keeps its place among them whatever is written, as a grid is none. */
     val sections = ChordProSungSections.sectionsOf(reading, SectionMatches.SUGGESTIONS).filterNot { it.isRecall }
     private val places = GridSectionPlaces.before(text, sections.map { groupOf(it).firstLine })
-    private val gridLines = reading.gridSpans.map { it.start }
     private val sharing = sections.indices.filter(::isWaiting).groupBy { sections[it].lines.flatten() }
 
     /** The sections a grid's name would reach: by a directive naming it, or with no directive by their own name. */
@@ -136,12 +135,12 @@ internal class BackingPlan(private val text: String) {
     private fun matchOf(place: Int): Match? {
         val names = reading.finder.findableNames
         val own = sections[place].matchingGrids.filter { it.folds == 1 }.firstNotNullOfOrNull { match ->
-            names[match.environment]?.let { Match(it, match.times, gridLines[match.environment]) }
+            names[match.environment]?.let { Match(it, match) }
         }
         val written = writtenOf(place)
-        val new = newGrids.mapNotNull { grid -> grid.plays.matchingTimes(written)?.let { Match(grid.name, it, grid.line) } }
-        // A new grid is written above the one standing at its line, so it comes first of the two.
-        return (new + listOfNotNull(own)).minWithOrNull(compareBy({ it.times }, { it.line }))
+        val new = newGrids.mapNotNull { grid -> grid.plays.matchOf(written)?.takeIf { it.folds == 1 }?.let { Match(grid.name, it) } }
+        // The song's own grid, the one suggested, comes before a new one matching as well.
+        return (listOfNotNull(own) + new).minWithOrNull(compareBy({ it.grid.times }, { !it.grid.isWhole }))
     }
 
     /** [label], numbered until no grid, tab, or tune answers to it and no section but those of [sung] would be bound by it. */

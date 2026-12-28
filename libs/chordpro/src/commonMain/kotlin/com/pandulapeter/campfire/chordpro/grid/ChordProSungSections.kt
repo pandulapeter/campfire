@@ -62,6 +62,7 @@ public object ChordProSungSections {
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
         val seenGrids = mutableSetOf<Int>()
         val sections = mutableListOf<LyricSection>()
+        val sungLines = mutableListOf<Int>()
         // Bars are offered as similar only where a directive can name them.
         val namedGrids by lazy { finder.gridPlays.filter { it.grid.environment in finder.findableNames } }
         // A tab's chords are read as written, whoever reads them: no reader is needed for its names, only for its notes.
@@ -75,13 +76,8 @@ public object ChordProSungSections {
             val playedTab = sungOver?.takeIf { played == null && !it.isImplicit }?.let { finder.tabsNamed(it.name).firstOrNull() }?.let(tabs::get)
             val isMatchedToAll = matches == SectionMatches.ALL
             val matchingGrids = if (isMatchedToAll || matches == SectionMatches.SUGGESTIONS && !isRecall && grid == null) {
-                // Fewest passes first: a grid playing the section through once is its own part, one going round is a fragment of it.
-                // A grid matched as written comes before one that must be folded first, which rewrites it.
                 val written = ChordProSungBars.Written(lines)
-                finder.gridPlays.mapNotNull { plays ->
-                    plays.matchingTimes(written)?.let { MatchingGrid(plays.grid.environment, it) }
-                        ?: plays.matchingRuns(written)?.let { MatchingGrid(plays.grid.environment, it, plays.grid.folds) }
-                }.sortedWith(compareBy({ it.folds > 1 }, { it.times }))
+                finder.gridPlays.mapNotNull { it.matchOf(written) }
             } else {
                 emptyList()
             }
@@ -100,6 +96,7 @@ public object ChordProSungSections {
                 emptyList()
             }
             val times = played?.let { finder.timesOf(sungOver, it, lines) } ?: sungOver?.times ?: playedTab?.let { ChordProPlays.tabTimesOf(it, lines) } ?: 1
+            sungLines += lines.count { it is ChordProLine.Lyrics && (it.text.isNotBlank() || it.chords.isNotEmpty()) }
             sections += LyricSection(
                 section = index,
                 type = if (isRecall) SectionType.Chorus else pieces.first().type,
@@ -138,7 +135,30 @@ public object ChordProSungSections {
                 else -> Unit
             }
         }
-        return sections
+        return withMatchesInOrder(sections, sungLines, finder)
+    }
+
+    /**
+     * [sections], each of as many lines as [sungLines] says, with the grids each matches put in the order of
+     * [LyricSection.matchingGrids], which takes knowing the pace of the whole song ([GridFit.paceOf]).
+     */
+    private fun withMatchesInOrder(sections: List<LyricSection>, sungLines: List<Int>, finder: GridFinder): List<LyricSection> {
+        if (sections.none { it.matchingGrids.size > 1 }) return sections
+        fun barsOf(environment: Int, times: Int, folds: Int = 1) = finder.byEnvironment.getValue(environment).pass.size / folds * times
+        val pace = GridFit.paceOf(
+            sections.zip(sungLines).mapNotNull { (section, lines) ->
+                section.grid?.takeIf { !section.isRecall && lines > 0 }?.let { barsOf(it, section.times).toDouble() / lines }
+            },
+        )
+        return sections.zip(sungLines) { section, lines ->
+            if (section.matchingGrids.size < 2) return@zip section
+            val fits = section.matchingGrids.associateWith {
+                GridFit.of(finder.names[it.environment], barsOf(it.environment, it.times, it.folds), it.isWhole, section.type, section.label, lines, pace)
+            }
+            // Fewest passes first: a grid playing the section through once is its own part, one going round is a fragment of it.
+            // A grid matched as written comes before one that must be folded first, which rewrites it.
+            section.copy(matchingGrids = section.matchingGrids.sortedWith(compareBy({ it.folds > 1 }, { it.times }, { fits.getValue(it) })))
+        }
     }
 
     /**

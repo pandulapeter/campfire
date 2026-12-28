@@ -33,7 +33,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   ([PlayableGrid.pass]), are
  *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, each with the fewest passes it
  *   must play, those playing fewer first (one going through the section once is its part, one going round is a fragment of
- *   it), then in the order the file writes them.
+ *   it), then the one that suits it best ([GridFit]: of its name, then playing its chords whole, then nearest in length), then in the order the file
+ *   writes them.
  * @param similarGrids The song's grids a name finds that come close to [lines]' chords without matching them ([SimilarGrids]), the
  *   closest first: what Add backing offers beside new bars, so that a part a chord or two off plays bars the song has.
  * @param gridsBefore How many of the song's grids are written before it, which places it among them in the song's order.
@@ -75,9 +76,11 @@ public data class LyricSection(
  * [times] passes in a row ([PlayableGrid.pass]), the fewest from 1 to [MAX_TIMES] for which the section's chords match its changes: what a
  * suggestion writes as the directive's `times`. Where [folds] is more than 1 they match it only once the run of bars it
  * writes out that many times is a repeat ([PlayableGrid.folds]), [times] being rounds of that run: a writer taking the
- * match folds the grid first ([ChordProGridFolds.withFoldFor]).
+ * match folds the grid first ([ChordProGridFolds.withFoldFor]). [isWhole] where those bars play every chord of the section
+ * and no other, rather than leave its first ones to the play before or end in a turnaround it does not write
+ * ([ChordProSungBars]).
  */
-public data class MatchingGrid(val environment: Int, val times: Int, val folds: Int = 1) {
+public data class MatchingGrid(val environment: Int, val times: Int, val folds: Int = 1, val isWhole: Boolean = true) {
 
     public companion object {
 

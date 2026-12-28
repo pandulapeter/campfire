@@ -33,6 +33,17 @@ internal class GridPlays(val grid: PlayableGrid) {
         (1..MatchingGrid.MAX_TIMES).firstOrNull { times -> ChordProSungBars.matches(written, runs.heard(times) { grid.runsPlayed(times) }) }
     }
 
+    /**
+     * The fewest passes, else the fewest rounds of the run the grid writes out, whose bars [written] matches ([matchingTimes],
+     * [matchingRuns]), or null.
+     */
+    fun matchOf(written: ChordProSungBars.Written): MatchingGrid? {
+        val times = matchingTimes(written)
+        val rounds = times ?: matchingRuns(written) ?: return null
+        val heard = if (times != null) passes[rounds - 1] else runs[rounds - 1]
+        return MatchingGrid(grid.environment, rounds, folds = if (times != null) 1 else grid.folds, isWhole = heard != null && ChordProSungBars.isWhole(written, heard))
+    }
+
     /** The chord names of [times] passes as [SimilarGrids] compares them. */
     fun namesPlayed(times: Int): List<String> = names[times - 1] ?: SimilarGrids.mergedNamesOf(grid.passesPlayed(times)).also { names[times - 1] = it }
 
