@@ -506,6 +506,15 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a short song in type larger than its book’s titles is no chapter’s page`() {
+        val round = listOf(line("Willow", 16.0, 0.0, bold = true)) + listOf("Willow bends over the stream", "Bends in the wind and the rain", "Under the willow we dream", "Till we come round here again").map { line(it, 16.0, 0.0) }
+        val pages = names.map { listOf(line(it, 14.0, 0.0, bold = true)) + song(it) }.toMutableList()
+        pages.add(5, round)
+
+        assertTrue(songs(pages).any { "Bends in the wind" in it && "Till we come round" in it })
+    }
+
+    @Test
     fun `the small print closing the songs of a book stays where it starts a page`() {
         val pages = names.mapIndexed { index, name -> listOf(line("Words of the ${names[(index + 11) % 12]} song by its singer", 8.0, 0.0)).filter { index in 3..7 } + line(name, 14.0, 0.0, bold = true) + song(name) }
 

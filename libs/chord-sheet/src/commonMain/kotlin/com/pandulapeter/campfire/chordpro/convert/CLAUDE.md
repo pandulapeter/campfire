@@ -135,7 +135,7 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   by a contents page. A type that stands out only from small print around the song (a consent box) opens no song past a
   page's first line. A page half of whose lines name other songs' titles is a list of them (`ChordSheetContents`), no
   song, nor is a cover on the first page or an imprint before the first title. A chapter's name (over the columns,
-  larger than the titles and over one, or on a page of its own) and a header over a page's first
+  larger than the titles and over one, or on a page of its own that holds no stanza) and a header over a page's first
   title, larger than it or on three pages, are no song and no lyric of the one before. **No song is left out silently**: whatever else stands there, words without chords or a
   preface, stays a part of its own to untick.
 - **A song short of evidence is read as its book is** (`ChordSheetWriting`): Latin or spelled-out names, a small name
