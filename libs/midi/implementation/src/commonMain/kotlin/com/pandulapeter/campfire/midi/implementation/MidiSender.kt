@@ -17,7 +17,9 @@ import com.pandulapeter.campfire.midi.api.model.MidiStep
 import com.pandulapeter.campfire.midi.api.model.MidiTarget
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 
 /**
  * [Midi] over any [ports], with a queue for each output.
@@ -40,8 +42,13 @@ internal class MidiSender(
     private val listing = DriverCalls(scope = scope, confined = confined, driver = driver)
     private val queues = mutableMapOf<Any, OutputQueue>()
 
-    override suspend fun outputs(): MidiListing? = scope.async(confined) {
-        if (listing.isStuck) null else listing.ask(failed = MidiListing.Unavailable(DriverCalls.THREW)) { ports.outputs() }
+    /** The listing being waited for, which callers at once share: each of their own would keep a thread if the system hung. */
+    private var listingUnderWay: Deferred<MidiListing?>? = null
+
+    override suspend fun outputs(): MidiListing? = withContext(confined) {
+        listingUnderWay?.takeIf { it.isActive } ?: scope.async(confined) {
+            if (listing.isStuck) null else listing.ask(failed = MidiListing.Unavailable(DriverCalls.THREW)) { ports.outputs() }
+        }.also { listingUnderWay = it }
     }.await()
 
     override suspend fun send(sender: String, target: MidiTarget, steps: List<MidiStep>): MidiSending = scope.async(confined) {

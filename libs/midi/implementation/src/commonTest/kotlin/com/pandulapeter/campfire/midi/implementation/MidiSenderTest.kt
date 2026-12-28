@@ -261,6 +261,19 @@ class MidiSenderTest {
         assertEquals(MidiSending.Sent, sendProgram(5))
     }
 
+    @Test
+    fun `callers asking for the outputs at once share one call to the system`() = midiTest(stompOutput) {
+        ports.listingHang.start()
+        val listings = List(5) { async { midi.outputs() } }
+        test.runCurrent()
+        val callCount = ports.calls.size
+        ports.listingHang.release()
+        assertEquals(1, callCount)
+        listings.awaitAll().forEach { assertEquals(1, assertIs<MidiListing.Found>(it).outputs.size) }
+        assertIs<MidiListing.Found>(midi.outputs())
+        assertEquals(2, ports.calls.size)
+    }
+
     /** Runs [test] over a system with [outputs], then waits for every port to be closed and checks what the devices got. */
     private fun midiTest(vararg outputs: SimulatedOutput, test: suspend Setup.() -> Unit) = runTest {
         val setup = Setup(test = this, ports = SimulatedMidiPorts(testScheduler.timeSource, *outputs))
