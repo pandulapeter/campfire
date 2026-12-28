@@ -47,7 +47,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 ## The fullscreen mode (`fullscreen/`)
 
 - It hides the app bar, the dock, and the setlist's pager bar, **and gives the song the room of its step controls**: a tap,
-  a pedal, and the keys step it, so the arrows would only cost it lines (the owner's). A slim strip says what those alone
+  a pedal, and the keys step it, so the arrows would only cost it lines. A slim strip says what those alone
   did: the song, its sounding key and capo, its place in the setlist, the next song waiting for its confirmation, the
   audience screen, the dots of its stops (whose actions step it for a screen reader), and its backing's play and stop. **A
   song scrolling by itself keeps its controls beside it**: its speed has no place in the strip. The room changes hands
