@@ -136,7 +136,7 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   page's first line. A page half of whose lines name other songs' titles is a list of them (`ChordSheetContents`), no
   song, nor is a cover on the first page or an imprint before the first title. A chapter's name (over the columns,
   larger than the titles and over one, or on a page of its own that holds no stanza) and a header over a page's first
-  title, larger than it or on three pages, are no song and no lyric of the one before. **No song is left out silently**: whatever else stands there, words without chords or a
+  title, larger than it, on three pages, or in a type most of them have there, are no song and no lyric of the one before. **No song is left out silently**: whatever else stands there, words without chords or a
   preface, stays a part of its own to untick.
 - **A song short of evidence is read as its book is** (`ChordSheetWriting`): Latin or spelled-out names, a small name
   for a minor, a minus for one, chords printed behind the words of each line (`ChordSheetChordsBehind`), the width of a

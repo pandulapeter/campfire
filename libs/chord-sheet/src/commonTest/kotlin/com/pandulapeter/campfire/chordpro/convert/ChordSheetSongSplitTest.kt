@@ -523,6 +523,17 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `the small line over most titles of a book is no line of the song before it`() {
+        val headers = listOf<(Int) -> String>({ "Singer of ${names[it]}" }, { "Songs of the ${names[it / 2]}" })
+        headers.forEach { header ->
+            val pages = names.mapIndexed { index, name -> listOf(line(header(index), 8.0, 0.0), line(name, 14.0, 0.0, bold = true)) + song(name) }
+
+            assertEquals(names, titles(pages))
+            assertEquals(emptyList(), songs(pages).drop(1).filter { "Singer of" in it || "Songs of" in it })
+        }
+    }
+
+    @Test
     fun `a chapter’s name in small type over the songs of a book is no line of the song before it`() {
         val pages = names.mapIndexed { index, name -> listOf(line("Songs of the hills", 8.0, 0.0)).filter { index % 4 == 2 } + line(name, 14.0, 0.0, bold = true) + song(name) }
 
