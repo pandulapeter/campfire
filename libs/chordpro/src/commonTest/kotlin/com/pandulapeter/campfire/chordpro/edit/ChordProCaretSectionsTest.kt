@@ -145,4 +145,10 @@ class ChordProCaretSectionsTest {
         assertNull(ChordProCaretChords.at(text, text.indexOf("C]")))
         assertNull(ChordProCaretChords.at(text, text.indexOf("] on"))!!.bracket)
     }
+
+    @Test
+    fun `a style line goes after the whole first line of a paragraph going on in the next`() {
+        val text = "going \\\ngone [G]on\nand on"
+        assertEquals("going \\\ngone [G]on\n{x_campfire_style: }\nand on", ChordProCaretSections.styleNamed(text, 0)!!.text)
+    }
 }

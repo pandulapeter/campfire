@@ -261,4 +261,14 @@ class ChordProLyricMarksTest {
     }
 
     private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()
+
+    @Test
+    fun `a line of its own never goes between the halves of a line going on in the next`() {
+        val text = "One\ngoing \\\non now\nTwo"
+        val first = text.indexOf("going")
+        val end = text.indexOf("\nTwo")
+        assertEquals(first, ChordProLyricMarks.ownLineOffset(text, text.indexOf("on now")))
+        assertEquals(end, ChordProLyricMarks.ownLineOffset(text, text.indexOf("\non now")))
+        assertEquals(end, ChordProLyricMarks.ownLineOffset(text, end))
+    }
 }

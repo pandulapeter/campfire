@@ -56,12 +56,20 @@ public object ChordProLyricMarks {
 
     /**
      * Where a line of its own put into [text] at [offset] goes: before the strokes of the line starting there, or, on a
-     * stroke, before the first of those it stands among, since nothing may part strokes from what they are drawn on; [offset]
-     * itself anywhere else.
+     * stroke, before the first of those it stands among, since nothing may part strokes from what they are drawn on. Where a
+     * line goes on in the next, nothing may come between the two either: at the end of a half it goes after the last one, and
+     * at the start of a later half before the first. [offset] itself anywhere else.
      */
     public fun ownLineOffset(text: String, offset: Int): Int {
         val lines = ChordProLines.splitLines(text)
         val line = ChordProLineOffsets.lineOf(text, offset)
+        val read = ChordProLineScanner.read(lines).firstOrNull { it.index + it.writtenLines.size > line }?.takeIf { it.writtenLines.size > 1 }
+        if (read != null) {
+            val lastHalf = read.index + read.writtenLines.lastIndex
+            val start = ChordProLineOffsets.lineStartOf(text, line)
+            if (line > read.index && offset == start) return ownLineOffset(text, ChordProLineOffsets.lineStartOf(text, read.index))
+            if (line < lastHalf && offset == ChordProLineOffsets.lineEndOf(text, start)) return ChordProLineOffsets.lineEndOf(text, ChordProLineOffsets.lineStartOf(text, lastHalf))
+        }
         val isOnStroke = lines.getOrNull(line)?.let(::isStroke) == true
         if (!isOnStroke && offset != ChordProLineOffsets.lineStartOf(text, line)) return offset
         return ChordProLineOffsets.lineStartOf(text, LyricMarkLines.startOf(lines, minOf(line, lines.size)))

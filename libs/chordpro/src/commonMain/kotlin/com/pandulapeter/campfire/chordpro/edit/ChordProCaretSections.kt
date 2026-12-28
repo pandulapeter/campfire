@@ -73,7 +73,8 @@ public object ChordProCaretSections {
         } else {
             val group = lyricGroupAt(text, caret) ?: return null
             group.styleLines.firstOrNull()?.let { line -> return valueOfLine(text, offsets, line) }
-            (group.directiveLine ?: group.directiveLines.firstOrNull())?.plus(1) ?: if (group.isParagraph) group.startLine + 1 else group.insertAt
+            val lineAbove = group.directiveLine ?: group.directiveLines.firstOrNull() ?: group.startLine.takeIf { group.isParagraph }
+            lineAbove?.let { ChordProLineScanner.lineAfter(text, it) } ?: group.insertAt
         }
         return emptyLineAt(text, ChordProVocabulary.STYLE, at)
     }
