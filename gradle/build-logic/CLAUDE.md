@@ -80,6 +80,6 @@ such thing is an input:
 
 ## Tasks
 
-`tasks/` holds the task classes `:app:desktop` and `:app:web` register, kept here so packaging decisions are testable;
-registration stays in the consuming build file, every project value is a task input set there (so no task action
-reaches a script object). The apps see these classes because they apply `campfire-style`.
+`tasks/` holds the task classes `:app:desktop`, `:app:web`, and `:libs:midi:implementation` register, kept here so
+packaging decisions are testable; registration stays in the consuming build file, every project value is a task input set there (so no task action
+reaches a script object). They see these classes because each applies a plugin of this build.
