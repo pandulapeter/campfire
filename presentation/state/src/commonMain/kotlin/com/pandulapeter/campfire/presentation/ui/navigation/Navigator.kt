@@ -137,6 +137,7 @@ class Navigator(
         get() = backStack.lastOrNull() is CampfireDestination.Onboarding && previousOnboardingStep(onboardingStep, onboardingSteps()) != null
 
     val playback = ScreenPlayback()
+    val songFullscreen = SongFullscreen(backStack)
 
     /** Whether the onboarding is on its last page, or was left from it: closing it leaves [onboardingStep] as it was. */
     val isOnboardingOnLastStep get() = nextOnboardingStep(onboardingStep, onboardingSteps()) == null
@@ -456,7 +457,7 @@ class Navigator(
      * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop window's
      * Escape key - which is why this is where the editor's unsaved changes are caught: nothing the user made is thrown away
      * without being asked about it first, and why a settings category goes back to the list of them before the
-     * screen is left ([isSettingsBackToStart]), and why what plays on the screen is stopped first.
+     * screen is left ([isSettingsBackToStart]), why what plays on the screen is stopped first, and then [songFullscreen] left.
      *
      * @param isPredictiveBackCompleted Whether this is the pop a predictive back gesture ends in, see [navigationGeneration].
      * @param isClosing Whether this is a Close button, which means to leave: what plays stops on the way, not instead.
@@ -477,6 +478,7 @@ class Navigator(
             EscapeStep.CLOSE_SEARCH, EscapeStep.GO_BACK, EscapeStep.CLEAR_FILTERS, EscapeStep.EXIT -> Unit
         }
         if (playback.isPlaying) playback.stop().also { if (!isClosing) return }
+        if (songFullscreen.leave() && !isClosing) return
         val question = unsavedChangesQuestion(backStack.lastOrNull())
         when {
             question != null -> dialogHost.showDialog(question)
@@ -487,9 +489,7 @@ class Navigator(
     }
 
     fun popBackStack(isPredictiveBackCompleted: Boolean = false) {
-        if (backStack.size > 1) {
-            updateBackStack(isPredictiveBackCompleted = isPredictiveBackCompleted) { removeAt(lastIndex) }
-        }
+        if (backStack.size > 1) updateBackStack(isPredictiveBackCompleted = isPredictiveBackCompleted) { removeAt(lastIndex) }
     }
 
     private fun isEnabled(destination: CampfireDestination) = CampfireDestination.isEnabled(destination, FeatureSwitches.of(userPreferences()))

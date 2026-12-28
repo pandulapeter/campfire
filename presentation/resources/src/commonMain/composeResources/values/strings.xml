@@ -1633,6 +1633,8 @@
     <string name="song_details_metadata_edit">Edit song details</string>
     <string name="song_details_song_info">About the song</string>
     <string name="song_details_draw">Draw on the song</string>
+    <string name="song_details_fullscreen">Fullscreen</string>
+    <string name="song_details_fullscreen_leave">Leave fullscreen</string>
     <string name="drawing_nothing_here">There is nothing here to draw on.</string>
     <string name="drawing_not_kept">Your drawing was not kept: the song was deleted or renamed elsewhere</string>
     <string name="drawing_pen">Pen</string>
@@ -2195,6 +2197,7 @@
     <string name="shortcut_tap_tempo">Tap the tempo</string>
     <string name="shortcut_tuner">Open the tuner</string>
     <string name="shortcut_blackout">Black out the audience screen, or show it again</string>
+    <string name="shortcut_fullscreen">Show the song in fullscreen, or leave it</string>
     <string name="shortcut_audience_window">Switch between Campfire and the audience screen</string>
     <string name="shortcut_find_step">Next or previous match</string>
     <string name="shortcut_find_step_from_query">Next or previous match, from the text to find</string>

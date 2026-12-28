@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.AppBarFullscreenButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -95,17 +96,14 @@ internal fun SongDetailsAppBar(
     val appBarWidth = widthInside(contentPadding, settledWidth)
     val audience = rememberAppBarAudience(holders, userPreferences, isCompact = appBarWidth < DOCK_COMPACT_WINDOW_WIDTH, isImportPreview = destination.importPreview != null)
     val hasCover = isCoverArtEnabled && songs.any { it.coverArtUrl != null }
-    val appBarButtons = appBarButtons(appBarWidth, hasCover, isReadOnly = isContentLocked, hasKeyChip = isKeyShown, audiencePillRoom = audience.pillRoom)
+    val appBarButtons = appBarButtons(appBarWidth, hasCover, isReadOnly = isContentLocked, hasKeyChip = isKeyShown, audiencePillRoom = audience.pillRoom, isFullscreenOffered = destination.importPreview == null)
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val toolActions = songToolActions(onDrawClicked = onDrawClicked, onAudienceScreenClicked = audience.onPickerClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
+    val enterFullscreen: () -> Unit = { holders.navigator.songFullscreen.toggle() }
+    val toolActions = songToolActions(onFullscreenClicked = enterFullscreen.takeUnless { appBarButtons.isFullscreenShown || destination.importPreview != null }, onDrawClicked = onDrawClicked, onAudienceScreenClicked = audience.onPickerClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
-            CampfireIconButton(
-                icon = painterResource(Res.drawable.ic_back),
-                label = stringResource(Res.string.back),
-                onClick = onBack,
-            )
+            CampfireIconButton(icon = painterResource(Res.drawable.ic_back), label = stringResource(Res.string.back), onClick = onBack)
         },
         title = {
             TitleBesideLinks(
@@ -151,6 +149,7 @@ internal fun SongDetailsAppBar(
                             holders.dialogHost.showDialog(DialogType.Playing(song = song, setlistFileName = destination.setlistFileName))
                         },
                     )
+                    AppBarFullscreenButton(isShown = appBarButtons.isFullscreenShown, onClick = enterFullscreen)
                 },
                 fontScaleController = holders.fontScaleController,
                 songFileNamesInSetlistsFlow = holders.libraryState.songFileNamesInSetlists,

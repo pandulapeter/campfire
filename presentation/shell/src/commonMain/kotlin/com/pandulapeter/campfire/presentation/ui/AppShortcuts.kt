@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.navigation.screenOf
 import com.pandulapeter.campfire.presentation.ui.platform.ClipboardTextReader
 
@@ -64,6 +65,11 @@ internal sealed interface AppShortcut {
     /** B while the song is on an audience screen, see [toggleBlackoutByKey]. */
     data object ToggleBlackout : AppShortcut {
         override val keyShortcut = KeyShortcut.BLACKOUT
+    }
+
+    /** F on song details, see [toggleSongFullscreenByKey]. */
+    data object ToggleFullscreen : AppShortcut {
+        override val keyShortcut = KeyShortcut.FULLSCREEN
     }
 
     /** Ctrl / Cmd + V on the song list, see `PastedSongController.newSongFromClipboard`. */
@@ -117,6 +123,7 @@ internal fun appShortcutOf(shortcut: KeyShortcut): AppShortcut? = when (shortcut
     KeyShortcut.TAP_TEMPO -> AppShortcut.TapTempo
     KeyShortcut.TUNER -> AppShortcut.OpenTuner
     KeyShortcut.BLACKOUT -> AppShortcut.ToggleBlackout
+    KeyShortcut.FULLSCREEN -> AppShortcut.ToggleFullscreen
     KeyShortcut.UNDO -> AppShortcut.UndoBacking
     KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE -> AppShortcut.RedoBacking(shortcut)
     KeyShortcut.PASTE -> AppShortcut.PasteSong
@@ -139,6 +146,7 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
     AppShortcut.TapTempo -> metronomeController.tapTempoByKey()
     AppShortcut.OpenTuner -> openTunerByKey()
     AppShortcut.ToggleBlackout -> toggleBlackoutByKey()
+    AppShortcut.ToggleFullscreen -> toggleSongFullscreenByKey()
     AppShortcut.UndoBacking -> undoBackingByKey(isRedo = false)
     is AppShortcut.RedoBacking -> undoBackingByKey(isRedo = true)
     AppShortcut.PasteSong -> pastedSongController.isNewSongPasteKeyAvailable.also { isAvailable ->
@@ -190,6 +198,13 @@ internal fun CampfireViewModel.toggleBlackoutByKey(): Boolean {
     val overlayState = dialogHost.overlayState
     if (!isUncovered || top !is CampfireDestination.SongDetails || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     return audienceController.toggleBlackout()
+}
+
+/** A song's fullscreen mode on or off ([Navigator.songFullscreen]), under the rules of U ([openTunerByKey]). */
+internal fun CampfireViewModel.toggleSongFullscreenByKey(): Boolean {
+    val overlayState = dialogHost.overlayState
+    if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    return navigator.songFullscreen.toggle()
 }
 
 /**

@@ -98,7 +98,8 @@ internal class SongDockState(
  * plays backings, [backing]), and whether it is a side panel ([isDockSidePanel], which the reading mode weighs too) or rows under the song, which get as much room as the
  * reading mode and a setlist's pager bar ([hasPagerBar]) leave them ([dockBudgetOf]) in a window that is not short and
  * outside an import preview ([isImportPreview]), whose card takes the room of a second row. Rows without the pager bar cover the bottom inset of
- * [contentPadding] too, and the panel its end inset.
+ * [contentPadding] too, and the panel its end inset. In the fullscreen mode ([isHidden]) nothing of it is drawn, while its
+ * rows still say what the song has.
  */
 @Composable
 internal fun rememberSongDock(
@@ -106,6 +107,7 @@ internal fun rememberSongDock(
     chordDiagrams: ChordDiagrams?,
     hasPagerBar: Boolean,
     isImportPreview: Boolean,
+    isHidden: Boolean,
     backing: SongBackingControls?,
     contentPadding: PaddingValues,
     targetPage: Int,
@@ -159,7 +161,9 @@ internal fun rememberSongDock(
     val fitsPagerBar = hasPagerBar && controlsFitPagerBar(controlWidths, rowWidth)
     val panelFits = metronomePanelFitsBesideCard(controlWidths, rowWidth, dockMetronomePanelMinWidth())
     val isOneRow = windowSize.height < SHORT_WINDOW_HEIGHT || isImportPreview
-    val layout = if (isSidePanel) {
+    val layout = if (isHidden) {
+        null
+    } else if (isSidePanel) {
         dockLayoutOf(rows = rowsUnder, budget = 0.dp, isOneRow = true, rowHeight = rowHeight, bottomPadding = bottomPadding)
     } else {
         dockLayoutOf(
@@ -174,7 +178,7 @@ internal fun rememberSongDock(
             metronomePanelFitsBesideCard = panelFits,
         )?.copy(areControlsCompact = areControlsCompact)
     }
-    val panelLayout = remember(rows, rowHeight, glossGrowth, isSidePanel) { if (isSidePanel) dockPanelLayoutOf(rows, rowHeight, glossGrowth) else null }
+    val panelLayout = remember(rows, rowHeight, glossGrowth, isSidePanel, isHidden) { if (isSidePanel && !isHidden) dockPanelLayoutOf(rows, rowHeight, glossGrowth) else null }
     val staged = rememberDockStage(
         rows = rowsUnder,
         layout = layout,

@@ -20,28 +20,32 @@ internal data class AppBarButtons(
     val isCoverShown: Boolean,
     val isSetlistAssignmentsShown: Boolean,
     val areLinksShown: Boolean,
+    val isFullscreenShown: Boolean = false,
 )
 
 /**
  * What the app bar of a screen [appBarWidth] wide has the room for besides what it always holds: the back button and the
  * overflow button ([APP_BAR_FIXED_CONTENT_WIDTH]), which holds the way into the editor, the tuner, and the text size
  * whatever the width, and in read only mode ([isReadOnly]) the read only mark too ([PERFORMANCE_FIXED_CONTENT_WIDTH]).
- * The key chip ([hasKeyChip], the chords on) is always in the bar, so its room ([KEY_CHIP_ROOM]) is taken first. The
+ * The key chip ([hasKeyChip], the chords on) is always in the bar, so its room ([KEY_CHIP_ROOM]) is taken first.
  * So is the audience screen's pill while there is one ([audiencePillRoom]). The
  * rest comes out of that menu one at a time as the bar widens, each needing the title left [MIN_TITLE_WIDTH] beside it
  * and everything before it: the cover in front of the title, which only decorates it - where [hasCover] says no song of
- * the pager has one, it takes no room - then the setlist assignments (never in read only mode), and last the song's links
+ * the pager has one, it takes no room - then the setlist assignments (never in read only mode), the fullscreen button where
+ * [isFullscreenOffered], and last the song's links
  * and attachments, which the title's own sheet lists too, once the title keeps [MIN_TITLE_WIDTH_BESIDE_LINKS] beside the
  * least room they are of use in ([MIN_LINKS_WIDTH]).
  */
-internal fun appBarButtons(appBarWidth: Dp, hasCover: Boolean, isReadOnly: Boolean, hasKeyChip: Boolean, audiencePillRoom: Dp = 0.dp): AppBarButtons {
+internal fun appBarButtons(appBarWidth: Dp, hasCover: Boolean, isReadOnly: Boolean, hasKeyChip: Boolean, audiencePillRoom: Dp = 0.dp, isFullscreenOffered: Boolean = false): AppBarButtons {
     val fixedContentWidth = (if (isReadOnly) PERFORMANCE_FIXED_CONTENT_WIDTH else APP_BAR_FIXED_CONTENT_WIDTH) + (if (hasKeyChip) KEY_CHIP_ROOM else 0.dp) + audiencePillRoom
     val room = appBarWidth - fixedContentWidth - if (hasCover) APP_BAR_COVER_SIZE + APP_BAR_COVER_GAP else 0.dp
     val setlistAssignmentsWidth = if (isReadOnly) 0.dp else APP_BAR_OVERLAPPING_ACTION_WIDTH
+    val fullscreenWidth = if (isFullscreenOffered) APP_BAR_OVERLAPPING_ACTION_WIDTH else 0.dp
     return AppBarButtons(
         isCoverShown = room >= MIN_TITLE_WIDTH,
         isSetlistAssignmentsShown = !isReadOnly && room - setlistAssignmentsWidth >= MIN_TITLE_WIDTH,
-        areLinksShown = room - setlistAssignmentsWidth >= MIN_TITLE_WIDTH_BESIDE_LINKS + MIN_LINKS_WIDTH,
+        isFullscreenShown = isFullscreenOffered && room - setlistAssignmentsWidth - fullscreenWidth >= MIN_TITLE_WIDTH,
+        areLinksShown = room - setlistAssignmentsWidth - fullscreenWidth >= MIN_TITLE_WIDTH_BESIDE_LINKS + MIN_LINKS_WIDTH,
     )
 }
 

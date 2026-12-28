@@ -1627,6 +1627,8 @@
     <string name="song_details_metadata_edit">Modifier les infos</string>
     <string name="song_details_song_info">À propos de la chanson</string>
     <string name="song_details_draw">Dessiner sur la chanson</string>
+    <string name="song_details_fullscreen">Plein écran</string>
+    <string name="song_details_fullscreen_leave">Quitter le plein écran</string>
     <string name="drawing_nothing_here">Il n’y a rien ici sur quoi dessiner.</string>
     <string name="drawing_not_kept">Ton dessin n’a pas été conservé : la chanson a été supprimée ou renommée ailleurs</string>
     <string name="drawing_pen">Stylo</string>
@@ -2191,6 +2193,7 @@
     <string name="shortcut_tap_tempo">Taper le tempo</string>
     <string name="shortcut_tuner">Ouvrir l\'accordeur</string>
     <string name="shortcut_blackout">Passer l’écran du public au noir, ou l’afficher à nouveau</string>
+    <string name="shortcut_fullscreen">Afficher la chanson en plein écran, ou le quitter</string>
     <string name="shortcut_audience_window">Basculer entre Campfire et l’écran du public</string>
     <string name="shortcut_find_step">Résultat suivant ou précédent</string>
     <string name="shortcut_find_step_from_query">Résultat suivant ou précédent, depuis le texte à rechercher</string>

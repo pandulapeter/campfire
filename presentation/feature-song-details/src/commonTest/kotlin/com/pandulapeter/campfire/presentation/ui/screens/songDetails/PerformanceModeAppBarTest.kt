@@ -79,6 +79,20 @@ class PerformanceModeAppBarTest {
         }
     }
 
+    @Test
+    fun `the fullscreen button leaves the bar after the links and before the setlist assignments`() {
+        listOf(true, false).forEach { isReadOnly ->
+            val layouts = widths.map { appBarButtons(it, hasCover = true, isReadOnly = isReadOnly, hasKeyChip = true, isFullscreenOffered = true) }
+            layouts.forEach {
+                if (it.areLinksShown) assertTrue(it.isFullscreenShown)
+                if (it.isFullscreenShown) assertTrue(it.isCoverShown && (isReadOnly || it.isSetlistAssignmentsShown))
+            }
+            assertTrue(layouts.any { it.isFullscreenShown && !it.areLinksShown }, "isReadOnly = $isReadOnly")
+            assertFalse(layouts.first().isFullscreenShown)
+        }
+        widths.forEach { assertFalse(appBarButtons(it, hasCover = false, isReadOnly = false, hasKeyChip = false).isFullscreenShown, "$it") }
+    }
+
     private fun buttons(cover: Boolean, setlistAssignments: Boolean, links: Boolean = false) = AppBarButtons(
         isCoverShown = cover,
         isSetlistAssignmentsShown = setlistAssignments,

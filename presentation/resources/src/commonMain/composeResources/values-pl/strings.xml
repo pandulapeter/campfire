@@ -1677,6 +1677,8 @@
     <string name="song_details_metadata_edit">Edytuj szczegóły</string>
     <string name="song_details_song_info">O piosence</string>
     <string name="song_details_draw">Rysuj na piosence</string>
+    <string name="song_details_fullscreen">Pełny ekran</string>
+    <string name="song_details_fullscreen_leave">Zamknij pełny ekran</string>
     <string name="drawing_nothing_here">Nie ma tu nic, po czym można rysować.</string>
     <string name="drawing_not_kept">Twój rysunek nie został zachowany: piosenkę usunięto lub zmieniono jej nazwę gdzie indziej</string>
     <string name="drawing_pen">Pióro</string>
@@ -2248,6 +2250,7 @@
     <string name="shortcut_tap_tempo">Wystukaj tempo</string>
     <string name="shortcut_tuner">Otwórz tuner</string>
     <string name="shortcut_blackout">Zaciemnij ekran dla publiczności lub pokaż go ponownie</string>
+    <string name="shortcut_fullscreen">Pokaż piosenkę na pełnym ekranie lub go zamknij</string>
     <string name="shortcut_audience_window">Przełącz między Campfire a ekranem dla publiczności</string>
     <string name="shortcut_find_step">Następny lub poprzedni wynik</string>
     <string name="shortcut_find_step_from_query">Następny lub poprzedni wynik, z pola wyszukiwania</string>

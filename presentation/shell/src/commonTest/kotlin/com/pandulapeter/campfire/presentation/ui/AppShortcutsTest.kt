@@ -19,11 +19,12 @@ import kotlin.test.assertNull
 class AppShortcutsTest {
 
     @Test
-    fun `Ctrl or Cmd and F opens the search never with Alt or alone`() {
+    fun `Ctrl or Cmd and F opens the search never with Alt and F alone the fullscreen mode`() {
         assertEquals(AppShortcut.OpenSearch, shortcut(Key.F, isCtrlOrMeta = true))
         assertEquals(AppShortcut.OpenSearch, shortcut(Key.F, isCtrlOrMeta = true, isShift = true))
         assertNull(shortcut(Key.F, isCtrlOrMeta = true, isAlt = true))
-        assertNull(shortcut(Key.F))
+        assertEquals(AppShortcut.ToggleFullscreen, shortcut(Key.F))
+        assertNull(shortcut(Key.F, isAlt = true))
     }
 
     @Test

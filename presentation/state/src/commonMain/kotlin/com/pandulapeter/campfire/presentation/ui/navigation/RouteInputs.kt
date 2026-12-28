@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
  *
  * @param currentSongFileNames The file name of the song each details screen of [backStack] is showing, by
  *   [CampfireDestination.SongDetails.id]: where it was opened until it is paged.
+ * @param fullscreenSongDetailsId The [CampfireDestination.SongDetails.id] of the screen in the fullscreen mode, see [SongFullscreen].
  * @param hasOverlay Whether a dialog, a sheet or a menu is open over the screen on top - the unsaved changes question
  *   aside, see [hasOverlay].
  */
@@ -28,6 +29,7 @@ data class RouteInputs(
     val isPlaying: Boolean = false,
     val settingsCategory: SettingsCategory?,
     val currentSongFileNames: Map<String, String?>,
+    val fullscreenSongDetailsId: String? = null,
     val hasOverlay: Boolean,
 ) {
     companion object {

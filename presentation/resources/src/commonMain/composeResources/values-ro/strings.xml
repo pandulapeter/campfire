@@ -1686,6 +1686,8 @@
     <string name="song_details_metadata_edit">Editează detaliile</string>
     <string name="song_details_song_info">Despre cântec</string>
     <string name="song_details_draw">Desenează pe cântec</string>
+    <string name="song_details_fullscreen">Ecran complet</string>
+    <string name="song_details_fullscreen_leave">Ieși din ecranul complet</string>
     <string name="drawing_nothing_here">Aici nu există nimic pe care să desenezi.</string>
     <string name="drawing_not_kept">Desenul tău nu a fost păstrat: cântecul a fost șters sau redenumit în altă parte</string>
     <string name="drawing_pen">Stilou</string>
@@ -2261,6 +2263,7 @@
     <string name="shortcut_tap_tempo">Bate tempoul</string>
     <string name="shortcut_tuner">Deschide acordorul</string>
     <string name="shortcut_blackout">Înnegrește ecranul publicului sau afișează-l din nou</string>
+    <string name="shortcut_fullscreen">Afișează cântecul pe ecran complet sau ieși din el</string>
     <string name="shortcut_audience_window">Comută între Campfire și ecranul publicului</string>
     <string name="shortcut_find_step">Rezultatul următor sau anterior</string>
     <string name="shortcut_find_step_from_query">Rezultatul următor sau anterior, din câmpul de căutare</string>

@@ -1623,6 +1623,8 @@
     <string name="song_details_metadata_edit">Επεξεργασία</string>
     <string name="song_details_song_info">Σχετικά με το τραγούδι</string>
     <string name="song_details_draw">Σχεδίαση στο τραγούδι</string>
+    <string name="song_details_fullscreen">Πλήρης οθόνη</string>
+    <string name="song_details_fullscreen_leave">Έξοδος από την πλήρη οθόνη</string>
     <string name="drawing_nothing_here">Δεν υπάρχει εδώ τίποτα για να σχεδιάσεις πάνω του.</string>
     <string name="drawing_not_kept">Το σχέδιό σου δεν διατηρήθηκε: το τραγούδι διαγράφηκε ή μετονομάστηκε αλλού</string>
     <string name="drawing_pen">Στυλό</string>
@@ -2185,6 +2187,7 @@
     <string name="shortcut_tap_tempo">Ορισμός του τέμπο με χτυπήματα</string>
     <string name="shortcut_tuner">Άνοιγμα του κουρδιστηριού</string>
     <string name="shortcut_blackout">Μαύρισμα της οθόνης κοινού ή επανεμφάνισή της</string>
+    <string name="shortcut_fullscreen">Εμφάνιση του τραγουδιού σε πλήρη οθόνη ή έξοδος από αυτήν</string>
     <string name="shortcut_audience_window">Εναλλαγή μεταξύ του Campfire και της οθόνης κοινού</string>
     <string name="shortcut_find_step">Επόμενο ή προηγούμενο αποτέλεσμα</string>
     <string name="shortcut_find_step_from_query">Επόμενο ή προηγούμενο αποτέλεσμα, από το πεδίο αναζήτησης</string>

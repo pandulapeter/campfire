@@ -33,5 +33,6 @@ internal fun routeInputsOf(
     isPlaying = navigator.playback.isPlaying,
     settingsCategory = navigator.settingsCategory,
     currentSongFileNames = navigator.backStack.filterIsInstance<CampfireDestination.SongDetails>().associate { it.id to navigator.currentSongFileName(it) },
+    fullscreenSongDetailsId = navigator.backStack.filterIsInstance<CampfireDestination.SongDetails>().firstOrNull(navigator.songFullscreen::isOn)?.id,
     hasOverlay = RouteInputs.hasOverlay(dialog = dialogHost.visibleDialog.value, isAnyMenuOpen = dialogHost.overlayState.isAnyMenuOpen),
 )

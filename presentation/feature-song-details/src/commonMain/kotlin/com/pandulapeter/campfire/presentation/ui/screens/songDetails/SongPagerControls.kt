@@ -226,16 +226,11 @@ private fun SetlistPosition(
                 targetState = currentPage,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
             ) { page ->
-                val position = setlistSlots?.slotByPage?.getOrNull(page)
-                val text = if (position != null) {
-                    plainTextResource(Res.string.song_details_song_position, (position + 1).grouped(), setlistSlots.entryCount.grouped())
-                } else {
-                    plainTextResource(Res.string.song_details_song_position, (page + 1).grouped(), pageCount.grouped())
-                }
+                val text = songPositionText(setlistSlots, page, pageCount)
                 val separator = listSeparator()
                 Text(
                     modifier = Modifier.semantics { if (setlistTitle != null && isNameLeftOut()) contentDescription = setlistTitle + separator + text },
-                    text = text.isolatedLeftToRight(),
+                    text = text,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -243,6 +238,17 @@ private fun SetlistPosition(
             }
         },
     )
+}
+
+/** The place of [page] in the setlist ([setlistSlots]), or among the [pageCount] pages where not every one of them has one. */
+@Composable
+internal fun songPositionText(setlistSlots: SetlistSlots?, page: Int, pageCount: Int): String {
+    val position = setlistSlots?.slotByPage?.getOrNull(page)
+    return plainTextResource(
+        Res.string.song_details_song_position,
+        ((position ?: page) + 1).grouped(),
+        (if (position == null) pageCount else setlistSlots.entryCount).grouped(),
+    ).isolatedLeftToRight()
 }
 
 /**

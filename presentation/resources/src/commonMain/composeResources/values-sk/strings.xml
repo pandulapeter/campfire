@@ -1683,6 +1683,8 @@
     <string name="song_details_metadata_edit">Upraviť údaje o piesni</string>
     <string name="song_details_song_info">O piesni</string>
     <string name="song_details_draw">Kresliť do piesne</string>
+    <string name="song_details_fullscreen">Celá obrazovka</string>
+    <string name="song_details_fullscreen_leave">Ukončiť celú obrazovku</string>
     <string name="drawing_nothing_here">Nie je tu nič, do čoho by sa dalo kresliť.</string>
     <string name="drawing_not_kept">Tvoja kresba sa nezachovala: pieseň bola inde odstránená alebo premenovaná</string>
     <string name="drawing_pen">Pero</string>
@@ -2258,6 +2260,7 @@
     <string name="shortcut_tap_tempo">Vyťukať tempo</string>
     <string name="shortcut_tuner">Otvoriť ladičku</string>
     <string name="shortcut_blackout">Zatemniť obrazovku pre publikum, alebo ju znova zobraziť</string>
+    <string name="shortcut_fullscreen">Zobraziť pieseň na celú obrazovku, alebo ju ukončiť</string>
     <string name="shortcut_audience_window">Prepnúť medzi Campfire a obrazovkou pre publikum</string>
     <string name="shortcut_find_step">Ďalšia alebo predchádzajúca zhoda</string>
     <string name="shortcut_find_step_from_query">Ďalšia alebo predchádzajúca zhoda, z poľa hľadania</string>

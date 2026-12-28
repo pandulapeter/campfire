@@ -44,6 +44,15 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 - **Over the review** each page's tick and Keep both / Replace are bound to the row's choices; both titles are laid out,
   so a tick moves no box.
 
+## The fullscreen mode (`fullscreen/`)
+
+- It hides the app bar, the dock, and the setlist's pager bar, **never the step controls**, whose play and
+  auto-scroll buttons are what a player needs most. A slim strip says what those bars alone did: the song, its sounding
+  key and capo, its place in the setlist, the next song waiting for its confirmation, and the audience screen.
+- **Back and Escape stop what plays, then leave the mode, then the song.** It belongs to the one screen it was entered
+  on (`SongFullscreen`), kept through its setlist's songs and under its editor, and is never a preference.
+- Not offered in an import preview nor while drawing, and drawing not in it: the tools stand where the strip would.
+
 ## The app bar
 
 - **The subtitle names the sounding key** (transposition and capo applied), whatever the chords are named by, with the

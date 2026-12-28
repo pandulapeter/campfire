@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.resources.ic_fullscreen
+import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -61,11 +64,21 @@ internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
 
 /**
  * The tools the menu holds because the dock does not open them, each left out where its callback is null: the tuner
- * ([onTunerClicked], `SongDetailsTools.isTunerInMenu`), drawing on the song ([onDrawClicked]), and
+ * ([onTunerClicked], `SongDetailsTools.isTunerInMenu`), the fullscreen mode
+ * ([onFullscreenClicked], where the bar has no room for its button), drawing on the song ([onDrawClicked]), and
  * the audience screen ([onAudienceScreenClicked]). Never let out of the menu.
  */
 @Composable
-internal fun songToolActions(onDrawClicked: (() -> Unit)?, onAudienceScreenClicked: (() -> Unit)?, onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
+internal fun songToolActions(onFullscreenClicked: (() -> Unit)?, onDrawClicked: (() -> Unit)?, onAudienceScreenClicked: (() -> Unit)?, onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
+    onFullscreenClicked?.let { onClick ->
+        ActionsMenuItem(
+            title = stringResource(Res.string.song_details_fullscreen),
+            icon = painterResource(Res.drawable.ic_fullscreen),
+            isAlwaysInMenu = true,
+            shortcut = KeyShortcut.FULLSCREEN,
+            onClick = onClick,
+        )
+    },
     onDrawClicked?.let { onClick ->
         ActionsMenuItem(
             title = stringResource(Res.string.song_details_draw),

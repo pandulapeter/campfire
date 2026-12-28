@@ -1623,6 +1623,8 @@
     <string name="song_details_metadata_edit">Editar detalles</string>
     <string name="song_details_song_info">Sobre la canción</string>
     <string name="song_details_draw">Dibujar en la canción</string>
+    <string name="song_details_fullscreen">Pantalla completa</string>
+    <string name="song_details_fullscreen_leave">Salir de la pantalla completa</string>
     <string name="drawing_nothing_here">Aquí no hay nada sobre lo que dibujar.</string>
     <string name="drawing_not_kept">Tu dibujo no se ha conservado: la canción se eliminó o cambió de nombre en otro lugar</string>
     <string name="drawing_pen">Bolígrafo</string>
@@ -2185,6 +2187,7 @@
     <string name="shortcut_tap_tempo">Marcar el tempo con toques</string>
     <string name="shortcut_tuner">Abrir el afinador</string>
     <string name="shortcut_blackout">Poner en negro la pantalla para el público, o volver a mostrarla</string>
+    <string name="shortcut_fullscreen">Mostrar la canción en pantalla completa, o salir de ella</string>
     <string name="shortcut_audience_window">Cambiar entre Campfire y la pantalla para el público</string>
     <string name="shortcut_find_step">Coincidencia siguiente o anterior</string>
     <string name="shortcut_find_step_from_query">Coincidencia siguiente o anterior, desde el texto a buscar</string>

@@ -1623,6 +1623,8 @@
     <string name="song_details_metadata_edit">Details bearbeiten</string>
     <string name="song_details_song_info">Über den Song</string>
     <string name="song_details_draw">Auf den Song zeichnen</string>
+    <string name="song_details_fullscreen">Vollbild</string>
+    <string name="song_details_fullscreen_leave">Vollbild beenden</string>
     <string name="drawing_nothing_here">Hier ist nichts, worauf gezeichnet werden kann.</string>
     <string name="drawing_not_kept">Deine Zeichnung wurde nicht behalten: Der Song wurde anderswo gelöscht oder umbenannt</string>
     <string name="drawing_pen">Stift</string>
@@ -2185,6 +2187,7 @@
     <string name="shortcut_tap_tempo">Tempo eintappen</string>
     <string name="shortcut_tuner">Stimmgerät öffnen</string>
     <string name="shortcut_blackout">Schwarzbild fürs Publikum ein- oder ausschalten</string>
+    <string name="shortcut_fullscreen">Den Song im Vollbild zeigen oder das Vollbild beenden</string>
     <string name="shortcut_audience_window">Zwischen Campfire und dem Publikumsbildschirm wechseln</string>
     <string name="shortcut_find_step">Nächster oder vorheriger Treffer</string>
     <string name="shortcut_find_step_from_query">Nächster oder vorheriger Treffer, vom Suchfeld aus</string>

@@ -1686,6 +1686,8 @@
     <string name="song_details_metadata_edit">Змінити відомості</string>
     <string name="song_details_song_info">Про пісню</string>
     <string name="song_details_draw">Малювати на пісні</string>
+    <string name="song_details_fullscreen">На весь екран</string>
+    <string name="song_details_fullscreen_leave">Вийти з повноекранного режиму</string>
     <string name="drawing_nothing_here">Тут немає нічого, на чому можна малювати.</string>
     <string name="drawing_not_kept">Твій малюнок не збережено: пісню видалили або перейменували деінде</string>
     <string name="drawing_pen">Ручка</string>
@@ -2261,6 +2263,7 @@
     <string name="shortcut_tap_tempo">Відстукати темп</string>
     <string name="shortcut_tuner">Відкрити тюнер</string>
     <string name="shortcut_blackout">Затемнити екран для глядачів або показати його знову</string>
+    <string name="shortcut_fullscreen">Показати пісню на весь екран або вийти з цього режиму</string>
     <string name="shortcut_audience_window">Перемкнутися між Campfire та екраном для глядачів</string>
     <string name="shortcut_find_step">Наступний або попередній збіг</string>
     <string name="shortcut_find_step_from_query">Наступний або попередній збіг (з поля пошуку)</string>

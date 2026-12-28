@@ -1623,6 +1623,8 @@
     <string name="song_details_metadata_edit">Gegevens bewerken</string>
     <string name="song_details_song_info">Over het nummer</string>
     <string name="song_details_draw">Op het nummer tekenen</string>
+    <string name="song_details_fullscreen">Volledig scherm</string>
+    <string name="song_details_fullscreen_leave">Volledig scherm verlaten</string>
     <string name="drawing_nothing_here">Hier staat niets om op te tekenen.</string>
     <string name="drawing_not_kept">Je tekening is niet bewaard: het nummer is ergens anders verwijderd of hernoemd</string>
     <string name="drawing_pen">Pen</string>
@@ -2185,6 +2187,7 @@
     <string name="shortcut_tap_tempo">Tempo tikken</string>
     <string name="shortcut_tuner">Tuner openen</string>
     <string name="shortcut_blackout">Het publieksscherm zwart maken, of weer tonen</string>
+    <string name="shortcut_fullscreen">Het nummer op volledig scherm tonen, of dat verlaten</string>
     <string name="shortcut_audience_window">Wisselen tussen Campfire en het publieksscherm</string>
     <string name="shortcut_find_step">Volgend of vorig resultaat</string>
     <string name="shortcut_find_step_from_query">Volgend of vorig resultaat, vanuit het zoekveld</string>

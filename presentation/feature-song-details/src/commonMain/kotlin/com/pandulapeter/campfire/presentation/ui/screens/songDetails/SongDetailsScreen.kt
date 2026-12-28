@@ -37,6 +37,11 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.res
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.drawingShortcuts
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.AppBarOrFullscreenStrip
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.PagerBarOutsideFullscreen
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.SongDetailsFullscreenStrip
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.nextSongTitleOf
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.rememberSongFullscreenStage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -159,12 +164,13 @@ fun SongDetailsScreen(
         areAttachmentsEnabled = userPreferences?.isAttachmentsEnabled != false,
     )
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
-    val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, backing = backingControls, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = holders.songTextStore.dockFacts, tuner = remember(holders.openTunerSheet) { DockTuner(onClick = holders.openTunerSheet, isOpen = { visibleDialog is DialogType.Tuner }) }.takeIf { tools.isTunerInCard })
+    val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, isHidden = holders.navigator.songFullscreen.isOn(destination), backing = backingControls, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = holders.songTextStore.dockFacts, tuner = remember(holders.openTunerSheet) { DockTuner(onClick = holders.openTunerSheet, isOpen = { visibleDialog is DialogType.Tuner }) }.takeIf { tools.isTunerInCard })
     // The side panel covers the end inset for what stands beside it, which keeps only what of it is still its own.
     val songPadding = remember(contentPadding, dock) { PaddingBesidePanel(contentPadding) { dock.panelWidth } }
     val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull(), destination)
     val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly))
     val isDrawing = drawingMode.active != null
+    val fullscreen = rememberSongFullscreenStage(holders.navigator.songFullscreen, destination, isDrawing)
     val steps = rememberSongDetailsSteps(
         pagerState = pagerState,
         songs = songs,
@@ -203,7 +209,10 @@ fun SongDetailsScreen(
                 playingKeys = SongPlayingKeys(overrides = holders.overrides, isKeyShown = isKeyShown(shouldShowChords, destination.setlistFileName), isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
             ),
     ) {
-        AppBarOrDrawingBar(drawingMode, settledWidth) { SongDetailsAppBar(
+        AppBarOrFullscreenStrip(
+            stage = fullscreen,
+            strip = { SongDetailsFullscreenStrip(holders, songs, pagerState, steps, destination.setlistFileName, setlistSlots, isPositionShown = hasPagerControls, userPreferences) },
+        ) { AppBarOrDrawingBar(drawingMode, settledWidth) { SongDetailsAppBar(
             holders = holders,
             songActions = songActions,
             destination = destination,
@@ -224,10 +233,10 @@ fun SongDetailsScreen(
             contentPadding = contentPadding,
             onBack = onBack,
             onDrawClicked = drawingMode.start,
-        ) }
+        ) } }
         // The paging bar, or the dock without one, sits below the pager and covers the bottom inset for it, so the pages
         // only keep the padding that is still theirs to apply.
-        val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp).coerceAtLeast(0.dp)
+        val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - if (hasPagerControls) contentPadding.calculateBottomPadding() * fullscreen.pagerBarShare else 0.dp).coerceAtLeast(0.dp)
         val metronome = rememberDockMetronome(holders.metronomeController, holders.libraryState, holders.songTextStore)
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f).remeasuredWithDock(dock.height)) {
@@ -267,23 +276,16 @@ fun SongDetailsScreen(
                             chordDiagrams = chordDiagrams,
                             // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so
                             // the pages decide their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
-                            isViewportSettled = { dock.isSettled },
+                            isViewportSettled = { dock.isSettled && fullscreen.isSettled },
                             steps = steps,
                         )
                     }
                 }
                 SongDock(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = songPadding, targetPage = pagerState.targetPage)
             }
-            DockSidePanel(
-                modifier = Modifier.restsWhileDrawing(isDrawing),
-                dock = dock,
-                metronome = metronome,
-                contentPadding = contentPadding,
-                targetPage = pagerState.targetPage,
-                hasPagerBar = hasPagerControls,
-            )
+            DockSidePanel(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = contentPadding, targetPage = pagerState.targetPage, hasPagerBar = hasPagerControls)
         }
-        if (hasPagerControls) {
+        if (hasPagerControls) PagerBarOutsideFullscreen(fullscreen) {
             SetlistPagerBar(modifier = Modifier.restsWhileDrawing(isDrawing), setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome)
         }
     }
@@ -362,7 +364,7 @@ private fun SetlistPagerBar(
     targetPage = pagerState.targetPage,
     pageCount = songs.size,
     contentPadding = contentPadding,
-    nextSongTitle = songs.getOrNull(pagerState.targetPage + 1)?.title?.takeIf { steps.nextSongConfirmation.armedPage == pagerState.targetPage },
+    nextSongTitle = nextSongTitleOf(songs, pagerState, steps),
     onStep = steps.pageStepper::step,
     onConfirmNextSong = { steps.stepForward(null) },
     start = { DockPagerBarCard(dock = dock, targetPage = pagerState.targetPage) },

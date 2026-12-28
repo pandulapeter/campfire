@@ -102,6 +102,8 @@ object BrowserRoutes {
                 } else {
                     val song = inputs.currentSongFileNames[destination.id]?.let(::songPathSegment).orEmpty()
                     add(destination.setlistFileName?.let { "$SETLIST/${setlistPathSegment(it)}/$song" } ?: "$SONG/$song")
+                    // The fullscreen mode is a step of its own to go back from, kept under an editor opened over the song.
+                    if (destination.id == inputs.fullscreenSongDetailsId) add(last())
                 }
 
                 // A song with no file yet has no address: a reload reopens its editor from the draft, over the screen
@@ -125,7 +127,7 @@ object BrowserRoutes {
     /**
      * How many history entries [state] makes, which is the size [paths] has once the app is there: one per screen of
      * the back stack, one more for each list screen whose search is open, and one more for a settings screen with
-     * a category open. A dialog, the setlist reorder mode, the song selection mode, and what plays on a
+     * a category open. A dialog, the setlist reorder mode, the song selection mode, a song's fullscreen mode, and what plays on a
      * screen are never part of [state], so Forward to the entry of one that was closed is refused, and the browser is taken back to the screen under it.
      */
     fun entryCount(state: NavigationState) = state.backStack.size + state.backStack.count { destination ->

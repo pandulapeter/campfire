@@ -22,10 +22,9 @@ import kotlin.js.unsafeCast
 
 /**
  * The shortcuts of a letter alone: M starts and stops the metronome (`MetronomeController.toggleMetronomeByKey`), T taps
- * the Metronome tab's tempo (`tapTempoByKey`), U opens the tuner over a song ([openTunerByKey]), and B blacks out the audience
- * screen ([toggleBlackoutByKey]). Unlike the search
- * shortcut this listens
- * in the bubbling phase and leaves alone whatever Compose already handled or what is typed into a field (the hidden
+ * the Metronome tab's tempo (`tapTempoByKey`), U opens the tuner over a song ([openTunerByKey]), F makes the song
+ * fullscreen ([toggleSongFullscreenByKey]), and B blacks out the audience screen ([toggleBlackoutByKey]). Unlike the
+ * search shortcut this listens in the bubbling phase and leaves alone whatever Compose already handled or what is typed into a field (the hidden
  * input of a focused text field), so that the key only acts where it would otherwise do nothing.
  */
 @Composable
@@ -37,6 +36,7 @@ internal fun PlainKeyShortcutsEffect(viewModel: CampfireViewModel) = DisposableE
             "KeyM" -> KeyShortcut.METRONOME
             "KeyT" -> KeyShortcut.TAP_TEMPO
             "KeyU" -> KeyShortcut.TUNER
+            "KeyF" -> KeyShortcut.FULLSCREEN
             "KeyB" -> KeyShortcut.BLACKOUT
             else -> return@listener
         }
@@ -53,6 +53,7 @@ internal fun PlainKeyShortcutsEffect(viewModel: CampfireViewModel) = DisposableE
         val isDone = when (shortcut) {
             KeyShortcut.METRONOME -> metronomeController.toggleMetronomeByKey()
             KeyShortcut.TAP_TEMPO -> metronomeController.tapTempoByKey()
+            KeyShortcut.FULLSCREEN -> viewModel.toggleSongFullscreenByKey()
             KeyShortcut.BLACKOUT -> viewModel.toggleBlackoutByKey()
             else -> viewModel.openTunerByKey()
         }

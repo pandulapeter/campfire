@@ -1683,6 +1683,8 @@
     <string name="song_details_metadata_edit">עריכת פרטי השיר</string>
     <string name="song_details_song_info">על השיר</string>
     <string name="song_details_draw">ציור על השיר</string>
+    <string name="song_details_fullscreen">מסך מלא</string>
+    <string name="song_details_fullscreen_leave">יציאה ממסך מלא</string>
     <string name="drawing_nothing_here">אין כאן שום דבר שאפשר לצייר עליו.</string>
     <string name="drawing_not_kept">הציור שלכם לא נשמר: השיר נמחק או ששמו שונה במקום אחר</string>
     <string name="drawing_pen">עט</string>
@@ -2258,6 +2260,7 @@
     <string name="shortcut_tap_tempo">הקשת הטמפו</string>
     <string name="shortcut_tuner">פתיחת הטיונר</string>
     <string name="shortcut_blackout">החשכת המסך לקהל, או הצגתו מחדש</string>
+    <string name="shortcut_fullscreen">הצגת השיר במסך מלא, או יציאה ממנו</string>
     <string name="shortcut_audience_window">מעבר בין Campfire למסך לקהל</string>
     <string name="shortcut_find_step">ההתאמה הבאה או הקודמת</string>
     <string name="shortcut_find_step_from_query">ההתאמה הבאה או הקודמת, מתוך הטקסט לחיפוש</string>

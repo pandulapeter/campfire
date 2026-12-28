@@ -176,6 +176,9 @@ enum class KeyShortcut(
      */
     TUNER(KeyChord.plain(Key.U, "U"), ShortcutScope.SONG),
 
+    /** Fills the screen with the song read, and leaves the mode again, as in video players. */
+    FULLSCREEN(KeyChord.plain(Key.F, "F"), ShortcutScope.SONG),
+
     /** Blacks out the audience screen while there is one, and shows it again: B, as in presentation software. */
     BLACKOUT(KeyChord.plain(Key.B, "B"), ShortcutScope.SONG),
 

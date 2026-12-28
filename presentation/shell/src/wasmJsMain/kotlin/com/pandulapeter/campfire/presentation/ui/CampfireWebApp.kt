@@ -349,6 +349,7 @@ private val KEYS_LEFT_TO_BROWSER = setOf(
     KeyShortcut.TAP_TEMPO,
     KeyShortcut.TUNER,
     KeyShortcut.BLACKOUT,
+    KeyShortcut.FULLSCREEN,
     KeyShortcut.ZOOM_IN,
     KeyShortcut.ZOOM_OUT,
     KeyShortcut.ZOOM_RESET,

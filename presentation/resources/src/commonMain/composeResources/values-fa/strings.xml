@@ -1633,6 +1633,8 @@
     <string name="song_details_metadata_edit">ویرایش جزئیات آهنگ</string>
     <string name="song_details_song_info">دربارهٔ آهنگ</string>
     <string name="song_details_draw">کشیدن روی آهنگ</string>
+    <string name="song_details_fullscreen">تمام‌صفحه</string>
+    <string name="song_details_fullscreen_leave">خروج از حالت تمام‌صفحه</string>
     <string name="drawing_nothing_here">اینجا چیزی نیست که بتوان روی آن کشید.</string>
     <string name="drawing_not_kept">نقاشی شما نگه داشته نشد: آهنگ در جای دیگری حذف یا تغییر نام داده شده است</string>
     <string name="drawing_pen">قلم</string>
@@ -2195,6 +2197,7 @@
     <string name="shortcut_tap_tempo">ضربه زدن برای تعیین تمپو</string>
     <string name="shortcut_tuner">باز کردن تیونر</string>
     <string name="shortcut_blackout">سیاه کردن صفحهٔ تماشاگران یا نمایش دوبارهٔ آن</string>
+    <string name="shortcut_fullscreen">نمایش آهنگ به‌صورت تمام‌صفحه یا خروج از آن</string>
     <string name="shortcut_audience_window">جابه‌جایی بین Campfire و صفحهٔ تماشاگران</string>
     <string name="shortcut_find_step">مورد بعدی یا قبلی</string>
     <string name="shortcut_find_step_from_query">مورد بعدی یا قبلی، از متن مورد جستجو</string>

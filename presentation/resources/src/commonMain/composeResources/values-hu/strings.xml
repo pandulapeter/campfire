@@ -1622,6 +1622,8 @@
     <string name="song_details_metadata_edit">Adatok szerkesztése</string>
     <string name="song_details_song_info">A dalról</string>
     <string name="song_details_draw">Rajzolás a dalra</string>
+    <string name="song_details_fullscreen">Teljes képernyő</string>
+    <string name="song_details_fullscreen_leave">Kilépés a teljes képernyőből</string>
     <string name="drawing_nothing_here">Itt nincs semmi, amire rajzolni lehetne.</string>
     <string name="drawing_not_kept">A rajzod nem maradt meg: a dalt máshol törölték vagy átnevezték</string>
     <string name="drawing_pen">Toll</string>
@@ -2184,6 +2186,7 @@
     <string name="shortcut_tap_tempo">Tempó megadása koppintással</string>
     <string name="shortcut_tuner">A hangoló megnyitása</string>
     <string name="shortcut_blackout">A közönségképernyő elsötétítése vagy újbóli megjelenítése</string>
+    <string name="shortcut_fullscreen">A dal teljes képernyős megjelenítése, vagy kilépés belőle</string>
     <string name="shortcut_audience_window">Váltás a Campfire és a közönségképernyő között</string>
     <string name="shortcut_find_step">Következő vagy előző találat</string>
     <string name="shortcut_find_step_from_query">Következő vagy előző találat a keresett szövegből</string>

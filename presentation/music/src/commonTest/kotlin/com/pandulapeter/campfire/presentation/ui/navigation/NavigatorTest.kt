@@ -218,6 +218,52 @@ class NavigatorTest {
     }
 
     @Test
+    fun `back over a fullscreen song stops what plays then leaves the mode and only then the song`() = runTest {
+        val navigator = navigator(backgroundScope)
+        navigator.updateBackStack { add(CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)) }
+        assertTrue(navigator.songFullscreen.toggle())
+        val stop = {}
+        navigator.playback.register(stop = stop, stopProgress = { null })
+        navigator.navigateBack()
+        navigator.playback.unregister(stop)
+        assertTrue(navigator.songFullscreen.isOnTop)
+        navigator.navigateBack()
+        assertFalse(navigator.songFullscreen.isOnTop)
+        assertEquals(2, navigator.backStack.size)
+        navigator.navigateBack()
+        assertEquals(1, navigator.backStack.size)
+    }
+
+    @Test
+    fun `a fullscreen song is still fullscreen after its editor closes and the next song opened is not`() = runTest {
+        val navigator = navigator(backgroundScope)
+        val song = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
+        navigator.updateBackStack { add(song) }
+        navigator.songFullscreen.toggle()
+        navigator.updateBackStack { add(CampfireDestination.SongEditor(fileName = "a.cho")) }
+        assertFalse(navigator.songFullscreen.isOnTop)
+        assertFalse(navigator.songFullscreen.toggle())
+        navigator.navigateBack()
+        assertTrue(navigator.songFullscreen.isOnTop)
+        navigator.popBackStack()
+        navigator.updateBackStack { add(CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)) }
+        assertFalse(navigator.songFullscreen.isOnTop)
+    }
+
+    @Test
+    fun `an import preview and a song that refuses it are never fullscreen`() = runTest {
+        val navigator = navigator(backgroundScope)
+        assertFalse(navigator.songFullscreen.toggle())
+        navigator.updateBackStack { add(CampfireDestination.SongDetails(songFileNames = emptyList(), setlistFileName = null, initialIndex = 0, importPreview = ImportPreview.singleSong(reviewId = "review"))) }
+        assertFalse(navigator.songFullscreen.toggle())
+        navigator.updateBackStack { set(lastIndex, CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)) }
+        navigator.songFullscreen.isRefused = true
+        assertFalse(navigator.songFullscreen.toggle())
+        navigator.songFullscreen.isRefused = false
+        assertTrue(navigator.songFullscreen.toggle())
+    }
+
+    @Test
     fun `back from a settings category goes to the list of them first`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
