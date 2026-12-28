@@ -10,14 +10,19 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.AccessibilityAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseInjectionScope
 import androidx.compose.ui.test.ScrollWheel
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
@@ -105,6 +110,21 @@ internal class SetlistSwipeTest {
             flick(reach = SHORT_REACH)
             assertEquals(startOf("Opening C"), second, "The pager rested beside the song, turned by $pageTurn.")
         }
+    }
+
+    @Test
+    fun `a screen reader turns every column of a song before the next one`() = runSetlistTest {
+        val seen = linkedSetOf<String>()
+        fun page(action: SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>) {
+            seen += linesInView()
+            onNode(SemanticsMatcher.keyIsDefined(action)).performSemanticsAction(action)
+            waitForIdle()
+        }
+        repeat(MAX_SWIPES) { page(SemanticsActions.PageRight) }
+        assertEquals(LINES.toSet(), seen, "Lines went by unseen.")
+        assertEquals(seen.map(::songOf).sorted(), seen.map(::songOf), "The songs came out of order.")
+        repeat(MAX_SWIPES) { page(SemanticsActions.PageLeft) }
+        assertInView("Opening A")
     }
 
     @Test

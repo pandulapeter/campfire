@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
  * Scrolls the songs of [pagerState] sideways as one surface, a song that is a strip of columns by its columns before the
  * song beside it comes in ([SongsScrollState]), and rests it on a column or a song, whichever is next, as a pager whose
  * pages are the columns would. The pager and the strips take no input of their own, so what a pager offers a screen reader is
- * offered here.
+ * offered here, by the column.
  *
  * @param isHeldToSong Whether the songs stay on the one they rest on, as while it is drawn on: its columns still go by.
  */
@@ -76,6 +76,10 @@ internal fun Modifier.songsScroll(
         RestingOnStop(state, snapping)
     }
     fun turn(delta: Int): Boolean {
+        state.columnStep(delta)?.let { step ->
+            coroutineScope.launch { step() }
+            return true
+        }
         val page = pagerState.targetPage + delta
         if (isHeldToSong || page !in 0..<pagerState.pageCount) return false
         coroutineScope.launch { pagerState.turnTo(page) }
@@ -141,6 +145,9 @@ internal class SongsScrollState(
         return delta - left
     }
 
+    /** The step that brings the next column of the song at rest in, on ([delta] over zero) or back, null at that end of it. */
+    fun columnStep(delta: Int): (suspend () -> Unit)? = strip?.takeIf { pagerState.targetPage == pagerState.currentPage }?.columnStep(delta)
+
     /** Turns the pager by [delta], as far as the next song at rest, from where that song's strip goes on. */
     private fun turnBy(delta: Float): Float {
         val position = pagerState.position
@@ -182,6 +189,8 @@ internal class SongsScrollState(
         fun canScroll(direction: Int) = if (direction * sign > 0) scroll.canScrollForward else scroll.canScrollBackward
 
         fun scrollBy(delta: Float) = if (canScroll(if (delta > 0) 1 else -1)) scroll.dispatchRawDelta(delta * sign) * sign else 0f
+
+        fun columnStep(direction: Int): (suspend () -> Unit)? = (direction * sign).takeIf { stepper.canStep(it) }?.let { { stepper.step(it) } }
 
         fun noteReaderMoved() = stepper.flingBehavior.noteReaderMoved()
 
