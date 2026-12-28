@@ -9,9 +9,9 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** researched and reviewed on 2026-12-28, not started. Decided by the owner: a song's values for a device are
-kept in the library's own data, never in the song file, and learning a message is wanted. The first version is meant to
-be ready to try within weeks; learning, then the song's tempo, follow it.
+**Status:** started on 2026-12-28: the messages, the kinds, and the simulator are built (`libs/midi`). Decided by the
+owner: a song's values for a device are kept in the library's own data, never in the song file, and learning a message
+is wanted. The first version is meant to be ready to try within weeks; learning, then the song's tempo, follow it.
 
 ## Goal
 
@@ -43,7 +43,7 @@ own:
 
 | Kind | What the player types | Options | First version |
 |---|---|---|---|
-| `program` | the program, and the bank where the device has them | the first program is 0 or 1; the bank as CC 0, CC 32, or both; the first bank's number | yes |
+| `program` | the program, and the bank where the device has them | the first program is 0 or 1; the bank as CC 0 or CC 32, and what the other is always sent as, if at all; the first bank's number | yes |
 | `parameter` (NRPN) | one number | the parameter's two bytes; whether the value is split by 100 or by 128 | yes |
 | `control`, `note` | nothing, or one number | which one | when someone needs lights or Ableton Live |
 | learned | nothing: picked on the device | | the next step |
@@ -119,9 +119,10 @@ own:
   a file saved or renamed, a sync that changes a number, a device's setup edited, an output coming back, and a song
   shown again as the app starts. So the last song opened is remembered by a holder of the screen's, not by an effect.
 - **A worker thread per output**, a daemon that quitting never waits for, so a driver that hangs (a native call cannot
-  be cancelled) silences its own device alone, and never the list of outputs. A song's messages to a device are sent
-  whole, never cut off half-way; of the songs waiting behind them only the newest is sent. A worker stuck past the two
-  seconds below is left behind, and "Send again" starts another, once.
+  be cancelled) silences its own device alone, and never the list of outputs. It is waited for from outside, never with
+  a timeout around the call, which would wait for the call to end. A song's messages to a device are sent whole, never
+  cut off half-way; of the songs waiting behind them only the newest is sent. A worker stuck past the two seconds below
+  is left behind, and "Send again" starts another, once.
 - **The output is looked up and opened for each send, then closed**: a device plugged in again just works, and older
   versions of Windows, where one program holds an output at a time, stay free for others. Nothing is reset on closing,
   which would silence held notes.
@@ -136,9 +137,9 @@ own:
 ## The platforms
 
 - **A small native library of the app's own**, not `javax.sound.midi`, behind `:libs:midi:api` / `:implementation`:
-  list, open, send, close, each with an error code. It knows nothing of songs or kinds. It is built and shipped as the
-  web view helper is (JNI, `CompileWebViewHelper`, `collectNativeLibraries`). Java was ruled out by reading its source
-  (21):
+  list, open, send, close, each with an error code. Neither it nor what decides when to send knows of songs or kinds:
+  they are given messages. It is built and shipped as the web view helper is (JNI, `CompileWebViewHelper`,
+  `collectNativeLibraries`). Java was ruled out by reading its source (21):
   - macOS never lists a device connected after launch (JDK-8139153), and its SysEx is broken (JDK-8013365); both open.
   - Windows discards every send error, notices a change of devices only by their count, so it can open the wrong one,
     and sends SysEx with the wrong length (JDK-8074211, fixed in 22), which learning needs.
@@ -163,23 +164,25 @@ first version, not a trial build, and answers with feedback on that.
 
 ### The simulator
 
-`:libs:midi:testing`, as `FakeDrive` is for Google Drive: an implementation of `:libs:midi:api` with simulated devices
-behind it, for the tests of any module and never in the app.
+`:libs:midi:testing`, as `FakeDrive` is for Google Drive: simulated devices behind the lowest seam, `:libs:midi:api`'s
+`MidiPorts` (list, open, send, close), so that the real sending runs over them, for the tests of any module and never in
+the app.
 
-- **A device is a model of what its manual says**: it takes bytes and says which sound it is on, and can have a sound
-  picked by hand and answer with the bytes it would send, for learning. Four are enough: a Korg Pa (SongBook entries on
-  its Control channel alone, the four messages in order), an HX Stomp XL (banks ignored, a program change sent as a
-  preset is picked), an MPC (a track or a sequence from 0, any channel), and an older synth that misses a program sent
-  too soon after its bank.
-- **Its faults are knobs**: unplugged and plugged in again, renamed ("2- "), in use, refusing, and stuck.
+- **A device is a model of what its manual says**: it takes bytes and says which sound it is on. There are three: a Korg
+  Pa (SongBook entries on its Control channel alone, the four messages in order), an HX Stomp XL (banks ignored), and a
+  banked synth of no brand, which can listen on every channel, as the MPC does, or miss a program sent too soon after
+  its bank. Picking a sound by hand, and what the device then sends, joins with learning.
+- **Its faults are knobs**: unplugged and plugged in again, part way through a sound too, renamed ("2- "), in use,
+  refusing, and hanging without regard to cancellation, as a native call does.
 - **So a test reads as the feature does**: open the song, and the Korg shows entry 511. The UI tests
   (`tools/screenshots`) can drive the whole app this way, setup included.
 - **By hand too, before the devices are here**: a Gradle task puts a model behind a virtual port, so the real app lists
   it and sends to it, and the terminal says what it did. On macOS that is a virtual destination, on Windows the far end
   of a loopMIDI cable, read through Java, so that our own code is not checked by itself.
-- **What it cannot prove** is that a manual was read right, since the same reading writes both sides. So the models are
-  written from the manuals' own examples, a byte a model does not expect fails the test, and what the two real devices
-  send and take corrects theirs. The Korg's stays an assumption until its user answers.
+- **What it cannot prove** is that a manual was read right, since the same reading writes both sides. So a model shares
+  no code with the app's messages, both are tested against the bytes in the manuals, a message a model does not know
+  fails the test, and what the two real devices take corrects theirs. The Korg's stays an assumption until its user
+  answers.
 
 ### The owner's two devices
 
@@ -230,9 +233,10 @@ What each step brings a guitarist whose sound is all in one unit (the owner's ow
 
 ## Order of work
 
-1. **Without hardware**: the simulator, the kinds, the native library (macOS first; Windows on the owner's machine, as
-   fullscreen mode's Windows step is), and the MIDI page with Test, tried against the simulator behind a virtual port.
-   As soon as the owner's devices are at hand they are tried on both systems, and the models corrected.
+1. **Without hardware**: the simulator and the kinds (done), what decides when to send, the native library (macOS first;
+   Windows on the owner's machine, as fullscreen mode's Windows step is), and the MIDI page with Test, tried against the
+   simulator behind a virtual port. As soon as the owner's devices are at hand they are tried on both systems, and the
+   models corrected.
 2. **The song's number**: storage, sync, the sheet, and sending as a song opens. This completes the first version, the
    first the user with the Korg sees.
 3. **Learning** (below), before the tempo (the owner's): it finishes this feature, and the tempo starts another.
@@ -303,6 +307,9 @@ Learning brings the input it needs, and it is smaller than the tempo, since noth
 - Android, iOS (`android.media.midi`, CoreMIDI; both have plug notifications and scheduled sends), and the web (Chrome,
   Edge, and Firefox on the desktop, never Safari).
 - Followed songs, a number per setlist entry, a scene or snapshot, and messages per section or on leaving a song.
+- **The backing's chords sent as notes**, after the tempo, whose timing they need: an arranger keyboard could play its own
+  style over the song's chords, and a harmonizer or an arpeggiator follow them. To check in the manuals first (which
+  channel a Korg Pa takes chords on). Every note has to end on a pause, a stop, and a quit, or it sounds on.
 - One list of every song with its number, and exporting it, if setting many songs one at a time proves slow.
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 

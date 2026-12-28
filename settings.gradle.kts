@@ -110,6 +110,7 @@ include(
     ":libs:metronome:api",
     ":libs:metronome:implementation",
     ":libs:midi:api",
+    ":libs:midi:testing",
     ":libs:page-song",
     ":libs:testing",
     ":libs:tuner:api",
