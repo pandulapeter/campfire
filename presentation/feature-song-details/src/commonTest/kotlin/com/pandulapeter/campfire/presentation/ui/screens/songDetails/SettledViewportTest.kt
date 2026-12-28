@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SettledViewportTest {
 
@@ -38,5 +40,25 @@ class SettledViewportTest {
     @Test
     fun `a page beside it keeps the settled height`() {
         assertEquals(400.dp, pageViewportHeight(live = 372.dp, settled = 400.dp, followsViewport = false))
+    }
+
+    @Test
+    fun `a held width is the song’s until it is let go of`() {
+        val viewport = SettledViewport(height = 700.dp, width = 1000.dp)
+        viewport.follow(liveHeight = 690.dp, liveWidth = 960.dp, isSettled = false, holdsWidth = true)
+        assertEquals(1000.dp, viewport.pageWidthOf(960.dp))
+        assertFalse(viewport.isLettingWidthGo)
+        viewport.follow(liveHeight = 600.dp, liveWidth = 840.dp, isSettled = true, holdsWidth = false)
+        assertEquals(840.dp, viewport.pageWidthOf(840.dp))
+        assertTrue(viewport.isLettingWidthGo)
+    }
+
+    @Test
+    fun `a dock changing on its own is followed at the width there is`() {
+        val viewport = SettledViewport(height = 700.dp, width = 1000.dp)
+        viewport.follow(liveHeight = 700.dp, liveWidth = 900.dp, isSettled = false, holdsWidth = false)
+        assertEquals(900.dp, viewport.pageWidthOf(900.dp))
+        viewport.follow(liveHeight = 700.dp, liveWidth = 840.dp, isSettled = true, holdsWidth = false)
+        assertFalse(viewport.isLettingWidthGo)
     }
 }

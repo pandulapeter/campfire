@@ -70,9 +70,13 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
 ## Keeping the reader in place
 
 - The scroll keeps pixels across a resize, pinch, fold, or transposition, so at rest a `ReadingAnchor` (the stop's first
-  section, with its first item where the stop goes on with a cut section, and the offset past it) is recorded and, inside a tall stop, a `LineAnchor`. Once a new layout has held still
-  for 250 ms it scrolls there, snapped. Anchors are taken at rest and after each frame a song scrolls by itself, never
-  from its own moves nor while a new layout waits to be followed, so a pinch through many layouts returns to the
-  starting row.
+  section, with its first item where the stop goes on with a cut section, and the offset past it) is recorded and,
+  inside a tall stop, a `LineAnchor`. **A new layout is placed with the reader already there**, snapped
+  (`placeReflowed`), its sections gliding from where they were seen (`SectionGlideCarry`): one move, or the line read or
+  played leaves the screen and comes back (tested). Where a followed backing would be off the screen there, the layout
+  opens at what plays. Only a pinch, and what that pass cannot do, waits until the layout has held still for 250 ms and
+  scrolls, and **nothing scrolls while the bars still move** (`awaitViewportRest`): that layout stands only until their
+  rest. Anchors are taken at rest and after each frame a song scrolls by itself, never from its own moves nor while a
+  new layout waits to be followed, so a pinch through many layouts returns to the starting row.
 - A height-only change (the dock animating, a window's bottom edge dragged) only changes row trailing padding, so it is
   followed in the same layout pass, before the scroll places the song: the divider never slides into view.

@@ -35,8 +35,11 @@ internal class SongFullscreenStage(val transition: Transition<Boolean>, pagerBar
     /** Whether the mode is on, or on its way to be. */
     val isFullscreen get() = transition.targetState
 
-    /** Whether the mode is on with the bars at rest, which is when the song takes the room of its step controls. */
-    val isAtRestInMode get() = transition.currentState && isSettled
+    /**
+     * Whether the song has the room of its step controls: from when the bars have come to rest in the mode until they have come
+     * to rest outside it, so that the room changes hands as the song is laid out for that rest, and never a time of its own.
+     */
+    val isStepControlsRoomTaken get() = transition.currentState
 
     /** Whether the step controls are gone from beside the song: from the way into the mode until the room is theirs again. */
     val areStepControlsInStrip get() = transition.currentState || transition.targetState

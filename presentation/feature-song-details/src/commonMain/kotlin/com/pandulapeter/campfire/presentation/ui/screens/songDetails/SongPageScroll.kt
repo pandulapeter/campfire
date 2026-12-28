@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScro
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingOverNavigationBar
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.placingReflowedSong
 import com.pandulapeter.campfire.presentation.ui.songView.COLUMN_GAP
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 
@@ -42,21 +43,35 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
  *
  * A song read down fades out at its bottom too where it scrolls under a navigation bar ([bottomInset], none where it is
  * zero, see [fadingOverNavigationBar]).
+ *
+ * A new layout of the song is placed with the reader already at their place in it ([placingReflowedSong]), but not while a
+ * pinch resizes its text on every frame ([isTextScaling]).
  */
 @Composable
 internal fun Modifier.songPageScroll(
     scrollState: ScrollState,
     flingBehavior: RowSnapFlingBehavior,
+    pageWidth: Dp,
+    isTextScaling: Boolean,
     isAcross: Boolean,
     textDirection: WritingDirection,
     startPadding: Dp,
     endPadding: Dp,
     bottomInset: Dp,
-): Modifier = if (isAcross) {
+): Modifier = placingReflowedSong(
+    flingBehavior = flingBehavior,
+    width = pageWidth,
+    isEnabled = !isTextScaling,
+    isAcross = isAcross,
+    readsLeftwards = textDirection == WritingDirection.RIGHT_TO_LEFT,
+).then(if (isAcross) Modifier.stripScroll(scrollState, textDirection, startPadding, endPadding) else Modifier.downwardScroll(scrollState, flingBehavior, bottomInset))
+
+@Composable
+private fun Modifier.stripScroll(scrollState: ScrollState, textDirection: WritingDirection, startPadding: Dp, endPadding: Dp): Modifier {
     val isScreenRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val readsLeftwards = textDirection == WritingDirection.RIGHT_TO_LEFT
     val backgroundColor = MaterialTheme.colorScheme.background
-    drawWithContent {
+    return drawWithContent {
         drawContent()
         val fade = ((if (readsLeftwards == isScreenRtl) endPadding else startPadding) + COLUMN_GAP).toPx()
         val (from, to) = if (readsLeftwards) fade to 0f else size.width - fade to size.width
@@ -71,14 +86,15 @@ internal fun Modifier.songPageScroll(
         enabled = false,
         reverseScrolling = readsLeftwards != isScreenRtl,
     )
-} else {
-    fadingOverNavigationBar(
-        scrollState = scrollState,
-        backgroundColor = MaterialTheme.colorScheme.background,
-        bottomInset = bottomInset,
-        scrolledFromTop = { flingBehavior.rows.scrolledIntoRow(scrollState.value) },
-    ).bounceVerticalScroll(state = scrollState, flingBehavior = flingBehavior)
 }
+
+@Composable
+private fun Modifier.downwardScroll(scrollState: ScrollState, flingBehavior: RowSnapFlingBehavior, bottomInset: Dp): Modifier = fadingOverNavigationBar(
+    scrollState = scrollState,
+    backgroundColor = MaterialTheme.colorScheme.background,
+    bottomInset = bottomInset,
+    scrolledFromTop = { flingBehavior.rows.scrolledIntoRow(scrollState.value) },
+).bounceVerticalScroll(state = scrollState, flingBehavior = flingBehavior)
 
 /**
  * Whether a song page scrolls sideways: where it [turnsByColumn], from the first frame, before the layout has said

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.rememberSplineBasedDecay
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.FlingBehavior
@@ -52,6 +53,7 @@ import kotlinx.coroutines.launch
  *
  * @param isHeldToSong Whether the songs stay on the one they rest on, as while it is drawn on: its columns still go by.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun Modifier.songsScroll(
     pagerState: PagerState,
@@ -85,15 +87,17 @@ internal fun Modifier.songsScroll(
         coroutineScope.launch { pagerState.turnTo(page) }
         return true
     }
+    val bringIntoViewSpec = remember { ReflowBringIntoViewSpec() }
     return semantics {
         pageLeft { turn(-1) }
         pageRight { turn(1) }
-    }.bounceScrollableContent(state, Orientation.Horizontal).overscroll(effect).scrollable(
+    }.notScrollingAsMeasured(bringIntoViewSpec).bounceScrollableContent(state, Orientation.Horizontal).overscroll(effect).scrollable(
         state = state,
         orientation = Orientation.Horizontal,
         overscrollEffect = effect,
         reverseDirection = ScrollableDefaults.reverseDirection(layoutDirection, Orientation.Horizontal, reverseScrolling = false),
         flingBehavior = flingBehavior,
+        bringIntoViewSpec = bringIntoViewSpec,
     )
 }
 

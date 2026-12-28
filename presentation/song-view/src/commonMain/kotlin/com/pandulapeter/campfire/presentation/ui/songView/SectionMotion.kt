@@ -62,6 +62,10 @@ internal class SectionGlides(
     private var lastGrid: DecidedGrid? = null
     private var lastArrival: Any? = null
 
+    /** Whether the last layout followed is glided to. */
+    var isGliding = false
+        private set
+
     /** How far from its place the chunk or the card of [key] is drawn, which is state. */
     fun offsetOf(key: Any) = glides[key]?.offset ?: IntOffset.Zero
 
@@ -91,12 +95,15 @@ internal class SectionGlides(
         }
         val isNewGrid = lastGrid.let { it != null && !it.hasSameCellsAs(grid) }
         lastGrid = grid
-        val isGliding = !isArrival && (glidesEveryMove || isNewGrid)
+        isGliding = !isArrival && (glidesEveryMove || isNewGrid)
         keys.forEachIndexed { index, key ->
             glides.getOrPut(key) { SectionGlide(scope, spec) }.follow(positions[index], isGliding)
             sizes[index]?.let { size -> sizeGlides.getOrPut(key) { SectionGlide(scope, spec) }.follow(IntOffset(size.width, size.height), isGliding) }
         }
     }
+
+    /** Has every section set off from where it was before the scroll around them moved them all [by] this much ([SectionGlideCarry]). */
+    fun carry(by: IntOffset) = glides.values.forEach { it.start(jump = -by) }
 }
 
 /**
@@ -113,7 +120,7 @@ private class SectionGlide(private val scope: CoroutineScope, private val spec: 
 
     val offset get() = animatable.value + pendingJump
 
-    private fun start(jump: IntOffset) {
+    fun start(jump: IntOffset) {
         pendingJump += jump
         job?.cancel()
         job = scope.launch {

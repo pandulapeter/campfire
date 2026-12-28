@@ -24,14 +24,14 @@ internal val LocalSongFullscreenStage = staticCompositionLocalOf<SongFullscreenS
 internal class StepControlsRoom(val atEnd: Dp, val atBottom: Dp)
 
 /**
- * The [StepControlsRoom] of a song: at the end edge, or for one that [turnsByColumn] along the bottom, and none once the
- * fullscreen mode is at rest with its controls in the strip. The buttons are as far from the end of the screen as the text
+ * The [StepControlsRoom] of a song: at the end edge, or for one that [turnsByColumn] along the bottom, and none while the
+ * fullscreen mode has taken it ([SongFullscreenStage.isStepControlsRoomTaken]). The buttons are as far from the end of the screen as the text
  * is, so the text only has to leave them their own width and a gap. A song scrolling by itself ([isContinuous]) always
  * leaves it, its speed having no place in the strip.
  */
 @Composable
 internal fun stepControlsRoom(isContinuous: Boolean, turnsByColumn: Boolean) = when {
-    !isContinuous && LocalSongFullscreenStage.current?.isAtRestInMode == true -> StepControlsRoom(atEnd = 0.dp, atBottom = 0.dp)
+    !isContinuous && LocalSongFullscreenStage.current?.isStepControlsRoomTaken == true -> StepControlsRoom(atEnd = 0.dp, atBottom = 0.dp)
     turnsByColumn -> StepControlsRoom(atEnd = 0.dp, atBottom = STEP_ROW_HEIGHT)
     else -> StepControlsRoom(atEnd = STEP_BUTTON_SIZE + STEP_BUTTON_GAP, atBottom = 0.dp)
 }

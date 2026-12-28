@@ -13,12 +13,15 @@ import com.pandulapeter.campfire.presentation.ui.drawing.LocalSongDrawing
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.LocalSongFullscreenStage
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.stepControlsRoom
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.provided
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
+import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionGlideCarry
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongTimingPicks
@@ -281,7 +284,8 @@ internal fun SongDetailsPage(
             // height, so what is on screen follows the dock frame by frame. Reading whether it is at rest is what
             // recomposes this once it comes to rest.
             val settled = remember { SettledViewport(maxHeight, maxOf(settledWidth, maxWidth)) }
-            settled.height = settledSize(previous = settled.height, live = maxHeight, isSettled = isViewportSettled())
+            settled.follow(liveHeight = maxHeight, liveWidth = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled(), holdsWidth = LocalSongFullscreenStage.current?.isSettled == false)
+            val pageWidth = settled.pageWidthOf(maxWidth)
             // The pages beside the one being read are off screen, so they keep the height the viewport last rested at
             // rather than laying themselves out again on every frame of it moving.
             val viewportHeight = pageViewportHeight(live = maxHeight, settled = settled.height, followsViewport = followsViewport)
@@ -290,14 +294,14 @@ internal fun SongDetailsPage(
             // viewport's height is one of them, since every row is padded to it: a bottom edge dragged and the dock
             // growing or shrinking under the pager are bursts of height changes alike, and the grid they settle into
             // glides too.
-            val isChangingContinuously = rememberContinuousChange(maxWidth, viewportHeight, currentFontScale)
+            val isChangingContinuously = rememberContinuousChange(pageWidth, viewportHeight, currentFontScale)
             // Of those bursts only a pinch resizes the playing controls on every frame; the others leave them their sizes,
             // so they still travel where one of them rearranges them.
             val isTextScaling = rememberContinuousChange(currentFontScale)
             val density = LocalDensity.current
             // Computed here rather than in onRowsPlaced, which would otherwise read the constraints of this scope and be a
             // new lambda on every frame of the height, recomposing the lyrics of a page that does not follow it.
-            val viewport = with(density) { scrolledViewport(width = maxWidth.roundToPx(), height = viewportHeight.roundToPx(), isAcross = isAcross) }
+            val viewport = with(density) { scrolledViewport(width = pageWidth.roundToPx(), height = viewportHeight.roundToPx(), isAcross = isAcross) }
             // Both are read through a state rather than captured, since a lambda capturing the value itself is a new one
             // on every frame of the height changing: only then does the song skip being composed again on those frames,
             // the layout reading the live height where it measures and the rows reading the viewport as they are placed.
@@ -309,21 +313,20 @@ internal fun SongDetailsPage(
             // once, rather than a difference added back to a width that changes on every frame of a transition.
             val startPadding = contentPadding.calculateStartPadding(layoutDirection) + PAGE_HORIZONTAL_PADDING
             val endPadding = contentPadding.calculateEndPadding(layoutDirection) + PAGE_HORIZONTAL_PADDING
-            SideEffect { flingBehavior.readingWindow = if (isAcross) readingWindow.across(with(density) { (startPadding + endPadding).roundToPx() }) else readingWindow }
-            val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
+            SideEffect { flingBehavior.onPageComposed(if (isAcross) readingWindow.across(with(density) { (startPadding + endPadding).roundToPx() }) else readingWindow, isViewportSettled) }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalChordsInline provides frame.areChordsInline, LocalChordBackgrounds provides frame.hasChordBackgrounds, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
+            CompositionLocalProvider(LocalSectionGlideCarry provides flingBehavior.glideCarry, flingBehavior.bringIntoViewSpec.provided(), LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalChordsInline provides frame.areChordsInline, LocalChordBackgrounds provides frame.hasChordBackgrounds, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()
-                        .songPageScroll(scrollState, flingBehavior, isAcross, model.textDirection, startPadding, endPadding, bottomInset)
+                        .songPageScroll(scrollState, flingBehavior, pageWidth, isTextScaling, isAcross, model.textDirection, startPadding, endPadding, bottomInset)
                         .padding(start = startPadding, end = endPadding, top = topPadding, bottom = bottomPadding),
                     model = model,
-                    availableWidth = settledPageWidth - startPadding - endPadding,
+                    availableWidth = settled.width - startPadding - endPadding,
                     availableHeight = if (isContinuous) Dp.Unspecified else settled.height - topPadding - bottomPadding,
-                    extraWidth = settledPageWidth - maxWidth,
-                    sectionMotion = if (isChangingContinuously) SectionMotion.GLIDE else SectionMotion.SPRING,
+                    extraWidth = settled.width - pageWidth,
+                    sectionMotion = if (isChangingContinuously && !settled.isLettingWidthGo) SectionMotion.GLIDE else SectionMotion.SPRING,
                     isTextScaling = isTextScaling,
                     fontScale = currentFontScale,
                     lineSpacing = lineSpacing,
@@ -347,7 +350,7 @@ internal fun SongDetailsPage(
                     canCutSections = true,
                     isSingleColumn = isContinuous,
                     turnsByColumn = turnsByColumn,
-                    viewportWidth = if (turnsByColumn) maxWidth - startPadding - endPadding else Dp.Unspecified,
+                    viewportWidth = if (turnsByColumn) pageWidth - startPadding - endPadding else Dp.Unspecified,
                     chordDiagrams = frame.chordDiagrams,
                 )
             }
@@ -428,21 +431,6 @@ private fun areTunesPending(backing: SongPageBacking?, model: SongLyricsModel) =
  * the way the dock growing under a song read down is.
  */
 internal fun scrolledViewport(width: Int, height: Int, isAcross: Boolean) = if (isAcross) IntSize(height, width) else IntSize(width, height)
-
-/**
- * The height or the width a page's grid is decided against: the [live] one while the viewport is settled, the [previous]
- * one otherwise, so that the dock's rows growing or its side panel sliding in lay the song out once, at their rest.
- */
-internal fun settledSize(previous: Dp, live: Dp, isSettled: Boolean) = if (isSettled) live else previous
-
-/** The height a page pads its rows to: the [live] one where it [followsViewport], the [settled] one otherwise. */
-internal fun pageViewportHeight(live: Dp, settled: Dp, followsViewport: Boolean) = if (followsViewport) live else settled
-
-/**
- * The page's height and the width its grid was decided against when the viewport was last at rest. Not state: it is
- * written while composing, and that composition is the one that reads it.
- */
-private class SettledViewport(var height: Dp, var width: Dp)
 
 /** As far above the bottom of the pages as the step buttons are, so the song ends where the bottom button does. */
 private val PAGE_BOTTOM_PADDING = STEP_BUTTON_EDGE_MARGIN

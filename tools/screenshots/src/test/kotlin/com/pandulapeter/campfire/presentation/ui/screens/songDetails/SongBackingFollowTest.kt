@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -19,8 +21,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -35,10 +41,12 @@ import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.jetbrains.compose.resources.StringResource
 import org.koin.mp.KoinPlatform
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -135,6 +143,55 @@ internal class SongBackingFollowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
     }
 
+    @Test
+    fun `the fullscreen mode takes the line heard to its new place in one move`() = assertOneMoveIntoFullscreenAndBack()
+
+    @Test
+    fun `turned by column the fullscreen mode takes the line heard to its new place in one move`() = assertOneMoveIntoFullscreenAndBack(pageTurn = PageTurn.COLUMN)
+
+    @Test
+    fun `turned by column from the right the fullscreen mode takes the line heard to its new place in one move`() =
+        assertOneMoveIntoFullscreenAndBack(pageTurn = PageTurn.COLUMN, song = SONG.replace("{key: G}", "{key: G}\n{meta: language he}").replace("Every lantern", "כל פנס").replace("Paper boats on the", "סירות נייר על"))
+
+    @Test
+    fun `in one column the fullscreen mode takes the line heard to its new place in one move`() = assertOneMoveIntoFullscreenAndBack(songLayout = SongLayout.CONTINUOUS)
+
+    private fun assertOneMoveIntoFullscreenAndBack(songLayout: SongLayout = SongLayout.PAGES, pageTurn: PageTurn = PageTurn.PAGE, song: String = SONG) = runAppTest(
+        window = TestWindow.DESKTOP,
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
+        songLayout = songLayout,
+        pageTurn = pageTurn,
+    ) {
+        openSong()
+        val metronome = playOutro()
+        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) }
+        repeat(2) {
+            val places = placesWhileTogglingFullscreen()
+            assertTrue(isShown(OUTRO), "The line heard was left off the screen.")
+            listOf(places.map { it.x }, places.map { it.y }).forEach { along ->
+                val travelled = along.zipWithNext { from, to -> abs(to - from) }.sum()
+                // The bars, the dock's panel the widest, move the page before it is laid out anew, so as much may be gone back on.
+                assertTrue(travelled <= abs(along.last() - along.first()) + BARS_SIZE, "The line heard went back and forth: $along")
+            }
+        }
+    }
+
+    /** Where the outro's heading is on each frame from the F key until everything rests. */
+    private fun AppTestScope.placesWhileTogglingFullscreen(): List<Offset> {
+        fun place() = onAllNodes(hasText(OUTRO)).fetchSemanticsNodes().first().positionInRoot
+        val places = mutableListOf(place())
+        mainClock.autoAdvance = false
+        onRoot().performKeyInput { pressKey(Key.F) }
+        repeat(FRAMES_TO_REST) {
+            mainClock.advanceTimeByFrame()
+            places += place()
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        return places + place()
+    }
+
     private fun AppTestScope.openSong() {
         tap(hasText(TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size >= 2 }
@@ -184,6 +241,8 @@ internal class SongBackingFollowTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val FRAMES_TO_REST = 150
+        const val BARS_SIZE = 170f
         const val TITLE = "Campfire song backing follow test"
         const val SONG_PATH = "songs/campfire_tests-song_backing_follow.cho"
         const val INTRO = "Lantern intro"

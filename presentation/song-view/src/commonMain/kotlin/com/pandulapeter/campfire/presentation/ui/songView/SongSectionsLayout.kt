@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import com.pandulapeter.campfire.presentation.ui.songView.model.CardKey
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
+import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionPlacement
 import com.pandulapeter.campfire.presentation.ui.songView.grid.DecidedGrid
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionGrid
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMeasurements
@@ -43,7 +44,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -271,12 +271,12 @@ internal fun SongSectionsLayout(
                 unitKeys = unitKeys,
                 cardKeys = cardKeys,
                 grid = decidedGrid,
-                positions = positions,
+                placement = placement,
                 placeables = placeables,
-                cards = cards,
                 dividerTops = dividerTopsNow,
                 glidesEveryMove = glidesEveryMove,
                 arrival = arrival,
+                isRightToLeft = layoutDirection == LayoutDirection.Rtl,
             )
         }
         layout(placement.width, arrangement.height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
@@ -297,20 +297,21 @@ internal fun SongSectionsLayout(
 }
 
 /**
- * Hands the glides where the chunks of [unitKeys] ([placeables] at [positions]), the [cards], and the dividers at
- * [dividerTops] are placed now, and how large the cards are.
+ * Hands the glides where the [placement] has the chunks of [unitKeys] ([placeables]), the cards, and the dividers at
+ * [dividerTops] now, and how large the cards are.
  */
 private fun SectionGlides.followPlacement(
     unitKeys: List<UnitKey>,
     cardKeys: List<CardKey>,
     grid: DecidedGrid,
-    positions: Array<IntOffset>,
+    placement: SectionPlacement,
     placeables: List<Placeable>,
-    cards: List<Pair<Int, IntRect>>,
     dividerTops: List<Int>,
     glidesEveryMove: Boolean,
     arrival: Any?,
+    isRightToLeft: Boolean,
 ) {
+    val cards = placement.cards
     val unitCount = unitKeys.size
     val count = unitCount + cards.size + dividerTops.size
     follow(
@@ -318,10 +319,11 @@ private fun SectionGlides.followPlacement(
         grid = grid,
         // A chunk is followed by its first line of text rather than by its top, so that a line whose chords come
         // or go, growing or shrinking above its lyrics, glides its words from where they were rather than sending
-        // them a chord's height off first.
+        // them a chord's height off first. One read from the right is followed by its right edge, which its words are at
+        // however wide it is.
         positions = Array(count) {
             when {
-                it < unitCount -> positions[it] + IntOffset(0, placeables[it][FirstBaseline].takeIf { baseline -> baseline != AlignmentLine.Unspecified } ?: 0)
+                it < unitCount -> placement.positions[it] + IntOffset(if (isRightToLeft) placeables[it].width else 0, placeables[it][FirstBaseline].takeIf { baseline -> baseline != AlignmentLine.Unspecified } ?: 0)
                 it < unitCount + cards.size -> cards[it - unitCount].second.topLeft
                 else -> IntOffset(0, dividerTops[it - unitCount - cards.size])
             }

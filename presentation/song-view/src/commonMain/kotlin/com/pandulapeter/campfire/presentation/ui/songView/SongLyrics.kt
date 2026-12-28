@@ -144,7 +144,7 @@ fun SongLyrics(
     val defaultLabels = rememberDefaultSectionLabels()
     val sections = rememberShownSections(model = model, chordDiagrams = chordDiagrams)
     val glideScope = rememberCoroutineScope()
-    val sectionGlides = if (sectionMotion == SectionMotion.NONE) null else remember(glideScope) { SectionGlides(glideScope, SongMotionSpec) }
+    val sectionGlides = if (sectionMotion == SectionMotion.NONE) null else rememberSectionGlides(glideScope)
     val density = LocalDensity.current
     val foldedRuns = rememberFoldedRuns(foldedSections = foldedSections, scope = glideScope, onFoldToggled = onFoldToggled)
     val screenLayoutDirection = LocalLayoutDirection.current
