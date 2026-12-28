@@ -45,44 +45,40 @@ What's planned for Campfire, grouped by area.
 
 ## Blocked
 
-Waiting for a fix in Compose Multiplatform.
+Waiting for a fix in Compose, never worked around. Each entry starts with its ticket's status (as of 2026-12-29); the
+details and the steps to reproduce are in the tickets.
 
-- **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
-  regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
-  any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
-  (`app/web/CLAUDE.md`). Safari on a Mac and on an iPhone (simulator) keeps every letter, line break, and Backspace in
-  order in a song of 2,000 lines. In Chrome, a letter typed the moment the Visual pane moves to
-  another line can also be lost: the browser's field behind Compose's has no height yet (CMP-11291, reproduced there).
-- **An iPhone's suggestions and autocorrection on the web**: a suggestion tapped above the keyboard, or a word iOS
-  corrects on a space, stays as it was typed, and what is typed next can land in the wrong place, inside a chord too.
-  A regression of Compose 1.13 (CMP-11034), fixed in 1.14 and not expected in 1.13.1. Not to be worked around: it
-  waits for 1.14. Compose also leaves autocorrection on in fields that switch it off (reported as CMP-11299), which
-  1.14.0-alpha01 does not change: once corrections apply again, check on that bump that iOS does not rewrite chords and
-  directives in the editor.
-- **Memory while a long song's title or artist is typed in the editor** (iOS, desktop, and the web): every letter leaves a
-  laid-out copy of the whole song in a cache of Skia's that counts 128 texts, whatever their length, because the title
-  above the editor changes with it; typing in the lyrics no longer does. A plain text field with a letter counter does
-  the same (reported as [CMP-11359](https://youtrack.jetbrains.com/issue/CMP-11359)). Not to be worked around: it waits
-  for a Compose release that fixes it.
-- **Compose 1.13.1, once it is released**: it fixes a crash on iOS where a text field loses focus with text still being
-  composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
-  Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
-- **Radio buttons read as unchecked on the web**, picked or not, segmented buttons included: Compose writes
-  `aria-checked` only from a `ToggleableState`, never from `Selected` (CMP-8621, open, targeted at 1.14.0). Not to be
-  worked around: it waits for a Compose release that fixes it.
-- **The iPhone's keyboard dropping on every Enter in the editor's Visual pane**, and coming back, so that what is typed
-  meanwhile is lost: Compose closes the keyboard at once when the field that has it leaves the page, instead of after the
-  moment it otherwise leaves the next field to take over (`TextInputHolder.remove()`; reported as CMP-11331). In 6.2.0
-  too. Compose's native text input does not have it, but is off by default in releases. Not to be worked around: it waits
-  for a Compose release that fixes it.
-- **A tap that closes the share sheet on an iPad also presses what is under it**: Compose does not give way to the tap
-  UIKit closes a popover with. Reported for UIKit's menus and fixed in 1.14 (CMP-11116): check on that bump that the share
-  sheet is covered too. Not to be worked around.
-- **Most two-digit days of a setlist's date calendar losing their second digit at the largest text size** (20 and 22 to 26
-  all read 2): Material's `DatePicker` lays every day out in a fixed 40 dp, where a wider number breaks between its digits.
-  Google's code, reported in Google's Issue Tracker (issuetracker.google.com/issues/600040408). Not to be worked around: it
-  waits for a Material release that fixes it.
-- **The month above a setlist's date calendar in the wrong order on the desktop** where the language writes the year first
-  ("október 2026" for "2026. október" in Hungarian): Compose's desktop code writes it as month and year in every language
-  (`PlatformDateFormat.formatWithSkeleton`, with a TODO on it; reported as CMP-11349). Not to be worked around: it waits
-  for a Compose release that fixes it.
+- **Fixed in 1.14.0-alpha01** ([CMP-11034]): an iPhone's suggestions and autocorrection do nothing on the web.
+- **Fixed in 1.14.0-alpha01** ([CMP-11116]): a tap that closes the share sheet on an iPad also presses what is under it.
+  The ticket is about UIKit's menus: check on that bump that the share sheet is covered too.
+- **In review, targeted at 1.13.1** ([CMP-11242]): an iOS crash where a text field loses focus while text is still being
+  composed (Japanese and Chinese keyboards).
+- **In review, targeted at 1.14.0** ([CMP-11241]): an iOS crash on returning to the app.
+- **Open, targeted at 1.14.0-alpha02** ([CMP-11260], [CMP-11268]; [CMP-11238] is submitted, with no target): letters
+  change places while typing in long songs on the web. The fix lets the page's own scripts go (`app/web/CLAUDE.md`).
+- **Open, targeted at 1.14.0** ([CMP-8621]): radio buttons and segmented buttons read as unchecked on the web.
+- **Submitted, no target** ([CMP-11291]): a letter typed as the Visual pane moves to another line can be lost in Chrome.
+- **Submitted, no target** ([CMP-11299]): autocorrection stays on in web fields that switch it off. Once CMP-11034's fix
+  is in, check that iOS does not rewrite chords and directives in the editor.
+- **Submitted, no target** ([CMP-11331]): the iPhone's keyboard drops on every Enter in the Visual pane, losing letters.
+- **Submitted, no target** ([CMP-11349]): the date calendar's heading puts the month before the year on the desktop in
+  every language.
+- **Submitted, no target** ([CMP-11359]): typing a long song's title or artist in the editor fills the memory with copies
+  of the song (iOS, desktop, and the web).
+- **Assigned, no target** ([Google 600040408]): the date calendar's two-digit days lose their second digit at the largest
+  text size.
+
+[CMP-8621]: https://youtrack.jetbrains.com/issue/CMP-8621
+[CMP-11034]: https://youtrack.jetbrains.com/issue/CMP-11034
+[CMP-11116]: https://youtrack.jetbrains.com/issue/CMP-11116
+[CMP-11238]: https://youtrack.jetbrains.com/issue/CMP-11238
+[CMP-11241]: https://youtrack.jetbrains.com/issue/CMP-11241
+[CMP-11242]: https://youtrack.jetbrains.com/issue/CMP-11242
+[CMP-11260]: https://youtrack.jetbrains.com/issue/CMP-11260
+[CMP-11268]: https://youtrack.jetbrains.com/issue/CMP-11268
+[CMP-11291]: https://youtrack.jetbrains.com/issue/CMP-11291
+[CMP-11299]: https://youtrack.jetbrains.com/issue/CMP-11299
+[CMP-11331]: https://youtrack.jetbrains.com/issue/CMP-11331
+[CMP-11349]: https://youtrack.jetbrains.com/issue/CMP-11349
+[CMP-11359]: https://youtrack.jetbrains.com/issue/CMP-11359
+[Google 600040408]: https://issuetracker.google.com/issues/600040408
