@@ -76,58 +76,9 @@ verified_trees() {
     echo "$(git rev-parse --path-format=absolute --git-common-dir)/verified-trees"
 }
 
-# Takes the lock a folder is, for as long as this process lives; false while another holds it. One whose owner died is
-# cleared for the next try.
-take_lock() {
-    if mkdir "$1" 2>/dev/null; then
-        echo $$ > "$1/pid"
-        return 0
-    fi
-    owner=$(cat "$1/pid" 2>/dev/null || true)
-    if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then rm -rf "$1"; fi
-    return 1
-}
-
-# Held by the one landing under way (land), so that no branch is checked against a main that another is about to move.
-landing_lock() {
-    echo "$(git rev-parse --path-format=absolute --git-common-dir)/landing-lock"
-}
-
-# The Gradle step, run once one of GRADLE_SLOTS slots is free, shared by every worktree of the clone. Each build of a
-# checkout of its own starts a daemon of its own (6 GB, gradle.properties), so a session per worktree would otherwise run
-# as many at once as there are sessions committing; the rest wait here, holding no git lock. While a branch lands, the
-# last slot is the landing's alone (CAMPFIRE_LANDING), so that it waits for one build at most, whoever else is in line.
-GRADLE_SLOTS=2
+# The Gradle step, once it is its turn among every worktree's builds (build_queue.py), holding no git lock meanwhile.
 gradle_queued() {
-    slots="$(git rev-parse --path-format=absolute --git-common-dir)/gradle-slots"
-    mkdir -p "$slots"
-    announced=""
-    while :; do
-        n=1
-        last=$GRADLE_SLOTS
-        if [ -n "${CAMPFIRE_LANDING:-}" ]; then
-            n=$GRADLE_SLOTS
-        elif kill -0 "$(cat "$(landing_lock)/pid" 2>/dev/null || echo none)" 2>/dev/null; then
-            last=$((GRADLE_SLOTS - 1))
-        fi
-        while [ "$n" -le "$last" ]; do
-            slot="$slots/$n"
-            if take_lock "$slot"; then
-                trap 'rm -rf "$slot"' EXIT
-                trap 'rm -rf "$slot"; exit 130' INT TERM
-                if ./gradlew "$@"; then status=0; else status=$?; fi
-                rm -rf "$slot"
-                trap - EXIT INT TERM
-                return $status
-            fi
-            n=$((n + 1))
-        done
-        if [ -z "$announced" ]; then
-            echo "Waiting for a Gradle slot: $GRADLE_SLOTS builds of this clone are running, or one and a landing." >&2
-            announced=1
-        fi
-        sleep "${CAMPFIRE_QUEUE_POLL:-3}"
-    done
+    python3 .github/scripts/build_queue.py build ./gradlew "$@"
 }
 
 # The UI tests (tools/screenshots) of the packages the given files are in, as `--tests` arguments for

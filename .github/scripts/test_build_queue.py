@@ -38,6 +38,7 @@ class BuildQueueTest(unittest.TestCase):
         os.makedirs(os.path.join(self.main, ".github", "scripts"))
         shutil.copytree(os.path.join(ROOT, ".githooks"), os.path.join(self.main, ".githooks"))
         shutil.copy(os.path.join(ROOT, ".github", "scripts", "landing.py"), os.path.join(self.main, ".github", "scripts"))
+        shutil.copy(os.path.join(ROOT, ".github", "scripts", "build_queue.py"), os.path.join(self.main, ".github", "scripts"))
         self.write(os.path.join(self.main, "gradlew"), WRAPPER)
         self.write(os.path.join(self.main, ".githooks", "verify"),
                    "#!/bin/sh\n. .githooks/lib.sh\ngradle_queued \"$(git symbolic-ref --short HEAD)\"\n")
@@ -103,11 +104,8 @@ class BuildQueueTest(unittest.TestCase):
         self.start(self.main, ".githooks/gradle", "two")
         self.wait_for("start two")
         landing = self.start(work, ".githooks/land")
-        lock = os.path.join(self.main, ".git", "landing-lock", "pid")
-        end = time.monotonic() + 20
-        while not os.path.exists(lock):
-            self.assertLess(time.monotonic(), end)
-            time.sleep(0.02)
+        # Its rebase and its first look at the reads come before it takes the lock.
+        time.sleep(2)
         self.start(self.main, ".githooks/gradle", "three")
         time.sleep(0.5)
         self.assertEqual(["start one", "start two"], self.lines())
@@ -149,18 +147,28 @@ class BuildQueueTest(unittest.TestCase):
         self.assertEqual([], self.lines())
 
     def test_a_landing_that_was_killed_holds_up_nobody(self):
-        lock = os.path.join(self.main, ".git", "landing-lock")
-        dead = subprocess.Popen(["true"])
-        dead.wait()
-        os.mkdir(lock)
-        self.write(os.path.join(lock, "pid"), str(dead.pid))
-        self.assertEqual(0, self.start(self.branch("work"), ".githooks/land").wait(20))
-        self.assertFalse(os.path.exists(lock))
+        self.held("first")
+        first = self.start(self.branch("first"), ".githooks/land")
+        self.wait_for("start first")
+        first.kill()
+        first.wait()
+        second = self.start(self.branch("second"), ".githooks/land")
+        # The build the first one left running keeps its slot until it ends.
+        self.let_go("first")
+        self.assertEqual(0, second.wait(20))
+
+    def test_what_a_build_leaves_running_does_not_keep_its_slot(self):
+        self.write(os.path.join(self.main, "gradlew"), "#!/bin/sh\nsleep 30 &\necho $! >> \"$LOG\"\n")
+        for _ in range(3):
+            self.assertEqual(0, self.start(self.main, ".githooks/gradle", "task").wait(20))
+        for daemon in self.lines():
+            subprocess.run(["kill", daemon], check=False)
 
     def test_a_failed_build_fails_and_gives_its_slot_back(self):
         self.write(os.path.join(self.main, "gradlew"), "#!/bin/sh\nexit 3\n")
         self.assertEqual(3, self.start(self.main, ".githooks/gradle", "task").wait(20))
-        self.assertEqual([], os.listdir(os.path.join(self.main, ".git", "gradle-slots")))
+        self.write(os.path.join(self.main, "gradlew"), WRAPPER)
+        self.assertEqual(0, self.start(self.main, ".githooks/gradle", "task").wait(20))
 
 
 class ShellHookTest(unittest.TestCase):
@@ -176,11 +184,13 @@ class ShellHookTest(unittest.TestCase):
     def test_a_build_outside_the_queue_is_refused(self):
         for command in ("./gradlew desktopTest", "cd /a && ./gradlew test", "nohup ./gradlew test &", "A=1 ./gradlew x",
                         "ls\n./gradlew x", "sh -c './gradlew x'", "/a/b/gradlew x", "if true; then ./gradlew x; fi",
-                        "(./gradlew x)", "cat > a <<'E'\nb\nE\n./gradlew x"):
+                        "(./gradlew x)", "timeout 600 ./gradlew x", "caffeinate -i ./gradlew x", "env A=1 ./gradlew x",
+                        "sh ./gradlew x", "time -p ./gradlew x", '"$ROOT/gradlew" test', "JAVA_HOME=$(home -v 21) ./gradlew x",
+                        "cat > a <<'E'\nb\nE\n./gradlew x"):
             self.assertTrue(self.refused(command), command)
 
     def test_anything_else_is_not(self):
-        for command in (".githooks/gradle desktopTest", "grep gradlew README.md", "cat gradlew", "pgrep -f gradlew",
+        for command in (".githooks/gradle desktopTest", "grep gradlew README.md", "grep -rn './gradlew test' a", "git commit -m \"./gradlew x\"", "cat gradlew", "pgrep -f gradlew",
                         "sh -c '. .githooks/lib.sh; gradle_queued x'", "cat > a.md <<'E'\n./gradlew x\nE\nls",
                         "CAMPFIRE_UNQUEUED=1 ./gradlew :app:desktop:run", "cat > a <<E\ngit -C /a merge --ff-only b\nE"):
             self.assertFalse(self.refused(command), command)

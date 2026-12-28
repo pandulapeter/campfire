@@ -43,8 +43,13 @@ SMALL = 60
 LATEST = 60
 BY_HAND = re.compile(r"""\bgit\s+-C\s+("[^"]*"|\S+)\s+merge\s+--ff-only\s""")
 
-# A build outside the queue: the wrapper where a command starts, after any variables and the like.
-BARE_BUILD = re.compile(r"""(?:^|[;&|(\n"'])\s*(?:(?:\w+=\S*|nohup|time|exec|then|do|!)\s+)*[\w./$~{}-]*\bgradlew(?:\.bat)?(?=\s|$)""")
+# A build outside the queue: the wrapper where a command starts, after any variables and commands that run another.
+BARE_BUILD = re.compile(r"""
+    (?: ^ | [;&|(\n] | \bsh\s+-c\s+["'] ) \s*
+    (?: \w+=(?: \$\([^)]*\) | "[^"]*" | '[^']*' | [^\s"';&|] )*\s+
+      | (?: nohup | time | exec | then | do | ! | env | sh | bash | nice | caffeinate | timeout ) \s+ (?: -\S+\s+ | \d+\w?\s+ )*
+    )*
+    ["']? [^\s"';&|()=]* \bgradlew(?:\.bat)? ["']? (?= \s | ["')] | $ )""", re.VERBOSE)
 # What a command writes to a file is no command.
 HERE_DOCUMENT = re.compile(r"""<<-?\s*(["']?)(\w+)\1.*?^\s*\2$""", re.DOTALL | re.MULTILINE)
 
