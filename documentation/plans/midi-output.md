@@ -174,9 +174,11 @@ What needs no device:
 - **The native code on Windows** matters most, since a fault in it ends the app, where Java would only fail to send:
   listing, opening, and closing on the x64 runner CI has, before the user's machine is the first to run it. What arrives
   needs a loopback: GitHub's ARM image is reported to run the new MIDI service, so a probe job tries it, with an x64 JDK
-  under emulation (the helper is built for x64 only). Otherwise loopMIDI on a Windows machine, by hand.
+  under emulation (the helper is built for x64 only). The owner's
+  Windows machine covers the rest by hand: loopMIDI for what arrives, and both devices for real drivers and unplugging.
 
-What stays unproven before release: a Korg, a device unplugged on Windows, and Windows before the new stack. The release
+What stays unproven before release: a Korg, until its user has tried it, and whichever of Windows' two MIDI stacks the
+owner's machine does not run. The release
 notes name only what was tried.
 
 ## A rig around an HX Stomp XL
@@ -197,11 +199,11 @@ What each step brings a guitarist whose sound is all in one unit (the owner's ow
 
 ## Order of work
 
-1. **The native library, the kinds, and the MIDI page with Test**, on macOS and Windows. Tried on both of the owner's
-   devices, then **given to the user with the Korg**: their keyboard answering Test is the only proof of the preset and
-   the best one of Windows, and comes before the rest is built on it.
+1. **The native library, the kinds, and the MIDI page with Test**, on macOS and Windows. Tried on both
+   of the owner's devices on both systems, then **given to the user with the Korg**: their keyboard answering Test is the only proof of the preset,
+   and comes before the rest is built on it.
 2. **The song's number**: storage, sync, the sheet, and sending as a song opens. This completes the first version.
-3. **Learning** (below).
+3. **Learning** (below), before the tempo (the owner's): it finishes this feature, and the tempo starts another.
 4. The song's tempo, then Linux.
 
 ## Learning: the sound picked on the device
@@ -260,4 +262,3 @@ MIDI clock is 24 pulses a beat; delays, amplifiers, and arpeggiators that follow
 
 - Whether opening and closing the output for each send is quick and safe with real Windows drivers. If not, it stays
   open while a song is shown and is opened again after an error.
-- Whether a Windows machine is at hand for step 1, or the user's is the first.
