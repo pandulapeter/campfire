@@ -101,7 +101,7 @@ jobs:
           git -C website config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           write() {
             for attempt in 1 2 3; do
-              (cd website && python3 ../.github/scripts/live_versions.py apply "$ANSWERS" latest "$RUNNER_TEMP/tags.txt" "$RUNNER_TEMP/minimums.json")
+              (cd website && python3 ../.github/scripts/live_versions.py apply "$ANSWERS" latest "$RUNNER_TEMP/tags.txt" "$RUNNER_TEMP/minimums.json") || return 1
               git -C website add --all latest
               if git -C website diff --cached --quiet; then
                 echo "The live versions are already up to date, nothing to push."
