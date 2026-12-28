@@ -17,8 +17,7 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 
 - **Quality over speed**: find the cause and fix it there, refactoring or reorganizing the code where that is the right
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
-  that needs longer takes longer, or is reported as not done. This is no licence for more than the goal needs: the
-  smallest design that solves it properly is still the best one.
+  that needs longer takes longer, or is reported as not done.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
   delay, or platform switch of ours to hide what Compose does wrong. Read its source and prove the bug is Compose's, find
   the ticket in JetBrains' tracker (YouTrack, project CMP) or prepare one with a standalone reproduction for the owner to
@@ -35,16 +34,18 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 - **Call out efficiency problems unprompted** (process, tooling, docs bloat, wasted review rounds, context cost): a
   short note at the end of a reply, grounded in counts, sizes, or dates, with any claim from notes checked against git.
 - **Keep the high-level picture**: the smallest design that serves the goal. Before adding a doc paragraph, a test
-  helper, a fake, or a process step, weigh what it costs the whole system over time; when a plan grows, cut scope
-  before adding machinery; when an area keeps producing findings, question its design before planning patches. Never
-  answer a process failure with more process: remove or replace a step.
+  helper, a fake, or a process step, weigh what it costs the whole system over time; when a plan grows, cut scope before
+  adding machinery; when a fix needs a second piece for the same symptom (a test still red, a neighbouring one broken, a
+  flag for one case), stop adding: list every case the feature has, state each one's cause, and design once from those.
+  Never answer a process failure with more process: remove or replace a step.
 - **Small changes stay small**: "an if block and a message" is done inline: the check, its string in every language,
   one or two unit tests, and the pre-commit hook, with no measuring campaigns or extra suites. Judge a diff's size
   before delegating (a few dozen lines are done yourself), and prefer a threshold reasoned from figures already
   measured over new measurements.
-- **Reuse what exists**: grep for the app's own control before designing one (`InstrumentPill`, steppers, chips) and
-  adapt it with a parameter; name it in subagent briefs. One UI per function: a setting edited in two places uses the
-  same control in both. Fold toggles that expand without animation are out: show such content expanded.
+- **Reuse what exists**: before adding a control or a mechanism, read the class or package it joins for what already
+  does that job (`InstrumentPill`, steppers, chips; a second path to the same state) and extend or replace it, never
+  leaving two; name it in subagent briefs. One UI per function: a setting edited in two places uses the same control in
+  both. Fold toggles that expand without animation are out: show such content expanded.
 - **No migration for a tiny user base**: a changed default is a one-line flip in the model and the docs, with no
   fresh-install handling or extra tests; which default an existing user sees does not matter, data loss still does.
 - **Enforce a recurring rule in the loop**: a cheap deterministic check after every edit (`.claude/settings.json`) and

@@ -12,11 +12,12 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   the harness's worktree tool) and work only there; never edit in the main checkout, which is the user's. No other
   branch is created unless the user asks for one. A worktree has its own index and `build/`, so nothing in it waits on
   another session or builds another session's work.
-- **Commit often, unasked.** Commit each step once it compiles, without waiting for the user's hand check (subagents
-  too). Stage your paths by name, never `git add -A` or `git add .` (the owner edits files such as notes while a
-  session runs, and one was once swept into a commit; `git status --short` first, and mention what you left), run
-  `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every worktree, recording the
-  staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
+- **Commit often, unasked.** Commit each step once it compiles and its whole diff, read top to bottom, is one design
+  (nothing beside something that already does its job, nothing whose cause you cannot name), without waiting for the
+  user's hand check (subagents too). Stage your paths by name, never `git add -A` or `git add .` (the owner edits files
+  such as notes while a session runs, and one was once swept into a commit; `git status --short` first, and mention what
+  you left), run `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every worktree,
+  recording the staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
 - **Land each commit right away**: `git rebase main` in the worktree, then `git -C <main checkout> merge --ff-only
   <branch>`; if `main` moved in between, rebase again. A merge the main checkout's own uncommitted files refuse is the
   user's to resolve: ask. Never push unless asked.
