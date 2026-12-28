@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.AccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -21,9 +22,11 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
@@ -133,6 +136,29 @@ internal class SetlistSwipeTest {
     }
 
     @Test
+    fun `a step pressed as a swipe to the next song is coming to rest goes on to its next column`() {
+        // Without chords in the first song, the second one's panel takes its width from the page under the step too.
+        for (first in listOf(shortSong("A"), shortSong("A") + "[C]words\n")) runSetlistTest(first = first) {
+            for (delay in FLING_TAIL_MILLIS) {
+                mainClock.autoAdvance = false
+                flickWithoutRest()
+                mainClock.advanceTimeBy(delay)
+                onRoot().performKeyInput { pressKey(Key.PageDown) }
+                val starts = List(SETTLE_FRAMES) {
+                    mainClock.advanceTimeByFrame()
+                    nodesOf("Opening B").singleOrNull()?.positionInRoot?.x
+                }.filterNotNull()
+                mainClock.autoAdvance = true
+                waitForIdle()
+                assertEquals(starts.sortedDescending(), starts, "The song went back under a step pressed $delay ms after the finger left.")
+                assertAtRest()
+                assertEquals("B1 has", linesInView().first(), "A step pressed $delay ms after the finger left did not turn one column.")
+                flicksTo("Opening A", direction = -1)
+            }
+        }
+    }
+
+    @Test
     fun `a screen reader turns every column of a song before the next one`() = runSetlistTest {
         val seen = linkedSetOf<String>()
         fun page(action: SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>) {
@@ -199,9 +225,9 @@ internal class SetlistSwipeTest {
     }
 
     /** Flicks until [line] is in view. */
-    private fun AppTestScope.flicksTo(line: String) {
+    private fun AppTestScope.flicksTo(line: String, direction: Int = 1) {
         repeat(MAX_SWIPES) {
-            flick(reach = SHORT_REACH)
+            flick(direction = direction, reach = SHORT_REACH)
             if (line in linesInView()) return
         }
         fail("$line was not reached in $MAX_SWIPES flicks, but ${linesInView()}.")
@@ -230,6 +256,11 @@ internal class SetlistSwipeTest {
             system.startsWith("Linux") -> sqrt(width.toFloat())
             else -> width / 20f
         }
+    }
+
+    /** A finger's [flick], whose rest is not waited for where the clock stands still. */
+    private fun AppTestScope.flickWithoutRest() {
+        onRoot().performTouchInput { swipe(start = center + Offset(width / 4f, 0f), end = center - Offset(width / 4f, 0f), durationMillis = 80) }
     }
 
     /** A finger's quick swipe over [reach] of the window, on to what is at the right where [direction] is positive. */
@@ -280,6 +311,9 @@ internal class SetlistSwipeTest {
         const val STEP = 120f
         const val STEP_MILLIS = 16L
         const val SETTLE_FRAMES = 90
+
+        /** From where a flick's song is the one stepped through to where the spring of the flick has ended. */
+        val FLING_TAIL_MILLIS = 100L..900L step 100L
 
         /** Between two swipes, the fingers lifted and put down again. */
         const val PAUSE_MILLIS = 100L

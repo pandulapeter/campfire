@@ -146,7 +146,7 @@ internal class SongsScrollState(
 
     override fun dispatchRawDelta(delta: Float): Float {
         var left = delta
-        while (left != 0f) {
+        while (left != 0f && strip?.let(::isStepped) != true) {
             val moved = strip?.also(::hold)?.scrollBy(left) ?: 0f
             left -= moved
             val turned = if (abs(left) < MOVED_TOLERANCE) 0f else turnBy(left)
@@ -186,9 +186,15 @@ internal class SongsScrollState(
 
     fun distanceToNearestStop() = distancesToStops().let { (before, after) -> if (-before < after) before else after }
 
-    /** How far the stops on either side are, both zero on one: columns within a song, songs between two. */
+    /**
+     * Whether a step, which has its scroll to itself, took over the song this scroll had only just brought in: the song is on
+     * its way to a column, and what is left of the scroll would add up with the step and rest it beside that.
+     */
+    private fun isStepped(strip: Strip) = strip.scroll.isScrollInProgress && strip.scroll !== ownStripScroll
+
+    /** How far the stops on either side are, both zero on one, or where a step takes the song to one: columns within a song, songs between two. */
     fun distancesToStops(): Pair<Float, Float> {
-        strip?.let { return it.distancesToStops() }
+        strip?.let { return if (isStepped(it)) 0f to 0f else it.distancesToStops() }
         val position = pagerState.position
         return pagerState.distanceTo(floor(position).toInt()) to pagerState.distanceTo(ceil(position).toInt())
     }

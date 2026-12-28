@@ -113,17 +113,35 @@ internal class SongStepper(
 
     /**
      * Scrolls to the previous stop where [direction] is negative and to the next one otherwise, if there is one, counted
-     * from [from] - where a gesture the step stands in for began - or from [origin] where it is null.
+     * from [from] - where a gesture the step stands in for began - or from [origin] where it is null. A song laid out anew
+     * meanwhile, as the dock's panel comes in beside it, has that stop somewhere else, which the step then goes on to.
      */
     suspend fun step(direction: Int, from: Int? = null) {
-        val target = stepTargetFrom(from ?: origin, direction) ?: return
+        var target = stepTargetFrom(from ?: origin, direction) ?: return
+        var rows = flingBehavior.rows
         stepTarget = target
         try {
-            val duration = pedalStepMillisOf(target - scrollState.value, scrollState.viewportSize)
-            scrollState.animateScrollTo(target, tween(durationMillis = duration, easing = FastOutSlowInEasing))
+            animateTo(target)
+            while (rows != flingBehavior.rows) {
+                val newRows = flingBehavior.rows
+                val readingTop = flingBehavior.readingWindow.top
+                val place = readingAnchorOf(target, rows, readingTop) ?: break
+                val maxValue = scrollState.maxValue
+                val moved = anchoredScrollOffset(place, newRows, scrollState.viewportSize, maxValue, readingTop) ?: break
+                target = settledScrollTarget(moved, newRows, scrollState.viewportSize, maxValue)
+                rows = newRows
+                stepTarget = target
+                animateTo(target)
+            }
         } finally {
             if (stepTarget == target) stepTarget = null
         }
+    }
+
+    private suspend fun animateTo(target: Int) {
+        if (target == scrollState.value) return
+        val duration = pedalStepMillisOf(target - scrollState.value, scrollState.viewportSize)
+        scrollState.animateScrollTo(target, tween(durationMillis = duration, easing = FastOutSlowInEasing))
     }
 
     private fun stepTargetFrom(from: Int, direction: Int): Int? {
