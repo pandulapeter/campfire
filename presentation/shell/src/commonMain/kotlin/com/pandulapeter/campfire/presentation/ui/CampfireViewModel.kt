@@ -284,11 +284,7 @@ class CampfireViewModel(
     /** What the audience screen shows and where, read by the platforms' shells, which draw it. */
     val audienceController: AudienceController = AudienceController(viewModelScope, userPreferences.map { it.isAudienceScreenOffered }, messageSink)
 
-    internal val shareLinkController: ShareLinkController = ShareLinkController(
-        scope = viewModelScope,
-        messageSink = messageSink,
-        useCases = shareLinkUseCases,
-    )
+    internal val shareLinkController: ShareLinkController = ShareLinkController(scope = viewModelScope, messageSink = messageSink, useCases = shareLinkUseCases, syncState = getSyncState())
 
     private val syncConsentOrigins: SyncConsentOrigins = SyncConsentOrigins(savedStateStore)
 

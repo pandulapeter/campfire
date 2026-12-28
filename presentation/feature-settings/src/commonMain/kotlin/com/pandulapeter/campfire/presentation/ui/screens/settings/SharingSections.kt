@@ -98,12 +98,12 @@ internal fun SharingSections(
     val shares by controller.shares.collectAsStateWithLifecycle()
     val stoppingShareIds by controller.stoppingShareIds.collectAsStateWithLifecycle()
     val isStoppingEverything by controller.isStoppingEverything.collectAsStateWithLifecycle()
-    var refreshFailure by remember { mutableStateOf<SharingFailure?>(null) }
+    val refreshFailure by controller.refreshFailure.collectAsStateWithLifecycle()
     // Derived, so that a run reporting every file it moves recomposes none of this.
     val isConnected by remember(syncState) { derivedStateOf { syncState.value is SyncState.Connected } }
     val provider by remember(syncState) { derivedStateOf { (syncState.value as? SyncState.Connected)?.account?.providerId } }
     val stage by remember(syncState) { derivedStateOf { sharingStageOf(syncState.value, refreshFailure, shares) } }
-    LaunchedEffect(isConnected) { refreshFailure = if (isConnected) controller.refresh() else null }
+    LaunchedEffect(isConnected) { if (isConnected) controller.refresh() }
     // Saved, so that a confirmation outlives the process being stopped behind it; by id, since a share is no saveable value.
     var shareIdAskedToStop by rememberSaveable { mutableStateOf<String?>(null) }
     var isStopEverythingAsked by rememberSaveable { mutableStateOf(false) }

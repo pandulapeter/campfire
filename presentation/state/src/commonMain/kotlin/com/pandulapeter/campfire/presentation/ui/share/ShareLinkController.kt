@@ -16,10 +16,12 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +38,7 @@ class ShareLinkController(
     private val scope: CoroutineScope,
     private val messageSink: MessageSink,
     private val useCases: ShareLinkUseCases,
+    syncState: Flow<SyncState>,
 ) {
 
     /** Everything shared from the connected account, as this device last saw it, most recently shared first. */
@@ -203,8 +206,22 @@ class ShareLinkController(
         }
     }
 
-    /** Reads the account's list of shares again, see [com.pandulapeter.campfire.domain.api.sharing.LoadSharedLinksUseCase]. Null when it worked. */
-    suspend fun refresh(): SharingFailure? = useCases.loadSharedLinks()
+    private val _refreshFailure = MutableStateFlow<SharingFailure?>(null)
+
+    /**
+     * Why the account's list could not be read when it was last asked for, null where it could. It outlives the screen, as
+     * [shares] does, so that a page opened again is right from its first frame, and is forgotten with the connection.
+     */
+    val refreshFailure = _refreshFailure.asStateFlow()
+
+    init {
+        scope.launch { syncState.collect { if (it !is SyncState.Connected) _refreshFailure.value = null } }
+    }
+
+    /** Reads the account's list of shares again, see [com.pandulapeter.campfire.domain.api.sharing.LoadSharedLinksUseCase]. */
+    suspend fun refresh() {
+        _refreshFailure.value = useCases.loadSharedLinks()
+    }
 }
 
 /** A request to share [target], and its [result] once it is in. */

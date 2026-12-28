@@ -16,7 +16,9 @@ import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.ShareState
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetSharedLinksUseCase
@@ -312,12 +314,42 @@ class ShareLinkControllerTest {
         assertEquals(0, followed)
     }
 
+    @Test
+    fun `why the list could not be read is known until it can be or the account is disconnected`() = runTest {
+        val syncState = MutableStateFlow<SyncState>(CONNECTED)
+        var answer: SharingFailure? = SharingFailure.AUTHORIZATION
+        val (controller, _) = controller(
+            loading = object : LoadSharedLinksUseCase {
+                override suspend operator fun invoke() = answer
+            },
+            syncState = syncState,
+        )
+        runCurrent()
+        controller.refresh()
+        assertEquals(SharingFailure.AUTHORIZATION, controller.refreshFailure.value)
+
+        syncState.value = SyncState.Disconnected
+        runCurrent()
+        assertNull(controller.refreshFailure.value)
+
+        syncState.value = CONNECTED
+        runCurrent()
+        answer = SharingFailure.NETWORK
+        controller.refresh()
+        assertEquals(SharingFailure.NETWORK, controller.refreshFailure.value)
+        answer = null
+        controller.refresh()
+        assertNull(controller.refreshFailure.value)
+    }
+
     private fun TestScope.controller(
         stops: Stops = Stops(),
         creations: CreateShareLinkUseCase = Unused,
         drawings: SetShareDrawingsUseCase = Unused,
         pendingStops: Flow<Boolean> = flowOf(false),
         shares: Flow<List<Share>> = flowOf(listOf(share)),
+        loading: LoadSharedLinksUseCase = Unused,
+        syncState: Flow<SyncState> = flowOf(SyncState.Disconnected),
     ): Pair<ShareLinkController, MessageSink> {
         val messages = MessageSink(backgroundScope)
         val controller = ShareLinkController(
@@ -334,8 +366,9 @@ class ShareLinkControllerTest {
                 setShareDrawings = drawings,
                 stopSharing = stops,
                 stopSharingEverything = stops,
-                loadSharedLinks = Unused,
+                loadSharedLinks = loading,
             ),
+            syncState = syncState,
         )
         return controller to messages
     }
@@ -374,5 +407,14 @@ class ShareLinkControllerTest {
         override suspend operator fun invoke(kind: SharedLinkKind, fileName: String, title: String, includesDrawings: Boolean): CreateShareResult = error("Not expected.")
         override suspend operator fun invoke(shareId: String, isIncluded: Boolean): SharingFailure? = error("Not expected.")
         override suspend operator fun invoke(): SharingFailure? = error("Not expected.")
+    }
+
+    private companion object {
+        val CONNECTED = SyncState.Connected(
+            account = SyncAccount(providerId = SyncProviderId.DROPBOX, id = "id", displayName = "Name", email = null),
+            progress = null,
+            lastSyncedAt = null,
+            lastOutcome = null,
+        )
     }
 }
