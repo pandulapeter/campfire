@@ -47,6 +47,10 @@ object PdfTextExtractor {
 
     /** The glyphs shown at all, readable or not, which bounds the time a document can take. */
     internal const val MAX_SHOWN_GLYPHS = 2 * MAX_GLYPHS
+
+    /** How many times the size of its page's text a title is at least. */
+    private const val TITLE_SIZE = 1.15
+
     /**
      * The content interpreted and the stream input read in one document, re-reading included. Every distinct stream fits
      * in the decoded cap of [ImportLimits.MAX_IMPORT_SIZE], so this leaves about three times that for header and footer
@@ -59,6 +63,13 @@ object PdfTextExtractor {
      * page's running line matches. [head] and [foot] are the page's highest and lowest row laid out so where they stand inside those margins.
      */
     internal data class Page(val lines: List<Line>, val height: Double, val edges: List<Line> = emptyList(), val pictureRows: Int = 0, val head: List<Line> = emptyList(), val foot: List<Line> = emptyList()) {
+        /** The last of the lines in type larger than the page's text that open it: its title, under any header set as large. */
+        val title: Line? by lazy(LazyThreadSafetyMode.NONE) {
+            val sizes = lines.associateWith { line -> line.spans.filter { it.text.isNotBlank() }.map { it.size } }.filterValues { it.isNotEmpty() }
+            val textSize = sizes.values.flatten().sorted().let { it.getOrElse(it.size / 2) { 0.0 } }
+            fun isLarge(line: Line) = sizes.getValue(line).min() > textSize * TITLE_SIZE
+            sizes.keys.sortedBy { it.y }.dropWhile { !isLarge(it) }.takeWhile(::isLarge).lastOrNull()?.takeIf { it.y < height / 2 }
+        }
         private val headEnd = head.maxOfOrNull { it.y + reach(it) }
         private val footStart = foot.minOfOrNull { it.y - reach(it) }
 

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor.Page
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** The headers and footers a document repeats on its pages, and its page numbers, which are left out of the text. */
@@ -30,13 +31,15 @@ internal object PdfRunningLines {
      * (`Page 1 of 2`) is a running one whatever its numbers, since a songbook counts each song's pages; never a bare
      * `1/2`, which is how a time signature at the top of each song reads too. A line in the top margin that counts no
      * pages and is set over the same line of the body on every page it opens is a passage the song repeats (a chorus
-     * printed again under its label), never a header, which stands over whatever each page holds.
+     * printed again under its label), never a header, which stands over whatever each page holds. Nor is one
+     * whose numbers change where its pages have their titles ([isSetAsTitle]), which names a song a page (`Psalm 7`).
      */
     fun runningLines(pages: List<Page>): Set<String> {
         if (pages.size < 2) return emptySet()
         val numbersBySignature = mutableMapOf<String, MutableMap<Int, List<Long>>>()
         val isOwnPageCountBySignature = mutableMapOf<String, Boolean>()
         val bodyLinesUnderBySignature = mutableMapOf<String, MutableSet<String?>>()
+        val isTitleBySignature = mutableMapOf<String, Boolean>()
         pages.forEachIndexed { index, page ->
             // Searched for every line of the top margin, which may hold as many lines as the page.
             val body = page.lines.filter { it.text.isNotBlank() }.sortedBy { it.y }
@@ -46,10 +49,11 @@ internal object PdfRunningLines {
                 val numbersByPage = numbersBySignature.getOrPut(signature) { mutableMapOf() }
                 if (index !in numbersByPage) numbersByPage[index] = number.findAllInOnePass(line.text).map { it.value.take(MAX_DIGITS).toLong() }.toList()
                 isOwnPageCountBySignature[signature] = isOwnPageCountBySignature[signature] != false && isOwnPageCount(line.text.trim())
+                isTitleBySignature[signature] = isTitleBySignature[signature] != false && isSetAsTitle(line, page)
             }
         }
         return numbersBySignature.filter { (signature, numbers) ->
-            numbers.size >= 2 && numbers.size * 2 >= pages.size && (isOwnPageCountBySignature[signature] == true || isRunningNumbers(numbers)) &&
+            numbers.size >= 2 && numbers.size * 2 >= pages.size && (isOwnPageCountBySignature[signature] == true || isRunningNumbers(numbers) && (isTitleBySignature[signature] != true || numbers.values.distinct().size == 1)) &&
                 (numbers.values.distinct().size > 1 || bodyLinesUnderBySignature[signature]?.singleOrNull() == null)
         }.keys
     }
@@ -59,7 +63,7 @@ internal object PdfRunningLines {
      * song's pages, a header on every other page), by their [runKey] ([fewestPages]), with at most one
      * between any two. Its numbers stand still or rise with the
      * page on most of them. Only the outermost lines run, since a line under one that does not is the song's, and what a
-     * song is made of ([isOfSong]) never does. A line that names a stretch, any number in it the same
+     * song is made of ([isOfSong]) never does, nor a song's title counted on from page to page ([isSetAsTitle]). A line that names a stretch, any number in it the same
      * on every page, is kept where the stretch starts, however much of the document it runs over: there it is as likely the
      * title of a song over all of its pages. A document's own header, at one place throughout, is [runningLines]' to leave out.
      */
@@ -80,7 +84,8 @@ internal object PdfRunningLines {
             stretches.forEach { stretch ->
                 val line = lines.getValue(stretch.first())
                 val isRunning = if (isNumbered) isCounting(stretch.map { it to numbersOf(lines.getValue(it)) }, line.text) else (key[0] == '_' && stretch.size * 2 >= pages.size || !isOverOnePassage(stretch, lines, pages))
-                if (!isRunning || isOfSong(line.text.trim(), stretch.size)) return@forEach
+                val isTitle = isNumbered && !isStanding(stretch, lines) && stretch.all { isSetAsTitle(lines.getValue(it), pages[it]) }
+                if (!isRunning || isTitle || isOfSong(line.text.trim(), stretch.size)) return@forEach
                 stretch.forEach { running[it] += key }
                 if (isStanding(stretch, lines) && stretch === stretches.first()) named[stretch.first()] += key
             }
@@ -92,6 +97,9 @@ internal object PdfRunningLines {
             }.toSet() - named[index]
         }
     }
+
+    /** Whether [line] is where [page] has its title. A header in type as large stands over the title, and leaves the page one. */
+    private fun isSetAsTitle(line: Line, page: Page) = page.title?.let { abs(it.y - line.y) < 1 } == true && line.text.any(Char::isLetter)
 
     /** Whether the line is the same on every page of [stretch], its numbers too. */
     private fun isStanding(stretch: List<Int>, lines: Map<Int, Line>) = stretch.map { lines.getValue(it).text.filterNot(Char::isWhitespace).lowercase() }.distinct().size == 1

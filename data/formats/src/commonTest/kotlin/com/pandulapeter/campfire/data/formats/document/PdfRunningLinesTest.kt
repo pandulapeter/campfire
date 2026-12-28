@@ -176,6 +176,18 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `numbered titles larger than the text stay however many pages in a row they open`() = runTest {
+        fun page(number: Int, size: Int) = "/F1 $size Tf 1 0 0 1 50 750 Tm (Psalm $number) Tj /F1 10 Tf 1 0 0 1 50 700 Tm (A line sung on page $number) Tj 1 0 0 1 50 680 Tm (And one more on page $number) Tj"
+
+        // Over a part of the document, and over all of it.
+        assertEquals((8..21).map { "Psalm $it" }, extract(30) { if (it in 8..21) page(it, size = 14) else "1 0 0 1 50 700 Tm (Another page $it) Tj" }.subList(7, 21).map { it.first() })
+        assertEquals((1..14).map { "Psalm $it" }, extract(14) { page(it, size = 14) }.map { it.first() })
+        // One no larger than the text, or as large as it is over the title itself, is a header.
+        assertEquals((1..14).map { "A line sung on page $it" }, extract(14) { page(it, size = 10) }.map { it.first() })
+        assertEquals((1..14).map { "Song ${"ABCDEFGHIJKLMN"[it - 1]}" }, extract(14) { "/F1 12 Tf 1 0 0 1 50 725 Tm (Song ${"ABCDEFGHIJKLMN"[it - 1]}) Tj ${page(it, size = 14)}" }.map { it.first() })
+    }
+
+    @Test
     fun `a chapter’s name on every other page of its stretch is dropped after its first`() = runTest {
         val pages = extract(20) { page ->
             val header = if (page in 6..12 && page % 2 == 0) "1 0 0 1 ${if (page % 4 == 0) 50 else 80} 780 Tm (Songs of the sea) Tj " else ""
