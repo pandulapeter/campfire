@@ -38,6 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.platform.droppedTexts
 import com.pandulapeter.campfire.presentation.ui.platform.sharedLinks
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWorkState
+import com.pandulapeter.campfire.tuner.api.Tuner
+import com.pandulapeter.campfire.tuner.api.model.TunerListening
 import kotlinx.browser.window
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -117,7 +119,8 @@ fun CampfireWebApp(
         }
     }
     PlainKeyShortcutsEffect(viewModel)
-    BrowserFullscreenEffect(viewModel.navigator.songFullscreen)
+    val tuner = koinInject<Tuner>()
+    BrowserFullscreenEffect(viewModel.navigator.songFullscreen, isMicrophoneAskedFor = { tuner.state.value.listening is TunerListening.Starting })
     val metronome = koinInject<Metronome>()
     LaunchedEffect(viewModel, metronome) {
         WebMetronomeNotifier.forEachRequest(
@@ -264,7 +267,7 @@ private fun noteLoadingProgress() {
  * would be another back, so holding the key a moment too long emptied the back stack and flickered the editor's
  * unsaved changes question. Being `preventDefault`ed, a stopped repeat is not forwarded either.
  */
-private fun startForwardingEscapeKey(findCanvas: () -> JsAny?) {
+internal fun startForwardingEscapeKey(findCanvas: () -> JsAny?) {
     js(
         """(function () {
             var canvas = null;
@@ -328,7 +331,7 @@ private fun stopSuppressingBrowserSave() {
 }
 
 /** Undoes [startForwardingEscapeKey]. */
-private fun stopForwardingEscapeKey() {
+internal fun stopForwardingEscapeKey() {
     js(
         """(function () {
             if (window.campfireEscapeRepeatFilter) {
@@ -339,6 +342,20 @@ private fun stopForwardingEscapeKey() {
             window.removeEventListener('keydown', window.campfireEscapeForwarder);
             window.removeEventListener('keyup', window.campfireEscapeForwarder);
             window.campfireEscapeForwarder = null;
+        })()"""
+    )
+}
+
+/**
+ * Presses an Escape the browser acted on and kept from the page. Pressed on the page rather than on the canvas, it takes the
+ * way of one typed in a text field ([startForwardingEscapeKey]).
+ */
+internal fun pressUnheardEscape() {
+    js(
+        """(function () {
+            ['keydown', 'keyup'].forEach(function (type) {
+                document.body.dispatchEvent(new KeyboardEvent(type, { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
+            });
         })()"""
     )
 }

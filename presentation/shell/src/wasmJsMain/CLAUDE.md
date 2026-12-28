@@ -45,6 +45,9 @@ and most dialogs open with a field focused.
 - **Escape** (`startForwardingEscapeKey`): a press Compose hasn't seen (its listener `preventDefault`s what it handles)
   is re-dispatched on the canvas, so the innermost back handler answers it. Don't decide its meaning here as the desktop
   does: that can't tell a dialog from the sheet under it. Held repeats are stopped in the capture phase.
+- **The browser's full screen ending unasked is a Back press** (`BrowserFullscreen`): the browser keeps the Escape that ends
+  it, so one is pressed here, never the mode ended directly, except where the page lost its place to another tab or the
+  browser asks for the microphone.
 - **A letter's key goes by the layout** (`startNamingLettersByLayout`): Compose reads the event's `code`, the US place
   of the key, so each event is given the `code` of the letter printed on it (physical again for Greek, Hebrew, and
   Ukrainian).
