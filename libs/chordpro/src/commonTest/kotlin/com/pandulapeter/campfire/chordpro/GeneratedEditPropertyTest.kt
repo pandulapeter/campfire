@@ -70,6 +70,17 @@ internal class GeneratedEditPropertyTest {
     }
 
     @Test
+    fun `a part renamed reads every line as it was and keeps the end lines of what it holds`() = forEachEdited { text, random ->
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val block = if (blocks.isEmpty()) return@forEachEdited else random.nextInt(blocks.size)
+        if (!blocks[block].isLyricSection || blocks[block].recall != null) return@forEachEdited
+        val renamed = ChordProSongBlocks.withBlockRenamed(text, block, environment = "outro", label = null)
+        assertEquals(linesOf(text), linesOf(renamed), "$block:\n$renamed")
+        assertEquals(runEndsOf(text), runEndsOf(renamed), "$block:\n$renamed")
+        assertEquals("outro", ChordProSongBlocks.blocksOf(renamed).first { it.firstLine >= blocks[block].leadLine }.environment, "$block:\n$renamed")
+    }
+
+    @Test
     fun `a line joined to the one above keeps the words chords and strokes of both`() = forEachEdited { text, random ->
         // The editor never offers a join to a chord row holding marks, which would be words from then on.
         val line = ChordProSongBlocks.blocksOf(text).flatMap { it.lines.zipWithNext() }
@@ -122,6 +133,8 @@ internal class GeneratedEditPropertyTest {
             else -> line.toString()
         }
     }
+
+    private fun runEndsOf(text: String) = text.lines().filter { it == "{end_of_tab}" || it == "{end_of_grid}" }
 
     /** The letters sung in [text], its chords, and how many strokes it has, in order. */
     private fun sungOf(text: String): Triple<String, List<String>, Int> {

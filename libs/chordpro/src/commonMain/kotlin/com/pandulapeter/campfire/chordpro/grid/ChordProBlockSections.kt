@@ -194,7 +194,7 @@ public object ChordProBlockSections {
     /** What [block] of [text] holds as written, but for its start and end lines and the blank lines beside those. */
     private fun contentOf(text: String, lines: List<String>, block: SongBlock): List<String> {
         val heading = lines.subList(block.firstLine, ChordProSongBlocks.startLineOf(text, block))
-        val end = if (BlockEndings.isEndLine(lines[block.lastLine])) block.lastLine else block.lastLine + 1
+        val end = if (BlockEndings.isClosed(lines, block)) block.lastLine else block.lastLine + 1
         return heading + lines.subList(ChordProSongBlocks.openingLineOf(text, block), end).map { it.trimEnd() }.dropWhile { it.isEmpty() }.dropLastWhile { it.isEmpty() }
     }
 

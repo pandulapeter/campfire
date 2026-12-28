@@ -246,4 +246,12 @@ class ChordProBlockSectionsTest {
         val merged = merged(text("One", "{start_of_tab}", "e|--1--|", "", "{start_of_verse}", "Two", "{end_of_verse}"), block = 1)
         assertEquals(text("One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "Two"), merged)
     }
+
+    @Test
+    fun `a chorus left open after its tab still repeats the same one written with its end line`() {
+        val chorus = listOf("{start_of_chorus}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}")
+        val choruses = chorus + listOf("{end_of_chorus}", "") + chorus
+        val repeated = ChordProBlockSections.withChorusRepeated(text(*choruses.toTypedArray()), block = 1)
+        assertEquals(text(*(chorus + listOf("{end_of_chorus}", "", "{chorus}")).toTypedArray()), repeated?.text)
+    }
 }

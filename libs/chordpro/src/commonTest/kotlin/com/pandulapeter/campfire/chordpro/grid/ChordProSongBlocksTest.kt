@@ -381,4 +381,11 @@ class ChordProSongBlocksTest {
         assertEquals(listOf("{end_of_tab}", "{end_of_verse}", "", "Three"), moved.trimEnd().lines().takeLast(4))
         assertEquals(listOf("Chorus", "Verse", "Paragraph"), names(moved))
     }
+
+    @Test
+    fun `a verse left open whose last line ends the tab in it keeps that line when it is renamed`() {
+        val open = text("{start_of_verse}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}")
+        val renamed = ChordProSongBlocks.withBlockRenamed(open, block = 0, environment = "bridge", label = null)
+        assertEquals(text("{start_of_bridge}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "{end_of_bridge}"), renamed)
+    }
 }

@@ -312,7 +312,7 @@ public object ChordProSongBlocks {
         val startLineCount = if (ChordProContinuations.opensDirective(lines[startLine])) ChordProContinuations.lineCountAt(lines, startLine) else 1
         when {
             renamed.environment != null -> {
-                if (BlockEndings.isEndLine(lines[renamed.lastLine])) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
+                if (BlockEndings.isClosed(lines, renamed)) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
                 // The players a section is written for stay its players, where its new kind can be written for some.
                 lines.writeOver(startLine, startLineCount, renamed.selector?.let { ChordProConditionals.withSelector(start, it) } ?: start)
             }
