@@ -45,6 +45,8 @@ internal class PdfFile(input: ByteArray) {
     private var scanned = false
     private var root: PdfValue? = null
     private var encrypted = false
+    /** Whether the file stops before it says where its objects are, which is the last thing written. */
+    private var isCutShort = false
     /** Found by a lazy recovery scan too, from inside whatever page or font asked, which must not read on regardless. */
     val isEncrypted get() = encrypted
     val fontPrograms = PdfFontPrograms(this)
@@ -55,6 +57,7 @@ internal class PdfFile(input: ByteArray) {
     init {
         val tail = bytes.latin1(maxOf(0, bytes.size - 4096))
         val start = Regex("startxref\\s+([0-9]+)").findAllInOnePass(tail).lastOrNull()?.groupValues?.get(1)?.toIntOrNull()
+        isCutShort = start == null
         try {
             require(start != null)
             xref(start, mutableSetOf())
@@ -92,6 +95,12 @@ internal class PdfFile(input: ByteArray) {
             return if (parsed is PdfReference) resolve(parsed) else parsed
         } finally { resolving.remove(value) }
     }
+
+    /**
+     * Whether [value] names an object the file had and that cannot be had from it: one it lists, or any one where its end was
+     * cut off. One a whole file does not hold is null by the specification, and nothing is lost with it.
+     */
+    fun isLost(value: PdfValue?) = value is PdfReference && resolve(value) == null && (isCutShort || value in locations)
 
     fun dictionary(value: PdfValue?) = when (val resolved = resolve(value)) {
         is PdfDictionary -> resolved

@@ -226,11 +226,35 @@ class PdfTextExtractorTest {
         val cut = whole.copyOf(whole.decodeToString().indexOf("7 0 obj"))
         assertEquals(listOf(false, true), PdfTextExtractor.extract(cut).pages.map { it.isUnread })
 
-        val inArray = whole.decodeToString().replace("/Contents 7 0 R", "/Contents [7 0 R 9 0 R]").encodeToByteArray()
-        assertEquals(listOf(false, true), PdfTextExtractor.extract(inArray).pages.map { it.isUnread })
-
         val empty = whole.decodeToString().replace("/Contents 7 0 R", "               ").encodeToByteArray()
         assertEquals(listOf(false, false), PdfTextExtractor.extract(empty).pages.map { it.isUnread })
+    }
+
+    @Test
+    fun `a part of a page’s contents that is no stream loses none of its text`() = runTest {
+        for (part in listOf("9 0 R", "1 0 R", "<< >>", "[ ]", "null")) {
+            val writer = PdfTestWriter()
+            writer.add("<< /Type /Catalog /Pages 2 0 R >>")
+            writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> >>")
+            writer.add("<< /Type /Page /Parent 2 0 R /Contents [5 0 R $part] >>")
+            writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
+            writer.stream("BT /F1 10 Tf 50 700 Td (hi) Tj ET")
+            for (bytes in listOf(writer.write(), writer.write(brokenXref = true))) {
+                val page = PdfTextExtractor.extract(bytes).pages.single()
+                assertEquals("hi" to false, page.lines.single().spans.joinToString("") { it.text } to page.isUnread, part)
+            }
+        }
+    }
+
+    @Test
+    fun `a page of several streams keeps the text of those it still has and is unread for the others`() = runTest {
+        val whole = pages("BT /F1 10 Tf 50 700 Td (hi) Tj ET", "BT /F1 10 Tf 50 700 Td (bye) Tj ET").decodeToString().replace("/Contents 6 0 R", "/Contents [6 0 R 7 0 R]")
+        val cut = PdfTextExtractor.extract(whole.substringBefore("7 0 obj").encodeToByteArray()).pages
+        val undecodable = PdfTextExtractor.extract(whole.replace(Regex("(7 0 obj\\s*<<)"), "$1 /Filter /FlateDecode").encodeToByteArray()).pages
+        for (pages in listOf(cut, undecodable)) {
+            assertEquals(listOf(true, true), pages.map { it.isUnread })
+            assertEquals(listOf("hi", ""), pages.map { page -> page.lines.joinToString("") { line -> line.spans.joinToString("") { it.text } } })
+        }
     }
 
     @Test

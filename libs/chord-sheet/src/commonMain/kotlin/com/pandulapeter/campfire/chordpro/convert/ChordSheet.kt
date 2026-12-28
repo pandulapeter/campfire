@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
  *   letters tell, and for any other sheet.
  */
 public data class ChordSheet(val pages: List<Page>, val originalText: String? = null, val direction: WritingDirection? = null) {
-    /** @property isUnread Whether the document has this page but it could not be read, so that it stands here empty for it. */
+    /** @property isUnread Whether some or all of what the document has on this page could not be read; [lines] are what could. */
     public data class Page(val lines: List<Line>, val isUnread: Boolean = false)
 
     /**

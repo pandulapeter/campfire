@@ -82,7 +82,7 @@ object PdfTextExtractor {
     /**
      * Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber
      * them, a [ProtectedDocumentException] for an encrypted document, and an [UnreadableDocumentException] for a whole one
-     * with no text to read. A page that cannot be read is empty and says so ([ChordSheet.Page.isUnread]).
+     * with no text to read. A page that cannot be read says so ([ChordSheet.Page.isUnread]), with what text of it could.
      */
     suspend fun extract(bytes: ByteArray): ChordSheet {
         val file = PdfFile(bytes)
@@ -107,10 +107,16 @@ object PdfTextExtractor {
             }
         }
 
-        /** The stream [value] names, null for none; one that is not in the file was cut off with its end, and its page is no empty one. */
-        fun contentStream(value: PdfValue?): ByteArray? {
-            if (value == null || file.resolve(value).let { it is PdfKeyword && it.value == "null" }) return null
-            return file.stream(value) ?: error("PDF page contents are missing")
+        /** The stream [value] names, or null after telling [onLost] where the file had one that cannot be read; what is no stream shows nothing. */
+        fun contentStream(value: PdfValue?, onLost: () -> Unit): ByteArray? = try {
+            if (file.isLost(value)) onLost()
+            file.stream(value)
+        } catch (exception: PdfLimitException) {
+            throw exception
+        } catch (exception: Exception) {
+            if (file.isEncrypted) throw exception
+            onLost()
+            null
         }
 
         suspend fun readPage(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, crop: List<PdfValue>, rotation: Int): Page {
@@ -130,7 +136,9 @@ object PdfTextExtractor {
             }
             val interpreter = PdfContentInterpreter(file = file, budget = budget, font = ::font, point = ::point)
             val contents = file.resolve(dictionary["Contents"])
-            val streams = if (contents is PdfArray) contents.values.mapNotNull(::contentStream) else listOfNotNull(contentStream(dictionary["Contents"]))
+            var isUnread = false
+            val streams = (if (contents is PdfArray) contents.values else listOf(dictionary["Contents"])).mapNotNull { part -> contentStream(part) { isUnread = true } }
+            check(streams.isNotEmpty() || !isUnread) { "PDF page contents are missing" }
             val length = streams.sumOf { it.size.toLong() + 1 }
             requireWithinLimit(length <= ImportLimits.MAX_IMPORT_SIZE) { "PDF page content limit" }
             budget.chargeWork(length)
@@ -156,7 +164,7 @@ object PdfTextExtractor {
             }
             val head = row(drawn.minByOrNull { it.y }) { it < height / 2 }
             val foot = row(drawn.maxByOrNull { it.y }) { it > height / 2 }
-            return Page(buildLines(glyphs, height, budget::chargeText), height, edges, pictureRows, head, foot)
+            return Page(buildLines(glyphs, height, budget::chargeText), height, edges, pictureRows, head, foot, isUnread)
         }
 
         // A malformed page costs only itself: its slot stays, empty, so that page numbers and the running lines still
@@ -191,7 +199,7 @@ object PdfTextExtractor {
         }
         walk(file.catalog()["Pages"], null, listOf(PdfNumber(0.0), PdfNumber(0.0), PdfNumber(612.0), PdfNumber(792.0)), emptyList(), 0)
         // Damage, not a scan: said before anything is asked of the text, which the missing pages say nothing about.
-        check(pages.count { it.isUnread } * 2 <= pages.size) { "Most PDF pages are unreadable" }
+        check(pages.count { it.isUnread && it.lines.isEmpty() } * 2 <= pages.size) { "Most PDF pages are unreadable" }
         // Before the fonts are judged, since a music font often maps its glyphs to nothing.
         if (budget.music * 2 > budget.shown) throw SheetMusicException()
         requireReadable(budget.shown > 0 && budget.unreadable * 2 <= budget.shown) { "PDF has no readable font mapping" }
