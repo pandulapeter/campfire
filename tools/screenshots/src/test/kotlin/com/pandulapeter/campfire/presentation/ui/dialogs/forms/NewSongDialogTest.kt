@@ -9,15 +9,19 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_clear
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,6 +96,29 @@ internal class NewSongDialogTest {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).assertDoesNotExist()
         onAllNodesWithText(TITLE).onFirst().assertExists()
     }
+
+    @Test
+    fun `a double click on what opens the sheet leaves it open and a later press beside it closes it`() = listOf(3, 6, 12).forEach { framesBetween ->
+        runAppTest(window = TestWindow.TABLET) {
+            onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
+            val item = onNode(hasText(string(Res.string.songs_create_song)) and hasClickAction())
+            val beside = item.fetchSemanticsNode().boundsInRoot.center
+            mainClock.autoAdvance = false
+            item.performClick()
+            repeat(framesBetween) { mainClock.advanceTimeByFrame() }
+            pressAt(beside)
+            mainClock.autoAdvance = true
+            waitForIdle()
+            onNodeWithText(string(Res.string.create)).assertExists("Closed by a second press $framesBetween frames after the first.")
+            // The open sheet covers where the menu was, and never the window's top edge.
+            pressAt(Offset(x = beside.x, y = 2f))
+            waitForIdle()
+            onNodeWithText(string(Res.string.create)).assertDoesNotExist()
+        }
+    }
+
+    /** A press at [position] of the window, on whatever is on top there. */
+    private fun AppTestScope.pressAt(position: Offset) = onAllNodes(isRoot()).onLast().performTouchInput { click(position) }
 
     private fun AppTestScope.openNewSong() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()

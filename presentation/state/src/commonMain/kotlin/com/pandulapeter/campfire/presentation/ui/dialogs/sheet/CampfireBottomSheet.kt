@@ -212,7 +212,7 @@ fun CampfireBottomSheet(
         sheetMaxWidth = sheetMaxWidth,
         // Off for the slide of a final close, so that the second press of a double tap does not take hold of it.
         sheetGesturesEnabled = isDismissibleByTouch && !isCloseFinal,
-        properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = isDismissibleByTouch),
+        properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = isDismissibleByTouch && hasOpened(sheetState)),
         containerColor = sheetContainerColor(),
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0) },
