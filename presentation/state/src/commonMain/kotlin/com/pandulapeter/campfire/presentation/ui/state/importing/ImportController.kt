@@ -21,7 +21,6 @@ import com.pandulapeter.campfire.data.model.importing.SharedLinkPart
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
 import com.pandulapeter.campfire.data.model.share.SharedLink
-import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.firstRun.DemoLibrary
@@ -80,7 +79,7 @@ class ImportController(
     private val launchFileTransfer: (block: suspend () -> Unit) -> Job?,
     private val isLeaving: () -> Boolean,
     private val work: ImportWork,
-    private val deleteLibrary: DeleteLibraryUseCase,
+    private val deleteLibrary: suspend () -> Unit,
 ) {
 
     /** See [ImportWork.isImporting]. */

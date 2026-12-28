@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.editor
 
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
@@ -72,8 +73,11 @@ import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
 import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.domain.api.images.AddDraftAttachmentUseCase
 import com.pandulapeter.campfire.presentation.ui.pictures.AttachmentIntake
+import com.pandulapeter.campfire.presentation.ui.platform.UncaughtErrorWatch
+import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -100,6 +104,7 @@ class EditorSessionTest {
     private var storedDraft: EditorDraft? = null
     private var isWriteFailing = false
     private var writeDuration = Duration.ZERO
+    private var readDuration = Duration.ZERO
 
     /** Every draft written, null for one removed, how long a write takes, and whether the disk has room for none. */
     private val draftWrites = mutableListOf<EditorDraft?>()
@@ -112,15 +117,35 @@ class EditorSessionTest {
     private val libraryImages = mutableSetOf<String>()
     private var heldImages = emptySet<String>()
 
+    /** What outlives a process of the errors seen in it, told of one by [FakeErrorWatch.onError]. */
+    private val errors = FakeErrorWatch()
+
+    private class FakeErrorWatch : UncaughtErrorWatch {
+        override var isOn = false
+        override var hasSeenError = false
+            private set
+
+        override fun forget() {
+            hasSeenError = false
+        }
+
+        fun onError() {
+            if (isOn) hasSeenError = true
+        }
+    }
+
     /** The reader's notation as the preferences have it now, and what the system keeps of the process. */
     private var preferredNotation = UserPreferences.Notation.STANDARD
     private val savedState = SavedStateHandle()
 
-    private inner class Fixture(scope: CoroutineScope) {
+    private inner class Fixture(val scope: CoroutineScope) {
         val messageSink = MessageSink(scope)
         val dialogHost = DialogHost(scope)
         private val getSongContent = object : GetSongContentUseCase {
-            override suspend fun invoke(fileName: String) = files[fileName]?.let { SongContent(fileName = fileName, text = it) }
+            override suspend fun invoke(fileName: String): SongContent? {
+                delay(readDuration)
+                return files[fileName]?.let { SongContent(fileName = fileName, text = it) }
+            }
         }
         val useCases = EditorUseCases(
             getEditorDraft = object : GetEditorDraftUseCase {
@@ -234,9 +259,9 @@ class EditorSessionTest {
                 songTextStore = songTextStore,
                 songRenderer = testSongRenderer(),
                 backStack = backStack,
-                notation = EditorNotation(backStack, SavedStateStore(savedState, scope)) { preferences(preferredNotation) },
-                arePreferencesLoaded = MutableStateFlow(true),
+                notation = EditorNotation(backStack, SavedStateStore(savedState, scope), MutableStateFlow(true)) { preferences(preferredNotation) },
                 useCases = useCases,
+                errors = errors,
                 images = EditorImages(
                     scope = scope,
                     messageSink = messageSink,
@@ -322,8 +347,8 @@ class EditorSessionTest {
         fixture.session.startRecovery()
         assertFalse(fixture.session.editorDraftRecovery.await())
         assertEquals(CampfireDestination.SongEditor(fileName = "b.cho"), backStack.last())
-        assertNull(fixture.session.recoveredEditorField(CampfireDestination.SongEditor("a.cho").contentKey))
-        assertNull(fixture.session.recoveredEditorField(CampfireDestination.SongEditor("b.cho").contentKey))
+        assertNull(fixture.session.fields.recovered(CampfireDestination.SongEditor("a.cho").contentKey))
+        assertNull(fixture.session.fields.recovered(CampfireDestination.SongEditor("b.cho").contentKey))
         assertEquals(emptyList(), fixture.messages)
     }
 
@@ -336,7 +361,7 @@ class EditorSessionTest {
         fixture.session.startRecovery()
         assertFalse(fixture.session.editorDraftRecovery.await())
         runCurrent()
-        assertEquals("[C]Two", fixture.session.recoveredEditorField(CampfireDestination.SongEditor("a.cho").contentKey)?.text?.toString())
+        assertEquals("[C]Two", fixture.session.fields.recovered(CampfireDestination.SongEditor("a.cho").contentKey)?.text?.toString())
         assertEquals("[C]Two", fixture.session.editorDraft.value?.text)
         assertEquals(EditorDraft(fileName = "a.cho", text = "[C]Two"), storedDraft)
         assertEquals(emptyList(), fixture.messages)
@@ -614,7 +639,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", PageTitle(title = "Riverlight", artist = "The Invented Band"))
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n[G]Hello", fixture.session.editorDraft.value?.text)
-        val field = fixture.session.retainedEditorField(editorKey)
+        val field = fixture.session.fields.retained(editorKey)
         assertEquals(TextRange(8, 18), field?.selection)
     }
 
@@ -632,7 +657,7 @@ class EditorSessionTest {
         fixture.session.openNewSongEditor(song, PageTitle(title = "Riverlight Chords @ Site", artist = "The Invented Band"))
         runCurrent()
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n[G]Hello", fixture.session.editorDraft.value?.text)
-        assertEquals(TextRange(8, 18), fixture.session.retainedEditorField(editorKey)?.selection)
+        assertEquals(TextRange(8, 18), fixture.session.fields.retained(editorKey)?.selection)
         assertEquals(true, fixture.session.wholePage.wholePageDraft.value?.startsWith("{title: Riverlight Chords @ Site}"))
     }
 
@@ -710,14 +735,14 @@ class EditorSessionTest {
         val newSongKey = editorKey
         val insertions = answered<EditorImageInsertion>(fixture)
         fixture.session.images.pickImages(newSongKey, EditorImagePlace.Caret) { picked.await() }
-        val field = fixture.session.retainedEditorField(newSongKey)
+        val field = fixture.session.fields.retained(newSongKey)
         fixture.session.saveSongContent(newSongKey, text)
         runCurrent()
         picked.complete(listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))))
         runCurrent()
         assertEquals(listOf("draft-7.png"), insertions.single().names)
         assertEquals(newSongKey, editorKey)
-        assertSame(field, fixture.session.retainedEditorField(newSongKey))
+        assertSame(field, fixture.session.fields.retained(newSongKey))
         val withPicture = "$text\n{image: src=draft-7.png}"
         fixture.session.onEditorTextChanged(editorKey, withPicture)
         fixture.session.saveSongContent(editorKey, withPicture)
@@ -780,7 +805,7 @@ class EditorSessionTest {
         fixture.session.requests.ask(EditorTextEdit(editorKey) { "{title: Song}" })
         fixture.session.openNewSongEditor("{title: Other}", null)
         assertTrue(answered<EditorTextEdit>(fixture).isEmpty())
-        assertEquals("{title: Other}", fixture.session.retainedEditorField(editorKey)?.text?.lines()?.first())
+        assertEquals("{title: Other}", fixture.session.fields.retained(editorKey)?.text?.lines()?.first())
     }
 
     @Test
@@ -1240,14 +1265,299 @@ class EditorSessionTest {
         val restored = fixture()
         restored.session.startRecovery()
         restored.session.editorDraftRecovery.await()
-        assertNull(restored.session.recoveredEditorField(editorKey, markAtSave))
+        assertNull(restored.session.fields.recovered(editorKey, markAtSave))
 
         fixture.session.onEditorTextChanged(editorKey, "[C]Three")
         advanceTimeBy(3.seconds)
         val restoredAfterTyping = fixture()
         restoredAfterTyping.session.startRecovery()
         restoredAfterTyping.session.editorDraftRecovery.await()
-        assertEquals("[C]Three", restoredAfterTyping.session.recoveredEditorField(editorKey, markAtSave)?.text?.toString())
+        assertEquals("[C]Three", restoredAfterTyping.session.fields.recovered(editorKey, markAtSave)?.text?.toString())
+    }
+
+    /**
+     * A run of the app over what the ones before it left on the device, from its start to its end, which nothing of the app's
+     * answers.
+     */
+    private suspend fun TestScope.start(use: suspend Fixture.() -> Unit) {
+        val process = Job()
+        Fixture(CoroutineScope(backgroundScope.coroutineContext + process)).apply {
+            session.startRecovery()
+            session.editorDraftRecovery.await()
+            runCurrent()
+            use()
+        }
+        process.cancel()
+        errors.isOn = false
+        backStack.retainAll { it == CampfireDestination.Songs }
+    }
+
+    private val isEditorOpen get() = backStack.last() is CampfireDestination.SongEditor
+
+    @Test
+    fun `a text the reopened editor fails on is asked about from the next start on whether the app ends or goes on`() = runTest {
+        files["a.cho"] = "[C]One"
+        val endings = listOf<suspend Fixture.() -> Unit>(
+            { },
+            { session.storeEditorDraft() },
+            {
+                advanceTimeBy(1.minutes)
+                session.onEditorTextChanged(editorKey, "[C]Two")
+                session.storeEditorDraft()
+                advanceTimeBy(1.minutes)
+            },
+        )
+        listOf("a.cho", CampfireDestination.SongEditor.NEW_SONG_FILE_NAME).forEach { fileName ->
+            endings.forEach { goOn ->
+                storedDraft = EditorDraft(fileName = fileName, text = "[C]Two")
+                start {
+                    assertTrue(isEditorOpen)
+                    errors.onError()
+                    goOn()
+                }
+                repeat(3) {
+                    start {
+                        assertFalse(isEditorOpen)
+                        assertEquals("[C]Two", session.reopening.setAside.value?.text)
+                        session.storeEditorDraft()
+                        advanceTimeBy(1.minutes)
+                    }
+                    assertEquals("[C]Two", storedDraft?.text)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `an ending without an error reopens the editor however soon and often it comes and on a full disk too`() = runTest {
+        files["a.cho"] = "[C]One"
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two")
+        listOf(false, true).forEach { isFull ->
+            isDraftWriteFailing = isFull
+            repeat(3) { start { assertEquals("[C]Two", session.editorDraft.value?.text) } }
+            start { session.storeEditorDraft() }
+            start { assertTrue(isEditorOpen) }
+        }
+    }
+
+    @Test
+    fun `an error says nothing of a text that was not reopened or whose editor was left`() = runTest {
+        files["a.cho"] = "[C]One"
+        start {
+            songTextStore.loadSongContent("a.cho")
+            runCurrent()
+            openEditor("a.cho")
+            session.onEditorTextChanged(editorKey, "[C]Two")
+            advanceTimeBy(2.seconds)
+            errors.onError()
+        }
+        start {
+            assertTrue(isEditorOpen)
+            session.leaveEditorWithoutSaving()
+            errors.onError()
+        }
+        assertFalse(errors.hasSeenError)
+    }
+
+    @Test
+    fun `an editor an ended process is restored on keeps its text on a full disk and after an error`() = runTest {
+        files["a.cho"] = "[C]One"
+        listOf(false, true).forEach { hasFailed ->
+            storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = hasFailed)
+            if (hasFailed) {
+                errors.isOn = true
+                errors.onError()
+            }
+            isDraftWriteFailing = true
+            backStack += CampfireDestination.SongEditor(fileName = "a.cho")
+            start {
+                assertTrue(isEditorOpen)
+                assertNull(session.reopening.setAside.value)
+                session.onEditorTextChanged(editorKey, "[C]Newer")
+                isDraftWriteFailing = false
+                session.storeEditorDraft()
+            }
+            assertEquals("[C]Newer", storedDraft?.text)
+        }
+    }
+
+    @Test
+    fun `an error on a full disk is not forgotten before the text is set aside on the device`() = runTest {
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two")
+        start { errors.onError() }
+        isDraftWriteFailing = true
+        repeat(2) { start { assertEquals("[C]Two", session.reopening.setAside.value?.text) } }
+        isDraftWriteFailing = false
+        start { assertFalse(isEditorOpen) }
+        assertFalse(errors.hasSeenError)
+        assertEquals(true, storedDraft?.isSetAside)
+    }
+
+    @Test
+    fun `an error in reading the text keeps it as one set aside`() = runTest {
+        val draft = EditorDraft(fileName = "a.cho", text = "[C]Two")
+        val reopening = EditorReopening(scope = backgroundScope, errors = errors, store = { true })
+        assertTrue(reopening.mayReopen(draft))
+        reopening.onReopening(draft)
+        errors.onError()
+        assertTrue(errors.hasSeenError)
+        assertEquals(draft.copy(isSetAside = true), reopening.draftToStore(unsaved = null))
+    }
+
+    @Test
+    fun `a text set aside is opened when asked and asked about again after another error and gone once deleted`() = runTest {
+        files["a.cho"] = "[C]One"
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true)
+        start {
+            dialogHost.showDialog(DialogType.SetAsideDraft)
+            session.openSetAsideDraft()
+            runCurrent()
+            assertEquals("[C]Two", session.editorDraft.value?.text)
+            assertNull(session.reopening.setAside.value)
+            session.onEditorTextChanged(editorKey, "[C]Three")
+            advanceTimeBy(2.seconds)
+        }
+        assertEquals("[C]Three", storedDraft?.text)
+        start {
+            assertEquals("[C]Three", session.editorDraft.value?.text)
+            errors.onError()
+        }
+        start {
+            assertEquals("[C]Three", session.reopening.setAside.value?.text)
+            session.reopening.delete()
+            runCurrent()
+        }
+        assertNull(storedDraft)
+        assertEquals("[C]One", files["a.cho"])
+    }
+
+    @Test
+    fun `the editor of a song whose text is set aside asks about it rather than showing the file`() = runTest {
+        files["a.cho"] = "[C]One"
+        storedDraft = EditorDraft(fileName = "b.cho", text = "[G]Two", isSetAside = true, setAside = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true))
+        start {
+            session.openEditor("a.cho")
+            assertFalse(isEditorOpen)
+            assertEquals(DialogType.SetAsideDraft, dialogHost.visibleDialog.value)
+            session.openSetAsideDraft()
+            runCurrent()
+            assertEquals("[C]Two", session.editorDraft.value?.text)
+            assertEquals("[G]Two", session.reopening.setAside.value?.text)
+            session.leaveEditorWithoutSaving()
+            session.openEditor("c.cho")
+            assertTrue(isEditorOpen)
+        }
+    }
+
+    @Test
+    fun `a shared song waits for the text set aside to be opened and left`() = runTest {
+        files["a.cho"] = "[C]One"
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true)
+        start {
+            dialogHost.showDialog(DialogType.SetAsideDraft)
+            settle()
+            val sharedSong = backgroundScope.launch {
+                importReportState().awaitNothingInTheWay()
+                session.openNewSongEditor("{title: Shared}", null)
+            }
+            settle()
+            readDuration = 1.seconds
+            session.openSetAsideDraft()
+            session.openSetAsideDraft()
+            settle()
+            assertEquals(DialogType.SetAsideDraft, dialogHost.visibleDialog.value)
+            advanceTimeBy(2.seconds)
+            settle()
+            assertNull(dialogHost.visibleDialog.value)
+            assertEquals("[C]Two", session.editorDraft.value?.text)
+            assertEquals(1, backStack.count { it is CampfireDestination.SongEditor })
+            assertTrue(errors.isOn)
+            assertFalse(sharedSong.isCompleted)
+            session.leaveEditorWithoutSaving()
+            settle()
+            sharedSong.join()
+            assertTrue("{title: Shared}" in session.editorDraft.value?.text.orEmpty())
+        }
+    }
+
+    @Test
+    fun `a question closed while its text is being read keeps the text set aside`() = runTest {
+        files["a.cho"] = "[C]One"
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true)
+        start {
+            dialogHost.showDialog(DialogType.SetAsideDraft)
+            readDuration = 1.seconds
+            session.openSetAsideDraft()
+            runCurrent()
+            dialogHost.dismissDialog()
+            advanceTimeBy(2.seconds)
+            assertFalse(isEditorOpen)
+            assertFalse(errors.isOn)
+            assertEquals("[C]Two", session.reopening.setAside.value?.text)
+        }
+        assertEquals("[C]Two", storedDraft?.text)
+    }
+
+    private fun TestScope.settle() {
+        Snapshot.sendApplyNotifications()
+        runCurrent()
+    }
+
+    /** What an import waits behind, over the same dialogs, editor, and back stack. */
+    private fun Fixture.importReportState() = ImportReportState(
+        scope = scope,
+        dialogHost = dialogHost,
+        backStack = backStack,
+        updateBackStack = { backStack.it() },
+        songTexts = songTextStore.songTexts,
+        editorDraft = session.editorDraft,
+        hasUnsavedEditorText = session::hasUnsavedEditorText,
+        onWaitingForEditor = {},
+    )
+
+    @Test
+    fun `a text set aside follows its song’s rename and goes with its deletion`() = runTest {
+        storedDraft = EditorDraft(fileName = "b.cho", text = "[G]Two", isSetAside = true, setAside = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true))
+        start {
+            session.reopening.followSongRename("a.cho", "c.cho")
+            runCurrent()
+            assertEquals(listOf("b.cho", "c.cho"), storedDraft?.all?.map { it.fileName }?.toList())
+            session.openEditor("c.cho")
+            assertFalse(isEditorOpen)
+            session.reopening.onSongDeleted("c.cho")
+            runCurrent()
+        }
+        assertEquals(listOf("b.cho"), storedDraft?.all?.map { it.fileName }?.toList())
+    }
+
+    @Test
+    fun `every text set aside goes with the library`() = runTest {
+        storedDraft = EditorDraft(fileName = "b.cho", text = "[G]Two", isSetAside = true, setAside = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true))
+        start { session.reopening.deleteAll() }
+        assertNull(storedDraft)
+    }
+
+    @Test
+    fun `what is typed in another song keeps the text set aside and the pictures of both`() = runTest {
+        files["b.cho"] = "[G]Other"
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two\n{image: draft-1.png}", isSetAside = true)
+        draftImages += "draft-1.png"
+        start {
+            songTextStore.loadSongContent("b.cho")
+            runCurrent()
+            openEditor("b.cho")
+            session.onEditorTextChanged(editorKey, "[G]Others\n{image: draft-2.png}")
+            advanceTimeBy(1.minutes)
+            assertEquals(setOf("draft-1.png", "draft-2.png"), heldImages)
+            assertEquals(listOf("b.cho", "a.cho"), storedDraft?.all?.map { it.fileName }?.toList())
+        }
+        start {
+            assertEquals("b.cho", session.editorDraft.value?.fileName)
+            session.leaveEditorWithoutSaving()
+            advanceTimeBy(1.minutes)
+            assertTrue("draft-1.png" in draftImages)
+        }
+        assertEquals(listOf("a.cho" to true), storedDraft?.all?.map { it.fileName to it.isSetAside }?.toList())
     }
 
     /** The editor on [fileName], loaded, with the stored draft following it as it does from every start on. */

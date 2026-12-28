@@ -45,7 +45,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
  * and song defaults - into the file (its attachments' sheet only opened here, written by `SongAttachmentEditing`), or into the editor's text where the editor is what they were opened from.
  *
  * @param editorNotation The notation the editor's field is written in, see `EditorSession.editorNotation`.
- * @param retainedEditorField The open editor's field, see `EditorSession.retainedEditorField`.
+ * @param retainedEditorField The open editor's field, see `EditorFields`.
  * @param editorDraft The open editor's text as it last reported it.
  * @param emitEditorTextEdit Hands an edit to the open editor, see `EditorSession.requests`.
  */

@@ -50,8 +50,10 @@ fun installProcessLog(directory: File) {
     val marker = File(directory, CRASH_MARKER_NAME)
     crashMarker = marker
     isCrashPending = marker.exists()
+    errorNote = File(directory, ERROR_NOTE_NAME)
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+        ProcessErrorWatch.onUncaughtError()
         try {
             marker.createNewFile()
             System.err.println("Uncaught exception on ${thread.name}")
@@ -86,6 +88,23 @@ actual fun forgetPendingCrashReport() {
 }
 
 private const val CRASH_MARKER_NAME = "campfire.crash"
+
+private var errorNote: File? = null
+
+internal actual fun writeErrorNote() {
+    try {
+        errorNote?.createNewFile()
+    } catch (_: Throwable) {
+    }
+}
+
+internal actual fun hasErrorNote() = errorNote?.exists() == true
+
+internal actual fun forgetErrorNote() {
+    errorNote?.delete()
+}
+
+private const val ERROR_NOTE_NAME = "campfire.editor-error"
 
 actual fun readProcessLog(): String? {
     val writer = installedWriter ?: return null

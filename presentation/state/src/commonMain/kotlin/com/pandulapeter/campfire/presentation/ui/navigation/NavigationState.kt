@@ -43,6 +43,9 @@ fun NavigationState.withoutDisabledFeatures(features: FeatureSwitches): Navigati
     )
 }
 
+/** This state on the screen under its editor, where it has one. */
+internal fun NavigationState.withoutEditor() = copy(backStack = backStack.takeWhile { it !is CampfireDestination.SongEditor })
+
 /**
  * This back stack on the home screen the switches leave ([CampfireDestination.TopLevel.home]) in place of whatever its
  * bottom is, and cut short at the first screen above it of a feature switched off. The bottom of a stack is only ever

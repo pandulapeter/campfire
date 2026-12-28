@@ -103,7 +103,6 @@ class Navigator(
     val metronomeScrollPosition = ScrollPosition()
     val backingScrollPosition = ScrollPosition()
     val tunerScrollPosition = ScrollPosition()
-
     val settingsSession = SettingsSession(savedStateStore)
 
     /**
@@ -125,9 +124,8 @@ class Navigator(
      * The page the onboarding is on, kept here rather than in the screen so that every way back - the desktop's Escape
      * included, which [navigateBack] answers from outside the composition - steps back through the pages before it leaves
      * the screen ([isOnboardingBackToPreviousStep]). It is kept in [savedStateStore] with the back stack, so a process
-     * the system ends behind the onboarding comes back on the page it was left on: on Android that is how the Dropbox
-     * page shows how a consent answered after the browser outlived the app went, and the answers themselves are in the
-     * preferences already.
+     * the system ends behind the onboarding comes back on the page it was left on: on Android that is how the Dropbox page
+     * shows how a consent answered after the browser outlived the app went. The answers are in the preferences already.
      */
     var onboardingStep by mutableStateOf(savedStateStore.restore<OnboardingStep>(ONBOARDING_STEP_KEY) ?: OnboardingStep.entries.first())
         private set
@@ -135,6 +133,9 @@ class Navigator(
     /** Whether a way back out of the onboarding goes to its previous page rather than leaving it, see [onboardingStep]. */
     val isOnboardingBackToPreviousStep
         get() = backStack.lastOrNull() is CampfireDestination.Onboarding && previousOnboardingStep(onboardingStep, onboardingSteps()) != null
+
+    /** Whether an unsaved text waits for an answer, which an editor opened by an address would hide, see `EditorReopening`. */
+    var isEditorWithheld: () -> Boolean = { false }
 
     val playback = ScreenPlayback()
     val songFullscreen = SongFullscreen(backStack)
@@ -276,17 +277,16 @@ class Navigator(
 
     /**
      * Takes the user to [state] in one step, which is how the web build follows an address it was opened on or the
-     * browser's Forward button. Refused, returning false, while the editor holds unsaved text: nothing but the
-     * editor's own ways out may take that text off the screen, and those ask first. A search it opens is reopened on the
-     * text its field still holds, since this is stepping back to a place rather than asking anything new. A screen of a
-     * feature switched off is cut off with everything above it ([withoutDisabledFeatures]), so an address naming one
-     * opens what is under it, and the browser's address is then written over with that.
+     * browser's Forward button. Refused, returning false, while the editor holds unsaved text: only the editor's own ways
+     * out, which ask first, may take that off the screen. A search it opens is reopened on the text its field still holds,
+     * since this steps back to a place rather than asks anything new. A screen of a feature switched off is cut off with
+     * everything above it ([withoutDisabledFeatures]), as is an editor while [isEditorWithheld], so an address naming one opens
+     * what is under it, and the browser's address is then written over with that.
      */
     fun restoreNavigationState(state: NavigationState): Boolean {
         if (hasUnsavedEditorText()) return false
-        // Read from the repository's own state, which the launch has waited for, rather than from userPreferences,
-        // which may not have caught up with the read yet.
-        val allowedState = state.withoutDisabledFeatures(FeatureSwitches.of(userPreferences()))
+        // The repository's own state, which the launch has waited for: the view model's copy may not have caught up yet.
+        val allowedState = state.withoutDisabledFeatures(FeatureSwitches.of(userPreferences())).let { if (isEditorWithheld()) it.withoutEditor() else it }
         settingsCategory = allowedState.settingsCategory
         listOf(songsSearch() to allowedState.isSongsSearchOpen, setlistsSearch() to allowedState.isSetlistsSearchOpen).forEach { (search, isOpen) ->
             if (isOpen != search.isOpen.value) if (isOpen) search.reopen() else search.close()

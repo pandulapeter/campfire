@@ -107,4 +107,6 @@ reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes 
   in other paths. Song names stay: they make a report readable, and a hash of a known song's name is no secret.
 - **Crashes**: an uncaught exception leaves `campfire.crash` beside the log (JVM, iOS); the next launch asks once
   (`FirstRunController.offerCrashReport`, waiting like What's new), and either answer forgets it. Never on the web,
-  whose uncaught errors are mostly not the app's and do not end it.
+  whose uncaught errors are mostly not the app's and do not end it. One seen while the editor is open on a reopened draft
+  leaves `campfire.editor-error` too (`ProcessErrorWatch`; on the web a `localStorage` key, an extension's error counted
+  for the app's, which only makes the next start ask).

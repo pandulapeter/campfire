@@ -100,6 +100,7 @@ fun installProcessLog() {
     installedWriter = writer
     crashMarkerPath = "$directory/campfire.crash"
     isCrashPending = access("$directory/campfire.crash", F_OK) == 0
+    errorNotePath = "$directory/campfire.editor-error"
     NSThread {
         forward(readEnd = readEnd, console = console, writer = writer)
         readerEnded.lock()
@@ -109,6 +110,7 @@ fun installProcessLog() {
     }.start()
     var previousHook: ((Throwable) -> Unit)? = null
     previousHook = setUnhandledExceptionHook { throwable ->
+        ProcessErrorWatch.onUncaughtError()
         val text = "Uncaught exception: ${throwable.stackTraceToString()}\n"
         console.writeText(text)
         withLock { writer.append(text.encodeToByteArray()) }
@@ -158,6 +160,18 @@ actual fun hasPendingCrashReport() = isCrashPending
 actual fun forgetPendingCrashReport() {
     isCrashPending = false
     crashMarkerPath?.let { remove(it) }
+}
+
+private var errorNotePath: String? = null
+
+internal actual fun writeErrorNote() {
+    errorNotePath?.let { path -> fopen(path, "w")?.let(::fclose) }
+}
+
+internal actual fun hasErrorNote() = errorNotePath?.let { access(it, F_OK) == 0 } == true
+
+internal actual fun forgetErrorNote() {
+    errorNotePath?.let { remove(it) }
 }
 
 actual fun readProcessLog(): String? {

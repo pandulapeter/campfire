@@ -62,6 +62,13 @@ class EditorDraftLocalSourceTest {
     }
 
     @Test
+    fun `a draft reopened before and the one set aside under it are read back`() = runBlocking {
+        val draft = EditorDraft(fileName = "a.cho", text = "text", isSetAside = true, setAside = EditorDraft(fileName = "b.cho", text = "other", isSetAside = true))
+        localSource.saveEditorDraft(draft)
+        assertEquals(draft, localSource.loadEditorDraft())
+    }
+
+    @Test
     fun `saving no draft removes the file, and does not mind there being none`() = runBlocking {
         localSource.saveEditorDraft(null)
         localSource.saveEditorDraft(EditorDraft(fileName = "a.cho", text = "text"))

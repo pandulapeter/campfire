@@ -52,7 +52,7 @@
   (`EditorFieldSaver`; the field's own saver stores undo history with the document twice per transposition); the back
   stack only up to 100,000 characters of JSON (`MAX_SAVED_BACK_STACK_LENGTH`), so a huge setlist restores one screen
   short; search fields cap at 100 characters (`MAX_SEARCH_QUERY_LENGTH`, pickers included).
-- The editor field (undo included) survives configuration changes via the view model (`retainEditorField`). A long
+- The editor field (undo included) survives configuration changes via the view model (`EditorFields`). A long
   document from a killed process takes its text from the draft, as any does whose draft was written after the state
   was saved (`storedDraftMark`); only if that is missing too does it open on the file, with a snackbar.
 - **Editor draft**, for when no process is restored (iOS, desktop, web, a swiped-away Android task, a crash): written
@@ -60,7 +60,11 @@
   once nothing is unsaved. Every write takes what is unsaved as it begins (`EditorDraftStore`), never a text handed to it, so none
   brings back a saved or discarded one. A write that fails is silent. On desktop quit it is settled before the process ends
   (`settleSynchronizationBeforeExit`). A start that finds it reopens the editor on it behind the launch screen with a
-  snackbar, or hands it to a restored editor (`recoveredEditorField`); kept while it holds unsaved text.
+  snackbar, or hands it to a restored editor (`EditorFields.recovered`); kept while it holds unsaved text.
+  After an uncaught error seen in an editor reopened so, whether the app ended by it or went on, the next start opens the
+  songs and asks (`EditorReopening`), so that a text the editor fails on never traps anybody. Any other ending reopens it
+  however soon it came, an editor a stack is restored with always keeps its text, and while a text waits for its answer no
+  address opens an editor and its own song's editor asks instead.
 - Confirmations, the export screen, and the tuner are never reopened.
 - `NavigationState` is where the user is beyond the stack (searches, settings category, each details screen's page);
   `restoreNavigationState` applies it in one step and refuses while the editor holds unsaved text.

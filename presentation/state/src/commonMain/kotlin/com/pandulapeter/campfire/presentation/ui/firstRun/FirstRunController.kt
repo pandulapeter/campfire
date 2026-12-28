@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.firstRun
 
+import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
@@ -116,6 +118,16 @@ class FirstRunController(
         }
     }.asState(scope, null)
 
+    /** Called once, as the app starts. [setAsideDraft] is the editor's text that waits for an answer, see `EditorReopening`. */
+    fun start(setAsideDraft: StateFlow<EditorDraft?>) {
+        scope.launch { plantDemoLibraryOnFirstRun() }
+        scope.launch { showWhatsNewOnVersionChange() }
+        scope.launch {
+            offerCrashReport()
+            offerSetAsideDraft(setAsideDraft)
+        }
+    }
+
     /**
      * The songs the app is shipped with, put into the library the way any other batch of files is. The settings
      * screen offers this for as long as they are not all there, so the same action both plants them and puts back
@@ -158,7 +170,7 @@ class FirstRunController(
      * The same write marks the onboarding as owed ([UserPreferences.isOnboardingPending]), and every later start that
      * finds it still owed opens it again, since an app ended in the middle of the onboarding has not been set up.
      */
-    suspend fun plantDemoLibraryOnFirstRun() {
+    private suspend fun plantDemoLibraryOnFirstRun() {
         try {
             if (isFirstLaunch.await()) {
                 // Waited for rather than raced: what is being asked is whether the library is empty, and every
@@ -345,7 +357,7 @@ class FirstRunController(
      * Keeping every introduced version also makes rolling back and returning to a version silent.
      * An empty release message without a card is recorded at once, so a small release introduces nothing.
      */
-    suspend fun showWhatsNewOnVersionChange() {
+    private suspend fun showWhatsNewOnVersionChange() {
         if (isFirstLaunch.await()) return
         val preferences = userPreferencesState.first { it !is DataState.Loading }.data ?: return
         if (CAMPFIRE_VERSION_NAME in preferences.seenWhatsNewVersions) return
@@ -369,12 +381,27 @@ class FirstRunController(
      * screen with nothing in front of it, as What's new waits. A question another dialog took the place of is asked at
      * the next launch, since only an answer forgets the crash.
      */
-    suspend fun offerCrashReport() {
+    private suspend fun offerCrashReport() {
         if (!hasPendingCrashReport()) return
         awaitAppOnScreen()
         awaitNothingInFront()
         dialogHost.showIfNoneIsShown(DialogType.SendProcessLog(isAfterCrash = true))
     }
+
+    /**
+     * Asks what becomes of the text [setAside], after a crash's own question, and once no editor is open. Where it is closed
+     * without an answer, the next start asks again.
+     */
+    private suspend fun offerSetAsideDraft(setAside: StateFlow<EditorDraft?>) {
+        awaitAppOnScreen()
+        while (setAside.value != null) {
+            snapshotFlow { hasEditor }.first { !it }
+            awaitNothingInFront()
+            if (setAside.value != null && !hasEditor && dialogHost.showIfNoneIsShown(DialogType.SetAsideDraft)) return
+        }
+    }
+
+    private val hasEditor get() = backStack.any { it is CampfireDestination.SongEditor }
 
     private suspend fun awaitNothingInFront() {
         combine(dialogHost.visibleDialog, importController.isImporting, importReport, importController.queuedImportCount) { dialog, isImporting, report, queuedImportCount ->

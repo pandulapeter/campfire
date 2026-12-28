@@ -1479,6 +1479,8 @@
     <string name="song_editor_save_failed">Impossibile salvare la canzone</string>
     <string name="song_editor_draft_lost">Impossibile ripristinare le modifiche non salvate</string>
     <string name="song_editor_draft_restored">Le modifiche non salvate sono state ripristinate</string>
+    <string name="song_editor_set_aside_text">Qualcosa è andato storto l\'ultima volta che l\'editor era aperto con modifiche non salvate, quindi sono state messe da parte. Vuoi riaprirle?</string>
+    <string name="song_editor_set_aside_open">Apri</string>
     <string name="song_editor_backing_made">È stata creata una base dagli accordi della canzone. Ascoltala, poi salva per conservarla.</string>
     <string name="song_editor_file_gone">Il file di questa canzone non è più nella libreria. Salva per rimetterlo.</string>
     <string name="song_editor_untitled">Dai un titolo alla canzone per salvarla</string>

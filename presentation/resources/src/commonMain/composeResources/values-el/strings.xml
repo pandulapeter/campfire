@@ -1479,6 +1479,8 @@
     <string name="song_editor_save_failed">Δεν ήταν δυνατή η αποθήκευση του τραγουδιού</string>
     <string name="song_editor_draft_lost">Δεν ήταν δυνατή η ανάκτηση των μη αποθηκευμένων αλλαγών</string>
     <string name="song_editor_draft_restored">Οι μη αποθηκευμένες αλλαγές ανακτήθηκαν</string>
+    <string name="song_editor_set_aside_text">Κάτι πήγε στραβά την τελευταία φορά που ο επεξεργαστής ήταν ανοιχτός με μη αποθηκευμένες αλλαγές, γι’ αυτό μπήκαν στην άκρη. Θέλεις να τις ανοίξεις ξανά;</string>
+    <string name="song_editor_set_aside_open">Άνοιγμα</string>
     <string name="song_editor_backing_made">Δημιουργήθηκε συνοδεία από τις συγχορδίες του τραγουδιού. Άκουσέ την και μετά κάνε αποθήκευση για να την κρατήσεις.</string>
     <string name="song_editor_file_gone">Το αρχείο του τραγουδιού δεν υπάρχει πια στη βιβλιοθήκη. Αποθήκευσε για να επανέλθει.</string>
     <string name="song_editor_untitled">Δώσε έναν τίτλο στο τραγούδι για να το αποθηκεύσεις</string>

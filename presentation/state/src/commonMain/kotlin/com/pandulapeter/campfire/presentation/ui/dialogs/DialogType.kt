@@ -309,6 +309,9 @@ sealed interface DialogType {
      * `Navigator.navigateBack`.
      */
     data object UnsavedChanges : DialogType
+
+    /** What becomes of the unsaved text the editor failed on, which no start reopens by itself (`EditorReopening`). */
+    data object SetAsideDraft : DialogType
     /** Asked before drawing on a song ends with strokes the reader has not saved; [onAnswered] is told whether to save them. */
     data class UnsavedDrawing(val onAnswered: (isSaved: Boolean) -> Unit) : DialogType
     /**

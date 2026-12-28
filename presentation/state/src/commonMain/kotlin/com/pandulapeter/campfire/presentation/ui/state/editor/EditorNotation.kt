@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.EDITOR_NOTATION_KEY
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 
 /**
  * The notation the editor's field is typed in: the reader's own as the first editor is opened, held until none is left. The
@@ -22,12 +24,14 @@ import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion
  * It is kept in [savedStateStore] too: an Android process restored on the editor has its field in the notation of the process
  * before it, while the preference that arrived in that one is on the disk already.
  *
+ * @param arePreferencesLoaded Whether [preferences] have been read, see [awaitPreferences].
  * @param preferences The preferences as the repository last read them, rather than a copy that may lag behind the change of
  *   the stack that opens an editor.
  */
 class EditorNotation(
     private val backStack: List<CampfireDestination>,
     private val savedStateStore: SavedStateStore,
+    private val arePreferencesLoaded: StateFlow<Boolean>,
     private val preferences: () -> UserPreferences?,
 ) {
     private val hasEditor get() = backStack.any { it is CampfireDestination.SongEditor }
@@ -47,6 +51,11 @@ class EditorNotation(
      * half typed would leave every number with nothing to count from (see [UserPreferences.Notation.forTyping]).
      */
     val current get() = held ?: preferred ?: UserPreferences.Notation.STANDARD
+
+    /** Waited for before a file's text is converted for an editor not open yet: only the preferences name its notation. */
+    suspend fun awaitPreferences() {
+        arePreferencesLoaded.first { it }
+    }
 
     private val preferred get() = preferences()?.chordSpelling?.notation?.forTyping
 

@@ -220,9 +220,10 @@ class ImportReportState(
      */
     suspend fun awaitNothingInTheWay(isWaitSaid: Boolean = false) {
         if (isWaitSaid && isUnsavedEditorOpen(backStack, hasUnsavedEditorText)) onWaitingForEditor()
-        combine(dialogHost.visibleDialog, editorDraft, songTexts, snapshotFlow { backStack.toList() }) { dialog, _, _, stack ->
-            dialog == null && !isUnsavedEditorOpen(stack, hasUnsavedEditorText) &&
-                stack.none { it is CampfireDestination.Onboarding }
+        // The stack as it is now: the flow only tells that it changed, which it does after a dialog that closed with the change.
+        combine(dialogHost.visibleDialog, editorDraft, songTexts, snapshotFlow { backStack.toList() }) { dialog, _, _, _ ->
+            dialog == null && !isUnsavedEditorOpen(backStack, hasUnsavedEditorText) &&
+                backStack.none { it is CampfireDestination.Onboarding }
         }.first { it }
     }
 

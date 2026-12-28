@@ -96,7 +96,7 @@ fun SongEditorScreen(
                 null
             } else {
                 holders.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf)
-                    ?: holders.editorSession.retainedEditorField(destination.contentKey)?.let { "" }
+                    ?: holders.editorSession.fields.retained(destination.contentKey)?.let { "" }
             }
         )
     }

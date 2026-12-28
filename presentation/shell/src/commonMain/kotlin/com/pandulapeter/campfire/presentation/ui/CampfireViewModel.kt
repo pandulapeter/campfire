@@ -72,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.soundLifetimeOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.SavedDialogRestorer
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
+import com.pandulapeter.campfire.presentation.ui.platform.ProcessErrorWatch
 import com.pandulapeter.campfire.presentation.ui.platform.requestLibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncConsentOrigins
@@ -255,6 +256,7 @@ class CampfireViewModel(
             spreadTheWordController.onTransitionEnded()
         },
     ).apply {
+        isEditorWithheld = { editorSession.reopening.setAside.value != null }
         addOnBackStackChanged { _, stack -> modeEndings.onBackStackChanged(stack) }
         addOnBackStackChanged(soundLifetime::onBackStackChanged)
         addOnBackStackChanged(randomPicksDraw::onBackStackChanged)
@@ -328,7 +330,7 @@ class CampfireViewModel(
         songTextStore = songTextStore,
         songRenderer = songRenderer,
         editorNotation = { editorSession.editorNotation },
-        retainedEditorField = { editorSession.retainedEditorField(it) },
+        retainedEditorField = { editorSession.fields.retained(it) },
         editorDraft = { editorSession.editorDraft.value },
         emitEditorTextEdit = { editorSession.requests.ask(it) },
         setChordProTag = setChordProTag,
@@ -350,9 +352,9 @@ class CampfireViewModel(
         songTextStore = songTextStore,
         songRenderer = songRenderer,
         backStack = navigator.backStack,
-        notation = EditorNotation(navigator.backStack, savedStateStore) { preferencesController.userPreferencesState.value.data },
-        arePreferencesLoaded = preferencesController.arePreferencesLoaded,
+        notation = EditorNotation(navigator.backStack, savedStateStore, preferencesController.arePreferencesLoaded) { preferencesController.userPreferencesState.value.data },
         useCases = editorUseCases,
+        errors = ProcessErrorWatch,
         images = editorUseCases.imagesFor(scope = viewModelScope, messageSink = messageSink, pictureWork = pictureWork),
         updateBackStack = { navigator.updateBackStack(update = it) },
         isSongShownOnTop = navigator::isSongShownOnTop,
@@ -439,7 +441,7 @@ class CampfireViewModel(
         launchFileTransfer = { exportController.launchFileTransfer(it) },
         isLeaving = { isLeaving },
         work = importWork,
-        deleteLibrary = deleteLibrary,
+        deleteLibrary = { deleteLibrary().also { editorSession.reopening.deleteAll() } },
     )
 
     internal val followedLinksController: FollowedLinksController = followedLinksController(followedLinksUseCases)
@@ -465,7 +467,7 @@ class CampfireViewModel(
         duplicateSongDialog = songMetadataEditing::duplicateSongDialog,
         openEditor = { fileName, shouldStartInsideFirstSection -> editorSession.openEditor(fileName, shouldStartInsideFirstSection) },
         followPlayingRename = { from, to -> metronomeController.followSongRename(from, to); overrides.followSongRename(from, to) },
-        followScreensRename = navigator::followSongRename,
+        followScreensRename = { from, to -> navigator.followSongRename(from, to); editorSession.reopening.followSongRename(from, to) },
         awaitInLibrary = { fileName -> libraryState.songsByFileName.first { fileName in it } },
         followReportedFileNames = importReportState::followReportedFileNames,
         getSongContent = getSongContent,
@@ -623,9 +625,7 @@ class CampfireViewModel(
     init {
         navigator.addOnBackStackChanged { _, stack -> firstRunController.onBackStackChanged(stack) }
         navigator.addOnBackStackChanged(spreadTheWordController::onBackStackChanged)
-        viewModelScope.launch { firstRunController.plantDemoLibraryOnFirstRun() }
-        viewModelScope.launch { firstRunController.showWhatsNewOnVersionChange() }
-        viewModelScope.launch { firstRunController.offerCrashReport() }
+        firstRunController.start(setAsideDraft = editorSession.reopening.setAside)
         viewModelScope.logBreadcrumbs(
             navigator = navigator,
             dialogHost = dialogHost,

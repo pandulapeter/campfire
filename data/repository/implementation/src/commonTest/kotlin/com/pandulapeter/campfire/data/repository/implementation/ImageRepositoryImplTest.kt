@@ -309,13 +309,13 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `on launch the draft keeps only the pictures its saved text names - which the library keeps too`() = runTest {
+    fun `on launch the draft keeps only the pictures its saved text and the one set aside name - which the library keeps too`() = runTest {
         val other = Sha256.hashToHex(OTHER).take(16) + ".png"
         local.shelves.getValue(ImageShelf.DRAFT)[NAME] = PHOTO
         local.shelves.getValue(ImageShelf.DRAFT)[other] = OTHER
         local.shelves.getValue(ImageShelf.LIBRARY)[other] = OTHER
-        val draftText = "{title: Draft}\n{image: src=$NAME}\n{image: src=$other}"
-        repository(draft = EditorDraft(fileName = "draft.cho", text = draftText)).holdPickedAttachments(emptySet())
+        val setAside = EditorDraft(fileName = "aside.cho", text = "{image: src=$other}", isSetAside = true)
+        repository(draft = EditorDraft(fileName = "draft.cho", text = "{title: Draft}\n{image: src=$NAME}", setAside = setAside)).holdPickedAttachments(emptySet())
         runCurrent()
 
         assertEquals(setOf(NAME, other), local.shelves.getValue(ImageShelf.DRAFT).keys)

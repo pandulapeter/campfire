@@ -15,9 +15,17 @@ package com.pandulapeter.campfire.data.model.song
  * @property startingTextHash The [songTextHash] of what the file held when the typing started, by which a Save tells whether
  *   somebody else has changed the file since. Null where nothing says: a song with no file, and a draft from a version
  *   that did not keep it.
+ * @property isSetAside Whether no start reopens the editor on the text by itself, since the last one that did saw an error: the
+ *   user is asked instead.
+ * @property setAside The draft nobody has answered for yet, kept beside what was typed since.
  */
 data class EditorDraft(
     val fileName: String,
     val text: String,
     val startingTextHash: String? = null,
-)
+    val isSetAside: Boolean = false,
+    val setAside: EditorDraft? = null,
+) {
+    /** This one and every one [setAside] under it. */
+    val all get() = generateSequence(this) { it.setAside }
+}

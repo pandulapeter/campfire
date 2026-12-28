@@ -41,7 +41,6 @@ import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
-import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.domain.api.importing.DownloadImportFileUseCase
 import com.pandulapeter.campfire.domain.api.importing.DownloadSharedLinkUseCase
 import com.pandulapeter.campfire.domain.api.importing.ApplyImportUseCase
@@ -299,9 +298,7 @@ class ImportControllerQueueTest {
             launchFileTransfer = { null },
             isLeaving = { isLeaving },
             work = work,
-            deleteLibrary = object : DeleteLibraryUseCase {
-                override suspend fun invoke() = Unit
-            },
+            deleteLibrary = {},
         )
         beforeQueue()
         controller.startQueue(CompletableDeferred(Unit))

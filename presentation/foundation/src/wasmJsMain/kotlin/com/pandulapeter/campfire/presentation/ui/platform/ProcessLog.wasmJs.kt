@@ -25,6 +25,7 @@ import kotlin.js.ExperimentalWasmJsInterop
  */
 fun installProcessLog() {
     if (installedWriter != null) return
+    onUncaughtError(ProcessErrorWatch::onUncaughtError)
     val writer = ProcessLogWriter(
         store = LocalStorageProcessLogStore(),
         maxBytes = PROCESS_LOG_MAX_BYTES,
@@ -41,6 +42,16 @@ actual fun readProcessLog(): String? = installedWriter?.read()?.decodeToString()
 actual fun hasPendingCrashReport() = false
 
 actual fun forgetPendingCrashReport() = Unit
+
+internal actual fun writeErrorNote() {
+    store(ERROR_NOTE_KEY, "1")
+}
+
+internal actual fun hasErrorNote() = loadStored(ERROR_NOTE_KEY) != null
+
+internal actual fun forgetErrorNote() = removeStored(ERROR_NOTE_KEY)
+
+private const val ERROR_NOTE_KEY = "campfire-editor-error"
 
 private class LocalStorageProcessLogStore : ProcessLogStore {
     private var current = StringBuilder(loadStored(CURRENT_KEY).orEmpty())
@@ -122,6 +133,13 @@ private fun captureConsole(onText: (String) -> Unit): Unit = js(
     }""",
 )
 
+/**
+ * Calls [block] at every error thrown and not caught. An event with no error in it is the browser's own (a `ResizeObserver` one
+ * loop late) or another origin's script; a rejected promise is left out, being mostly a request nobody waited for: what a
+ * coroutine lets through is reported as an error.
+ */
+private fun onUncaughtError(block: () -> Unit): Unit = js("window.addEventListener('error', (event) => { if (event.error) block(); })")
+
 /** Calls [block] a second from now, or as soon as the page is hidden, whichever comes first, and only once. */
 private fun whenSettledOrHidden(block: () -> Unit): Unit = js(
     """{
@@ -148,6 +166,15 @@ private fun loadStored(key: String): String? = js(
             return window.localStorage.getItem(key);
         } catch (e) {
             return null;
+        }
+    }""",
+)
+
+private fun removeStored(key: String): Unit = js(
+    """{
+        try {
+            window.localStorage.removeItem(key);
+        } catch (e) {
         }
     }""",
 )

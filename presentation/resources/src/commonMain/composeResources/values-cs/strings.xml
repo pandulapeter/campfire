@@ -1537,6 +1537,8 @@
     <string name="song_editor_save_failed">Píseň se nepodařilo uložit</string>
     <string name="song_editor_draft_lost">Neuložené změny se nepodařilo obnovit</string>
     <string name="song_editor_draft_restored">Neuložené změny byly obnoveny</string>
+    <string name="song_editor_set_aside_text">Když byl editor naposledy otevřený s neuloženými změnami, něco se pokazilo, a proto byly odloženy stranou. Chceš je znovu otevřít?</string>
+    <string name="song_editor_set_aside_open">Otevřít</string>
     <string name="song_editor_backing_made">Z akordů písně vznikl doprovod. Přehraj si ho a pak ho ulož, ať ti zůstane.</string>
     <string name="song_editor_file_gone">Soubor této písně už v knihovně není. Ulož ji a vrátí se tam.</string>
     <string name="song_editor_untitled">Aby šla píseň uložit, dej jí název</string>

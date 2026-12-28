@@ -129,7 +129,7 @@ internal class ImageRepositoryImpl(
             // Null where the draft could not be read: it may name any of the draft's pictures, so they are all kept, for the
             // editor that reads it after all and for the next launch's tidying.
             val draftNames = environment.logger.recovering(describe = { "Could not read the editor's draft: ${it::class.simpleName}" }, fallback = { null }) {
-                editorDraftRepository.loadEditorDraft()?.text?.let(::libraryFilesNamedBy).orEmpty()
+                editorDraftRepository.loadEditorDraft()?.all?.flatMapTo(mutableSetOf()) { libraryFilesNamedBy(it.text) }.orEmpty()
             }
             keeping.withLock {
                 // An editor that has already said what it holds knows better than the draft it was restored from.

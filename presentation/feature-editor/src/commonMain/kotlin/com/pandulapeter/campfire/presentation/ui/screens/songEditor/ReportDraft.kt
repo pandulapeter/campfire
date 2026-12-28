@@ -35,7 +35,7 @@ internal fun ReportDraft(
     // Whatever became of the text - saved, discarded, or the song deleted - there is no draft once the editor is gone.
     DisposableEffect(editorKey, textFieldState) {
         // Metadata sheets read this field at the moment they open, including edits not yet reported as a draft.
-        editorSession.retainEditorField(editorKey, textFieldState)
+        editorSession.fields.retain(editorKey, textFieldState)
         onDispose { editorSession.onEditorClosed() }
     }
 }

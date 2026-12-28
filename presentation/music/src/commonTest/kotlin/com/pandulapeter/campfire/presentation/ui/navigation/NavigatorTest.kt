@@ -529,6 +529,19 @@ class NavigatorTest {
     }
 
     @Test
+    fun `an address of an editor opens the song under it while an unsaved text waits for an answer`() = runTest {
+        val navigator = navigator(backgroundScope)
+        val details = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
+        val state = navigator.navigationState.copy(backStack = listOf(CampfireDestination.Songs, details, CampfireDestination.SongEditor(fileName = "a.cho")))
+        navigator.isEditorWithheld = { true }
+        assertTrue(navigator.restoreNavigationState(state))
+        assertEquals(listOf(CampfireDestination.Songs, details), navigator.backStack.toList())
+        navigator.isEditorWithheld = { false }
+        assertTrue(navigator.restoreNavigationState(state))
+        assertEquals(state.backStack, navigator.backStack.toList())
+    }
+
+    @Test
     fun `the navigation state names the page a pager has settled on`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.openSongInSetlist(setlist("set.setlist.json", "a.cho", "b.cho", "c.cho"), song("a.cho"))

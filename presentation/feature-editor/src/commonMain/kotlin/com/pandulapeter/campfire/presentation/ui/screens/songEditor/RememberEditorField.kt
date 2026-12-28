@@ -36,9 +36,9 @@ internal fun rememberEditorField(
         destination.contentKey,
         saver = remember(editorSession, destination.contentKey) {
             EditorFieldSaver(
-                retain = { editorSession.retainEditorField(destination.contentKey, it) },
-                retained = { editorSession.retainedEditorField(destination.contentKey) },
-                recovered = { savedMark -> editorSession.recoveredEditorField(destination.contentKey, savedMark) },
+                retain = { editorSession.fields.retain(destination.contentKey, it) },
+                retained = { editorSession.fields.retained(destination.contentKey) },
+                recovered = { savedMark -> editorSession.fields.recovered(destination.contentKey, savedMark) },
                 draftMark = editorSession::storedDraftMark,
                 fileText = { fileText },
             )
@@ -48,7 +48,7 @@ internal fun rememberEditorField(
         // on launch. Otherwise a new one over the file's text, its caret on the line song details was reading where it was
         // opened from there, which only this first field is: one restored keeps the caret it had.
         val startLine = destination.startLine
-        editorSession.retainedEditorField(destination.contentKey)?.let { EditorField(it) } ?: EditorField(
+        editorSession.fields.retained(destination.contentKey)?.let { EditorField(it) } ?: EditorField(
             textFieldState = TextFieldState(
                 initialText = initialText,
                 initialSelection = when {
