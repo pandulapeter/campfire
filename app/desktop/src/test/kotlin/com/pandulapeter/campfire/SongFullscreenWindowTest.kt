@@ -124,10 +124,12 @@ class SongFullscreenWindowTest {
         waitUntil("the window fills the screen again") { isScreenFilled && mode.isOnTop }
     }
 
-    /** Runs [test] where the window has a full screen of the system's at all ([fullscreen]). */
+    /** Runs [test] where the window has a full screen of the system's, which is everywhere but on Windows ([fullscreen]). */
     private fun withFullscreen(test: (WindowFullscreen) -> Unit) {
         waitUntil("the window is open") { window?.isShowing == true }
-        onEventThread { window!!.fullscreen() }?.let(test)
+        val fullscreen = onEventThread { window!!.fullscreen() }
+        if (isWindows) return
+        test(checkNotNull(fullscreen) { "The JDK no longer offers the window's full screen, or no window manager runs." })
     }
 
     /** Where the window has come to rest, the window manager having put its frame around it. */
