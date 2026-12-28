@@ -20,14 +20,10 @@ import java.lang.reflect.Method
  * is an X11 one. AWT's own is exclusive, and throws as it is left on a screen unplugged; this one takes the window as it is,
  * and back to where it was, maximized or not. The JDK asks for the window's other states by the same call, but offers none
  * for this one, so it is reached by reflection, `java.desktop`'s packages opened to it by the build. With no window manager
- * nothing happens.
+ * there is none.
  */
-internal class X11WindowFullscreen private constructor(private val window: Window) : WindowFullscreen {
+internal class X11WindowFullscreen private constructor(private val window: Window, private val protocol: Any) : WindowFullscreen {
 
-    private val protocol = Class.forName("$X11_PACKAGE.XWM").run {
-        val windowManager = accessible(getDeclaredMethod("getWM")).invoke(null)
-        accessible(getDeclaredMethod("getNETProtocol")).invoke(windowManager)
-    }
     private val atomClass = Class.forName("$X11_PACKAGE.XAtom")
     private val fullscreenAtom = protocol.javaClass.getDeclaredField("XA_NET_WM_STATE_FULLSCREEN").apply { isAccessible = true }.get(protocol)
     private val requestState = accessible(protocol.javaClass.getMethod("requestState", Class.forName("$X11_PACKAGE.XWindow"), atomClass, Boolean::class.java))
@@ -55,9 +51,14 @@ internal class X11WindowFullscreen private constructor(private val window: Windo
 
     companion object {
 
-        /** Null in a JDK that has none of it, or keeps it to itself. */
+        /** Null where no window manager runs, and in a JDK that has none of it, or keeps it to itself. */
         fun of(window: Window) = try {
-            X11WindowFullscreen(window)
+            val protocol = Class.forName("$X11_PACKAGE.XWM").run {
+                val windowManager = accessible(getDeclaredMethod("getWM")).invoke(null)
+                accessible(getDeclaredMethod("getNETProtocol")).invoke(windowManager)
+            }
+            if (protocol == null) println("No window manager runs, so a song does not fill the screen")
+            protocol?.let { X11WindowFullscreen(window, it) }
         } catch (exception: Exception) {
             println("The window manager's full screen is not available: $exception")
             null
