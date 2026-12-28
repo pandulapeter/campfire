@@ -78,9 +78,8 @@ internal fun SongTabBlock(
     // The rows of the slot at a width, and whether the run goes on after them, which is what leaves the gap that keeps
     // the last string of one system from being read as the first string of the next under them.
     fun slotRows(width: Int): Pair<List<TabRow>, Boolean> {
-        val all = rows.at(width)
-        val mine = if (isLastSlot) all.drop(slot) else listOfNotNull(all.getOrNull(slot))
-        return mine to (slot + mine.size < all.size)
+        val mine = rows.ofSlot(slot, isLastSlot, width)
+        return mine to (slot + mine.size < rows.at(width).size)
     }
     Layout(
         // Drawn rather than composed (see above), so the lines are handed to a screen reader here, as they stand in the
@@ -217,6 +216,9 @@ internal class TabRows(
     private val recentColumns = ArrayDeque<Int>()
 
     fun at(width: Int): List<TabRow> = rowsOf(if (width >= naturalWidth || columnWidth <= 0f) Int.MAX_VALUE else (width / columnWidth).toInt())
+
+    /** The rows the run's [slot] draws at [width]: the one of its index, and where it [isLastSlot] every one after it. */
+    fun ofSlot(slot: Int, isLastSlot: Boolean, width: Int): List<TabRow> = at(width).let { if (isLastSlot) it.drop(slot) else listOfNotNull(it.getOrNull(slot)) }
 
     private fun rowsOf(maxColumns: Int): List<TabRow> {
         recentColumns.remove(maxColumns)

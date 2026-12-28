@@ -32,7 +32,7 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
             sections = sections,
             shown = shown,
             settings = look.settings,
-            runChords = AudienceRunChords(spelling = model?.notationChords ?: NotationChordSpelling.AS_WRITTEN, sections = source.sections, tunes = source.tunes),
+            runChords = AudienceRunChords(spelling = model?.notationChords ?: NotationChordSpelling.AS_WRITTEN, source = source),
         )
         val played = source.playedSection?.let { if (isSameLayout) it else sectionWithChords(source.sections, sections, it) }
         return AudienceFrame(

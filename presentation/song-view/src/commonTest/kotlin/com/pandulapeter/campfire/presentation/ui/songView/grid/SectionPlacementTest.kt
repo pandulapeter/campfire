@@ -187,9 +187,10 @@ class SectionPlacementTest {
         val grid = SectionGrid(rows = intArrayOf(0, 0), columns = intArrayOf(0, 0), columnCounts = intArrayOf(1))
         val units = songUnitsOf(listOf(listOf(listOf(100)), listOf(listOf(100))))
         val arrangement = grid.arrange(intArrayOf(100, 100), SECTION_GAP, ROW_GAP)
-        val rows = songRowsOf(grid, units, placementOf(arrangement, isScrolledByRow = false), intArrayOf(100, 100), dividerHeight = 0, fadePx = 30, layoutDirection = LayoutDirection.Ltr)
+        val rows = songRowsOf(grid, units, placementOf(arrangement, isScrolledByRow = false), unitHeights = intArrayOf(100, 100), dividerHeight = 0, fadePx = 30, layoutDirection = LayoutDirection.Ltr)
         assertEquals(listOf(arrangement.tops[0] - 30, arrangement.tops[1] - 30), rows.stepOffsets)
         assertEquals(listOf(0, 1), rows.stepSections)
+        assertEquals(listOf(200, 200), rows.tabLayout.pieceWidths.toList())
     }
 
     @Test
@@ -197,7 +198,7 @@ class SectionPlacementTest {
         val grid = SectionGrid(rows = intArrayOf(0, 1), columns = intArrayOf(0, 0), columnCounts = intArrayOf(2, 2))
         val units = songUnitsOf(listOf(listOf(listOf(100)), listOf(listOf(100))))
         val arrangement = grid.arrange(intArrayOf(100, 100), SECTION_GAP, ROW_GAP)
-        val rows = songRowsOf(grid, units, placementOf(arrangement, isScrolledByRow = true), intArrayOf(100, 100), dividerHeight = 4, fadePx = 30, layoutDirection = LayoutDirection.Ltr)
+        val rows = songRowsOf(grid, units, placementOf(arrangement, isScrolledByRow = true), unitHeights = intArrayOf(100, 100), dividerHeight = 4, fadePx = 30, layoutDirection = LayoutDirection.Ltr)
         assertEquals(listOf(0) + arrangement.dividerTops.map { it + 2 }, rows.restingOffsets)
         assertEquals(rows.restingOffsets, rows.stepOffsets)
         assertTrue(rows.isSteppedByRow)
@@ -210,5 +211,6 @@ class SectionPlacementTest {
         positions = emptyArray(),
         cards = emptyList(),
         width = 0,
+        unitWidths = intArrayOf(200, 200),
     )
 }

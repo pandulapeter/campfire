@@ -365,6 +365,34 @@ internal class AudienceScreenTest {
     }
 
     @Test
+    fun `the systems of a tab longer than the page have their chords on the page they are on`() = runAppTest(
+        window = TestWindow.PHONE,
+        libraryFiles = mapOf(
+            // The first system is wider than the phone, without which the tab would be one piece.
+            "songs/riffs.cho" to TAB_CHORDS.joinToString("\n", prefix = "{title: Riffs}\n{start_of_tab}\n", postfix = "\n{end_of_tab}") { name ->
+                "  $name\n" + listOf("e", "B", "G", "D", "A", "E").joinToString("\n") { "$it|-0---0---|" + if (name == TAB_CHORDS.first()) "-0---0---0---0---|".repeat(5) else "" }
+            }.encodeToByteArray(),
+        ),
+    ) {
+        tap(hasText("Riffs") and hasClickAction())
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        choose(entry = Res.string.settings_preferences)
+        flipSwitch(Res.string.chords)
+        pressBack()
+        waitUntil { audienceController.frame.value?.sections?.any { it.lines.isNotEmpty() } == true }
+        fun page() = audienceController.frame.value?.sections.orEmpty().flatMap { it.lines }.map { line -> line.text.split(' ').first { it in TAB_CHORDS } }
+        val pages = mutableListOf(page())
+        while (TAB_CHORDS.last() !in pages.last()) {
+            onRoot().performKeyInput { pressKey(Key.PageDown) }
+            waitUntil { page() != pages.last() }
+            pages += page()
+        }
+        assertTrue(pages.size > 1, pages.toString())
+        assertEquals(TAB_CHORDS, pages.flatten())
+    }
+
+    @Test
     fun `a window resized turns the audience's page once at the most and never through the places in between`() =
         runAppTest(window = TestWindow.DESKTOP, songs = listOf("campfire_tests-the_long_road_north.cho")) {
             tap(hasText("The Long Road North") and hasClickAction())
@@ -447,5 +475,7 @@ internal class AudienceScreenTest {
         /** More than the song has in a window of the test's size. */
         const val MOST_PAGES = 12
         const val FRAMES_TO_SETTLE = 200
+
+        val TAB_CHORDS = listOf("", "m", "7").flatMap { kind -> "CDEFGA".map { "$it$kind" } }
     }
 }

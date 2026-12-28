@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 
 class ChordProTabChordsTest {
 
-    private fun rows(vararg lines: String, notation: ChordNotation = ChordNotation.STANDARD) = ChordProTabChords.rowsOf(lines.toList(), notation).map { row ->
+    private fun rows(vararg lines: String, notation: ChordNotation = ChordNotation.STANDARD, shownLines: Set<Int>? = null) = ChordProTabChords.rowsOf(lines.toList(), notation, shownLines).map { row ->
         row.joinToString(" ") { token ->
             when (token) {
                 is GridToken.Bar -> token.text
@@ -49,6 +49,15 @@ class ChordProTabChordsTest {
         listOf("| Am |", "| G | % |"),
         rows("  Am", "e|-0---|", "B|-1---|", "  G", "e|-3---|-3---|", "B|-0---|-0---|", "e|-3---|", "B|-0---|"),
     )
+
+    @Test
+    fun `the systems with a line shown are a row each and say nothing of the chord before them`() {
+        val lines = arrayOf("  Am    G", "e|-0---|-3---|", "        C", "e|-0---|-1---|", "  N.C.", "e|-x---|")
+        assertEquals(listOf("| Am | G |", "| % | C |"), rows(*lines))
+        assertEquals(listOf("| Am | G |"), rows(*lines, shownLines = setOf(1)))
+        assertEquals(listOf("| . | C |"), rows(*lines, shownLines = setOf(3, 4, 5)))
+        assertEquals(emptyList(), rows(*lines, shownLines = setOf(4, 5)))
+    }
 
     @Test
     fun `words and hammer-ons over a staff are no chords`() {

@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * draws each grid line ([gridLinePlacesOf]), by which the line a backing plays is found among them ([pieceOfGridLine]), and
  * [sungLines] each line of a lyric section sung over a grid ([sungLinePlacesOf], [pieceOfSungLine]), and [tabSystems] each
  * system of a tab ([tabRunPlacesOf], [pieceOfTabSystem]), and [tunes] each ABC tune's staff systems ([tunePlacesOf],
- * [pieceOfTuneNotes]). [sections] are the
+ * [pieceOfTuneNotes]). [tabLayout] is asked which lines of a tab are drawn where ([tabLinesAt]). [sections] are the
  * sections laid out, which a piece's [SongPiece.section] counts, and which name the song's text each was read from.
  */
 data class SongRows(
@@ -65,6 +65,7 @@ data class SongRows(
     val sungLines: Map<SungLine, List<GridLinePlace>> = emptyMap(),
     val tabSystems: Map<TabSystemKey, GridLinePlace> = emptyMap(),
     val tunes: Map<String, TunePlaces> = emptyMap(),
+    val tabLayout: TabLayout = TabLayout(),
     val sections: List<RenderSection> = emptyList(),
 ) {
     /**
@@ -112,6 +113,12 @@ data class SongRows(
 
     /** The piece drawing the system [key] of a tab, or its section's first where no piece holds it; null where none draws it. */
     fun pieceOfTabSystem(key: TabSystemKey): SongPiece? = tabSystems[key]?.let(::pieceAt)
+
+    /**
+     * The lines of its run that each slot of the tab whose first slot is at [place] draws some of, by their index in the
+     * run; none for anything else.
+     */
+    fun tabLinesAt(place: GridLinePlace): List<Set<Int>> = tabLayout.linesAt(place, rows = this)
 
     /**
      * The piece drawing the staff system of the tune written as [tune] (trimmed) that holds the first of [notes] it draws,

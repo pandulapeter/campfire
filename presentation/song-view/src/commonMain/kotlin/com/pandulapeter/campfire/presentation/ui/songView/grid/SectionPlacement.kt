@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.grid
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.TabLayout
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -100,8 +101,8 @@ private fun slotWidthsOf(grid: SectionGrid, columnWidths: IntArray, cellWidths: 
 
 /**
  * Where the decided grid puts every unit and every card, and whether the song is scrolled by its rows; [width] is how wide
- * the layout is, and [columnStops] where a strip's columns start (see [placeStrip]), none for any other grid; [stripSpans]
- * are where each unit of a strip starts and ends, counted from the song's start edge as its stops are.
+ * the layout is, [unitWidths] each unit, and [columnStops] where a strip's columns start (see [placeStrip]), none for any
+ * other grid; [stripSpans] are where each unit of a strip starts and ends, counted from the song's start edge as its stops are.
  */
 internal class SectionPlacement(
     val isScrolledByRow: Boolean,
@@ -110,6 +111,7 @@ internal class SectionPlacement(
     val positions: Array<IntOffset>,
     val cards: List<Pair<Int, IntRect>>,
     val width: Int,
+    val unitWidths: IntArray,
     val columnStops: List<Int> = emptyList(),
     val stripSpans: List<IntRange> = emptyList(),
 )
@@ -228,6 +230,7 @@ internal fun placeSections(
         positions = positions,
         cards = cardBoundsOf(grid, units, positions, unitHeights, unitWidths, piecePadding),
         width = width,
+        unitWidths = unitWidths,
     )
 }
 
@@ -418,6 +421,7 @@ internal fun songRowsOf(
                 playedLines = units.playedLineCount[unit],
             )
         },
+        tabLayout = TabLayout(placement.unitWidths),
     )
 }
 

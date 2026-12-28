@@ -23,11 +23,15 @@ public object ChordProTabChords {
      * staff: each name in the bar it is written over, a bar with none going on with the chord before it (`%`, or a beat
      * before the run's first chord). A staff with no bar lines, and a line of chord names with no staff under it, is a row
      * of the names alone. Nothing is guessed from the frets: a system with no names has no row.
+     *
+     * @param shownLines The lines, by their index, that the page asked for holds some of, null for all: the rows are then of
+     *   the systems with one of those, each whole however little of it is there. The chord held from before them is not
+     *   named, since a system that seems to have no names may have ones that could not be read (`N.C.`, `Am let ring`).
      */
-    public fun rowsOf(lines: List<String>, notation: ChordNotation): List<List<GridToken>> {
+    public fun rowsOf(lines: List<String>, notation: ChordNotation, shownLines: Set<Int>? = null): List<List<GridToken>> {
         val isStaffLine = lines.map(ChordProTokens::isStaffLine)
         var hasSeenChord = false
-        return ChordProTabWrapper.systems(lines, isStaffLine).flatMap { range ->
+        return ChordProTabWrapper.systems(lines, isStaffLine).filter { range -> shownLines == null || range.any { it in shownLines } }.flatMap { range ->
             val staff = range.filter { isStaffLine[it] }
             if (staff.isEmpty()) return@flatMap range.map { line -> namesOf(lines[line], notation).map { GridToken.Chord(it.value) } }.filter { it.isNotEmpty() }
             val names = range.takeWhile { it < staff.first() }.flatMap { namesOf(lines[it], notation) }.sortedBy { it.range.first }

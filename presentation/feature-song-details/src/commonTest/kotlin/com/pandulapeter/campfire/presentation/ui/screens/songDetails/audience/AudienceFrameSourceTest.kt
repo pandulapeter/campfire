@@ -257,6 +257,26 @@ internal class AudienceFrameSourceTest {
     }
 
     @Test
+    fun `a page that ends in the middle of a tab has the chords of its own systems`() {
+        val tab = "{start_of_tab}\n  Am\ne|-0---|\n  C\ne|-0---|\n        G\ne|-0---|-3---|\n{end_of_tab}"
+        val sections = sectionsOf(tab)
+        val run = (sections.single() as RenderSection.Lines).sectionItems.first() as SectionItem.RunSlot
+        fun pageOf(items: IntRange) = pageOf(tab, listOf(ShownItems(0, items)), tabLines = mapOf(run.runFoldKey to listOf(setOf(0, 1), setOf(2, 3), setOf(4, 5))))
+        assertEquals(listOf("| Am |", "| C |"), pageOf(0..1))
+        assertEquals(listOf("| · | G |"), pageOf(2..2))
+    }
+
+    private fun sectionsOf(text: String) = buildSongLyrics(songRenderer, inputsOf(text, performerHasChords = true), searchesShapes = false).sections
+
+    /** The chords on the page of [text] that holds [shown]. */
+    private fun pageOf(text: String, shown: List<ShownItems>, tabLines: Map<String, List<Set<Int>>>) = textsOf(
+        frames.frameOf(
+            source = AudienceSource("Song", "", inputsOf(text, performerHasChords = true), sectionsOf(text), shown, isRightToLeft = false, isFirstPage = false, tabLines = tabLines),
+            look = AudienceLook(settings = AudienceSettings(areChordsShown = true)),
+        ),
+    )
+
+    @Test
     fun `the empty rows of a tab part neither its section nor the page`() {
         val pieces = listOf(0 to 10, 10 to 20, 20 to 20, 20 to 20, 20 to 30, 30 to 40).mapIndexed { item, (start, end) -> SongPiece(start = start, end = end, section = 0, items = item..item) }
         assertEquals(listOf(ShownItems(0, 0..5)), pieces.filter { it.end > it.start }.toShownItems(pieces))

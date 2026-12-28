@@ -15,8 +15,12 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsSteps
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
+import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
+import com.pandulapeter.campfire.presentation.ui.songView.GridLinePlace
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 import com.pandulapeter.campfire.presentation.ui.songView.placeOf
 
 /**
@@ -41,8 +45,9 @@ internal class AudiencePageReader(
      * The section played is told of whatever a finger does to the performer's page, over the page before while it does.
      *
      * @param isPlayedSectionRead Whether the section a backing plays is to stand out, without which the beats are not read.
+     * @param areChordsRead Whether the chords are shown, without which nothing is asked of where the lines of a tab are.
      */
-    fun read(dock: SongDockState, steps: SongDetailsSteps, songs: List<Song>, isPlayedSectionRead: Boolean): AudienceSource? {
+    fun read(dock: SongDockState, steps: SongDetailsSteps, songs: List<Song>, isPlayedSectionRead: Boolean, areChordsRead: Boolean): AudienceSource? {
         if (pagerState.isScrollInProgress && !steps.pageStepper.isStepping) return null
         val page = pagerState.targetPage
         val song = songs.getOrNull(page) ?: return null
@@ -55,16 +60,18 @@ internal class AudiencePageReader(
             ?: lastShown?.takeIf { playedSection != null && it.first == song.fileName }?.second
             ?: return null
         lastShown = song.fileName to shown
+        val shownItems = shown.toShownItems(rows.pieces)
         return AudienceSource(
             title = song.title,
             artist = song.artist,
             inputs = content?.inputs,
             sections = rows.sections,
-            shown = shown.toShownItems(rows.pieces),
+            shown = shownItems,
             isRightToLeft = content?.model?.textDirection == WritingDirection.RIGHT_TO_LEFT,
             isFirstPage = shown.isEmpty() || shown.first() == rows.pieces.firstOrNull(),
             playedSection = playedSection,
             tunes = rows.tunes,
+            tabLines = if (areChordsRead) rows.tabLinesOf(shownItems) else emptyMap(),
         )
     }
 
@@ -99,3 +106,13 @@ internal class AudiencePageReader(
         return page.takeIf { it.isNotEmpty() }
     }
 }
+
+/** The lines each slot of the tabs' runs that [shown] holds only a part of draws, by the run's key: a run all there needs none. */
+internal fun SongRows.tabLinesOf(shown: List<ShownItems>): Map<String, List<Set<Int>>> = shown.flatMap { (section, items) ->
+    val sectionItems = (sections.getOrNull(section) as? RenderSection.Lines)?.sectionItems.orEmpty()
+    listOf(items.first, items.last).mapNotNull { item ->
+        val run = (sectionItems.getOrNull(item) as? SectionItem.RunSlot)?.takeIf { it.kind == FoldableKind.TAB } ?: return@mapNotNull null
+        val first = item - run.slot
+        if (first in items && first + run.slotCount - 1 in items) null else run.runFoldKey to tabLinesAt(GridLinePlace(section, first))
+    }
+}.toMap()

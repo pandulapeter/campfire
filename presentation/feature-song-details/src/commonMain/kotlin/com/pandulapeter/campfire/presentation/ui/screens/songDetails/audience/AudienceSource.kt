@@ -20,6 +20,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
  * @param inputs Null for a song whose text could not be read, of which there is only the title.
  * @param playedSection The index in [sections] of the one a backing plays, null while none is heard or none is to stand out.
  * @param tunes Where the performer's page draws the staff systems of each ABC tune (`SongRows.tunes`).
+ * @param tabLines Which lines of a tab's run each slot of it draws some of on that page
+ *   (`SongRows.tabLinesAt`), of the runs of which only a part is on it, none where the chords are not shown.
  * @param isFirstPage Whether the song's first line is on the page, which the title is then shown over.
  */
 internal data class AudienceSource(
@@ -32,4 +34,5 @@ internal data class AudienceSource(
     val isFirstPage: Boolean,
     val playedSection: Int? = null,
     val tunes: Map<String, TunePlaces> = emptyMap(),
+    val tabLines: Map<String, List<Set<Int>>> = emptyMap(),
 )

@@ -239,7 +239,7 @@ fun SongLyrics(
                     sectionMeasurements = sectionMeasurements,
                     lyricsLineHeight = halfChordedLineHeight(textMeasurements, lyricsStyle),
                     centeringHold = centeringHold,
-                    onRowsPlaced = rememberRowsWithSections(sections, notations.systemNotes, onRowsPlaced),
+                    onRowsPlaced = rememberRowsWithSections(sections, notations.systemNotes, rememberTabDrawing(rememberRunStyles(lyricsStyle, chordStyle), textMeasurements, model.notation), onRowsPlaced),
                 ) {
                     SongSectionChildren(
                         sections = sections,

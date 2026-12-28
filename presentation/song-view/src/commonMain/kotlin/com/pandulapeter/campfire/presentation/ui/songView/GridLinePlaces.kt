@@ -63,17 +63,18 @@ internal fun sungLinePlacesOf(sections: List<RenderSection>): Map<SungLine, List
  * [onRowsPlaced] handed the rows with the [sections] laid out in them and where their grid lines, lines sung over a grid,
  * tab systems, and tunes' staff systems are drawn ([SongRows.sections], [SongRows.gridLines], [SongRows.sungLines],
  * [SongRows.tabSystems], [SongRows.tunes], the last by the notes each of their systems writes, [systemNotes]), worked
- * out once per sections and rendering.
+ * out once per sections and rendering, and with how its tabs are drawn ([SongRows.tabLayout]).
  */
 @Composable
 internal fun rememberRowsWithSections(
     sections: List<RenderSection>,
     systemNotes: Map<AbcTune, List<Set<Int>>>,
+    tabDrawing: TabDrawing,
     onRowsPlaced: ((SongRows) -> Unit)?,
 ): (SongRows) -> Unit {
     val gridLines = remember(sections) { gridLinePlacesOf(sections) }
     val sungLines = remember(sections) { sungLinePlacesOf(sections) }
     val tabSystems = remember(sections) { tabRunPlacesOf(sections).systems }
     val tunes = remember(sections, systemNotes) { tunePlacesOf(sections, systemNotes) }
-    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines, tabSystems = tabSystems, tunes = tunes, sections = sections)) }
+    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines, tabSystems = tabSystems, tunes = tunes, tabLayout = rows.tabLayout.drawnAs(tabDrawing), sections = sections)) }
 }

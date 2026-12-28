@@ -15,35 +15,42 @@ import com.pandulapeter.campfire.chordpro.tabs.ChordProTabChords
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.notation.abcChordRowsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
-import com.pandulapeter.campfire.presentation.ui.songView.TunePlaces
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 
 /**
- * The chords of a song's tabs and sheet music as rows of a grid, named as [spelling] names the page's.
+ * The chords of a song's tabs and sheet music as rows of a grid, named as [spelling] names the page's, each page of
+ * [source] having those of what the performer's page draws of the run there.
  *
- * @param sections The performer's sections, which [tunes] says the place of each staff system in.
+ * A page that starts within a tab does not name the chord sounding there: the first chord on it is the first one written
+ * over its own systems ([ChordProTabChords.rowsOf]).
  */
 internal class AudienceRunChords(
     private val spelling: NotationChordSpelling,
-    private val sections: List<RenderSection>,
-    private val tunes: Map<String, TunePlaces>,
+    private val source: AudienceSource,
 ) {
     /**
      * The rows of the run of [run] whose [shownSlots] are on the page, none for a grid or a run with no chords written. A
-     * tune drawn on more than one page has on each the bars of its staves there. A tab is all on every page that holds
-     * some of it: only a system wider than the screen is cut, wherever it fits.
+     * run drawn on more than one page has on each the bars of its staves, or the systems of its tab, there. A system wider
+     * than the screen, cut wherever it fits, is whole on every page that holds some of it, and so is a tune drawn as text.
      */
     fun rowsOf(run: SectionItem.RunSlot, shownSlots: Set<Int>): List<List<GridToken>> = when (run.kind) {
-        FoldableKind.TAB -> ChordProTabChords.rowsOf(run.run.map { (it as? ChordProLine.Tab)?.text.orEmpty() }, spelling.notation)
+        FoldableKind.TAB -> ChordProTabChords.rowsOf(run.run.map { (it as? ChordProLine.Tab)?.text.orEmpty() }, spelling.notation, shownLinesOf(run, shownSlots))
         FoldableKind.VERBATIM -> run.tune?.let { tune -> abcChordRowsOf(tune, spelling, shownNotesOf(tune.text, run.slotCount, shownSlots)) }.orEmpty()
         FoldableKind.GRID -> emptyList()
     }
 
+    /** The lines of the tab [run] on the page, null for all of them. */
+    private fun shownLinesOf(run: SectionItem.RunSlot, shownSlots: Set<Int>): Set<Int>? = if (shownSlots.size == run.slotCount) {
+        null
+    } else {
+        source.tabLines[run.runFoldKey]?.let { lines -> shownSlots.flatMapTo(mutableSetOf()) { lines.getOrNull(it).orEmpty() } }
+    }
+
     private fun shownNotesOf(tune: String, slotCount: Int, shownSlots: Set<Int>): Map<Int, Boolean> {
         if (shownSlots.size == slotCount) return emptyMap()
-        return tunes[tune.trim()]?.notes.orEmpty().mapValues { (_, place) ->
-            val slot = (sections.getOrNull(place.section) as? RenderSection.Lines)?.sectionItems?.getOrNull(place.item) as? SectionItem.RunSlot
+        return source.tunes[tune.trim()]?.notes.orEmpty().mapValues { (_, place) ->
+            val slot = (source.sections.getOrNull(place.section) as? RenderSection.Lines)?.sectionItems?.getOrNull(place.item) as? SectionItem.RunSlot
             slot?.slot in shownSlots
         }
     }

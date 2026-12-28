@@ -59,7 +59,7 @@ internal fun AudiencePublisher(
     val look by rememberUpdatedState(audienceLookOf(userPreferences))
     val builder = remember(songRenderer) { AudienceFrameSource(songRenderer) }
     LaunchedEffect(controller, reader, builder) {
-        val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs, isPlayedSectionRead = look.settings.isPlayedSectionHighlighted)?.let { it to look } }.filterNotNull().distinctUntilChanged()
+        val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs, isPlayedSectionRead = look.settings.isPlayedSectionHighlighted, areChordsRead = look.settings.areChordsShown)?.let { it to look } }.filterNotNull().distinctUntilChanged()
         sources.collectLatest { (source, look) ->
             controller.publish(owner = reader, frame = withContext(Dispatchers.Default) { builder.frameOf(source, look) })
         }

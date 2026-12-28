@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.grid
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.TabLayout
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -85,6 +86,7 @@ internal fun placeStrip(
         positions = positions,
         cards = cardBoundsOf(grid, units, positions, unitHeights, widths.unitWidths, piecePadding),
         width = totalWidth,
+        unitWidths = widths.unitWidths,
         columnStops = columnStops,
         stripSpans = List(starts.size) { starts[it] until starts[it] + widths.unitWidths[it] },
     )
@@ -114,4 +116,5 @@ internal fun stripRowsOf(grid: SectionGrid, units: SongUnits, placement: Section
             playedLines = units.playedLineCount[unit],
         )
     },
+    tabLayout = TabLayout(placement.unitWidths),
 )
