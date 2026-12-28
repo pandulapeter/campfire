@@ -634,6 +634,7 @@ class SyncRemoteWatcherTest {
             engine = DataSyncModule.syncEngine(
                 libraryFileLocalSource = libraryFileLocalSource,
                 libraryFileLock = LibraryFileLock(),
+                createdFiles = libraryFileLocalSource.createdFiles,
                 setlistComparison = NoSetlistComparison,
                 userPreferencesRepository = userPreferencesRepository,
                 imageRepository = RecordingImageRepository(),
@@ -643,7 +644,7 @@ class SyncRemoteWatcherTest {
             ),
             folderDocument = folderDocument,
             steps = steps,
-            indexStore = SyncIndexStore(FakeSyncIndexLocalSource(onSaveIndex = runs::onSaveIndex), environment),
+            indexStore = SyncIndexStore(FakeSyncIndexLocalSource(onLoadIndex = runs::onLoadIndex), libraryFileLocalSource.createdFiles, environment),
             libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingStyleRepository(), RecordingImageRepository()), environment),
             stateHolder = stateHolder,
             environment = environment,

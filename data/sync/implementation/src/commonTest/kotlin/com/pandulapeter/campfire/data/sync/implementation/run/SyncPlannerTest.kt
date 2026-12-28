@@ -168,17 +168,6 @@ class SyncPlannerTest {
         ),
     )
 
-    @Test
-    fun `a file here whose deletion was already sent goes up again unless the folder has a newer version`() {
-        val index = mapOf(SONG to entry(hash = "a", revision = "r1").copy(isDeletionSent = true))
-        fun planWith(remote: List<RemoteFileState>) =
-            SyncPlanner.plan(local = listOf(local(SONG, "a")), remote = remote, index = index, referencing = CAMPFIRE_REFERENCING)
-
-        assertEquals(listOf<SyncOperation>(SyncOperation.Upload(SONG, expectedRevision = null)), planWith(emptyList()))
-        assertEquals(listOf<SyncOperation>(SyncOperation.Upload(SONG, expectedRevision = "r1")), planWith(listOf(remote(SONG, "r1"))))
-        assertEquals(listOf<SyncOperation>(SyncOperation.Download(SONG, revision = "r2")), planWith(listOf(remote(SONG, "r2"))))
-    }
-
     /**
      * A song renamed back onto a name the index knows holding the same bytes, while another device deleted that name:
      * following both deletions would leave the song on no device, though nobody deleted it.

@@ -47,6 +47,9 @@ internal data class PreparedPass(
 /**
  * @param tooLarge The local files too large to read, left out on both sides with their index entries.
  * @param unreadable The local files whose read failed, whose index entries are kept for the run that can read them.
+ * @param created The files here the user put there themselves ([CreatedFiles]), [folded].
+ * @param isAfterCutOff Whether the index is one a run cut off left (`SyncIndexDocument.isRunInProgress`): what it says of a
+ *   file put back may then be older than what this device last sent, and the folder's later version one made after that.
  * @param withoutEntriesOf The folder document's base without the entries of the files given (`MergedFolderDocument`).
  */
 internal fun preparePass(
@@ -55,6 +58,8 @@ internal fun preparePass(
     local: List<LocalFileState>,
     tooLarge: Set<SyncKey>,
     unreadable: Set<SyncKey>,
+    created: Set<SyncKey>,
+    isAfterCutOff: Boolean,
     canHoldFileName: (SyncCollection, String) -> Boolean,
     deletionPolicy: SyncDeletionPolicy,
     syncedPreferences: JsonObject?,
@@ -119,6 +124,11 @@ internal fun preparePass(
         val remoteKeys = remote.mapTo(mutableSetOf()) { it.key }
         index = index.filterKeys { it !in remoteKeys || it in localKeys }
     }
+    // The user put these files here since the last run saw another or none under their name, whatever they hold: the entry of
+    // one stands for the folder's half alone. It goes up over the revision that run saw, or where there is none, and is met for
+    // the first time where the folder holds something else. Every other marked file is one like any.
+    val listedKeys = remote.mapTo(hashSetOf()) { it.key }
+    index = index.mapValues { (key, entry) -> if (key.folded() in created && (isAfterCutOff || key !in listedKeys)) entry.copy(localHash = "") else entry }
     // The entry of a file that could not be read is kept for the run that can read it, but the planner does
     // not see it: with it, a file gone from this side's listing and unchanged on the other is a deletion.
     val planningIndex = index - unreadable

@@ -80,7 +80,7 @@ internal fun TestScope.syncRepository(
     val environment = testEnvironment(logger = logger)
     val syncProviders = SyncProviders(listOfNotNull(provider, otherProvider), storedProviderId)
     val stateHolder = SyncStateHolder(logger)
-    val indexStore = SyncIndexStore(stateLocalSource, environment)
+    val indexStore = SyncIndexStore(stateLocalSource, libraryFileLocalSource.createdFiles, environment)
     val folderDocument = MergedFolderDocument(SyncedPreferencesCodec(userPreferencesRepository), libraryFileLocalSource, logger)
     val sharedLinksMirror = SharedLinksMirror(sharedLinksLocalSource, environment)
     val sharedLinksJournal = SharedLinksJournal(sharedLinksLocalSource, environment)
@@ -111,6 +111,7 @@ internal fun TestScope.syncRepository(
         engine = DataSyncModule.syncEngine(
             libraryFileLocalSource = libraryFileLocalSource,
             libraryFileLock = LibraryFileLock(),
+            createdFiles = libraryFileLocalSource.createdFiles,
             setlistComparison = NoSetlistComparison,
             userPreferencesRepository = userPreferencesRepository,
             imageRepository = RecordingImageRepository(),

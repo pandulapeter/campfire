@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocumen
 import com.pandulapeter.campfire.data.sync.implementation.index.indexKey
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.havePreferencesFailed
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
@@ -107,17 +106,14 @@ class SyncRepositoryImplTest {
     fun `an automatic run asked for during a run follows it at once when the app leaves`() = runTest {
         val gate = CompletableDeferred<Unit>()
         val automaticRunStarted = CompletableDeferred<Unit>()
-        val stateLocalSource = FakeSyncIndexLocalSource(
-            onSaveIndex = { if (it?.let(::decodeSyncIndex)?.isAutomaticRunInProgress == true) automaticRunStarted.complete(Unit) },
+        val provider = FakeSyncProvider(
+            files = mapOf(song(1) to "One".encodeToByteArray()),
+            onDownload = { gate.await() },
+            account = TEST_ACCOUNT,
         )
-        val repository = syncRepository(
-            provider = FakeSyncProvider(
-                files = mapOf(song(1) to "One".encodeToByteArray()),
-                onDownload = { gate.await() },
-                account = TEST_ACCOUNT,
-            ),
-            stateLocalSource = stateLocalSource,
-        )
+        var listings = 0
+        provider.onList = { if (++listings == 2) automaticRunStarted.complete(Unit) }
+        val repository = syncRepository(provider = provider)
 
         repository.restore {}
         repository.synchronize(SyncDeletionPolicy.ASK)
@@ -541,9 +537,40 @@ class SyncRepositoryImplTest {
         }
     }
 
+    @Test
+    fun `an index stays marked from a run cut off to one that completes`() = runTest {
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val provider = FakeSyncProvider(files = (1..2).associate { song(it) to "Song $it".encodeToByteArray() }, account = TEST_ACCOUNT)
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        suspend fun isMarkedAfterRun(): Boolean {
+            repository.synchronize(SyncDeletionPolicy.ASK)
+            repository.awaitOutcome()
+            return assertNotNull(stateLocalSource.document).isRunInProgress
+        }
+        repository.restore {}
+
+        var wasMarkedWhileListing: Boolean? = null
+        provider.onList = {
+            wasMarkedWhileListing = stateLocalSource.document?.isRunInProgress == true
+            throw SyncNetworkException("Offline")
+        }
+        assertFalse(isMarkedAfterRun(), "Nothing had moved")
+        assertEquals(false, wasMarkedWhileListing, "A process killed as it lists has moved nothing")
+        provider.onList = {}
+        provider.onDownload = { throw SyncRemoteStorageFullException("Full") }
+        assertFalse(isMarkedAfterRun(), "The service answered")
+        provider.onDownload = { throw SyncNetworkException("Offline") }
+        assertTrue(isMarkedAfterRun(), "A transfer was not answered")
+        provider.onList = { throw SyncNetworkException("Offline") }
+        assertTrue(isMarkedAfterRun(), "Nothing has taken the cut-off run up yet")
+        provider.onList = {}
+        provider.onDownload = {}
+        assertFalse(isMarkedAfterRun(), "Completed")
+    }
+
     /** What the browser engine of the HTTP client throws for a request that failed, were it to get past the provider. */
     @Test
-    fun `a run that ends in something other than an exception still reports and clears its marker`() = runTest {
+    fun `a run that ends in something other than an exception still reports and is marked as cut off`() = runTest {
         val stateLocalSource = FakeSyncIndexLocalSource()
         val repository = syncRepository(
             provider = FakeSyncProvider(
@@ -561,7 +588,7 @@ class SyncRepositoryImplTest {
 
         assertEquals(SyncOutcome.Failure(SyncFailureReason.UNKNOWN), state.lastOutcome)
         assertNull(state.progress)
-        assertFalse(assertNotNull(stateLocalSource.document).isRunInProgress)
+        assertTrue(assertNotNull(stateLocalSource.document).isRunInProgress)
     }
 
     @Test
@@ -609,72 +636,6 @@ class SyncRepositoryImplTest {
         val state = repository.awaitOutcome()
 
         assertEquals(SyncOutcome.Failure(SyncFailureReason.REMOTE_STORAGE_FULL), state.lastOutcome)
-    }
-
-    /** A process that ends before the service answers leaves this index, by which a song put back is told from one deleted elsewhere. */
-    @Test
-    fun `a deletion is sent only once the index on disk says so`() = runTest {
-        val library = (1..3).associate { song(it) to "Song $it".encodeToByteArray() }
-        val stateLocalSource = FakeSyncIndexLocalSource(
-            index = SyncIndexDocument.of(
-                providerId = SyncProviderId.DROPBOX.id,
-                accountId = TEST_ACCOUNT.indexKey(),
-                lastSyncedAt = 1,
-                syncedPreferences = null,
-                syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
-                index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
-            ).encoded(),
-        )
-        val provider = FakeSyncProvider(files = library, account = TEST_ACCOUNT)
-        var sentOnDisk: Set<String>? = null
-        provider.onDelete = { sentOnDisk = stateLocalSource.document?.entries?.filterValues { it.isDeletionSent }?.keys }
-        val repository = syncRepository(
-            provider = provider,
-            stateLocalSource = stateLocalSource,
-            libraryFileLocalSource = FakeLibraryFileLocalSource(files = library - song(1)),
-        )
-
-        repository.restore {}
-        repository.synchronize(SyncDeletionPolicy.ASK)
-        repository.awaitOutcome()
-
-        assertEquals(setOf(song(1).path), sentOnDisk)
-        assertEquals(setOf(song(2).path, song(3).path), assertNotNull(stateLocalSource.document).entries.keys)
-    }
-
-    @Test
-    fun `a deletion whose mark the storage refuses is not sent and ends the run as a storage failure`() = runTest {
-        val library = (1..3).associate { song(it) to "Song $it".encodeToByteArray() }
-        val stateLocalSource = FakeSyncIndexLocalSource(
-            index = SyncIndexDocument.of(
-                providerId = SyncProviderId.DROPBOX.id,
-                accountId = TEST_ACCOUNT.indexKey(),
-                lastSyncedAt = 1,
-                syncedPreferences = null,
-                syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
-                index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
-            ).encoded(),
-            onSaveIndex = { text ->
-                if (text != null && decodeSyncIndex(text).entries.values.any { it.isDeletionSent }) {
-                    throw LibraryStorageException("Refused", OutOfSpaceException())
-                }
-            },
-        )
-        val provider = FakeSyncProvider(files = library, account = TEST_ACCOUNT)
-        var sent = 0
-        provider.onDelete = { sent++ }
-        val repository = syncRepository(
-            provider = provider,
-            stateLocalSource = stateLocalSource,
-            libraryFileLocalSource = FakeLibraryFileLocalSource(files = library - song(1)),
-        )
-
-        repository.restore {}
-        repository.synchronize(SyncDeletionPolicy.ASK)
-        val state = repository.awaitOutcome()
-
-        assertEquals(0, sent)
-        assertEquals(SyncOutcome.Failure(SyncFailureReason.LOCAL_STORAGE_FULL), state.lastOutcome)
     }
 
     @Test

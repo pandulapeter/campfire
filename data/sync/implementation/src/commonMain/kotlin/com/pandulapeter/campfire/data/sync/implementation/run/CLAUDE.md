@@ -23,7 +23,8 @@
   is still there, so the losing version is never held only in memory. A numbered copy an earlier attempt left here
   (unlisted, unindexed) already holding the incoming bytes is reused, never taken back, so retries after network
   failures leave one copy; a numbered file another device knows is never the copy, since that device may change or
-  delete it. A new revision holding the bytes the index knows is no conflict: the local edit goes up over it. Two
+  delete it. A new revision holding the bytes the index knows is no conflict: the local edit goes up over it, but not
+  after a run cut off (`SyncRun.isAfterCutOff`), which may have brought down what looks like that edit. Two
   exceptions take the folder's version with no copy, written only over the bytes compared:
   - a document of a collection with a `ConflictPolicy` whose versions differ only in its volatile parts, or whose only
     local change is those parts filled in: Campfire's setlists, whose day a read gives an undated file
@@ -42,10 +43,22 @@
   decision to upload them (an empty folder, or one edited here) is kept in the index
   (`SyncIndexDocument.plantedFilesGoUp`) until a run completes, so that a run taken up after the first uploads reads
   neither the folder they made as one in use nor the edited file, already up, as no longer edited.
-- **A deletion is marked in the index before it is sent** (`SyncIndexEntry.isDeletionSent`, on disk before the request): a
-  run cut off then does not know whether the service carried it out, and a file put back here (a restore, an import of
-  the same song) would match its entry and read as deleted by another device. Marked, it goes up. Accepted: a deletion job
-  still going in Dropbox after a later run found the put back file there and sent the same bytes takes it once more.
+- **What the user puts where this device held no file is marked** (`CreatedFiles`, before the file is written, under
+  `LibraryFileLock`; sync's own writes never are), since no index or listing tells a song put back after a deletion from
+  one another device deleted. A mark counts in two places alone (`preparePass`), and a marked file is any other elsewhere:
+  - the folder does not list the file: it goes up instead of being deleted here;
+  - the folder lists it after a run cut off (`SyncRun.isAfterCutOff`), whose index may be older than what it sent: it
+    goes up over the revision the index has, the same bytes included, and both are kept where the folder has another.
+
+  It is dropped with the index that says the file's upload was answered, or once a completed run has the file at the
+  revision listed, which Drive is asked about first (`marksInStep`): recorded from a listing still showing a deleted
+  file, it would be deleted here by the next run. A mark without its file is dropped as a pass lists the library, and
+  one on a name a download creates as it does (`SyncRun.onCreating`): an import marks its songs ahead, and may stop
+  before them or find a run there first. Accepted: a deletion job still going in Dropbox after the same bytes went up
+  again takes them once more; Drive's lag can bring back a song deleted up to 30 s before until the next run, whose
+  copy an import then skips unmarked and loses, and gives a setlist put back meanwhile the deleted one's day; nothing is
+  marked before the first run, so a device joining within that lag of another's deletion loses its copy to it; and a
+  text changed back in place, never marked, gives way after a run cut off to the version that run had sent.
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a

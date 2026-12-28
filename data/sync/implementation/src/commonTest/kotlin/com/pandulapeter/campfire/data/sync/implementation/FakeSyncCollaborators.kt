@@ -414,15 +414,12 @@ internal class FakeConnectivityMonitor : ConnectivityMonitor {
     }
 }
 
-/** Counts the runs by their opening index write, the one that marks a run as going in an index that said none was. */
+/** Counts the runs by their reading the index, which each does once. */
 internal class RunCounter {
     var count = 0
         private set
-    private var isRunning = false
 
-    fun onSaveIndex(document: String?) {
-        val isMarkedAsRunning = document?.let(::decodeSyncIndex)?.isRunInProgress == true
-        if (isMarkedAsRunning && !isRunning) count++
-        isRunning = isMarkedAsRunning
+    fun onLoadIndex() {
+        count++
     }
 }

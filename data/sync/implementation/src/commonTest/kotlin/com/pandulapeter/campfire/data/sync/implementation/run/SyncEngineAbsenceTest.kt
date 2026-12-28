@@ -128,7 +128,8 @@ class SyncEngineAbsenceTest {
         val library = librarySongs(5)
         val provider = FakeSyncProvider(files = library, confirmsAbsences = true)
         provider.delete(listOf(RemoteDeletion(LibraryCollections.SONGS, song(1).name, expectedRevision = "r1")))
-        val local = FakeLibraryFileLocalSource(files = library)
+        val local = FakeLibraryFileLocalSource(files = library - song(1))
+        local.files[song(1)] = library.getValue(song(1))
         provider.listingFault = FakeSyncProvider.ListingFault.Stale(writesAgo = 1, notBefore = 0)
 
         val first = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library - song(1))))
@@ -136,6 +137,26 @@ class SyncEngineAbsenceTest {
 
         assertEquals(library.keys, local.files.keys)
         assertEquals(library.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `a song deleted and put back while the run is about to delete it goes up again`() = runTest {
+        val library = librarySongs(5)
+        val local = FakeLibraryFileLocalSource(files = library)
+        val folder = FakeSyncProvider(files = library - song(3), confirmsAbsences = true)
+        val provider = object : SyncFolder by folder {
+            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> {
+                local.files -= song(3)
+                local.files[song(3)] = library.getValue(song(3))
+                return emptySet()
+            }
+        }
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
+
+        assertEquals(library.keys, local.files.keys)
+        assertEquals(library.keys, folder.files.keys)
+        assertEquals(setOf(song(3)), result.index.settledMarks.keys)
     }
 
     @Test

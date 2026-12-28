@@ -27,12 +27,12 @@ internal class StoredConnection(
 ) {
 
     /**
-     * @param interruptedRun The index of a run the process never came back from, null where the last one ended.
+     * @param wasRunCutOff Whether the last run was cut off, see `SyncIndexDocument.isRunInProgress`.
      * @param refreshable The provider whose account was known here, and may have been renamed at the service since.
      */
     class Read(
         val state: SyncState,
-        val interruptedRun: SyncIndexDocument? = null,
+        val wasRunCutOff: Boolean = false,
         val refreshable: SyncProvider? = null,
     )
 
@@ -72,7 +72,7 @@ internal class StoredConnection(
                 lastSyncedAt = document.lastSyncedAt.takeIf { at -> at > 0 },
                 lastOutcome = null,
             ),
-            interruptedRun = document.takeIf { it.isRunInProgress },
+            wasRunCutOff = document.isRunInProgress,
             refreshable = connected.takeIf { storedAccount != null },
         )
     }

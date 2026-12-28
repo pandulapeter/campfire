@@ -51,8 +51,11 @@ abstract class SyncSimulationTest {
 
     private fun simulate(part: Int) = runTest(timeout = 10.minutes) {
         val partSeeds = (1..seeds).chunked((seeds + PARTS - 1) / PARTS)[part] + if (part == PARTS - 1) pinnedSeeds else emptyList()
-        // A pinned seed replays the steps it was found with, which had no restores.
-        partSeeds.forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed), isRestoring = seed !in pinnedSeeds).run(this) }
+        partSeeds.forEach { seed ->
+            // A pinned seed replays the steps it was found with, which had nothing put back.
+            val isFound = seed in pinnedSeeds
+            SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed), isRestoring = !isFound, isPuttingBack = !isFound).run(this)
+        }
     }
 
     private companion object {
@@ -63,7 +66,7 @@ abstract class SyncSimulationTest {
 
 /**
  * The in-memory folder, for what neither real provider's service does: listings that are stale or partial over names that
- * ignore case, every other seed's provider confirming an absence before the engine acts on it (`SyncFolder.stillHolds`).
+ * ignore case, in every other seed, whose provider confirms an absence before the engine acts on it (`SyncFolder.stillHolds`).
  */
 class FakeProviderSyncSimulationTest : SyncSimulationTest() {
 

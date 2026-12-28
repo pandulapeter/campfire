@@ -66,6 +66,8 @@ import kotlinx.coroutines.sync.withPermit
 internal class SyncEngine(
     private val libraryFileLocalSource: LibraryFileLocalSource,
     private val libraryFileLock: LibraryFileLock,
+    /** The documents the user put here since they last went up, which the app marks as it writes them. */
+    private val createdFiles: CreatedFiles,
     /** What the documents of each referencing collection name; a collection missing from it names nothing. */
     private val references: Map<SyncCollection, SyncReferences>,
     /** The collections whose conflicts a [ConflictPolicy] may settle; any other keeps both versions of every one. */
@@ -102,14 +104,18 @@ internal class SyncEngine(
     private val documentTransfers = DocumentTransfers(libraryFileLocalSource, libraryFileLock, conflictResolver, logger)
     private val remoteDeletions = RemoteDeletions(::failedOutcome)
 
+    /**
+     * @param onTransfersStarting Called before the first request that changes anything, on either side: a run cut off after
+     *   it may have moved what no index says, which the next one is told by `SyncIndexDocument.isRunInProgress`.
+     */
     suspend fun synchronize(
         provider: SyncFolder,
         document: SyncIndexDocument,
         accountId: String,
         onProgress: (SyncProgress) -> Unit,
         onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
-        onDeletionsSending: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
         onLocalFileChanged: suspend (SyncKey) -> Unit,
+        onTransfersStarting: suspend () -> Unit = {},
         deletionPolicy: SyncDeletionPolicy,
         answeredQuestion: Result.DeletionsNeedConfirmation? = null,
     ): Result {
@@ -125,9 +131,10 @@ internal class SyncEngine(
             provider = provider,
             accountId = accountId,
             lastSyncedAt = document.lastSyncedAt,
+            isAfterCutOff = document.accountId == accountId && document.isRunInProgress,
+            createdFiles = createdFiles,
             onProgress = onProgress,
             onIndexChanged = onIndexChanged,
-            onDeletionsSending = onDeletionsSending,
             onLocalFileChanged = onLocalFileChanged,
         )
 
@@ -143,6 +150,7 @@ internal class SyncEngine(
         var asksForFollowUp = false
         val startIndex = index
         var lastListed = emptyList<RemoteFile>()
+        var lastMarks = emptyMap<SyncKey, Long>()
         var lastLocalListing: LocalListing? = null
         val runDeletions = RunDeletions()
         while (pass < MAXIMUM_PASSES) {
@@ -155,6 +163,8 @@ internal class SyncEngine(
             documentRevisions = listing.documentRevisions
             sharedFiles = listing.sharedFiles
             index = withoutForeignEntries(index = index, listed = listed, libraryFileLocalSource = libraryFileLocalSource, libraryFileLock = libraryFileLock, logger = logger)
+            // Under the lock, where the app marks a file and writes it, so that every one marked here is listed below.
+            val marks = libraryFileLock.withLock { run.marks() }
             val localListing = readLocalListing(
                 libraryFileLocalSource = libraryFileLocalSource,
                 logger = logger,
@@ -164,7 +174,9 @@ internal class SyncEngine(
                 largeFileThreshold = largeFileThreshold,
             )
             lastListed = listed
+            lastMarks = marks
             lastLocalListing = localListing
+            val created = createdFiles.heldIn(localListing, marks, libraryFileLock)
             val tooLarge = localListing.tooLarge
             val unreadable = localListing.unreadable
             if (pass == 0) summary = summary.plus(SyncSummary(failed = tooLarge.map { it.name }))
@@ -176,6 +188,8 @@ internal class SyncEngine(
                 local = localListing.states,
                 tooLarge = tooLarge,
                 unreadable = unreadable,
+                created = created,
+                isAfterCutOff = run.isAfterCutOff,
                 canHoldFileName = libraryFileLocalSource::canHoldFileName,
                 deletionPolicy = deletionPolicy,
                 syncedPreferences = syncedPreferences,
@@ -248,6 +262,7 @@ internal class SyncEngine(
             // Ahead of the first upload, or a kill after it loses the decision; nothing writes to the map this one reads.
             if (goUp && !plantedFilesGoUp) onIndexChanged { currentPass.unfinishedIndex(currentPass.index, folderDocument::ownedFieldsIn) }
             plantedFilesGoUp = goUp
+            onTransfersStarting()
             val outcome = apply(
                 pass = currentPass,
                 // Left out of the finished plan and not before planning, whose rules look at the deletions of both sides.
@@ -257,6 +272,7 @@ internal class SyncEngine(
             index = outcome.index
             summary = summary.plus(outcome.summary)
             unresolved = outcome.unresolved
+            run.onPassEnded()
             if (unresolved.isEmpty()) break
             pass++
         }
@@ -269,6 +285,7 @@ internal class SyncEngine(
             asksForFollowUp = true
         }
 
+        run.settledMarks += provider.marksInStep(lastMarks, index, lastListed, logger)
         return Result.Completed(
             summary = summary,
             cursor = cursor,
@@ -282,7 +299,7 @@ internal class SyncEngine(
                 index = index,
                 syncedPreferences = syncedPreferences,
                 syncedPreferencesFields = folderDocument.ownedFieldsIn(syncedPreferences),
-            ).copy(plantedFilesGoUp = plantedFilesGoUp),
+            ).copy(plantedFilesGoUp = plantedFilesGoUp, settledMarks = run.settledMarks.toMap()),
         )
     }
 
@@ -327,6 +344,7 @@ internal class SyncEngine(
         suspend fun record(operation: SyncOperation, outcome: OperationOutcome) = results.withLock {
             updated += outcome.entries
             updated -= outcome.removals
+            run.settledMarks += outcome.settledMarks
             summary = summary.plus(outcome.summary)
             if (outcome.isUnresolved) unresolved += operation.key
             completed++
@@ -338,10 +356,6 @@ internal class SyncEngine(
         plan.groupBy { it.order }.entries.sortedBy { it.key }.forEach { (_, group) ->
             group.filterIsInstance<SyncOperation.DeleteRemote>().takeIf { it.isNotEmpty() }
                 ?.let { deletions ->
-                    results.withLock {
-                        deletions.forEach { (key) -> updated[key]?.let { updated[key] = it.copy(isDeletionSent = true) } }
-                        run.onDeletionsSending { pass.unfinishedIndex(updated, folderDocument::ownedFieldsIn) }
-                    }
                     remoteDeletions.delete(pass, deletions) { count ->
                         results.withLock {
                             deletionsReportedAhead = (deletionsReportedAhead + count).coerceAtMost(deletions.size)
@@ -370,7 +384,7 @@ internal class SyncEngine(
             is SyncOperation.Resolve -> if (operation.isImage) {
                 imageTransfers.bringDown(pass, operation.key, operation.revision)
             } else {
-                documentTransfers.resolve(pass, operation, isFirstMeeting = operation.key !in pass.index)
+                documentTransfers.resolve(pass, operation, isFirstMeeting = pass.isFirstMeeting(operation.key))
             }
             is SyncOperation.DeleteLocal -> documentTransfers.deleteLocally(pass, operation)
 
@@ -436,12 +450,16 @@ internal class SyncEngine(
         ) : Result
     }
 
-    /** What one operation changed, merged into the pass by whoever finishes first. */
+    /**
+     * What one operation changed, merged into the pass by whoever finishes first. [settledMarks] are the marks of
+     * [CreatedFiles] whose files are accounted for once [entries] are stored.
+     */
     internal data class OperationOutcome(
         val entries: Map<SyncKey, SyncIndexEntry> = emptyMap(),
         val removals: Set<SyncKey> = emptySet(),
         val summary: SyncSummary = SyncSummary(),
         val isUnresolved: Boolean = false,
+        val settledMarks: Map<SyncKey, Long> = emptyMap(),
     )
 
     private data class PassOutcome(

@@ -42,6 +42,7 @@ class SyncEngineRestoreTest {
     private val engine = SyncEngine(
         libraryFileLocalSource = local,
         libraryFileLock = LibraryFileLock(),
+        createdFiles = local.createdFiles,
         references = LibrarySyncRules.references,
         conflictPolicies = LibrarySyncRules.conflictPolicies(NoSetlistComparison),
         plantedContentHash = { null },
@@ -94,7 +95,6 @@ class SyncEngineRestoreTest {
                 accountId = ACCOUNT_ID,
                 onProgress = {},
                 onIndexChanged = {},
-                onDeletionsSending = {},
                 onLocalFileChanged = {},
                 deletionPolicy = SyncDeletionPolicy.ASK,
             ),

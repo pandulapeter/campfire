@@ -25,12 +25,41 @@ internal class SyncRun(
     val provider: SyncFolder,
     val accountId: String,
     val lastSyncedAt: Long,
+    /** Whether the run takes up one that was cut off, whose last transfers the index may not know (`SyncIndexDocument.isRunInProgress`). */
+    val isAfterCutOff: Boolean,
+    private val createdFiles: CreatedFiles,
     val onProgress: (SyncProgress) -> Unit,
     val onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
-    /** Returns once the index, naming the deletions about to be sent ([SyncIndexEntry.isDeletionSent]), is on disk; throws where it cannot be. */
-    val onDeletionsSending: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
     val onLocalFileChanged: suspend (SyncKey) -> Unit,
 ) {
+
+    /**
+     * The marks of [CreatedFiles] the run has settled so far, handed out with every index that says so
+     * (`SyncIndexDocument.settledMarks`), whose saving is what removes them. Read and written where the pass's results are,
+     * under their lock.
+     */
+    val settledMarks = mutableMapOf<SyncKey, Long>()
+
+    /** [settledMarks] as the last pass left them: the next one no longer minds those, whether removed by then or not. */
+    private var settledByEarlierPasses = emptyMap<SyncKey, Long>()
+
+    fun onPassEnded() {
+        settledByEarlierPasses = settledMarks.toMap()
+    }
+
+    /** The marks still to be settled, see [CreatedFiles.marks]. */
+    suspend fun marks() = createdFiles.marks().filterNot { (key, generation) -> settledByEarlierPasses[key] == generation }
+
+    /** The mark on [key] still to be settled, see [CreatedFiles.markOf]. */
+    suspend fun markOf(key: SyncKey) = createdFiles.markOf(key)?.takeUnless { settledByEarlierPasses[key.folded()] == it }
+
+    /**
+     * Sync is about to write [key], which this device holds no file under: a mark on the name is an import's that has not
+     * written the file yet, and would make this one the user's. Called under the library's file lock.
+     */
+    suspend fun onCreating(key: SyncKey) {
+        createdFiles.markOf(key)?.let { createdFiles.forget(mapOf(key.folded() to it)) }
+    }
 
     /**
      * The smallest file this device refused for space during the run, which only falls: nothing as large is fetched again
@@ -47,8 +76,9 @@ internal class SyncRun(
  * What stays the same for one pass of a run: the [index] the pass was planned from, the cloud folder's files as it
  * listed them, and what [preparePass] worked out. [largeFiles] are the ones large on either side (over `SyncEngine`'s
  * `largeFileThreshold`), and [imageReferences] what the referencing documents here named when the pass listed them
- * (`LocalListing.imageReferences`). [missingFolders] are those of the question this pass is carried out ahead of, and empty
- * in any other: every index the pass reports names them, so that a run cut short still leaves them asked about.
+ * (`LocalListing.imageReferences`).
+ * [missingFolders] are those of the question this pass is carried out ahead of, and empty in any other: every index the
+ * pass reports names them, so that a run cut short still leaves them asked about.
  * [plantedFilesGoUp] is in every one of them too, see `SyncIndexDocument.plantedFilesGoUp`.
  */
 internal class SyncPass(
@@ -69,6 +99,9 @@ internal class SyncPass(
      */
     val foldedKnownKeys: Set<SyncKey> by lazy { (remoteFiles.keys + index.keys).mapTo(hashSetOf()) { it.folded() } }
 
+    /** Whether the file [key], which both sides held as the pass was planned, is one this device meets there for the first time. */
+    fun isFirstMeeting(key: SyncKey) = index[key]?.localHash.isNullOrEmpty()
+
     /** The index a run cut short during this pass leaves, knowing [entries]; [ownedFieldsIn] is the folder document's. */
     fun unfinishedIndex(entries: Map<SyncKey, SyncIndexEntry>, ownedFieldsIn: (base: JsonObject?) -> Set<String>) = SyncIndexDocument.of(
         providerId = run.provider.id.id,
@@ -81,5 +114,6 @@ internal class SyncPass(
         isRunInProgress = true,
         missingFolders = missingFolders.mapTo(mutableSetOf()) { it.id },
         plantedFilesGoUp = plantedFilesGoUp,
+        settledMarks = run.settledMarks.toMap(),
     )
 }

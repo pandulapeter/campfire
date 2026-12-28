@@ -37,6 +37,8 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
   own step, first, is `connection/LibraryMovedNotes` (another device's move).
 - **Folder document** (`merge/`, not a step: the index keeps its base): one JSON document three-way merged by
   `MergedFolderDocument` through a `MergedFolderDocumentCodec`. → `preferences/SyncedPreferencesCodec`.
+- **Created files** (`run/CreatedFiles`): the documents the user put where the device held none. →
+  `LibraryCreatedFiles`, over `CreatedLibraryFiles` of `:data:source:local:api`.
 - **Constructor values**: `imageWritesGate` (`ImageRepository.withImagesKept`), the planted demo hash (a lambda over
   `UserPreferencesRepository`, which Koin cannot inject), the document references (`run/DocumentReferences`: the songs a
   setlist names, through `SetlistComparison`, read only for planted files), the large file threshold. `DataSyncModule`
@@ -100,7 +102,8 @@ platform's does (`FileSystemNaming`), shared links must follow renames and stop 
 stop holding while another device's run uploads the copy (`SimulatedSharing`), and songs show pictures and attach files
 each device prunes as the app does, none of a saved song's ever lost, while an editor's unsaved text holds some, a
 writer outside Campfire overwrites folder copies, and every device's clock is off in its own way; no device may hold a
-file whose bytes are not what its name says. A failure prints its seed and steps (share ids aside, which are random),
+file whose bytes are not what its name says. Users also put back any earlier version, whoever deleted it
+(`SimulatedPutBacks`), which must then be held on every device under some name. A failure prints its seed and steps (share ids aside, which are random),
 and a change to sync is worth a run by hand with far more seeds (and a longer `runTest` timeout).
 
 Both suites run over every service (`TestCloud`, a subclass each) through its real provider, built through its public

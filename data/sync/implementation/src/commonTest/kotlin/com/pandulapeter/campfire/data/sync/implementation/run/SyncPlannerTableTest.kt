@@ -157,6 +157,8 @@ class SyncPlannerTableTest {
             local = case.files.mapNotNull { file -> file.localHash?.let { LocalFileState(file.key, it) } },
             tooLarge = emptySet(),
             unreadable = emptySet(),
+            created = emptySet(),
+            isAfterCutOff = false,
             canHoldFileName = { _, _ -> true },
             deletionPolicy = SyncDeletionPolicy.ASK,
             syncedPreferences = null,

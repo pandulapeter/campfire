@@ -165,15 +165,12 @@ internal class SyncConnectionManager(
         val connection = storedConnection.read()
         stateHolder.update { connection.state }
         if (connection.state !is SyncState.Connected) return disconnectedResult
-        // A run still marked as going is one the process never came back from (a crash, the system, a swipe away):
-        // the user's Stop ends a run in the process and clears the marker. Whoever asked for it, it is taken up again
+        // A run still marked as going is one cut off (a crash, the system, a swipe away, the network, a Stop), and the
+        // marker stays for the run that follows, which reads it. Whoever asked for it, it is taken up again
         // by the launch run rather than reported, since a message about it would leave the device syncing nothing until
         // the user asked again - a first upload above all, cut short and then never finished. The launch run asks before
         // deleting most of the library, so one that left the two sides far apart stops at that question.
-        connection.interruptedRun?.let { document ->
-            environment.logger.log("Sync: the last run never finished, taking it up again")
-            indexStore.saveQuietly(document.markedAsFinished())
-        }
+        if (connection.wasRunCutOff) environment.logger.log("Sync: the last run never finished, taking it up again")
         connection.refreshable?.let { accountRefresh.start(it) }
         return RestoredConnection(
             isConnected = true,

@@ -72,6 +72,7 @@ internal class DocumentTransfers(
                 // otherwise leave the file changed on disk, unknown to the repositories, and the lock let go before the
                 // write has settled (the web resumes a cancelled call while its write is still in flight).
                 withContext(NonCancellable) {
+                    if (current == null) pass.run.onCreating(held)
                     libraryFileLocalSource.writeLibraryFile(held.kind, held.name, downloaded.bytes)
                     pass.run.onLocalFileChanged(held)
                 }
@@ -101,8 +102,9 @@ internal class DocumentTransfers(
     /**
      * Read, decided about and only then deleted, for the same reason as [download]: the plan saw the file unchanged,
      * which says nothing about the minutes the run has taken since. An edit made in between beats the deletion, the
-     * same rule [SyncPlanner] applies, and puts the file back on the remote. The check and the deletion are one step
-     * under [libraryFileLock], so that a save cannot land between them.
+     * same rule [SyncPlanner] applies, and puts the file back on the remote, and so does putting the same file back here
+     * ([CreatedFiles]). The check and the deletion are one step under [libraryFileLock], so that a save cannot land
+     * between them.
      */
     suspend fun deleteLocally(pass: SyncPass, operation: SyncOperation.DeleteLocal): OperationOutcome {
         val key = operation.key
@@ -110,7 +112,7 @@ internal class DocumentTransfers(
             val local = libraryFileLocalSource.readLibraryFile(key.kind, key.name)
             when {
                 local == null -> OperationOutcome(removals = setOf(key))
-                localHashOf(key, local) != (operation.plantedHash ?: pass.index[key]?.localHash) -> null
+                localHashOf(key, local) != (operation.plantedHash ?: pass.index[key]?.localHash) || pass.run.markOf(key) != null -> null
                 else -> {
                     // Finished together once started, as in [download].
                     withContext(NonCancellable) {
@@ -126,12 +128,15 @@ internal class DocumentTransfers(
 
     suspend fun upload(pass: SyncPass, operation: SyncOperation.Upload): OperationOutcome {
         val key = operation.key
+        // Asked before the bytes are read, so that a file put there after them keeps the later mark it came with.
+        val mark = pass.run.markOf(key)
         // Deleted between the listing and now, which the next run will see as a deletion and handle properly.
         val bytes = libraryFileLocalSource.readLibraryFile(key.kind, key.name) ?: return OperationOutcome()
         return when (val result = pass.run.provider.upload(key.kind, key.name, bytes, operation.expectedRevision)) {
             is RemoteWriteResult.Written -> OperationOutcome(
                 entries = mapOf(key to SyncIndexEntry(localHashOf(key, bytes), result.revision)),
                 summary = SyncSummary(uploaded = 1),
+                settledMarks = mark?.let { mapOf(key.folded() to it) }.orEmpty(),
             )
 
             RemoteWriteResult.Conflict -> if (operation.expectedRevision == null && key in pass.caseCollisions) {
@@ -173,8 +178,10 @@ internal class DocumentTransfers(
         if (pass.mayBeListedAfterDeletion(operation) && remote.bytes.contentEquals(local)) return inStep(pass, operation, local, remote.revision)
         // A new revision of the bytes the last run saw (a service rewriting a file, another device saving it unchanged)
         // changed nothing there, so this device's edit is the only change and goes up over that revision, never as a copy.
+        // Not after a run cut off: what is here may be no edit but a version that run brought down unrecorded, and those bytes
+        // the ones another device's user put back since.
         val indexEntry = pass.index[key]
-        if (indexEntry != null && localHashOf(key, remote.bytes) == indexEntry.localHash) {
+        if (!pass.run.isAfterCutOff && indexEntry != null && localHashOf(key, remote.bytes) == indexEntry.localHash) {
             return upload(pass, SyncOperation.Upload(key, expectedRevision = remote.revision))
         }
         // Uploaded over the revision it was compared with, so that a version that moved on again since is a conflict.

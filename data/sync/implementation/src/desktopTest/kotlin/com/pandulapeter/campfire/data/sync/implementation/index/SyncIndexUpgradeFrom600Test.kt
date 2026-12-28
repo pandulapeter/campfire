@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.index
 
+import com.pandulapeter.campfire.data.sync.implementation.FakeCreatedFiles
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncIndexLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.testEnvironment
 import kotlinx.coroutines.test.runTest
@@ -30,7 +31,7 @@ class SyncIndexUpgradeFrom600Test {
     fun `the index 6_0_0 left behind keeps every entry and has no decision about the planted files`() = runTest {
         val localSource = FakeSyncIndexLocalSource(index = File(fixture, "preferences/sync-index.json").readText())
 
-        val document = SyncIndexStore(localSource, testEnvironment()).load()
+        val document = SyncIndexStore(localSource, FakeCreatedFiles(), testEnvironment()).load()
 
         assertEquals("dropbox:dbid:1", document.accountId)
         assertEquals(0, document.lastSyncedAt)
@@ -42,7 +43,7 @@ class SyncIndexUpgradeFrom600Test {
     @Test
     fun `a decision written over the index 6_0_0 left behind keeps its entries`() = runTest {
         val localSource = FakeSyncIndexLocalSource(index = File(fixture, "preferences/sync-index.json").readText())
-        val store = SyncIndexStore(localSource, testEnvironment())
+        val store = SyncIndexStore(localSource, FakeCreatedFiles(), testEnvironment())
         val before = store.load()
 
         store.save(before.copy(plantedFilesGoUp = true))

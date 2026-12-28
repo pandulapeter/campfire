@@ -29,12 +29,12 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRunEndingException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDocument
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -98,9 +98,9 @@ internal class SyncRunner(
     suspend fun <T> withRunLock(block: suspend () -> T): T = mutex.withLock { block() }
 
     /**
-     * The whole of a run, including the two index writes that open it: everything from the moment the progress is
+     * The whole of a run, including the index read and write before anything moves: everything from the moment the progress is
      * put on screen has to be inside the try, because the only way off any other path is with the progress still
-     * showing and no way left to stop or restart it. Stopping a run during those opening writes did exactly that.
+     * showing and no way left to stop or restart it. Stopping a run during an opening write did exactly that.
      *
      * Answers whether the run completed asking for one more ([SyncEngine.Result.Completed.asksForFollowUp]).
      */
@@ -135,6 +135,9 @@ internal class SyncRunner(
             // it did transfer stay known, and only the rest look unsynced next time.
             var latestIndex: (() -> SyncIndexDocument)? = null
             var hasFinishedOperations = false
+            // Whether a run cut short here leaves something no index knows of: what it was moving, or what one before it was.
+            var isCutOff = false
+            var wasCutOff = false
             // Held up to the last refresh, which reads the songs naming the pictures the run brought in before them.
             libraryRefresher.duringRun {
                 try {
@@ -142,10 +145,9 @@ internal class SyncRunner(
                     // Taken over before the marker is written, so that an index filed under the key an earlier version used
                     // is under the current one from the first write of this run, however the run ends.
                     val document = indexStore.load().adoptedBy(connected.account)
-                    latestIndex = { document.markedAsRunning(isAutomatic) }
-                    // Written before anything moves, so that a run the app never comes back from is still recognisable
-                    // as interrupted next time - iOS suspending the app mid sync looks exactly like being killed.
-                    indexStore.save(document.markedAsRunning(isAutomatic))
+                    latestIndex = { document }
+                    wasCutOff = document.isRunInProgress
+                    isCutOff = wasCutOff
                     val result = engine.synchronize(
                         provider = provider,
                         document = document,
@@ -160,12 +162,17 @@ internal class SyncRunner(
                             hasFinishedOperations = true
                             scheduleIndexWrite(marked)
                         },
-                        onDeletionsSending = { snapshot ->
-                            val marked = { document.keptIn(snapshot()).markedAsRunning(isAutomatic) }
-                            latestIndex = marked
-                            writeIndexNow(marked())
-                        },
                         onLocalFileChanged = libraryRefresher::onFileChanged,
+                        // Written before anything moves, so that a run the app never comes back from is still recognisable
+                        // as interrupted next time - iOS suspending the app mid sync looks exactly like being killed - and
+                        // not before the listing, which moves nothing.
+                        onTransfersStarting = {
+                            if (!isCutOff) {
+                                indexWriteJob?.join()
+                                indexStore.save(checkNotNull(latestIndex)().markedAsRunning(isAutomatic))
+                                isCutOff = true
+                            }
+                        },
                         deletionPolicy = deletionPolicy,
                         answeredQuestion = answeredQuestion,
                     )
@@ -179,8 +186,8 @@ internal class SyncRunner(
                             }
                             // Asked before the deletions moved, but not necessarily before anything did: a second pass
                             // can find the folder emptied after the first one had already brought files in, and those
-                            // are on disk whether the question is answered.
-                            indexStore.saveQuietly(checkNotNull(latestIndex)().markedAsFinished().copy(missingFolders = result.missingFolders.mapTo(mutableSetOf()) { it.id }))
+                            // are on disk whether the question is answered. Nothing was on its way as it was asked.
+                            indexStore.saveQuietly(checkNotNull(latestIndex)().markedAsEnded(wasCutOff).copy(missingFolders = result.missingFolders.mapTo(mutableSetOf()) { it.id }))
                             libraryRefresher.refreshAfterRun()
                             stateHolder.updateConnected {
                                 it.copy(
@@ -200,6 +207,7 @@ internal class SyncRunner(
                             // From here on a Stop must never write an index older than the one the engine returned, nor,
                             // once the folder document's values are written here, one whose base predates them.
                             latestIndex = { engineIndex }
+                            isCutOff = false
                             // The index loaded at the start, not the engine's: only it pairs the base with the revision
                             // the folder had for it, which the engine's rebuilt index leaves null.
                             val unchanged = folderDocument.unchangedIn(document, connected.account.indexKey(), result.documentRevisions)
@@ -254,13 +262,15 @@ internal class SyncRunner(
                 } catch (exception: CancellationException) {
                     // Stopped rather than broken: nothing is wrong and nothing needs fixing, so this is its own outcome -
                     // unless the system stopped it, which leaves the run to be taken up again on the app's return.
-                    withContext(NonCancellable) { finishRunCutShort(latestIndex) }
+                    withContext(NonCancellable) { finishRunCutShort(latestIndex, isCutOff) }
                     val outcome = SyncOutcome.Interrupted.takeUnless { exception is StoppedBySystemException }
                     stateHolder.updateConnected { it.copy(progress = null, lastOutcome = outcome) }
                     throw exception
                 } catch (exception: Exception) {
                     environment.logger.log("The sync run failed: ${exception.message}")
-                    withContext(NonCancellable) { finishRunCutShort(latestIndex) }
+                    // A refusal is an answer: nothing moved that the index does not know.
+                    if (exception is SyncRunEndingException && exception !is SyncNetworkException) isCutOff = wasCutOff
+                    withContext(NonCancellable) { finishRunCutShort(latestIndex, isCutOff) }
                     stateHolder.updateConnected {
                         if (exception is SyncAuthorizationException) {
                             // Refused after a renewal was tried, so only a new authorization can answer it, and that
@@ -278,7 +288,7 @@ internal class SyncRunner(
                     // old library. Not thrown on, since the scope's handler would only log it again.
                     environment.logger.log("The sync run failed: $throwable")
                     withContext(NonCancellable) {
-                        finishRunCutShort(latestIndex)
+                        finishRunCutShort(latestIndex, isCutOff)
                         // Thrown from anywhere, a write included, so what the engine reported is not necessarily all it
                         // changed: the whole library is read again.
                         if (hasFinishedOperations) libraryRefresher.rescanLibrary()
@@ -369,21 +379,10 @@ internal class SyncRunner(
     }
 
     /**
-     * Waits for [document] to be written, in the periodic writer's job, so that a run stopped meanwhile waits for it too, and
-     * throws where it was refused, which ends the run as any other storage failure does: a deletion sent without its mark on
-     * disk would take the file again once it is put back here.
-     */
-    private suspend fun writeIndexNow(document: SyncIndexDocument) {
-        indexWriteJob?.join()
-        lastIndexWrite = environment.timeSource.markNow()
-        scope.async { indexStore.save(document) }.also { indexWriteJob = it }.await()
-    }
-
-    /**
      * What a run that did not reach its end still owes: the periodic writer waited for, so that it cannot land after
      * the final write - waited for rather than cancelled, because on the web a cancelled write carries on in the
-     * browser - the index as far as the run got without the marker saying one is going, and - where files may have
-     * moved - the lists told about them. Without that last step the repositories keep the library from before the
+     * browser - the index as far as the run got, whose marker says from here on whether the run [isCutOff], and - where
+     * files may have moved - the lists told about them. Without that last step the repositories keep the library from before the
      * run in their caches, and the next change made to a cached document writes the old version back over
      * the one the run brought in.
      *
@@ -391,9 +390,9 @@ internal class SyncRunner(
      * provider's exception can win over the cancellation that caused it - and in a cancelled coroutine the first
      * suspending call here would throw and skip the rest.
      */
-    private suspend fun finishRunCutShort(latestIndex: (() -> SyncIndexDocument)?) {
+    private suspend fun finishRunCutShort(latestIndex: (() -> SyncIndexDocument)?, isCutOff: Boolean) {
         indexWriteJob?.join()
-        latestIndex?.let { indexStore.saveQuietly(it().markedAsFinished()) }
+        latestIndex?.let { indexStore.saveQuietly(it().markedAsEnded(isCutOff)) }
         libraryRefresher.refreshAfterRun()
     }
 

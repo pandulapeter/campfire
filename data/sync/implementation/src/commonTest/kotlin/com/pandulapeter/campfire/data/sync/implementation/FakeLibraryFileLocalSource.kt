@@ -24,13 +24,14 @@ import kotlin.time.ExperimentalTime
 /**
  * The library held in memory, for running [SyncEngine] against. [onRead] runs before a read answers, which is where a
  * test makes a file that is there impossible to read, and [onWrite] before a write is stored, with the name it chose,
- * which is where a test makes the disk full, and [onDelete] before a deletion, [onDeleted] once one removed a file. The last two may suspend, which is
+ * which is where a test makes the disk full, and [onDelete] before a deletion, [onDeleted] once one removed a file, and [onWritten] once a write is stored. The last two may suspend, which is
  * where a test lets the app write a file in the middle of the engine's own change to it. [canHoldFileName] is where a
  * test makes a Windows PC, and [naming] how the platform's file system compares names: [files] is the directory as it
  * lists, and every call finds a name the way that file system would. What the real source answers on top of the file
  * system is answered the way `LibraryFileLocalSourceImpl` and `uniqueName` answer it: a free name, and a numbered
  * variant of one, under any case or Unicode form, and an existing spelling as the file system's own check finds it.
- * A file written through [put] or the source is listed as modified at [clock]'s time then, where a test gives one; every
+ * A file the test puts where none was, through [put] or [files], is marked in [createdFiles] as the app marks what the user
+ * puts there; what the source writes for sync never is. A file written through [put] or the source is listed as modified at [clock]'s time then, where a test gives one; every
  * other file as 0, as the web lists every file.
  */
 internal class FakeLibraryFileLocalSource(
@@ -39,12 +40,25 @@ internal class FakeLibraryFileLocalSource(
     var onWrite: suspend (SyncKey) -> Unit = {},
     var onDelete: suspend (SyncKey) -> Unit = {},
     var onDeleted: (SyncKey) -> Unit = {},
+    var onWritten: (SyncKey) -> Unit = {},
     private val canHoldFileName: (String) -> Boolean = { true },
     val naming: FileSystemNaming = FileSystemNaming.EXACT,
     private val clock: Clock? = null,
 ) : LibraryFileLocalSource {
 
-    val files = files.toMutableMap()
+    val createdFiles = FakeCreatedFiles()
+
+    private val stored = files.toMutableMap()
+
+    val files: MutableMap<SyncKey, ByteArray> = object : MutableMap<SyncKey, ByteArray> by stored {
+
+        override fun put(key: SyncKey, value: ByteArray): ByteArray? {
+            markIfNew(key)
+            return stored.put(key, value)
+        }
+
+        override fun putAll(from: Map<out SyncKey, ByteArray>) = from.forEach { (key, bytes) -> put(key, bytes) }
+    }
 
     /** The collections whose folder is not there. */
     var missingFolders = emptySet<SyncCollection>()
@@ -58,14 +72,23 @@ internal class FakeLibraryFileLocalSource(
     fun held(kind: SyncCollection, name: String) = SyncKey(kind = kind, name = name).takeIf { it in files }
         ?: naming.key(name).let { key -> files.keys.firstOrNull { it.kind == kind && naming.key(it.name) == key } }
 
+    private fun markIfNew(key: SyncKey) {
+        if (held(key.kind, key.name) == null) createdFiles.mark(key)
+    }
+
     /** What a save does: the file [key] finds is replaced, under the spelling the file system leaves it, or created. */
     fun put(key: SyncKey, bytes: ByteArray): ByteArray? {
+        markIfNew(key)
+        return store(key, bytes)
+    }
+
+    private fun store(key: SyncKey, bytes: ByteArray): ByteArray? {
         val held = held(key.kind, key.name)
-        val previous = held?.let(files::remove)
-        val stored = if (held == null || naming.takesWrittenSpelling) key.copy(name = naming.stored(key.name)) else held
-        files[stored] = bytes
+        val previous = held?.let(stored::remove)
+        val written = if (held == null || naming.takesWrittenSpelling) key.copy(name = naming.stored(key.name)) else held
+        stored[written] = bytes
         held?.let(modifiedAt::remove)
-        clock?.let { modifiedAt[stored] = it.now().toEpochMilliseconds() }
+        clock?.let { modifiedAt[written] = it.now().toEpochMilliseconds() }
         return previous
     }
 
@@ -99,7 +122,8 @@ internal class FakeLibraryFileLocalSource(
         val key = SyncKey(kind = kind, name = name)
         onWrite(key)
         refuseIfFull(bytes)
-        put(key, bytes)
+        store(key, bytes)
+        onWritten(key)
     }
 
     override suspend fun writeLibraryFileToFreeName(
@@ -116,7 +140,8 @@ internal class FakeLibraryFileLocalSource(
         val key = SyncKey(kind = kind, name = name)
         onWrite(key)
         refuseIfFull(bytes)
-        put(key, bytes)
+        store(key, bytes)
+        onWritten(key)
         return name
     }
 
@@ -127,8 +152,8 @@ internal class FakeLibraryFileLocalSource(
         val variant = Regex("""${Regex.escape(base)} \((\d+)\)${Regex.escape(extension)}""")
         return files.entries
             .filter { (key, _) -> key.kind == kind }
-            .mapNotNull { (key, stored) ->
-                variant.matchEntire(LibraryFiles.identityKey(key.name))?.let { it.groupValues[1].toInt() to (key.name to stored) }
+            .mapNotNull { (key, held) ->
+                variant.matchEntire(LibraryFiles.identityKey(key.name))?.let { it.groupValues[1].toInt() to (key.name to held) }
             }
             .filter { (number, _) -> number >= 2 }
             .sortedBy { (number, _) -> number }

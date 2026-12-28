@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.sync.implementation.followed.FollowedLinks
 import com.pandulapeter.campfire.data.sync.implementation.followed.FollowedLinksStep
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
+import com.pandulapeter.campfire.data.sync.implementation.run.CreatedFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.HeldContentFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunSteps
@@ -73,6 +74,7 @@ object DataSyncModule {
     internal fun syncEngine(
         libraryFileLocalSource: LibraryFileLocalSource,
         libraryFileLock: LibraryFileLock,
+        createdFiles: CreatedFiles,
         setlistComparison: SetlistComparison,
         userPreferencesRepository: UserPreferencesRepository,
         imageRepository: ImageRepository,
@@ -82,6 +84,7 @@ object DataSyncModule {
     ): SyncEngine = SyncEngine(
         libraryFileLocalSource = libraryFileLocalSource,
         libraryFileLock = libraryFileLock,
+        createdFiles = createdFiles,
         references = LibrarySyncRules.references,
         conflictPolicies = LibrarySyncRules.conflictPolicies(setlistComparison),
         plantedContentHash = { key -> userPreferencesRepository.loadUserPreferencesIfNeeded()?.demoLibraryContentHashes?.get(key.path) },

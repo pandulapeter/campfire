@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation.run
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.sync.implementation.CAMPFIRE_REFERENCING
+import com.pandulapeter.campfire.data.sync.implementation.FakeCreatedFiles
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncIndexLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.LocalFileState
 import com.pandulapeter.campfire.data.sync.implementation.RemoteFileState
@@ -36,7 +37,7 @@ class SyncPlannerUpgradeFrom520Test {
 
     @Test
     fun `the index 5_2_0 left behind reads as the library it was written for`() = runTest {
-        val document = SyncIndexStore(FakeSyncIndexLocalSource(index = indexText()), testEnvironment()).load()
+        val document = SyncIndexStore(FakeSyncIndexLocalSource(index = indexText()), FakeCreatedFiles(), testEnvironment()).load()
 
         assertEquals("dropbox", document.providerId)
         assertEquals("dropbox:dbid:AAH4f99T0taONIb-OurWxbNQ6ywGRopQngc", document.accountId)
@@ -47,7 +48,7 @@ class SyncPlannerUpgradeFrom520Test {
 
     @Test
     fun `a run planned from the 5_2_0 index over an unchanged library and remote changes nothing on either side`() = runTest {
-        val index = SyncIndexStore(FakeSyncIndexLocalSource(index = indexText()), testEnvironment()).load().toIndex(LibraryCollections.all)
+        val index = SyncIndexStore(FakeSyncIndexLocalSource(index = indexText()), FakeCreatedFiles(), testEnvironment()).load().toIndex(LibraryCollections.all)
         val remote = index.map { (key, entry) -> RemoteFileState(key = key, revision = entry.remoteRevision, contentHash = null, size = 1) }
 
         val plan = SyncPlanner.plan(local = localFiles(), remote = remote, index = index, referencing = CAMPFIRE_REFERENCING)

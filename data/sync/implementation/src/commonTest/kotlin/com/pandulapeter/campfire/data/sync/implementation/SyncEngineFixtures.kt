@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
+import com.pandulapeter.campfire.data.sync.implementation.run.CreatedFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.HeldContentFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
@@ -92,12 +93,13 @@ internal suspend fun synchronize(
     document: SyncIndexDocument,
     setlistComparison: SetlistComparison = NoSetlistComparison,
     lock: LibraryFileLock = LibraryFileLock(),
+    createdFiles: CreatedFiles = (local as? FakeLibraryFileLocalSource)?.createdFiles ?: FakeCreatedFiles(),
     plantedContentHash: suspend (SyncKey) -> String? = { null },
     logger: Logger = Logger.Standard,
     accountId: String = ACCOUNT_ID,
     onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
-    onDeletionsSending: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
     onLocalFileChanged: suspend (SyncKey) -> Unit = {},
+    onTransfersStarting: suspend () -> Unit = {},
     deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     heldPictures: () -> Set<String> = { emptySet() },
     restorablePictures: () -> Set<String>? = { emptySet() },
@@ -105,6 +107,7 @@ internal suspend fun synchronize(
 ) = SyncEngine(
     libraryFileLocalSource = local,
     libraryFileLock = lock,
+    createdFiles = createdFiles,
     references = LibrarySyncRules.references,
     conflictPolicies = LibrarySyncRules.conflictPolicies(setlistComparison),
     plantedContentHash = plantedContentHash,
@@ -120,8 +123,8 @@ internal suspend fun synchronize(
     accountId = accountId,
     onProgress = onProgress,
     onIndexChanged = onIndexChanged,
-    onDeletionsSending = onDeletionsSending,
     onLocalFileChanged = onLocalFileChanged,
+    onTransfersStarting = onTransfersStarting,
     deletionPolicy = deletionPolicy,
 )
 

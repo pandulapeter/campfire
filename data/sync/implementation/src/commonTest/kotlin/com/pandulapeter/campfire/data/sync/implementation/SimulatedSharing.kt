@@ -178,7 +178,11 @@ internal class SimulatedSharing(private val cloud: TestCloud, private val random
         device.sharing(cloud).stopSharingDeleted(key.kind.shareKind, key.name)
     }
 
-    suspend fun noteRename(device: Device, from: SyncKey, to: SyncKey) = device.sharing(cloud).followRename(from.kind.shareKind, from.name, to.name)
+    suspend fun noteRename(device: Device, from: SyncKey, to: SyncKey) {
+        // The list may be told of the rename only together with a deletion under the new name, which it then never shows.
+        namesOf.values.filter { from.folded() in it }.forEach { it += to.folded() }
+        device.sharing(cloud).followRename(from.kind.shareKind, from.name, to.name)
+    }
 
     /**
      * Every share follows the library the folder settled on, its copy holding exactly what it shares. Every file is far

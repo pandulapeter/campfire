@@ -13,9 +13,8 @@ import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -34,9 +33,10 @@ internal data class SyncIndexDocument(
     /** Milliseconds since the epoch, 0 when no run has finished yet. */
     val lastSyncedAt: Long = 0,
     /**
-     * Written true when a run starts and false when one finishes or the user stops it, so that a run the app never came
-     * back from - killed, swiped away, suspended by iOS - is still recognisable the next time it starts, which takes it
-     * up again.
+     * Written true before a run moves anything and false by one that got to its end: true, the index may not know the last
+     * things sent and brought down, whether the app was killed, the network dropped before an answer, or the user stopped
+     * the run. The next run takes that into account wherever it would tell an edit from a version sync moved
+     * (`SyncRun.isAfterCutOff`), and one ending before it moves anything, or refused, leaves it as it found it.
      */
     val isRunInProgress: Boolean = false,
     /**
@@ -85,20 +85,19 @@ internal data class SyncIndexDocument(
      * final write of a completed run clears it.
      */
     val plantedFilesGoUp: Boolean = false,
+    /** The marks of `run/CreatedFiles` this index has made needless, forgotten once it is stored (`SyncIndexStore`). Never written. */
+    @Transient val settledMarks: Map<SyncKey, Long> = emptyMap(),
 ) {
 
-    /** [isDeletionSent] is written only where it is true, the index having an entry per library file. */
-    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Entry(
         val localHash: String = "",
         val remoteRevision: String = "",
-        @EncodeDefault(EncodeDefault.Mode.NEVER) val isDeletionSent: Boolean = false,
     )
 
     fun toIndex(collections: SyncCollections): Map<SyncKey, SyncIndexEntry> = entries.mapNotNull { (path, entry) ->
         SyncKey.fromPath(path, collections)?.let {
-            it to SyncIndexEntry(localHash = entry.localHash, remoteRevision = entry.remoteRevision, isDeletionSent = entry.isDeletionSent)
+            it to SyncIndexEntry(localHash = entry.localHash, remoteRevision = entry.remoteRevision)
         }
     }.toMap()
 
@@ -108,8 +107,8 @@ internal data class SyncIndexDocument(
     /** [index] with what this document remembers of the connection beside the files, which [of] leaves out. */
     fun keptIn(index: SyncIndexDocument) = index.copy(dismissedLibraryMovedNote = dismissedLibraryMovedNote)
 
-    /** This document with no run marked as going. */
-    fun markedAsFinished() = copy(isRunInProgress = false, isAutomaticRunInProgress = false)
+    /** This document as a run that is over leaves it, [isCutOff] where it may not know all that moved. */
+    fun markedAsEnded(isCutOff: Boolean) = copy(isRunInProgress = isCutOff, isAutomaticRunInProgress = isCutOff && isAutomaticRunInProgress)
 
     /**
      * This document as [account]'s, if it is: an index written when the key was still the account's e-mail address
@@ -145,7 +144,7 @@ internal data class SyncIndexDocument(
             isRunInProgress = false,
             isAutomaticRunInProgress = false,
             entries = index.entries.associate { (key, entry) ->
-                key.path to Entry(localHash = entry.localHash, remoteRevision = entry.remoteRevision, isDeletionSent = entry.isDeletionSent)
+                key.path to Entry(localHash = entry.localHash, remoteRevision = entry.remoteRevision)
             },
         )
     }

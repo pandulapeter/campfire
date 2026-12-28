@@ -37,6 +37,7 @@ class SyncEngineDamagedCopyTest {
     private val engine = SyncEngine(
         libraryFileLocalSource = local,
         libraryFileLock = LibraryFileLock(),
+        createdFiles = local.createdFiles,
         references = LibrarySyncRules.references,
         conflictPolicies = LibrarySyncRules.conflictPolicies(NoSetlistComparison),
         plantedContentHash = { null },
@@ -102,7 +103,6 @@ class SyncEngineDamagedCopyTest {
                 accountId = ACCOUNT_ID,
                 onProgress = {},
                 onIndexChanged = {},
-                onDeletionsSending = {},
                 onLocalFileChanged = {},
                 deletionPolicy = SyncDeletionPolicy.ASK,
             ),

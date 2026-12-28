@@ -22,7 +22,9 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.mirrorOf
 import com.pandulapeter.campfire.data.sync.implementation.shared.setlistDocument
 import com.pandulapeter.campfire.data.sync.implementation.shared.sharedEntry
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
+import kotlin.random.Random
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
@@ -46,9 +48,10 @@ abstract class TwoDeviceSyncTest {
     /** Another service, which a device moves its library to. */
     internal abstract fun TestScope.otherCloud(): TestCloud
 
-    private lateinit var cloud: TestCloud
+    internal lateinit var cloud: TestCloud
+        private set
 
-    private fun cloudTest(body: suspend TestScope.() -> Unit): TestResult = runTest {
+    internal fun cloudTest(body: suspend TestScope.() -> Unit): TestResult = runTest {
         cloud = newCloud()
         body()
     }
@@ -176,16 +179,252 @@ abstract class TwoDeviceSyncTest {
         val (a, b) = devicesInStep()
         val content = a.library.files.getValue(song(1))
         a.library.files -= song(1)
-        cloud.onRequest = { request -> if (request.isWrite == true) request.dropConnection?.invoke() }
-        assertFailsWith<SyncNetworkException> { a.attempt(cloud, SyncDeletionPolicy.ASK) }
-        cloud.onRequest = {}
-        cloud.restoreNetwork()
+        a.syncCutOffOnceAWriteLands()
         assertTrue(cloud.view().files.none { it.first == song(1) }, "The deletion landed")
         a.library.files[song(1)] = content
         a.sync(cloud)
         b.sync(cloud)
 
         assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song put back once another device saved a different one under its name is kept beside it`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.syncCutOffOnceAWriteLands()
+        b.sync(cloud)
+        b.library.files[song(1)] = "Another song".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Another song") + ("song_1 (2).cho" to "Song 1"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song imported again after sync deleted it is kept though the index predates its deletion`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.sync(cloud)
+        b.sync(cloud)
+        assertNull(b.library.files[song(1)])
+        b.killed(OLDEST_INDEX)
+        b.library.files[song(1)] = content
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song put back over one whose upload landed unanswered is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.library.files[song(1)] = "Another song".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        a.library.files -= song(1)
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertTrue("Song 1" in a.contents.values, "The song put back is on device A: ${a.contents}")
+        assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a deletion undone before a run heard of it takes another device’s edit of the song`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        b.library.files[song(1)] = "Corrected".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files -= song(1)
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Corrected"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a deletion undone before a run heard of it takes the day another device gave the setlist`() = cloudTest {
+        val (a, b) = devicesInStep(mapOf(GIG to "date:2026-10-01;Gig".encodeToByteArray()))
+        val content = a.library.files.getValue(GIG)
+        b.library.files[GIG] = "date:2026-10-08;Gig".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files -= GIG
+        a.library.files[GIG] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + (GIG.name to "date:2026-10-08;Gig"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an import that stops early leaves the other songs it announced to the device that holds them`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val arriving = (4..9).associate { song(it) to "Song $it".encodeToByteArray() }
+        b.library.files += arriving
+        b.sync(cloud)
+        a.library.createdFiles.announce(arriving.keys)
+        a.library.files[song(4)] = arriving.getValue(song(4))
+        a.sync(cloud)
+        b.library.files -= song(8)
+        b.library.files -= song(9)
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + (4..7).associate { "song_$it.cho" to "Song $it" }, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song a run brings down before the import that announced it is deleted with the other device’s`() = cloudTest {
+        val (a, b) = devicesInStep()
+        b.library.files[song(4)] = "Song 4".encodeToByteArray()
+        b.sync(cloud)
+        cloud.onRequest = { request -> if (request.key == song(4)) a.library.createdFiles.announce(listOf(song(4))) }
+        a.sync(cloud)
+        cloud.onRequest = {}
+        b.library.files -= song(4)
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song put back over one that a killed run brought another device is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = b.library.files.getValue(song(1))
+        b.library.files -= song(1)
+        b.library.files[song(1)] = "Another song".encodeToByteArray()
+        b.sync(cloud)
+        a.sync(cloud)
+        a.killed(OLDEST_INDEX)
+        b.library.files -= song(1)
+        b.library.files[song(1)] = content
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertTrue("Song 1" in a.contents.values, "The song put back is on device A: ${a.contents}")
+        assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit taken back after a killed run brought it to another device is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = b.library.files.getValue(song(1))
+        b.library.files[song(1)] = "An edit".encodeToByteArray()
+        b.sync(cloud)
+        a.sync(cloud)
+        a.killed(OLDEST_INDEX)
+        b.library.files[song(1)] = content
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertTrue("Song 1" in a.contents.values, "The song as it was is on device A: ${a.contents}")
+        assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `songs the folder holds already are taken as they are where its account is full`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val arriving = (4..5).associate { song(it) to "Song $it".encodeToByteArray() }
+        b.library.files += arriving
+        b.library.files -= song(1)
+        b.sync(cloud)
+        a.library.files += song(4) to arriving.getValue(song(4))
+        a.library.files -= song(2)
+        a.library.files[song(2)] = "Song 2".encodeToByteArray()
+        cloud.onUpload = { throw SyncRemoteStorageFullException("Full") }
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents() - "song_1.cho" + ("song_4.cho" to "Song 4") + ("song_5.cho" to "Song 5"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an import of songs the folder holds already writes nothing to it`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val arriving = (4..303).associate { song(it) to "Song $it".encodeToByteArray() }
+        b.library.files += arriving
+        b.sync(cloud)
+        val writes = cloud.writes
+        a.library.files += arriving
+        a.sync(cloud)
+
+        assertEquals(writes, cloud.writes)
+        assertEquals(emptySet(), a.marksLeft())
+    }
+
+    @Test
+    fun `an edit of a song put back before a run whose upload of it would get no answer goes up alone`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.library.files[song(1)] = content
+        cloud.onRequest = { request -> if (request.isWrite == true) request.dropConnection?.invoke() }
+        try {
+            a.attempt(cloud, SyncDeletionPolicy.ASK)
+        } catch (_: SyncNetworkException) {
+        }
+        cloud.onRequest = {}
+        cloud.restoreNetwork()
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "An edit"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a deletion undone takes another device’s edit of the song after a run killed as it listed the folder`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        b.library.files[song(1)] = "Corrected".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files -= song(1)
+        a.library.files[song(1)] = content
+        cloud.onRequest = { request -> request.dropConnection?.invoke() ?: throw SyncNetworkException("Offline") }
+        assertFailsWith<SyncNetworkException> { a.attempt(cloud, SyncDeletionPolicy.ASK) }
+        cloud.onRequest = {}
+        cloud.restoreNetwork()
+        a.killed(OLDEST_INDEX)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Corrected"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song deleted and replaced before a run heard of it goes up under its name alone`() = cloudTest {
+        val (a, b) = devicesInStep()
+        a.library.files -= song(1)
+        a.library.files[song(1)] = "Corrected".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Corrected"), a, b)
         assertConverges(a, b)
     }
 
@@ -595,7 +834,7 @@ abstract class TwoDeviceSyncTest {
     /** Three songs both devices have, settled with the cloud: enough that deleting one is not the whole library. */
     private fun shared() = librarySongs(3)
 
-    private fun sharedContents() = shared().entries.associate { (key, bytes) -> key.name to bytes.decodeToString() }
+    internal fun sharedContents() = shared().entries.associate { (key, bytes) -> key.name to bytes.decodeToString() }
 
     @Test
     fun `a shared setlist’s copy follows a song edited on the other device`() = cloudTest {
@@ -719,7 +958,15 @@ abstract class TwoDeviceSyncTest {
         assertConverges(a, b)
     }
 
-    private suspend fun devicesInStep(extra: Map<SyncKey, ByteArray> = emptyMap()): Pair<Device, Device> {
+    /** A run on this device whose first change of the folder lands, the device offline from then on. */
+    private suspend fun Device.syncCutOffOnceAWriteLands() {
+        cloud.onRequest = { request -> if (request.isWrite == true) request.dropConnection?.invoke() }
+        assertFailsWith<SyncNetworkException> { attempt(cloud, SyncDeletionPolicy.ASK) }
+        cloud.onRequest = {}
+        cloud.restoreNetwork()
+    }
+
+    internal suspend fun devicesInStep(extra: Map<SyncKey, ByteArray> = emptyMap()): Pair<Device, Device> {
         val a = Device(shared() + extra)
         val b = Device()
         a.sync(cloud)
@@ -728,7 +975,7 @@ abstract class TwoDeviceSyncTest {
         return a to b
     }
 
-    private fun assertEverywhere(expected: Map<String, String>, a: Device, b: Device) {
+    internal fun assertEverywhere(expected: Map<String, String>, a: Device, b: Device) {
         assertEquals(expected, a.contents, "Device A")
         assertEquals(expected, b.contents, "Device B")
         assertEquals(expected, cloud.contents, "The cloud folder")
@@ -745,7 +992,7 @@ abstract class TwoDeviceSyncTest {
      * One more round on both devices, which a library that has settled comes out of unchanged: the same files and
      * preferences everywhere, and not one upload to the folder, which every file's and document's revision shows.
      */
-    private suspend fun assertConverges(a: Device, b: Device, cloud: TestCloud = this.cloud) {
+    internal suspend fun assertConverges(a: Device, b: Device, cloud: TestCloud = this.cloud) {
         val before = listOf(a.state(), b.state(), cloud.state())
         a.sync(cloud)
         b.sync(cloud)
@@ -771,6 +1018,10 @@ abstract class TwoDeviceSyncTest {
         }.associate { (key, file) -> key.name to file.bytes.decodeToString() }
 
     private companion object {
+        /** The index a killed run started from, where [Device.killed] picks one of those it wrote. */
+        val OLDEST_INDEX = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+        }
         val SHARED_SETLIST = sharedEntry(shareId = "setlistshare0001", kind = SharedLinkKind.SETLIST, fileName = GIG.name, title = "Gig")
         val SHARED_SONG = sharedEntry(shareId = "songshare0000001", kind = SharedLinkKind.SONG, fileName = "song_1.cho", title = "Song 1")
         val FOLK_STYLE = SyncKey(kind = LibraryCollections.STYLES, name = "folk.style")
@@ -794,4 +1045,62 @@ class GoogleDriveTwoDeviceSyncTest : TwoDeviceSyncTest() {
     override fun TestScope.newCloud() = DriveCloud(StandardTestDispatcher(testScheduler))
 
     override fun TestScope.otherCloud() = DropboxCloud(StandardTestDispatcher(testScheduler))
+
+    @Test
+    fun `a song imported again while a lagging listing has its deleted copy downloaded is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = b.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.sync(cloud)
+        b.sync(cloud)
+        cloud.listingFault = ONE_WRITE_BEHIND
+        cloud.onDownload = { key -> if (key == song(1)) b.library.files[song(1)] = content }
+        b.sync(cloud)
+        cloud.onDownload = {}
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song restored where a lagging listing had already brought it back is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        a.library.files -= song(1)
+        a.sync(cloud)
+        a.restarted()
+        cloud.listingFault = ONE_WRITE_BEHIND
+        a.sync(cloud)
+        assertEquals("Song 1", a.contents["song_1.cho"], "The listing brought the song back")
+        // Restore finds its text there, writes nothing, and marks the file.
+        a.library.createdFiles.mark(song(1))
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a setlist put back with another day while a lagging listing shows the deleted one is kept`() = cloudTest {
+        val (a, b) = devicesInStep(extra = mapOf(GIG to "date:2026-10-14;songs:song_1".encodeToByteArray()))
+        a.library.files -= GIG
+        a.sync(cloud)
+        b.sync(cloud)
+        b.library.files[GIG] = "date:2026-11-01;songs:song_1".encodeToByteArray()
+        cloud.listingFault = ONE_WRITE_BEHIND
+        b.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+
+        // The listed one's day is taken, as where any two setlists differ in it alone.
+        assertEverywhere(sharedContents() + (GIG.name to "date:2026-10-14;songs:song_1"), a, b)
+        assertConverges(a, b)
+    }
+
+    private companion object {
+        /** A listing from before the last write, as Drive's may be for some seconds after another device's deletion. */
+        val ONE_WRITE_BEHIND = FakeSyncProvider.ListingFault.Stale(writesAgo = 1, notBefore = 0)
+    }
 }

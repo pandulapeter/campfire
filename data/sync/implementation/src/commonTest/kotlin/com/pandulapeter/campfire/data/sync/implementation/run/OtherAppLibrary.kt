@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.sync.implementation.ACCOUNT_ID
+import com.pandulapeter.campfire.data.sync.implementation.FakeCreatedFiles
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
@@ -89,6 +90,7 @@ internal object OtherAppLibrary {
             SyncEngine(
                 libraryFileLocalSource = local,
                 libraryFileLock = LibraryFileLock(),
+                createdFiles = FakeCreatedFiles(),
                 references = references,
                 conflictPolicies = conflictPolicies,
                 plantedContentHash = { null },
@@ -104,7 +106,6 @@ internal object OtherAppLibrary {
                 accountId = ACCOUNT_ID,
                 onProgress = {},
                 onIndexChanged = {},
-                onDeletionsSending = {},
                 onLocalFileChanged = {},
                 deletionPolicy = SyncDeletionPolicy.ASK,
             ),

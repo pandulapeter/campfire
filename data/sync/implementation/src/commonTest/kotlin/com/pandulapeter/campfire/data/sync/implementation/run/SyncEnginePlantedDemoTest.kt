@@ -61,6 +61,22 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
+    fun `a planted demo song put back here before a first run completed goes up where the cloud folder has none`() = runTest {
+        val planted = "Demo, as this version plants it".encodeToByteArray()
+        val there = "Demo, as an older version planted it".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource()
+        local.files[song(1)] = planted
+        local.files[song(2)] = planted
+        val provider = FakeSyncProvider(files = mapOf(song(1) to there))
+
+        synchronize(local = local, provider = provider, document = SyncIndexDocument(), plantedContentHash = { localContentHash(planted) })
+
+        assertEquals(setOf(song(1), song(2)), local.files.keys)
+        assertEquals(local.files.keys, provider.files.keys)
+        assertContentEquals(there, local.files[song(1)])
+    }
+
+    @Test
     fun `a planted demo song edited here is kept next to the cloud folder’s version`() = runTest {
         val planted = "Demo, as this version plants it".encodeToByteArray()
         val edited = "Demo, with the user's own verse".encodeToByteArray()

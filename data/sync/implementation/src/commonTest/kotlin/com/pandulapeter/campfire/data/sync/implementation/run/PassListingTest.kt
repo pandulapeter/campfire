@@ -114,12 +114,32 @@ class PassListingTest {
         assertTrue(pass.unstorable.isEmpty())
     }
 
+    @Test
+    fun `a file put back counts as one where the folder does not list it or the last run was cut off`() {
+        val put = listOf("listed", "gone").map(::song)
+        fun prepared(isAfterCutOff: Boolean) = prepare(
+            index = (put + song("other")).associateWith { ENTRY },
+            local = listOf(local("listed"), local("gone"), local("other")),
+            listed = listOf(remote("listed")),
+            created = put.toSet(),
+            isAfterCutOff = isAfterCutOff,
+        )
+
+        listOf(false to setOf(song("gone")), true to put.toSet()).forEach { (isAfterCutOff, expected) ->
+            val pass = prepared(isAfterCutOff)
+            assertEquals(expected, pass.index.filterValues { it == ENTRY.copy(localHash = "") }.keys)
+            assertEquals(pass.index.keys - expected, pass.index.filterValues { it == ENTRY }.keys)
+        }
+    }
+
     private fun prepare(
         index: Map<SyncKey, SyncIndexEntry> = emptyMap(),
         listed: List<RemoteFile> = emptyList(),
         local: List<LocalFileState> = emptyList(),
         tooLarge: Set<SyncKey> = emptySet(),
         unreadable: Set<SyncKey> = emptySet(),
+        created: Set<SyncKey> = emptySet(),
+        isAfterCutOff: Boolean = false,
         canHoldFileName: (SyncCollection, String) -> Boolean = { _, _ -> true },
         deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
         syncedPreferences: JsonObject? = null,
@@ -129,6 +149,8 @@ class PassListingTest {
         local = local,
         tooLarge = tooLarge,
         unreadable = unreadable,
+        created = created,
+        isAfterCutOff = isAfterCutOff,
         canHoldFileName = canHoldFileName,
         deletionPolicy = deletionPolicy,
         syncedPreferences = syncedPreferences,

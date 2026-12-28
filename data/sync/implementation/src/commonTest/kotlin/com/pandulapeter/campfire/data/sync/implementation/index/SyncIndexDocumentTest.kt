@@ -15,12 +15,11 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.testEnvironment
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.sync.implementation.FakeCreatedFiles
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -123,7 +122,7 @@ class SyncIndexDocumentTest {
     @Test
     fun `an index the store wrote is read back unchanged`() = runTest {
         val localSource = FakeSyncIndexLocalSource()
-        val store = SyncIndexStore(localSource, testEnvironment())
+        val store = SyncIndexStore(localSource, FakeCreatedFiles(), testEnvironment())
         val document = SyncIndexDocument(
             providerId = "dropbox",
             accountId = "dropbox:dbid:1",
@@ -139,19 +138,12 @@ class SyncIndexDocumentTest {
         assertEquals(document, store.load())
     }
 
-    /** Only where it says something: the index has an entry per library file, and is written whole every few seconds. */
+    /** As a build between two releases, or a newer version, may have left it: read as no index, it would bring back every deleted file. */
     @Test
-    fun `an entry says that its deletion was sent only once it was`() = runTest {
-        val localSource = FakeSyncIndexLocalSource()
-        val store = SyncIndexStore(localSource, testEnvironment())
-        val kept = SyncIndexEntry(localHash = "hash1", remoteRevision = "r1")
-        val index = mapOf(song(1) to kept, song(2) to kept.copy(isDeletionSent = true))
+    fun `an entry holding a field this version does not know is read with the others`() = runTest {
+        val document = load("""{"entries": {"songs/song_1.cho": {"localHash": "hash1", "remoteRevision": "r1", "isDeletionSent": true}}}""")
 
-        store.save(SyncIndexDocument.of("dropbox", "dropbox:dbid:1", lastSyncedAt = 1, index, syncedPreferences = null, syncedPreferencesFields = emptySet()))
-
-        val entries = Json.parseToJsonElement(localSource.index!!).jsonObject.getValue("entries").jsonObject
-        assertEquals(listOf(false, true), listOf(song(1), song(2)).map { "isDeletionSent" in entries.getValue(it.path).jsonObject })
-        assertEquals(index, store.load().toIndex(LibraryCollections.all))
+        assertEquals(mapOf(song(1) to SyncIndexEntry(localHash = "hash1", remoteRevision = "r1")), document.toIndex(LibraryCollections.all))
     }
 
     /** The index is keyed by a path, and a key has to survive the round trip through it unchanged. */
@@ -166,5 +158,5 @@ class SyncIndexDocumentTest {
         assertEquals(expected = null, actual = SyncKey.fromPath("nonsense", LibraryCollections.all))
 
     private suspend fun TestScope.load(text: String) =
-        SyncIndexStore(FakeSyncIndexLocalSource(index = text), testEnvironment()).load()
+        SyncIndexStore(FakeSyncIndexLocalSource(index = text), FakeCreatedFiles(), testEnvironment()).load()
 }

@@ -459,6 +459,7 @@ class SyncRunSchedulerTest {
             engine = DataSyncModule.syncEngine(
                 libraryFileLocalSource = libraryFileLocalSource,
                 libraryFileLock = LibraryFileLock(),
+                createdFiles = libraryFileLocalSource.createdFiles,
                 setlistComparison = NoSetlistComparison,
                 userPreferencesRepository = userPreferencesRepository,
                 imageRepository = RecordingImageRepository(),
@@ -468,7 +469,7 @@ class SyncRunSchedulerTest {
             ),
             folderDocument = folderDocument,
             steps = steps,
-            indexStore = SyncIndexStore(FakeSyncIndexLocalSource(index = index, onSaveIndex = runs::onSaveIndex), environment),
+            indexStore = SyncIndexStore(FakeSyncIndexLocalSource(index = index, onLoadIndex = runs::onLoadIndex), libraryFileLocalSource.createdFiles, environment),
             libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingStyleRepository(), RecordingImageRepository()), environment),
             stateHolder = stateHolder,
             environment = environment,

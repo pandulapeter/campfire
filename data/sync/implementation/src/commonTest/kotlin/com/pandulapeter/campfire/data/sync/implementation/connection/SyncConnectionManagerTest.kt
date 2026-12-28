@@ -102,7 +102,7 @@ class SyncConnectionManagerTest {
         assertFalse(repository.restore {}.wasInterrupted)
         assertFalse(repository.restore {}.wasInterrupted)
         assertNull((repository.syncState.value as SyncState.Connected).lastOutcome)
-        assertFalse(assertNotNull(stateLocalSource.document).isRunInProgress)
+        assertTrue(assertNotNull(stateLocalSource.document).isRunInProgress)
     }
 
     @Test
@@ -128,7 +128,7 @@ class SyncConnectionManagerTest {
         val state = assertIs<SyncState.Connected>(repository.syncState.value)
         assertFalse(state.isSyncing)
         assertEquals(SyncOutcome.Interrupted, state.lastOutcome)
-        assertFalse(assertNotNull(stateLocalSource.document).isRunInProgress)
+        assertTrue(assertNotNull(stateLocalSource.document).isRunInProgress)
     }
 
     @Test
@@ -138,8 +138,8 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.restore {}.wasInterrupted)
         assertNull((repository.syncState.value as SyncState.Connected).lastOutcome)
-        assertFalse(assertNotNull(stateLocalSource.document).isRunInProgress)
-        assertFalse(assertNotNull(stateLocalSource.document).isAutomaticRunInProgress)
+        assertTrue(assertNotNull(stateLocalSource.document).isRunInProgress)
+        assertTrue(assertNotNull(stateLocalSource.document).isAutomaticRunInProgress)
     }
 
     @Test

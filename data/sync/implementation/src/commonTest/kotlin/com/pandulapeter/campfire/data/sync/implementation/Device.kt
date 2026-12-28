@@ -15,8 +15,10 @@ import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
+import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
+import com.pandulapeter.campfire.data.sync.implementation.run.folded
 import com.pandulapeter.campfire.data.sync.implementation.shared.FakeSharedCopyContents
 import com.pandulapeter.campfire.data.sync.implementation.shared.FakeSharedLinksLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksFormat
@@ -28,6 +30,7 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksMirr
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRegistry
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRepositoryImpl
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRunEndingException
@@ -59,6 +62,9 @@ internal class Device(
     val library = FakeLibraryFileLocalSource(files, naming = naming, clock = clock)
     private val lock = LibraryFileLock()
     private val preferencesSync = preferences?.let { preferencesDocument(library, it) }
+    private val createdFiles = library.createdFiles.apply { isRecording = false }
+
+    /** What the last run left, whose [SyncIndexDocument.settledMarks] are forgotten as the next one starts: until then a test may kill the process that wrote it. */
     private var index = SyncIndexDocument()
 
     val sharedLinks = FakeSharedLinksLocalSource()
@@ -152,6 +158,19 @@ internal class Device(
         }
     }
 
+    /**
+     * Whether [bytes] under [key] is no change of the user's: what the last run left there, or that setlist given a day,
+     * over an index that knows everything it moved.
+     */
+    fun isAsLastRunLeft(key: SyncKey, bytes: ByteArray) = !index.isRunInProgress &&
+        index.toIndex(LibraryCollections.all).any { (other, entry) -> other.folded() == key.folded() && entry.localHash in listOf(bytes, DayBlindSetlistComparison.withoutDate(bytes)).map(::localContentHash) }
+
+    /** Whether the last run was cut off with something on its way. */
+    val isCutOff get() = index.isRunInProgress
+
+    /** The files marked as its user's that the last run did not settle. */
+    suspend fun marksLeft() = createdFiles.marks().filter { (key, generation) -> index.settledMarks[key] != generation }.keys
+
     /** The library by file name, as text. */
     val contents get() = library.files.entries.associate { (key, bytes) -> key.name to bytes.decodeToString() }
 
@@ -170,9 +189,12 @@ internal class Device(
      * fails or asks first keeps the files it did move. Every index the run reported is kept in [writtenIndexes] as well.
      */
     suspend fun attempt(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy): SyncEngine.Result {
-        var reported: (() -> SyncIndexDocument)? = null
+        var reported: () -> SyncIndexDocument = index.let { stored -> { stored } }
+        val wasCutOff = index.isRunInProgress
+        var isCutOff = wasCutOff
         writtenIndexes.clear()
-        knownBefore.clear()
+        createdFiles.isRecording = true
+        createdFiles.forget(index.settledMarks)
         writtenIndexes += index
         val result = try {
             synchronize(
@@ -187,46 +209,50 @@ internal class Device(
                     reported = snapshot
                     writtenIndexes += snapshot()
                 },
-                onDeletionsSending = { snapshot ->
-                    reported = snapshot
-                    // Waited for, so no older one can be what a process that ends from here on leaves.
-                    knownBefore += writtenIndexes
-                    writtenIndexes.clear()
-                    writtenIndexes += snapshot()
+                onTransfersStarting = {
+                    if (!isCutOff) {
+                        // Saved before anything moves, whatever else is.
+                        writtenIndexes.clear()
+                        writtenIndexes += reported().markedAsRunning(isAutomatic = true)
+                        isCutOff = true
+                    }
                 },
                 deletionPolicy = deletionPolicy,
                 accountId = accountIdOf(cloud),
                 logger = logger,
             )
         } catch (throwable: Throwable) {
-            reported?.let { index = it().markedAsFinished() }
+            val isRefused = throwable is SyncRunEndingException && throwable !is SyncNetworkException
+            index = reported().markedAsEnded(if (isRefused) wasCutOff else isCutOff)
             throw throwable
         }
         when (result) {
-            is SyncEngine.Result.DeletionsNeedConfirmation -> reported?.let { index = it().markedAsFinished() }
+            is SyncEngine.Result.DeletionsNeedConfirmation -> index = reported().markedAsEnded(wasCutOff)
             is SyncEngine.Result.Completed -> settle(cloud, result)
         }
         return result
     }
 
     /**
-     * The indexes the last [attempt] could have left on disk: the one it started from, and every one it reported since,
-     * any of which `SyncRunner`'s throttled writer may have been the last to save.
+     * The indexes the last [attempt] could have left on disk: the one it started from, as marked once anything was to move,
+     * and every one it reported since, any of which `SyncRunner`'s throttled writer may have been the last to save.
      */
     private val writtenIndexes = mutableListOf<SyncIndexDocument>()
 
-    /** The indexes of the last [attempt] that a later write it waited for has replaced for certain. */
-    private val knownBefore = mutableListOf<SyncIndexDocument>()
-
     /**
      * The app killed during or right after the last [attempt], before it wrote the index it ended with: what the next
-     * launch finds is one of the [writtenIndexes], picked by [random], which the launch marks as finished, in a process
-     * of its own over the stored connections.
+     * launch finds is one of the [writtenIndexes], picked by [random], its run marked as still going once anything was to
+     * move, in a process of its own over the stored connections. [isKilledBeforeForgetting] is a process that ended between that write and the
+     * removal of the marks it had settled.
      */
-    fun killed(random: Random) {
-        index = writtenIndexes.random(random).markedAsFinished()
-        providers.clear()
+    fun killed(random: Random, isKilledBeforeForgetting: Boolean = false) {
+        index = writtenIndexes.random(random)
+        if (isKilledBeforeForgetting) index = index.copy(settledMarks = emptyMap())
+        restarted()
     }
+
+    /** The app closed and opened again between two runs: a process of its own over the stored connections. */
+    fun restarted() = providers.clear()
 
     /**
      * The preferences and the shared copies after a completed run, failing as `SyncRunner`'s steps fail: what ends a run
@@ -287,6 +313,8 @@ internal class Device(
     /** Disconnecting and connecting the same account again, which forgets the index, the mirror, and the journal. */
     suspend fun reconnect() {
         index = SyncIndexDocument()
+        createdFiles.isRecording = false
+        createdFiles.clear()
         connections.clear()
         providers.clear()
         mirror.clear()
@@ -300,7 +328,7 @@ internal class Device(
      * The songs and setlists the index knew at any point of the last [attempt]: when it started, and in every index it
      * reported since. What the deletion guard measures a run's deletions against.
      */
-    val documentIndexKeysOfLastAttempt get() = (knownBefore + writtenIndexes).flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
+    val documentIndexKeysOfLastAttempt get() = writtenIndexes.flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
 
     /** What the app's rename and deletion of a shared item leave for the next run. */
     suspend fun journal(entry: SharedLinksJournal.Entry) = sharedLinksJournal.append(listOf(entry))
