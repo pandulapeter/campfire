@@ -16,7 +16,6 @@ import java.awt.Window
 import java.awt.event.KeyEvent
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
-import javax.swing.SwingUtilities
 import javax.swing.Timer
 
 /**
@@ -42,8 +41,9 @@ internal fun Window.releaseKeysLostToMacFullScreen(): (() -> Unit)? {
             release.start()
         },
     ) ?: return null
+    // Every window's keys, since those pressed over the audience's are handed to this one past any dispatcher.
     val dispatcher = KeyEventDispatcher { event ->
-        if (SwingUtilities.getWindowAncestor(event.component) == this || event.component == this) keysDown.hear(event, at = System.currentTimeMillis())
+        keysDown.hear(event, at = System.currentTimeMillis())
         false
     }
     // Whatever takes keys for held forgets them with the window's focus by itself.
