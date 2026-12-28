@@ -17,7 +17,8 @@ import kotlinx.coroutines.yield
 /**
  * Reads the central directory of [source] into a [ZipDirectory]: it walks as many records as the end records declare,
  * from where they say the directory starts, each one only having to lie within the file (not within the directory's
- * declared size, which archives that read everywhere else do not always keep to). The directory is refused past
+ * declared size, which archives that read everywhere else do not always keep to). One going on past the declared count
+ * is damaged, since the entries after it would go missing without a word. The directory is refused past
  * [maxCentralDirectorySize] (as declared, and as its records are walked) and past [maxEntries] declared entries, both
  * before anything is allocated for them.
  *
@@ -99,6 +100,12 @@ internal suspend fun readZipDirectory(source: ZipSource, maxCentralDirectorySize
             builder.add(name, nameAt, nameLength, entryFlags, method, crc, compressedSize, uncompressedSize, localHeaderOffset)
         }
         position = checkedSum(position, recordLength)
+    }
+    if (position + SIGNATURE_SIZE <= size) {
+        val following = records.bytesAt(position, SIGNATURE_SIZE, "what follows the central directory")
+        if (following.u32(records.offsetOf(position)) == CENTRAL_DIRECTORY_SIGNATURE) {
+            throw ZipException("The central directory holds more than the $totalEntries entries the archive declares.")
+        }
     }
     return builder.build(source, bounds.entryDataEnd, centralDirectorySize = walked, recordCount = totalEntries)
 }
@@ -201,6 +208,7 @@ private class DirectoryBuilder(initialCapacity: Int) {
 
 private const val END_RECORD_SIZE = 22
 private const val RECORD_HEADER_SIZE = 46
+private const val SIGNATURE_SIZE = 4
 
 /** A record header with the longest name and extra field the format allows, with room to spare. */
 private const val BUFFER_SIZE = 192 * 1024

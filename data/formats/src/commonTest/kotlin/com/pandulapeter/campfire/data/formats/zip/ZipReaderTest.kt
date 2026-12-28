@@ -47,6 +47,18 @@ internal class ZipReaderTest {
     }
 
     @Test
+    fun `rejects an archive whose directory goes on past the entries it declares`() = runTest {
+        val whole = ZipWriter.write(List(3) { ZipEntry("$it.cho", "{title: $it}".encodeToByteArray()) })
+        // The end record ends the file, its count of entries 12 bytes before that.
+        val declared = whole.size - 12
+
+        for (count in 0..2) {
+            assertFailsWith<ZipException> { ZipReader.open(ByteArrayZipSource(whole.copyOf().also { it[declared] = count.toByte() })) }
+        }
+        assertEquals(3, ZipReader.open(ByteArrayZipSource(whole)).entryCount)
+    }
+
+    @Test
     fun `rejects an empty input`() = runTest {
         assertFailsWith<ZipException> { readArchive(ByteArray(0)) }
     }
