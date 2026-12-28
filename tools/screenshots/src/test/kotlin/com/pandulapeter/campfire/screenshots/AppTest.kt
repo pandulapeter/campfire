@@ -269,6 +269,9 @@ private fun runApp(
                     // The app's composition leaves before its graph does, as a window closes before its process ends.
                     isAppShown = false
                     waitForIdle()
+                    // A process ends before anything more is written. This one goes on, and what a field sets as its window goes (a
+                    // number typed halfway) would be written while the next start reads the files.
+                    runBlocking { viewModel?.settleSynchronizationBeforeExit() }
                     host.stop()
                     isAppReady = false
                     viewModel = null

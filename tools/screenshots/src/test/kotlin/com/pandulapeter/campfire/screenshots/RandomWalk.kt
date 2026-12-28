@@ -66,12 +66,13 @@ internal class WalkFailure(message: String, cause: Throwable?) : AssertionError(
 /**
  * Walks the app at random for [progress]' steps from its seed, one `Random` deciding everything: taps, long presses,
  * typing, scrolls, backs, resizes, language changes, and restarts, each settled before the next is picked. Fails on any
- * exception, on a crash [crashes] recorded, and on a screen with nothing to press; it asserts nothing about the data.
+ * exception, on a crash [crashes] recorded, on a screen with nothing to press, and on what [WalkedLibrary] finds wrong.
  * [avoidedNames] are texts never pressed (an attachment's file name), beside [avoidedLabels].
  */
 internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<String>, crashes: CrashRecorder) {
     val random = Random(progress.seed)
     val avoided = avoidedLabels()
+    val library = WalkedLibrary(this)
     val trailHash = Watchdog(progress).use {
         for (step in 1..progress.steps) {
             progress.step = step
@@ -85,6 +86,7 @@ internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<S
                 progress.record("$step: $description at ${windowSize.width}×${windowSize.height}, $language")
                 settle()
                 crashes.check()
+                ensureLibraryIsWhole(progress, library)
             } catch (failure: WalkFailure) {
                 throw failure
             } catch (throwable: Throwable) {
@@ -234,6 +236,16 @@ private fun AppTestScope.settle() {
     if (keyboardHeight > 0.dp && onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isEmpty()) {
         keyboardHeight = 0.dp
         waitForIdle()
+    }
+}
+
+/** Fails the walk where [library] has a problem that is still there once the app has had time to finish what it writes. */
+private fun AppTestScope.ensureLibraryIsWhole(progress: WalkProgress, library: WalkedLibrary) {
+    if (library.problem() == null) return
+    try {
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { library.problem() == null }
+    } catch (_: ComposeTimeoutException) {
+        library.problem()?.let { throw progress.failure(it, null) }
     }
 }
 
