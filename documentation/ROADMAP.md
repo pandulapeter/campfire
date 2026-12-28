@@ -23,11 +23,11 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- **A MIDI message sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen (asked for by
-  a user whose Korg should open the matching SongBook entry). The message is named in the song's file, the MIDI output
-  is picked on each device and off by default, and it is sent once a song settles, never for one swiped past. Desktop
-  first, tried on the owner's AKAI synths. To check before planning: which messages Korg's SongBook takes, which only
-  the user who asked can try.
+- **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
+  their make. The song's file names standard messages (bank and program changes, control changes), never a device's own
+  feature; a device needing a longer sequence, as Korg's SongBook may (the user who asked has one), is at most a shortcut
+  that fills them in. The MIDI output is picked on each device and off by default, and a song's messages are sent once
+  it settles, never for one swiped past. Desktop first, tried on the owner's AKAI synths.
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 
