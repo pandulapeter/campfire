@@ -130,11 +130,10 @@ class ChordSheetDetailValuesTest {
     }
 
     @Test
-    fun `a singer’s cue or a sentence with a capo is sung under the row set over it`() {
+    fun `a singer’s cue or a sentence with a capo is sung under a row of a song that has begun`() {
         for (line in listOf("Singer: green river stone", "Singers: paper lantern hill", "Performer: silver button box", "capo green on river 3 stone")) {
-            assertSung(line, "G    C\n$line")
-            assertSung(line, "G  C\n$line\nG       D\nyellow window by the door")
-            assertSung(line, "G    C\n$line\nG       D")
+            assertSung(line, "D     G\nwillow basket by the gate\nG    C\n$line")
+            assertSung(line, "D     G\nwillow basket by the gate\n\nG  C\n$line\nG       D\nyellow window by the door")
         }
     }
 
@@ -153,6 +152,10 @@ class ChordSheetDetailValuesTest {
     fun `a singer named under an intro or a list of chords is a detail`() {
         for (row in listOf("G C D G", "G  C  D  G", "G   C   D   G", "G        C        D        G        C")) {
             val song = songOf("$row\nSinger: Dana Levi\n\nG       D\nyellow window by the door")
+            assertTrue("{artist: Dana Levi}" in song, "$row\n$song")
+        }
+        for (row in listOf("G C D Em", "Am   C    G#m  E", "G      C")) {
+            val song = songOf("$row\nSinger: Dana Levi\nG       D\nyellow window by the door")
             assertTrue("{artist: Dana Levi}" in song, "$row\n$song")
         }
     }

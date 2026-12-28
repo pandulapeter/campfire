@@ -18,7 +18,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
-import kotlin.math.roundToInt
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
 internal enum class LineKind {
@@ -236,34 +235,21 @@ internal object LineKinds {
 
     /**
      * Whether a line that reads as a detail is sung under its chord row: a cue naming who sings it (`Singer: green river`) or
-     * a sentence with a capo in it ([ChordSheetDetailValues.isCapoSentence]), where the row is one set over it ([isSetOver]).
-     * An intro or a list of the song's chords stands over the header's lines too.
+     * a sentence with a capo in it ([ChordSheetDetailValues.isCapoSentence]), once the song has begun ([isSongBegun]): before
+     * that an intro or a list of the song's chords stands over the header's lines too.
      */
     private fun isSungDetail(context: Context, index: Int): Boolean {
         val line = context.lines[index]
         val isCue = line.metadata?.first == "artist" && line.text.substringBefore(':').trim().lowercase() in singerLabels
         val isSentence = line.metadata?.first == "capo" && ChordSheetDetailValues.isCapoSentence(line.text)
-        return (isCue || isSentence) && !line.isDetail && isSungUnderRow(context, index) && isSetOver(context, index)
+        return (isCue || isSentence) && !line.isDetail && isSungUnderRow(context, index) && isSongBegun(context, index)
     }
 
-    /**
-     * Whether the row over the line at [index] is set over its words: another row and its lyric follow the line at once, or
-     * the row's chords stand within the line, far apart and not all as far, as a list of chords is typed.
-     */
-    private fun isSetOver(context: Context, index: Int): Boolean {
-        val sung = context.lines.getOrNull(index + 2)?.takeIf { context.candidates[index + 2] == null && LineFeatures.isSung(it.text) }
-        if (sung != null && context.candidates[index + 1] != null) return true
-        val (row, line) = context.lines[index - 1] to context.lines[index]
-        val words = tokens(line.text)
-        val (start, end) = line.positions[words.first().index] to line.positions[words.last().end - 1]
-        val advance = (end - start) / maxOf(1, words.last().end - 1 - words.first().index)
-        val chords = context.candidates[index - 1].orEmpty().filter { rowChord(it.text) }
-        val gaps = chords.zipWithNext { a, b -> ((row.positions[b.index] - row.positions[a.end - 1]) / advance).roundToInt() }
-        return row.positions[chords.last().index] <= end && gaps.any { it > CLOSEST_COLUMNS } && (gaps.size == 1 || gaps.distinct().size > 1)
+    /** Whether a line over the one at [index] and its row is sung under a row already, so that the song has begun. */
+    private fun isSongBegun(context: Context, index: Int) = (1 until index - 1).any { above ->
+        val line = context.lines[above]
+        context.candidates[above] == null && line.metadata == null && line.heading == null && LineFeatures.isSung(line.text) && isSungUnderRow(context, above)
     }
-
-    /** How many letters' widths apart two chords of a row stand at most where the row is as likely a list of them. */
-    private const val CLOSEST_COLUMNS = 3
 
     /** The labels of an artist that say who sings a line as well. */
     private val singerLabels = setOf("singer", "singers", "singer(s)", "performer")
