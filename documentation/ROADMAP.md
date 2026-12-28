@@ -63,12 +63,15 @@ details and the steps to reproduce are in the tickets.
 - **Submitted, no target** ([CMP-11331]): the iPhone's keyboard drops on every Enter in the Visual pane, losing letters.
 - **Submitted, no target** ([CMP-11349]): the date calendar's heading puts the month before the year on the desktop in
   every language.
+- **Submitted, asked for in 1.13.1** ([CMP-11358]): holding the space bar to move the cursor in the editor's Visual pane
+  closes the iPhone app. The cause is fixed in 1.14.0-alpha01 ([CMP-10073]), read in its source, not run.
 - **Submitted, no target** ([CMP-11359]): typing a long song's title or artist in the editor fills the memory with copies
   of the song (iOS, desktop, and the web).
 - **Assigned, no target** ([Google 600040408]): the date calendar's two-digit days lose their second digit at the largest
   text size.
 
 [CMP-8621]: https://youtrack.jetbrains.com/issue/CMP-8621
+[CMP-10073]: https://youtrack.jetbrains.com/issue/CMP-10073
 [CMP-11034]: https://youtrack.jetbrains.com/issue/CMP-11034
 [CMP-11116]: https://youtrack.jetbrains.com/issue/CMP-11116
 [CMP-11238]: https://youtrack.jetbrains.com/issue/CMP-11238
@@ -80,5 +83,6 @@ details and the steps to reproduce are in the tickets.
 [CMP-11299]: https://youtrack.jetbrains.com/issue/CMP-11299
 [CMP-11331]: https://youtrack.jetbrains.com/issue/CMP-11331
 [CMP-11349]: https://youtrack.jetbrains.com/issue/CMP-11349
+[CMP-11358]: https://youtrack.jetbrains.com/issue/CMP-11358
 [CMP-11359]: https://youtrack.jetbrains.com/issue/CMP-11359
 [Google 600040408]: https://issuetracker.google.com/issues/600040408
