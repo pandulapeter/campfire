@@ -408,16 +408,12 @@ public object ChordProSongBlocks {
         var last = lastWrittenFrom(maxOf(endLine, firstLine))
         val isNextDirectlyAfter = last == endLine && lines.getOrNull(endLine + 1)?.isNotBlank() == true
         if (isNextDirectlyAfter && isNotationStart(lines[endLine + 1])) while (last > firstLine && (LyricMarkLines.isStroke(lines[last]) || lines[last].trimStart().startsWith(SOURCE_COMMENT))) last--
-        if (isNextDirectlyAfter) while (last > firstLine && ChordProSectionTimings.kindOf(lines[last]) != null) last--
+        if (isNextDirectlyAfter) last = ChordProSectionTimings.startAbove(lines, last + 1, from = firstLine + 1) - 1
         return lastWrittenFrom(last)
     }
 
     /** The first of the `{tempo}` and `{time}` lines standing directly before [firstLine], never one of the header's. */
-    private fun leadLineOf(lines: List<String>, firstLine: Int, bodyStart: Int): Int {
-        var lead = firstLine
-        while (lead > bodyStart && ChordProSectionTimings.kindOf(lines[lead - 1]) != null) lead--
-        return lead
-    }
+    private fun leadLineOf(lines: List<String>, firstLine: Int, bodyStart: Int): Int = ChordProSectionTimings.startAbove(lines, firstLine, from = bodyStart)
 
     /**
      * The lines of [group] that are its own (its start, the end line that ended it, or its heading, and its sung-over and style

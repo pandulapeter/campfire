@@ -92,7 +92,7 @@ public object ChordProBlockTimings {
 
     /** The `{tempo}` and `{time}` lines of [block]'s lead (what stands between it and the block before), which move with it. */
     private fun ownLinesOf(lines: List<String>, block: SongBlock): List<Int> =
-        (block.leadLine until block.firstLine).filter { ChordProSectionTimings.kindOf(lines[it]) != null }
+        (block.leadLine until block.firstLine).filter { ChordProSectionTimings.kindAt(lines, it) != null }
 
     /**
      * [after], a block edit of [before], with every block of it that [origins] names (by its index in [before]'s blocks,
@@ -141,7 +141,7 @@ public object ChordProBlockTimings {
         return reading.blocks.map { block ->
             while (read < block.firstLine && read < lines.size) {
                 // A value the parser cannot read changes nothing: the one before it stays in force.
-                when (ChordProSectionTimings.readableKindOf(lines[read])) {
+                when (ChordProSectionTimings.kindAt(lines, read)?.let { ChordProSectionTimings.readableKindOf(lines[read]) }) {
                     Field.TEMPO -> tempo = ChordProSectionTimings.valueOf(lines[read])
                     Field.TIME -> time = ChordProSectionTimings.valueOf(lines[read])
                     null -> Unit

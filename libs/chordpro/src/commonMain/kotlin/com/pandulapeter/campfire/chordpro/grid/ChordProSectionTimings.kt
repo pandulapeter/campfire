@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -165,9 +166,17 @@ public object ChordProSectionTimings {
     /** The `{tempo}` and `{time}` lines standing directly before the grid [span]'s start line and its strokes, top down. */
     private fun ownLinesOf(lines: List<String>, span: GridEnvironmentSpan): List<Int> {
         val end = span.drawnFrom(lines)
-        var first = end
-        while (first > 0 && kindOf(lines[first - 1]) != null) first--
-        return (first until end).toList()
+        return (startAbove(lines, end) until end).toList()
+    }
+
+    /**
+     * The first of the `{tempo}` and `{time}` lines of [lines] standing directly above the line [line], from [from] on, [line]
+     * itself where there are none.
+     */
+    internal fun startAbove(lines: List<String>, line: Int, from: Int = 0): Int {
+        var first = line
+        while (first > from && kindAt(lines, first - 1) != null) first--
+        return first
     }
 
     private fun isOpening(lines: List<String>, span: GridEnvironmentSpan) = ChordProHeaderLayout.bodyStartIndex(lines) >= span.drawnFrom(lines)
@@ -198,7 +207,7 @@ public object ChordProSectionTimings {
      */
     internal fun withHeaderValue(text: String, field: Field, value: String): String {
         val lines = ChordProLines.splitLines(text).toMutableList()
-        val header = (0 until ChordProHeaderLayout.bodyStartIndex(lines)).filter { kindOf(lines[it]) == field }
+        val header = (0 until ChordProHeaderLayout.bodyStartIndex(lines)).filter { kindAt(lines, it) == field }
         val written = header.firstOrNull { readableKindOf(lines[it]) == field } ?: header.firstOrNull { valueOf(lines[it]) == null }
         if (written == null) {
             lines.add(ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName), "{${field.directiveName}: $value}")
@@ -220,10 +229,9 @@ public object ChordProSectionTimings {
         Field.entries.forEach { field ->
             val lines = ChordProLines.splitLines(result)
             val start = firstStartOf(result)?.takeIf { ChordProHeaderLayout.bodyStartIndex(lines) >= it } ?: return result
-            var first = start
-            while (first > 0 && kindOf(lines[first - 1]) != null) first--
+            val first = startAbove(lines, start)
             // A line the parser cannot read takes no part: it is nobody's value, and is kept as the words it is.
-            val header = (0 until start).filter { kindOf(lines[it]) == field && (readableKindOf(lines[it]) == field || valueOf(lines[it]) == null) }
+            val header = (0 until start).filter { kindAt(lines, it) == field && (readableKindOf(lines[it]) == field || valueOf(lines[it]) == null) }
             val brought = header.lastOrNull { readableKindOf(lines[it]) == field }?.takeIf { it >= first && it != header.first() } ?: return@forEach
             val value = valueOf(lines[brought]) ?: return@forEach
             val passedOver = header.drop(1).toSet()
@@ -248,6 +256,10 @@ public object ChordProSectionTimings {
 
         fun of(field: Field) = if (field == Field.TEMPO) tempo else time
     }
+
+    /** [kindOf] the line [index] of [lines], null too for one the line above goes on in (`# a note \`), which is part of that line. */
+    internal fun kindAt(lines: List<String>, index: Int): Field? =
+        if (lines.getOrNull(index - 1)?.endsWith(ChordProContinuations.MARKER) == true) null else kindOf(lines[index])
 
     internal fun kindOf(line: String): Field? {
         val directive = ChordProDirectives.matchDirective(line.trim()) ?: return null
