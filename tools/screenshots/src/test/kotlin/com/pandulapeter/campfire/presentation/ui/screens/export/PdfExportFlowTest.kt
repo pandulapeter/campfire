@@ -17,6 +17,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -127,7 +128,8 @@ internal class PdfExportFlowTest {
         awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
         tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
         awaitNode(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
-        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        // Double clicked, whose second press lands as the button turns into Cancel.
+        onNode(hasContentDescription(string(Res.string.print_save)) and hasClickAction()).performTouchInput { doubleClick() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
         val title = "2 songs".map { "%04x".format(it.code) }.joinToString("")
         assertTrue("/Title <FEFF$title>" in savedFiles.values.single().toString(Charsets.ISO_8859_1), "The document's title is not its count of songs.")

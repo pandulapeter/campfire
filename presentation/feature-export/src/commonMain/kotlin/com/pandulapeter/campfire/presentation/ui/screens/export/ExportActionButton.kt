@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.export
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -104,13 +105,13 @@ internal fun ExportActionButton(
         val label = stringResource(current.label)
         // From the action kept while the button leaves, so that it does not grow again as it fades out.
         val isExpanded = !(isInShortPane && (current as? ExportButtonAction.Link)?.action == LinkAction.COPY)
+        val labels = updateTransition(current.label, label = "ExportActionButton")
         // Its label only where the button has shrunk to its icon; Save's keys wherever they save.
         val shortcut = KeyShortcut.SAVE.takeIf { current is ExportButtonAction.Save && current.progress == null }
         CampfireTooltip(label = label.takeUnless { isExpanded }, shortcut = shortcut) {
             ExtendedFloatingActionButton(
                 text = {
-                    AnimatedContent(
-                        targetState = current.label,
+                    labels.AnimatedContent(
                         transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
                     ) { shownLabel ->
                         Text(stringResource(shownLabel))
@@ -126,7 +127,9 @@ internal fun ExportActionButton(
                         ButtonIcon(shownAction)
                     }
                 },
-                onClick = { action?.let(onClick) },
+                // A press while one label gives way to another was meant for the first: the second of a double click on Save
+                // is no Cancel.
+                onClick = { if (!labels.isRunning) action?.let(onClick) },
                 containerColor = containerColor,
                 contentColor = contentColorFor(containerColor),
                 modifier = Modifier.semantics { contentDescription = label },
