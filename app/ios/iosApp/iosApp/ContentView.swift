@@ -14,8 +14,10 @@ import ComposeApp
 
 struct ComposeView: UIViewControllerRepresentable {
 
+    @Binding var isSongFullscreen: Bool
+
     func makeUIViewController(context: Context) -> UIViewController {
-        ShortcutListingController()
+        ShortcutListingController(onSongFullscreenChanged: { isSongFullscreen = $0 })
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -29,6 +31,16 @@ struct ComposeView: UIViewControllerRepresentable {
 final class ShortcutListingController: UIViewController {
 
     private var listedCommands: [UIKeyCommand] = []
+    private let onSongFullscreenChanged: (Bool) -> Void
+
+    init(onSongFullscreenChanged: @escaping (Bool) -> Void) {
+        self.onSongFullscreenChanged = onSongFullscreenChanged
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("Only created in code")
+    }
 
     override var keyCommands: [UIKeyCommand]? { listedCommands }
 
@@ -43,6 +55,7 @@ final class ShortcutListingController: UIViewController {
         let content = CampfireViewControllerKt.CampfireViewController(
             continuedImportTasks: continuedImportTasks,
             onKeyCommandsChanged: { [weak self] commands in self?.listedCommands = commands },
+            onSongFullscreenChanged: { [weak self] in self?.onSongFullscreenChanged($0.boolValue) },
             // WidgetKit has no Objective-C API, so the Kotlin side that writes the widgets' snapshot asks through this.
             reloadWidgetTimelines: { WidgetCenter.shared.reloadAllTimelines() },
             // Which widgets are placed, so that covers are made only for them; nil where WidgetKit cannot say.
@@ -97,8 +110,27 @@ final class ShortcutListingController: UIViewController {
 }
 
 struct ContentView: View {
+
+    @State private var isSongFullscreen = false
+
     var body: some View {
-        ComposeView()
+        ComposeView(isSongFullscreen: $isSongFullscreen)
             .ignoresSafeArea() // The shared Compose scaffold applies the system bar insets itself.
+            .statusBarHidden(isSongFullscreen)
+            .homeIndicatorHidden(isSongFullscreen)
+    }
+}
+
+private extension View {
+
+    /// Hides the home indicator until the screen is touched, and has the home gesture ask for a second swipe, so that a hand
+    /// turning pages at the bottom edge does not leave the app. Before iOS 16 SwiftUI cannot, and the indicator stays.
+    @ViewBuilder
+    func homeIndicatorHidden(_ isHidden: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            persistentSystemOverlays(isHidden ? .hidden : .automatic).defersSystemGestures(on: isHidden ? .bottom : [])
+        } else {
+            self
+        }
     }
 }

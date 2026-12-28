@@ -79,6 +79,8 @@ private val metronomeNotifier by lazy { IosMetronomeNotifier(KoinPlatform.getKoi
  *   that may be as old as 15.3; null before 26, where an import falls back on background time ([IosImportKeeper]).
  * @param onKeyCommandsChanged Told the app's shortcuts for the Command-hold overlay whenever they change
  *   ([listedKeyCommands]), for the Swift controller around this one to list.
+ * @param onSongFullscreenChanged Told whether the song on top is fullscreen, for the SwiftUI view around this controller to
+ *   hide the system's bars: they are its to hide, whatever a controller inside it says.
  * @param reloadWidgetTimelines Runs `WidgetCenter.shared.reloadAllTimelines()`, which only Swift can call, once a new
  *   widget snapshot has been written ([IosWidgetFiles]).
  * @param readPlacedWidgetKinds Runs `WidgetCenter.shared.getCurrentConfigurations`, which only Swift can call, answering
@@ -88,6 +90,7 @@ private val metronomeNotifier by lazy { IosMetronomeNotifier(KoinPlatform.getKoi
 fun CampfireViewController(
     continuedImportTasks: ContinuedImportTasks?,
     onKeyCommandsChanged: (List<UIKeyCommand>) -> Unit,
+    onSongFullscreenChanged: (Boolean) -> Unit,
     reloadWidgetTimelines: () -> Unit,
     readPlacedWidgetKinds: ((List<String>?) -> Unit) -> Unit,
 ): UIViewController {
@@ -120,6 +123,7 @@ fun CampfireViewController(
             metronomeNotifier = metronomeNotifier,
             onUiModeChanged = ::applyInterfaceStyle,
             onAppIconChanged = ::applyAppIcon,
+            onSongFullscreenChanged = onSongFullscreenChanged,
             onKeyCommandsChanged = { onKeyCommandsChanged(listedKeyCommands(it)) },
             onLauncherShortcutsChanged = ::applyQuickActions,
             widgetFiles = widgetFiles,

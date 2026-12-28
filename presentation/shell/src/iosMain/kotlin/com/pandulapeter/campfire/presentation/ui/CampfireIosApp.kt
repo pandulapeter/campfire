@@ -81,6 +81,7 @@ import org.koin.compose.viewmodel.koinViewModel
  *   a restored backup brought a preference for, and is nothing at all where the icon already matches.
  * @param onKeyCommandsChanged Called with the shortcuts that work here whenever they change, for the app module to list
  *   as `UIKeyCommand`s in the Command-hold overlay ([IosKeyCommandsEffect]).
+ * @param onSongFullscreenChanged Called with whether the song on top is fullscreen, for the app module to hide the system's bars.
  * @param onLauncherShortcutsChanged Called with the launcher shortcuts, in the app's language, whenever they change, for
  *   the app module to set as the Home Screen quick actions ([LauncherShortcutsEffect]).
  * @param widgetFiles The App Group's container, where the widget extension reads the snapshot and its covers, which the
@@ -104,6 +105,7 @@ fun CampfireIosApp(
     onUiModeChanged: (UiMode?) -> Unit = {},
     onAppIconChanged: (UserPreferences.ThemeColor) -> Unit = {},
     onKeyCommandsChanged: (List<IosKeyCommand>) -> Unit = {},
+    onSongFullscreenChanged: (Boolean) -> Unit = {},
     onLauncherShortcutsChanged: (LauncherShortcuts) -> Unit = {},
     widgetFiles: WidgetFiles? = null,
     widgetPlacement: WidgetPlacement? = null,
@@ -129,6 +131,8 @@ fun CampfireIosApp(
             }
         }
     }
+    val isSongFullscreen = viewModel.navigator.songFullscreen.isOnTop
+    LaunchedEffect(isSongFullscreen) { onSongFullscreenChanged(isSongFullscreen) }
     IosKeyCommandsEffect(viewModel = viewModel, onChanged = onKeyCommandsChanged)
     LauncherShortcutsEffect(preferencesController = viewModel.preferencesController, onChanged = onLauncherShortcutsChanged)
     if (widgetFiles != null && widgetPlacement != null) {
