@@ -413,4 +413,13 @@ class ChordProSongBlocksTest {
         val tab = listOf("{start_of_tab}", "e|--1--|", "{end_of_tab}")
         assertEquals(open + "{end_of_chorus}" + "" + tab, ChordProBlockSections.withEnvironmentAdded(text(*open.toTypedArray()), after = 0, tab)?.text?.trimEnd()?.lines())
     }
+
+    @Test
+    fun `a part left open ends above the blank line over the tempo of the next one which goes with it`() {
+        val open = listOf("{title: T}", "{tempo: 100}", "", "{start_of_bridge}", "[C]Bridge words")
+        val song = text(*(open + listOf("", "{tempo: 80}", "{start_of_verse}", "[G]Verse words", "{end_of_verse}", "", "{chorus}")).toTypedArray())
+        assertEquals(4, ChordProSongBlocks.blocksOf(song).first().lastLine)
+        // The chorus after it plays on in the tempo it played in.
+        assertEquals(open + listOf("{end_of_bridge}", "", "{tempo: 80}", "{chorus}"), ChordProSongBlocks.withBlockRemoved(song, block = 1).trimEnd().lines())
+    }
 }
