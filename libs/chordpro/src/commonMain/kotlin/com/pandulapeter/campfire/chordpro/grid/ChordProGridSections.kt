@@ -249,11 +249,13 @@ public object ChordProGridSections {
         val span = spans[environment]
         val lines = ChordProLines.splitLines(text)
         val start = ChordProSectionTimings.blockStartOf(lines, span)
-        val blankBefore = start > 0 && lines[start - 1].isBlank()
+        // A line going on in the blank line above (`# a note \`) would go on in what comes after the grid.
+        val blankBefore = start > 0 && lines[start - 1].isBlank() && lines.getOrNull(start - 2)?.endsWith(ChordProContinuations.MARKER) != true
         val blankAfter = !blankBefore && lines.getOrNull(span.end + 1)?.isBlank() == true
         val from = if (blankBefore) start - 1 else start
         val to = if (blankAfter) span.end + 1 else span.end
-        return ChordProLines.joinLines(lines.subList(0, from) + lines.subList(to + 1, lines.size), text)
+        val after = lines.subList(to + 1, lines.size)
+        return ChordProLines.joinLines(BlockEndings.endedBefore(lines.subList(0, from), after) + after, text)
     }
 
     private fun spanOf(text: String, environment: Int) = GridEnvironmentSpan.spansOf(text).getOrNull(environment)

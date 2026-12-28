@@ -56,11 +56,17 @@ public object ChordProBlockItems {
         val after = ended.subList(lines.last + 1, ended.size)
         // A gap the item stood alone in closes behind it, and one it leaves at the song's end goes.
         val closed = if (before.lastOrNull()?.isBlank() == true && after.firstOrNull()?.isBlank() == true) 1 else 0
-        val rest = if (after.isEmpty()) before.dropLastWhile { it.isBlank() } else before + after.drop(closed)
-        val at = if (isUp) neighbour.first else neighbour.last + 1 - moved.size - closed
+        // What the item's start line ended would go on in the lines after it, and what it leaves open itself in those it lands
+        // above; the first rows of a tab cut by a `#` line or a picture, an item without the rest, close nothing, nor does
+        // what lands between such rows.
+        val isWhole = isEnvironment && !BlockEndings.isInsideRun(written, lines.last + 1)
+        val above = if (isWhole) BlockEndings.endedBefore(before, after) else before
+        val rest = if (after.isEmpty()) before.dropLastWhile { it.isBlank() } else above + after.drop(closed)
+        val at = if (isUp) neighbour.first else neighbour.last + 1 - moved.size - closed + above.size - before.size
+        val placed = if (isWhole && !BlockEndings.isInsideRun(rest, at)) BlockEndings.endedBefore(moved, rest.drop(at)) else moved
         val aboveIsEnd = rest.getOrNull(at - 1)?.let(BlockEndings::isEndLine) == true
         val belowIsStart = rest.drop(at).firstOrNull { !LyricMarkLines.isStroke(it) }?.let(ChordProSongBlocks::isStartLine) == true
-        val inserted = (if (aboveIsEnd) listOf("") else emptyList()) + moved + (if (belowIsStart) listOf("") else emptyList())
+        val inserted = (if (aboveIsEnd) listOf("") else emptyList()) + placed + (if (belowIsStart) listOf("") else emptyList())
         val result = rest.subList(0, at) + inserted + rest.subList(at, rest.size)
         return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at + (if (aboveIsEnd) 1 else 0) + lines.first - first))
     }
@@ -94,6 +100,8 @@ public object ChordProBlockItems {
         // At the song's end the gap before it goes too, the file ending where it ended.
         if (after.isEmpty()) return ChordProLines.joinLines(before.dropLastWhile { it.isBlank() }, text)
         val closed = if (before.lastOrNull()?.isBlank() == true && after.first().isBlank()) 1 else 0
-        return ChordProLines.joinLines(before + after.drop(closed), text)
+        val isWhole = ChordProSongBlocks.isStartLine(written[lines.first]) && !BlockEndings.isInsideRun(written, lines.last + 1)
+        val above = if (isWhole) BlockEndings.endedBefore(before, after) else before
+        return ChordProLines.joinLines(above + after.drop(closed), text)
     }
 }

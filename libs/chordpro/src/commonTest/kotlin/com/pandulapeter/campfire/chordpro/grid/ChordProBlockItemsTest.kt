@@ -77,4 +77,34 @@ class ChordProBlockItemsTest {
         assertEquals(song.replace("{image: src=boat.png}\n", ""), ChordProBlockItems.withItemRemoved(song, 4..4))
         assertNull(ChordProBlockItems.withItemRemoved(song, 11..12))
     }
+
+    @Test
+    fun `a tab left open is closed before the lines that a tune under it or it itself comes to stand above`() {
+        val tab = listOf("{start_of_tab}", "e|--1--|")
+        val tune = listOf("{start_of_abc}", "X:1", "K:C", "CDE|", "{end_of_abc}")
+        val song = text(*(tab + tune + listOf("", "Words")).toTypedArray())
+        assertEquals(tab + listOf("{end_of_tab}", "", "Words"), ChordProBlockItems.withItemRemoved(song, 2..6)?.trimEnd()?.lines())
+        val down = ChordProBlockItems.withItemMoved(song, 2..6, isUp = false)!!
+        assertEquals(tab + listOf("{end_of_tab}", "", "Words"), down.text.lines().take(5))
+        assertEquals("{start_of_abc}", down.text.lines()[down.lines.single()])
+        val up = ChordProBlockItems.withItemMoved(text(*(listOf("Words", "") + tab).toTypedArray()), 2..3, isUp = true)!!.text
+        assertEquals(tab + listOf("{end_of_tab}", "Words"), up.trimEnd().lines().filter { it.isNotEmpty() })
+    }
+
+    @Test
+    fun `the first rows of a tab cut by a comment or a picture move past it with the tab staying one`() {
+        listOf("# second half", "{image: src=a.png}").forEach { cut ->
+            val song = text("Words", "{start_of_tab}", "e|--1--3--|", cut, "e|--5--7--|", "{end_of_tab}")
+            val moved = ChordProBlockItems.withItemMoved(song, 1..2, isUp = false)!!.text
+            assertEquals(listOf("Words", cut, "{start_of_tab}", "e|--1--3--|", "e|--5--7--|", "{end_of_tab}"), moved.trimEnd().lines().filter { it.isNotEmpty() })
+        }
+    }
+
+    @Test
+    fun `a tab left open that lands between the rows of a cut one leaves the rest of them tablature`() {
+        val cut = listOf("{start_of_tab}", "e|--1--3--|", "# second half", "e|--5--7--|", "{end_of_tab}")
+        val moved = ChordProBlockItems.withItemMoved(text(*(cut + listOf("", "{start_of_tab}", "e|--9--|")).toTypedArray()), 6..7, isUp = true)!!.text
+        val expected = cut.take(3) + listOf("{start_of_tab}", "e|--9--|") + cut.drop(3)
+        assertEquals(expected, moved.trimEnd().lines().filter { it.isNotEmpty() })
+    }
 }

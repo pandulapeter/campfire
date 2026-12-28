@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
@@ -48,6 +49,18 @@ internal object BlockEndings {
         .filter { it.index >= at }
         .takeWhile { line -> line.directive?.name.let { it == null || ChordProEnvironments.startOfEnvironment(it) == null && ChordProEnvironments.endOfEnvironment(it) == null } }
         .any { it.directive == null && !it.isSourceComment && it.raw.isNotBlank() }
+
+    /** Whether the tab, grid, or notation open before the line [at] of [lines] holds lines from there on, so that a cut there is inside it. */
+    fun isInsideRun(lines: List<String>, at: Int): Boolean = openRunEndOf(lines.subList(0, at)) != null && isRunGoingOn(lines, at)
+
+    /**
+     * [before] as it stands once [after] comes to follow it in place of a start line: the tab, grid, or notation it leaves
+     * open, which that line ended, ended by its own end line where it would take in the lines of [after].
+     */
+    fun endedBefore(before: List<String>, after: List<String>): List<String> {
+        if (!isInsideRun(before + after, before.size)) return before
+        return ChordProLines.inserted(before, before.indexOfLast { it.isNotBlank() } + 1, listOfNotNull(openRunEndOf(before)))
+    }
 
     private val runEnvironments = ChordProEnvironments.delegateEnvironments + ChordProVocabulary.TAB + ChordProVocabulary.GRID
 
