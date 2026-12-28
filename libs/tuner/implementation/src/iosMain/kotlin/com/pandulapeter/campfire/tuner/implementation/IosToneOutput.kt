@@ -99,6 +99,13 @@ internal class IosToneOutput(private val session: IosAudioSession) : ToneOutput 
     private fun start(render: (sampleRate: Int) -> ShortArray, onLost: () -> Unit): Boolean {
         val hold = session.acquire(AudioSessionUse.PLAYBACK) ?: return false
         val sampleRate = AVAudioSession.sharedInstance().sampleRate.toInt().takeIf { it > 0 } ?: ToneOutput.DEFAULT_SAMPLE_RATE
+        // Before the engine, as the metronome's: rendering may throw, and nothing else would give the session back.
+        val tone = try {
+            render(sampleRate)
+        } catch (throwable: Throwable) {
+            session.release(hold)
+            throw throwable
+        }
         val format = AVAudioFormat(standardFormatWithSampleRate = sampleRate.toDouble(), channels = 1u)
         val engine = AVAudioEngine()
         val player = AVAudioPlayerNode()
@@ -114,7 +121,7 @@ internal class IosToneOutput(private val session: IosAudioSession) : ToneOutput 
             return false
         }
         val stream = ToneStream((ToneOutput.FADE_SECONDS * sampleRate).toInt())
-        stream.play(render(sampleRate))
+        stream.play(tone)
         val playback = Playback(engine, player, stream, hold, sampleRate, onLost)
         val frames = (sampleRate * CHUNK_SECONDS).toInt()
         val buffers = List(BUFFER_COUNT) { AVAudioPCMBuffer(pCMFormat = format, frameCapacity = frames.toUInt()) }
