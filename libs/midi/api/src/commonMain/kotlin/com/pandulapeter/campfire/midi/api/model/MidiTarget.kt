@@ -14,18 +14,24 @@ public data class MidiTarget(
     val name: String,
     val uniqueId: Int? = null,
 ) {
-    /** [name] without the number Windows may put before it or its bracketed part ("MIDIOUT2 (2- Synth)"), and change each time the device is plugged in. */
+    /**
+     * [name] without the number Windows may put before it, or before its bracketed part ("MIDIOUT2 (2- Synth)"), and
+     * change each time the device is plugged in.
+     */
     public val plainName: String get() = name.withoutNumber()
 
     /**
      * Those of [outputs] this can be: one where it is found, none where it is gone, and several where only the player can
      * tell which.
      *
-     * Where the system knows its outputs for good, only the one picked will do: another of its name is another device. Where
-     * it has names alone, the very name picked comes first, so that picking one of two alike again settles which is meant.
+     * Where the system knows its outputs for good, only the one picked will do: another of its name is another device, and
+     * one picked without an identity is none of those that have one. Where it has names alone, the very name picked comes
+     * first, so that picking one of two alike again settles which is meant.
      */
     public fun findIn(outputs: List<MidiOutput>): List<MidiOutput> = when (uniqueId) {
-        null -> outputs.filter { it.name == name }.ifEmpty { outputs.filter { it.name.withoutNumber() == plainName } }
+        null -> outputs.filter { it.uniqueId == null }.let { unknown ->
+            unknown.filter { it.name == name }.ifEmpty { unknown.filter { it.name.withoutNumber() == plainName } }
+        }
         else -> outputs.filter { it.uniqueId == uniqueId }
     }
 

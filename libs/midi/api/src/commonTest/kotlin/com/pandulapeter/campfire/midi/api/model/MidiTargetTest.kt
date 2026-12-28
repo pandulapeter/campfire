@@ -51,6 +51,7 @@ class MidiTargetTest {
         val outputs = listOf(MidiOutput("Synth", handle = 0, uniqueId = 7), MidiOutput("Renamed", handle = 1, uniqueId = 8))
         assertEquals(listOf(outputs[1]), MidiTarget("Synth", uniqueId = 8).findIn(outputs))
         assertEquals(emptyList(), MidiTarget("Synth", uniqueId = 9).findIn(outputs))
+        assertEquals(emptyList(), MidiTarget("Synth").findIn(outputs))
     }
 
     private fun MidiTarget.namesIn(vararg names: String) =
