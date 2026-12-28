@@ -32,7 +32,7 @@ import kotlinx.serialization.json.contentOrNull
  *
  * The knobs are what Dropbox may do, and what the network may do on top: [answerInstead] for an error (a rate limit is
  * [FakeDropboxError.rateLimit]), [landsThenTimesOut] for a request that went through and whose answer never came,
- * [expireTokens], [expireCursors], [pageSize], [unrestorableRevisions], [refusedDeletions], [filesPerCheck], and
+ * [expireTokens], [expireCursors], [pageSize], [tellsFoldersWhole], [unrestorableRevisions], [refusedDeletions], [filesPerCheck], and
  * [beforeRequest] for another device's write between any two requests of one call. The direct operations ([write],
  * [delete], [forgetDeletedFiles]) are that other device, or the user in Dropbox's own app, or Dropbox itself.
  */
@@ -72,6 +72,9 @@ class FakeDropbox {
 
     /** The most entries a listing's page holds. */
     var pageSize = Int.MAX_VALUE
+
+    /** Whether a folder's deletion is told as one change, what it held left unsaid, as Dropbox's documentation allows. */
+    var tellsFoldersWhole = false
 
     /** How many files are deleted from one look at a deletion job to the next, a second later (4–7 a second measured). */
     var filesPerCheck = 7
@@ -158,7 +161,7 @@ class FakeDropbox {
             entries -= gone.lowerPath
             links -= gone.lowerPath
             deleted[gone.lowerPath] = gone
-            noteChange(gone.lowerPath)
+            if (gone === target || !tellsFoldersWhole) noteChange(gone.lowerPath)
         }
         return true
     }

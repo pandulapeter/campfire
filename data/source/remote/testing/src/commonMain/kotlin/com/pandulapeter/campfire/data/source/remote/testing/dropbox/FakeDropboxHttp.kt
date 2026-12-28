@@ -177,6 +177,7 @@ private fun FakeDropbox.pageAnswer(cursor: String?): Answer {
 private fun FakeDropbox.upload(request: FakeDropboxRequest, bytes: ByteArray): Answer {
     val mode = request.argument.getValue("mode").jsonObject
     require(request.argument["autorename"] == JsonPrimitive(false)) { "Autorename would make up a name." }
+    require(request.argument["mute"] == JsonPrimitive(true)) { "Dropbox would notify the user of every file synced." }
     val expectedRevision = mode["update"]?.jsonPrimitive?.contentOrNull
     if (expectedRevision != null && !isRevision(expectedRevision)) return malformed(request, expectedRevision)
     return upload(request.path!!, bytes, expectedRevision)?.let { ok { putMetadata(it) } } ?: Answer(

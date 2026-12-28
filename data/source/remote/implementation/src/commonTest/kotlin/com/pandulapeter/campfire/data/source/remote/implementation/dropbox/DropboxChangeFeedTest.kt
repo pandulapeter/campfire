@@ -65,6 +65,16 @@ class DropboxChangeFeedTest {
         assertEquals(listOf("a.cho"), listing.files.map { it.name })
     }
 
+    /** Costing a download, rather than being taken for the revision an index without one names. */
+    @Test
+    fun `a document listed without a revision is left out of the revisions`() = runTest {
+        val provider = dropboxProvider {
+            respondJson("""{"entries":[{".tag":"file","name":"notes.txt","path_lower":"/notes.txt"}],"cursor":"1","has_more":false}""")
+        }
+
+        assertTrue(provider.list().documentRevisions.isEmpty())
+    }
+
     @Test
     fun `a wait ends with the first change after its cursor and without one says so`() = runTest {
         val provider = providerOf(dropbox)
@@ -92,12 +102,13 @@ class DropboxChangeFeedTest {
 
     @Test
     fun `the changes since a cursor follow its pages and are sorted into files and deletions and documents`() = runTest {
-        listOf("/songs/gone.cho", "/songs/sub/x.cho").forEach { dropbox.write(it, byteArrayOf(1)) }
+        listOf("/songs/gone.cho", "/songs/sub/x.cho", "/setlists/summer.setlist.json").forEach { dropbox.write(it, byteArrayOf(1)) }
+        dropbox.tellsFoldersWhole = true
         val provider = providerOf(dropbox)
         val cursor = provider.list().cursor!!
         dropbox.pageSize = 2
         val song = dropbox.write("/songs/Wonderwall.cho", byteArrayOf(1))
-        listOf("/songs/gone.cho", "/songs/sub/x.cho").forEach(dropbox::delete)
+        listOf("/songs/gone.cho", "/songs/sub/x.cho", "/setlists").forEach(dropbox::delete)
         listOf("/preferences.json", "/notes/notes.txt").forEach { dropbox.write(it, byteArrayOf(1)) }
 
         val changes = provider.changesSince(cursor)
@@ -106,7 +117,7 @@ class DropboxChangeFeedTest {
             expected = RemoteChanges(
                 files = listOf(RemoteFile(LibraryCollections.SONGS, name = "Wonderwall.cho", revision = song.revision!!, contentHash = song.contentHash, size = 1)),
                 deletedFiles = listOf(RemoteChanges.DeletedFile(LibraryCollections.SONGS, name = "gone.cho")),
-                documents = setOf("preferences.json"),
+                documents = setOf("preferences.json", "setlists"),
                 cursor = changes.cursor,
             ),
             actual = changes,

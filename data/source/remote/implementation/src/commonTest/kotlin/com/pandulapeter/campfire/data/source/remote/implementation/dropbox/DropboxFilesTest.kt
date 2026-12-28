@@ -61,6 +61,7 @@ class DropboxFilesTest {
     @Test
     fun `a file deleted while the pages of a listing are read is not listed`() = runTest {
         dropbox.pageSize = 1
+        dropbox.tellsFoldersWhole = true
         listOf("/songs/a.cho", "/songs/b.cho", "/setlists/summer.setlist.json", "/index.json", "/notes.txt").forEach { dropbox.write(it, byteArrayOf(1)) }
         // Once every entry but the last was listed, one a page, the two folders among them.
         dropbox.beforeRequest = { if (dropbox.requests.size == 6) listOf("/songs/a.cho", "/setlists", "/index.json").forEach(dropbox::delete) }
