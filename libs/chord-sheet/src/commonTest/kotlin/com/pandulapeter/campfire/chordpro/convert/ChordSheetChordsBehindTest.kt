@@ -87,10 +87,13 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
-    fun `a row over a line keeps its chords on the words in a song with its chords behind them`() {
-        val song = convert("Green River Stone\n\ngreen river stone here     D  G\npaper lantern hill now     D  G\nsilver button box here     D  G\nG        C\nyellow window by the door  Am  D\n")
-
-        assertTrue("silver button box here [D] [G]\n[G]yellow wi[C]ndow by the door [Am] [D]\n" in song, song)
+    fun `an intro right over a verse leaves the chords behind its words where they are`() {
+        val short = convert("Green River Stone\n\nC  G\ngreen river stone here      C  G\npaper lantern hill now      F  C\nsilver button box here      E\n")
+        assertTrue("green river stone here [C] [G]\npaper lantern hill now [F] [C]\nsilver button box here [E]\n" in short, short)
+        val verses = convert("Green River Stone\n\nC  G\ngreen river stone here      C  G\npaper lantern hill now      F  C\n\nC  G\nsilver button box here      Am  E\nyellow window by the door   F  G\n")
+        assertTrue("green river stone here [C] [G]\npaper lantern hill now [F] [C]\n" in verses && "silver button box here [Am] [E]\nyellow window by the door [F] [G]\n" in verses, verses)
+        val long = convert("Green River Stone\n\nC G a F\ngreen river stone here      C  G\npaper lantern hill now      F  C\nsilver button box here      a  E\nyellow window by the door   F  G\n")
+        assertTrue("\ngreen river stone here [C] [G]\n" in long, long)
     }
 
     @Test
