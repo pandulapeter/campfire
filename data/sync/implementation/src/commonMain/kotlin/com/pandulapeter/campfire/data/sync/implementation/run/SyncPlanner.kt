@@ -178,8 +178,10 @@ internal object SyncPlanner {
         indexEntry: SyncIndexEntry?,
     ): SyncOperation? = when {
         local != null && remote != null -> {
-            val hasChangedLocally = indexEntry == null || indexEntry.isDeletionSent || indexEntry.localHash != local.hash
             val hasChangedRemotely = indexEntry == null || indexEntry.remoteRevision != remote.revision
+            // One put back since its deletion was sent goes up again, or a deletion still to land would take it; a version
+            // written over there since is no longer what was deleted, and nobody edited this one.
+            val hasChangedLocally = indexEntry == null || indexEntry.localHash != local.hash || indexEntry.isDeletionSent && !hasChangedRemotely
             when {
                 // In step and already written down, which is what most files are on most runs.
                 !hasChangedLocally && !hasChangedRemotely -> null

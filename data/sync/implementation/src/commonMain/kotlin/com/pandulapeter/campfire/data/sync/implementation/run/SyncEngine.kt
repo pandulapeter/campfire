@@ -24,11 +24,8 @@ import com.pandulapeter.campfire.data.model.sync.SyncSummary
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
-import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRunEndingException
-import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -300,7 +297,7 @@ internal class SyncEngine(
      * lacks, and a conflict uploads this device's version of a document too, so the content files go first of all,
      * needing nothing else on disk; a download has to be on disk before anything that reads the library acts on it, and
      * a deletion that ran before a download would undo it. Remote deletions go to the provider together
-     * ([deleteRemotely]), and a content file's here as one batch ([ImageTransfers.deleteLocally]), neither spread over
+     * ([RemoteDeletions.delete]), and a content file's here as one batch ([ImageTransfers.deleteLocally]), neither spread over
      * the permits. A large file moves alone besides ([largeFileThreshold]): a few attachments at 50 MB each, held whole,
      * are more than a phone's heap.
      *
