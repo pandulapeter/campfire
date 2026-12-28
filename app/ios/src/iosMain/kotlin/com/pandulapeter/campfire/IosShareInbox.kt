@@ -42,7 +42,6 @@ import platform.Foundation.writeToFile
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationState
 import platform.UserNotifications.UNNotification
-import platform.UserNotifications.UNUserNotificationCenter
 
 /**
  * Shares the share extension left, kept apart from files opened with the app because each is deleted from the inbox
@@ -177,7 +176,7 @@ private val manifestLock = NSLock()
  * purpose once the app is in front, and left in Notification Center would offer shares already imported. By their thread
  * rather than by the folders in the inbox, since a share taken has no folder left to name it.
  */
-private fun removeShareNotifications() = UNUserNotificationCenter.currentNotificationCenter().let { center ->
+private fun removeShareNotifications() = withNotificationCenter { center ->
     center.getDeliveredNotificationsWithCompletionHandler { delivered ->
         val identifiers = delivered.orEmpty().filterIsInstance<UNNotification>()
             .filter { it.request.content.threadIdentifier == SHARE_NOTIFICATION_THREAD }

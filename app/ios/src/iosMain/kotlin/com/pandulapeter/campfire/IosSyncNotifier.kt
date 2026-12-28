@@ -31,7 +31,6 @@ import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationInterruptionLevel
 import platform.UserNotifications.UNNotificationRequest
-import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -124,8 +123,7 @@ class IosSyncNotifier(
         words = notification
         if (!hasRequestedAuthorization) {
             hasRequestedAuthorization = true
-            UNUserNotificationCenter.currentNotificationCenter()
-                .requestAuthorizationWithOptions(UNAuthorizationOptionAlert) { _, _ -> }
+            withNotificationCenter { it.requestAuthorizationWithOptions(UNAuthorizationOptionAlert) { _, _ -> } }
         }
     }
 
@@ -200,13 +198,11 @@ class IosSyncNotifier(
             // to be interrupted by - which is also why no sound is asked for or set.
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
         }
-        UNUserNotificationCenter.currentNotificationCenter().addNotificationRequest(
-            UNNotificationRequest.requestWithIdentifier(NOTIFICATION_ID, content, null)
-        ) { }
+        withNotificationCenter { it.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(NOTIFICATION_ID, content, null)) { } }
     }
 
     /** Both lists: a request that has not been delivered yet is not a delivered notification, and outlives one. */
-    private fun removeNotification() = UNUserNotificationCenter.currentNotificationCenter().let { center ->
+    private fun removeNotification() = withNotificationCenter { center ->
         center.removeDeliveredNotificationsWithIdentifiers(listOf(NOTIFICATION_ID))
         center.removePendingNotificationRequestsWithIdentifiers(listOf(NOTIFICATION_ID))
     }
