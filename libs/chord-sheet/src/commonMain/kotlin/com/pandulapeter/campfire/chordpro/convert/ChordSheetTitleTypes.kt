@@ -103,8 +103,8 @@ internal class ChordSheetTitleTypes private constructor(
 
         /**
          * The names over songs that are of none. Over the first of [openings] on a page, where only one line has words, it is a chapter's
-         * or a book's header if it is larger than the title or its type stands so atop other pages too, and that type is unlike the text's and unlike
-         * the song's that ends on the page before, whose last line may stand there; a label (`Intro:`) is the song's under it. Of [others], set as titles are but passed over by the book's count,
+         * or a book's header if it is larger than the title or stands so atop other pages too, its numbers aside, and that type is unlike the text's and unlike
+         * the song's that ends on the page before, whose last line may stand there, as its credit in small print may; a label (`Intro:`) is the song's under it. Of [others], set as titles are but passed over by the book's count,
          * one atop its page right over the next song is a chapter's; further down it is as likely the last line of the song before (`Ref. a cappella`).
          */
         private fun headers(openings: List<Entry>, others: List<Entry>, entries: List<Entry>, profile: ChordSheetProfile): List<Entry> {
@@ -115,8 +115,9 @@ internal class ChordSheetTitleTypes private constructor(
                 val isHeader = name != null && !name.line.isChordRow && !name.line.text.trimEnd().endsWith(':') && name.type != last?.type && !ChordSheetProfile.isSameSize(name.type.size, profile.bodySize)
                 if (isHeader) Triple(name, page, next) else null
             }
-            val timesOfType = atop.groupingBy { (name) -> name.type }.eachCount()
-            val headers = atop.filter { (name, _, next) -> name.type.size > next.type.size || timesOfType.getValue(name.type) >= FEWEST_HEADERS }.flatMap { it.second }
+            fun header(name: Entry) = name.type to comparableWords(name.line.text).filterNot { it.all(Char::isDigit) }
+            val times = atop.groupingBy { (name) -> header(name) }.eachCount()
+            val headers = atop.filter { (name, _, next) -> name.type.size > next.type.size || times.getValue(header(name)) >= FEWEST_HEADERS }.flatMap { it.second }
             val firsts = openings.mapTo(mutableSetOf()) { it.index }
             // Only what has no letters may stand between a name and its song, so the next line that has some is that song.
             return headers + others.filter { name -> name.isLead && (name.index + 1..entries.lastIndex).firstOrNull { index -> entries[index].line.text.any(Char::isLetter) } in firsts }

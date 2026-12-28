@@ -506,6 +506,14 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `the small print closing the songs of a book stays where it starts a page`() {
+        val pages = names.mapIndexed { index, name -> listOf(line("Words of the ${names[(index + 11) % 12]} song by its singer", 8.0, 0.0)).filter { index in 3..7 } + line(name, 14.0, 0.0, bold = true) + song(name) }
+
+        assertEquals(names, titles(pages))
+        assertEquals(5, songs(pages).count { "by its singer" in it })
+    }
+
+    @Test
     fun `a chapter’s name in small type over the songs of a book is no line of the song before it`() {
         val pages = names.mapIndexed { index, name -> listOf(line("Songs of the hills", 8.0, 0.0)).filter { index % 4 == 2 } + line(name, 14.0, 0.0, bold = true) + song(name) }
 
