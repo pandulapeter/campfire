@@ -110,6 +110,7 @@ internal object ChordSheetDefinitions {
     }
 
     private fun shape(line: String): Shape? {
+        if (line.none { it in '0'..'9' }) return null
         val match = pattern.matchEntire(line.trim()) ?: return null
         val (written, value) = match.destructured
         return frets(value)?.let { Shape(written, it) }?.takeIf { it.isChord }
@@ -133,7 +134,9 @@ internal object ChordSheetDefinitions {
 
     /** The word before another way to play the chord, in the languages of the app. */
     private const val OR = "or|oder|ou|o|of|vagy|lub|albo|nebo|alebo|sau|\u0430\u0431\u043e|\u03ae"
+
+    /** Dashes lead to the frets from their first one only: read from each of a long run, they take the square of its length. */
     private val pattern = Regex(
-        "^(\\S+?)\\s*(?:[=:]|-+>?|\u2192)?\\s*\\(?($FRETS)\\)?(?:\\s+(?:$OR)\\s.*)?$",
+        "^(\\S+?)\\s*(?:[=:]|(?<!-)-+>?|\u2192)?\\s*\\(?($FRETS)\\)?(?:\\s+(?:$OR)\\s.*)?$",
     )
 }

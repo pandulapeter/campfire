@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -97,6 +98,11 @@ class ChordSheetDefinitionsTest {
             "C 1, 2, 3, 4", "C | 1 2 3 4", "D 1, 2, 3, 4, 5, 6", "D 1,2,3,4,5,6", "Am x2 x4",
             "E|3-0-2-3|", "E |3-0-2-3-2-0|", "E---3---3-----3--3-----3--", "C 1969",
         )) assertEquals(emptyList(), defined(line), line)
+    }
+
+    @Test
+    fun `a long run of dashes is told from a shape in proportion to its length`() {
+        for (end in listOf("x", "1")) assertTakesTimeInProportion(wholeSize = 16_000, inputOf = { size -> "green" + "-".repeat(size) + end }) { val _ = ChordSheetDefinitions.isShape(it) }
     }
 
     private companion object {
