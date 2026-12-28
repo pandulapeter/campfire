@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
@@ -40,7 +41,7 @@ internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
 internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: String, notation: ChordNotation): PastedLyrics? {
     val inStandard = { read: String -> ChordProNotation.convertText(read, from = notation, to = ChordNotation.STANDARD) }
     val isWritten = ChordSheetConverter.isChordPro(pasted)
-    val converted = if (isWritten) null else ChordSheetConverter.convertFragment(pasted)?.let(inStandard)
+    val converted = if (isWritten || ChordSheetLimits.isTooLong(pasted)) null else ChordSheetConverter.convertFragment(pasted)?.let(inStandard)
     val lyrics = if (isWritten) inStandard(pasted) else pasted
     val readAs = when {
         isWritten -> PastedAs.CHORDPRO

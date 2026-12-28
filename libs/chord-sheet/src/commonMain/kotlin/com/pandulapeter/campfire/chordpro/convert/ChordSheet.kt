@@ -53,11 +53,16 @@ public data class ChordSheet(val pages: List<Page>, val originalText: String? = 
          * [text] laid out in character columns, as a monospace display shows it; one whose letters mostly read from the
          * right as a right-to-left display shows it ([ChordSheetPlainText]). [direction] is the side the display it was
          * read from counts its columns from, where that is known, whatever its letters say.
+         *
+         * @throws ChordSheetTooLargeException where the text is longer than [ChordSheetLimits] allows.
          */
-        public fun ofPlainText(text: String, direction: WritingDirection? = null): ChordSheet = ChordSheet(
-            pages = listOf(Page(ChordSheetPlainText.lines(text, direction))),
-            originalText = text,
-            direction = direction,
-        )
+        public fun ofPlainText(text: String, direction: WritingDirection? = null): ChordSheet {
+            ChordSheetLimits.requireFits(text)
+            return ChordSheet(
+                pages = listOf(Page(ChordSheetPlainText.lines(text, direction))),
+                originalText = text,
+                direction = direction,
+            )
+        }
     }
 }

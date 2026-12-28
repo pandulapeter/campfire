@@ -115,6 +115,15 @@ class JsonSongsTest {
     }
 
     @Test
+    fun `a song too long to convert is left unread beside the others`() = runTest {
+        val long = """{"title": "Long", "content": "${"G C\\nwe gather here\\n".repeat(100_000)}"}"""
+
+        val files = read("[$long, ${song("One")}]")
+
+        assertEquals(listOf("Long.cho" to ImportedFile.UnreadReason.TOO_LARGE, "One.cho" to null), files.map { it.name to it.unreadReason })
+    }
+
+    @Test
     fun `a document of more values than are read says so beside the songs it was read for`() = runTest {
         val files = read("[${song("One")}, ${"[1],".repeat(150_000)} ${song("Two")}]")
 

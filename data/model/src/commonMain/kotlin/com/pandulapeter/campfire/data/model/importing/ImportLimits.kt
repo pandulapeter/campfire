@@ -34,7 +34,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 object ImportLimits {
 
     /**
-     * One song, setlist or collection of songs, picked or inside an archive: a few thousand songs in one file. A text
+     * One song, setlist or collection of songs, picked or inside an archive: a few thousand songs in one file. A chord
+     * sheet to be converted is held to less, by its words and lines (`ChordSheetLimits`). A text
      * pasted as a new song is refused over it with a message that names it as 8 MB in both languages, so the strings
      * change with it.
      */

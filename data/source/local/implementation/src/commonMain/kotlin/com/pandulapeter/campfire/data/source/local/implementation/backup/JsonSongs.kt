@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetStructure
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
@@ -88,6 +89,7 @@ internal object JsonSongs {
         private fun song(song: JsonObject): ImportedFile? {
             val title = song.firstText(TITLE_KEYS)?.takeIf { '\n' !in it && it.length <= MAX_TITLE_LENGTH } ?: return null
             val content = song.content()?.let(::withSections) ?: return if (isJustChords && JUST_CHORDS_KEY in song) unread(title) else null
+            if (ChordSheetLimits.isTooLong(content)) return unread(title, ImportedFile.UnreadReason.TOO_LARGE)
             val sheet = ChordSheet.ofPlainText(content)
             val guessed = ChordSheetConverter.convert(sheet, String::normalizedToNfc).firstOrNull() ?: return unread(title)
             val guessedHeader = ChordProParser.parseMetadata(guessed)
@@ -121,7 +123,7 @@ internal object JsonSongs {
             return ImportedFile(name = nameOf(title), bytes = text.encodeToByteArray())
         }
 
-        private fun unread(title: String) = ImportedFile.unread(nameOf(title), ImportedFile.UnreadReason.COULD_NOT_READ)
+        private fun unread(title: String, reason: ImportedFile.UnreadReason = ImportedFile.UnreadReason.COULD_NOT_READ) = ImportedFile.unread(nameOf(title), reason)
 
         private fun nameOf(title: String) = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames)
 

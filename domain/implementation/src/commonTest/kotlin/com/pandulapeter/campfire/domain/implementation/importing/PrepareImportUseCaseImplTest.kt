@@ -202,6 +202,17 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a text too long to convert and a song of too many marks to read are reported as too large`() = runTest {
+        val sheet = "G\na\n".repeat(200_000).encodeToByteArray()
+        val song = ("{title: Song}\n" + "[G]a".repeat(1_100_000)).encodeToByteArray()
+
+        val plan = prepare()(listOf(ImportedFile("sheet.txt", sheet), ImportedFile("song.cho", song)))
+
+        assertTrue(plan.songs.isEmpty())
+        assertEquals(SkippedFile.all(listOf("sheet.txt", "song.cho"), SkippedFile.Reason.OVERSIZED), plan.skippedFiles)
+    }
+
+    @Test
     fun `an archive holding more entries than an import reads is reported as too large and not as one that cannot be opened`() = runTest {
         val staging = FakeStaging()
         val limit = archiveLimitException()

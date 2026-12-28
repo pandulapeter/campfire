@@ -18,7 +18,9 @@ import com.pandulapeter.campfire.chordpro.abc.AbcTunes
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetStructure
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetTooLargeException
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
@@ -244,6 +246,9 @@ internal class PrepareImportUseCaseImpl(
                 songsOf(incoming = IncomingFile(file, origin), isDocument = index >= files.size, triage = triage, linkedImages = linkedImages)
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (_: ChordSheetTooLargeException) {
+                triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+                emptyList()
             } catch (exception: Exception) {
                 // A text nothing expected to be unreadable is one file left out, never the end of the whole batch.
                 if (exception.isOutOfSpace()) throw exception
@@ -276,6 +281,7 @@ internal class PrepareImportUseCaseImpl(
         val (file, origin) = incoming
         if (file.leftOutPartCount > 0) logger.log("Import: ${file.leftOutPartCount} parts of a score left out.")
         val original = if (isDocument) null else file.bytes.decodeImportedSongText()
+        if (original != null && ChordSheetLimits.hasTooManyMarks(original)) throw ChordSheetTooLargeException()
         var wholePage: List<String>? = null
         var croppedPage: PageTextCrop.ConvertedPage? = null
         var cutAfterLines: Int? = null

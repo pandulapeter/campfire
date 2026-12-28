@@ -43,6 +43,14 @@ class ArchiveEntryPolicyTest {
     }
 
     @Test
+    fun `a song of another app too long to convert is left unread as too large`() = runTest {
+        for (name in listOf("song.onsong", "song.cpm")) {
+            val file = ImportedFile(name, "G\na\n".repeat(200_000).encodeToByteArray())
+            assertEquals(listOf(ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)), ArchiveEntryPolicy.foreignSongs(file), name)
+        }
+    }
+
+    @Test
     fun `the files the archiving tool wrote for itself are still skipped`() {
         assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf("styles/._folk_strum.style", declaredSize = 100))
         assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf(".Trash/folk_strum.style", declaredSize = 100))

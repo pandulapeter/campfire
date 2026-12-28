@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.chordpro.abc.AbcText
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetTooLargeException
 import com.pandulapeter.campfire.data.formats.zip.EntryPolicy
 import com.pandulapeter.campfire.data.formats.zip.UnreadZipEntry
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
@@ -166,9 +168,15 @@ internal object ArchiveEntryPolicy {
      * ([OnSongArchive]), and an OpenLyrics song is told from OpenSong's by its namespace. Tried after SongbookPro's backup, whose document is read by a reader
      * of its own. A song is handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
      * titled by where it names no title itself, and which the import counts as a song where it decides whether an
-     * archive known only by its bytes held anything to import.
+     * archive known only by its bytes held anything to import. A song too long to convert leaves the document unread.
      */
-    suspend fun foreignSongs(file: ImportedFile): List<ImportedFile>? {
+    suspend fun foreignSongs(file: ImportedFile): List<ImportedFile>? = try {
+        songsOf(file)
+    } catch (_: ChordSheetTooLargeException) {
+        listOf(ImportedFile.unread(file.name, ImportedFile.UnreadReason.TOO_LARGE))
+    }
+
+    private suspend fun songsOf(file: ImportedFile): List<ImportedFile>? {
         if (file.bytes.isEmpty()) return null
         if (!LibraryFiles.isImportableFileName(file.name) && LibraryFiles.isBinaryPropertyList(file.bytes)) {
             return OnSongArchive.files(file.bytes, maxSize = ImportLimits.MAX_IMPORT_SIZE, timeZone = TimeZone.currentSystemDefault())
@@ -179,6 +187,7 @@ internal object ArchiveEntryPolicy {
             val text = file.bytes.decodeLibraryText()
             if (file.name.endsWith(LibraryFiles.ABC_EXTENSION, ignoreCase = true)) return AbcFile.read(text, fallbackTitle = file.baseName).ifEmpty { null }
             if (file.name.endsWith(LibraryFiles.SCORE_EXTENSION, ignoreCase = true)) return listOf(scoreOf(file, text))
+            if (ChordSheetLimits.hasTooManyMarks(text)) throw ChordSheetTooLargeException()
             val song = when {
                 file.name.endsWith(LibraryFiles.CHORDPRO_MANAGER_EXTENSION, ignoreCase = true) -> ChordProManagerFile.read(text, fallbackTitle = file.baseName)
                 else -> OnSongFile.read(text, fallbackTitle = file.baseName)

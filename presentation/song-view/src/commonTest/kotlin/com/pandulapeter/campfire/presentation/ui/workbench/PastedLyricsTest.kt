@@ -107,6 +107,12 @@ class PastedLyricsTest {
     }
 
     @Test
+    fun `a paste too long to convert is pasted as the words it is`() {
+        val pasted = lyricsPasted(newSong, block = 0, before = null, pasted = "G C\na b\n".repeat(100_000))!!
+        assertEquals(PastedAs.LYRICS, pasted.readAs)
+    }
+
+    @Test
     fun `nothing but blank lines pastes nothing`() {
         assertEquals(null, lyricsPasted(newSong, block = 0, before = null, pasted = "\n \n"))
     }

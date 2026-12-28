@@ -74,6 +74,7 @@ public object ChordSheetConverter {
      *
      * @param pageScores [convert]'s, asked for only once a song is to be cropped by them, and at most once: the model takes
      * seconds too, and a book's songs are never cropped.
+     * @throws ChordSheetTooLargeException where a document is longer than [ChordSheetLimits] allows.
      */
     public suspend fun convertInSteps(
         sheet: ChordSheet,
@@ -105,6 +106,7 @@ public object ChordSheetConverter {
             if (within != null && song != null) return listOf(normalize(within.headed(song)))
             if (!isPage || !ChordSheetWritten.isMixed(text.lines())) return listOf(text)
         }
+        if (sheet.originalText == null) ChordSheetLimits.requireFits(sheet)
         val hasInlineChords = isPage && sheet.originalText?.let { isWritten(it) || ChordSheetWritten.holdsInlineChords(it) } == true
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->
