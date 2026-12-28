@@ -62,7 +62,8 @@ Waiting for a fix in Compose Multiplatform.
 - **Memory while a long song's title or artist is typed in the editor** (iOS, desktop, and the web): every letter leaves a
   laid-out copy of the whole song in a cache of Skia's that counts 128 texts, whatever their length, because the title
   above the editor changes with it; typing in the lyrics no longer does. A plain text field with a letter counter does
-  the same. Not to be worked around: it waits for the ticket (prepared, not posted yet).
+  the same (reported as [CMP-11359](https://youtrack.jetbrains.com/issue/CMP-11359)). Not to be worked around: it waits
+  for a Compose release that fixes it.
 - **Compose 1.13.1, once it is released**: it fixes a crash on iOS where a text field loses focus with text still being
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
