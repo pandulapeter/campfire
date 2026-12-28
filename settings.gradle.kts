@@ -109,6 +109,7 @@ include(
     ":libs:chord-sheet",
     ":libs:metronome:api",
     ":libs:metronome:implementation",
+    ":libs:midi:api",
     ":libs:page-song",
     ":libs:testing",
     ":libs:tuner:api",

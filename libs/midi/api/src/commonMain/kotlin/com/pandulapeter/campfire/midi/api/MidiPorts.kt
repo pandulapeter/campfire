@@ -1,0 +1,34 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.midi.api
+
+import com.pandulapeter.campfire.midi.api.model.MidiListing
+import com.pandulapeter.campfire.midi.api.model.MidiOpening
+import com.pandulapeter.campfire.midi.api.model.MidiOutput
+
+/**
+ * The MIDI outputs of the system, as its drivers offer them: the lowest seam, below everything that decides what is sent
+ * and when, so that all of that runs in tests over simulated devices.
+ *
+ * **No call here or on a [MidiPort] can be relied on to return**, nor to end when it is cancelled: each one is a driver's,
+ * and a driver that hangs cannot be interrupted. A caller waits for one from outside, with a job it can give up on, never
+ * with a timeout around the call itself, which would wait for the call to end.
+ */
+public interface MidiPorts {
+
+    /** The outputs there are now. Asked again before each send, since nothing here says when they change. */
+    public suspend fun outputs(): MidiListing
+
+    /**
+     * Opens [output], which has to come from the last [outputs]. Its [MidiOutput.handle] may have become another device's
+     * since, so it is opened only where the output found there still has its name, and is [MidiOpening.Missing] otherwise.
+     */
+    public suspend fun open(output: MidiOutput): MidiOpening
+}

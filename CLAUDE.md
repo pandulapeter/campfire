@@ -90,6 +90,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     audio-session                     iOS's one audio session, counted: shared by the metronome and the tuner
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
+    midi:api                          MIDI messages, how devices take a sound's number, the seam to the system's outputs
     tuner:api / :implementation       pitch detection, tones, mic input
   tools:baseline-profile              Baseline Profile generator for app:android, run by hand
   tools:screenshots                   store screenshots and UI tests: the desktop build rendered offscreen
@@ -116,10 +117,10 @@ The library folder's layout and the rules for stored formats and file names are 
   `iosMain` / `wasmJsMain`, JVM code shared by Android and desktop in `jvmSharedMain`. The four platform `:app:*`
   modules, `:tools:baseline-profile`, and `:tools:screenshots` are single-platform; every other module is
   multiplatform.
-- `:libs:chordpro`, `:libs:chord-sheet`, `:libs:page-song`, and the `api` modules of `:libs:abc`, `:libs:metronome`, and
-  `:libs:tuner` use `explicitApi()`. Layers are crossed through `mapper/` packages. The rest of the code style (JVM-free
-  shared code, `Impl` naming, Material 3 Expressive only, never M2) is the `code-style` skill's; formatting, license
-  headers, and file sizes are enforced by Spotless and the `.github/scripts` checks.
+- `:libs:chordpro`, `:libs:chord-sheet`, `:libs:page-song`, and the `api` modules of `:libs:abc`, `:libs:metronome`,
+  `:libs:midi`, and `:libs:tuner` use `explicitApi()`. Layers are crossed through `mapper/` packages. The rest of the
+  code style (JVM-free shared code, `Impl` naming, Material 3 Expressive only, never M2) is the `code-style` skill's;
+  formatting, license headers, and file sizes are enforced by Spotless and the `.github/scripts` checks.
 - **Koin** (Annotations via the Koin compiler plugin, `campfire-koin`): classes declare themselves: `@Single`
   (repositories, sources, storage, authenticators), `@Factory` (use cases), `@KoinViewModel`. Each module has one
   `@Module @ComponentScan object XxxModule` in its top-level `Module.kt`, with `@Single` functions only for built

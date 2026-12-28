@@ -1,0 +1,24 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.midi.api.model
+
+/**
+ * An output as the system lists it.
+ *
+ * @param name What the system calls it, which is no identity: two devices of a model may share one, and Windows may put
+ *   "2- " before it.
+ * @param handle Where the system has it now, valid only until the outputs change, and never stored.
+ * @param uniqueId What the system knows it by for good, null where it has nothing of the kind (Windows).
+ */
+public data class MidiOutput(
+    val name: String,
+    val handle: Int,
+    val uniqueId: Int? = null,
+)
