@@ -199,7 +199,8 @@ internal class StreamingArchiveUnpack(
         val filesBefore = stagedFiles.toSet()
         val archivesBefore = stagedArchives.toSet()
         return try {
-            unpack()
+            // One that held nothing at all is named itself, since nothing it held will be.
+            unpack().ifEmpty { listOf(ImportedFile.unread(name)) }
         } catch (exception: Exception) {
             if (exception is CancellationException || exception.isNotTheArchives()) throw exception
             deleteStagedSince(files = filesBefore, archives = archivesBefore)

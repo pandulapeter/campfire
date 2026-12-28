@@ -167,6 +167,30 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a file of another app’s left unread for its size is reported as too large wherever it came from`() = runTest {
+        val staging = FakeStaging()
+        val score = ImportedFile.unread("score.musicxml", ImportedFile.UnreadReason.TOO_LARGE)
+        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), score) }
+
+        val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("scores.zip", byteArrayOf(1))), score))
+
+        assertEquals(List(2) { SkippedFile("score.musicxml", SkippedFile.Reason.OVERSIZED) }, plan.skippedFiles)
+    }
+
+    @Test
+    fun `a picked file that held nothing at all is named as skipped`() = runTest {
+        val staging = FakeStaging()
+        val archive = FakeArchiveRepository(staging = staging, songsIn = { file -> if (file.name == "songs.json") emptyList() else null }) { _, _ -> emptyList() }
+
+        val plan = prepare(archive = archive)(
+            listOf(staging.received(ImportedFile("empty.zip", byteArrayOf(1))), ImportedFile("songs.json", "[]".encodeToByteArray()), song("song.cho")),
+        )
+
+        assertEquals(listOf("empty.zip", "songs.json").map { SkippedFile(it, SkippedFile.Reason.UNSUPPORTED) }, plan.skippedFiles)
+        assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
+    }
+
+    @Test
     fun `an archive holding more entries than an import reads is reported as too large and not as one that cannot be opened`() = runTest {
         val staging = FakeStaging()
         val limit = archiveLimitException()

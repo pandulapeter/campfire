@@ -102,18 +102,16 @@ internal class PrepareImportUseCaseImpl(
                 LibraryFiles.isHiddenFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                 file.unreadReason == ImportedFile.UnreadReason.COULD_NOT_READ -> triage.skip(file.name, SkippedFile.Reason.UNREADABLE_FILE)
                 file.unreadReason == ImportedFile.UnreadReason.UNOPENED_ARCHIVE -> triage.skip(file.name, SkippedFile.Reason.UNOPENED_ARCHIVE)
+                // Left unread for its size: said to be too large, rather than of a kind the import does not take.
+                file.isTooLarge -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Read only where it was chosen on its own (see ImportBudget): whether its bytes are a picture is asked
                 // once the batch is sorted, and one that is not is skipped then.
                 origin == null && file.bytes.isNotEmpty() && LibraryFiles.isImageFileName(file.name) -> imageFiles += file
-                // Left unread for its size: said to be too large, rather than of a kind the import does not take.
-                origin == null && file.isTooLarge && LibraryFiles.isImageFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
-                // An archive inside an archive, left unread for its size, is not of a kind the import does not take either.
-                file.isTooLarge && LibraryFiles.isArchiveFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Kept for reading as text under a name that says nothing (see ImportedFile.isPlainTextByContent), so
                 // held to the text limit, and a song only where it has the structure of one: a README or a licence
                 // next to the songs is not one, and as a text nobody chose it must not become prose that is.
                 file.isPlainTextByContent -> when {
-                    file.isTooLarge || file.bytes.size > minOf(ImportLimits.MAX_TEXT_FILE_SIZE, remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+                    file.bytes.size > minOf(ImportLimits.MAX_TEXT_FILE_SIZE, remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                     !ChordSheetStructure.hasSongStructure(file.bytes.decodeLibraryText()) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                     else -> {
                         remaining -= file.bytes.size
@@ -122,7 +120,7 @@ internal class PrepareImportUseCaseImpl(
                 }
                 extension !in SONG_EXTENSIONS && extension !in DOCUMENT_EXTENSIONS && extension != SETLIST_EXTENSION &&
                     extension != STYLE_EXTENSION -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
-                file.isTooLarge || file.bytes.size > minOf(ImportLimits.maxSizeOf(file.name), remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+                file.bytes.size > minOf(ImportLimits.maxSizeOf(file.name), remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Anything else a song's name was given to (a damaged file, a picture) would be a song of scrambled letters.
                 extension in SONG_EXTENSIONS && !LibraryFiles.holdsText(file.bytes, isNamedAsSong = true) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                 else -> {
@@ -137,6 +135,11 @@ internal class PrepareImportUseCaseImpl(
                 }
             }
         }
+
+        // What the picked file at [origin], called [name], turned out to hold. One that held nothing at all (an empty
+        // archive, or one of hidden files alone) is named itself, since nothing it held will be.
+        fun sortHeld(held: List<ImportedFile>, name: String, origin: Int) =
+            if (held.isEmpty()) triage.skip(name, SkippedFile.Reason.UNSUPPORTED) else held.forEach { sort(file = it, origin = origin) }
 
         val looseFiles = LooseSongFiles.of(files, songRepository, songContentRepository, imageRepository)
         if (looseFiles.taken.isNotEmpty()) {
@@ -156,7 +159,7 @@ internal class PrepareImportUseCaseImpl(
                     // setlist is tried or its name is found unknown. They are numbered within it as an archive's entries
                     // are, since their names are unique only within it.
                     val songs = if (LibraryFiles.isHiddenFileName(file.name)) null else archiveRepository.songsIn(file)
-                    if (songs == null) sort(file = file, origin = null) else songs.forEach { sort(file = it, origin = index) }
+                    if (songs == null) sort(file = file, origin = null) else sortHeld(held = songs, name = file.name, origin = index)
                 }
                 file.isTooLarge || (staged == null && file.bytes.size > ImportLimits.MAX_ARCHIVE_SIZE) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // One that was not staged holds nothing to unpack: the intake and `ImportWork` stage every archive they
@@ -173,7 +176,7 @@ internal class PrepareImportUseCaseImpl(
                     // their parts are not what anybody picked: one recognised by its bytes alone that holds nothing an
                     // import reads is reported as the one file it was, rather than as the names of its insides.
                     if (isArchiveByName || entries.any { it.isImportable() }) {
-                        entries.forEach { sort(file = it, origin = index) }
+                        sortHeld(held = entries, name = file.name, origin = index)
                     } else {
                         triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                     }

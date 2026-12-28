@@ -92,6 +92,16 @@ class StreamingArchiveUnpackTest {
     }
 
     @Test
+    fun `a nested archive holding nothing or hidden files alone is left out by its name`() = runBlocking {
+        val hidden = ZipWriter.write(listOf(ZipEntry("__MACOSX/._b.cho", byteArrayOf(1)), ZipEntry(".DS_Store", byteArrayOf(1))))
+        val archive = ZipWriter.write(
+            listOf(ZipEntry("a.cho", "{title: A}".encodeToByteArray()), ZipEntry("empty.zip", ZipWriter.write(emptyList())), ZipEntry("hidden.zip", hidden)),
+        )
+
+        assertEquals(listOf("a.cho", "empty.zip", "hidden.zip"), ArchiveUnpacks().unpack(archive).map { it.name })
+    }
+
+    @Test
     fun `a storage failure in the middle of the walk leaves nothing of the unpack staged`() = runBlocking {
         val storage = LimitedFileStorage(capacity = 1L shl 30)
         val unpacks = ArchiveUnpacks(storage)
