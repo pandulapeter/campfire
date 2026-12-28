@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SUBSECTION_CONTROL_GAP
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
@@ -30,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  * The change between the two forms comes from the text size or the window rather than from something the user did, so
  * it is not animated. Nor may it come from the value being set: a row whose label or controls change width with the
  * value would otherwise flip while a slider under it is dragged or a button of it is held, moving both under the finger.
- * So a row that stacked at a width stays stacked at that width, and only a new width decides afresh.
+ * So a row that stacked at a width stays stacked at that width, and only a new width, text size, or language decides afresh.
  *
  * @param decidingLabel Measured for the decision alone and never drawn: the widest the label can become, for a label
  * that changes with the value (the tempo's marking), so that the form follows the widest one whatever is shown.
@@ -49,7 +51,7 @@ fun LabeledControlRow(
     decidingControls: (@Composable () -> Unit)? = null,
     controls: @Composable () -> Unit,
 ) {
-    val stackedWidth = remember { StackedWidth() }
+    val stackedWidth = remember(LocalDensity.current, currentLanguage.value) { StackedWidth() }
     Layout(
         modifier = modifier,
         contents = listOf<@Composable () -> Unit>(
