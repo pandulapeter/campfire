@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,6 +41,20 @@ class JustChordsImportTest {
         val files = ArchiveUnpacks().unpack(archive)
 
         assertEquals(listOf("River Song.cho", "Morning Light.cho"), files.map { it.name })
+    }
+
+    @Test
+    fun `a song of words alone in a JustChords export is a song and one without text is reported`() = runBlocking {
+        val export = """{"songs": [
+            {"id": "1", "title": "Harvest Hymn", "artist": "Anna Bell", "rawData": "We gather in the evening\nWith lanterns in our hands\n\nThe fields are gold and silent"},
+            {"id": "2", "title": "Empty Page", "rawData": ""}
+        ], "playlists": [{"title": "World Night", "songs": ["1", "2"]}]}"""
+
+        val files = ArchiveUnpacks().unpack(ZipWriter.write(listOf(ZipEntry("World Night.justchords", export.encodeToByteArray()))))
+
+        assertEquals(listOf("Harvest Hymn.cho", "Empty Page.cho"), files.map { it.name })
+        assertTrue("The fields are gold and silent" in files.first().bytes.decodeToString())
+        assertEquals(ImportedFile.UnreadReason.COULD_NOT_READ, files.last().unreadReason)
     }
 
     private companion object {

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
+import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlScores
 import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlScores.attributes
@@ -47,7 +48,21 @@ class MusicXmlArchiveTest {
             "book/more/two.xml" to UNTITLED,
         )
 
-        assertEquals(listOf("Lantern Song.cho", "two.cho"), files.map { it.name })
+        assertEquals(listOf("Lantern Song.cho", "two.cho", "gone.xml"), files.map { it.name })
+        assertEquals(listOf(null, null, ImportedFile.UnreadReason.COULD_NOT_READ), files.map { it.unreadReason })
+    }
+
+    @Test
+    fun `a score of an opus left unread for its size is reported as that`() = runTest {
+        val files = unpack(
+            "Songs.mxl",
+            "META-INF/container.xml" to container("opus.xml"),
+            "opus.xml" to "<opus><score href=\"one.xml\"/><score href=\"huge.xml\"/></opus>",
+            "one.xml" to MusicXmlScores.LEAD_SHEET,
+            "huge.xml" to " ".repeat(ImportLimits.MAX_TEXT_FILE_SIZE.toInt() + 1),
+        )
+
+        assertEquals(listOf("Lantern Song.cho" to null, "huge.xml" to ImportedFile.UnreadReason.TOO_LARGE), files.map { it.name to it.unreadReason })
     }
 
     @Test

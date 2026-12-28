@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -19,13 +20,15 @@ import kotlin.test.assertTrue
 
 class JsonSongsTest {
 
-    private suspend fun texts(json: String) = JsonSongs.read(json).map { it.bytes.decodeToString() }
+    private suspend fun read(json: String) = JsonSongs.read(json, fileName = "songs.json")
+
+    private suspend fun texts(json: String) = read(json).map { it.bytes.decodeToString() }
 
     private fun song(title: String, extra: String = "") = """{"title": "$title", "content": "$SHEET"$extra}"""
 
     @Test
     fun `reads a root array of songs`() = runTest {
-        val files = JsonSongs.read("[${song("One")}, ${song("Two")}]")
+        val files = read("[${song("One")}, ${song("Two")}]")
 
         assertEquals(listOf("One.cho", "Two.cho"), files.map { it.name })
     }
@@ -39,7 +42,7 @@ class JsonSongsTest {
                 yield()
             }
         }
-        JsonSongs.read((1..50).joinToString(prefix = "[", postfix = "]") { song("Song $it") })
+        read((1..50).joinToString(prefix = "[", postfix = "]") { song("Song $it") })
         other.cancel()
 
         assertTrue(turns >= 50, "$turns turns")
@@ -47,14 +50,14 @@ class JsonSongsTest {
 
     @Test
     fun `reads the songs inside a wrapper`() = runTest {
-        assertEquals(listOf("One.cho"), JsonSongs.read("""{"data": {"items": [${song("One")}]}}""").map { it.name })
+        assertEquals(listOf("One.cho"), read("""{"data": {"items": [${song("One")}]}}""").map { it.name })
     }
 
     @Test
     fun `reads a song whose fields are JSON inside a string`() = runTest {
         val inner = song("One").replace("\\", "\\\\").replace("\"", "\\\"")
 
-        assertEquals(listOf("One.cho"), JsonSongs.read("""{"songs": "[$inner]"}""").map { it.name })
+        assertEquals(listOf("One.cho"), read("""{"songs": "[$inner]"}""").map { it.name })
     }
 
     @Test
@@ -108,14 +111,22 @@ class JsonSongsTest {
 
     @Test
     fun `a content of prose with a title yields nothing`() = runTest {
-        assertEquals(emptyList(), JsonSongs.read("""{"title": "Notes", "content": "Buy milk.\nCall the plumber about the sink."}"""))
+        assertEquals(emptyList(), read("""{"title": "Notes", "content": "Buy milk.\nCall the plumber about the sink."}"""))
+    }
+
+    @Test
+    fun `a document of more values than are read says so beside the songs it was read for`() = runTest {
+        val files = read("[${song("One")}, ${"[1],".repeat(150_000)} ${song("Two")}]")
+
+        assertEquals(listOf(ImportedFile.unread("songs.json", ImportedFile.UnreadReason.TOO_LARGE)), files.drop(1))
+        assertEquals("One.cho", files.first().name)
     }
 
     @Test
     fun `a notes export yields nothing while four lines of lyrics do`() = runTest {
         val prose = "First line of a note\\nSecond line of it\\nThird line of it\\nFourth line of it"
 
-        assertEquals(emptyList(), JsonSongs.read("""[{"title": "Note", "content": "$prose"}]"""))
+        assertEquals(emptyList(), read("""[{"title": "Note", "content": "$prose"}]"""))
         val lyrics = texts("""[{"title": "Song", "lyrics": "$prose"}]""").single()
         assertEquals("Song", ChordProParser.parseMetadata(lyrics).title)
         assertTrue("Fourth line of it" in lyrics, lyrics)
@@ -123,8 +134,8 @@ class JsonSongsTest {
 
     @Test
     fun `a Campfire setlist and a preferences document yield nothing`() = runTest {
-        assertEquals(emptyList(), JsonSongs.read("""{"title": "Gig", "date": "2026-01-01", "songs": [{"file": "a.cho"}, {"file": "b.cho"}]}"""))
-        assertEquals(emptyList(), JsonSongs.read("""{"themeColor": "purple", "language": "en", "instrument": {"name": "guitar"}}"""))
+        assertEquals(emptyList(), read("""{"title": "Gig", "date": "2026-01-01", "songs": [{"file": "a.cho"}, {"file": "b.cho"}]}"""))
+        assertEquals(emptyList(), read("""{"themeColor": "purple", "language": "en", "instrument": {"name": "guitar"}}"""))
     }
 
     @Test
@@ -132,18 +143,18 @@ class JsonSongsTest {
         val deep = "[".repeat(40) + song("Deep") + "]".repeat(40)
         val wide = "[" + List(250_000) { "0" }.joinToString(",") + ", ${song("Late")}]"
 
-        assertEquals(emptyList(), JsonSongs.read(deep))
-        assertEquals(emptyList(), JsonSongs.read(wide))
-        assertEquals(emptyList(), JsonSongs.read("{not json"))
+        assertEquals(emptyList(), read(deep))
+        assertEquals(listOf(ImportedFile.unread("songs.json", ImportedFile.UnreadReason.TOO_LARGE)), read(wide))
+        assertEquals(emptyList(), read("{not json"))
     }
 
     @Test
     fun `brackets nested past the parser’s stack read as nothing and brackets inside a text do not count`() = runTest {
         val bracketsInText = song("One", extra = """, "notes": "${"[".repeat(5_000)}"""")
 
-        assertEquals(emptyList(), JsonSongs.read("[".repeat(200_000)))
-        assertEquals(emptyList(), JsonSongs.read("""{"songs": "${"[".repeat(5_000)}"}"""))
-        assertEquals(listOf("One.cho"), JsonSongs.read(bracketsInText).map { it.name })
+        assertEquals(emptyList(), read("[".repeat(200_000)))
+        assertEquals(emptyList(), read("""{"songs": "${"[".repeat(5_000)}"}"""))
+        assertEquals(listOf("One.cho"), read(bracketsInText).map { it.name })
     }
 
     @Test
@@ -158,7 +169,7 @@ class JsonSongsTest {
 
     @Test
     fun `two songs of one title are numbered`() = runTest {
-        assertEquals(listOf("One.cho", "One 2.cho"), JsonSongs.read("[${song("One")}, ${song("One")}]").map { it.name })
+        assertEquals(listOf("One.cho", "One 2.cho"), read("[${song("One")}, ${song("One")}]").map { it.name })
     }
 
     @Test

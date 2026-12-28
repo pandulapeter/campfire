@@ -95,11 +95,11 @@ internal object SongbookProBackup {
         }.toMap()
         val songFiles = mutableMapOf<Int, SongFile>()
         val usedNames = BatchNames()
-        val files = songs.mapNotNull { element ->
-            val song = element as? JsonObject ?: return@mapNotNull null
-            val content = song.text("content")
+        val files = songs.filterIsInstance<JsonObject>().filterNot { it.isDeleted }.translatedOrUnread(
+            nameOf = { song -> ForeignSongHeader.uniqueName(base = song.text("name") ?: "untitled", extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames) },
+        ) { song ->
             // A song that is a PDF or a picture in SongbookPro keeps its file outside the backup, and has no text here.
-            if (song.isDeleted || content == null) return@mapNotNull null
+            val content = song.text("content") ?: return@translatedOrUnread null
             val title = song.text("name")
             val declaresCapo = ChordProParser.parseMetadata(content).capo != null
             val file = ImportedFile(
@@ -109,10 +109,10 @@ internal object SongbookProBackup {
             song.int("Id")?.let { id -> songFiles[id] = SongFile(name = file.name, capo = song.capo ?: 0, declaresCapo = declaresCapo) }
             file
         }
-        val setlists = library.array("sets").orEmpty().mapIndexedNotNull { index, element ->
-            val set = element as? JsonObject ?: return@mapIndexedNotNull null
-            val details = set.objectOf("details") ?: return@mapIndexedNotNull null
-            if (details.isDeleted) return@mapIndexedNotNull null
+        val sets = library.array("sets").orEmpty().withIndex().filterNot { (_, set) -> (set as? JsonObject)?.objectOf("details")?.isDeleted == true }
+        val setlists = sets.translatedOrUnread(nameOf = { (index) -> "#${index + 1}${LibraryFiles.SETLIST_EXTENSION}" }) { (index, element) ->
+            val set = element as? JsonObject ?: return@translatedOrUnread null
+            val details = set.objectOf("details") ?: return@translatedOrUnread null
             val date = details.text("date")?.take(ISO_DATE_LENGTH)?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
             // SongbookPro names a set by its date as often as not, and a setlist needs a title for its file to be named by. One
             // with neither is numbered rather than named: the title is written into the file, and the data layer cannot say a

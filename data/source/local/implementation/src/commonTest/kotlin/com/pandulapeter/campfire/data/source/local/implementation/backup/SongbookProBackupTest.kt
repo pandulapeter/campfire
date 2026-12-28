@@ -125,7 +125,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `deleted songs and songs without text are left out and repeated titles are numbered`() {
+    fun `deleted songs are left out and songs without text reported and repeated titles numbered`() {
         val files = read(
             """{"Id": 1, "name": "Song", "content": "a"}""",
             """{"Id": 2, "name": "Song", "content": "b"}""",
@@ -134,7 +134,8 @@ internal class SongbookProBackupTest {
             """{"Id": 5, "name": ".hidden/one", "content": "d"}""",
         )
 
-        assertEquals(listOf("Song.cho", "Song 2.cho", "hidden one.cho"), files.map { it.name })
+        assertEquals(listOf("Song.cho", "Song 2.cho", "Picture.cho", "hidden one.cho"), files.map { it.name })
+        assertEquals(listOf(ImportedFile.unread("Picture.cho", ImportedFile.UnreadReason.COULD_NOT_READ)), files.filter { it.bytes.isEmpty() })
     }
 
     @Test

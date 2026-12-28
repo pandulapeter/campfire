@@ -25,8 +25,8 @@ internal object MusicXmlArchive {
     private const val CONTAINER = "META-INF/container.xml"
 
     /**
-     * The songs of the archive holding [files] (read from the entries called [entryNames], in the same order), one per
-     * score, or null where it is none, as an e-book is, which has a container too. A score naming no title is titled by
+     * The songs of the archive holding [files] (the entries called [entryNames], in the same order, those left unread too), one
+     * per score, a listed one that is unread or not there reported by its name, or null where it is none, as an e-book is, which has a container too. A score naming no title is titled by
      * [archiveName] (the archive's own name without its extension), or among several by its entry's.
      */
     fun read(entryNames: List<String>, files: List<ImportedFile>, archiveName: String?): List<ImportedFile>? {
@@ -44,10 +44,9 @@ internal object MusicXmlArchive {
         }
         val opus = byName[root]?.let(::parsed)?.takeIf { it.localName == "opus" } ?: return null
         val folder = root.substringBeforeLast('/', "")
-        val songs = scoresOf(opus).map { pathOf(if (folder.isEmpty()) it else "$folder/$it") }.distinct().mapNotNull { path ->
-            val score = byName[path] ?: return@mapNotNull null
-            MusicXmlFile.read(score.bytes.decodeLibraryText(), fallbackTitle = titleOf(path), usedNames = usedNames)
-                ?: ImportedFile.unread(path.substringAfterLast('/'), ImportedFile.UnreadReason.COULD_NOT_READ)
+        val songs = scoresOf(opus).map { pathOf(if (folder.isEmpty()) it else "$folder/$it") }.distinct().translatedOrUnread(nameOf = { it.substringAfterLast('/') }) { path ->
+            val score = byName[path] ?: return@translatedOrUnread null
+            if (score.unreadReason != null) score else MusicXmlFile.read(score.bytes.decodeLibraryText(), fallbackTitle = titleOf(path), usedNames = usedNames)
         }
         return songs.ifEmpty { null }
     }

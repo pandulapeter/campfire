@@ -142,17 +142,18 @@ internal object ArchiveEntryPolicy {
      */
     fun unreadFilesOf(unread: List<UnreadZipEntry>, takenEntryNames: Set<String>) = unread
         .filterNot { it.name.isHidden || it.name in takenEntryNames }
-        .map {
-            ImportedFile.unread(
-                name = it.name.fileName,
-                reason = when (it.reason) {
-                    UnreadZipEntry.Reason.TOO_LARGE -> ImportedFile.UnreadReason.TOO_LARGE
-                    UnreadZipEntry.Reason.NOT_WANTED -> null
-                    UnreadZipEntry.Reason.UNREADABLE, UnreadZipEntry.Reason.ENCRYPTED ->
-                        if (LibraryFiles.isArchiveFileName(it.name.fileName)) ImportedFile.UnreadReason.UNOPENED_ARCHIVE else ImportedFile.UnreadReason.COULD_NOT_READ
-                },
-            )
-        }
+        .map(::unreadFileOf)
+
+    /** [entry] as the file it would have been, with why it was not read. */
+    fun unreadFileOf(entry: UnreadZipEntry) = ImportedFile.unread(
+        name = entry.name.fileName,
+        reason = when (entry.reason) {
+            UnreadZipEntry.Reason.TOO_LARGE -> ImportedFile.UnreadReason.TOO_LARGE
+            UnreadZipEntry.Reason.NOT_WANTED -> null
+            UnreadZipEntry.Reason.UNREADABLE, UnreadZipEntry.Reason.ENCRYPTED ->
+                if (LibraryFiles.isArchiveFileName(entry.name.fileName)) ImportedFile.UnreadReason.UNOPENED_ARCHIVE else ImportedFile.UnreadReason.COULD_NOT_READ
+        },
+    )
 
     /**
      * The songs of another app's document that is not an archive, or null where [file] is not one or holds none, so
@@ -195,7 +196,7 @@ internal object ArchiveEntryPolicy {
         // An ABC tune has no structure the chord sheet reader knows, so a text kept for its bytes would be skipped.
         if (file.isPlainTextByContent && AbcText.isAbc(text)) return AbcFile.read(text, fallbackTitle = file.baseName).ifEmpty { null }
         return when (text.trimStart().firstOrNull()) {
-            '{', '[' -> if (isXmlByName) null else JsonSongs.read(text).ifEmpty { null }
+            '{', '[' -> if (isXmlByName) null else JsonSongs.read(text, file.name).ifEmpty { null }
             '<' -> when {
                 isJsonByName -> null
                 MusicXmlFile.isScore(text) -> listOf(scoreOf(file, text))
@@ -209,7 +210,7 @@ internal object ArchiveEntryPolicy {
                     listOf(ImportedFile(name = file.baseName + LibraryFiles.SONG_EXTENSION, bytes = song.encodeToByteArray()))
                 }
             }
-            else -> if (isJsonByName) JsonSongs.read(text).ifEmpty { null } else null
+            else -> if (isJsonByName) JsonSongs.read(text, file.name).ifEmpty { null } else null
         }
     }
 

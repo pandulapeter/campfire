@@ -32,28 +32,33 @@ import kotlinx.serialization.json.JsonPrimitive
  * The songs of a JSON document written by an app this has no reader of its own for: any object, at any depth, that
  * holds both a title and a chord sheet. A chord sheet is a multi-line text with the structure of one
  * ([ChordSheetStructure]), or one of at least four lines under a key named `lyrics`: a notes app writes every note as a
- * `title` and a `content`, and none of them is a song. What else such an object holds that a header can carry - the
+ * `title` and a `content`, and none of them is a song. JustChords' export, known by its name, holds nothing but songs, so there
+ * whatever a song's own key ([JUST_CHORDS_KEY]) holds is its text, and one with none is reported. What else such an object holds that a header can carry - the
  * artist, the key, the capo, the tempo, the time signature, the copyright, the tags - is written into it. The content's
  * first lines are never taken for a title or an artist the object names differently, and stay in the song then; the
  * object's spelling of its title is the one written.
  *
  * Bounded twice: the document is at most [ImportLimits.MAX_TEXT_FILE_SIZE], and the walk stops after [MAX_NODES] values
- * or [MAX_DEPTH] levels with what it has found, JSON inside a string included. No setlists: what a set is in another
+ * or [MAX_DEPTH] levels with what it has found, JSON inside a string included; past the values, the document is reported as
+ * too large beside the songs. No setlists: what a set is in another
  * app's document is a matter of its format.
  */
 internal object JsonSongs {
 
-    /** The songs of [text] as ChordPro files under names unique within the batch, empty where there are none. */
-    suspend fun read(text: String): List<ImportedFile> {
+    /** The songs of [text], the document [fileName] holds, as ChordPro files under names unique within the batch, empty where there are none. */
+    suspend fun read(text: String, fileName: String): List<ImportedFile> {
         if (text.length > ImportLimits.MAX_TEXT_FILE_SIZE) return emptyList()
         val root = ShallowJson.parse(text) ?: return emptyList()
-        return Walk().apply { visit(root, depth = 0, nesting = 0) }.files
+        val walk = Walk(isJustChords = LibraryFiles.FOREIGN_JSON_EXTENSIONS.any { fileName.endsWith(it, ignoreCase = true) })
+        walk.visit(root, depth = 0, nesting = 0)
+        return if (walk.isCutShort) walk.files + ImportedFile.unread(fileName, ImportedFile.UnreadReason.TOO_LARGE) else walk.files
     }
 
-    private class Walk {
+    private class Walk(private val isJustChords: Boolean) {
         val files = mutableListOf<ImportedFile>()
         private val usedNames = BatchNames()
         private var nodes = 0
+        val isCutShort get() = nodes > MAX_NODES
 
         suspend fun visit(element: JsonElement, depth: Int, nesting: Int) {
             if (++nodes > MAX_NODES || depth > MAX_DEPTH) return
@@ -82,9 +87,9 @@ internal object JsonSongs {
 
         private fun song(song: JsonObject): ImportedFile? {
             val title = song.firstText(TITLE_KEYS)?.takeIf { '\n' !in it && it.length <= MAX_TITLE_LENGTH } ?: return null
-            val content = song.content()?.let(::withSections) ?: return null
+            val content = song.content()?.let(::withSections) ?: return if (isJustChords && JUST_CHORDS_KEY in song) unread(title) else null
             val sheet = ChordSheet.ofPlainText(content)
-            val guessed = ChordSheetConverter.convert(sheet, String::normalizedToNfc).firstOrNull() ?: return null
+            val guessed = ChordSheetConverter.convert(sheet, String::normalizedToNfc).firstOrNull() ?: return unread(title)
             val guessedHeader = ChordProParser.parseMetadata(guessed)
             val guessedTitle = guessedHeader.title
             val ownTitle = ForeignSongHeader.headerValue(title.normalizedToNfc())
@@ -101,7 +106,7 @@ internal object JsonSongs {
                         else -> withoutTitleLine(content) ?: credited
                     }
                 }
-                else -> ChordSheetConverter.convert(sheet, String::normalizedToNfc, guessesTitle = false).firstOrNull() ?: return null
+                else -> ChordSheetConverter.convert(sheet, String::normalizedToNfc, guessesTitle = false).firstOrNull() ?: return unread(title)
             }
             val text = ForeignSongHeader.songText(converted) {
                 directive("title", title, "t")
@@ -113,11 +118,12 @@ internal object JsonSongs {
                 directive("copyright", song.text("copyright"))
                 tags(listOf("tags", "folders").flatMap { song.textList(it) })
             }
-            return ImportedFile(
-                name = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames),
-                bytes = text.encodeToByteArray(),
-            )
+            return ImportedFile(name = nameOf(title), bytes = text.encodeToByteArray())
         }
+
+        private fun unread(title: String) = ImportedFile.unread(nameOf(title), ImportedFile.UnreadReason.COULD_NOT_READ)
+
+        private fun nameOf(title: String) = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames)
 
         /**
          * [content] converted without its first line, the title it repeats, and with no credit guessed from the line under
@@ -151,7 +157,7 @@ internal object JsonSongs {
                     ChordSheetStructure.hasSongStructure(it) ||
                         key.equals(LYRICS_KEY, ignoreCase = true) && it.lines().count(String::isNotBlank) >= MIN_LYRICS_LINES
                 }
-            }
+            } ?: if (isJustChords) text(JUST_CHORDS_KEY) else null
         }
     }
 
@@ -181,6 +187,7 @@ internal object JsonSongs {
     private val TITLE_KEYS = listOf("title", "name", "song", "songTitle", "songName")
     private val ARTIST_KEYS = listOf("artist", "author", "composer", "byline")
     private const val LYRICS_KEY = "lyrics"
+    private const val JUST_CHORDS_KEY = "rawData"
     private const val MIN_LYRICS_LINES = 4
     private const val MAX_TITLE_LENGTH = 200
     private const val MAX_DEPTH = 32

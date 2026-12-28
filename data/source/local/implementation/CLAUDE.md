@@ -139,6 +139,8 @@ Their backup extensions are in `LIBRARY_BACKUP_EXTENSIONS` (but OnSong's `.backu
 archive holding one is looked inside; none is an Open with type but on iOS, for the share extension. Input shapes are in
 each reader's KDoc.
 
+- **Whatever a library says it holds is imported or reported**: a reader goes over its songs and sets with
+  `translatedOrUnread`, which names what no file could be made of; only what was deleted there is taken out before.
 - Lenient: SongbookPro's format is unpublished and writes numbers and booleans as strings.
 - Header values are written only where the text does not declare them.
 - Songs are named by title, numbered within the batch, which is what the setlists point at. A set's own
@@ -156,7 +158,7 @@ each reader's KDoc.
   name their fields as the database its columns, so both are read by `OnSongDatabase`.
 - JSON is bounded in depth and tokens before parsing (deeper overflows the parser's stack, more builds a tree past the
   heap) and when walked. The sets of an app read only by its JSON's shape (`JsonSongs`) become no setlists. JustChords'
-  `.justchords` is read as JSON by its name, never sniffed.
+  `.justchords` is read as JSON by its name, never sniffed, and everything with a text in it is a song, words alone too.
 - OpenSong's `.` chord rows are set over their lyric rows as marked, nothing re-guessed. An OpenSong set item the
   archive lacks points at its name within the set, with its title for the domain to find.
 - OpenLyrics: the first section's language is the song and every other version follows it whole, labelled, never verse by
