@@ -62,8 +62,8 @@ only.
   `init`: the JDK doesn't relayout a shown window. Window buttons follow the app's theme, or they are near invisible.
 - **The JetBrains Runtime is required** and must be installed locally (foojay has no JBR 21): without it a JDK 21
   builds with a warning, but every release task fails.
-- A song's fullscreen mode fills the screen with this same window (`WindowFullscreen`), which holds the view model and the
-  input's listeners. On Linux the window manager is asked (`X11WindowFullscreen`), never AWT's exclusive full screen, which
+- A song's fullscreen mode fills the screen with this same window (`WindowFullscreen`, on Windows not yet), which holds the
+  view model and the input's listeners. On Linux the window manager is asked (`X11WindowFullscreen`), never AWT's exclusive full screen, which
   throws as it is left on a screen unplugged. `WindowState` knows nothing of it: whatever reads the window's place asks too.
 - Compose maps only minimizing to the lifecycle (ON_STOP / ON_START), so a machine slept with the window open tells the
   app nothing: `WakeReturn` asks for the return run (which restarts the dead change feed) when the window regains the
