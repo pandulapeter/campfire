@@ -32,8 +32,8 @@ public object ChordProBlockLines {
      * never first or last. [isChordPro] lines are ChordPro (a converted chord sheet): their brackets are chords, kept; any other is
      * plain words, written as typed words are ([ChordProTypedWords]). Either way each stays a lyric line. Lines added to
      * an environment with no line yet take the place of the blank lines it holds (a new song's verse is written with one
-     * for the caret), which would otherwise end it in a stanza gap. A tab or grid the block ends in without an end line gets one before
-     * them, and null is given where one goes on below them. The lines added are named in [SongBlockEdit.lines].
+     * for the caret), which would otherwise end it in a stanza gap. A tab or grid left open above them gets its end line before
+     * them, and null is given where it goes on below them. The lines added are named in [SongBlockEdit.lines].
      */
     public fun withLinesAdded(text: String, block: Int, before: Int?, lines: List<String>, isChordPro: Boolean): SongBlockEdit? {
         val blocks = ChordProSongBlocks.blocksOf(text)
@@ -43,8 +43,9 @@ public object ChordProBlockLines {
         val place = (before ?: firstLineOf(text, target)).let { place -> target.lines.firstOrNull { it.line == place }?.firstLine ?: if (place in written.indices) LyricMarkLines.itemStartOf(written, place) else place }
         if (place !in placesOf(text, blocks, block, written)) return null
         // A tab or grid the block leaves open would take the lines in; one going on below them cannot be ended there.
-        val closing = BlockEndings.openRunEndOf(written.subList(minOf(target.firstLine, place), place))
-        if (closing != null && place <= target.lastLine) return null
+        val from = minOf(target.firstLine, place)
+        val closing = BlockEndings.openRunEndOf(written.subList(from, place))
+        if (closing != null && place <= target.lastLine && BlockEndings.isRunGoingOn(written.subList(from, target.lastLine + 1), place - from)) return null
         var after = place
         if (target.lines.isEmpty() && target.environment != null) {
             while (after < target.lastLine && written[after].isBlank()) after++
@@ -157,7 +158,7 @@ public object ChordProBlockLines {
     private fun placesOf(text: String, blocks: List<SongBlock>, at: Int, written: List<String>): List<Int> {
         val block = blocks[at]
         val last = block.lastLine
-        val isClosed = block.environment != null && block.contents.none { last in it.line..it.lastLine } && BlockEndings.isEndLine(written[last])
+        val isClosed = BlockEndings.isClosed(written, block)
         val start = if (block.environment == null) blocks.getOrNull(at - 1)?.let { it.lastLine + 1 } ?: 0 else ChordProSongBlocks.openingLineOf(text, block)
         val end = if (isClosed) last else blocks.getOrNull(at + 1)?.firstLine ?: written.size
         return (start..end).filter { place -> block.contents.none { place in LyricMarkLines.itemStartOf(written, it.line) + 1..it.lastLine } }

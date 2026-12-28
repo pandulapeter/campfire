@@ -34,10 +34,19 @@ internal object BlockEndings {
         ChordProLineScanner.read(lines).lastOrNull()?.environmentAfter?.takeIf { it in runEnvironments }?.let { "{end_of_$it}" }
 
     /** Whether [block]'s last line ends its own environment, not only a tab, a grid, or notation inside it. */
-    fun isClosed(lines: List<String>, block: SongBlock): Boolean {
-        val ended = endedEnvironmentOf(lines[block.lastLine]) ?: return false
-        return block.environment != null && (block.environment in ChordProEnvironments.delegateEnvironments || ended !in runEnvironments)
+    fun isClosed(lines: List<String>, block: SongBlock): Boolean = isClosedBy(lines[block.lastLine], block.environment)
+
+    /** Whether [line] ends the environment [environment] it stands in, not only a tab, a grid, or notation inside it. */
+    fun isClosedBy(line: String, environment: String?): Boolean {
+        val ended = endedEnvironmentOf(line) ?: return false
+        return environment != null && (environment in ChordProEnvironments.delegateEnvironments || ended !in runEnvironments)
     }
+
+    /** Whether the tab, grid, or notation open before the line [at] of [lines] goes on from there, before anything starts or ends. */
+    fun isRunGoingOn(lines: List<String>, at: Int): Boolean = ChordProLineScanner.read(lines)
+        .filter { it.index >= at }
+        .takeWhile { line -> line.directive?.name.let { it == null || ChordProEnvironments.startOfEnvironment(it) == null && ChordProEnvironments.endOfEnvironment(it) == null } }
+        .any { it.directive == null && !it.isSourceComment && it.raw.isNotBlank() }
 
     private val runEnvironments = ChordProEnvironments.delegateEnvironments + ChordProVocabulary.TAB + ChordProVocabulary.GRID
 

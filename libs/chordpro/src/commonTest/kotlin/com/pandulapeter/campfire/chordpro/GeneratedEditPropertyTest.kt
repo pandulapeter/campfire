@@ -60,12 +60,13 @@ internal class GeneratedEditPropertyTest {
     fun `a line typed into a part is read as words and changes no other line`() = forEachEdited { text, random ->
         val blocks = ChordProSongBlocks.blocksOf(text)
         val block = if (blocks.isEmpty()) return@forEachEdited else random.nextInt(blocks.size)
-        val places = blocks[block].lines.map { it.line } + (blocks[block].lastLine + 1) + null
+        if (!blocks[block].isLyricSection || blocks[block].recall != null) return@forEachEdited
+        // Every place the Visual pane asks for: beside a line, after all the part holds, and first in it.
+        val places = blocks[block].lines.flatMap { listOf(it.line, it.lastLine + 1) } + listOfNotNull(blocks[block].contents.lastOrNull()?.let { it.lastLine + 1 }) + null
         val before = places.random(random)
-        ChordProBlockLines.withLinesAdded(text, block, before, listOf(TYPED), isChordPro = false)?.let { edit ->
-            assertEquals(linesOf(text), linesOf(edit.text) - "$TYPED [] 0", "$block before $before:\n${edit.text}")
-            assertEquals(listOf(TYPED), edit.lines.map { edit.text.lines()[it] })
-        }
+        val edit = ChordProBlockLines.withLinesAdded(text, block, before, listOf(TYPED), isChordPro = false) ?: throw AssertionError("$block before $before is refused")
+        assertEquals(linesOf(text), linesOf(edit.text) - "$TYPED [] 0", "$block before $before:\n${edit.text}")
+        assertEquals(listOf(TYPED), edit.lines.map { edit.text.lines()[it] })
     }
 
     @Test
@@ -140,7 +141,7 @@ internal class GeneratedEditPropertyTest {
         }
     }
 
-    private fun Random.nextPart(): List<String> = when (nextInt(9)) {
+    private fun Random.nextPart(): List<String> = when (nextInt(10)) {
         0, 1 -> nextLyrics()
         2 -> listOf("{start_of_verse}") + nextLyrics() + "{end_of_verse}"
         3 -> listOf("{start_of_chorus: Refrain}") + nextLyrics() + listOf("") + nextLyrics() + "{end_of_chorus}"
@@ -149,6 +150,7 @@ internal class GeneratedEditPropertyTest {
         5 -> listOf("{start_of_tab}", "e|--1--3--|") + listOf("", "{end_of_tab}").random(this)
         6 -> listOf("{start_of_grid}", "| Am . | G . |") + listOf("", "{end_of_grid}").random(this)
         7 -> listOf("{start_of_verse}") + nextLyrics() + listOf("{start_of_tab}", "e|--5--|") + listOf("", "{end_of_tab}", "{end_of_verse}").random(this)
+        8 -> listOf("{start_of_verse}") + nextLyrics() + listOf("{start_of_grid}", "| Em . |") + listOf("", "{end_of_grid}", "{end_of_verse}").random(this)
         else -> listOf("Verse 1:") + nextLyrics()
     }
 

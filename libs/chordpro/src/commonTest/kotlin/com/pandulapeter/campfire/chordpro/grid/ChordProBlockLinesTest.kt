@@ -373,4 +373,29 @@ class ChordProBlockLinesTest {
         assertEquals("One\n{start_of_tab}\ne|--1--|\n{end_of_tab}\nTwo\n", added.text)
         assertEquals(listOf(4), added.lines)
     }
+
+    @Test
+    fun `a line added after a tab or grid left open in a section with its own end line closes it and is written`() {
+        listOf("tab" to "e|--1--|", "grid" to "| Am |").forEach { (run, row) ->
+            val open = text("{start_of_verse}", "One", "{start_of_$run}", row, "{end_of_verse}")
+            val place = ChordProSongBlocks.blocksOf(open).single().contents.last().lastLine + 1
+            val added = ChordProBlockLines.withLinesAdded(open, block = 0, before = place, listOf("Two"), isChordPro = false)!!
+            assertEquals(text("{start_of_verse}", "One", "{start_of_$run}", row, "{end_of_$run}", "Two", "{end_of_verse}"), added.text)
+            assertEquals(listOf(5), added.lines)
+        }
+    }
+
+    @Test
+    fun `a line added at the end of a verse left open goes after the end line of the tab it ends in`() {
+        val open = text("{start_of_verse}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}")
+        val place = ChordProSongBlocks.blocksOf(open).single().contents.last().lastLine + 1
+        val added = ChordProBlockLines.withLinesAdded(open, block = 0, before = place, listOf("Two"), isChordPro = false)!!
+        assertEquals(text("{start_of_verse}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "Two"), added.text)
+    }
+
+    @Test
+    fun `no line is added between the strings of a tab a comment interrupts`() {
+        val open = text("{start_of_verse}", "{start_of_tab}", "e|--1--|", "{comment: Softly}", "B|--1--|", "{end_of_verse}")
+        assertNull(ChordProBlockLines.withLinesAdded(open, block = 0, before = 4, listOf("Two"), isChordPro = false))
+    }
 }

@@ -73,13 +73,13 @@ public object ChordProSongBlocks {
                 grids = gridsOf(spans, group.firstLine, group.endLine),
                 lines = blockLines,
                 isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
-                contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group, lines)),
+                contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group, environment, lines)),
                 selector = if (environment == null) null else ChordProConditionals.selectorOn(lines[group.startLine]),
                 startLine = group.startLine,
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
-            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { BlockEndings.isEndLine(lines[it]) })
+            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { BlockEndings.isClosedBy(lines[it], span.environment) })
             SongBlock(
                 section = null,
                 recall = null,
@@ -412,11 +412,11 @@ public object ChordProSongBlocks {
     }
 
     /**
-     * The lines of [group] that are its own (its start, end, or heading, and its sung-over and style lines, which its head
+     * The lines of [group] that are its own (its start, its [environment]'s end, or its heading, and its sung-over and style lines, which its head
      * shows and its part's sheet edits, an unreadable `{x_campfire_over}` included), none of its contents.
      */
-    private fun ownLinesOf(group: SectionGroup, lines: List<String>): Set<Int> = when {
-        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { BlockEndings.isEndLine(lines[it]) })
+    private fun ownLinesOf(group: SectionGroup, environment: String?, lines: List<String>): Set<Int> = when {
+        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { BlockEndings.isClosedBy(lines[it], environment) })
         group.isParagraph -> emptySet()
         else -> setOf(group.startLine)
     } + group.directiveLines + group.styleLines
