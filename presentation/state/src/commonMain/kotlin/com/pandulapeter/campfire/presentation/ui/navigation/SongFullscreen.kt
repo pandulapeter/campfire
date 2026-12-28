@@ -31,9 +31,15 @@ class SongFullscreen(private val backStack: List<CampfireDestination>) {
 
     fun isOn(destination: CampfireDestination.SongDetails) = destination.id == songDetailsId
 
-    /** Turns the mode on for the song details screen on top, or off, and answers whether it could: never on over an import's preview. */
-    fun toggle(): Boolean {
-        if (leave()) return true
+    /** For the key alone, which says no more than "the other way": turns the mode off where it is on, and on where it is not ([enter]). */
+    fun toggle(): Boolean = leave() || enter()
+
+    /**
+     * Turns the mode on for the song details screen on top, and answers whether it is: never over an import's preview. Asked
+     * again it stays on, since a button that says so can be pressed twice before it is gone.
+     */
+    fun enter(): Boolean {
+        if (isOnTop) return true
         val song = backStack.lastOrNull() as? CampfireDestination.SongDetails
         if (song == null || song.importPreview != null || isRefused) return false
         println("Song fullscreen: on")

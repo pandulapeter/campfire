@@ -99,7 +99,7 @@ internal fun SongDetailsAppBar(
     val appBarButtons = appBarButtons(appBarWidth, hasCover, isReadOnly = isContentLocked, hasKeyChip = isKeyShown, audiencePillRoom = audience.pillRoom, isFullscreenOffered = destination.importPreview == null)
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val enterFullscreen: () -> Unit = { holders.navigator.songFullscreen.toggle() }
+    val enterFullscreen: () -> Unit = { holders.navigator.songFullscreen.enter() }
     val toolActions = songToolActions(onFullscreenClicked = enterFullscreen.takeUnless { appBarButtons.isFullscreenShown || destination.importPreview != null }, onDrawClicked = onDrawClicked, onAudienceScreenClicked = audience.onPickerClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
