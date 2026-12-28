@@ -165,7 +165,7 @@ internal class MarkedLine(
         is ChordNames.Above -> chords.layouts.firstOrNull()?.let { name -> startOf(position).let { Offset(it.x, getLineTop(it.row) + name.firstBaseline) } }
         is ChordNames.Inline -> {
             val name = chords.positions.indexOf(position).takeIf { it >= 0 }?.let(chords.ranges::get)
-            if (name == null) startOf(position).let { Offset(it.x, getLineBaseline(it.row)) } else Offset(nameBoundsOf(name).left, getLineBaseline(getLineForOffset(name.first)))
+            name?.let { nameBoundsOf(it) }?.let { Offset(it.left, getLineBaseline(getLineForOffset(name.first))) } ?: startOf(position).let { Offset(it.x, getLineBaseline(it.row)) }
         }
     }
 
@@ -177,8 +177,8 @@ internal class MarkedLine(
     private fun TextLayoutResult.chordMarkedBy(bounds: Rect, halfWidth: Float): Int? {
         val drawn = bounds.inflate(halfWidth)
         if (chords == null || chords is ChordNames.Above && rowsWithin(drawn).isNotEmpty()) return null
-        val names = chords.positions.indices.associateWith { index ->
-            when (chords) {
+        val names = chords.positions.indices.mapNotNull { index ->
+            val bounds = when (chords) {
                 is ChordNames.Above -> {
                     val start = startOf(chords.positions[index])
                     val size = chords.layouts[index].size
@@ -189,8 +189,9 @@ internal class MarkedLine(
                 }
                 is ChordNames.Inline -> nameBoundsOf(chords.ranges[index])
             }
+            bounds?.let { index to it }
         }
-        val (index, name) = names.entries.singleOrNull { (_, name) -> drawn.contains(name.center) } ?: return null
+        val (index, name) = names.singleOrNull { (_, name) -> drawn.contains(name.center) } ?: return null
         if (chords is ChordNames.Inline && holdsLetterBeside(chords.ranges, row = getLineForOffset(chords.ranges[index].first), bounds)) return null
         return chords.positions[index].takeIf { bounds.width <= name.width + fontSize * MAX_NAME_MARGIN_IN_EM }
     }
@@ -201,8 +202,12 @@ internal class MarkedLine(
         !letter.isWhitespace() && letter != BREAK_OPPORTUNITY && names.none { offset in it } && getBoundingBox(offset).center.x in bounds.left..bounds.right
     }
 
-    /** The room of the characters at [range] of the text in the row of the first. */
-    private fun TextLayoutResult.nameBoundsOf(range: IntRange): Rect {
+    /**
+     * The room of the characters at [range] of the text in the row of the first; null where the text laid out ends before the
+     * last, as that of a field typed in may, a frame ahead of the line its chords were placed in.
+     */
+    private fun TextLayoutResult.nameBoundsOf(range: IntRange): Rect? {
+        if (range.last >= layoutInput.text.length) return null
         val boxes = range.filter { getLineForOffset(it) == getLineForOffset(range.first) }.map(::getBoundingBox)
         return Rect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom })
     }

@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -132,6 +133,19 @@ internal class MarkedLineTest {
         val inline = measurer.measure("There [Am]is a house", TextStyle(fontSize = 20.sp), density = density)
         val among = MarkedLine(density, WordPlaces(listOf(6), listOf(10)), { inline }, chords = ChordNames.Inline(listOf(6), listOf(6..9)))
         assertEquals(inline.getBoundingBox(6).left - 8f, among.piecesOf(mark).single().points.first().x, 0.5f)
+    }
+
+    @Test
+    fun `strokes on a line laid out shorter than its chords’ places are drawn within the words there`() {
+        // The editor's Visual pane lays the words out as the field has them, which may be letters ahead of the line composed.
+        val layout = measurer.measure("There [A", TextStyle(fontSize = 20.sp), density = density)
+        val line = MarkedLine(density, WordPlaces(listOf(6), listOf(10)), { layout }, chords = ChordNames.Inline(listOf(6), listOf(6..9)))
+        val onChord = LyricMark(tool = LyricMark.Tool.PEN, color = LyricMark.Color.RED, position = 6, path = listOf(0, 0, 9, 0), isOnChord = true)
+        listOf(onChord, onChord.copy(isOnChord = false), onChord.copy(isOnChord = false, position = 9, reach = LyricMark.Reach(15, 100))).forEach { mark ->
+            assertTrue(line.piecesOf(mark).flatMap { it.points }.all { it.x in -1f..layout.size.width + 60f })
+        }
+        val brackets = layout.getBoundingBox(7).center
+        assertFalse(line.drawn(listOf(brackets - Offset(8f, 0f), brackets + Offset(8f, 0f))).isOnChord)
     }
 
     @Test
