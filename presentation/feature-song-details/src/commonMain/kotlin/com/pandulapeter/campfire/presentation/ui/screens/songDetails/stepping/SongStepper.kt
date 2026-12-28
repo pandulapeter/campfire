@@ -147,7 +147,6 @@ internal class SongStepper(
     private class Step(val target: Int, val rows: SongRows)
 
     private suspend fun animateTo(target: Int) {
-        if (target == scrollState.value) return
         val duration = pedalStepMillisOf(target - scrollState.value, scrollState.viewportSize)
         scrollState.animateScrollTo(target, tween(durationMillis = duration, easing = FastOutSlowInEasing))
     }
