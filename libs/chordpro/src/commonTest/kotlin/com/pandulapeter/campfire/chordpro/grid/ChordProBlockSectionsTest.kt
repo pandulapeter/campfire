@@ -240,4 +240,10 @@ class ChordProBlockSectionsTest {
         assertNull(merged(text("One", "", "{start_of_verse}", "Two", "", "Three", "{end_of_verse}"), block = 1))
         assertNull(merged(text("{start_of_verse}", "One", "{end_of_verse}", "{image: a.png}", "{start_of_verse}", "Two", "{end_of_verse}"), block = 1))
     }
+
+    @Test
+    fun `a tab the part above leaves open is closed before the words merged into it`() {
+        val merged = merged(text("One", "{start_of_tab}", "e|--1--|", "", "{start_of_verse}", "Two", "{end_of_verse}"), block = 1)
+        assertEquals(text("One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "Two"), merged)
+    }
 }

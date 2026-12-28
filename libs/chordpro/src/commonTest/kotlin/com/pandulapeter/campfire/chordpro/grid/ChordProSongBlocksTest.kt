@@ -361,4 +361,24 @@ class ChordProSongBlocksTest {
         fun songOf(blocks: Int) = "{title: Song}\n" + (0 until blocks).joinToString("\n") { "\n{start_of_verse: V$it}\n[G]Words [C]here\n{end_of_verse}" }
         assertTakesTimeInProportion(wholeSize = 1_024, inputOf = { blocks -> songOf(blocks) to blocks - 1 }) { (song, offset) -> ChordProSongBlocks.withBlockMoved(song, block = 0, offset = offset) }
     }
+
+    @Test
+    fun `a tab left open is closed before what a move or a copy or a removal puts after it`() {
+        val open = text("{start_of_tab}", "e|--1--|", "", "{start_of_verse}", "One", "{end_of_verse}", "", "Two")
+        val ended = listOf("{start_of_tab}", "e|--1--|", "{end_of_tab}")
+        assertEquals(listOf("{start_of_verse}", "One", "{end_of_verse}", "") + ended + listOf("", "Two"), ChordProSongBlocks.withBlockMoved(open, block = 0, offset = 1).trimEnd().lines())
+        // Moved away from under it, the verse no longer ends the tab for the paragraph after it.
+        assertEquals(ended + listOf("", "Two", "", "{start_of_verse}", "One", "{end_of_verse}"), ChordProSongBlocks.withBlockMoved(open, block = 1, offset = 1).trimEnd().lines())
+        assertEquals(ended + listOf("", "Two"), ChordProSongBlocks.withBlockRemoved(open, block = 1).trimEnd().lines())
+        val copied = text("One", "{start_of_grid}", "| Am |")
+        assertEquals(listOf("One", "{start_of_grid}", "| Am |", "{end_of_grid}", "", "One", "{start_of_grid}", "| Am |", "{end_of_grid}"), ChordProSongBlocks.withBlockDuplicated(copied, block = 0).trimEnd().lines())
+    }
+
+    @Test
+    fun `a verse whose last line ends the tab in it is still open and closed when it moves`() {
+        val open = text("{start_of_verse}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "", "{start_of_chorus}", "Two", "{end_of_chorus}", "", "Three")
+        val moved = ChordProSongBlocks.withBlockMoved(open, block = 0, offset = 1)
+        assertEquals(listOf("{end_of_tab}", "{end_of_verse}", "", "Three"), moved.trimEnd().lines().takeLast(4))
+        assertEquals(listOf("Chorus", "Verse", "Paragraph"), names(moved))
+    }
 }

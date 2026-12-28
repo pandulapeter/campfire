@@ -365,4 +365,12 @@ class ChordProBlockLinesTest {
         val up = moved(gridded, block = 2, line = 0, isUp = true)!!
         assertEquals(listOf("[G]Sung over", "[A]Two", "{comment: Softly}"), up.text.lines().subList(7, 10))
     }
+
+    @Test
+    fun `a line typed after a tab left open is words and never one of its strings`() {
+        val open = "One\n{start_of_tab}\ne|--1--|\n"
+        val added = ChordProBlockLines.withLinesAdded(open, block = 0, before = 3, listOf("Two"), isChordPro = false)!!
+        assertEquals("One\n{start_of_tab}\ne|--1--|\n{end_of_tab}\nTwo\n", added.text)
+        assertEquals(listOf(4), added.lines)
+    }
 }

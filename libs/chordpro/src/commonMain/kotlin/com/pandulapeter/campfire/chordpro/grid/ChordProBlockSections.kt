@@ -47,11 +47,11 @@ public object ChordProBlockSections {
         val sections = ChordProSongBlocks.blocksOf(fragment).filter { it.firstLine >= bodyStart && !it.isLoose }.ifEmpty { return null }
         sections.forEach { block ->
             when {
-                block.environment != null -> if (!ChordProSongBlocks.isEndLine(lines[block.lastLine])) closed[block.lastLine] = "{end_of_${block.environment}}"
-                block.recall == null && !ChordProSongBlocks.isHeading(fragment, block) -> {
+                block.environment == null && block.recall == null && !ChordProSongBlocks.isHeading(fragment, block) -> {
                     opened[block.firstLine] = VERSE_START
                     closed[block.lastLine] = VERSE_END
                 }
+                else -> BlockEndings.closingLineOf(lines, block)?.let { closed[block.lastLine] = it }
             }
         }
         val added = (bodyStart until lines.size).flatMap { index -> listOfNotNull(opened[index], lines[index], closed[index]) }
@@ -87,7 +87,7 @@ public object ChordProBlockSections {
         if (after != null && after !in blocks.indices) return null
         val lines = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
         val written = when {
-            after != null -> ChordProSongBlocks.withLinesAfter(lines, if (isAtEnd) ChordProSongBlocks.lineEndingBlock(lines, blocks, after) else blocks[after].lastLine, added)
+            after != null -> ChordProSongBlocks.withLinesAfterBlock(lines, blocks[after], if (isAtEnd) ChordProSongBlocks.lineEndingBlock(lines, blocks, after) else blocks[after].lastLine, added)
             blocks.isNotEmpty() -> withLinesBefore(lines, blocks.first().leadLine, added)
             else -> lines.dropLastWhile { it.isBlank() }.let { header -> if (header.isEmpty()) added else header + "" + added }
         }
@@ -121,7 +121,7 @@ public object ChordProBlockSections {
         val rest = lines.subList(cut, split.lastLine + 1)
         val second = when {
             split.environment == null -> rest + end
-            ChordProSongBlocks.isEndLine(lines[split.lastLine]) -> rest.dropLast(1) + end
+            BlockEndings.isClosed(lines, split) -> rest.dropLast(1) + end
             else -> rest
         }
         val firstPart = lines.subList(0, firstEnd) + listOfNotNull(split.environment?.let { "{end_of_$it}" })
@@ -145,8 +145,8 @@ public object ChordProBlockSections {
         val between = lines.subList(above.lastLine + 1, below.firstLine)
         if (between.any { it.isNotBlank() && ChordProSectionTimings.kindOf(it) == null }) return null
         val opening = ChordProSongBlocks.openingLineOf(text, below)
-        val hasEnd = below.environment != null && ChordProSongBlocks.isEndLine(lines[below.lastLine])
-        val aboveEnds = above.environment != null && ChordProSongBlocks.isEndLine(lines[above.lastLine])
+        val hasEnd = BlockEndings.isClosed(lines, below)
+        val aboveEnds = BlockEndings.isClosed(lines, above)
         val ended = if (aboveEnds) ChordProContinuations.endedAt(lines, below.lastLine) else lines
         val content = lines.subList(below.firstLine, ChordProSongBlocks.startLineOf(text, below)) +
             ended.subList(opening, if (hasEnd) below.lastLine else below.lastLine + 1)
@@ -154,7 +154,10 @@ public object ChordProBlockSections {
         if (above.environment == null && joined.any { it.isBlank() }) return null
         val aboveLast = if (aboveEnds) above.lastLine - 1 else above.lastLine
         val aboveLines = lines.subList(0, aboveLast + 1).dropLastWhile { it.isBlank() }
-        val written = aboveLines + between.filter { it.isNotBlank() } + joined + listOfNotNull(lines[above.lastLine].takeIf { aboveEnds }) +
+        // A tab either part leaves open, which its end line or the next start line ended, would take in what now follows it.
+        val aboveClosing = BlockEndings.openRunEndOf(aboveLines.drop(above.firstLine))
+        val ending = if (aboveEnds) lines[above.lastLine] else BlockEndings.openRunEndOf(joined)
+        val written = aboveLines + listOfNotNull(aboveClosing) + between.filter { it.isNotBlank() } + joined + listOfNotNull(ending) +
             lines.subList(below.lastLine + 1, lines.size)
         return SongBlockEdit(ChordProLines.joinLines(written, text), blocks = listOf(block - 1))
     }
@@ -191,7 +194,7 @@ public object ChordProBlockSections {
     /** What [block] of [text] holds as written, but for its start and end lines and the blank lines beside those. */
     private fun contentOf(text: String, lines: List<String>, block: SongBlock): List<String> {
         val heading = lines.subList(block.firstLine, ChordProSongBlocks.startLineOf(text, block))
-        val end = if (ChordProSongBlocks.isEndLine(lines[block.lastLine])) block.lastLine else block.lastLine + 1
+        val end = if (BlockEndings.isEndLine(lines[block.lastLine])) block.lastLine else block.lastLine + 1
         return heading + lines.subList(ChordProSongBlocks.openingLineOf(text, block), end).map { it.trimEnd() }.dropWhile { it.isEmpty() }.dropLastWhile { it.isEmpty() }
     }
 

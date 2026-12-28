@@ -79,7 +79,7 @@ public object ChordProSongBlocks {
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
-            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { isEndLine(lines[it]) })
+            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { BlockEndings.isEndLine(lines[it]) })
             SongBlock(
                 section = null,
                 recall = null,
@@ -213,6 +213,7 @@ public object ChordProSongBlocks {
         val passed = minOf(block, block + offset)..maxOf(block, block + offset)
         val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), blocks[passed.last].lastLine)
         val moved = lines.subList(0, blocks[passed.first].leadLine).toMutableList()
+        closingLineBetween(lines, blocks.getOrNull(passed.first - 1), placed[passed.first])?.let { moved.add(blocks[passed.first - 1].lastLine + 1, it) }
         passed.forEach { place ->
             val here = placed[place]
             // A blank line keeps a part running on from taking in what now follows it.
@@ -233,7 +234,7 @@ public object ChordProSongBlocks {
         val blocks = blocksOf(text)
         val copied = blocks.getOrNull(block) ?: return text
         val lines = ChordProLines.splitLines(text)
-        val inserted = withLinesAfter(lines, copied.lastLine, linesOf(lines, copied, copied.leadLine))
+        val inserted = withLinesAfterBlock(lines, copied, copied.lastLine, linesOf(lines, copied, copied.leadLine))
         val origins = blocks.indices.flatMap { if (it == block) listOf(it, it) else listOf(it) }
         return ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(inserted, text), origins)
     }
@@ -247,7 +248,7 @@ public object ChordProSongBlocks {
         if (!chorusRecallsAfter(blocks).getOrElse(block) { false }) return text
         val after = blocks[block]
         val lines = ChordProLines.splitLines(text)
-        return ChordProLines.joinLines(withLinesAfter(lines, after.lastLine, listOf(CHORUS)), text)
+        return ChordProLines.joinLines(withLinesAfterBlock(lines, after, after.lastLine, listOf(CHORUS)), text)
     }
 
     /**
@@ -284,7 +285,9 @@ public object ChordProSongBlocks {
         val next = blocks.getOrNull(block + 1)
         val isJoining = (previous == null || runsOn(previous)) && next != null && (runsOn(next) || next.leadLine < next.firstLine) &&
             lines.getOrNull(from - 1)?.isNotBlank() == true && lines.getOrNull(to + 1)?.isNotBlank() == true
-        val after = ChordProLines.joinLines(lines.subList(0, from) + (if (isJoining) listOf("") else emptyList()) + lines.subList(to + 1, lines.size), text)
+        val kept = lines.subList(0, from).toMutableList()
+        closingLineBetween(lines, previous, next)?.let { kept.add(blocks[block - 1].lastLine + 1, it) }
+        val after = ChordProLines.joinLines(kept + (if (isJoining) listOf("") else emptyList()) + lines.subList(to + 1, lines.size), text)
         return ChordProBlockTimings.withTimingsKept(text, after, blocks.indices.filter { it != block })
     }
 
@@ -309,7 +312,7 @@ public object ChordProSongBlocks {
         val startLineCount = if (ChordProContinuations.opensDirective(lines[startLine])) ChordProContinuations.lineCountAt(lines, startLine) else 1
         when {
             renamed.environment != null -> {
-                if (isEndLine(lines[renamed.lastLine])) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
+                if (BlockEndings.isEndLine(lines[renamed.lastLine])) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
                 // The players a section is written for stay its players, where its new kind can be written for some.
                 lines.writeOver(startLine, startLineCount, renamed.selector?.let { ChordProConditionals.withSelector(start, it) } ?: start)
             }
@@ -339,13 +342,26 @@ public object ChordProSongBlocks {
     private fun runsOn(block: SongBlock) = block.environment == null && block.recall == null
 
     /**
-     * The lines of [block] from [start], closed by its `{end_of_…}` where it was left open: placed before other lines, an
-     * open environment would take them in as its own.
+     * The lines of [block] from [start], closed where it was left open ([BlockEndings.closingLineOf]): placed before other lines, an open
+     * environment would take them in as its own.
      */
     internal fun linesOf(lines: List<String>, block: SongBlock, start: Int): List<String> {
-        val environment = block.environment
-        if (environment == null || isEndLine(lines[block.lastLine])) return lines.subList(start, block.lastLine + 1)
-        return ChordProContinuations.endedAt(lines, block.lastLine).subList(start, block.lastLine + 1) + "{end_of_$environment}"
+        val closing = BlockEndings.closingLineOf(lines, block) ?: return lines.subList(start, block.lastLine + 1)
+        return ChordProContinuations.endedAt(lines, block.lastLine).subList(start, block.lastLine + 1) + closing
+    }
+
+    /**
+     * The line closing [block] ([BlockEndings.closingLineOf]) where [next] comes to stand after it and opens with anything but a start
+     * line, which would have ended it.
+     */
+    private fun closingLineBetween(lines: List<String>, block: SongBlock?, next: SongBlock?): String? =
+        block?.takeIf { next != null && (next.environment == null || next.leadLine < next.firstLine) }?.let { BlockEndings.closingLineOf(lines, it) }
+
+    /** [lines] with [added] after the block [block], which ends there ([BlockEndings.closingLineOf]) unless a start line would end it. */
+    internal fun withLinesAfterBlock(lines: List<String>, block: SongBlock, after: Int, added: List<String>): List<String> {
+        val closing = if (isStartLine(added.first())) null else BlockEndings.closingLineOf(lines, block)
+        if (closing == null) return withLinesAfter(lines, after, added)
+        return withLinesAfter(ChordProLines.inserted(lines, block.lastLine + 1, listOf(closing)), after + 1, added)
     }
 
     /** [lines] with [added] after the line [after], a blank line between, and one after them where a line follows. */
@@ -400,7 +416,7 @@ public object ChordProSongBlocks {
      * shows and its part's sheet edits, an unreadable `{x_campfire_over}` included), none of its contents.
      */
     private fun ownLinesOf(group: SectionGroup, lines: List<String>): Set<Int> = when {
-        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { isEndLine(lines[it]) })
+        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { BlockEndings.isEndLine(lines[it]) })
         group.isParagraph -> emptySet()
         else -> setOf(group.startLine)
     } + group.directiveLines + group.styleLines
@@ -433,8 +449,6 @@ public object ChordProSongBlocks {
         val group = block.section?.let(ChordProParser.readAsWritten(text).groups::getOrNull) ?: return false
         return !group.isParagraph && !group.isExplicit
     }
-
-    internal fun isEndLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
 
     private fun isNotationStart(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() in ChordProEnvironments.delegateEnvironments
 

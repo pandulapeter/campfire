@@ -58,7 +58,7 @@ public object ChordProBlockItems {
         val closed = if (before.lastOrNull()?.isBlank() == true && after.firstOrNull()?.isBlank() == true) 1 else 0
         val rest = if (after.isEmpty()) before.dropLastWhile { it.isBlank() } else before + after.drop(closed)
         val at = if (isUp) neighbour.first else neighbour.last + 1 - moved.size - closed
-        val aboveIsEnd = rest.getOrNull(at - 1)?.let(ChordProSongBlocks::isEndLine) == true
+        val aboveIsEnd = rest.getOrNull(at - 1)?.let(BlockEndings::isEndLine) == true
         val belowIsStart = rest.drop(at).firstOrNull { !LyricMarkLines.isStroke(it) }?.let(ChordProSongBlocks::isStartLine) == true
         val inserted = (if (aboveIsEnd) listOf("") else emptyList()) + moved + (if (belowIsStart) listOf("") else emptyList())
         val result = rest.subList(0, at) + inserted + rest.subList(at, rest.size)
