@@ -94,12 +94,10 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
  * the screen, or is several rows - every row read across is followed by as much empty space as it leaves of the
  * viewport, so that a row is read with nothing but itself on the screen, and the last one can be brought to the top
  * like the others: the next row peeking in under one would be read as part of it, which is what the dividers are there
- * to prevent. A song of a single row that fits the screen gets none, since it is read whole. A row shorter than the screen
- * - and a song of a single row that fits it, in what the screen shows between [rowViewportTopPadding] and
- * [rowViewportBottomPadding] - is then spread out over it, its sections a little further apart and the rest of the
- * space split above and below them, rather than packed at the top of a screen that is otherwise empty (see
- * [SectionGrid.arrange]). The grid is still decided without that space, since it is not something a shorter song could
- * save.
+ * to prevent. A song of a single row that fits the screen gets none, since it is read whole. The sections are [sectionGap]
+ * apart as the grid is decided, and as much as [SECTION_GAP] where a page has room left. The rest of that room stays
+ * under a page of a song that scrolls, and is split above and below a song read whole, in what the screen shows between
+ * [rowViewportTopPadding] and [rowViewportBottomPadding] (see [SectionGrid.arrange]).
  *
  * The layout is laid out in the song's direction (the `LocalLayoutDirection` [SongLyrics] provides it with), which
  * orders its columns, while [stepButtonInset] is on the end edge of the screen around it, [screenLayoutDirection].
@@ -179,7 +177,6 @@ internal fun SongSectionsLayout(
         val rowGapPx = rowGap.roundToPx()
         val availableHeightPx = if (availableHeight.isSpecified) availableHeight.roundToPx() else 0
         val endInsetPx = stepButtonInset.roundToPx()
-        val lineHeightPx = 2 * lyricsLineHeight
         // The measurables are only valid inside the pass that hands them over, so the search is built anew on every one.
         val search = SongGridSearch(
             units = units,
@@ -237,7 +234,7 @@ internal fun SongSectionsLayout(
             rowViewportBottomPaddingPx = rowViewportBottomPadding.roundToPx(),
             layoutDirection = layoutDirection,
             isInsetAtLeft = screenLayoutDirection == LayoutDirection.Rtl,
-            lineHeightPx = lineHeightPx,
+            maxExtraSectionGapPx = (SECTION_GAP.roundToPx() - sectionGapPx).coerceAtLeast(0),
             heldSpreads = centeringHold?.heldSpreads(grid.columnCounts, grid.joinsPrevious),
             heldPageShifts = centeringHold?.heldPageShifts(grid.columnCounts, grid.joinsPrevious),
         )

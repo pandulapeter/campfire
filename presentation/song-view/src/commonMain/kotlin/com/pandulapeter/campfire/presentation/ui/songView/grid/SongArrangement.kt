@@ -53,7 +53,8 @@ class SongArrangement(
  * there instead, as far as they still fit (see [ColumnCenteringHold]). A page of several rows is moved down whole by a
  * little less than half of what it leaves of [centeredRowHeight] instead, or where [heldPageShifts] has the row that
  * starts it, by what it was moved down by there, as far as the page still fits. The divider above a page stays where
- * it is either way, so the scroll still comes to rest on the same spot.
+ * it is either way, so the scroll still comes to rest on the same spot. With a [spaceAbovePercent] of 0 every page
+ * starts at its top instead, with all of what its gaps do not take under it.
  */
 fun SectionGrid.arrange(
     heights: IntArray,
@@ -62,6 +63,7 @@ fun SectionGrid.arrange(
     minRowPitch: Int = 0,
     minLastRowHeight: Int = 0,
     centeredRowHeight: Int = 0,
+    spaceAbovePercent: Int = SPACE_ABOVE_PERCENT,
     maxExtraSectionGap: Int = 0,
     heldSpreads: ColumnSpreads? = null,
     heldPageShifts: Map<Int, Int>? = null,
@@ -130,7 +132,7 @@ fun SectionGrid.arrange(
             // A page held where it was keeps its shift for as long as it still fits the room it is centered in, so it
             // ends no lower than a page centered there would, and Up and Down still reach every line of it.
             held != null -> held.coerceIn(0, spaceLeft.coerceAtLeast(0))
-            else -> (spaceLeft * SPACE_ABOVE_PERCENT / 100).coerceAtLeast(0)
+            else -> (spaceLeft * spaceAbovePercent / 100).coerceAtLeast(0)
         }
     }
     // A cell is the sections of one column of one row, from where it starts until where the next one does.
@@ -152,8 +154,7 @@ fun SectionGrid.arrange(
         if (!isSingleRowPage[page]) continue
         val gapCount = (cellStart + 1 until cellEnd).count { sectionOf(it) != sectionOf(it - 1) }
         val freeSpace = max(pageBottoms[page] - pageTops[page], centeredRowHeight) - (bottoms[cellEnd - 1] - pageTops[page])
-        val key = columnKey(rows[cellStart], columns[cellStart])
-        val held = heldSpreads?.get(key)
+        val held = heldSpreads?.get(columnKey(rows[cellStart], columns[cellStart]))
         val extraGap = when {
             // A column held where it was keeps its gaps and its top for as long as they still fit its page.
             held != null -> minOf(held.extraGap, if (gapCount == 0) 0 else freeSpace / gapCount)
@@ -180,7 +181,7 @@ fun SectionGrid.arrange(
         val columnTop = if (held != null) {
             held.top.coerceIn(0, spacesLeft[cell].coerceAtLeast(0))
         } else {
-            pageSpacesLeft[page].coerceAtLeast(0) * SPACE_ABOVE_PERCENT / 100
+            pageSpacesLeft[page].coerceAtLeast(0) * spaceAbovePercent / 100
         }
         columnSpreads[key] = ColumnSpread(top = columnTop, extraGap = extraGap)
         var gapsAbove = 0
@@ -214,4 +215,4 @@ fun SectionGrid.arrange(
  * How much of the space left around something centered in a page goes above it, in percent: a little less than half,
  * since what is centered exactly reads as sitting low.
  */
-private const val SPACE_ABOVE_PERCENT = 45
+internal const val SPACE_ABOVE_PERCENT = 45

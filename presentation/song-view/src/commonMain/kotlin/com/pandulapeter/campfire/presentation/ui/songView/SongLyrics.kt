@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
@@ -211,7 +212,7 @@ fun SongLyrics(
                     narrowColumnWidth = NARROW_COLUMN_WIDTH * fontScale,
                     maxColumnWidth = MAX_COLUMN_WIDTH * fontScale,
                     columnGap = COLUMN_GAP,
-                    sectionGap = SECTION_GAP,
+                    sectionGap = leastSectionGapOf(isPaged = !isSingleColumn && sections.size <= MAX_CUT_SECTION_COUNT),
                     rowGap = ROW_GAP,
                     availableHeight = availableHeight,
                     maxRowHeight = availableHeight,

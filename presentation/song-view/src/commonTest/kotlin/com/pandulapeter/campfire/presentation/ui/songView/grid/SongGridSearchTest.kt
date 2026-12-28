@@ -165,6 +165,24 @@ class SongGridSearchTest {
         assertFalse(decided.grid.isStrip)
     }
 
+    @Test
+    fun `columns stand as close as their widest lines let them - on every page alike`() {
+        val sections = song(count = 12, lines = 4, lineWidth = 200) + song(count = 1, lines = 4, lineWidth = 260)
+        val search = search(sections, spec(availableHeight = 500))
+        val decided = search.decide(settledWidth = 1_000)
+        val slots = search.sectionWidthsOf(decided, layoutWidth = 1_000).slotWidths
+        val fullest = decided.grid.columnCounts.max()
+        assertTrue(fullest > 1 && slots.count { it.size == fullest } > 1)
+        assertTrue(slots.flatMap { it.toList() }.all { it in setOf(200, 260) })
+        assertEquals(1, slots.filter { it.size == fullest }.map { it.toList() }.distinct().size)
+    }
+
+    @Test
+    fun `a song in a single column keeps the width of it however short its lines`() {
+        val search = search(song(count = 2, lines = 2, lineWidth = 200), spec(canCutSections = false))
+        assertEquals(listOf(500), search.sectionWidthsOf(search.decide(settledWidth = 500), layoutWidth = 500).slotWidths.flatMap { it.toList() })
+    }
+
     private fun columnWidthsOf(sections: List<List<List<Int>>>, spec: SongGridSpec, width: Int) =
         search(sections, spec).let { it.sectionWidthsOf(it.decide(settledWidth = width), layoutWidth = width).columnWidths.toList() }
 

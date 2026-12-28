@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * How wide every column, cell and unit of a decided grid is, worked out before the units are measured at those widths:
- * [cellWidths] what a cell shows, [slotWidths] the room a row is centered by.
+ * [cellWidths] what a cell shows, [slotWidths] the room a row is centered by ([slotWidthsOf]).
  */
 internal class SectionWidths(
     val columnWidths: IntArray,
@@ -51,16 +51,7 @@ internal fun SongGridSearch.sectionWidthsOf(decided: DecidedGrid, layoutWidth: I
         val singleColumnWidth = cellWidths.indices.filter { grid.columnCounts[it] == 1 }.maxOfOrNull { cellWidths[it][0] } ?: 0
         cellWidths.forEachIndexed { row, widths -> if (grid.columnCounts[row] == 1) widths[0] = singleColumnWidth }
     }
-    // A row is centered by the widths its columns were given rather than by what they show: what they show depends on
-    // where their lines happen to wrap, which jumps back and forth as the text grows, and would move every column of
-    // the row sideways with it. A wide row, whose sections are each as wide as they need, is centered by those.
-    val slotWidths = Array(grid.columnCounts.size) { row ->
-        if (grid.wideRows[row]) cellWidths[row].copyOf() else IntArray(grid.columnCounts[row])
-    }
-    for (unit in 0 until unitCount) {
-        val row = grid.rows[unit]
-        if (!grid.wideRows[row]) slotWidths[row][grid.columns[unit]] = maxOf(slotWidths[row][grid.columns[unit]], columnWidths[unit])
-    }
+    val slotWidths = slotWidthsOf(grid, columnWidths, cellWidths)
     // A card narrower than its cell keeps its own width; everything else takes the cell's, so that its lines, which
     // take their direction from their own content, start at the same edge as the other lines of the cell. In a wide row,
     // where every section has a width of its own, a section is as wide as its widest line instead, every chunk of it
@@ -74,6 +65,37 @@ internal fun SongGridSearch.sectionWidthsOf(decided: DecidedGrid, layoutWidth: I
         }
     }
     return SectionWidths(columnWidths = columnWidths, cellWidths = cellWidths, slotWidths = slotWidths, unitWidths = unitWidths)
+}
+
+/**
+ * The room every cell of [grid] is placed by. A column is as wide as its widest line needs before it wraps, up to the
+ * [columnWidths] it was given, on every page alike ([cellWidths] of the rows with as many columns), so that the columns
+ * stand close together rather than each at the start of a wide empty slot, and stay where they are as a page is turned.
+ * Never by where the lines happen to wrap, which jumps back and forth as the text grows, and would move the columns
+ * sideways with it. The columns of a strip fill the view, and a song in a single column keeps its start edge however short
+ * its lines (the editor's Visual pane would move as they are typed), so both keep the width they were given; a wide row has
+ * sections as wide as each needs.
+ */
+private fun slotWidthsOf(grid: SectionGrid, columnWidths: IntArray, cellWidths: Array<IntArray>): Array<IntArray> {
+    if (grid.isStrip || grid.sharesKeyline || grid.columnCounts.all { it == 1 }) {
+        val slotWidths = Array(grid.columnCounts.size) { row -> if (grid.wideRows[row]) cellWidths[row].copyOf() else IntArray(grid.columnCounts[row]) }
+        for (unit in columnWidths.indices) {
+            val slots = slotWidths[grid.rows[unit]]
+            if (!grid.wideRows[grid.rows[unit]]) slots[grid.columns[unit]] = maxOf(slots[grid.columns[unit]], columnWidths[unit])
+        }
+        return slotWidths
+    }
+    val rowsByColumnCount = grid.columnCounts.indices.filter { !grid.wideRows[it] }.groupBy { grid.columnCounts[it] }
+    return Array(grid.columnCounts.size) { row ->
+        IntArray(grid.columnCounts[row]) { column ->
+            // A column left empty takes no room at all.
+            if (grid.wideRows[row] || cellWidths[row][column] == 0) {
+                cellWidths[row][column]
+            } else {
+                rowsByColumnCount.getValue(grid.columnCounts[row]).maxOf { cellWidths[it][column] }
+            }
+        }
+    }
 }
 
 /**
@@ -118,7 +140,7 @@ internal fun placeSections(
     rowViewportBottomPaddingPx: Int,
     layoutDirection: LayoutDirection,
     isInsetAtLeft: Boolean,
-    lineHeightPx: Int,
+    maxExtraSectionGapPx: Int,
     heldSpreads: ColumnSpreads?,
     heldPageShifts: Map<Int, Int>?,
 ): SectionPlacement {
@@ -175,29 +197,28 @@ internal fun placeSections(
         // divider, so that the divider stays out of it too.
         minRowPitch = if (isPaddedToViewport) rowViewportHeightPx + rowGapPx else 0,
         minLastRowHeight = readableRowHeight,
-        // A row read with nothing but itself on the screen is spread out over what the screen shows of it, the pages of
-        // a single column too: a full one barely moves, and one holding a short section alone is read in the middle of
-        // the screen rather than at the top of an empty one.
         centeredRowHeight = maxOf(readableRowHeight, wholeSongHeight),
-        // Stanzas further apart than a chorded line read as strangers rather than as one song.
-        maxExtraSectionGap = lineHeightPx,
+        // A song turned by page starts every one of them at the top, where the eye goes after a turn, and leaves what is
+        // empty under it; one read whole has no other page to line up with, and is centered.
+        spaceAbovePercent = if (isPaddedToViewport) 0 else SPACE_ABOVE_PERCENT,
+        maxExtraSectionGap = maxExtraSectionGapPx,
         heldSpreads = heldSpreads,
         heldPageShifts = heldPageShifts,
         unitSections = units.unitSections,
         piecePadding = piecePadding,
     )
+    val wideRowWidths = unitHeights.indices.filter { grid.wideRows[grid.rows[it]] }.groupBy { grid.rows[it] }
+        .mapValues { (_, sections) -> sections.maxOf { unitWidths[it] } }
     val positions = Array(unitHeights.size) { index ->
         val row = grid.rows[index]
         val column = grid.columns[index]
         val cellStart = cellStarts[row][column]
         // What is narrower than its slot sits at the slot's start, which is its right edge in a right to left layout. A
-        // wide row is a single column of sections as wide as each needs, so each of them is centered in it, as the
-        // columns of every other row are centered in the width.
-        val x = when {
-            grid.wideRows[row] -> cellStart + (slotWidths[row][column] - unitWidths[index]) / 2
-            layoutDirection == LayoutDirection.Rtl -> cellStart + slotWidths[row][column] - unitWidths[index]
-            else -> cellStart
-        }
+        // wide row is a single column of sections as wide as each needs, centered in it as one block by the widest: each
+        // centered on its own would start the lines of every one somewhere else.
+        val blockWidth = if (grid.wideRows[row]) wideRowWidths.getValue(row) else slotWidths[row][column]
+        val blockStart = cellStart + (slotWidths[row][column] - blockWidth) / 2
+        val x = if (layoutDirection == LayoutDirection.Rtl) blockStart + blockWidth - unitWidths[index] else blockStart
         IntOffset(x = x, y = arrangement.tops[index])
     }
     return SectionPlacement(
@@ -211,7 +232,7 @@ internal fun placeSections(
 }
 
 /**
- * Where every cell of [grid] starts, [slotWidths] wide: the cells of a row spread evenly across the width, a row of
+ * Where every cell of [grid] starts, [slotWidths] wide: the cells of a row close together in the middle of the width, a row of
  * fewer columns than the fullest (the last page, as a rule) packed from the start edge of the fullest one, or every row
  * in one block where the grid shares a keyline. The first column is at the start edge of [layoutDirection], the song's;
  * the inset of [endInsetPx] is on the left where [isInsetAtLeft], whichever way the song reads.
@@ -239,12 +260,9 @@ internal fun cellStartsOf(
         }
         return starts
     }
-    // The space a row leaves is shared out evenly: as much of it before the first column, between every two and after
-    // the last, so that no column looks pushed to one side of the row. Two columns are never closer than a column gap,
-    // what is left of the space then being split between the two edges. Nor are they ever further apart than
-    // MAX_SPREAD_COLUMN_GAPS column gaps: on a very wide window an even share would put a screen's width of nothing
-    // between two verses, and the eye would lose the next column's first line; the row stays one block in the middle
-    // instead. The whole width is shared out wherever that keeps the row out of the edge left to the buttons, and only
+    // The columns of a row stand together as one block in the middle, never closer than a column gap nor further apart
+    // than MAX_SPREAD_COLUMN_GAPS of them: an even share of a wide row's space would put it between two verses, and the
+    // eye would lose the next column's first line. The whole width is shared out wherever that keeps the row out of the edge left to the buttons, and only
     // the rest of it otherwise.
     fun spacedEvenly(widths: IntArray, regionStart: Int, regionWidth: Int): IntArray {
         val shownCount = widths.count { it > 0 }
@@ -407,4 +425,4 @@ internal fun songRowsOf(
  * How many column gaps apart the columns of a row are at the most when it has room to spread out (`cellStartsOf`): about
  * what a laptop's window leaves between two columns, so that a 4K or an ultrawide screen sets the song as one does.
  */
-internal const val MAX_SPREAD_COLUMN_GAPS = 8
+internal const val MAX_SPREAD_COLUMN_GAPS = 2

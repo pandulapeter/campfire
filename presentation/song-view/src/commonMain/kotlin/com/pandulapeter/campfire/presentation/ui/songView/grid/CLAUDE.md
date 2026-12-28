@@ -17,15 +17,18 @@ the step keys, fewest pages first.
 - **Fewest (widest) columns that fit the song in one row**, else the fewest that fit it in several, from intrinsic
   heights. Column width 384–560dp scaled by `fontScale` (288dp narrow), and up to 840dp for a song whose widest lyric
   line needs it, so a smaller text brings a long line onto one row; never where nothing is cut (the Visual pane's
-  column would move as its longest line is typed). Columns narrow to their widest content, but a
-  row is centered by the widths its columns were given, since where lines wrap jumps as the text grows and would move
-  the columns sideways. A row of fewer columns (the last page) starts at the fullest row's start edge.
+  column would move as its longest line is typed). Columns narrow to their widest line unwrapped, on every page alike,
+  and a row is centered by those widths, never by where lines wrap, which jumps as the text grows and would move the
+  columns sideways; a song in one column keeps its start edge. A row of fewer columns (the last page) starts at the fullest row's start edge.
 - **Several counts fit one row → the most even fill**; more columns only by a margin and wrapping no more lines.
-- **A page with room spreads out**: section gaps widened first (by at most a chorded line), then a single-row page's
-  columns centered as one block by the tallest, 45% above, since exact centering reads low. They share one top, so the
-  eye finds the next column's first line where the last one's was. Columns share a row's spare width evenly, but never
-  further apart than `MAX_SPREAD_COLUMN_GAPS` column gaps, so a 4K or ultrawide window keeps one block in the middle.
-  The room is the one the grid was decided for, so it never scrolls. `ColumnSpreads` is what the fold hold freezes.
+- **Spare room goes around the song, never into it** (the owner's): sections and columns pulled apart read as strangers.
+  Pages are planned with `leastSectionGapOf`, so they hold all they can, and a page's gaps grow back to `SECTION_GAP` at
+  most; columns stand no further apart than `MAX_SPREAD_COLUMN_GAPS` column gaps. **A song read whole is centered** as one
+  block by its tallest column, 45% above, since exact centering reads low; **one of several pages starts each at the top**,
+  where the eye goes after a turn, its slack under it. Columns share one top, so the eye finds the next one's first line
+  where the last one's was. The room is the one the grid was decided for, so it never scrolls. `ColumnSpreads` is what the
+  fold hold freezes.
+- The sections of a wide row share the start edge of its widest: centered each on its own, their lines lean apart.
 - Rows are read across like systems of sheet music, never column by column. **A section taller than the screen gets a
   row of its own**: a pedal reader cannot go back up to a column beside it.
 - Fewest pages first, then the row reaching furthest; columns balanced by squared deviation, since greedy fill dumps the
@@ -60,7 +63,7 @@ the step keys, fewest pages first.
   for the width less a gap the screen fades it over, every column filled to the screen by `ColumnFlow`'s priced cuts,
   fewest columns first, never evened out. A song read whole keeps its ordinary grid.
 - Gone in a strip: a section taller than the screen getting a row of its own (it is cut across columns), side-by-side
-  pairs, centering and gap spreading. Narrow columns only for fewer steps, under
+  pairs, centering, and gaps grown back. Narrow columns only for fewer steps, under
   the quarter-of-lines rule.
 - A section that does not wrap (a tab staff) widens its column up to the view less a gap, taking whole slots (centered
   in them, so the columns in view still fill it); an engraved tune is not one: it asks the narrowest page as its least

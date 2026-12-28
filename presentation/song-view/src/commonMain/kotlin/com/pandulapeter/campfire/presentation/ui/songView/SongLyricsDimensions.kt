@@ -25,6 +25,18 @@ internal val CARD_HEADER_GAP = 6.dp
 internal val SECTION_GAP = 16.dp
 
 /**
+ * The least two sections of a song read in pages are apart: what its pages are planned with, so that they hold as much of
+ * it as they can. A page with room left takes its gaps back up to [SECTION_GAP].
+ */
+private val TIGHT_SECTION_GAP = 8.dp
+
+/**
+ * How far apart the sections of a song are at the least: [TIGHT_SECTION_GAP] where it [isPaged], while a column scrolled
+ * freely has no pages to save, and no room of its own to widen the gaps with.
+ */
+internal fun leastSectionGapOf(isPaged: Boolean) = if (isPaged) TIGHT_SECTION_GAP else SECTION_GAP
+
+/**
  * How far apart two columns of a song are; a strip turned by column (`grid.placeStrip`) also leaves this much at its
  * reading end, where the next column comes in, which the song details screen fades it out over.
  */

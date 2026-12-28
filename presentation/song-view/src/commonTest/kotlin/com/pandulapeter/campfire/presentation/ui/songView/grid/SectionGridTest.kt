@@ -132,6 +132,23 @@ class SectionGridTest {
     }
 
     @Test
+    fun `a page that starts at the top leaves its room under it once its gaps are widened`() {
+        val grid = SectionGrid(rows = intArrayOf(0, 0, 1), columns = IntArray(3), columnCounts = intArrayOf(1, 1))
+        val arrangement = grid.arrange(
+            heights = IntArray(3) { 100 },
+            sectionGap = 20,
+            rowGap = 40,
+            minRowPitch = 540,
+            minLastRowHeight = 500,
+            centeredRowHeight = 500,
+            spaceAbovePercent = 0,
+            maxExtraSectionGap = 60,
+        )
+        assertContentEquals(intArrayOf(0, 180, 540), arrangement.tops)
+        assertEquals(1040, arrangement.height)
+    }
+
+    @Test
     fun `the columns of a page share a top - each spread as far as its own room allows`() {
         val grid = SectionGrid(rows = IntArray(5), columns = intArrayOf(0, 0, 1, 1, 1), columnCounts = intArrayOf(2))
         val arrangement = grid.arrange(
