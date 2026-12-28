@@ -28,9 +28,11 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
 import com.pandulapeter.campfire.presentation.ui.notation.appearingOnceEngraved
@@ -265,7 +267,7 @@ fun SongLyrics(
                 }
             }
         }
-        if (model.isCut) CutSongNotice(modifier = Modifier.padding(end = stepButtonInset))
+        if (model.isCut) CutSongNotice(modifier = Modifier.align(Alignment.End).widthIn(max = if (turnsByColumn) viewportWidth else Dp.Infinity).padding(end = stepButtonInset))
     }
 }
 
