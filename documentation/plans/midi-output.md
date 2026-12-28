@@ -9,127 +9,255 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** researched on 2026-12-28, not started. Decided by the owner: a song's values for a device are kept in the
-library's own data, never in the song file, and learning a message is wanted. The first version is meant to be ready to try
-within weeks; learning, then the song's tempo, follow it.
+**Status:** researched and reviewed on 2026-12-28, not started. Decided by the owner: a song's values for a device are
+kept in the library's own data, never in the song file, and learning a message is wanted. The first version is meant to
+be ready to try within weeks; learning, then the song's tempo, follow it.
 
 ## Goal
 
 A keyboard, an effects unit, or lights follow the song on screen, whatever their make: the player opens a song, and the
-right sound, effects, or scene is there. Nothing in the format, the code, or the interface may assume one brand. The test
-case at hand is a user on Windows whose Korg PA1000 should open the matching SongBook entry, by typing its number alone.
+right sound is there. The stored format and the code assume no brand. The test case at hand is a user on Windows whose
+Korg Pa1000 should open the matching SongBook entry, by typing its number alone.
 
-## Proposed design
+**The rule the design serves: Campfire sends only when a song is opened or the player asks for it.** Nothing the player
+did not do ever changes a sound on stage.
 
-- **A MIDI device is set up once, in Settings**: a name, an output, a channel (shown as 1 to 16), and how it takes a song's
-  number. None is set up by default.
-- **Each song has a number per device**, kept in the library's per-song preferences by the device's generated ID, never in
-  the song file. The number describes one player's gear, not the song: in the file it would reach bandmates with other
-  gear, and a format in people's files cannot be taken back. A later "write into the song file" stays possible.
-- **The setups and the numbers sync together; the output does not.** Each installation picks its own output, and a setup
-  arriving by sync sends nothing until it is given one there: a band sharing one folder sees each other's devices, and
-  each sends only its own.
-- **What this costs**: an exported or shared song leaves the numbers behind, and without sync they stay on one computer.
-  The interface says so; exporting and importing the list of numbers is the first follow-up.
-- **How a device takes a number is data**, chosen from presets that can be adjusted: the number the device counts from (0
-  or 1), a page size (128, 100, or 16), fixed messages sent first, and which message carries each part.
+## What the player does
 
-| Preset | Covers, by the makers' documents or users' reports |
-|---|---|
-| Program change | Simple devices, Gig Performer, QLC+ |
-| Bank and program change: CC 0, CC 32, or both, either of them fixed | Nord Stage 4, Roland RD, Yamaha Montage and MODX, Kronos, Kemper, Helix, Quad Cortex, Fractal, Strymon, Boss |
-| Two control changes after fixed ones | Korg Pa's SongBook |
-| A note (with its note-off) or a control change | Ableton Live's scenes, lighting programs |
+1. **Settings → MIDI → Add device**: pick the output from the live list, then how the device picks its sound, in plain
+   words (below). The device is named after its output.
+2. **Test**, on the same page: type a number, and the device changes to it. This is where the channel and the first
+   number are put right. "Nothing happened?" lists what is usually off on the device: its MIDI channel, receiving
+   program changes, and MIDI over USB.
+3. **In a song, the menu's MIDI entry** opens a sheet with a row per device: type the number, and it is sent once the
+   field has held still for half a second, so **the player hears whether it is right as they set it**. The bytes are
+   never shown there.
+4. From then on, opening the song sends it. With forty songs to set, the sheet opens with its field focused and Enter
+   closes it.
 
-- **Korg's SongBook is values of the third preset**, no code of its own. Entry 511, on the channel the keyboard assigns to
-  Control (usually 16), in this order: CC 99 = 2, CC 98 = 64, CC 6 = 5, CC 38 = 11. It works in Style Play and Song Play mode
-  only.
-- **The messages are shown beside the number**, since counting from 0 or 1 is what users of other apps get wrong most.
+## A device's setup
 
-One number reaches a preset on every device confirmed but Yamaha's arrangers (below); a scene or snapshot inside it would be
-a second value, for later.
+A name, a channel (shown as 1 to 16), and one of a few **kinds**, each a general form of message with options of its
+own:
 
-- **A song's value for a device is a number or a message learned from it**, and the stored format has room for both from the
-  first version, which only writes numbers.
+| Kind | What the player types | Options | First version |
+|---|---|---|---|
+| `program` | the program, and the bank where the device has them | the first program is 0 or 1; the bank as CC 0, CC 32, or both; the first bank's number | yes |
+| `parameter` (NRPN) | one number | the parameter's two bytes; whether the value is split by 100 or by 128 | yes |
+| `control`, `note` | nothing, or one number | which one | when someone needs lights or Ableton Live |
+| learned | nothing: picked on the device | | the next step |
 
-## Yamaha's arrangers: learning a message
+- **What is offered to the player are presets**, a kind with its options filled in: "Program number", "Bank and
+  program", and "Korg Pa SongBook". The options of `parameter` are not shown until a second device needs them. A brand
+  gets a preset only where its manual documents the messages or someone has tried it. Whatever has no preset takes one
+  of the first two, then learning.
+- **Korg's SongBook** (Pa1000 manual, "Choosing the SongBook Entries via MIDI") is `parameter` 2/64 split by 100. Entry
+  511, on the channel set to Control (16 with the keyboard's "Tablet" MIDI preset): CC 99 = 2, CC 98 = 64, CC 6 = 5, CC
+  38 = 11. In Style Play and Song Play mode only.
+- **Two numbers, never "bank × 128 + program"**: nobody should do that sum. A Helix's `16B` still has to be typed as the
+  program number its preset list shows beside it; formats copying each display are not planned.
+- **A pause of 100 ms between a bank and its program**, for every device: older ones are reported to miss a program sent
+  right after its bank, and nobody notices it as a song opens. No other pause (Korg wants its messages in fast
+  succession), and no setting until a device needs one.
 
-A Genos registration has no number. By users' reports, the keyboard sends a SysEx message naming the registration's file
-when one is picked by hand, and recalls it on receiving the same message back: `F0 43 73 01 52 26 03 00 00 00`, the path as
-text (`USB:/…/Name.RGT`), `00 F7`. So the player presses "Learn", picks the registration on the keyboard, and Campfire keeps
-what it heard for that song. This is the step after the first version, since it needs input and SysEx.
+## What is stored
 
-- **It is not Yamaha's alone**: any device that sends a message when a sound is picked can be learned the same way, with no
-  preset, numbering, or manual. It may become the easiest setup for everyone, beside typing numbers.
-- **Known for the Genos only**, SysEx sending and receiving switched on in its MIDI settings. The PSR-SX models are said to
-  work alike but the SX900 to lack one of the Genos' MIDI settings. A Tyros5 is reported to take bank and program change
-  instead, for one folder of registrations: the second preset.
-- **To check with an owner of each**: that the message sent back recalls the registration, whether the button inside its bank
-  comes as a second message, and what a renamed or moved file does (the path is in the message, so it likely has to be learned
-  again). Yamaha does not document these messages, by users' account, so an update of the keyboard may change them.
+- **Setups**: `midiDevices`, by generated ID, `{ "name", "channel", "kind", … the kind's options }`. The kind and its
+  options, never the messages: a mistake in a kind is then fixed for everybody by an update, and no message language
+  gets into the format. An unknown kind is kept, sends nothing, and says that it needs a newer Campfire; an option that
+  would change what a released version sends is a new kind. The kind is stored as text, so that an unknown one never
+  fails the reading of the preferences.
+- **A song's value**: `midi` in its per-song entry, `{ "<device ID>": [17, 2] }`, each place in the list having the
+  meaning its kind gives it: for `program` the program, the bank, and later a scene or snapshot. It is merged as a
+  whole, or two edits could mix one's program with the other's bank. From the first version on a place may be `null` (a
+  Helix has snapshots but no banks: `[17, null, 3]`), and what is beyond the places this version uses is kept as it is.
+- **Learned messages will be a field of their own**, not a second form of `midi`: a value a released version cannot read
+  is taken for a removal once it can (`data/sync/implementation/preferences`). Older versions pass a new field through,
+  so nothing has to be built for it now. A song has one of the two for a device: writing either clears the other in the
+  same write.
+- **The output is this installation's** (device ID → the output's name, and its ID on macOS), never synced: a band
+  sharing one folder sees each other's devices, and each sends only to its own. A setup arriving by sync sends nothing
+  until it is given an output there.
+- **Synced as the chord shapes and tag colors are**, always and at the top level of `preferences.json`, never under
+  `settings`, whose categories are off by default. Both names join `OWNED_FIELDS` and the sets in
+  `withoutFieldsNotOwnedBy`; a setup is written field by field over the base, keeping what this version does not know.
+- **Per-song maps**: `midi` joins every function of `UserPreferencesSongMaps.kt` and `SongOverrides`, or a rename, or a
+  deletion undone, loses the number.
+- **Removing a device keeps its songs' numbers**, unseen, as a chord's shape and a tag's color outlive their songs.
+  Removed with it, they would be gone for good where another computer's edit brings the device back, and in a shared
+  folder one player could wipe another's forty songs.
+- **Accepted**: an exported or shared song leaves its numbers behind (the page says so); a song renamed on an older
+  version loses its number; a device removed here comes back if another device edited it meanwhile.
 
-## First version
+## Where it is in the app
 
-- Output only, on the desktop: Windows and Linux through `javax.sound.midi`, macOS through a small CoreMIDI helper of the
-  app's own (below).
-- The number edited beside the song's other playing values, never in the text editor, and carried through a file's rename.
-- The recipes as pure common code with unit tests, the four Korg messages among them.
-- `:libs:midi:api` / `:implementation`, as the metronome's: lists the outputs, opens one, and sends bytes. It knows nothing
-  of songs or recipes.
-- Sent once the pager settles on a song, and again on every return to it, with a "Send again" for a device changed by
-  hand; never for a song swiped past, nor on a save, a resized window, or a return to the app.
-- Nothing is sent from the editor or an import preview. Read only mode sends. A followed song can have a number, since its
-  file is not written.
-- Sent off the main thread. Outputs are looked up again before sending; one that is gone is waited for, and one that cannot
-  be opened is explained in Settings. A failed send cannot be: Java discards it.
-- A test button per device. A "MIDI" switch in Settings → Features hides all of it.
+- **Settings → MIDI**, in the App group beside Sync, since it is about a connection made once: not a page of the
+  Preferences sheet, whose six buttons already fill a phone's width. Only where the platform can send.
+- **No switch in Features**: with no device set up nothing shows anywhere else, and a device whose output is "None" is
+  off.
+- **The MIDI sheet** (`ui/dialogs/playing`), from song details' menu, there once a device has an output here. A row per
+  such device: its number or two, whether it is connected, and "Send again" as an outlined tonal pill. Not a row of the
+  Playing sheet, which goes with the chords and opens nothing in read only mode, and nothing in the dock.
+- **"Sent", never "received"**: MIDI has no answer.
+- **Read only mode** sends, and its sheet offers only "Send again", since that mode is the one used on stage.
+- **Setlists** use the library's number, unlike key, tempo, and capo: it describes the player's gear, not an
+  arrangement. A number of a setlist's own can follow if asked for.
+- **Import previews and the editor** send nothing and have no entry.
+- **Followed songs come later**: a followed name must never enter the per-song maps, so their number belongs in the
+  link's own record, beside their key and tempo (`ui/state/following`).
+
+## Sending
+
+- **What opens a song**: song details opened on it, or the pager settling on it (`settledPage`, as the backing follows),
+  never a page swiped past. Going to another song and back sends again, and so does the same number on the next song,
+  since the player may have changed the device by hand.
+- **What does not**: returning from the editor, Settings, or a sheet, a resized window, a file saved or renamed, a sync
+  that changes a number, a device's setup edited, an output coming back, and a song shown again as the app starts.
+  So the last song opened is remembered by a holder of the screen's, not by an effect.
+- **A worker thread per output**, a daemon that quitting never waits for, so a driver that hangs (a native call cannot
+  be cancelled) silences its own device alone, and never the list of outputs. A song's messages to a device are sent
+  whole, never cut off half-way; of the songs waiting behind them only the newest is sent. A worker stuck past the two
+  seconds below is left behind, and "Send again" starts another, once.
+- **The output is looked up and opened for each send, then closed**: a device plugged in again just works, and older
+  versions of Windows, where one program holds an output at a time, stay free for others. Nothing is reset on closing,
+  which would silence held notes.
+- **An output that is gone, in use, or not answering for two seconds** gives a message over the song naming the device,
+  once until a send succeeds, and stays on its row in the sheet and in Settings. Nothing is sent later by itself: the
+  next song does, or "Send again".
+- **An output's name is not an identity on Windows**, which may put "2- " before it. It is compared without that, never
+  guessed between two alike; the user picks again.
 
 ## The platforms
 
-- **Java on macOS is not enough** (JetBrains Runtime 21, tried with a virtual output on 2026-12-28): notes and control
-  changes arrive in order, but a device connected after launch is never listed (JDK-8139153, open since 2015). SysEx is
-  broken too (JDK-8013365). CoreMidi4J (EPL-1.0) was last released in 2021 and has open notarizing issues. The desktop build
-  compiles a native helper already.
-- **The App Store sandbox** lets every app reach the MIDI server on current macOS; older versions are unchecked.
-- **Windows**: Java lists devices plugged in later. Windows 11 from 24H2 on is getting a MIDI stack in which programs share
-  an output; before it, one program holds it at a time. Korg says not to install its own USB driver there, and to remove an
-  installed one: worth a line in the help.
-- **An output's name is not an identity**: Windows may put "2- " before it or renumber it. Compare without that, never
-  guess between two alike, and let the user pick again. macOS has a unique ID.
-- **No library for all platforms**: ktmidi (MIT) only wraps `javax.sound.midi` on Java 21.
-- **Android and iOS are the easier ones** (`android.media.midi`, CoreMIDI): plug notifications and messages scheduled ahead
-  are built in. The web has Chrome, Edge, and Firefox on the desktop, never Safari.
+- **A small native library of the app's own**, not `javax.sound.midi`, behind `:libs:midi:api` / `:implementation`:
+  list, open, send, close, each with an error code. It knows nothing of songs or kinds. It is built and shipped as the
+  web view helper is (JNI, `CompileWebViewHelper`, `collectNativeLibraries`). Java was ruled out by reading its source
+  (21):
+  - macOS never lists a device connected after launch (JDK-8139153), and its SysEx is broken (JDK-8013365); both open.
+  - Windows discards every send error, notices a change of devices only by their count, so it can open the wrong one,
+    and sends SysEx with the wrong length (JDK-8074211, fixed in 22), which learning needs.
+  - RtMidi (MIT-style) is the fallback if our own code proves troublesome; ktmidi only wraps Java here, and CoreMidi4J
+    is stale.
+- **macOS**: CoreMIDI, its client created on a permanent thread running a `CFRunLoop`: without one, a device connected
+  later was never listed (tried on 27.3). The App Store sandbox needs no entitlement there; older versions are
+  unchecked.
+- **Windows**: WinMM. The new MIDI stack (rolling out in Windows 11 since early 2026) keeps it working and lets programs
+  share an output; its own API is still a preview. A send may block for seconds, hence the worker. Korg's old USB driver
+  can hide devices, which is worth a line in the help. A Helix needs Line 6's driver there.
+- **Linux follows the first version**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software
+  outputs too. GitHub's runners cannot test it, so it waits for a virtual machine. Until then the page is not there.
+- Nothing native is loaded, and no MIDI client created, before the MIDI page is opened or a device has an output.
+- **Privacy**: Campfire makes no request, but an output can be a network session the user set up in the system. The root
+  `CLAUDE.md` says so with the feature.
+
+## Proving it with two devices
+
+**Both of the owner's devices count.** Neither has been tried yet; this is from their manuals:
+
+- **Akai MPC Key 37**: a MIDI device over USB while standalone (USB MIDI Port 1 switched on in Preferences → MIDI /
+  Sync), with a **MIDI Monitor** of what arrives. So it checks what any kind really puts on the wire, Korg's four
+  messages included. A program change picks a track or a sequence of the open project, counting from 0.
+- **Line 6 HX Stomp XL**: 128 presets by program change on channel 1 by default, snapshots by CC 69, and its preset list
+  shows the program number to send. It ignores banks. It **sends** a program change when a preset is picked by hand, so
+  it can prove learning, and it follows MIDI clock, so it can prove the tempo.
+
+What needs no device:
+
+- **Kinds** as pure common code: the exact bytes of every kind and option, at the ends of every range, against the
+  manuals' own examples (Korg's entry 2563 is CC 6 = 25, CC 38 = 63).
+- **Sending** against a fake output on virtual time: each line of "What does not" above, newest wins, a device's
+  messages never cut, an output gone or in use, and one device stuck while the other is still sent to.
+- **The stored format**: two devices editing, an unknown kind, a `null`, and a longer list surviving a round trip, a
+  rename, a deletion undone, and an older version's base.
+- **The native code on macOS**: a test creates a virtual destination and compares what it receives (worked locally from
+  a plain JVM; GitHub's runners are untried).
+- **The native code on Windows** matters most, since a fault in it ends the app, where Java would only fail to send:
+  listing, opening, and closing on the x64 runner CI has, before the user's machine is the first to run it. What arrives
+  needs a loopback: GitHub's ARM image is reported to run the new MIDI service, so a probe job tries it, with an x64 JDK
+  under emulation (the helper is built for x64 only). Otherwise loopMIDI on a Windows machine, by hand.
+
+What stays unproven before release: a Korg, a device unplugged on Windows, and Windows before the new stack. The release
+notes name only what was tried.
+
+## A rig around an HX Stomp XL
+
+What each step brings a guitarist whose sound is all in one unit (the owner's own rig), by its manual unless marked:
+
+- **The first version**: a preset per song. The unit goes silent for a moment as a preset loads and cuts its delay
+  tails (users' reports), so it belongs between songs, where opening one puts it.
+- **The song's tempo** may bring more than learning: the unit follows MIDI clock by default, so delays set to note
+  values take each song's BPM with no tapping. What it does as the clock stops differs between reports: the first thing
+  to try on it.
+- **Snapshots** (four, CC 69 = 0 to 3) change with no gap, so they mark a song's sections rather than songs: "messages
+  per section" below, best while a backing plays, which knows the section heard. A preset already opens on the snapshot
+  it was saved with.
+- **Turning pages needs nothing from Campfire**: its footswitches can send computer keys over USB. Whether its list has
+  the arrows or Page Up and Down is to be checked in HX Edit.
+- **Pedals behind it** may not hear what comes over USB: its Thru is documented for the MIDI jack only.
+
+## Order of work
+
+1. **The native library, the kinds, and the MIDI page with Test**, on macOS and Windows. Tried on both of the owner's
+   devices, then **given to the user with the Korg**: their keyboard answering Test is the only proof of the preset and
+   the best one of Windows, and comes before the rest is built on it.
+2. **The song's number**: storage, sync, the sheet, and sending as a song opens. This completes the first version.
+3. **Learning** (below).
+4. The song's tempo, then Linux.
+
+## Learning: the sound picked on the device
+
+The player presses "Use the current sound", picks it on the device, and Campfire keeps what it heard for that song. It
+needs input and SysEx in the native library, so it is the step after the first version.
+
+- **A shortcut beside typing, never the only way**, since devices differ (manuals, unless marked):
+
+| Picking a sound by hand | |
+|---|---|
+| sends what recalls it | HX Stomp XL, Nord Stage 4 (with banks), Korg Pa SongBook once a MIDI output channel is set to Control |
+| sends a message for *other* gear | Boss GT-1000, Quad Cortex |
+| sends nothing | Yamaha Montage and MODX (users' reports) |
+
+- **So what was heard is sent back at once, and the player says whether the right sound came up** before it is kept.
+- **What the device's kind can read becomes its number**, so the four Korg messages show as entry 511; anything else is
+  kept as it was heard. Messages arriving together are one value; notes, clock, and active sensing are not listened to.
+- **Listening only while the sheet waits for it**, and nothing heard is ever passed on, so no loop can form.
+- **Yamaha's arrangers** are why messages are kept as heard: a Genos registration has no number. By users' reports it
+  sends a SysEx message naming the registration's file, `F0 43 73 01 52 26 03 00 00 00`, the path as text
+  (`USB:/…/Name.RGT`), `00 F7`, and recalls it on receiving the same back. Known for the Genos only, with SysEx switched
+  on in its MIDI settings; undocumented by Yamaha, so an update may change it. To check with an owner: that it works,
+  whether the button inside the bank is a second message, and what a renamed file does. A Tyros5 is reported to take
+  bank and program change.
 
 ## After learning: the song's tempo
 
-MIDI clock is 24 pulses a beat; delays, amplifiers, and arpeggiators that follow it take the song's BPM from it. The devices
-and the output above are its groundwork, the rest is its own work:
+MIDI clock is 24 pulses a beat; delays, amplifiers, and arpeggiators that follow it take the song's BPM from it.
 
-- **Tempo alone** (a delay's echoes in time) needs even pulses. **Beats in step** with the metronome or a backing also needs
-  Start and the sound's latency, from the metronome's sample clock (`libs/metronome`).
-- Devices differ once pulses stop: some keep the tempo, a Helix returns to its preset's. So per device, off by default:
-  for a few seconds, or for as long as the song is open. Sent after the preset change.
-- Java ignores send times, so a thread sends every pulse, and on macOS it cannot send them at all. CoreMIDI, Android, and
-  Web MIDI schedule them ahead; `:libs:midi` gets send times then. Measure the jitter on Windows before promising anything:
-  some devices do not smooth it.
+- **Tempo alone** (a delay's echoes in time) needs even pulses. **Beats in step** with the metronome or a backing also
+  needs Start and the sound's latency, from the metronome's sample clock (`libs/metronome`).
+- Devices differ once pulses stop: some keep the tempo, a Helix is reported to go back to its preset's or its global
+  one. So per device, off by default: for a few seconds, or for as long as the song is open. Sent after the program
+  change.
+- CoreMIDI, Android, and Web MIDI schedule pulses ahead; WinMM cannot, so a thread sends each. A pulse there is reported
+  to come up to 84 ms late as another device is plugged in: measure before promising anything.
 
 ## Later, not to be built yet
 
-- Android, iOS, and the web.
-- Input beyond learning: a device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to
-  the device it came from.
-- A number per setlist entry, a second value (scene or snapshot), messages per section or on leaving a song, and recipes
-  written freely.
+- Android, iOS (`android.media.midi`, CoreMIDI; both have plug notifications and scheduled sends), and the web (Chrome,
+  Edge, and Firefox on the desktop, never Safari).
+- Followed songs, a number per setlist entry, a scene or snapshot, and messages per section or on leaving a song.
+- One list of every song with its number, and exporting it, if setting many songs one at a time proves slow.
+- A device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to the
+  device it came from.
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 
 ## Not planned
 
-- A link to a device's own song list, as Korg's SongBook has (the owner's ruling): Campfire is where the songs are, and a
-  device only gets told which of its sounds belongs to one.
+- A link to a device's own song list, as Korg's SongBook has (the owner's ruling): Campfire is where the songs are, and
+  a device only gets told which of its sounds belongs to one.
+- Messages written freely by the user: learning covers what the kinds do not.
 
 ## Still open
 
-- What the owner's AKAI synths respond to, and whether any device needs a gap between messages. The SongBook can only be
-  tried by the user who asked.
-- What happens to an output Java holds open while its device is unplugged and plugged back in, on Windows.
-- Whether Linux lists Bluetooth and software outputs: Java reads ALSA's raw ports.
+- Whether opening and closing the output for each send is quick and safe with real Windows drivers. If not, it stays
+  open while a song is shown and is opened again after an error.
+- Whether a Windows machine is at hand for step 1, or the user's is the first.
