@@ -72,6 +72,16 @@ class ChordSheetContentsTest {
     }
 
     @Test
+    fun `a last song of words alone stays where its page prints the imprint too`() {
+        val words = listOf(title("Rowan")) + listOf("The rowan stands upon the hill", "The rowan stands alone", "And all the birds are singing still", "The songs that they have known").map(::text)
+        val imprint = text("Printed for the friends of the camp, ISBN 000-0-00-000000-0")
+
+        assertEquals(names + "Rowan", titles(songs() + listOf(words + imprint)))
+        assertEquals(3, converted(songs().take(2) + listOf(words + imprint)).size)
+        assertEquals(converted(songs()), converted(songs() + listOf(listOf(title("Songs for the fire")) + listOf("The Rowan Scouts", "Spring 2019", "ISBN 000-0-00-000000-0").map(::text))))
+    }
+
+    @Test
     fun `words without chords before a book’s first title are never left out`() {
         val cover = listOf(text("Songs for the fire"))
         val stanza = listOf("The rowan stands upon the hill", "The rowan stands alone", "And all the birds are singing still", "The songs that they have known")

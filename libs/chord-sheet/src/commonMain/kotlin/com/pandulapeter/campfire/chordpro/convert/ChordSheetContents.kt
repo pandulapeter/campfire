@@ -54,8 +54,8 @@ internal object ChordSheetContents {
             val kept = pages.indices.map { page ->
                 when {
                     isList[page] -> pages[page].aboveList()
-                    // A song's last page may be a line or two and the year of its credit.
-                    index !in book && (pages[page].isListOrImprint && pages[page].printed >= LINES_OF_A_STANZA || hasCover && pages[page].lines.all { line -> line.origin?.let { it < firstLines[1] } != false }) -> emptyList()
+                    // A song's last page may be a line or two and the year of its credit, and a book's last song may share its page with the imprint.
+                    index !in book && (pages[page].isListOrImprint && pages[page].printed >= LINES_OF_A_STANZA && !holdsStanza(pages[page].lines) || hasCover && pages[page].lines.all { line -> line.origin?.let { it < firstLines[1] } != false }) -> emptyList()
                     else -> pages[page].lines
                 }
             }
