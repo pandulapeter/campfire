@@ -272,7 +272,6 @@ Learning brings the input it needs, and it is smaller than the tempo, since noth
   Edge, and Firefox on the desktop, never Safari).
 - Followed songs, a number per setlist entry, a scene or snapshot, and messages per section or on leaving a song.
 - One list of every song with its number, and exporting it, if setting many songs one at a time proves slow.
-
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 
 ## Not planned
