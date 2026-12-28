@@ -270,9 +270,13 @@ internal class SyncSimulation(
         log += "${device.label} $described"
     }
 
-    /** A stop on a device other than the one whose step is uploading a copy, which waits for it, and not stopping already. */
+    /**
+     * A stop on a device other than the one whose step is uploading a copy, which waits for it, and not stopping already, nor
+     * one whose own run waits for this one, where the cloud [TestCloud.sendsOneAtATime].
+     */
     private suspend fun stopElsewhere() {
-        val other = devices.filter { it !== actor && it !in stopping && !it.isSettlingSharedCopies }.randomOrNull(random) ?: return
+        val other = devices.filter { it !== actor && it !in stopping && !it.isSettlingSharedCopies && !(cloud.sendsOneAtATime && it in syncing) }
+            .randomOrNull(random) ?: return
         log += "  meanwhile:"
         stop(other)
     }
@@ -672,17 +676,17 @@ internal class SyncSimulation(
     }
 
     /**
-     * Rounds of a run on every device until one moves nothing. A question about deletions is answered by deleting: every
-     * deletion here is one a user made. A library that settles does so in a few rounds; one that does not is a bug. What
-     * each device's run of the last round named as failed is returned.
-     */
-    /**
      * Lets what the sharing actions started without waiting finish between steps. Over a provider that suspends on its
      * requests (Google Drive's) that work outlives the action's turn, and a step's checks would see it half done. Never
      * from inside a run's hook, where it could wait on what the run itself holds while the run waits on the hook.
      */
     private suspend fun awaitBackground() = devices.forEach { it.awaitBackground() }
 
+    /**
+     * Rounds of a run on every device until one moves nothing. A question about deletions is answered by deleting: every
+     * deletion here is one a user made. A library that settles does so in a few rounds; one that does not is a bug. What
+     * each device's run of the last round named as failed is returned.
+     */
     private suspend fun settle(scope: TestScope): Map<Device, Set<String>> {
         repeat(MAXIMUM_SETTLING_ROUNDS) {
             val before = worldState()

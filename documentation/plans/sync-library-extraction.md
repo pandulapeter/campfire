@@ -47,8 +47,8 @@ libs:sync:provider-dropbox dropbox/ and its tests; the app key, document size ca
 libs:sync:provider-google-drive
                            googleDrive/ and its tests; its public surface is already only `googleDriveSyncProvider`
                            and `GoogleDriveConfiguration` (client, secret, API key, redirect, collections, cap)
-libs:sync:testing          today's :data:source:remote:testing: FakeDrive, an in-memory Drive behind Ktor's MockEngine,
-                           with its client and connected credentials; a consumer's tests run sync against it offline
+libs:sync:testing          today's :data:source:remote:testing: FakeDrive and FakeDropbox, in-memory services behind
+                           Ktor's MockEngine, with their clients and connected credentials; a consumer's tests run sync against it offline
 libs:storage               (step X7, independent) FileStorage, SecretStore, their platform implementations and
                            contract tests, with the directories declared by the app
 ```
@@ -160,8 +160,8 @@ blame follows.
   modules, guard the rest.
 - **Test reach.** `TwoDeviceSyncTest` and `SyncSimulationTest` drive Campfire's whole wiring (`TestSyncRepository`,
   `FakeSyncCollaborators` with `SongRepository` and `UserPreferences`), and the plugin checks test configurations too,
-  so they stay in the adapter as the end-to-end proof, run over every provider (the fake one and Drive on `FakeDrive`,
-  through the public factory); the engine gets its own generic two-device test with the second app.
+  so they stay in the adapter as the end-to-end proof, run over every provider (Dropbox on `FakeDropbox` and Drive on
+  `FakeDrive`, through their public factories); the engine gets its own generic two-device test with the second app.
 - **Platforms.** The iOS framework links the new modules through `app:di`; no Swift code names the moved types
   (checked: only Kotlin in `app/ios` calls `isSyncRedirect`).
 - **Performance.** No measurable change expected; `:tools:screenshots:benchmark` before and after X3 if in doubt.

@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
-import io.ktor.client.engine.mock.MockEngine
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropbox
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
@@ -30,40 +30,43 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * How a run's deletions reach Dropbox: as `delete_batch` jobs, whose answers name each file's outcome. The service is a
- * [MockEngine] and the waiting happens in virtual time.
+ * How a run's deletions reach Dropbox: as `delete_batch` jobs, whose answers name each file's outcome. The
+ * waiting happens in virtual time.
  */
 class DropboxDeletionTest {
+
+    private val dropbox = FakeDropbox()
 
     /** A deletion made of single requests takes long enough for another device to see it half done. */
     @Test
     fun `deletes every file in one batch job and waits for it`() = runTest {
-        val requests = mutableListOf<String>()
-        val provider = dropboxProvider { request ->
-            requests += request.url.encodedPath
-            when (requests.size) {
-                1 -> respondJson("""{".tag":"async_job_id","async_job_id":"job"}""")
-                2 -> respondJson("""{".tag":"in_progress"}""")
-                else -> respondJson(
-                    """{".tag":"complete","entries":[
-                        {".tag":"success","metadata":{}},
-                        {".tag":"failure","failure":{".tag":"path_lookup","path_lookup":{".tag":"not_found"}}},
-                        {".tag":"failure","failure":{".tag":"path_write","path_write":{".tag":"conflict","conflict":{".tag":"file"}}}},
-                        {".tag":"failure","failure":{".tag":"path_lookup","path_lookup":{".tag":"restricted_content"}}}
-                    ]}""",
-                )
-            }
+        val deletions = (1..4).map { number ->
+            RemoteDeletion(LibraryCollections.SONGS, "song_$number.cho", expectedRevision = dropbox.write("/songs/song_$number.cho", byteArrayOf(1)).revision)
         }
-        val deletions = songDeletions(4)
+        dropbox.delete("/songs/song_2.cho")
+        dropbox.write("/songs/song_3.cho", byteArrayOf(2))
+        dropbox.refusedDeletions = { it == "/songs/song_4.cho" }
+        dropbox.filesPerCheck = 3
 
-        val failures = provider.delete(deletions)
+        val failures = providerOf(dropbox).delete(deletions)
 
-        assertEquals(
-            expected = listOf("/2/files/delete_batch", "/2/files/delete_batch/check", "/2/files/delete_batch/check"),
-            actual = requests,
-        )
+        assertEquals(listOf("files/delete_batch", "files/delete_batch/check", "files/delete_batch/check"), dropbox.requests.map { it.call })
         // Gone already and changed since both count as done; only the real refusal is reported.
-        assertEquals(expected = mapOf(deletions[3] to "path_lookup/restricted_content"), actual = failures)
+        assertEquals(expected = mapOf(deletions[3] to "path_write/no_write_permission"), actual = failures)
+        assertEquals(listOf("song_3.cho", "song_4.cho"), dropbox.files().map { it.name }.sorted())
+    }
+
+    @Test
+    fun `more files than one job takes are deleted in several - every one of them once`() = runTest {
+        val deletions = songDeletions(DropboxSyncProvider.DELETE_BATCH_LIMIT + 1)
+        deletions.forEach { dropbox.write("/songs/${it.name}", byteArrayOf(1)) }
+        dropbox.filesPerCheck = Int.MAX_VALUE
+
+        val finished = mutableListOf<Int>()
+        assertEquals(expected = emptyMap(), actual = providerOf(dropbox).delete(deletions) { finished += it })
+
+        assertEquals(listOf(1, DropboxSyncProvider.DELETE_BATCH_LIMIT), finished.filter { it > 0 }.sorted())
+        assertTrue(dropbox.files().isEmpty())
     }
 
     /** A job that never ends would hold the run, and the lock every other run waits on, until the app is closed. */
@@ -105,23 +108,6 @@ class DropboxDeletionTest {
         )
         // The file deleted at once is finished with the first job, the busy one only with the job that took it.
         assertEquals(expected = listOf(1, 0, 1), actual = finished)
-    }
-
-    @Test
-    fun `more files than one job takes are deleted in several - every one of them once`() = runTest {
-        val sentPaths = mutableListOf<List<String>>()
-        val provider = dropboxProvider { request ->
-            val paths = pathsOf(request)
-            sentPaths += paths
-            respondJson(paths.joinToString(prefix = """{".tag":"complete","entries":[""", postfix = "]}") { """{".tag":"success","metadata":{}}""" })
-        }
-        val deletions = songDeletions(DropboxSyncProvider.DELETE_BATCH_LIMIT + 1)
-
-        val finished = mutableListOf<Int>()
-        assertEquals(expected = emptyMap(), actual = provider.delete(deletions) { finished += it })
-        assertEquals(expected = sentPaths.map { it.size }, actual = finished)
-        assertTrue(sentPaths.all { it.size <= DropboxSyncProvider.DELETE_BATCH_LIMIT }, "A job was sent ${sentPaths.maxOf { it.size }} files.")
-        assertEquals(expected = deletions.map { "/songs/${it.name}" }, actual = sentPaths.flatten())
     }
 
     /** A page that is not Dropbox's comes from something in between, and says nothing about any one file. */

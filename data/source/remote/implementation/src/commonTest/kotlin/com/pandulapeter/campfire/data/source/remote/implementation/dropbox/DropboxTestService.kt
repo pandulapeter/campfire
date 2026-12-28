@@ -74,7 +74,7 @@ private fun mockClient(
     return HttpClient(MockEngine(engine), configure)
 }
 
-private val TEST_CONFIGURATION = DropboxConfiguration(
+internal val TEST_CONFIGURATION = DropboxConfiguration(
     appKey = "test-app-key",
     redirect = CAMPFIRE_OAUTH_REDIRECT,
     collections = LibraryCollections.all,

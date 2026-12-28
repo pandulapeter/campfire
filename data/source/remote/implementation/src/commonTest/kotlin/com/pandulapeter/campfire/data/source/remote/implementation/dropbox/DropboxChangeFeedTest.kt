@@ -14,14 +14,16 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkExceptio
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.implementation.network.configureClient
-import io.ktor.client.plugins.HttpTimeout
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropbox
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import io.ktor.http.content.TextContent
+import io.ktor.http.headersOf
 import io.ktor.utils.io.ClosedReadChannelException
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.currentTime
@@ -40,39 +42,76 @@ import kotlin.test.assertTrue
 /** How the provider watches the app folder: the listing's cursor, the long poll on it, and the changes since it. */
 class DropboxChangeFeedTest {
 
+    private val dropbox = FakeDropbox()
+
     @Test
     fun `a listing names the cursor of its last page`() = runTest {
-        val provider = dropboxProvider { respondJson("""{"entries":[],"cursor":"after everything","has_more":false}""") }
+        dropbox.pageSize = 1
+        listOf("/songs/a.cho", "/songs/b.cho").forEach { dropbox.write(it, byteArrayOf(1)) }
+        val provider = providerOf(dropbox)
 
-        assertEquals("after everything", provider.list().cursor)
+        assertTrue(provider.changesSince(provider.list().cursor!!).files.isEmpty())
     }
 
     @Test
     fun `a listing names the revision of each document at the top of the folder`() = runTest {
-        var pages = 0
-        val provider = dropboxProvider {
-            pages++
-            if (pages == 1) {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"file","name":"preferences.json","path_lower":"/preferences.json","rev":"r9"},
-                        {".tag":"folder","name":"songs","path_lower":"/songs"}
-                    ],"cursor":"page 2","has_more":true}""",
-                )
-            } else {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"file","name":"a.cho","path_lower":"/songs/a.cho","rev":"r1","size":1,"content_hash":"h1"},
-                        {".tag":"file","name":"notes.txt","path_lower":"/notes.txt"}
-                    ],"cursor":"page 3","has_more":false}""",
-                )
-            }
-        }
+        dropbox.pageSize = 2
+        val preferences = dropbox.write("/preferences.json", byteArrayOf(1))
+        dropbox.write("/songs/a.cho", byteArrayOf(1))
 
-        val listing = provider.list()
+        val listing = providerOf(dropbox).list()
 
-        assertEquals(mapOf("preferences.json" to "r9"), listing.documentRevisions)
+        assertEquals(mapOf("preferences.json" to preferences.revision), listing.documentRevisions)
         assertEquals(listOf("a.cho"), listing.files.map { it.name })
+    }
+
+    @Test
+    fun `a wait ends with the first change after its cursor and without one says so`() = runTest {
+        val provider = providerOf(dropbox)
+        val cursor = provider.list().cursor!!
+        assertFalse(provider.awaitChanges(cursor))
+
+        val waitedFrom = currentTime
+        launch {
+            delay(10_000)
+            dropbox.write("/songs/a.cho", byteArrayOf(1))
+        }
+        assertTrue(provider.awaitChanges(cursor))
+        assertEquals(10_000, currentTime - waitedFrom)
+        assertEquals(listOf("a.cho"), provider.changesSince(cursor).files.map { it.name })
+    }
+
+    @Test
+    fun `a cursor Dropbox no longer takes is answered as a change`() = runTest {
+        val provider = providerOf(dropbox)
+        val cursor = provider.list().cursor!!
+        dropbox.expireCursors()
+
+        assertTrue(provider.awaitChanges(cursor))
+    }
+
+    @Test
+    fun `the changes since a cursor follow its pages and are sorted into files and deletions and documents`() = runTest {
+        listOf("/songs/gone.cho", "/songs/sub/x.cho").forEach { dropbox.write(it, byteArrayOf(1)) }
+        val provider = providerOf(dropbox)
+        val cursor = provider.list().cursor!!
+        dropbox.pageSize = 2
+        val song = dropbox.write("/songs/Wonderwall.cho", byteArrayOf(1))
+        listOf("/songs/gone.cho", "/songs/sub/x.cho").forEach(dropbox::delete)
+        listOf("/preferences.json", "/notes/notes.txt").forEach { dropbox.write(it, byteArrayOf(1)) }
+
+        val changes = provider.changesSince(cursor)
+
+        assertEquals(
+            expected = RemoteChanges(
+                files = listOf(RemoteFile(LibraryCollections.SONGS, name = "Wonderwall.cho", revision = song.revision!!, contentHash = song.contentHash, size = 1)),
+                deletedFiles = listOf(RemoteChanges.DeletedFile(LibraryCollections.SONGS, name = "gone.cho")),
+                documents = setOf("preferences.json"),
+                cursor = changes.cursor,
+            ),
+            actual = changes,
+        )
+        assertTrue(provider.changesSince(changes.cursor).files.isEmpty())
     }
 
     @Test
@@ -98,13 +137,6 @@ class DropboxChangeFeedTest {
         assertEquals("https://notify.dropboxapi.com/2/files/list_folder/longpoll", url)
         assertEquals(JsonPrimitive("cursor 1"), body?.get("cursor"))
         assertNull(authorization)
-    }
-
-    @Test
-    fun `a wait that ends without changes says so`() = runTest {
-        val provider = dropboxProvider(configure = { install(HttpTimeout) }) { respondJson("""{"changes":false}""") }
-
-        assertFalse(provider.awaitChanges("cursor 1"))
     }
 
     @Test
@@ -162,15 +194,6 @@ class DropboxChangeFeedTest {
     }
 
     @Test
-    fun `a cursor Dropbox no longer takes is answered as a change`() = runTest {
-        val provider = dropboxProvider(configure = { install(HttpTimeout) }) {
-            respondJson("""{"error_summary":"reset/..","error":{".tag":"reset"}}""", status = HttpStatusCode.Conflict)
-        }
-
-        assertTrue(provider.awaitChanges("cursor 1"))
-    }
-
-    @Test
     fun `a long poll is sent while a rate limit holds back the other calls`() = runTest {
         var polledAt: Long? = null
         val provider = dropboxProvider(engineDispatcher = StandardTestDispatcher(testScheduler)) { request ->
@@ -186,44 +209,5 @@ class DropboxChangeFeedTest {
         assertTrue(provider.awaitChanges("cursor 1"))
         assertEquals(expected = 0L, actual = polledAt)
         listing.cancel()
-    }
-
-    @Test
-    fun `the changes since a cursor follow its pages and are sorted into files and deletions and documents`() = runTest {
-        val cursors = mutableListOf<String>()
-        val provider = dropboxProvider { request ->
-            val cursor = (Json.parseToJsonElement((request.body as TextContent).text) as JsonObject)["cursor"]
-            cursors += (cursor as JsonPrimitive).content
-            if (cursors.size == 1) {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"file","name":"Wonderwall.cho","path_lower":"/songs/wonderwall.cho","rev":"r1","size":10,"content_hash":"h1"},
-                        {".tag":"deleted","name":"gone.cho","path_lower":"/songs/gone.cho"},
-                        {".tag":"deleted","name":"x.cho","path_lower":"/songs/sub/x.cho"}
-                    ],"cursor":"page 2","has_more":true}""",
-                )
-            } else {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"file","name":"preferences.json","path_lower":"/preferences.json","rev":"r2"},
-                        {".tag":"deleted","name":"setlists","path_lower":"/setlists"},
-                        {".tag":"folder","name":"notes","path_lower":"/notes"}
-                    ],"cursor":"page 3","has_more":false}""",
-                )
-            }
-        }
-
-        val changes = provider.changesSince("page 1")
-
-        assertEquals(
-            expected = RemoteChanges(
-                files = listOf(RemoteFile(LibraryCollections.SONGS, name = "Wonderwall.cho", revision = "r1", contentHash = "h1", size = 10)),
-                deletedFiles = listOf(RemoteChanges.DeletedFile(LibraryCollections.SONGS, name = "gone.cho")),
-                documents = setOf("preferences.json", "setlists"),
-                cursor = "page 3",
-            ),
-            actual = changes,
-        )
-        assertEquals(listOf("page 1", "page 2"), cursors)
     }
 }

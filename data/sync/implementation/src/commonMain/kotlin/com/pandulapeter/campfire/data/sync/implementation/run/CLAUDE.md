@@ -77,7 +77,7 @@
   - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling):
     such a device sees pieces of a batch, each judged alone. Not worth a guard over several runs: a person already
     confirmed the deletion, and nothing saved is lost (an edit still beats a deletion).
-- **What the service does, as the tests' `FakeSyncProvider` answers it** (Dropbox's behaviour): an upload
+- **What the service does, as the tests' `FakeDropbox` and `FakeSyncProvider` answer it** (Dropbox's behaviour): an upload
   expecting the revision of a file deleted since writes it again (its folder too), and only one written or re-added
   since is a `Conflict`, so an edit uploaded over another device's deletion simply wins; a listing taken right after
   another client's upload, rename, or deletion shows it; a batch deletion is not atomic (~4 files/s), and a listing

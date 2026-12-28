@@ -103,9 +103,12 @@ writer outside Campfire overwrites folder copies, and every device's clock is of
 file whose bytes are not what its name says. A failure prints its seed and steps (share ids aside, which are random),
 and a change to sync is worth a run by hand with far more seeds (and a longer `runTest` timeout).
 
-Both suites run over every cloud (`TestCloud`, a subclass each): the in-memory `FakeSyncProvider`, and Google Drive's
-real provider built through its public factory on `FakeDrive` (`DriveCloud`), each device with credentials and, per
-process, a provider of its own. Drive's folder is read from `FakeDrive` itself, never through a provider; its faults
+Both suites run over every service (`TestCloud`, a subclass each) through its real provider, built through its public
+factory on `FakeDropbox` (`DropboxCloud`) or `FakeDrive` (`DriveCloud`), each device with credentials and, per process, a
+provider of its own. The simulation also runs over the in-memory `FakeSyncProvider`, only for stale and partial listings
+of a service that ignores case, which Dropbox's were never measured to be. On Dropbox a rate limit makes a device's
+provider send one call at a time, so nothing of that device may be waited for inside its own request
+(`TestCloud.sendsOneAtATime`). Drive's folder is read from `FakeDrive` itself, never through a provider; its faults
 strike between the HTTP requests of a call (another device's run, an answer lost after the request landed, the device
 then offline, or a write's lost alone and sent again, a refusal, the process ending), and its listing faults are the lag
 and the hidden files of that device's requests alone, on top of what Drive does by itself, to every device's requests

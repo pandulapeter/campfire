@@ -36,7 +36,8 @@ import kotlin.random.Random
  *   edge, which the Disconnect confirmation names), a dead link either way;
  * - settled, every share whose copy is there holds exactly its item, the songs a setlist names that the folder holds,
  *   and the files those songs name (each the folder's bytes), compared as whole sets, or is orphaned where the folder
- *   has no such item.
+ *   has no such item, and its link serves that copy, unless a stop deleted the copy without reaching the list and another
+ *   device's run uploaded it again meanwhile (the accepted dead link above).
  */
 internal class SimulatedSharing(private val cloud: TestCloud, private val random: Random) {
 
@@ -156,7 +157,7 @@ internal class SimulatedSharing(private val cloud: TestCloud, private val random
         namesOf.forEach { (shareId, names) ->
             val isListed = links.any { it.shareId == shareId }
             val isCopied = shareId in cloud.view().sharedFiles
-            verify((isListed && isCopied) || shareId in stoppedByUser || names.any { it in deletedNames }) {
+            verify((isListed && isCopied) || mayHaveStopped(shareId)) {
                 "Share $shareId of ${names.joinToString()} stopped (listed: $isListed, copy: $isCopied) though nobody stopped it or deleted its item"
             }
         }
@@ -168,6 +169,9 @@ internal class SimulatedSharing(private val cloud: TestCloud, private val random
             verify(leftover.isUnderWay || !leftover.isClean) { "The stopped share $shareId has its copy back after the run that uploaded it ended cleanly" }
         }
     }
+
+    /** Whether a user stopped [shareId], whatever it answered, or deleted its item under a name it had. */
+    private fun mayHaveStopped(shareId: String) = shareId in stoppedByUser || namesOf[shareId].orEmpty().any { it in deletedNames }
 
     suspend fun noteDeletion(device: Device, key: SyncKey) {
         deletedNames += key.folded()
@@ -209,6 +213,7 @@ internal class SimulatedSharing(private val cloud: TestCloud, private val random
                     isIntact(SyncKey(kind = LibraryCollections.FILES, name = file), text.encodeToByteArray())
             }
             verify(copy == expected) { "Share ${entry.shareId} of ${entry.fileName} holds ${copy.keys} rather than ${expected.keys}, or other bytes" }
+            verify(cloud.serves(entry) || mayHaveStopped(entry.shareId)) { "Share ${entry.shareId} of ${entry.fileName} names a link that serves nothing" }
         }
     }
 

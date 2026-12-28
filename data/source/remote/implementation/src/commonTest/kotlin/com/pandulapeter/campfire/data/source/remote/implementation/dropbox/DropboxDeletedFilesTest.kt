@@ -10,13 +10,12 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.TextContent
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropbox
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropboxError
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -24,92 +23,73 @@ import kotlin.test.assertTrue
 /** A deleted library file brought back from Dropbox's history, and every refusal of that read as "not restored". */
 class DropboxDeletedFilesTest {
 
-    private val restored = mutableListOf<String>()
+    private val dropbox = FakeDropbox()
 
     @Test
     fun `the newest revision of a deleted file is restored at its own path`() = runTest {
-        var listedPath: JsonPrimitive? = null
-        val provider = dropboxProvider { request ->
-            val body = Json.parseToJsonElement((request.body as TextContent).text) as JsonObject
-            when (request.url.toString()) {
-                LIST_REVISIONS_URL -> {
-                    listedPath = body["path"] as JsonPrimitive
-                    respondJson(revisions(isDeleted = true, "rev3", "rev2"))
-                }
-                else -> {
-                    restored += (body["rev"] as JsonPrimitive).content
-                    respondJson("""{"name":"$NAME","rev":"rev4"}""")
-                }
-            }
-        }
+        deleteAfterWriting("one", "two")
 
-        assertTrue(provider.restoreDeleted(LibraryCollections.FILES, NAME))
-        assertEquals(JsonPrimitive("/files/$NAME"), listedPath)
-        assertEquals(listOf("rev3"), restored)
+        assertTrue(restore())
+        assertContentEquals("two".encodeToByteArray(), dropbox.entry(PATH)?.bytes)
     }
 
     @Test
     fun `a revision Dropbox will not restore gives way to the one below it - three at most`() = runTest {
-        val provider = dropboxProvider { request ->
-            when (request.url.toString()) {
-                LIST_REVISIONS_URL -> respondJson(revisions(isDeleted = true, "rev5", "rev4", "rev3", "rev2"))
-                else -> {
-                    restored += (Json.parseToJsonElement((request.body as TextContent).text) as JsonObject)["rev"].toString()
-                    respondJson("""{"error_summary":"invalid_revision/..","error":{}}""", HttpStatusCode.Conflict)
-                }
-            }
-        }
+        deleteAfterWriting("one", "two", "three", "four")
+        val newestFirst = dropbox.revisionsOf(PATH).map { it.revision!! }
 
-        assertFalse(provider.restoreDeleted(LibraryCollections.FILES, NAME))
-        assertEquals(3, restored.size)
+        dropbox.unrestorableRevisions += newestFirst.take(3)
+        assertFalse(restore())
+        assertEquals(3, dropbox.requests.count { it.call == "files/restore" })
+
+        dropbox.unrestorableRevisions -= newestFirst[2]
+        assertTrue(restore())
+        assertContentEquals("two".encodeToByteArray(), dropbox.entry(PATH)?.bytes)
     }
 
     @Test
     fun `a name with no history is not restored`() = runTest {
-        val provider = dropboxProvider { respondJson("""{"error_summary":"path/not_found/..","error":{}}""", HttpStatusCode.Conflict) }
+        assertFalse(restore())
 
-        assertFalse(provider.restoreDeleted(LibraryCollections.FILES, NAME))
+        deleteAfterWriting("one")
+        dropbox.forgetDeletedFiles()
+        assertFalse(restore())
     }
 
     @Test
     fun `a connection without the scope restores nothing and fails nothing`() = runTest {
-        val provider = dropboxProvider {
-            respondJson(
-                """{"error":{".tag":"missing_scope","required_scope":"files.content.read"},"error_summary":"missing_scope/"}""",
-                HttpStatusCode.Unauthorized,
-            )
-        }
+        deleteAfterWriting("one")
+        dropbox.answerInstead = { FakeDropboxError(status = 401, summary = "missing_scope") }
 
-        assertFalse(provider.restoreDeleted(LibraryCollections.FILES, NAME))
+        assertFalse(restore())
     }
 
     @Test
     fun `a restore refused for a full account restores nothing and fails nothing`() = runTest {
-        val provider = dropboxProvider { request ->
-            when (request.url.toString()) {
-                LIST_REVISIONS_URL -> respondJson(revisions(isDeleted = true, "rev2"))
-                else -> respondJson("""{"error_summary":"insufficient_space/..","error":{}}""", HttpStatusCode.Conflict)
-            }
-        }
+        deleteAfterWriting("one")
+        dropbox.answerInstead = { if (it.call == "files/restore") FakeDropboxError(status = 409, summary = "insufficient_space") else null }
 
-        assertFalse(provider.restoreDeleted(LibraryCollections.FILES, NAME))
+        assertFalse(restore())
     }
 
     @Test
     fun `a name the folder holds again needs no restore`() = runTest {
-        val provider = dropboxProvider { request ->
-            check(request.url.toString() == LIST_REVISIONS_URL) { "Only the history is read." }
-            respondJson(revisions(isDeleted = false, "rev2"))
-        }
+        deleteAfterWriting("one")
+        val again = dropbox.write(PATH, "again".encodeToByteArray())
 
-        assertTrue(provider.restoreDeleted(LibraryCollections.FILES, NAME))
+        assertTrue(restore())
+        assertEquals(again.revision, dropbox.entry(PATH)?.revision)
     }
 
-    private fun revisions(isDeleted: Boolean, vararg revisions: String) =
-        """{"is_deleted":$isDeleted,"entries":[${revisions.joinToString { """{"name":"$NAME","rev":"$it"}""" }}]}"""
+    private suspend fun TestScope.restore() = providerOf(dropbox).restoreDeleted(LibraryCollections.FILES, NAME)
+
+    private fun deleteAfterWriting(vararg versions: String) {
+        versions.forEach { dropbox.write(PATH, it.encodeToByteArray()) }
+        dropbox.delete(PATH)
+    }
 
     private companion object {
         const val NAME = "0123456789abcdef.png"
-        const val LIST_REVISIONS_URL = "https://api.dropboxapi.com/2/files/list_revisions"
+        const val PATH = "/files/$NAME"
     }
 }

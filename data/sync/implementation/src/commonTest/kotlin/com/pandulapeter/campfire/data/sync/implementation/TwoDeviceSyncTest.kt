@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
-import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferences
@@ -43,12 +42,6 @@ abstract class TwoDeviceSyncTest {
 
     /** The cloud of a test, on the test's scheduler. */
     internal abstract fun TestScope.newCloud(): TestCloud
-
-    /** A cloud like Dropbox, which takes two spellings of a name for one file, or this suite's where it has no such service. */
-    internal abstract fun TestScope.caseIgnoringCloud(): TestCloud
-
-    /** A cloud with exact names whose provider resolves them, as the contract asks. */
-    internal abstract fun TestScope.exactNamesCloud(): TestCloud
 
     /** Another service, which a device moves its library to. */
     internal abstract fun TestScope.otherCloud(): TestCloud
@@ -383,8 +376,6 @@ abstract class TwoDeviceSyncTest {
 
     @Test
     fun `a song spelled with different case on the two devices settles on one file`() = cloudTest {
-        // Dropbox, which takes the two spellings for one file.
-        val cloud = caseIgnoringCloud()
         val a = Device(shared() + (song("Hallelujah") to ORIGINAL))
         val b = Device(shared() + (song("hallelujah") to ORIGINAL))
         a.sync(cloud)
@@ -395,33 +386,13 @@ abstract class TwoDeviceSyncTest {
 
         assertEquals(sharedContents() + ("Hallelujah.cho" to THERE.decodeToString()), a.contents)
         assertEquals(sharedContents() + ("hallelujah.cho" to THERE.decodeToString()), b.contents)
-        assertEquals(a.contents, cloud.contents)
-        assertConverges(a, b, cloud)
-    }
-
-    @Test
-    fun `a song spelled with different case on the two devices settles on one file on a service with exact names`() = cloudTest {
-        // A service that keeps both spellings apart, through a provider that resolves names as the contract asks.
-        val cloud = exactNamesCloud()
-        val a = Device(shared() + (song("Hallelujah") to ORIGINAL))
-        val b = Device(shared() + (song("hallelujah") to ORIGINAL))
-        a.sync(cloud)
-        b.sync(cloud)
-        b.library.files[song("hallelujah")] = THERE
-        b.sync(cloud)
-        a.sync(cloud)
-
-        assertEquals(sharedContents() + ("Hallelujah.cho" to THERE.decodeToString()), a.contents)
-        assertEquals(sharedContents() + ("hallelujah.cho" to THERE.decodeToString()), b.contents)
-        assertEquals(a.contents, cloud.contents)
+        assertTrue(cloud.contents in listOf(a.contents, b.contents), "One file in the folder, in either device’s spelling: ${cloud.contents.keys}")
         assertConverges(a, b, cloud)
     }
 
     @Test
     fun `a song spelled in two Unicode forms on the two devices settles on one file`() = cloudTest {
-        // Dropbox, which takes the composed and the decomposed spelling for one file. Escaped, so that no editor or
-        // formatter folds the two names into one.
-        val cloud = caseIgnoringCloud()
+        // Escaped, so that no editor or formatter folds the two names into one.
         val composed = "caf\u00e9"
         val decomposed = "cafe\u0301"
         val a = Device(shared() + (song(composed) to ORIGINAL))
@@ -434,14 +405,13 @@ abstract class TwoDeviceSyncTest {
 
         assertEquals(sharedContents() + ("$composed.cho" to THERE.decodeToString()), a.contents)
         assertEquals(sharedContents() + ("$decomposed.cho" to THERE.decodeToString()), b.contents)
-        assertEquals(a.contents, cloud.contents)
+        assertTrue(cloud.contents in listOf(a.contents, b.contents), "One file in the folder, in either device’s spelling: ${cloud.contents.keys}")
         assertConverges(a, b, cloud)
     }
 
     @Test
     fun `a song saved under another spelling of a name while the run downloads it becomes a conflict`() = cloudTest {
         // A file system that tells the spellings apart, as Android, Linux, and the web do, while the service does not.
-        val cloud = caseIgnoringCloud()
         val c = Device(mapOf(song("Hallelujah") to ORIGINAL))
         val d = Device()
         c.sync(cloud)
@@ -792,16 +762,12 @@ abstract class TwoDeviceSyncTest {
     }
 }
 
-/** The in-memory folder, standing in for Dropbox and for services like it. */
-class FakeProviderTwoDeviceSyncTest : TwoDeviceSyncTest() {
+/** Dropbox's real provider on the in-memory folder, which takes two spellings of a name for one file. */
+class DropboxTwoDeviceSyncTest : TwoDeviceSyncTest() {
 
-    override fun TestScope.newCloud() = FakeCloud()
+    override fun TestScope.newCloud() = DropboxCloud(StandardTestDispatcher(testScheduler))
 
-    override fun TestScope.caseIgnoringCloud() = FakeCloud(FakeSyncProvider(ignoresCase = true))
-
-    override fun TestScope.exactNamesCloud() = FakeCloud(FakeSyncProvider(resolvesListedNames = true))
-
-    override fun TestScope.otherCloud() = FakeCloud(FakeSyncProvider(id = SyncProviderId("other")))
+    override fun TestScope.otherCloud() = DriveCloud(StandardTestDispatcher(testScheduler))
 }
 
 /** Google Drive's real provider on the in-memory Drive, whose names are exact and resolved by its listings. */
@@ -809,9 +775,5 @@ class GoogleDriveTwoDeviceSyncTest : TwoDeviceSyncTest() {
 
     override fun TestScope.newCloud() = DriveCloud(StandardTestDispatcher(testScheduler))
 
-    override fun TestScope.caseIgnoringCloud() = newCloud()
-
-    override fun TestScope.exactNamesCloud() = newCloud()
-
-    override fun TestScope.otherCloud() = FakeCloud()
+    override fun TestScope.otherCloud() = DropboxCloud(StandardTestDispatcher(testScheduler))
 }

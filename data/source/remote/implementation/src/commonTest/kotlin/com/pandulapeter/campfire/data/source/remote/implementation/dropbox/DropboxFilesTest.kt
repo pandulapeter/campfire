@@ -14,95 +14,120 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncDocumentTooLarg
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropbox
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteChannel
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.cancel
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
-/** What the provider asks Dropbox for when it lists, writes and reads files, and how it reads the answers. */
+/**
+ * What a listing, an upload, and a download come to in a Dropbox folder ([FakeDropbox]), and how answers that are not
+ * Dropbox's own, or cut short, are read.
+ */
 class DropboxFilesTest {
 
-    @Test
-    fun `a listing follows its cursor and reports only the files of the two library folders`() = runTest {
-        val requests = mutableListOf<Pair<String, String>>()
-        val provider = dropboxProvider { request ->
-            requests += request.url.encodedPath to (request.body as TextContent).text
-            if (requests.size == 1) {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"folder","name":"songs","path_lower":"/songs"},
-                        {".tag":"file","name":"Wonderwall.cho","path_lower":"/songs/wonderwall.cho","rev":"r1","size":10,"content_hash":"h1"},
-                        {".tag":"deleted","name":"gone.cho","path_lower":"/songs/gone.cho"},
-                        {".tag":"file","name":"preferences.json","path_lower":"/preferences.json","rev":"r2"},
-                        {".tag":"file","name":"x.cho","path_lower":"/songs/sub/x.cho","rev":"r3"}
-                    ],"cursor":"next page","has_more":true}""",
-                )
-            } else {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"file","name":"summer.setlist.json","path_lower":"/setlists/summer.setlist.json","rev":"r4","size":20},
-                        {".tag":"file","name":"notes.txt","path_lower":"/notes/notes.txt","rev":"r5"}
-                    ],"cursor":"","has_more":false}""",
-                )
-            }
-        }
+    private val dropbox = FakeDropbox()
 
-        val listing = provider.list()
+    @Test
+    fun `a listing follows its cursor and reports only the files of the library folders`() = runTest {
+        dropbox.pageSize = 2
+        val song = dropbox.write("/songs/Wonderwall.cho", "Wonderwall".encodeToByteArray())
+        val setlist = dropbox.write("/setlists/summer.setlist.json", "{}".encodeToByteArray())
+        listOf("/songs/gone.cho", "/preferences.json", "/songs/sub/x.cho", "/notes/notes.txt").forEach { dropbox.write(it, byteArrayOf(1)) }
+        dropbox.delete("/songs/gone.cho")
 
         assertEquals(
-            expected = listOf(
-                RemoteFile(LibraryCollections.SONGS, name = "Wonderwall.cho", revision = "r1", contentHash = "h1", size = 10),
-                RemoteFile(LibraryCollections.SETLISTS, name = "summer.setlist.json", revision = "r4", contentHash = null, size = 20),
+            expected = setOf(
+                RemoteFile(LibraryCollections.SONGS, name = "Wonderwall.cho", revision = song.revision!!, contentHash = song.contentHash, size = 10),
+                RemoteFile(LibraryCollections.SETLISTS, name = "summer.setlist.json", revision = setlist.revision!!, contentHash = setlist.contentHash, size = 2),
             ),
-            actual = listing.files,
+            actual = providerOf(dropbox).list().files.toSet(),
         )
-        assertEquals(listOf("/2/files/list_folder", "/2/files/list_folder/continue"), requests.map { it.first })
-        assertEquals(JsonPrimitive("next page"), Json.parseToJsonElement(requests[1].second).field("cursor"))
     }
 
     @Test
-    fun `a file a later listing page says is deleted is not listed`() = runTest {
-        var pages = 0
-        val provider = dropboxProvider {
-            pages++
-            if (pages == 1) {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"file","name":"a.cho","path_lower":"/songs/a.cho","rev":"r1"},
-                        {".tag":"file","name":"b.cho","path_lower":"/songs/b.cho","rev":"r2"},
-                        {".tag":"file","name":"summer.setlist.json","path_lower":"/setlists/summer.setlist.json","rev":"r3"},
-                        {".tag":"file","name":"index.json","path_lower":"/index.json","rev":"r4"}
-                    ],"cursor":"next page","has_more":true}""",
-                )
-            } else {
-                respondJson(
-                    """{"entries":[
-                        {".tag":"deleted","name":"a.cho","path_lower":"/songs/a.cho"},
-                        {".tag":"deleted","name":"setlists","path_lower":"/setlists"},
-                        {".tag":"deleted","name":"index.json","path_lower":"/index.json"}
-                    ],"cursor":"","has_more":false}""",
-                )
-            }
-        }
+    fun `a file deleted while the pages of a listing are read is not listed`() = runTest {
+        dropbox.pageSize = 1
+        listOf("/songs/a.cho", "/songs/b.cho", "/setlists/summer.setlist.json", "/index.json", "/notes.txt").forEach { dropbox.write(it, byteArrayOf(1)) }
+        // Once every entry but the last was listed, one a page, the two folders among them.
+        dropbox.beforeRequest = { if (dropbox.requests.size == 6) listOf("/songs/a.cho", "/setlists", "/index.json").forEach(dropbox::delete) }
 
-        val listing = provider.list()
+        val listing = providerOf(dropbox).list()
 
         assertEquals(listOf("b.cho"), listing.files.map { it.name })
-        assertEquals(emptyMap(), listing.documentRevisions)
+        assertEquals(setOf("notes.txt"), listing.documentRevisions.keys)
+    }
+
+    @Test
+    fun `an upload replaces the revision it expects and a new file nothing`() = runTest {
+        val provider = providerOf(dropbox)
+
+        val added = assertIs<RemoteWriteResult.Written>(provider.upload(LibraryCollections.SONGS, "Café.cho", ORIGINAL, expectedRevision = null))
+        val updated = assertIs<RemoteWriteResult.Written>(provider.upload(LibraryCollections.SONGS, "Café.cho", EDITED, expectedRevision = added.revision))
+
+        assertEquals(listOf("/songs/Café.cho" to updated.revision), dropbox.files().map { it.path to it.revision })
+        assertContentEquals(EDITED, dropbox.entry("/songs/Café.cho")?.bytes)
+    }
+
+    @Test
+    fun `an upload the file moved under is a conflict rather than a failure`() = runTest {
+        val provider = providerOf(dropbox)
+        val listed = dropbox.write("/songs/song.cho", ORIGINAL)
+        dropbox.write("/songs/song.cho", EDITED)
+
+        assertEquals(RemoteWriteResult.Conflict, provider.upload(LibraryCollections.SONGS, "song.cho", byteArrayOf(1), expectedRevision = listed.revision))
+        assertEquals(RemoteWriteResult.Conflict, provider.upload(LibraryCollections.SONGS, "song.cho", byteArrayOf(1), expectedRevision = null))
+        assertContentEquals(EDITED, dropbox.entry("/songs/song.cho")?.bytes)
+    }
+
+    /** Dropbox answers bytes it already has with the file as it is, so a write sent again is never its own conflict. */
+    @Test
+    fun `an upload whose answer was lost is sent again and answered with the revision it wrote`() = runTest {
+        var isLost = false
+        dropbox.landsThenTimesOut = { !isLost.also { isLost = true } }
+
+        val written = assertIs<RemoteWriteResult.Written>(providerOf(dropbox).upload(LibraryCollections.SONGS, "song.cho", ORIGINAL, expectedRevision = null))
+
+        assertEquals(listOf(written.revision), dropbox.revisionsOf("/songs/song.cho").map { it.revision })
+        assertEquals(2, dropbox.requests.size)
+    }
+
+    @Test
+    fun `an upload under another case of the name renames the file`() = runTest {
+        val listed = dropbox.write("/songs/Hallelujah.cho", ORIGINAL)
+
+        assertIs<RemoteWriteResult.Written>(providerOf(dropbox).upload(LibraryCollections.SONGS, "hallelujah.cho", EDITED, expectedRevision = listed.revision))
+
+        assertEquals(listOf("/songs/hallelujah.cho"), dropbox.files().map { it.path })
+    }
+
+    @Test
+    fun `a download answers the bytes and the revision it fetched`() = runTest {
+        val file = dropbox.write("/songs/song.cho", ORIGINAL)
+        val downloaded = providerOf(dropbox).download(LibraryCollections.SONGS, "song.cho", maxSize = SONG_LIMIT)
+        assertContentEquals(ORIGINAL, downloaded.bytes)
+        assertEquals(file.revision, downloaded.revision)
+    }
+
+    @Test
+    fun `a document that is not there is no document rather than a failure`() = runTest {
+        val provider = providerOf(dropbox)
+        assertNull(provider.downloadDocument("preferences.json"))
+        dropbox.write("/preferences.json", ORIGINAL)
+        assertContentEquals(ORIGINAL, provider.downloadDocument("preferences.json")?.bytes)
     }
 
     @Test
@@ -124,58 +149,6 @@ class DropboxFilesTest {
         val listing = provider.list()
 
         assertEquals(listOf("a.cho"), listing.files.map { it.name })
-    }
-
-    @Test
-    fun `an upload with an expected revision asks Dropbox to update exactly that revision`() = runTest {
-        var argument: JsonElement? = null
-        val provider = dropboxProvider { request ->
-            argument = Json.parseToJsonElement(request.headers["Dropbox-API-Arg"].orEmpty())
-            respondJson("""{"name":"song.cho","rev":"r6"}""")
-        }
-
-        val result = provider.upload(LibraryCollections.SONGS, "song.cho", byteArrayOf(1), expectedRevision = "r5")
-
-        assertEquals(RemoteWriteResult.Written("r6"), result)
-        assertEquals(JsonPrimitive("/songs/song.cho"), argument?.field("path"))
-        assertEquals(JsonObject(mapOf(".tag" to JsonPrimitive("update"), "update" to JsonPrimitive("r5"))), argument?.field("mode"))
-        assertEquals(JsonPrimitive(false), argument?.field("autorename"))
-    }
-
-    /** A name Dropbox invented would be a song nobody asked for. */
-    @Test
-    fun `an upload of a new file asks Dropbox to add it under its own name or not at all`() = runTest {
-        var argument: JsonElement? = null
-        val provider = dropboxProvider { request ->
-            argument = Json.parseToJsonElement(request.headers["Dropbox-API-Arg"].orEmpty())
-            respondJson("""{"name":"song.cho","rev":"r1"}""")
-        }
-
-        provider.upload(LibraryCollections.SONGS, "song.cho", byteArrayOf(1), expectedRevision = null)
-
-        assertEquals(JsonObject(mapOf(".tag" to JsonPrimitive("add"))), argument?.field("mode"))
-        assertEquals(JsonPrimitive(false), argument?.field("autorename"))
-    }
-
-    @Test
-    fun `an upload the file moved under is a conflict rather than a failure`() = runTest {
-        val provider = dropboxProvider {
-            respondJson("""{"error_summary":"path/conflict/file/..","error":{}}""", HttpStatusCode.Conflict)
-        }
-        assertEquals(
-            expected = RemoteWriteResult.Conflict,
-            actual = provider.upload(LibraryCollections.SONGS, "song.cho", byteArrayOf(1), expectedRevision = "r5"),
-        )
-    }
-
-    @Test
-    fun `a download answers the revision it fetched`() = runTest {
-        val provider = dropboxProvider {
-            respond(content = "song", status = HttpStatusCode.OK, headers = headersOf("Dropbox-API-Result", """{"rev":"r7"}"""))
-        }
-        val downloaded = provider.download(LibraryCollections.SONGS, "song.cho", maxSize = SONG_LIMIT)
-        assertEquals("song", downloaded.bytes.decodeToString())
-        assertEquals("r7", downloaded.revision)
     }
 
     @Test
@@ -222,29 +195,9 @@ class DropboxFilesTest {
     }
 
     @Test
-    fun `a download that matches its size and hash is accepted`() = runTest {
-        val hash = dropboxContentHash("song".encodeToByteArray())
-        val provider = dropboxProvider { downloadAnswer("""{"rev":"r7","size":4,"content_hash":"$hash"}""") }
-        val downloaded = provider.download(LibraryCollections.SONGS, "song.cho", maxSize = SONG_LIMIT)
-        assertEquals("song", downloaded.bytes.decodeToString())
-        assertEquals("r7", downloaded.revision)
-    }
-
-    @Test
     fun `a document shorter than the file Dropbox describes fails`() = runTest {
         val provider = dropboxProvider { downloadAnswer("""{"rev":"r7","size":4000}""") }
         assertFailsWith<DropboxApiException> { provider.downloadDocument("preferences.json") }
-    }
-
-    @Test
-    fun `a document that is not there is no document rather than a failure`() = runTest {
-        var argument: JsonElement? = null
-        val provider = dropboxProvider { request ->
-            argument = Json.parseToJsonElement(request.headers["Dropbox-API-Arg"].orEmpty())
-            respondJson("""{"error_summary":"path/not_found/..","error":{}}""", HttpStatusCode.Conflict)
-        }
-        assertNull(provider.downloadDocument("preferences.json"))
-        assertEquals(JsonPrimitive("/preferences.json"), argument?.field("path"))
     }
 
     @Test
@@ -323,6 +276,8 @@ class DropboxFilesTest {
     private fun unreadableBody(): ByteReadChannel = ByteChannel().apply { cancel(IllegalStateException("The body was read.")) }
 
     private companion object {
+        val ORIGINAL = "Original".encodeToByteArray()
+        val EDITED = "Edited".encodeToByteArray()
 
         /** A library file's limit small enough for a test to pass it. */
         const val SONG_LIMIT = 1024L

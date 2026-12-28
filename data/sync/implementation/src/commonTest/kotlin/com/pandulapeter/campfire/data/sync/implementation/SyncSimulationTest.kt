@@ -61,16 +61,22 @@ abstract class SyncSimulationTest {
 }
 
 /**
- * The in-memory folder: odd seeds stand a service with exact names in for Dropbox, and every other pair of seeds a
- * provider that confirms an absence before the engine acts on it (`SyncFolder.stillHolds`).
+ * The in-memory folder, for what neither real provider's service does: listings that are stale or partial over names that
+ * ignore case, every other seed's provider confirming an absence before the engine acts on it (`SyncFolder.stillHolds`).
  */
 class FakeProviderSyncSimulationTest : SyncSimulationTest() {
 
-    override val seeds = 1000
+    override val seeds = 500
 
-    override fun TestScope.cloudOf(seed: Int) = FakeCloud(
-        FakeSyncProvider(ignoresCase = seed % 2 == 0, resolvesListedNames = seed % 2 != 0, confirmsAbsences = seed / 2 % 2 != 0),
-    )
+    override fun TestScope.cloudOf(seed: Int) = FakeCloud(FakeSyncProvider(ignoresCase = true, confirmsAbsences = seed % 2 != 0))
+}
+
+/** Dropbox's real provider on the in-memory folder, logging nothing, its rate limits and expiries drawn from the seed. */
+class DropboxSyncSimulationTest : SyncSimulationTest() {
+
+    override val seeds = 300
+
+    override fun TestScope.cloudOf(seed: Int) = DropboxCloud(StandardTestDispatcher(testScheduler), logger = {}, faults = Random(-seed))
 }
 
 /**

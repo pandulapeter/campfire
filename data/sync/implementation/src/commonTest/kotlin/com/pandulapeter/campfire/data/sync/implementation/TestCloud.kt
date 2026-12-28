@@ -44,6 +44,13 @@ internal interface TestCloud {
     val isReentrant: Boolean
 
     /**
+     * Whether any request may hold back every other call of its device's, as Dropbox's do once a rate limit has the provider
+     * send one at a time. Then not even a stop may come from inside a request of the device's own run, as it may over
+     * Google Drive's, whose locked requests a stop never meets.
+     */
+    val sendsOneAtATime: Boolean get() = false
+
+    /**
      * Whether a new process of the app may list the folder older than what the device wrote before its last one ended,
      * as Google Drive's provider may, whose memory of its own writes ([TestCloud]'s listing faults aside) is the
      * process's. Otherwise a listing is never older than the device's last run, as `SyncFolder.list` promises.
@@ -109,6 +116,9 @@ internal interface TestCloud {
      * a second live file where the provider resolves names into one, and what that hides.
      */
     fun settledProblems(): List<String> = emptyList()
+
+    /** Whether the link of [entry], whose copy is in the folder, serves that copy, for a service that gives every new file another. */
+    fun serves(entry: SharedLinksEntry) = true
 
     /**
      * The service deleting for good what its history of deleted files holds, as a trash's purge does: false for one whose

@@ -25,7 +25,6 @@ import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriv
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveRequest
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.httpClient
-import io.ktor.client.plugins.api.createClientPlugin
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -120,21 +119,21 @@ internal class DriveCloud(
     override fun connect(): () -> SyncProvider {
         val device = DriveDevice(tag = "device${devices.size}").also { devices[it.tag] = it }
         val credentials = FakeDriveCredentials()
-        val tagged = createClientPlugin("TestDevice") {
-            onRequest { request, _ -> request.url.parameters.append(DEVICE_PARAMETER, device.tag) }
-        }
         return {
-            DriveDeviceProvider(
+            HookedSyncProvider(
                 cloud = this,
-                device = device,
                 delegate = googleDriveSyncProvider(
                     configuration = CONFIGURATION,
                     credentials = credentials,
                     logger = logger,
                     dispatcher = dispatcher,
                     timeSource = time,
-                    createHttpClient = { drive.httpClient(dispatcher).config { install(tagged) } },
+                    createHttpClient = { drive.httpClient(dispatcher).taggedAs(device.tag) },
                 ),
+                dispatcher = dispatcher,
+                onDownloadDocument = { documentDownloadCount++ },
+                listing = { list -> listing(device, list) },
+                deleting = { deletions, onFinished, delete -> deleting(device, deletions, onFinished, delete) },
             )
         }
     }
@@ -192,7 +191,7 @@ internal class DriveCloud(
     }
 
     /** [list], faulted as [listingFault] asks, which it takes. */
-    suspend fun listing(device: DriveDevice, list: suspend () -> RemoteListing): RemoteListing {
+    private suspend fun listing(device: DriveDevice, list: suspend () -> RemoteListing): RemoteListing {
         device.listingFault = when (val fault = listingFault.also { listingFault = null }) {
             is FakeSyncProvider.ListingFault.Partial -> FaultedListing(lag = 0, hidden = layout().idsWhere(fault.isLeftOut))
             is FakeSyncProvider.ListingFault.Stale -> FaultedListing(
@@ -214,7 +213,7 @@ internal class DriveCloud(
      * trashed as a deletion now, not as an edit's old version, nor taken back out as one changed meanwhile. The refused
      * ones are told to [onFinished] here, the rest by the provider [delete] calls.
      */
-    suspend fun deleting(
+    private suspend fun deleting(
         device: DriveDevice,
         deletions: List<RemoteDeletion>,
         onFinished: suspend (count: Int) -> Unit,
@@ -244,16 +243,16 @@ internal class DriveCloud(
     }
 
     /** What one device's process holds of its network: a listing's faults, a batch deletion under way, and whether it is offline. */
-    class DriveDevice(val tag: String) {
+    private class DriveDevice(val tag: String) {
         var isOffline = false
         var listingFault: FaultedListing? = null
         var deletion: DeletionBatch? = null
     }
 
-    class FaultedListing(val lag: Int, val hidden: Set<String>)
+    private class FaultedListing(val lag: Int, val hidden: Set<String>)
 
     /** A batch deletion of the files [targets] names by id, paused before its trash request number [pausesAfter]. */
-    inner class DeletionBatch(
+    private inner class DeletionBatch(
         private val targets: Map<String, SyncKey>,
         private var pausesAfter: Int?,
         private val during: (suspend () -> Unit)?,
@@ -277,8 +276,6 @@ internal class DriveCloud(
     }
 
     private companion object {
-        const val DEVICE_PARAMETER = "testDevice"
-
         val CONFIGURATION = GoogleDriveConfiguration(
             clientId = "test-client",
             clientSecret = null,

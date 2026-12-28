@@ -11,10 +11,10 @@ plugins {
     id("campfire-library")
 }
 
-// Stand-ins for the services sync reaches, for the tests of any module that syncs: an in-memory Google Drive answering
-// its REST calls. Never a dependency of main code. It knows nothing of Campfire's own modules beyond what the sync
+// Stand-ins for the services sync reaches, for the tests of any module that syncs: an in-memory Google Drive and an
+// in-memory Dropbox, each answering its HTTP calls. Never a dependency of main code. It knows nothing of Campfire's own modules beyond what the sync
 // library extraction moves into its api (documentation/plans/sync-library-extraction.md), so it moves whole beside the
-// Drive provider.
+// providers.
 
 kotlin {
     sourceSets {

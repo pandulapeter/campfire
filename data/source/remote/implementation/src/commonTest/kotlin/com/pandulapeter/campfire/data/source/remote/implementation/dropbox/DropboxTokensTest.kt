@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkExceptio
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.StoredSyncCredentials
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.connectedCredentials
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropbox
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.http.HttpHeaders
@@ -31,6 +32,17 @@ import kotlin.test.assertNull
  * of an authorization code. The rules every OAuth connection shares are `OAuthTokensTest`'s.
  */
 class DropboxTokensTest {
+
+    @Test
+    fun `a token that expired early is renewed and the refused request sent again with it`() = runTest {
+        val dropbox = FakeDropbox()
+        val provider = providerOf(dropbox)
+        dropbox.write("/songs/song.cho", byteArrayOf(1))
+        dropbox.expireTokens()
+
+        assertEquals(listOf("song.cho"), provider.list().files.map { it.name })
+        assertEquals(listOf("files/list_folder", "oauth2/token", "files/list_folder"), dropbox.requests.map { it.call })
+    }
 
     @Test
     fun `an expired token is renewed at Dropbox’s token endpoint with the app key before the first request`() = runTest {

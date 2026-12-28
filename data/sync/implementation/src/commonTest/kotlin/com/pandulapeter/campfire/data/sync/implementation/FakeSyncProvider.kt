@@ -42,9 +42,7 @@ import kotlinx.coroutines.flow.first
  * listing answers, which is where a test makes the whole run fail. [sizes] lets a listing, and the download limit,
  * see a large file without the test allocating it. [account] is who the service says is connected, which is what a
  * repository test restores the connection from. [ignoresCase] makes it a service like Dropbox, which takes two names
- * that differ only by case or Unicode form for one file. [resolvesListedNames] makes it a service with exact names
- * whose provider resolves a request through the spellings its last listing (and its own uploads since) named, as
- * [SyncProvider] asks of a provider for such a service. [listCount] is how many passes a run made, [downloadCounts]
+ * that differ only by case or Unicode form for one file. [listCount] is how many passes a run made, [downloadCounts]
  * how many times each file was fetched and [deleteCalls] what each deletion request asked for; the names in
  * [refusedDeletions] are answered as refused. A deletion whose expected revision is no longer the file's leaves the
  * file and reports nothing, as Dropbox does, and [onDelete] runs before deletions answer, which is where a test edits a
@@ -66,14 +64,10 @@ internal class FakeSyncProvider(
     var onUpload: suspend (SyncKey) -> Unit = {},
     private val account: SyncAccount? = null,
     private val ignoresCase: Boolean = false,
-    private val resolvesListedNames: Boolean = false,
     override val confirmsAbsences: Boolean = false,
     override val id: SyncProviderId = SyncProviderId.DROPBOX,
     override val redirect: OAuthRedirectConfiguration? = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
 ) : SyncProvider {
-
-    /** The provider's own map from a folded name to the spelling the folder holds, for [resolvesListedNames]. */
-    private val listedSpellings = mutableMapOf<SyncKey, SyncKey>()
 
     var listCount = 0
 
@@ -192,9 +186,7 @@ internal class FakeSyncProvider(
                 size = file.first.size.toLong(),
             )
         },
-        // The provider's own map of names comes from the folder as it is even where the listing does not: a fault here is
-        // what the engine is told, while resolving a name is the provider's business, which a provider must get right.
-        files = folder.files.also { listCount++ }.also { rememberListedSpellings(files) }.map { (key, file) ->
+        files = folder.files.also { listCount++ }.map { (key, file) ->
             remoteFile(key, file.first, file.second)
         },
     )
@@ -257,22 +249,12 @@ internal class FakeSyncProvider(
 
     override fun contentHashOf(bytes: ByteArray) = localContentHash(bytes)
 
-    private fun rememberListedSpellings(listed: Map<SyncKey, *>) {
-        listedSpellings.clear()
-        listed.keys.forEach { listedSpellings[it.foldedForResolving()] = it }
+    /** Where a request lands: on a service that ignores case and Unicode form, the file under any spelling of the name. */
+    private fun stored(key: SyncKey) = if (ignoresCase) {
+        files.keys.firstOrNull { it.kind == key.kind && LibraryFiles.isSameLibraryName(it.name, key.name) } ?: key
+    } else {
+        key
     }
-
-    /**
-     * Where a request lands: on a service that ignores case and Unicode form, the stored spelling of the name, as
-     * Dropbox keeps it; through [resolvesListedNames], the spelling the provider last saw for it.
-     */
-    private fun stored(key: SyncKey) = when {
-        ignoresCase -> files.keys.firstOrNull { it.kind == key.kind && LibraryFiles.isSameLibraryName(it.name, key.name) } ?: key
-        resolvesListedNames -> listedSpellings[key.foldedForResolving()] ?: key
-        else -> key
-    }
-
-    private fun SyncKey.foldedForResolving() = copy(name = LibraryFiles.identityKey(name))
 
     override suspend fun upload(
         kind: SyncCollection,
@@ -286,9 +268,10 @@ internal class FakeSyncProvider(
         if (isConflict(files[target]?.second, expectedRevision)) return RemoteWriteResult.Conflict
         recordHistory()
         val revision = "r${nextRevision++}"
-        files[target] = bytes to revision
-        if (resolvesListedNames) listedSpellings[target.foldedForResolving()] = target
-        feed.value += target.path
+        // Dropbox gives the file the spelling of the upload.
+        files -= target
+        files[key] = bytes to revision
+        feed.value += key.path
         return RemoteWriteResult.Written(revision)
     }
 
@@ -307,7 +290,6 @@ internal class FakeSyncProvider(
                     deletedFiles[target] = bytes
                     onDeleted(target)
                 }
-                listedSpellings -= target.foldedForResolving()
                 feed.value += target.path
             }
             onFinished(1)
