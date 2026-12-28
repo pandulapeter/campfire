@@ -118,9 +118,14 @@ and the output above are its groundwork, the rest is its own work:
 - Android, iOS, and the web.
 - Input beyond learning: a device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to
   the device it came from.
-- A number per setlist entry, a second value (scene or snapshot), messages per section or on leaving a song, recipes written
-  freely, and importing a device's own song list.
+- A number per setlist entry, a second value (scene or snapshot), messages per section or on leaving a song, and recipes
+  written freely.
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
+
+## Not planned
+
+- A link to a device's own song list, as Korg's SongBook has (the owner's ruling): Campfire is where the songs are, and a
+  device only gets told which of its sounds belongs to one.
 
 ## Still open
 
