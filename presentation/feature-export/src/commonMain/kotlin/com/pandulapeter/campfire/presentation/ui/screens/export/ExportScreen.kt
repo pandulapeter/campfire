@@ -226,7 +226,7 @@ internal fun ExportScreen(
                     pageCount = snapshot.pages.size,
                     isShare = request == ExportRequest.SHARE,
                 ) { sink, onPage ->
-                    newRenderer().pdf(snapshot, state.source!!.title, sink = sink, drawingContext = Dispatchers.Main, onPage = onPage)
+                    newRenderer().pdf(snapshot, titledSource!!.title, sink = sink, drawingContext = Dispatchers.Main, onPage = onPage)
                 }
             }
         }

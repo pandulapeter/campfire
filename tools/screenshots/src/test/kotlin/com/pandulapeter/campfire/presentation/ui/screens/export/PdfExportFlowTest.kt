@@ -69,6 +69,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_tags
 import com.pandulapeter.campfire.presentation.resources.songs_select_multiple
 import com.pandulapeter.campfire.presentation.resources.songs_selection_actions
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -116,6 +117,20 @@ internal class PdfExportFlowTest {
         assertTrue(lines.any { A_TUNE_LYRIC in it }, "No lyrics in $lines")
         // A letter and its combining accent share one box, which the file maps as one piece of text.
         assertTrue(lines.any { A_TUNE_ACCENTED in Normalizer.normalize(it, Normalizer.Form.NFD) }, "No accented lyric in $lines")
+    }
+
+    @Test
+    fun `a PDF of several songs is titled with how many it holds`() = runAppTest(window = TestWindow.DESKTOP, setlists = listOf(TWO_SONGS)) {
+        val songs = viewModel.libraryState.allSongs.value.take(2)
+        assertEquals(2, songs.size)
+        runOnIdle { viewModel.dialogHost.setVisibleDialog(DialogType.Export(songs = songs)) }
+        awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        awaitNode(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
+        val title = "2 songs".map { "%04x".format(it.code) }.joinToString("")
+        assertTrue("/Title <FEFF$title>" in savedFiles.values.single().toString(Charsets.ISO_8859_1), "The document's title is not its count of songs.")
     }
 
     @Test
