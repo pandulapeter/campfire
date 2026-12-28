@@ -22,6 +22,9 @@ import com.pandulapeter.campfire.midi.api.model.MidiTarget
  */
 public interface Midi {
 
+    /** Whether this platform can send at all, known without asking the system: where it cannot, nothing of MIDI is shown. */
+    public val isSupported: Boolean
+
     /** The outputs there are now, or null where the system has not answered for two seconds. */
     public suspend fun outputs(): MidiListing?
 

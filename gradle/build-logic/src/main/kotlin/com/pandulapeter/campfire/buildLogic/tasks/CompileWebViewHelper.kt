@@ -9,24 +9,15 @@
  */
 package com.pandulapeter.campfire.buildLogic.tasks
 
-import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.PathSensitive
-import org.gradle.api.tasks.PathSensitivity
-import org.gradle.api.tasks.TaskAction
-import org.gradle.process.ExecOperations
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.URI
 import java.security.MessageDigest
 import java.util.zip.ZipFile
-import javax.inject.Inject
 
 /**
  * Compiles the desktop's web view helper (`campfirewebview`, the JNI library `NativeWebView.kt` in
@@ -34,34 +25,10 @@ import javax.inject.Inject
  * Objective-C over WebKit with the Command Line Tools' clang on macOS, C++ over WebView2 with MSVC on Windows (its
  * loader linked in statically from the pinned WebView2 SDK, fetched from NuGet and checked against its SHA-256), and C on
  * Linux, which reaches WebKitGTK through `dlopen` and so needs nothing but a C compiler.
- *
- * Where the host has no such compiler the task writes nothing and says so: a fresh clone still builds and runs every
- * platform, and that build only cannot read pages. A compiler that is there and fails fails the build, and so does a
- * missing one where [required] (the workflows), so that no release goes out without the helper.
  */
-abstract class CompileWebViewHelper : DefaultTask() {
-
-    @get:Inject
-    abstract val execOperations: ExecOperations
-
-    /** The `native/` folder, with a `macos`, `windows`, and `linux` folder in it. */
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val sources: DirectoryProperty
-
-    /** The JDK whose `include` folder has the JNI headers: the one the app is packaged with. */
-    @get:Input
-    abstract val javaHome: Property<String>
-
-    /** `macos`, `windows`, or `linux`, and the host's `os.arch`, which decide what is built. */
-    @get:Input
-    abstract val hostSystem: Property<String>
-
-    @get:Input
-    abstract val hostArchitecture: Property<String>
-
-    @get:Input
-    abstract val required: Property<Boolean>
+abstract class CompileWebViewHelper : CompileNativeHelper(
+    missingHelper = "No web view helper is built, so this build cannot read pages",
+) {
 
     @get:Input
     abstract val webView2Version: Property<String>
@@ -73,36 +40,15 @@ abstract class CompileWebViewHelper : DefaultTask() {
     @get:Internal
     abstract val downloadDirectory: DirectoryProperty
 
-    @get:OutputDirectory
-    abstract val outputDirectory: DirectoryProperty
-
-    @TaskAction
-    fun compile() {
-        val output = outputDirectory.get().asFile
-        output.deleteRecursively()
-        output.mkdirs()
-        val include = File(javaHome.get(), "include")
-        val source = sources.get().asFile
-        when (hostSystem.get()) {
-            "macos" -> compileForMac(source.resolve("macos/CampfireWebView.m"), include, output.resolve("libcampfirewebview.dylib"))
-            "linux" -> compileForLinux(source.resolve("linux/CampfireWebView.c"), include, output.resolve("libcampfirewebview.so"))
-            "windows" -> compileForWindows(source.resolve("windows/CampfireWebView.cpp"), include, output.resolve("campfirewebview.dll"))
-            else -> skip("no web view helper is made for ${hostSystem.get()}")
-        }
+    override fun compile(system: String, sources: File, include: File, output: File) = when (system) {
+        "macos" -> compileForMac(sources.resolve("macos/CampfireWebView.m"), include, output.resolve("libcampfirewebview.dylib"))
+        "linux" -> compileForLinux(sources.resolve("linux/CampfireWebView.c"), include, output.resolve("libcampfirewebview.so"))
+        "windows" -> compileForWindows(sources.resolve("windows/CampfireWebView.cpp"), include, output.resolve("campfirewebview.dll"))
+        else -> skip("no web view helper is made for $system")
     }
 
-    private fun compileForMac(source: File, include: File, library: File) {
-        if (!succeeds("xcrun", "--find", "clang")) return skip("the Xcode Command Line Tools are not installed")
-        val architecture = if (hostArchitecture.get() in setOf("aarch64", "arm64")) "arm64" else "x86_64"
-        run(
-            "xcrun", "clang", "-fobjc-arc", "-dynamiclib", "-Os", "-Wall", "-Werror",
-            // The app's own minimum (minimumSystemVersion in :app:desktop).
-            "-mmacosx-version-min=12.0", "-arch", architecture,
-            "-I${include.path}", "-I${include.resolve("darwin").path}",
-            "-framework", "Foundation", "-framework", "WebKit",
-            "-Wl,-S,-x", "-o", library.path, source.path,
-        )
-    }
+    private fun compileForMac(source: File, include: File, library: File) =
+        compileWithClang(source, include, library, "-fobjc-arc", "-framework", "Foundation", "-framework", "WebKit")
 
     private fun compileForLinux(source: File, include: File, library: File) {
         if (!succeeds("cc", "--version")) return skip("there is no C compiler (cc)")
@@ -114,44 +60,17 @@ abstract class CompileWebViewHelper : DefaultTask() {
     }
 
     private fun compileForWindows(source: File, include: File, library: File) {
-        if (hostArchitecture.get() !in setOf("amd64", "x86_64")) return skip("only x64 Windows gets a web view helper")
-        val vcvars = visualStudioEnvironmentScript() ?: return skip("Visual Studio's C++ tools (MSVC) are not installed")
-        val sdk = webView2Sdk()
-        val work = temporaryDir.resolve("windows").apply {
-            deleteRecursively()
-            mkdirs()
-        }
-        // cl needs the environment vcvars64.bat sets up, which only lives as long as the cmd that called it.
-        val script = work.resolve("compile.cmd")
-        script.writeText(
-            listOf(
-                "@echo off",
-                "call \"${vcvars.path}\" >nul || exit /b 1",
-                // The objects land in the working folder, never next to the sources.
-                "cd /d \"${work.path}\"",
-                listOf(
-                    "cl", "/nologo", "/O1", "/MT", "/EHsc", "/std:c++17", "/W3", "/WX", "/LD",
-                    "/I\"${include.path}\"", "/I\"${include.resolve("win32").path}\"", "/I\"${sdk.resolve("include").path}\"",
-                    "\"${source.path}\"", "/Fe\"${library.path}\"",
-                    "/link", "\"${sdk.resolve("WebView2LoaderStatic.lib").path}\"",
-                    "ole32.lib", "oleaut32.lib", "user32.lib", "advapi32.lib", "shell32.lib", "version.lib",
-                ).joinToString(" "),
-            ).joinToString("\r\n", postfix = "\r\n"),
+        val sdk = lazy { webView2Sdk() }
+        compileWithMsvc(
+            source = source,
+            include = include,
+            library = library,
+            compilerOptions = { listOf("/EHsc", "/std:c++17", "/I\"${sdk.value.resolve("include").path}\"") },
+            libraries = {
+                listOf("\"${sdk.value.resolve("WebView2LoaderStatic.lib").path}\"") +
+                    listOf("ole32.lib", "oleaut32.lib", "user32.lib", "advapi32.lib", "shell32.lib", "version.lib")
+            },
         )
-        run("cmd", "/c", script.path)
-        // The linker leaves an import library and an export file beside the DLL, which nothing loads.
-        library.parentFile.listFiles { file -> file.extension in setOf("lib", "exp") }.orEmpty().forEach { it.delete() }
-    }
-
-    /** vcvars64.bat of the newest Visual Studio (Build Tools included) that has the x64 C++ tools, found by vswhere. */
-    private fun visualStudioEnvironmentScript(): File? {
-        val programFiles = System.getenv("ProgramFiles(x86)") ?: return null
-        val vswhere = File(programFiles, "Microsoft Visual Studio/Installer/vswhere.exe").takeIf { it.isFile } ?: return null
-        val path = output(
-            vswhere.path, "-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-            "-find", "VC\\Auxiliary\\Build\\vcvars64.bat",
-        )?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim()
-        return path?.let(::File)?.takeIf { it.isFile }
     }
 
     /**
@@ -185,31 +104,5 @@ abstract class CompileWebViewHelper : DefaultTask() {
         }
         nupkg.delete()
         return unpacked
-    }
-
-    private fun skip(reason: String) {
-        val message = "No web view helper is built, so this build cannot read pages: $reason."
-        if (required.get()) throw GradleException(message)
-        logger.warn(message)
-    }
-
-    private fun succeeds(vararg command: String) = output(*command) != null
-
-    /** What [command] prints, or null where it cannot be started or fails. */
-    private fun output(vararg command: String): String? = try {
-        val stream = ByteArrayOutputStream()
-        val result = execOperations.exec {
-            commandLine(*command)
-            standardOutput = stream
-            errorOutput = ByteArrayOutputStream()
-            isIgnoreExitValue = true
-        }
-        if (result.exitValue == 0) stream.toString() else null
-    } catch (_: Exception) {
-        null
-    }
-
-    private fun run(vararg command: String) {
-        execOperations.exec { commandLine(*command) }
     }
 }

@@ -9,9 +9,9 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 2
-below** (1, what decides how to send, is done). This is written to be picked up by a session that has read nothing else:
-what is built is described where it is, and only what is still to do is here.
+**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3
+below**, and 2 has what is left to prove of the native library. This is written to be picked up by a session that has
+read nothing else: what is built is described where it is, and only what is still to do is here.
 
 ## Goal
 
@@ -37,39 +37,33 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
   open, send, close. Above it is `Midi`, what the app calls: `outputs()`, and `send(sender, target, steps)`, answered
   with a `MidiSending`. `MidiTarget` is an output as it was picked (what "What is stored" keeps on this installation), and
   its `findIn` tells the sheet and Settings whether it is connected.
-- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, tested on virtual time over the
-  simulator. Nothing builds one yet: no Koin module, and no `MidiPorts` of a real system.
+  `Midi.isSupported` says whether the platform can send (the desktop on macOS and Windows), and so whether the page is
+  there.
+- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and `DesktopMidiPorts` over the
+  native helper. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's graph): a UI test overrides `MidiPorts`
+  with the simulator, and `offlineDefinitions` (`app/di`) with none.
+- **`./gradlew :libs:midi:implementation:simulateMidiDevice --args="korg"`** (or `stomp`, `synth`) stands a simulated
+  device behind an output of the system, so that the real app can be tried with no hardware.
 - **`:libs:midi:testing`**: `SimulatedMidiPorts`, a system with simulated devices (`KorgPa`, `HxStompXl`, `BankedSynth`)
   and everything that can go wrong with one.
 
 ## Order of work
 
-### 2. The native library
+### 2. The native library: Windows is still to be proven
 
-`MidiPorts` on the desktop, as "The platforms" says: macOS first, then Windows on the owner's Windows machine. Where the
-platform cannot send, the app has to know it without asking (a property of `Midi`, still to be added), since the page is
-then not there.
+Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages, and
+is noticed as it comes and goes). The Windows code has only been compiled against WinMM's headers with another compiler, so
+until these are done nothing says that it works; step 3 can be built meanwhile:
 
-- **Wiring**: a Koin module in `:libs:midi:implementation` (as `MetronomeImpl` builds its engine), named in `app/di`.
-  `MidiSender`'s `driver` dispatcher blocks for good on a hung call, so it needs a daemon thread to spare for each: a
-  cached pool of daemon threads, or a view of `Dispatchers.IO` with a limit of its own, never `Dispatchers.Default`.
-- **Tried on virtual time only so far**: one test here has to block a real thread and see another output still sent to.
-- **To check on macOS**: whether a device keeps its unique ID on another USB port. `MidiTarget` finds an output by its ID
-  alone (a choice of the session that built it, not the owner's), so if it does not, the device has to be picked again
-  after each move, and that choice is worth another look.
-
-The definition reaching the system is replaced in the UI tests and the screen tour, as `loadOfflineDefinitions` does for
-the network (`app/di`).
-
-- **macOS test**: create a virtual destination, send, and compare what arrives (worked from a plain JVM by hand;
-  GitHub's runners are untried).
-- **Windows test** matters most, since a fault in native code ends the app: listing, opening, and closing on CI's x64
-  runner. What arrives needs a loopback: GitHub's ARM image is reported to run Windows' new MIDI service, so a probe job
-  tries it, with an x64 JDK under emulation (the helper is built for x64 only). loopMIDI on the owner's machine covers
-  the rest by hand.
-- **A simulated device behind a virtual port**: a Gradle task that lets the real app list one and send to it, the
-  terminal saying what it did. On macOS a virtual destination; on Windows the far end of a loopMIDI cable, read through
-  Java, so that our own code is not checked by itself.
+- **CI's Windows runner**, on the next push: `desktopTest` there builds the helper with MSVC and runs
+  `DesktopMidiPortsTest`, which lists the outputs, asks each to open, and closes it. It shows no arriving byte.
+- **CI's macOS runner** has never made a virtual output for us either: `DesktopMidiPortsTest` there is the first try.
+- **What arrives on Windows** needs a loopback: by hand on the owner's machine with loopMIDI and `simulateMidiDevice` (its
+  KDoc says how), or a probe job on GitHub's ARM image, reported to run Windows' new MIDI service, with an x64 JDK under
+  emulation (the helper is built for x64 only).
+- **To check on macOS with a device**: whether it keeps its unique ID on another USB port. `MidiTarget` finds an output by
+  its ID alone (a choice of the session that built it, not the owner's), so if it does not, the device has to be picked
+  again after each move, and that choice is worth another look.
 
 ### 3. The MIDI page, with Test
 
@@ -186,28 +180,22 @@ program", and "Korg Pa SongBook".
 
 ## The platforms
 
-- **A small native library of the app's own**, not `javax.sound.midi`: list, open, send, close, each with an error code.
-  JNI, built and shipped as the web view helper is: `NativeWebView.kt` and the sources beside it in
-  `:data:source:remote:implementation`, `CompileWebViewHelper` in `gradle/build-logic`, and `collectNativeLibraries` in
-  `app/desktop/build.gradle.kts`. A call may block for good, which `MidiPorts` allows: one blocking call per thread is
-  enough. Java was ruled out by reading its source (21):
+- **A small native library of the app's own** (`NativeMidi`), not `javax.sound.midi`, which was ruled out by reading its
+  source (21):
   - macOS never lists a device connected after launch (JDK-8139153), and its SysEx is broken (JDK-8013365); both open.
   - Windows discards every send error, notices a change of devices only by their count, so it can open the wrong one,
     and sends SysEx with the wrong length (JDK-8074211, fixed in 22), which learning needs.
   - RtMidi (MIT-style) is the fallback if our own code proves troublesome; ktmidi only wraps Java here, and CoreMidi4J
     is stale.
-- **macOS**: CoreMIDI, its client created on a permanent thread running a `CFRunLoop`: without one, a device connected
-  later was never listed (tried on 27.3). Creating it took under 20 ms, but hangs of the MIDI server are reported, so
-  never on the UI thread. The App Store sandbox needs no entitlement (tried on 27.3; older versions are unchecked).
-- **Windows**: WinMM. `midiOutOpen` answers `MMSYSERR_ALLOCATED` for an output another program holds. Never
-  `midiOutReset`, which silences held notes. Output 0 of Java's list is the MIDI Mapper, which is not to be offered. The
-  new MIDI stack (rolling out in Windows 11 since early 2026) keeps WinMM working and lets programs share an output; its
+- **macOS**: the App Store sandbox needs no entitlement (tried on 27.3; older versions are unchecked).
+- **Windows**: WinMM, whose helper sends no SysEx yet (`midiOutLongMsg`), which learning needs. The new MIDI stack (rolling out in Windows 11 since early 2026) keeps WinMM working and lets programs share an output; its
   own API is still a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February
   2026), and a "2- " that climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which
   is worth a line in the help. A Helix needs Line 6's driver.
 - **Linux follows**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software outputs too. GitHub's
   runners cannot test it, so it waits for a virtual machine. Until then the page is not there.
-- Nothing native is loaded, and no MIDI client created, before the MIDI page is opened or a device has an output.
+- Nothing native is loaded, and no MIDI client created, before `Midi` is first asked for its outputs or to send: so the
+  app does neither before the MIDI page is opened or a device has an output.
 - **Privacy**: Campfire makes no request, but an output can be a network session the user set up in the system. The root
   `CLAUDE.md` says so with the feature.
 - **Still open**: whether opening and closing the output for each send is quick and safe with real Windows drivers. If

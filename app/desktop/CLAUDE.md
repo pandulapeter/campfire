@@ -140,6 +140,7 @@ only.
     outside the signed bundle on the Mac App Store).
   - The web view helper, compiled for the host. Without the toolchain it is left out with a warning and that build
     cannot read pages; with `CI` set (every workflow) that fails the build instead.
+  - The MIDI helper, likewise, compiled by `:libs:midi:implementation`, whose tests need it too. None on Linux.
 
 ### ProGuard (`proguard-rules.pro`)
 

@@ -34,6 +34,8 @@ internal class MidiSender(
     private val driver: CoroutineDispatcher,
 ) : Midi {
 
+    override val isSupported get() = ports.isSupported
+
     private val confined = dispatcher.limitedParallelism(1)
     private val listing = DriverCalls(scope = scope, confined = confined, driver = driver)
     private val queues = mutableMapOf<Any, OutputQueue>()

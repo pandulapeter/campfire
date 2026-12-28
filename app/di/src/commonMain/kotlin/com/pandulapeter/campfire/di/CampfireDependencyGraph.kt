@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.sync.implementation.DataSyncModule
 import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.implementation.DomainModule
 import com.pandulapeter.campfire.metronome.implementation.MetronomeModule
+import com.pandulapeter.campfire.midi.implementation.MidiModule
 import com.pandulapeter.campfire.presentation.PresentationFoundationModule
 import com.pandulapeter.campfire.presentation.localization.createLanguageState
 import com.pandulapeter.campfire.presentation.ui.PresentationModule
@@ -51,6 +52,7 @@ import org.koin.plugin.module.dsl.startKoin
         DataSyncModule::class,
         DomainModule::class,
         MetronomeModule::class,
+        MidiModule::class,
         PresentationExportModule::class,
         PresentationFoundationModule::class,
         PresentationModule::class,

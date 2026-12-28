@@ -119,7 +119,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   `.github/workflows/`; `ui-test-gaps.yml` daily, failing on a bug it leaves unfixed but never on the API
   credit running out. Each rebases onto main and pushes it (a branch on a conflict) and dispatches `tests.yml`.
 - The desktop's web view helper compiles only for the machine Gradle runs on, so `tests.yml` compiles each operating
-  system's on its own runner; `CI` makes a missing toolchain fail it (`app/desktop/CLAUDE.md`).
+  system's on its own runner; `CI` makes a missing toolchain fail it (`app/desktop/CLAUDE.md`). The MIDI helper needs no
+  step of its own: `desktopTest` compiles it on macOS and Windows.
 - `android-release` is the only run of shrunk Android code before a release. It cannot press a widget's button, so
   `check_reflected_constructors.py` reads R8's `seeds.txt` for every `ActionCallback`'s constructor, which Glance calls
   by reflection. The start checks' links name the demo library's files, so a renamed demo song is renamed in all three

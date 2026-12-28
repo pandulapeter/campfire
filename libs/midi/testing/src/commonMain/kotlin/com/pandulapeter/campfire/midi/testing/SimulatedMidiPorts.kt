@@ -32,6 +32,8 @@ class SimulatedMidiPorts(
     vararg outputs: SimulatedOutput,
 ) : MidiPorts {
 
+    override var isSupported = true
+
     /** Every output there has been, plugged in or not. */
     val outputs = outputs.toMutableList()
 

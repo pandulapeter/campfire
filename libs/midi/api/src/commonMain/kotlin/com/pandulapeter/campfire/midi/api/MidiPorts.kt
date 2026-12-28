@@ -25,6 +25,9 @@ import com.pandulapeter.campfire.midi.api.model.MidiOutput
  */
 public interface MidiPorts {
 
+    /** Whether there can be any outputs on this platform. Answered at once, with nothing asked of the system. */
+    public val isSupported: Boolean
+
     /** The outputs there are now. Asked again before each send, since nothing here says when they change. */
     public suspend fun outputs(): MidiListing
 

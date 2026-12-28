@@ -17,7 +17,7 @@ public interface MidiPort {
 
     /**
      * Hands [message] to the driver, or says why it could not be. Null means it was handed over, never that the device
-     * received it: MIDI has no answer. Once a device is unplugged its port stays dead, plugged in again or not.
+     * received it: MIDI has no answer. Once a device is unplugged its port may stay dead, plugged in again or not.
      */
     public suspend fun send(message: MidiMessage): MidiFailure?
 

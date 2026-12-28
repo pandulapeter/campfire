@@ -38,6 +38,11 @@ import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.data.repository.api.SongDetailsRepository
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
+import com.pandulapeter.campfire.midi.api.MidiPorts
+import com.pandulapeter.campfire.midi.api.model.MidiFailure
+import com.pandulapeter.campfire.midi.api.model.MidiListing
+import com.pandulapeter.campfire.midi.api.model.MidiOpening
+import com.pandulapeter.campfire.midi.api.model.MidiOutput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.koin.dsl.module
@@ -58,7 +63,8 @@ fun disconnectedSyncDefinitionsOffering(providers: List<SyncProviderId>) = modul
 
 /**
  * The rest of what reaches outside, as a device without a network has it: the song details lookup, downloads, pages
- * from links, shared links, and the update check, which the website would otherwise count as a device.
+ * from links, shared links, and the update check, which the website would otherwise count as a device. No MIDI output
+ * either, or a tour would change the sound of whatever is connected.
  */
 val offlineDefinitions = module {
     single<SongDetailsRepository> { OfflineSongDetailsRepository() }
@@ -66,6 +72,7 @@ val offlineDefinitions = module {
     single<PageRepository> { OfflinePageRepository() }
     single<SharedLinksRepository> { OfflineSharedLinksRepository() }
     single<UpdateCheckRepository> { OfflineUpdateCheckRepository() }
+    single<MidiPorts> { NoMidiPorts }
 }
 
 /**
@@ -107,6 +114,15 @@ private class OfflinePageRepository : PageRepository {
     override val canLoadPages = false
 
     override suspend fun load(address: String): LoadedPage = LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE)
+}
+
+/** A system that cannot send MIDI. */
+private object NoMidiPorts : MidiPorts {
+    override val isSupported = false
+
+    override suspend fun outputs(): MidiListing = MidiListing.Found(emptyList())
+
+    override suspend fun open(output: MidiOutput): MidiOpening = MidiOpening.Failed(MidiFailure.Missing)
 }
 
 /** The update check's request, which never reaches the website. */

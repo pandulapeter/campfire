@@ -534,15 +534,6 @@ val extractQuickJsLibrary = tasks.register<Sync>("extractQuickJsLibrary") {
 val compileWebViewHelper = tasks.register<CompileWebViewHelper>("compileWebViewHelper") {
     sources = rootProject.layout.projectDirectory.dir("data/source/remote/implementation/src/desktopMain/native")
     javaHome = toolchainLauncher.map { it.metadata.installationPath.asFile.absolutePath }
-    hostSystem = when {
-        isMacHost -> "macos"
-        isWindowsHost -> "windows"
-        isLinuxHost -> "linux"
-        else -> "other"
-    }
-    hostArchitecture = System.getProperty("os.arch").orEmpty()
-    // Every GitHub runner sets CI, and a release built without the helper would quietly lose reading pages.
-    required = providers.environmentVariable("CI").map { it == "true" }.orElse(false)
     webView2Version = libs.versions.webview2
     // The SHA-256 of that version's NuGet package; a version bump takes it from the package, downloaded once by hand.
     webView2Sha256 = "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4"
@@ -550,10 +541,18 @@ val compileWebViewHelper = tasks.register<CompileWebViewHelper>("compileWebViewH
     outputDirectory = layout.buildDirectory.dir("webViewHelper")
 }
 
-/** The app resources' `common/` folder: QuickJS's library and the web view helper, each where the host has one. */
+/** The library the desktop sends MIDI through, compiled where its tests are (`compileMidiHelper`), or empty on Linux. */
+val midiHelper: Configuration = configurations.create("midiHelper") { isCanBeConsumed = false }
+
+dependencies {
+    midiHelper(project(path = ":libs:midi:implementation", configuration = "midiHelperElements"))
+}
+
+/** The app resources' `common/` folder: QuickJS's library and the web view and MIDI helpers, each where the host has one. */
 val collectNativeLibraries = tasks.register<Sync>("collectNativeLibraries") {
     from(extractQuickJsLibrary)
     from(compileWebViewHelper)
+    from(midiHelper)
     into(layout.buildDirectory.dir("nativeLibraries/common"))
 }
 
