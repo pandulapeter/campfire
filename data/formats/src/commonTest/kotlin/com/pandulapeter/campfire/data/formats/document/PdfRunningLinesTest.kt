@@ -188,6 +188,17 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `a header larger than the text that counts the pages is no title`() = runTest {
+        fun page(number: Int, header: String) = "/F1 12 Tf 1 0 0 1 50 750 Tm ($header) Tj /F1 10 Tf 1 0 0 1 50 700 Tm (A line sung on page $number) Tj 1 0 0 1 50 680 Tm (And one more on page $number) Tj"
+        val headers = listOf<(Int) -> String>({ "Page $it" }, { "Strana $it" }, { "Green River - $it" }, { "Green River - page $it of 14" }, { "Green River $it" }, { "Camp Songbook 2019 $it" })
+        headers.forEach { header ->
+            assertEquals((1..14).map { "A line sung on page $it" }, extract(14) { page(it, header(it)) }.map { it.first() })
+            assertEquals((8..21).map { "A line sung on page $it" }, extract(30) { if (it in 8..21) page(it, header(it)) else "1 0 0 1 50 700 Tm (Another page $it) Tj" }.subList(7, 21).map { it.first() })
+        }
+        assertEquals(listOf("Rowan", "A line sung on page 2", "A line sung on page 3"), extract(3) { page(it, if (it == 1) "Rowan" else "Page $it") }.map { it.first() })
+    }
+
+    @Test
     fun `chords and a call for the chorus ending most pages at one height are no footer`() = runTest {
         listOf("G  D  G", "Chorus", "Repeat chorus").forEach { end ->
             // Six pages of eight share it, then all of them.

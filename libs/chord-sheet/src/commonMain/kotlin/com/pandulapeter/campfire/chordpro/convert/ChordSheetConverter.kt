@@ -335,6 +335,12 @@ public object ChordSheetConverter {
     /** Whether [text] is what a song is made of besides its words: a row of chords, a section's heading, or a field with its value. */
     public fun isSongPart(text: String): Boolean = isChordRow(text) || isHeading(text) || metadata(text) != null
 
+    /**
+     * Whether [text], whose number counts the pages, may name a song all the same: one word that says nothing of a page with
+     * the number right behind it (`Psalm 7`). More words are as likely the name of the document or of a song over its pages.
+     */
+    public fun isCountedTitle(text: String): Boolean = countedTitle.matchEntire(text.trim())?.let { !ChordSheetSongSplit.isPageWord(it.groupValues[1]) } == true
+
     /** Whether [text] is what a song may end in besides its words: a row of chords, or a call for its chorus. */
     public fun isSongEnd(text: String): Boolean = isChordRow(text) || ChordSheetHeadings.parse(text)?.let { it.isRepeat || it.type == "chorus" } == true
 
@@ -456,6 +462,7 @@ public object ChordSheetConverter {
     }
 
     private val embed = Regex("^[0-9]*Embed$")
+    private val countedTitle = Regex("(\\p{L}[\\p{L}\\p{M}'\u2019-]*)\\s+[0-9]+")
 
     /**
      * Where a share count glued to a lyric's last letter or punctuation starts, or null; a sung "we embed" keeps its space.

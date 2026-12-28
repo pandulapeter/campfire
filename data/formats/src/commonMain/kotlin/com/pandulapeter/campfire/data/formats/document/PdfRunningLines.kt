@@ -98,8 +98,8 @@ internal object PdfRunningLines {
         }
     }
 
-    /** Whether [line] is where [page] has its title. A header in type as large stands over the title, and leaves the page one. */
-    private fun isSetAsTitle(line: Line, page: Page) = page.title?.let { abs(it.y - line.y) < 1 } == true && line.text.any(Char::isLetter)
+    /** Whether [line], which counts the pages, names a song where [page] has its title. A header in type as large stands over the title, and leaves the page one. */
+    private fun isSetAsTitle(line: Line, page: Page) = page.title?.let { abs(it.y - line.y) < 1 } == true && ChordSheetConverter.isCountedTitle(line.text)
 
     /** Whether the line is the same on every page of [stretch], its numbers too. */
     private fun isStanding(stretch: List<Int>, lines: Map<Int, Line>) = stretch.map { lines.getValue(it).text.filterNot(Char::isWhitespace).lowercase() }.distinct().size == 1

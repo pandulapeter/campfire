@@ -56,7 +56,7 @@ kept.
   as columns and cut its header apart. One runs on half of the pages, or over a stretch of them, which keeps the first
   of a line naming it (a chapter, a song over its pages). A number in a running line is the same on every page or counts
   the pages, so a heading opening two pages (`Verse 2`, `Verse 6`) stays, and so does one counting the pages in type
-  larger than theirs, no other such line under it (`Psalm 7`, a song a page); a page count is never a bare `1/2`, which a
+  larger than theirs, no other such line under it, in one word that names no page (`Psalm 7`, a song a page); a page count is never a bare `1/2`, which a
   time signature also reads as. A page number is known above the margin too where the lowest lines of half the pages
   count them, and a header or footer in a wide margin where half of the pages share its baseline and few differ in its
   words: names that do (a song a page) are titles, and chords or a call for the chorus end the songs there.

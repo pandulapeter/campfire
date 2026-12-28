@@ -232,6 +232,9 @@ internal object ChordSheetSongSplit {
         return (lead.line.line.isHeading || profile.isLarger(size(lead.line.line))) && comparableWords(lead.line.text) == comparableWords(title.line.text) && above.asSequence().filter { it.text.isNotBlank() }.take(FEWEST_LINES_BETWEEN).count() == FEWEST_LINES_BETWEEN
     }
 
+    /** Whether [word] is what a page's number is printed behind (`Page 3`). */
+    fun isPageWord(word: String) = word.lowercase() in pageWords
+
     /** Whether [text] only says that the song goes on over the page (`(cont.)`). */
     private fun isContinuation(text: String) = text.startsWith('(') && text.endsWith(')') && comparableWords(text).let { words -> words.isNotEmpty() && words.all { it in continuationWords } }
 
@@ -265,8 +268,8 @@ internal object ChordSheetSongSplit {
     /** How many printed lines stand between two songs of one title, for the second to be another. */
     private const val FEWEST_LINES_BETWEEN = 4
 
-    private val continuationWords = setOf(
-        "cont", "contd", "continued", "continuation", "continua", "page", "p", "pg",
-        "folyt", "folytatás", "oldal", "fortsetzung", "seite", "suite", "continuare", "pagina", "página",
+    private val pageWords = setOf(
+        "page", "p", "pg", "oldal", "seite", "pagina", "página", "pagină", "strana", "strona", "bladzijde", "сторінка", "σελίδα", "עמוד", "صفحه",
     )
+    private val continuationWords = pageWords + setOf("cont", "contd", "continued", "continuation", "continua", "folyt", "folytatás", "fortsetzung", "suite", "continuare")
 }
