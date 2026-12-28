@@ -34,9 +34,9 @@ where the platform's keys are complete (the module's `CLAUDE.md`).
   not tried: else a deleted song would come back, and one deleted while another device edited it (the edit a new file
   replacing nothing) would take the name from the edit, being older. A file the user restores by hand from Drive's trash
   is not told apart, and stays deleted.
-- **Two live versions of a folder document with a merge** (`FolderDocumentMerges`, the engine's: `shared-links.json`
-  alone) are merged, never one trashed (the owner's ruling): two library folders each written by devices that saw only
-  their own both hold current shares. Only a full `list` merges (`DriveDocumentMerger`): the kept version gets a new
+- **Two live versions of a folder document with a merge** (`FolderDocumentMerges`, the engine's: the shared
+  links and the followed ones) are merged, never one trashed (the owner's ruling): two library folders each written by
+  devices that saw only their own both hold current links. Only a full `list` merges (`DriveDocumentMerger`): the kept version gets a new
   version holding the others, marked `merged=<ids>` (carried on by its edits), which the listing orders before the
   versions it names; a version is trashed only once the kept one is read to hold all of it, so a mark only orders. Two
   versions written from one (both replacing it, or both new) are a race, not two lists: the later writer's look again
