@@ -247,7 +247,8 @@ class BackingSession(
      * are none of the song's, gives way to the song started there.
      */
     fun playFrom(startBar: Int) {
-        if (player.isPlaying.value && player.loop.value?.onlyTab != null) player.stop()
+        // The source rather than the loop, which is not there yet while the tab is still being arranged.
+        if (player.isPlaying.value && player.source?.onlyTab != null) player.stop()
         if (player.isPlaying.value) return player.moveTo(startBar)
         val text = draft.text.value ?: return
         player.start(sourceOf(text), startBar = startBar, isClickHeard = isClickHeard)

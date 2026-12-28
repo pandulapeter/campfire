@@ -9,16 +9,20 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.grid.TuneNote
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.model.TabTuning
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -145,6 +149,27 @@ class BackingSessionTest {
         assertEquals(songOf("bass", "kick"), arranged.last().text)
     }
 
+    @Test
+    fun `a section played while a tab’s own loop is still being arranged plays the song from there`() = runTest(UnconfinedTestDispatcher()) {
+        val arranged = mutableListOf<BackingSource>()
+        val session = fieldSession(opened = songOf("bass"), tabsOf = { guitar }, arrange = { source, _, _ ->
+            arranged += source
+            awaitCancellation()
+        })
+        session.playTab(environment = 0)
+        session.playFrom(startBar = 1)
+        assertEquals(listOf(0, null), arranged.map { it.onlyTab })
+    }
+
+    private val guitar = TabPlayer(
+        selectors = listOf("guitar"),
+        tuning = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)),
+        hidesTabs = false,
+        assumedTuning = { _, _ -> null },
+        stringName = { it.toString() },
+        notation = ChordNotation.STANDARD,
+    )
+
     private fun songOf(vararg instruments: String, styleName: String = "Rock") = (
         listOf("{title: Song}", "{x_campfire_style: $styleName}", "{x_campfire_start_of_style: label=\"$styleName\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +
@@ -161,6 +186,7 @@ class BackingSessionTest {
 
     private fun TestScope.fieldSession(
         opened: String,
+        tabsOf: () -> TabPlayer? = { null },
         storedWrite: (StoredBackingDraft) -> Unit = {},
         tunesOf: () -> Map<Int, PlayableTune> = { emptyMap() },
         arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop? = ::backingLoopOf,
@@ -186,6 +212,7 @@ class BackingSessionTest {
             arrange = arrange,
             onNothingToPlay = {},
         ),
+        tabsOf = tabsOf,
         tunesOf = tunesOf,
     )
 }
