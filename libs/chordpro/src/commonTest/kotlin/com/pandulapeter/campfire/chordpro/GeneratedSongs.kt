@@ -19,13 +19,14 @@ internal fun forEachGeneratedSong(seeds: IntRange, iterations: Int, generate: Ra
         val lines = random.generate()
         if (!lines.passes(check)) {
             val shrunk = lines.shrunk(check)
-            val message = runCatching { check(shrunk.joinToString("\n")) }.exceptionOrNull()?.message
-            fail("Seed $seed, iteration $iteration, shrunk to:\n${shrunk.joinToString("\n")}\n---\n$message")
+            val failure = runCatching { check(shrunk.joinToString("\n")) }.exceptionOrNull()
+            fail("Seed $seed, iteration $iteration, shrunk to:\n${shrunk.joinToString("\n")}\n---\n$failure", failure)
         }
     }
 }
 
-private fun List<String>.passes(check: (String) -> Unit) = runCatching { check(joinToString("\n")) }.exceptionOrNull() !is AssertionError
+/** Whether [check] ends on this text without throwing: a crash of the code under test is a failure as a wrong answer is. */
+private fun List<String>.passes(check: (String) -> Unit) = runCatching { check(joinToString("\n")) }.isSuccess
 
 private fun List<String>.shrunk(check: (String) -> Unit): List<String> {
     var current = this
