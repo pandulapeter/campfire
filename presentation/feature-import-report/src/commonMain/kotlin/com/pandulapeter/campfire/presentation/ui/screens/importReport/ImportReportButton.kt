@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -137,8 +138,9 @@ private fun ImportReportStageButton(
                 containerColor = containerColor,
                 contentColor = contentColor,
                 icon = { Icon(painter = painterResource(Res.drawable.ic_import), contentDescription = null) },
-                // The count changes with every tick, the button growing or shrinking to it as it crossfades.
-                text = { CrossfadedText(text = label) },
+                // The count changes with every tick, the button growing or shrinking to it as it crossfades. Large text
+                // wraps it, which the padding keeps off the button's edges.
+                text = { CrossfadedText(modifier = Modifier.padding(vertical = 8.dp), text = label) },
             )
         }
 

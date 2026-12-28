@@ -218,7 +218,7 @@ fun ImportReportScreen(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(contentPadding.only(bottom = true, extraBottom = 16.dp))
-                    .padding(end = 16.dp),
+                    .padding(horizontal = 16.dp),
                 report = shown,
                 importCount = importCount,
                 isImportEnabled = !isAddingToReview,

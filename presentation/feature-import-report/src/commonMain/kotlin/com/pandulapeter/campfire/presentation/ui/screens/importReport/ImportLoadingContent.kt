@@ -14,6 +14,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +64,7 @@ internal fun ImportLoadingContent(
     progress?.let { lastProgress = it }
     val shown = lastProgress ?: ImportProgress(initialPhase)
     Column(
-        modifier = Modifier.widthIn(max = PROGRESS_MAX_WIDTH).fillMaxWidth().padding(24.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState()).widthIn(max = PROGRESS_MAX_WIDTH).fillMaxWidth().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

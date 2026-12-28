@@ -90,6 +90,17 @@ internal class ImportReviewTest {
     }
 
     @Test
+    fun `Import keeps clear of both edges of a narrow window when large text wraps it`() = runAppTest(
+        window = TestWindow.PHONE,
+        appearance = TestAppearance(language = AppLanguage.GERMAN, textScale = 2f),
+        pickedFiles = listOf(archive),
+    ) {
+        startImport()
+        val button = onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).fetchSemanticsNode().boundsInRoot
+        assertTrue(button.left >= 16f && button.right <= TestWindow.PHONE.width.value - 16f, "Import stands from ${button.left} to ${button.right}.")
+    }
+
+    @Test
     fun `every tick box of the review says what it ticks`() = runAppTest(pickedFiles = listOf(archive)) {
         startImport()
         val boxes = onAllNodes(isToggleable()).fetchSemanticsNodes()
