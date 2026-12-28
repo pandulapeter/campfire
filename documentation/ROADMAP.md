@@ -23,8 +23,9 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
-  their make. A song has a number per device, and the device's setup turns it into messages. macOS and Windows
-  first, then learning the message a device sends, the song's tempo, a footswitch turning Campfire's pages, and Linux.
+  their make. A song has a number per device, and the device's setup turns it into messages. Started: the messages
+  and a simulator of devices are in `libs/midi`. macOS and Windows first, then learning the message a device sends, the
+  song's tempo, a footswitch turning Campfire's pages, and Linux.
   Plan: [midi-output.md](plans/midi-output.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
@@ -33,6 +34,19 @@ What's planned for Campfire, grouped by area.
 
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
+- **`FakeDropbox`, a Dropbox for the tests**: an in-memory Dropbox answering its HTTP calls, as `FakeDrive` answers Google
+  Drive's (`:data:source:remote:testing`), so that whole syncs of several devices run through the real Dropbox provider.
+  Now nothing does: `FakeSyncProvider` stands in for the provider itself, and the provider's own tests (`dropbox/Dropbox*Test`
+  in `:data:source:remote:implementation`) script each answer by hand.
+  - The provider is built over a mock client through `dropboxSyncProvider`, never its internals. The calls to answer are the
+    addresses in its `dropbox` package: tokens, listing with a cursor, the long poll, upload, download, metadata, the two
+    deletions, revisions and restoring, and shared links. An unknown one fails the test.
+  - Its knobs are the faults Dropbox can have: a rate limit, a revision conflict, an expired cursor, an expired token, an
+    answer lost after the write landed, and names that differ only by case.
+  - It is done when a `DropboxCloud` beside `DriveCloud` runs `TwoDeviceSyncTest` and `SyncSimulationTest` on it. Then see which
+    scripted tests, and which parts of `FakeSyncProvider`, it makes needless.
+  - Its answers should be Dropbox's own, recorded with the sync test account (ask the owner), or checked against its documentation and marked
+    so. No plan yet: write one first if it grows past this.
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
   app-agnostic `:libs:sync:*` modules, so later apps (a diary, a notes app) could share it and a new provider would be
   one library module. Parked until a second app is being built.
