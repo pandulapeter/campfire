@@ -130,13 +130,13 @@ internal object ChordSheetDefinitions {
     private const val FRETS = "[0-9xX]{6}|(?:(?:[0-9]{1,2}|[xX])[\\s.-]+){3,5}(?:[0-9]{1,2}|[xX])"
     private val separator = Regex("[\\s.-]+")
     private val sixFrets = Regex("[0-9xX]{6}")
-    private val named = Regex("(\\S+?)\\s*[=:]?\\s*(?:[(\\[]($FRETS)[)\\]]|([0-9xX]{6}))(?![\\p{L}\\p{N}])")
+    private val named = Regex("(\\S+?)(?:\\s*[=:])?\\s*(?:[(\\[]($FRETS)[)\\]]|([0-9xX]{6}))(?![\\p{L}\\p{N}])")
 
     /** The word before another way to play the chord, in the languages of the app. */
     private const val OR = "or|oder|ou|o|of|vagy|lub|albo|nebo|alebo|sau|\u0430\u0431\u043e|\u03ae"
 
-    /** Dashes lead to the frets from their first one only: read from each of a long run, they take the square of its length. */
+    /** A run of dashes is read from its first one only, and one of spaces once, before a sign or without one: a long run would take the square of its length. */
     private val pattern = Regex(
-        "^(\\S+?)\\s*(?:[=:]|(?<!-)-+>?|\u2192)?\\s*\\(?($FRETS)\\)?(?:\\s+(?:$OR)\\s.*)?$",
+        "^(\\S+?)(?:\\s*(?:[=:]|(?<!-)-+>?|\u2192))?\\s*\\(?($FRETS)\\)?(?:\\s+(?:$OR)\\s.*)?$",
     )
 }

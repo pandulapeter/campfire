@@ -101,8 +101,8 @@ class ChordSheetDefinitionsTest {
     }
 
     @Test
-    fun `a long run of dashes is told from a shape in proportion to its length`() {
-        for (end in listOf("x", "1")) assertTakesTimeInProportion(wholeSize = 16_000, inputOf = { size -> "green" + "-".repeat(size) + end }) { val _ = ChordSheetDefinitions.isShape(it) }
+    fun `a long run of dashes or spaces is told from a shape in proportion to its length`() {
+        for ((run, end) in listOf("-" to "x", "-" to "1", " " to "1")) assertTakesTimeInProportion(wholeSize = 16_000, inputOf = { size -> "green" + run.repeat(size) + end }) { val _ = ChordSheetDefinitions.isShape(it) }
     }
 
     private companion object {
