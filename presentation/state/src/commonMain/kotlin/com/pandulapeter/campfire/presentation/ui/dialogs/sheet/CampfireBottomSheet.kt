@@ -69,6 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.swallowCharacterPaletteKey
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
@@ -164,8 +165,7 @@ fun CampfireBottomSheet(
     var isCloseRequested by remember { mutableStateOf(false) }
     // Set by a close that follows something the sheet has already done - a Save, a Create, a Delete. Such a hide is
     // never taken back: the sheet's gestures are off for the slide, and a hide cut short anyway is finished from where
-    // it is, since a sheet left up after its action would offer an action that has already happened (a dead Create over
-    // the editor).
+    // it is, since a sheet left up after its action would offer an action that has already happened.
     var isCloseFinal by remember { mutableStateOf(false) }
     val isClosing = remember(sheetState) {
         { isCloseRequested || (sheetState.targetValue == SheetValue.Hidden && sheetState.currentValue != SheetValue.Hidden) }
@@ -205,6 +205,7 @@ fun CampfireBottomSheet(
     // Asked to close by the stack it is in rather than by its own controls, see DialogHost.dismissDialogAndSheetUnder.
     CloseWhenRequested(close)
     val saveShortcut = remember { SheetSaveShortcut() }
+    val isPastDoubleTap = isPastDoubleTap()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.centeredBetweenSafeEdges(),
@@ -212,7 +213,7 @@ fun CampfireBottomSheet(
         sheetMaxWidth = sheetMaxWidth,
         // Off for the slide of a final close, so that the second press of a double tap does not take hold of it.
         sheetGesturesEnabled = isDismissibleByTouch && !isCloseFinal,
-        properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = isDismissibleByTouch && hasOpened(sheetState)),
+        properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = isDismissibleByTouch && isPastDoubleTap),
         containerColor = sheetContainerColor(),
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0) },
@@ -228,7 +229,7 @@ fun CampfireBottomSheet(
         // the lists in it that would otherwise be measured against an infinite one.
         SheetMessages(isClosing = isClosing, isOverHeader = areMessagesOverHeader) { headerMessages ->
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().then(if (isPastDoubleTap) Modifier else Modifier.ignoresPresses())
                     .keepSheetFromWheelScrolls().endingValueTypingOnPress().swallowCharacterPaletteKey()
                     .onGloballyPositioned { onTopMoved?.invoke(it.positionOnScreen().y) }
                     .saveShortcut { saveShortcut.action?.invoke() }.closeShortcut(closeShortcut, onClose = cancel).keyShortcut(keyShortcut)

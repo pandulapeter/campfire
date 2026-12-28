@@ -11,8 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
@@ -26,6 +31,8 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
@@ -132,6 +139,28 @@ internal class DockInstrumentPillTest {
             waitUntil { viewModel.dialogHost.visibleDialog.value is DialogType.Instrument }
         }
 
+    @Test
+    fun `a double tap on the instrument pill opens the sheet and picks nothing in it as it slides in`() = listOf(6, 12, 18, 24, 30).forEach { framesBetween ->
+        runAppTest {
+            openSong()
+            waitForIdle()
+            val instrument = viewModel.preferencesController.userPreferences.value?.instrument
+            val pill = instrumentPill().center
+            mainClock.autoAdvance = false
+            onNode(instrumentPillNode()).performClick()
+            repeat(framesBetween) { mainClock.advanceTimeByFrame() }
+            onAllNodes(isRoot()).onLast().performTouchInput { click(pill) }
+            assertEquals(instrument, viewModel.preferencesController.userPreferences.value?.instrument, "Changed by a second press $framesBetween frames after the first.")
+            assertTrue(viewModel.dialogHost.visibleDialog.value is DialogType.Instrument, "Closed by a second press $framesBetween frames after the first.")
+            // Just over half a second after the first press, when the sheet looks still, the same place picks what is there.
+            repeat(SETTLED_FRAMES - framesBetween) { mainClock.advanceTimeByFrame() }
+            onAllNodes(isRoot()).onLast().performTouchInput { click(pill) }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertNotEquals(instrument, viewModel.preferencesController.userPreferences.value?.instrument)
+        }
+    }
+
     /** The pill's instrument half, which the pill's place is measured by. */
     private fun AppTestScope.instrumentPillNode() = hasText(string(Res.string.instrument_guitar)) and hasClickAction()
 
@@ -149,3 +178,6 @@ private const val PANEL_SLACK = 1f
 /** A song of words alone, no chord in it. */
 private const val SPOKEN_SONG_FILE = "campfire_tests-spoken_word_around_the_fire.cho"
 private const val SPOKEN_SONG_TITLE = "Spoken Word Around the Fire"
+
+/** The frames after which a press is no longer taken for the second of a double tap, the sheet's spring still running. */
+private const val SETTLED_FRAMES = 36

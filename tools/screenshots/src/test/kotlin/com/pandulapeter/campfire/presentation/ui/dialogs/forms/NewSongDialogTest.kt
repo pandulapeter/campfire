@@ -98,7 +98,7 @@ internal class NewSongDialogTest {
     }
 
     @Test
-    fun `a double click on what opens the sheet leaves it open and a later press beside it closes it`() = listOf(3, 6, 12).forEach { framesBetween ->
+    fun `a double click on what opens the sheet leaves it open and a later press beside it closes it`() = listOf(3, 6, 12, 20, 30).forEach { framesBetween ->
         runAppTest(window = TestWindow.TABLET) {
             onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
             val item = onNode(hasText(string(Res.string.songs_create_song)) and hasClickAction())
