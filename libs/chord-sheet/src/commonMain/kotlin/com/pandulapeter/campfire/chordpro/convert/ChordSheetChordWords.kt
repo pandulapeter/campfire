@@ -118,8 +118,11 @@ internal object ChordSheetChordWords {
     /** What a chord name holds in parentheses: numbers with a sign or a word on either side. */
     private val group = Regex("\\(((?:[0-9]+[-+#b]|(?:[-+#b]|add|maj|sus)?[0-9]+)(?:[,/] ?(?:[0-9]+[-+#b]|(?:[-+#b]|add|maj|sus)?[0-9]+))*)\\)")
 
+    /** Whether [value] is a chord's name, which always holds a letter: a flat sign alone (`\u266d7`) is a step of a scale, no B. */
     internal fun chord(value: String): Boolean {
-        val name = chordName(value.removeSurrounding("(", ")"))
+        val written = value.removeSurrounding("(", ")")
+        if (written.startsWith('\u266d')) return false
+        val name = chordName(written)
         return isChordOrLatinName(name) ||
             name.firstOrNull() in 'a'..'h' && ChordProChordNames.isChordName(name.replaceFirstChar { it.uppercase() })
     }

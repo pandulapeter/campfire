@@ -43,6 +43,22 @@ class ChordSheetLooseRowsTest {
     }
 
     @Test
+    fun `a flat sign with no note before it is no chord`() {
+        for (line in listOf("1 2 \u266d3 4 5 6 \u266d7", "\u266d3 5 \u266d7", "bVII = \u266d7", "\u266d")) {
+            val text = "Am    C    G\nHello there my friend\n$line"
+            assertTrue(line in (ChordSheetConverter.convertFragment(text) ?: text), line)
+            assertTrue(line in convert(text), line)
+        }
+        for (row in listOf("\u266d7   Am", "(\u266d7)  Am", "\u266d(Am)")) assertTrue("Hello there" in convert("$row\nHello there my friend"), row)
+    }
+
+    @Test
+    fun `a flat or sharp sign set apart from its note belongs to it`() {
+        assertRead("B \u266d   E \u266d   A \u266d", "Bb", "Eb", "Ab")
+        assertRead("F \u266f   C \u266f   B", "F#", "C#", "B")
+    }
+
+    @Test
     fun `two names joined and nothing else are a legend`() = assertSung("H = B")
 
     @Test

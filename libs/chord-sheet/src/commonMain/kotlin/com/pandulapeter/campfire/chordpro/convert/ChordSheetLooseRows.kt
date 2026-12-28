@@ -281,7 +281,7 @@ internal object ChordSheetLooseRows {
     }
 
     /**
-     * [words] with a name's parts set apart by one space put together: its sharp (`F #`), its seventh (`MI 7`), its bass
+     * [words] with a name's parts set apart by one space put together: its sign (`F #`), its seventh (`MI 7`), its bass
      * (`A /F#`, or `la / do#` in a spelling of the song's own where the row's next word stands further off), and its minus
      * where [isMinusMinor] says that is a minor (`LA -    MI`, `MI -7`), and with [takesQualities] any other part (`Eb dim`).
      */
@@ -292,7 +292,7 @@ internal object ChordSheetLooseRows {
             val name = joined.lastOrNull()
             val isApart = index == words.lastIndex || words[index + 1].index - word.end > 1
             val isPart = name != null && word.index == name.end + 1 && (takesQualities && isPartOf(name, word, spelling) || when {
-                word.text == "#" -> true
+                word.text in signs -> true
                 word.text == "-" || word.text == "-7" -> isMinusMinor && isApart && !name.text.endsWith('-')
                 word.text == "7" -> isApart && isPositioned(words) && name.text.none(Char::isDigit)
                 word.text.length > 1 && word.text.startsWith('/') -> isBass(word.text.drop(1), spelling) && words.getOrNull(index + 1)?.text?.startsWith('/') != true
@@ -471,7 +471,8 @@ internal object ChordSheetLooseRows {
     private const val SEMITONES = 12
 
     /** The parts of a name but its bass that may stand a space behind it. */
-    private val apart = setOf("#", "-", "7", "-7")
+    private val signs = setOf("#", "\u266f", "\u266d")
+    private val apart = signs + setOf("-", "7", "-7")
     private val joiningSevenths = setOf("(-7)", "(+7)")
 
     /** What joins the chord before it, set apart from it behind the slash some songbooks write (`Re   /7+`). */
