@@ -64,7 +64,7 @@ internal fun PushedSetlistHeader(
         onClick = null,
         // The header it copies, chevron included, as [setlistHeader] decides it: the open one pushed away is scrolled
         // past, and shows none.
-        isExpanded = (setlist.fileName == shownOpenFileName).takeIf { setlistsWithSongs.size > 1 && reorderingSetlistFileName == null && !isPerformanceModeEnabled },
+        isExpanded = (setlist.fileName == shownOpenFileName).takeIf { setlistsWithSongs.size > 1 && reorderingSetlistFileName == null },
         isChevronShown = setlist.fileName != shownOpenFileName,
         action = if (isPerformanceModeEnabled) null else {
             { actionModifier, _ ->

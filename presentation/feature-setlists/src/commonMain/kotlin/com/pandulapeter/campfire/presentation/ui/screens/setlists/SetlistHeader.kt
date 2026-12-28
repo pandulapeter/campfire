@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  * @param isShared Whether the setlist is shared as a link.
  * @param followedLink The link the setlist comes from, null for the library's own.
  * @param isExpanded Whether the setlist is the open one, where a click opens or folds it ([onToggle]); null where it is
- *   always open (listed alone, reordered, or in read only mode) and a click scrolls to it.
+ *   always open (listed alone or reordered) and a click scrolls to it.
  */
 internal fun LazyGridScope.setlistHeader(
     setlistWithSongs: SetlistWithSongs,

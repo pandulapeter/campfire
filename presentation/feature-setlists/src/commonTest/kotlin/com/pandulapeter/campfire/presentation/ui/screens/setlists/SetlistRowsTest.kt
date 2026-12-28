@@ -57,8 +57,10 @@ class SetlistRowsTest {
     }
 
     @Test
-    fun `a header in read only mode counts every setlist open but no button for adding songs before it`() =
-        assertEquals(3, listOf(second, first).headerIndexOf("first.setlist.json", openFileName = null, isPerformanceModeEnabled = true))
+    fun `a header in read only mode counts the open setlist’s songs but no button for adding songs before it`() {
+        assertEquals(3, listOf(second, first).headerIndexOf("first.setlist.json", openFileName = "second.setlist.json", isPerformanceModeEnabled = true))
+        assertEquals(1, listOf(second, first).headerIndexOf("first.setlist.json", openFileName = null, isPerformanceModeEnabled = true))
+    }
 
     @Test
     fun `an open followed setlist counts its state but no button for adding songs`() {

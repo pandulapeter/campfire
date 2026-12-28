@@ -42,8 +42,8 @@
 - Which is open is one device's view: `SetlistsController.setlistExpansion`, kept while the app runs, never in the file.
   Until one is chosen the first listed is. A chosen one the search or the archive filter hides leaves none open, never a
   guess, and is open again once listed (`ListedSetlists.openSetlistFileName`).
-- Always open, with no chevron and the click scrolling to it: a setlist listed alone, the one being reordered (open after
-  Done too), and every setlist in read only mode, which folds nothing.
+- Always open, with no chevron and the click scrolling to it: a setlist listed alone, and the one being reordered (open
+  after Done too). Read only mode folds as any other.
 - Opened for the user: a new setlist (behind its song picker), one revealed by an import, one entering reorder
   mode, and one a search narrows the list to, which stays open once the search is closed or widened; an edit renaming
   the open one keeps it open.

@@ -248,14 +248,13 @@ internal fun SetlistList(
                     }
 
                     else -> shownSetlists.forEach { setlistWithSongs ->
-                        // Read only mode folds nothing, so that nothing goes missing on stage.
-                        val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == shownOpenFileName
+                        val isOpen = setlistWithSongs.setlist.fileName == shownOpenFileName
                         setlistHeading(
                             setlistWithSongs = setlistWithSongs,
                             isShared = LibraryFiles.identityKey(setlistWithSongs.setlist.fileName) in sharedSetlistKeys,
                             followedLink = followedLinks.linkOf(setlistWithSongs.setlist),
                             isOpen = isOpen,
-                            isExpanded = (setlistWithSongs.setlist.fileName == shownOpenFileName).takeIf { shownSetlists.size > 1 && !isReordering && !isPerformanceModeEnabled },
+                            isExpanded = isOpen.takeIf { shownSetlists.size > 1 && !isReordering },
                             onToggle = {
                                 folding.toggle(
                                     fileName = setlistWithSongs.setlist.fileName,

@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.DATED_SETLIST
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 
 /**
@@ -40,7 +41,16 @@ import kotlin.test.Test
 internal class SetlistFoldingFlowTest {
 
     @Test
-    fun `one setlist is open at a time and its header folds it away`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) {
+    fun `one setlist is open at a time and its header folds it away`() =
+        runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) { assertOneOpenAtATime() }
+
+    @Test
+    fun `read only mode folds the setlists too`() = runAppTest(
+        setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST),
+        extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true)),
+    ) { assertOneOpenAtATime() }
+
+    private fun AppTestScope.assertOneOpenAtATime() {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         awaitHeader(TWO_SONGS_TITLE)
         awaitHeader(EVENING_TITLE)

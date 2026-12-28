@@ -81,14 +81,14 @@ internal data class DraggedSetlist(
 /**
  * The index the grid holds a setlist's header at, counted the way [SetlistList] emits the items of the setlists before
  * it: each one's header and summary, and only for the open one ([openFileName]) its rows and the button that adds songs
- * to it. Read only mode ([isPerformanceModeEnabled], off whenever a setlist is being reordered) folds nothing, and
- * offers no such button ([hasChooseSongs]).
+ * to it, which read only mode ([isPerformanceModeEnabled], off whenever a setlist is being reordered) does not offer
+ * ([hasChooseSongs]).
  */
 internal fun List<SetlistWithSongs>.headerIndexOf(setlistFileName: String?, openFileName: String?, isPerformanceModeEnabled: Boolean = false): Int? {
     var index = 0
     forEach { setlistWithSongs ->
         if (setlistWithSongs.setlist.fileName == setlistFileName) return index
-        val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == openFileName
+        val isOpen = setlistWithSongs.setlist.fileName == openFileName
         index += 1 + (if (setlistWithSongs.hasSummary(isOpen)) 1 else 0) +
             if (isOpen) setlistWithSongs.entries.size + (if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) 1 else 0) else 0
     }

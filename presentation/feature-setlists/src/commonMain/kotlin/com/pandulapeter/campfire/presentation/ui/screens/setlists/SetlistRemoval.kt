@@ -39,7 +39,7 @@ internal fun StagedRemoval.shownSetlists(
 internal fun ListedSetlists.itemKeys(openFileName: String?, isPerformanceModeEnabled: Boolean): List<String> = buildList {
     setlists.forEach { setlistWithSongs ->
         val fileName = setlistWithSongs.setlist.fileName
-        val isOpen = isPerformanceModeEnabled || fileName == openFileName
+        val isOpen = fileName == openFileName
         add(SetlistItemKey.header(fileName))
         if (setlistWithSongs.hasSummary(isOpen)) add(SetlistItemKey.summary(fileName))
         if (isOpen) {
