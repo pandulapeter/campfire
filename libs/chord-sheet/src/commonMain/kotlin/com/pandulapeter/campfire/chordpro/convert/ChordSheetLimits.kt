@@ -11,8 +11,11 @@ package com.pandulapeter.campfire.chordpro.convert
 
 /**
  * How much text is read as one sheet. A conversion judges a sheet as a whole, so all of it is held at once, up to a few
- * hundred bytes for each of its words and lines, which a text well within a file's own limit has too many of: measured,
- * both limits are what a heap of 192 MB takes whatever shape the text has. Each is over a thousand songs.
+ * hundred bytes for each of its words and lines, which a text well within a file's own limit has too many of.
+ *
+ * The limits are what a desktop heap of 256 MB was measured to take whatever shape the text has, assumed to be what the
+ * smallest Android devices give an app asking for a large one. A book of songs at the limit, about 2,100 of them with their
+ * chords over the words, took less than 192 MB, which leaves room for the app itself.
  */
 public object ChordSheetLimits {
 
@@ -26,7 +29,7 @@ public object ChordSheetLimits {
 
     /** Whether [text] is more than [ChordSheet.ofPlainText] lays out: ChordPro, which is kept as it is, is held to its marks alone. */
     public fun isTooLong(text: String): Boolean =
-        hasTooManyMarks(text) || (text.length > MAX_CHARACTERS || piecesOf(text) > MAX_PIECES) && !ChordSheetConverter.isWritten(text)
+        hasTooManyMarks(text) || (text.length > MAX_CHARACTERS || piecesOf(text) > MAX_PIECES || text.lineSequence().any { it.length > MAX_LINE_LENGTH }) && !ChordSheetConverter.isWritten(text)
 
     internal fun requireFits(text: String) {
         if (isTooLong(text)) throw ChordSheetTooLargeException()
@@ -53,8 +56,11 @@ public object ChordSheetLimits {
     }
 
     private const val MAX_MARKS = 1_000_000
-    private const val MAX_PIECES = 300_000
-    private const val MAX_CHARACTERS = 3 shl 19
+    private const val MAX_PIECES = 550_000
+    private const val MAX_CHARACTERS = 3 shl 20
+
+    /** A row is read as several lists of its words at once, so one endless line takes more than as many words on lines of their own. */
+    private const val MAX_LINE_LENGTH = 1 shl 19
 }
 
 /** Thrown where a sheet is longer than [ChordSheetLimits] allows, before anything is held of it. */

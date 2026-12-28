@@ -2739,8 +2739,8 @@ class ChordSheetConverterTest {
     }
 
     private companion object {
-        /** Verses in a quarter of the text whose conversion time is compared with the whole's, which is as long as [ChordSheetLimits] takes. */
-        const val QUARTER_LENGTH = 8_000
+        /** Verses in a quarter of the text whose conversion time is compared with the whole's. */
+        const val QUARTER_LENGTH = 10_000
 
         /** Songs in a quarter of the lyrics-only book whose conversion time is compared with the whole's. */
         const val SONGBOOK_QUARTER = 500

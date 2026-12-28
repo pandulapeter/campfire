@@ -42,26 +42,74 @@ internal data class Rendered(
     /** Where the words among a row's chords stand that are none, from the first letter of each to its last ([ChordSheetLooseRows]). */
     val remarks: List<ClosedRange<Double>> = emptyList(),
 ) {
+    /** Which of the readings below were read, and what each found: a `lazy` for each would hold more than the line does. */
+    private var readings = 0
+    private var readRow: ChordRow? = null
+    private var readHeading: ChordSheetHeadings.Heading? = null
+    private var readMetadata: Pair<String, String>? = null
+    private var readSpelledRow: List<Pair<String?, String>>? = null
+    private var readSmallLatinRow: List<Token>? = null
+    private var readTail: ChordSheetChordsBehind.Tail? = null
+
     /** The row of chords the line is by its words and its type; null for any other line. */
-    val row by lazy(LazyThreadSafetyMode.NONE) { ChordSheetChordWords.chordRow(this) }
+    val row: ChordRow?
+        get() {
+            once(ROW) { readRow = ChordSheetChordWords.chordRow(this) }
+            return readRow
+        }
 
     /** The heading the line reads as, ambiguous or not. */
-    val heading by lazy(LazyThreadSafetyMode.NONE) { ChordSheetHeadings.parse(text) }
+    val heading: ChordSheetHeadings.Heading?
+        get() {
+            once(HEADING) { readHeading = ChordSheetHeadings.parse(text) }
+            return readHeading
+        }
 
     /** Whether the line is a heading without the lines around it to tell. */
     val isHeading get() = heading?.isAmbiguous == false
 
     /** The field and value the line names, where it is one labelled value. */
-    val metadata by lazy(LazyThreadSafetyMode.NONE) { if (isSongTitle) null else ChordSheetMetadata.metadata(text) }
+    val metadata: Pair<String, String>?
+        get() {
+            once(METADATA) { readMetadata = if (isSongTitle) null else ChordSheetMetadata.metadata(text) }
+            return readMetadata
+        }
 
     /** The line as a row of names with their accidentals spelled out, or null where it is none. */
-    val spelledRow by lazy(LazyThreadSafetyMode.NONE) { ChordSheetSpellings.spelledRow(text) }
+    val spelledRow: List<Pair<String?, String>>?
+        get() {
+            once(SPELLED_ROW) { readSpelledRow = ChordSheetSpellings.spelledRow(text) }
+            return readSpelledRow
+        }
 
     /** The line as a row of Latin names in small letters or with a flat in capitals, as they are written, or null where it is none. */
-    val smallLatinRow by lazy(LazyThreadSafetyMode.NONE) { ChordSheetSpellings.smallLatinRow(text) }
+    val smallLatinRow: List<Token>?
+        get() {
+            once(SMALL_LATIN_ROW) { readSmallLatinRow = ChordSheetSpellings.smallLatinRow(text) }
+            return readSmallLatinRow
+        }
 
     /** The chords printed behind the line's words, where it may end in some. */
-    val tail by lazy(LazyThreadSafetyMode.NONE) { ChordSheetChordsBehind.tail(this) }
+    val tail: ChordSheetChordsBehind.Tail?
+        get() {
+            once(TAIL) { readTail = ChordSheetChordsBehind.tail(this) }
+            return readTail
+        }
+
+    private inline fun once(reading: Int, read: () -> Unit) {
+        if (readings and reading != 0) return
+        read()
+        readings = readings or reading
+    }
+
+    private companion object {
+        const val ROW = 1
+        const val HEADING = 2
+        const val METADATA = 4
+        const val SPELLED_ROW = 8
+        const val SMALL_LATIN_ROW = 16
+        const val TAIL = 32
+    }
 }
 
 /** The spaces before the line's first character. */

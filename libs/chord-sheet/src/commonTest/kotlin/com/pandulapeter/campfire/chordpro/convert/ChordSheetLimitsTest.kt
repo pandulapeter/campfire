@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -18,11 +19,18 @@ class ChordSheetLimitsTest {
 
     @Test
     fun `a text of more words and lines than one conversion holds is refused however few bytes it takes`() {
-        for (text in listOf("G\na\n".repeat(100_000), "G C\na b\n" + "\n".repeat(400_000), "G C\na b\n" + "G ".repeat(400_000), "G C\n" + "a".repeat(2_000_000))) {
+        for (text in listOf("G\na\n".repeat(140_000), "G C\na b\n" + "\n".repeat(560_000), "G C\na b\n" + "G ".repeat(270_000), "G C\n" + "we gather\n".repeat(320_000))) {
             assertTrue(ChordSheetLimits.isTooLong(text), text.take(20))
             assertFailsWith<ChordSheetTooLargeException>(text.take(20)) { ChordSheet.ofPlainText(text) }
         }
-        assertFalse(ChordSheetLimits.isTooLong("G   C   D\nwe gather here\n".repeat(30_000)))
+    }
+
+    @Test
+    fun `a book of two thousand songs with their chords over the words is converted whole`() {
+        val verse = "[Verse]\nG   C\nI am a man of it\nD   G\nand so we go on to it\n\n"
+        val book = List(2_000) { "Song number $it\n\n" + verse.repeat(10) }.joinToString("\n")
+
+        assertEquals(2_000 * 10, ChordSheetConverter.convert(ChordSheet.ofPlainText(book)).single().lines().count { it == "[G]I am [C]a man of it" })
     }
 
     @Test
@@ -40,7 +48,7 @@ class ChordSheetLimitsTest {
         fun document(lines: Int) = ChordSheet(
             pages = listOf(ChordSheet.Page(List(lines) { ChordSheet.Line("we gather".mapIndexed { index, letter -> ChordSheet.Span(letter.toString(), index.toDouble(), index + 1.0) }) })),
         )
-        assertFailsWith<ChordSheetTooLargeException> { ChordSheetConverter.convert(document(lines = 110_000)) }
-        ChordSheetLimits.requireFits(document(lines = 90_000))
+        assertFailsWith<ChordSheetTooLargeException> { ChordSheetConverter.convert(document(lines = 190_000)) }
+        ChordSheetLimits.requireFits(document(lines = 180_000))
     }
 }
