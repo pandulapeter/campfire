@@ -689,15 +689,16 @@ jobs:
       hash: ${{ steps.inputs.outputs.hash }}
       unchanged: ${{ steps.started.outputs.cache-hit == 'true' }}
     steps:
-      # A release waits for the push run of its own commit (publish-all.yml), so that one never waits for it.
+      # A release waits for the push run of its own commit (publish-all.yml), so that one never waits for it. Any run not
+      # completed counts: one whose jobs still wait for a runner is "queued" or "waiting", not "in_progress".
       - name: Wait while a release of another commit runs
         if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 100); do
-            RELEASES=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&status=in_progress" \
-              --jq "[.workflow_runs[] | select(.head_sha != \"$GITHUB_SHA\") | .html_url] | join(\" \")" || true)
+            RELEASES=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&per_page=10" \
+              --jq "[.workflow_runs[] | select(.status != \"completed\" and .head_sha != \"$GITHUB_SHA\") | .html_url] | join(\" \")" || true)
             [ -z "$RELEASES" ] && exit 0
             echo "A release is running ($RELEASES): its macOS jobs go first."
             sleep 180

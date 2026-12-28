@@ -49,7 +49,9 @@ class Repo(GitHub):
         return json.loads(self.get(f"actions/workflows/tests.yml/runs?branch={MAIN}&per_page=30"))["workflow_runs"]
 
     def release_is_running(self):
-        return json.loads(self.get("actions/workflows/publish-all.yml/runs?event=release&status=in_progress&per_page=1"))["total_count"] > 0
+        """Whatever GitHub calls it: a run whose jobs still wait for a runner is "queued" or "waiting", not "in_progress"."""
+        runs = json.loads(self.get("actions/workflows/publish-all.yml/runs?event=release&per_page=10"))["workflow_runs"]
+        return any(run["status"] != "completed" for run in runs)
 
 
 def lacked_only_runners(jobs):

@@ -8,6 +8,7 @@
 
 import contextlib
 import io
+import json
 import re
 import unittest
 from datetime import datetime, timezone
@@ -136,6 +137,13 @@ class FinishTestsTest(unittest.TestCase):
 
     def test_nothing_is_run_again_while_a_release_runs(self):
         self.assertIsNone(self.found(run(), releasing=True))
+
+    def test_a_release_still_waiting_for_its_runners_counts_as_running(self):
+        for status, is_running in [("queued", True), ("waiting", True), ("in_progress", True), ("completed", False)]:
+            with self.subTest(status):
+                repo = finish_tests.Repo("owner/name")
+                repo.get = lambda path: json.dumps({"workflow_runs": [{"status": "completed"}, {"status": status}]})
+                self.assertEqual(repo.release_is_running(), is_running)
 
     def test_it_ends_after_a_day_and_after_the_re_runs_github_allows(self):
         self.assertIsNone(self.found(run(created="2026-12-23T05:59:00Z")))
