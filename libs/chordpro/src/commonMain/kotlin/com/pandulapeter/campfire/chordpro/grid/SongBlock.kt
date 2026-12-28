@@ -59,6 +59,8 @@ public data class SongBlock(
     val selector: String? = null,
     /** The written line that opened it: [firstLine], or, below what heads it and the strokes drawn on it, its start line. */
     val startLine: Int = firstLine,
+    /** Whether [lastLine] is the `{end_of_…}` that ends its [environment], not one of a tab, a grid, or notation in it: false where it was left open. */
+    val isClosed: Boolean = false,
 ) {
 
     /**

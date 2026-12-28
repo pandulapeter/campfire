@@ -157,10 +157,8 @@ public object ChordProBlockLines {
      */
     private fun placesOf(text: String, blocks: List<SongBlock>, at: Int, written: List<String>): List<Int> {
         val block = blocks[at]
-        val last = block.lastLine
-        val isClosed = BlockEndings.isClosed(written, block)
         val start = if (block.environment == null) blocks.getOrNull(at - 1)?.let { it.lastLine + 1 } ?: 0 else ChordProSongBlocks.openingLineOf(text, block)
-        val end = if (isClosed) last else blocks.getOrNull(at + 1)?.firstLine ?: written.size
+        val end = if (block.isClosed) block.lastLine else blocks.getOrNull(at + 1)?.firstLine ?: written.size
         return (start..end).filter { place -> block.contents.none { place in LyricMarkLines.itemStartOf(written, it.line) + 1..it.lastLine } }
     }
 

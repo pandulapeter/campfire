@@ -23,10 +23,10 @@ internal object EmptyLyricEnvironments {
 
     /**
      * An environment opened by the start line at [start] and written to [lastLine]: its `{end_of_…}`, else its last line
-     * that is neither blank nor a `{tempo}` or `{time}` line. A grid or tab inside it, empty since the parser reads a
-     * section of one that is not, is part of it.
+     * that is neither blank nor a `{tempo}` or `{time}` line. A grid, a tab, or notation inside it, empty since the parser reads a
+     * section of one that is not, is part of it. [isClosed] where an end line ended it.
      */
-    class Span(val start: Int, val lastLine: Int, val environment: String, val value: String?)
+    class Span(val start: Int, val lastLine: Int, val environment: String, val value: String?, val isClosed: Boolean)
 
     /**
      * Every empty lyric environment among [scanned] (the text's lines, in order) whose start line opens no section of the
@@ -38,28 +38,26 @@ internal object EmptyLyricEnvironments {
         var environment = ""
         var last = 0
         var holdsRecall = false
-        // A grid or tab inside the open environment switches the kind of its lines, and is no environment of its own.
-        var nested = false
-        fun close(end: Int) {
-            nested = false
+        fun close(end: Int, isClosed: Boolean = false) {
             val start = open ?: return
-            if (!holdsRecall) spans += Span(start.index, end, environment, start.directive?.value)
+            if (!holdsRecall) spans += Span(start.index, end, environment, start.directive?.value, isClosed)
             open = null
         }
         for (line in scanned) {
-            if (line.isSourceComment || line.isDelegated) continue
+            if (line.isSourceComment) continue
             val lastWritten = line.index + line.writtenLines.size - 1
             val directive = line.directive
             if (directive == null) {
-                // A line of words opens a section of the parser's, so the environment holding it is no empty one.
+                // A line of words or of notation opens a section of the parser's, so the environment holding it is no empty one.
                 if (line.trimmed.isNotEmpty()) open = null
                 continue
             }
             if (ChordProDirectives.hasSelectorSuffix(directive.name)) continue
             val started = ChordProEnvironments.startOfEnvironment(directive.name)?.lowercase()
             if (started != null) {
-                if (open != null && started in lineModes) {
-                    nested = true
+                // A grid, a tab, or notation inside the open environment is no environment of its own, but notation started inside another of them.
+                val isRun = started in lineModes || started in ChordProEnvironments.delegateEnvironments && line.environment !in lineModes && !line.isDelegated
+                if (open != null && isRun) {
                     last = lastWritten
                     continue
                 }
@@ -74,12 +72,12 @@ internal object EmptyLyricEnvironments {
             }
             val ended = ChordProEnvironments.endOfEnvironment(directive.name)?.lowercase()
             if (ended != null) {
-                if (nested && ended in lineModes) {
-                    nested = false
+                // The end line of a tab or a grid ends no environment, one that is not open included; notation's only itself while it is open.
+                if (open != null && (ended in lineModes || line.isDelegated && ended == line.environment)) {
                     last = lastWritten
                     continue
                 }
-                close(lastWritten)
+                close(lastWritten, isClosed = true)
                 continue
             }
             if (open != null) {

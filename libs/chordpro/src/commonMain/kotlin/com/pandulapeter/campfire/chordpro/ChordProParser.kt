@@ -337,7 +337,7 @@ public object ChordProParser {
         ChordProEnvironments.endOfEnvironment(name)?.let { environment ->
             if (lineMode(environment) == null && !section.endsDelegatedRun(environment.lowercase())) {
                 // The end line is the section's own, though once it is read no section runs to take it.
-                section.noteLine()
+                section.noteLine(isEnd = true)
                 section.close()
             } else {
                 section.closeLineMode()

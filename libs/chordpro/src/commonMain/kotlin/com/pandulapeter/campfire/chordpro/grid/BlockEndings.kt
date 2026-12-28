@@ -25,7 +25,7 @@ internal object BlockEndings {
      */
     fun closingLineOf(lines: List<String>, block: SongBlock): String? = when {
         block.recall != null -> null
-        block.environment != null -> "{end_of_${block.environment}}".takeUnless { isClosed(lines, block) }
+        block.environment != null -> "{end_of_${block.environment}}".takeUnless { block.isClosed }
         else -> openRunEndOf(lines.subList(block.firstLine, block.lastLine + 1))
     }
 
@@ -33,13 +33,14 @@ internal object BlockEndings {
     fun openRunEndOf(lines: List<String>): String? =
         ChordProLineScanner.read(lines).lastOrNull()?.environmentAfter?.takeIf { it in runEnvironments }?.let { "{end_of_$it}" }
 
-    /** Whether [block]'s last line ends its own environment, not only a tab, a grid, or notation inside it. */
-    fun isClosed(lines: List<String>, block: SongBlock): Boolean = isClosedBy(lines[block.lastLine], block.environment)
-
-    /** Whether [line] ends the environment [environment] it stands in, not only a tab, a grid, or notation inside it. */
-    fun isClosedBy(line: String, environment: String?): Boolean {
-        val ended = endedEnvironmentOf(line) ?: return false
-        return environment != null && (environment in ChordProEnvironments.delegateEnvironments || ended !in runEnvironments)
+    /**
+     * Whether the start line [start] put after [block], where that was left open, ends it: never a tab's, a grid's, or
+     * notation's, which a section takes in, nor any after notation left open, which takes the line for its own.
+     */
+    fun isEndedBy(lines: List<String>, block: SongBlock, start: String): Boolean {
+        val started = ChordProLineScanner.scan(listOf(start)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase()
+        return started != null && started !in runEnvironments &&
+            ChordProLineScanner.read(lines.subList(block.firstLine, block.lastLine + 1)).lastOrNull()?.isDelegatedAfter != true
     }
 
     /** Whether the tab, grid, or notation open before the line [at] of [lines] goes on from there, before anything starts or ends. */
@@ -51,7 +52,6 @@ internal object BlockEndings {
     private val runEnvironments = ChordProEnvironments.delegateEnvironments + ChordProVocabulary.TAB + ChordProVocabulary.GRID
 
     /** Whether [line] is an `{end_of_…}`, whichever environment it names. */
-    fun isEndLine(line: String) = endedEnvironmentOf(line) != null
-
-    private fun endedEnvironmentOf(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment)?.lowercase()
+    fun isEndLine(line: String) =
+        ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
 }

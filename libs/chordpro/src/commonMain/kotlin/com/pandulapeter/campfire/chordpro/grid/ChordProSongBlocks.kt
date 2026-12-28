@@ -73,13 +73,14 @@ public object ChordProSongBlocks {
                 grids = gridsOf(spans, group.firstLine, group.endLine),
                 lines = blockLines,
                 isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
-                contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group, environment, lines)),
+                contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group)),
                 selector = if (environment == null) null else ChordProConditionals.selectorOn(lines[group.startLine]),
                 startLine = group.startLine,
+                isClosed = group.isExplicit && group.isEnded,
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
-            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { BlockEndings.isClosedBy(lines[it], span.environment) })
+            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { span.isClosed })
             SongBlock(
                 section = null,
                 recall = null,
@@ -95,6 +96,7 @@ public object ChordProSongBlocks {
                 // A comment in an environment with no lyric line is still the player's to read and change.
                 contents = ChordProSongBlockContents.contentsOf(scanned, scannedAt(scanned, span.start), span.lastLine, emptyList(), ownLines),
                 selector = ChordProConditionals.selectorOn(lines[span.start]),
+                isClosed = span.isClosed,
             )
         }
         val written = (sections + empty).sortedBy { it.firstLine }
@@ -283,7 +285,9 @@ public object ChordProSongBlocks {
         // the header, the lead of the part after it included.
         val previous = blocks.getOrNull(block - 1)
         val next = blocks.getOrNull(block + 1)
-        val isJoining = (previous == null || runsOn(previous)) && next != null && (runsOn(next) || next.leadLine < next.firstLine) &&
+        // A line going on in the blank line taken out (`# a note \`) would go on in the next part.
+        val isContinued = blankBefore && lines.getOrNull(from - 1)?.endsWith(ChordProContinuations.MARKER) == true
+        val isJoining = isContinued || (previous == null || runsOn(previous)) && next != null && (runsOn(next) || next.leadLine < next.firstLine) &&
             lines.getOrNull(from - 1)?.isNotBlank() == true && lines.getOrNull(to + 1)?.isNotBlank() == true
         val kept = lines.subList(0, from).toMutableList()
         closingLineBetween(lines, previous, next)?.let { kept.add(blocks[block - 1].lastLine + 1, it) }
@@ -312,7 +316,7 @@ public object ChordProSongBlocks {
         val startLineCount = if (ChordProContinuations.opensDirective(lines[startLine])) ChordProContinuations.lineCountAt(lines, startLine) else 1
         when {
             renamed.environment != null -> {
-                if (BlockEndings.isClosed(lines, renamed)) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
+                if (renamed.isClosed) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
                 // The players a section is written for stay its players, where its new kind can be written for some.
                 lines.writeOver(startLine, startLineCount, renamed.selector?.let { ChordProConditionals.withSelector(start, it) } ?: start)
             }
@@ -352,14 +356,14 @@ public object ChordProSongBlocks {
 
     /**
      * The line closing [block] ([BlockEndings.closingLineOf]) where [next] comes to stand after it and opens with anything but a
-     * start line, which would have ended it.
+     * start line that ends it ([BlockEndings.isEndedBy]).
      */
     private fun closingLineBetween(lines: List<String>, block: SongBlock?, next: SongBlock?): String? =
-        block?.takeIf { next != null && (next.environment == null || next.leadLine < next.firstLine) }?.let { BlockEndings.closingLineOf(lines, it) }
+        block?.takeIf { next != null && (next.environment == null || next.leadLine < next.firstLine || !BlockEndings.isEndedBy(lines, it, lines[next.startLine])) }?.let { BlockEndings.closingLineOf(lines, it) }
 
-    /** [lines] with [added] after the block [block], which ends there ([BlockEndings.closingLineOf]) unless a start line would end it. */
+    /** [lines] with [added] after the block [block], which ends there ([BlockEndings.closingLineOf]) unless their start line ends it. */
     internal fun withLinesAfterBlock(lines: List<String>, block: SongBlock, after: Int, added: List<String>): List<String> {
-        val closing = if (isStartLine(added.first())) null else BlockEndings.closingLineOf(lines, block)
+        val closing = if (BlockEndings.isEndedBy(lines, block, added.first())) null else BlockEndings.closingLineOf(lines, block)
         if (closing == null) return withLinesAfter(lines, after, added)
         return withLinesAfter(ChordProLines.inserted(lines, block.lastLine + 1, listOf(closing)), after + 1, added)
     }
@@ -412,11 +416,11 @@ public object ChordProSongBlocks {
     }
 
     /**
-     * The lines of [group] that are its own (its start, its [environment]'s end, or its heading, and its sung-over and style
+     * The lines of [group] that are its own (its start, the end line that ended it, or its heading, and its sung-over and style
      * lines, which its head shows and its part's sheet edits, an unreadable `{x_campfire_over}` included), none of its contents.
      */
-    private fun ownLinesOf(group: SectionGroup, environment: String?, lines: List<String>): Set<Int> = when {
-        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { BlockEndings.isClosedBy(lines[it], environment) })
+    private fun ownLinesOf(group: SectionGroup): Set<Int> = when {
+        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { group.isEnded })
         group.isParagraph -> emptySet()
         else -> setOf(group.startLine)
     } + group.directiveLines + group.styleLines

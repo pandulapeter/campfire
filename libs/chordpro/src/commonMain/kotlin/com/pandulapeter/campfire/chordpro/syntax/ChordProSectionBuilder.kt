@@ -293,9 +293,11 @@ internal class SectionBuilder(
 
     val pendingMarks = PendingLyricMarks()
 
-    /** The line just read, not blank, is the running section's last so far ([SectionGroup.endLine]). */
-    fun noteLine() {
-        if (type != null) group?.endLine = lineEnd - 1
+    /** The line just read, not blank, is the running section's last so far ([SectionGroup.endLine]), and ends it where [isEnd]. */
+    fun noteLine(isEnd: Boolean = false) {
+        if (type == null) return
+        group?.endLine = lineEnd - 1
+        group?.isEnded = isEnd
     }
 
     fun close() {

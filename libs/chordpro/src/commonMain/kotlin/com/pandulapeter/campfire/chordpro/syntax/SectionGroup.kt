@@ -35,6 +35,9 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
      */
     var endLine: Int = startLine
 
+    /** Whether [endLine] is an `{end_of_…}` that ended it, whichever environment that names, never one ending only a tab, a grid, or notation in it. */
+    var isEnded: Boolean = false
+
     /** The first of the strokes drawn on it, notation, which stand right above its [startLine] and go where it goes; that line where there are none. */
     var drawnFrom: Int = startLine
 

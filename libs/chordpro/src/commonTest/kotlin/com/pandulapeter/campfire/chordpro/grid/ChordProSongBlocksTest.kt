@@ -388,4 +388,29 @@ class ChordProSongBlocksTest {
         val renamed = ChordProSongBlocks.withBlockRenamed(open, block = 0, environment = "bridge", label = null)
         assertEquals(text("{start_of_bridge}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "{end_of_bridge}"), renamed)
     }
+
+    @Test
+    fun `a section ends where the parser ends it whichever end line that is`() {
+        fun renamed(vararg lines: String) = ChordProSongBlocks.withBlockRenamed(text(*lines), block = 0, environment = "bridge", label = null)
+        // No notation is open for the end line to end, so it ends the chorus.
+        val stray = text("{start_of_chorus}", "One", "{end_of_abc}")
+        assertEquals(text("{start_of_bridge}", "One", "{end_of_bridge}"), renamed("{start_of_chorus}", "One", "{end_of_abc}"))
+        assertEquals(text("{start_of_bridge}", "One", "{start_of_tab}", "e|--1--|", "{end_of_bridge}"), renamed("{start_of_chorus}", "One", "{start_of_tab}", "e|--1--|", "{end_of_ly}"))
+        val place = ChordProSongBlocks.blocksOf(stray).single().contents.last().lastLine + 1
+        assertEquals(text("{start_of_chorus}", "One", "Two", "{end_of_abc}"), ChordProBlockLines.withLinesAdded(stray, block = 0, before = place, listOf("Two"), isChordPro = false)?.text)
+        // Notation written in the chorus is ended by its own line, and a tab's end line never ends a section.
+        val notation = arrayOf("One", "{start_of_abc}", "X:1", "K:C", "CDE|", "{end_of_abc}")
+        assertEquals(text("{start_of_bridge}", *notation, "{end_of_bridge}"), renamed("{start_of_chorus}", *notation))
+        assertEquals(text("{start_of_bridge}", "One", "{end_of_tab}", "{end_of_bridge}"), renamed("{start_of_chorus}", "One", "{end_of_tab}"))
+    }
+
+    @Test
+    fun `a chorus left open is closed before a tune or a tab that comes to stand after it`() {
+        val tune = listOf("{start_of_abc}", "X:1", "K:C", "CDE|", "{end_of_abc}")
+        val open = listOf("{start_of_chorus}", "One")
+        val song = text(*(open + listOf("", "{start_of_verse}", "Two", "{end_of_verse}", "") + tune).toTypedArray())
+        assertEquals(open + "{end_of_chorus}" + "" + tune, ChordProSongBlocks.withBlockRemoved(song, block = 1).trimEnd().lines())
+        val tab = listOf("{start_of_tab}", "e|--1--|", "{end_of_tab}")
+        assertEquals(open + "{end_of_chorus}" + "" + tab, ChordProBlockSections.withEnvironmentAdded(text(*open.toTypedArray()), after = 0, tab)?.text?.trimEnd()?.lines())
+    }
 }

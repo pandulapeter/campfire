@@ -130,6 +130,7 @@ internal class GeneratedEditPropertyTest {
             is ChordProLine.Lyrics -> "${line.text.trim()} ${line.chords.map { "${it.position}${it.name}" }} ${line.marks.size}"
             is ChordProLine.Tab -> "Tab ${line.text}"
             is ChordProLine.Grid -> "Grid ${line.tokens}"
+            is ChordProLine.Verbatim -> "${line.environment} ${line.text}"
             else -> line.toString()
         }
     }
@@ -154,7 +155,7 @@ internal class GeneratedEditPropertyTest {
         }
     }
 
-    private fun Random.nextPart(): List<String> = when (nextInt(10)) {
+    private fun Random.nextPart(): List<String> = when (nextInt(13)) {
         0, 1 -> nextLyrics()
         2 -> listOf("{start_of_verse}") + nextLyrics() + "{end_of_verse}"
         3 -> listOf("{start_of_chorus: Refrain}") + nextLyrics() + listOf("") + nextLyrics() + "{end_of_chorus}"
@@ -163,6 +164,10 @@ internal class GeneratedEditPropertyTest {
         5 -> listOf("{start_of_tab}", "e|--1--3--|") + listOf("", "{end_of_tab}").random(this)
         6 -> listOf("{start_of_grid}", "| Am . | G . |") + listOf("", "{end_of_grid}").random(this)
         7 -> listOf("{start_of_verse}") + nextLyrics() + listOf("{start_of_tab}", "e|--5--|") + listOf("", "{end_of_tab}", "{end_of_verse}").random(this)
+        9 -> listOf("{start_of_chorus}") + nextLyrics() + listOf("{start_of_abc}", "X:1", "K:C", "CDE|", "{end_of_abc}") + listOf("", "{end_of_chorus}").random(this)
+        10 -> listOf("{start_of_abc}", "X:1", "K:C", "CDE|", "{end_of_abc}")
+        // An end line of something not open: the parser ends the section at notation's, never at a tab's.
+        11 -> listOf("{start_of_chorus}") + nextLyrics() + listOf("{end_of_abc}", "{end_of_tab}", "{end_of_bridge}").random(this)
         8 -> listOf("{start_of_verse}") + nextLyrics() + listOf("{start_of_grid}", "| Em . |") + listOf("", "{end_of_grid}", "{end_of_verse}").random(this)
         else -> listOf("Verse 1:") + nextLyrics()
     }
