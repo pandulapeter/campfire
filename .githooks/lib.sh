@@ -54,11 +54,16 @@ fast_checks() {
     done
 }
 
-# The staged files Gradle has to check: anything but Markdown, and nothing for a version bump alone, which changes no
+# Of the files named on standard input, those a build or a test of Gradle's can depend on.
+built_files() {
+    grep -vE '\.md$|^(\.claude|\.githooks|\.github)/' || true
+}
+
+# The staged files Gradle has to check (built_files), and nothing for a version bump alone, which changes no
 # code or test, yet invalidates the configuration cache and the generated version constants, which reran every test
 # downstream of them.
 staged_code() {
-    code=$(git diff --cached --name-only --diff-filter=ACMRD | grep -vE '\.md$' || true)
+    code=$(git diff --cached --name-only --diff-filter=ACMRD | built_files)
     if [ "$code" = "gradle.properties" ] && ! git diff --cached -U0 -- gradle.properties |
         grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -qvE '^[+-]campfire\.(versionName|buildNumber)='; then
         code=""

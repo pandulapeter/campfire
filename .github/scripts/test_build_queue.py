@@ -135,6 +135,19 @@ class BuildQueueTest(unittest.TestCase):
         with open(os.path.join(self.main, ".git", "landing-log"), encoding="utf-8") as file:
             self.assertEqual([["1", "first"], ["1", "second"]], [line.split()[2:] for line in file])
 
+    def test_scripts_land_on_their_own_tests_without_a_build(self):
+        work = self.branch("work")
+        self.git("rm", "-q", "work.txt", folder=work)
+        scripts = os.path.join(work, ".github", "scripts")
+        self.write(os.path.join(scripts, "test_it.py"), "import unittest\nclass T(unittest.TestCase):\n    def test(self): self.fail()\n")
+        self.git("add", ".", folder=work)
+        self.git("commit", "-q", "-m", "broken", folder=work)
+        self.assertNotEqual(0, self.start(work, ".githooks/land").wait(20))
+        self.write(os.path.join(scripts, "test_it.py"), "import unittest\nclass T(unittest.TestCase):\n    def test(self): pass\n")
+        self.git("commit", "-q", "-am", "mended", folder=work)
+        self.assertEqual(0, self.start(work, ".githooks/land").wait(20))
+        self.assertEqual([], self.lines())
+
     def test_a_landing_that_was_killed_holds_up_nobody(self):
         lock = os.path.join(self.main, ".git", "landing-lock")
         dead = subprocess.Popen(["true"])

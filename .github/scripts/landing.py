@@ -56,7 +56,7 @@ The tree:     {top} (read all of every class it changes, their callers, and the 
 {earlier}
 Report scenarios only, each with the input or the sequence, the path through the code, the wrong outcome, and whether it is
 serious: work lost or damaged, a crash, someone stuck, or, for something people plausibly do, an outcome worse than main's
-today. All else is minor: what main does no better, a rare input, and a suggestion or a guess that is off but no worse than
+today (name what they do, and what main does there). All else is minor: what main does no better, a rare input, and a suggestion or a guess that is off but no worse than
 main's and undone with a tap. Report also a second mechanism beside one
 that did the job, a test that would pass with its defect in place, and a fix or a new kind of input that did not enter
 the generated test of its area. Name what you could not settle by reading.
