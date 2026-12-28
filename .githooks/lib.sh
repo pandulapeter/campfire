@@ -78,7 +78,10 @@ verified_trees() {
 
 # The Gradle step, once it is its turn among every worktree's builds (build_queue.py), holding no git lock meanwhile.
 gradle_queued() {
-    python3 .github/scripts/build_queue.py build ./gradlew "$@"
+    queue=.github/scripts/build_queue.py
+    # The hook of the main checkout runs in worktrees branched before the script was there.
+    [ -f "$queue" ] || queue="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/$queue"
+    python3 "$queue" build ./gradlew "$@"
 }
 
 # The UI tests (tools/screenshots) of the packages the given files are in, as `--tests` arguments for

@@ -157,6 +157,12 @@ class BuildQueueTest(unittest.TestCase):
         self.let_go("first")
         self.assertEqual(0, second.wait(20))
 
+    def test_a_worktree_older_than_the_queue_builds_through_the_main_checkouts(self):
+        work = self.branch("work")
+        os.remove(os.path.join(work, ".github", "scripts", "build_queue.py"))
+        self.assertEqual(0, self.start(work, "sh", "-c", ". .githooks/lib.sh; gradle_queued task").wait(20))
+        self.assertIn("end task", self.lines())
+
     def test_what_a_build_leaves_running_does_not_keep_its_slot(self):
         self.write(os.path.join(self.main, "gradlew"), "#!/bin/sh\nsleep 30 &\necho $! >> \"$LOG\"\n")
         for _ in range(3):
