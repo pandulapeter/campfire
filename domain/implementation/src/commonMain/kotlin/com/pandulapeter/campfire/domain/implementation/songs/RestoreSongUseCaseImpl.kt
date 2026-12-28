@@ -53,7 +53,11 @@ internal class RestoreSongUseCaseImpl(
         // Every setlist is attempted, even after one fails.
         val setlistsRestored = song.setlists.map { place ->
             attempt {
-                fun Setlist.withSong() = this.entries.withSongRestored(before = place.entries, fileName = song.fileName, restoredFileName = fileName)?.let { copy(entries = it) }
+                fun List<Setlist.Entry>.withSong() = withSongRestored(before = place.entries, fileName = song.fileName, restoredFileName = fileName)
+                fun Setlist.withSong() = this.entries.withSong()?.let { copy(entries = it) }
+                // One deleted as the last of its setlist stays alone in its place: it comes back whatever the setlist holds by
+                // then, which naming this song beside it would end.
+                recentlyDeletedRepository.updatePlaces(place, restoredId = deleted.id) { if (it.size > 1) it.withSong() else null }
                 // Deleted after the song, it may wait to be restored itself. What the library has under its name is then another
                 // one, unless the deletion was cut off before the file went: that one is the same still, but for its size.
                 val waiting = recentlyDeletedRepository.updateSetlist(place.setlistFileName, deletedSince = place.since ?: deleted.deletedAt) { it.withSong() }

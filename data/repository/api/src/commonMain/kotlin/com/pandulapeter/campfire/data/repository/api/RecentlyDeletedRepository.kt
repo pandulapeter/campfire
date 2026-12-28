@@ -85,6 +85,14 @@ interface RecentlyDeletedRepository {
     suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Setlist?
 
     /**
+     * [updateSetlist] for what the deleted songs that [place] names keep of its setlist, the entries around their own places
+     * in it, whether that setlist is in the library or waits too; from inside the [restoring] of the song [restoredId], whose
+     * place it is. [transform] answers null to leave one alone. They were deleted after the restored one, so only its place
+     * says on which side of each it stood.
+     */
+    suspend fun updatePlaces(place: DeletedSong.Place, restoredId: String, transform: (List<Setlist.Entry>) -> List<Setlist.Entry>?)
+
+    /**
      * Deletes the entry [id] for good, a setlist's with the places songs deleted before it had in it, so that none of them is
      * restored into another setlist that took its name. One that expires needs no such thing, as those songs expired before
      * it. Throws where its record could not be deleted, with the entry still listed.

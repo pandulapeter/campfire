@@ -49,8 +49,9 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   since stays. A stopped link is not brought back. Delete library empties what could be restored too. What waits to be
   restored follows a song's new name (`RecentlyDeletedRepository.followRename`), as the setlists in the library do, and a
   setlist's, by a new title or a restore (`followSetlist`); a setlist among it takes a restored song back
-  (`updateSetlist`), so the two come back whole in either order. A rename a sync run brings is a deletion here, and is
-  not followed.
+  (`updateSetlist`), and so does the place of a song deleted beside it (`updatePlaces`), so all of them come back in any
+  order; one deleted as the last of its setlist, whose place names no other, comes back at the end of what the setlist
+  holds by then. A rename a sync run brings is a deletion here, and is not followed.
 - **A deletion keeps its copy before the file goes** (`Delete…UseCaseImpl`), a song's with its setlists and settings: a page
   reloaded right after may find it in both places, never in neither, and a restore leaves what is still there as it is.
 

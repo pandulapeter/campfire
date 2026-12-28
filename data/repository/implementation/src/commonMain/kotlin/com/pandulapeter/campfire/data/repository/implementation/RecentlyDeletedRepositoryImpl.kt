@@ -182,6 +182,19 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
+    override suspend fun updatePlaces(
+        place: DeletedSong.Place,
+        restoredId: String,
+        transform: (List<Setlist.Entry>) -> List<Setlist.Entry>?,
+    ) = withContext(NonCancellable) {
+        records.withLock {
+            load()
+            replace((_entries.value.orEmpty() + unlisted.values).withPlacesUpdated(place, restoredId, transform)) {
+                "Could not put a restored song beside a deleted one: ${it::class.simpleName}"
+            }
+        }
+    }
+
     /** Puts [changed] in the place of the entries with their ids, in the records there are too. Must be called under [records]. */
     private suspend fun replace(changed: List<RecentlyDeleted>, describe: (Exception) -> String) {
         val replaced = changed.map { if (it.isKept) write(it, describe) else it }.associateBy { it.id }

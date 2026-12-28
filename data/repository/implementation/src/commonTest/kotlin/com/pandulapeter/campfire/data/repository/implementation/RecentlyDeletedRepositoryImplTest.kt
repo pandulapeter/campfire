@@ -346,8 +346,29 @@ class RecentlyDeletedRepositoryImplTest {
         assertEquals(listOf("gig.setlist.json"), repository.placesOf("song"))
     }
 
+    @Test
+    fun `what the deleted songs beside a restored one keep of its setlist takes it and nothing else does`() = runTest {
+        val inGig = DeletedSong.Place("gig.setlist.json", entries("b.cho"))
+        val place = inGig.copy(entries = entries("beside.cho", "in a namesake.cho", "b.cho"))
+        local.records["restored"] = songIn("restored", age = 5, place)
+        local.records["beside"] = songIn("beside", age = 4, inGig, DeletedSong.Place("other.setlist.json", entries("b.cho")))
+        local.records["added later"] = songIn("added later", age = 4, inGig)
+        local.records["gig"] = RecentlyDeleted.Setlist(id = "gig", deletedAt = now - 3, size = 1, setlist = testSetlist("gig.setlist.json"))
+        local.records["in a namesake"] = songIn("in a namesake", age = 2, inGig)
+        val repository = repository()
+
+        repository.updatePlaces(place, restoredId = "restored") { entries("a.cho") + it }
+
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach {
+            assertEquals(listOf(entries("a.cho", "b.cho"), entries("b.cho")), it.song("beside").setlists.map { place -> place.entries })
+            assertEquals(entries("b.cho"), it.song("added later").setlists.single().entries)
+            assertEquals(entries("b.cho"), it.song("in a namesake").setlists.single().entries)
+            assertEquals(place.entries, it.song("restored").setlists.single().entries)
+        }
+    }
+
     private fun songIn(id: String, age: Int, vararg places: DeletedSong.Place) =
-        RecentlyDeleted.Song(id = id, deletedAt = now - age, title = "", artist = "", size = 1, song = SONG.copy(setlists = places.toList()), libraryFileNames = emptySet())
+        RecentlyDeleted.Song(id = id, deletedAt = now - age, title = "", artist = "", size = 1, song = SONG.copy(fileName = "$id.cho", setlists = places.toList()), libraryFileNames = emptySet())
 
     private fun RecentlyDeletedRepositoryImpl.placesOf(id: String) = song(id).setlists.map { it.setlistFileName }
 

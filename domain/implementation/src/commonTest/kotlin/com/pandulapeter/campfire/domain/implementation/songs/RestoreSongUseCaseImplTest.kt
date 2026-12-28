@@ -189,6 +189,47 @@ class RestoreSongUseCaseImplTest {
     }
 
     @Test
+    fun `songs that stood side by side are in their order again whichever comes back first`() = runTest {
+        val entries = listOf("x.cho", "a.cho", "b.cho").map { Setlist.Entry(it) }
+        for (isFirstDeletedFirst in listOf(true, false)) {
+            files.clear()
+            setlistFiles["gig.setlist.json"] = testSetlist("gig.setlist.json", entries = listOf("x.cho"))
+            val first = recentlyDeleted.addSong(deleted.copy(setlists = listOf(DeletedSong.Place("gig.setlist.json", entries))))
+            val second = recentlyDeleted.addSong(deleted.copy(fileName = "b.cho", setlists = listOf(DeletedSong.Place("gig.setlist.json", entries - entries[1]))))
+
+            listOf(first, second).let { if (isFirstDeletedFirst) it else it.reversed() }.forEach { assertTrue(restore(it)) }
+
+            assertEquals(entries, setlistFiles.getValue("gig.setlist.json").entries)
+        }
+    }
+
+    @Test
+    fun `songs that were all of a setlist come back into it from the first one deleted`() = runTest {
+        val entries = listOf("a.cho", "b.cho", "c.cho").map { Setlist.Entry(it) }
+        setlistFiles["gig.setlist.json"] = testSetlist("gig.setlist.json")
+        val songs = entries.indices.map {
+            recentlyDeleted.addSong(deleted.copy(fileName = entries[it].songFileName, setlists = listOf(DeletedSong.Place("gig.setlist.json", entries.drop(it)))))
+        }
+
+        songs.forEach { assertTrue(restore(it)) }
+
+        assertEquals(entries, setlistFiles.getValue("gig.setlist.json").entries)
+    }
+
+    @Test
+    fun `the last song of a setlist comes back into it beside songs it never stood with`() = runTest {
+        val alone = Setlist.Entry("b.cho", transposition = 3)
+        setlistFiles["gig.setlist.json"] = testSetlist("gig.setlist.json", entries = listOf("d.cho"))
+        val first = recentlyDeleted.addSong(deleted.copy(setlists = listOf(DeletedSong.Place("gig.setlist.json", listOf(Setlist.Entry("a.cho"), alone)))))
+        val last = recentlyDeleted.addSong(deleted.copy(fileName = "b.cho", setlists = listOf(DeletedSong.Place("gig.setlist.json", listOf(alone)))))
+
+        restore(first)
+        assertTrue(restore(last))
+
+        assertEquals(listOf(Setlist.Entry("d.cho"), alone), setlistFiles.getValue("gig.setlist.json").entries)
+    }
+
+    @Test
     fun `a song goes back to its place in a setlist restored under a number`() = runTest {
         val song = recentlyDeleted.addSong(deleted)
         val gig = recentlyDeleted.addSetlist(setlistFiles.getValue("gig.setlist.json"))

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -43,15 +44,43 @@ internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName
  *
  * @param deletionId The deletion of the setlist, where it is one coming back or going for good, null for the library's own.
  */
-internal fun List<RecentlyDeleted>.followingSetlist(fileName: String, newFileName: String?, deletionId: String?, now: Long): List<RecentlyDeleted> {
-    val namesakes = filterIsInstance<RecentlyDeleted.Setlist>().filter { LibraryFiles.isSameLibraryName(it.setlist.fileName, fileName) }
-    return filterIsInstance<RecentlyDeleted.Song>().mapNotNull { entry ->
+internal fun List<RecentlyDeleted>.followingSetlist(fileName: String, newFileName: String?, deletionId: String?, now: Long): List<RecentlyDeleted> =
+    filterIsInstance<RecentlyDeleted.Song>().mapNotNull { entry ->
         val places = entry.song.setlists.mapNotNull { place ->
-            val since = place.since ?: entry.deletedAt
-            val named = namesakes.filter { it.deletedAt >= since }.minByOrNull { it.deletedAt }
-            val isMoved = LibraryFiles.isSameLibraryName(place.setlistFileName, fileName) && named?.id == deletionId
+            val isMoved = LibraryFiles.isSameLibraryName(place.setlistFileName, fileName) && deletionOf(place, entry)?.id == deletionId
             if (isMoved) newFileName?.let { place.copy(setlistFileName = it, since = now) } else place
         }
         entry.copy(song = entry.song.copy(setlists = places)).takeIf { it != entry }
     }
+
+/**
+ * The deleted songs that [place] of [restoredId] names beside it, with what each keeps of that setlist's entries as
+ * [transform] leaves it. Where the restored song stood to one that the place does not name, nothing says.
+ */
+internal fun List<RecentlyDeleted>.withPlacesUpdated(
+    place: DeletedSong.Place,
+    restoredId: String,
+    transform: (List<Setlist.Entry>) -> List<Setlist.Entry>?,
+): List<RecentlyDeleted> {
+    val songs = filterIsInstance<RecentlyDeleted.Song>()
+    val restored = songs.firstOrNull { it.id == restoredId } ?: return emptyList()
+    val deletionId = deletionOf(place, restored)?.id
+    val beside = place.entries.mapNotNullTo(mutableSetOf()) { named ->
+        songs.filter { it.deletedAt >= restored.deletedAt && LibraryFiles.isSameLibraryName(it.song.fileName, named.songFileName) }.minByOrNull { it.deletedAt }?.id
+    }
+    return songs.filter { it.id != restoredId && it.id in beside }.mapNotNull { entry ->
+        val places = entry.song.setlists.map { other ->
+            val isSameSetlist = LibraryFiles.isSameLibraryName(other.setlistFileName, place.setlistFileName) && deletionOf(other, entry)?.id == deletionId
+            if (isSameSetlist) transform(other.entries)?.let { other.copy(entries = it) } ?: other else other
+        }
+        entry.copy(song = entry.song.copy(setlists = places)).takeIf { it != entry }
+    }
+}
+
+/** The deletion of the setlist that [place] of [song] is in: the first under its name since that was the setlist's, null for the library's own. */
+private fun List<RecentlyDeleted>.deletionOf(place: DeletedSong.Place, song: RecentlyDeleted.Song): RecentlyDeleted.Setlist? {
+    val since = place.since ?: song.deletedAt
+    return filterIsInstance<RecentlyDeleted.Setlist>()
+        .filter { it.deletedAt >= since && LibraryFiles.isSameLibraryName(it.setlist.fileName, place.setlistFileName) }
+        .minByOrNull { it.deletedAt }
 }

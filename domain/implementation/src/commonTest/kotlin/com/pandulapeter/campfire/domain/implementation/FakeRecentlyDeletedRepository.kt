@@ -73,6 +73,17 @@ internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {
         return updated.setlist
     }
 
+    /** The setlist by its name alone, as [followSetlist] does. */
+    override suspend fun updatePlaces(place: DeletedSong.Place, restoredId: String, transform: (List<Setlist.Entry>) -> List<Setlist.Entry>?) {
+        val updated = entries.value.orEmpty().map { entry ->
+            if (entry !is RecentlyDeleted.Song || entry.id == restoredId || place.entries.none { it.songFileName == entry.song.fileName }) return@map entry
+            entry.copy(song = entry.song.copy(setlists = entry.song.setlists.map { if (it.setlistFileName == place.setlistFileName) it.copy(entries = transform(it.entries) ?: it.entries) else it }))
+        }
+        if (updated == entries.value) return
+        onWrite()
+        entries.value = updated
+    }
+
     override suspend fun delete(id: String) {
         entries.value = entries.value.orEmpty().filter { it.id != id }
     }
