@@ -28,6 +28,10 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
+- **A MIDI message sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen (asked for by
+  a user whose Korg should open the matching SongBook entry). The message is named in the song's file, the MIDI output
+  is picked on each device and off by default, and it is sent once a song settles, never for one swiped past. Desktop
+  first. To check before planning: which messages Korg's SongBook takes, and a tester with the hardware.
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
