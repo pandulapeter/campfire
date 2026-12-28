@@ -17,6 +17,8 @@ import androidx.compose.ui.awt.ComposeWindow
 import com.pandulapeter.campfire.presentation.ui.SystemFullscreenFollower
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Has the app's [window] fill the screen while the song on top is fullscreen ([WindowFullscreen]); the window's own way out
@@ -45,8 +47,15 @@ internal fun SongFullscreenEffect(
     val isWanted = fullscreen.isOnTop
     LaunchedEffect(follower, isWanted) {
         if (!isWanted || isLinux || canFillMacScreen(isAudienceShown = audienceController.target.value != null)) follower.follow(isWanted)
+        // A request may be dropped without a word: by macOS while another window of the app is in its own animation, and by
+        // a window manager without full screens.
+        delay(REQUEST_WAIT)
+        follower.onRefused()
     }
 }
+
+/** Well past the second or so a system's animation takes: a full screen entered later than this counts as the user's own. */
+private val REQUEST_WAIT = 5.seconds
 
 /**
  * Whether macOS's full screen may be taken: always but where all screens share one space and the audience is shown one of

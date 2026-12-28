@@ -14,6 +14,7 @@ import java.awt.Window
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import java.lang.reflect.Method
+import javax.swing.Timer
 
 /**
  * The full screen an X11 window manager gives a window (`_NET_WM_STATE_FULLSCREEN`), a Wayland desktop's too, where the app
@@ -30,21 +31,43 @@ internal class X11WindowFullscreen private constructor(private val window: Windo
     private val getStates = accessible(Class.forName("$X11_PACKAGE.XWindowPeer").getMethod("getNETWMState"))
     private val contains = accessible(getStates.returnType.getMethod("contains", atomClass))
     private val componentAccessor = Class.forName("sun.awt.AWTAccessor").getMethod("getComponentAccessor").invoke(null)
+    private val lock = Class.forName("sun.awt.SunToolkit").getMethod("awtLock")
+    private val unlock = Class.forName("sun.awt.SunToolkit").getMethod("awtUnlock")
     private val getPeer = Class.forName("sun.awt.AWTAccessor\$ComponentAccessor").getMethod("getPeer", Component::class.java)
 
-    override val isFilled get() = peer()?.let { contains.invoke(getStates.invoke(it), fullscreenAtom) } == true
+    private var onChanged: (Boolean) -> Unit = {}
+
+    /** For a window that covered the screen already (one without a frame), which the change does not resize. */
+    private val check = Timer(CHECK_MILLIS) { onChanged(isFilled) }.apply { isRepeats = false }
+
+    /** Under the toolkit's lock, since its thread forgets the states it has read whenever the window manager changes them. */
+    override val isFilled: Boolean
+        get() {
+            val peer = peer() ?: return false
+            lock.invoke(null)
+            return try {
+                contains.invoke(getStates.invoke(peer), fullscreenAtom) == true
+            } finally {
+                unlock.invoke(null)
+            }
+        }
 
     override fun fill(isFilled: Boolean) {
         peer()?.let { requestState.invoke(protocol, it, fullscreenAtom, isFilled) }
+        check.restart()
     }
 
-    /** The window manager resizes the window with either change, and has set its state by then. */
+    /** The window manager resizes nearly every window with either change, and has set its state by then. */
     override fun listen(onChanged: (Boolean) -> Unit): () -> Unit {
+        this.onChanged = onChanged
         val listener = object : ComponentAdapter() {
             override fun componentResized(event: ComponentEvent) = onChanged(isFilled)
         }
         window.addComponentListener(listener)
-        return { window.removeComponentListener(listener) }
+        return {
+            check.stop()
+            window.removeComponentListener(listener)
+        }
     }
 
     private fun peer(): Any? = getPeer.invoke(componentAccessor, window)
@@ -67,5 +90,8 @@ internal class X11WindowFullscreen private constructor(private val window: Windo
         private fun accessible(method: Method) = method.apply { isAccessible = true }
 
         private const val X11_PACKAGE = "sun.awt.X11"
+
+        /** Long after a window manager has resized the window, so that a change is never told before the bounds it brings. */
+        private const val CHECK_MILLIS = 1_000
     }
 }

@@ -50,9 +50,12 @@ class SystemFullscreenFollower(
         if (previous == State.OWNED && !isFilled) onLeft() else follow(isWanted)
     }
 
-    /** Told that the system did not fill the screen as it was asked to, which the app goes on without. */
+    /**
+     * Told that the system did not do as it was last asked, or has let the time for it pass: the app goes on without, and
+     * its next wish asks again. Nothing where the request was carried out.
+     */
     fun onRefused() {
-        if (state == State.ENTERING) state = State.NOT_OWNED
+        if (state == State.ENTERING) state = State.NOT_OWNED else if (state == State.LEAVING) state = State.OWNED
     }
 
     private enum class State { NOT_OWNED, ENTERING, OWNED, LEAVING }

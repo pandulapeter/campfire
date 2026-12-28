@@ -80,6 +80,29 @@ class SystemFullscreenFollowerTest {
     }
 
     @Test
+    fun `a full screen the system did not leave is let go of by the next wish`() {
+        val follower = follower()
+        follower.follow(true)
+        follower.onSystemChanged(true)
+        follower.follow(false)
+        follower.onRefused()
+        follower.follow(true)
+        follower.follow(false)
+        assertEquals(listOf(true, false, false), requests)
+        assertEquals(0, timesLeft)
+    }
+
+    @Test
+    fun `a request carried out is not refused by its time passing`() {
+        val follower = follower()
+        follower.follow(true)
+        follower.onSystemChanged(true)
+        follower.onRefused()
+        follower.follow(false)
+        assertEquals(listOf(true, false), requests)
+    }
+
+    @Test
     fun `a full screen the user enters without the app wanting it is the user’s`() {
         val follower = follower()
         follower.follow(false)
