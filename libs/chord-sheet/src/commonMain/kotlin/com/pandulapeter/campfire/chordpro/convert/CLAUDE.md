@@ -88,7 +88,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   stays in its brackets (`[(G)]`). `Bm7(5-)` is written `Bm7(b5)` here, the shared grammar staying as it is, since a `/`
   or a sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <-
   C`) stay text: their order alone would say the opposite. A minus set a space behind its name (`FA# -`) is a minor only
-  in a song whose rows set no dash between two names; a `-7` or `+7` that joins the chord before it stays as a note.
+  in a song whose rows set no dash between two names, and behind a letter (`G -`, as likely a chord held) only where a
+  minus is stuck to another name of the song too (`A-`); a `-7` or `+7` that joins the chord before it stays as a note.
 - A header line is cut at its gaps only until the first line that holds chords, a book's title anywhere, before the
   chords, the capo, or the figures far behind it (`ChordSheetHeaderParts`): a first row in small Latin names is no chord
   row by itself yet, and cut up it would be a lone chord a line.

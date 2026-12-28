@@ -143,15 +143,16 @@ internal object ChordSheetLooseRows {
         // In a song that marks its minors with an `m` or a small letter, a minus is a dash.
         val minors = names.count(minorName::containsMatchIn)
         if (minors == 0 && writing?.isMinusMinor == true) return true
-        val detached = if (minors == 0) detachedMinuses(rows.mapNotNull { row -> row?.words }) else 0
-        return names.count { it.endsWith('-') } + detached > maxOf(1, minors)
+        val attached = names.count { it.endsWith('-') }
+        return attached + (if (minors == 0) detachedMinuses(rows.mapNotNull { it?.words }, areLettersMarked = attached > 0) else 0) > maxOf(1, minors)
     }
 
     /**
      * How many of [rows] names have a minus one space after them and the next name further off (`FA# -    SI`), or none where
-     * the song's rows set a dash between two names (`G - C`) or after a fuller one (`D7 -`), which marks no minor.
+     * the song's rows set a dash between two names (`G - C`) or after a fuller one (`D7 -`), which marks no minor. After a
+     * letter it is as likely a chord held (`C    G -`), and counts only where the song's [areLettersMarked] with one stuck to them too.
      */
-    private fun detachedMinuses(rows: List<List<Token>>): Int {
+    private fun detachedMinuses(rows: List<List<Token>>, areLettersMarked: Boolean): Int {
         var minuses = 0
         rows.forEach { words ->
             for (index in 1..words.lastIndex) {
@@ -159,8 +160,9 @@ internal object ChordSheetLooseRows {
                 if (dash.text != "-" || !rowChord(name.text) || name.text.endsWith('-')) continue
                 if (!isBare(name.text)) return 0
                 val next = words.getOrNull(index + 1)
-                if (dash.index == name.end + 1 && (next == null || next.index - dash.end > 1)) minuses++
-                else if (next != null) return 0
+                val isDetached = dash.index == name.end + 1 && (next == null || next.index - dash.end > 1)
+                if (!isDetached && next != null) return 0
+                if (isDetached && (areLettersMarked || isBareLatinNote(name.text))) minuses++
             }
         }
         return minuses

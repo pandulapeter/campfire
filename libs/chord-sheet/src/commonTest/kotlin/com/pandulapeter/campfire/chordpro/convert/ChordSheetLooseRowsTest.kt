@@ -129,6 +129,14 @@ class ChordSheetLooseRowsTest {
     }
 
     @Test
+    fun `a dash set behind a letter is a minor only where the song sticks one to a name too`() {
+        val dashed = convert("Green River Stone\n\nC        G -\ngreen river stone\nF        C -\npaper lantern hill")
+        assertTrue("[C]green riv[G]er stone" in dashed && "[F]paper lan[C]tern hill" in dashed, dashed)
+        val marked = convert("Green River Stone\n\nA-       D -\ngreen river stone\nE -      A-\npaper lantern hill")
+        assertTrue("[A-]green riv[D-]er stone" in marked && "[E-]paper lan[A-]tern hill" in marked, marked)
+    }
+
+    @Test
     fun `dashes between chords or after a fuller one are no minors`() {
         val between = convert("The Mill\n\nA -       E - D\nThe river runs beside the mill\nD -       A\nAnd nobody is home")
         assertTrue("A-" !in between && "D-" !in between, between)
