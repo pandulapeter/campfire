@@ -2260,7 +2260,7 @@
     <string name="shortcut_tap_tempo">Vyťukať tempo</string>
     <string name="shortcut_tuner">Otvoriť ladičku</string>
     <string name="shortcut_blackout">Zatemniť obrazovku pre publikum, alebo ju znova zobraziť</string>
-    <string name="shortcut_fullscreen">Zobraziť pieseň na celú obrazovku, alebo ju ukončiť</string>
+    <string name="shortcut_fullscreen">Zobraziť pieseň na celú obrazovku, alebo celú obrazovku ukončiť</string>
     <string name="shortcut_audience_window">Prepnúť medzi Campfire a obrazovkou pre publikum</string>
     <string name="shortcut_find_step">Ďalšia alebo predchádzajúca zhoda</string>
     <string name="shortcut_find_step_from_query">Ďalšia alebo predchádzajúca zhoda, z poľa hľadania</string>
