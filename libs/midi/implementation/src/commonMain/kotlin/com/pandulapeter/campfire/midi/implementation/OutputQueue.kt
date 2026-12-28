@@ -40,12 +40,13 @@ internal class OutputQueue(
     suspend fun send(sender: String, target: MidiTarget, steps: List<MidiStep>): MidiSending {
         val request = Any()
         newest[sender] = request
+        val isNewest = { newest[sender] === request }
         return turn.withLock {
-            if (newest[sender] === request) sendNow(target, steps) else MidiSending.Superseded
+            if (isNewest()) sendNow(target, steps, isNewest) else MidiSending.Superseded
         }
     }
 
-    private suspend fun sendNow(target: MidiTarget, steps: List<MidiStep>): MidiSending {
+    private suspend fun sendNow(target: MidiTarget, steps: List<MidiStep>, isNewest: () -> Boolean): MidiSending {
         // Where one program holds an output at a time, opening it before it is let go would fail on ourselves.
         closing?.join()
         if (calls.isStuck) return MidiSending.NotAnswering
@@ -63,17 +64,26 @@ internal class OutputQueue(
         )
         return when (opening) {
             null -> MidiSending.NotAnswering
-            is MidiOpening.Opened -> opening.port.sendAll(steps)
+            is MidiOpening.Opened -> opening.port.sendAll(steps, isNewest)
             // The program holding the output is Campfire itself, in a call that never returned.
             is MidiOpening.Failed if opening.failure == MidiFailure.InUse && calls.isAnyLeftBehind -> MidiSending.NotAnswering
             is MidiOpening.Failed -> MidiSending.Failed(opening.failure)
         }
     }
 
-    /** Sends [steps] and closes the port, which nobody waits for but the next sound. */
-    private suspend fun MidiPort.sendAll(steps: List<MidiStep>): MidiSending {
+    /**
+     * Sends [steps], or none of them where a newer sound was asked for by the time the first would go out: the calls before it
+     * may take seconds each. Closes the port, which nobody waits for but the next sound.
+     */
+    private suspend fun MidiPort.sendAll(steps: List<MidiStep>, isNewest: () -> Boolean): MidiSending {
+        var isStarted = false
         val failure = steps.firstNotNullOfOrNull { step ->
             delay(step.pauseBefore)
+            if (!isStarted && !isNewest()) {
+                closeLater()
+                return MidiSending.Superseded
+            }
+            isStarted = true
             // A port is not to be closed while a call to it is under way, so the one left behind does it as it returns.
             val answer = calls.ask(
                 failed = Answer(MidiFailure.Refused(DriverCalls.THREW)),
@@ -82,8 +92,12 @@ internal class OutputQueue(
             ) ?: return MidiSending.NotAnswering
             answer.failure
         }
-        closing = scope.launch(confined) { calls.ask(failed = Unit) { close() } }
+        closeLater()
         return failure?.let(MidiSending::Failed) ?: MidiSending.Sent
+    }
+
+    private fun MidiPort.closeLater() {
+        closing = scope.launch(confined) { calls.ask(failed = Unit) { close() } }
     }
 
     /** A port's own answer to a message, [failure] being null for a message handed over. */

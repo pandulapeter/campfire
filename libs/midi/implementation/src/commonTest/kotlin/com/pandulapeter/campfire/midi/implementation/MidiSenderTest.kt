@@ -108,6 +108,19 @@ class MidiSenderTest {
     }
 
     @Test
+    fun `a sound whose device answers only once a newer one is asked for is never sent`() = midiTest(stompOutput) {
+        stompOutput.hang.start()
+        val first = async { sendProgram(5) }
+        test.testScheduler.advanceTimeBy(1_000.milliseconds)
+        val second = async { sendProgram(6) }
+        test.runCurrent()
+        stompOutput.hang.release()
+        assertEquals(listOf(MidiSending.Superseded, MidiSending.Sent), listOf(first, second).awaitAll())
+        assertEquals(6, stomp.preset)
+        assertEquals(1, sentCount)
+    }
+
+    @Test
     fun `two devices on one output each get their own sound in turn`() {
         val synth = BankedSynth()
         midiTest(SimulatedOutput("Synth", synth)) {
