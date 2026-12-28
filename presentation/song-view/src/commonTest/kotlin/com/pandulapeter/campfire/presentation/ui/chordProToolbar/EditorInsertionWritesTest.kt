@@ -262,4 +262,21 @@ class EditorInsertionWritesTest {
         assertEquals("{comment: One}\n$stroke\n$stroke\n two three", inserted("$stroke\n$stroke\n^One^ two three", comment))
         assertEquals("{comment: One}\n{comment: Two}\n$stroke\n three", inserted("$stroke\n^One\n$stroke\nTwo^ three", comment))
     }
+
+    @Test
+    fun `a chorus recall is a line of its own whatever is selected and nothing selected is lost`() {
+        val recall = EditorInsertion.directive(label = "Repeat chorus", name = "chorus", hasValue = false)
+        assertEquals("Some words here\n{chorus}\nTwo", inserted("^Some words here^\nTwo", recall))
+        assertEquals("Some [G]words here\n{chorus}", inserted("Some [G]^words^ here", recall))
+        assertEquals("Some words\n{chorus}", inserted("Some^ words", recall))
+        assertEquals("$stroke\nOne\n{chorus}\n$stroke\nTwo", inserted("^$stroke\nOne\n^$stroke\nTwo", recall))
+        assertEquals("One\n{chorus}\nTwo", inserted("One\n^\nTwo", recall))
+        assertEquals("going \\\non\n{chorus}\nTwo", inserted("^going \\^\non\nTwo", recall))
+        assertEquals("{chorus}", inserted("^", recall))
+    }
+
+    @Test
+    fun `a section around the first half of a line going on in the next takes the whole line`() {
+        assertEquals("{start_of_chorus}\ngoing \\\non\n{end_of_chorus}\nTwo", inserted("^going \\^\non\nTwo", chorus))
+    }
 }

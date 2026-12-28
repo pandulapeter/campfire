@@ -38,9 +38,24 @@ internal fun TextFieldState.insert(insertion: EditorInsertion) {
     when {
         sectionEnd != null -> insertAfterSection(insertion, sectionEnd)
         formatting != null -> toggleFormatting(formatting)
+        insertion.isWholeLine -> insertWholeLine(insertion.prefix)
         metadataName == null -> insertAtSelection(insertion)
         else -> insertIntoHeader(insertion, metadataName)
     }
+}
+
+/**
+ * Writes [line], a directive that says all it has to (`{chorus}`), below the line the selection ends in, which is kept, or
+ * on that line where it is empty: it has no second half to put after what is selected, and read only alone on its line, it
+ * would be words beside any other.
+ */
+private fun TextFieldState.insertWholeLine(line: String) = edit {
+    val text = originalText.toString()
+    val caret = maxOf(selection.start, selection.end)
+    val isOnEmptyLine = text.getOrNull(caret) == '\n' && (caret == 0 || text[caret - 1] == '\n')
+    val insertion = if (isOnEmptyLine) ImageLines(offset = caret, text = line, caret = caret + line.length) else ownLinesInsertion(text, caret, line)
+    insert(insertion.offset, insertion.text)
+    selection = TextRange(insertion.caret)
 }
 
 private fun TextFieldState.insertAfterSection(insertion: EditorInsertion, sectionEnd: Int) = edit {

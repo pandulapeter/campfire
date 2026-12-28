@@ -26,12 +26,16 @@ internal data class ImageLines(val offset: Int, val text: String, val caret: Int
  * which is kept), on lines of their own, since ChordPro reads a directive only alone on its line: at the start of a line
  * they go above it and its strokes, anywhere else below it, the line itself never split. The caret goes after the last one.
  */
-internal fun imageLinesInsertion(text: String, caret: Int, names: List<String>): ImageLines {
+internal fun imageLinesInsertion(text: String, caret: Int, names: List<String>): ImageLines =
+    ownLinesInsertion(text, caret, lines = names.joinToString("\n", transform = ChordProImages::directive))
+
+/** Whole [lines] (directives with nothing to type into them) written where the caret is, as [imageLinesInsertion] writes its own. */
+internal fun ownLinesInsertion(text: String, caret: Int, lines: String): ImageLines {
     val offset = ChordProLyricMarks.ownLineOffset(text, caret)
-    val lines = names.joinToString("\n", transform = ChordProImages::directive)
     val isLineStart = offset == 0 || text[offset - 1] == '\n'
     if (isLineStart && offset < text.length) return ImageLines(offset = offset, text = "$lines\n", caret = offset + lines.length)
-    val lineEnd = text.indexOf('\n', offset).takeIf { it >= 0 } ?: text.length
+    // A line going on in the next ends where the last of its halves does.
+    val lineEnd = ChordProLyricMarks.ownLineOffset(text, text.indexOf('\n', offset).takeIf { it >= 0 } ?: text.length)
     val inserted = if (isLineStart) lines else "\n$lines"
     return ImageLines(offset = lineEnd, text = inserted, caret = lineEnd + inserted.length)
 }

@@ -66,6 +66,9 @@ internal data class EditorInsertion(
     val tabStaff: ((UserPreferences.Instrument?) -> List<String>)? = null,
 ) {
 
+    /** Whether it writes a directive that is complete as it is (`{chorus}`), which goes around nothing. */
+    val isWholeLine get() = isOwnLine && prefix.isNotEmpty() && suffix.isEmpty()
+
     companion object {
 
         /** Markup around the selection, inside a line of lyrics or a comment, taken off again where it is there. */
