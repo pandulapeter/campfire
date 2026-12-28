@@ -51,6 +51,14 @@ class LayoutBudgetTest {
     }
 
     @Test
+    fun `a first section whose first line does not fit is left out whole`() {
+        val (fitting, isCut) = LayoutBudget.fit(listOf(section(lines = 1, line = "word ".repeat(LayoutBudget.MAX_CHARACTERS))))
+
+        assertEquals(emptyList(), fitting)
+        assertTrue(isCut)
+    }
+
+    @Test
     fun `long lines are counted by their characters`() {
         val (fitting, isCut) = LayoutBudget.fit(List(10) { section(lines = 10, lineLength = 5_000) })
 
@@ -75,9 +83,7 @@ class LayoutBudgetTest {
 
         assertFalse(LayoutBudget.fit(listOf(spaced)).second)
         assertEquals(listOf(spaced) to true, LayoutBudget.fit(listOf(spaced, section(lines = 1, line = word))))
-        val (fitting, isCut) = LayoutBudget.fit(listOf(section(lines = 2, line = word)))
-        assertTrue((fitting.single() as RenderSection.Lines).lines.isEmpty())
-        assertTrue(isCut)
+        assertEquals(emptyList<RenderSection>() to true, LayoutBudget.fit(listOf(section(lines = 2, line = word))))
     }
 
     @Test

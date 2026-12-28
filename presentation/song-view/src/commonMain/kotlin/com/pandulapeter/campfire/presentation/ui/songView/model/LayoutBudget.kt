@@ -43,7 +43,8 @@ internal object LayoutBudget {
     /**
      * The sections that fit the budget, and whether anything was left out. It stops at the end of the last section
      * that fits, so that what is shown ends where the song pauses; only a first section that does not fit on its own -
-     * a file with no blank line in it, which the parser takes for one paragraph - is cut inside, at a line.
+     * a file with no blank line in it, which the parser takes for one paragraph - is cut inside, at a line, and left out too where not even its
+     * first line fits, since its heading alone would stand for nothing.
      */
     fun fit(sections: List<RenderSection>): Pair<List<RenderSection>, Boolean> {
         var lines = 0
@@ -59,7 +60,7 @@ internal object LayoutBudget {
                 is RenderSection.Chords, is RenderSection.BackingOffer -> 0L
             }
             if (lines + sectionLines > MAX_LINES || characters + sectionCharacters > MAX_CHARACTERS || section.hasUnbrokenRun()) {
-                return if (index == 0 && section is RenderSection.Lines) listOf(section.cut()) to true else sections.subList(0, index) to true
+                return if (index == 0 && section is RenderSection.Lines) listOfNotNull(section.cut()) to true else sections.subList(0, index) to true
             }
             lines += sectionLines
             characters += sectionCharacters
@@ -95,8 +96,8 @@ internal object LayoutBudget {
         }
     }
 
-    /** The lines of [this] that fit the budget on their own, with the comments between them. */
-    private fun RenderSection.Lines.cut(): RenderSection.Lines {
+    /** The lines of [this] that fit the budget on their own, with the comments between them, or null where all that fits is blank. */
+    private fun RenderSection.Lines.cut(): RenderSection.Lines? {
         var lines = 0
         var characters = 0L
         val keptParts = mutableListOf<SectionPart>()
@@ -123,7 +124,7 @@ internal object LayoutBudget {
                 }
             }
         }
-        return copy(parts = keptParts)
+        return copy(parts = keptParts).takeUnless { keptParts.all { part -> part is SectionPart.Lines && part.lines.all { it is ChordProLine.Blank } } }
     }
 
     private fun RenderSection.hasUnbrokenRun() = when (this) {
