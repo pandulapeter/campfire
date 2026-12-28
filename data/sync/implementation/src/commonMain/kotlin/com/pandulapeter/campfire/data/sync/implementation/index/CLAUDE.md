@@ -9,7 +9,8 @@
 -->
 # data/sync/index
 
-- Told about a file only once it has actually moved, so an interrupted run's half-done work just looks unsynced.
+- Told about a file only once it has actually moved, so an interrupted run's half-done work just looks unsynced; only a remote
+  deletion is noted before it is made (`run/CLAUDE.md`).
 - Filed under `SyncAccount.indexKey` (the service's account id), never a user-changeable name. An index an earlier
   version filed under the e-mail address is adopted: a run without an index brings back every file deleted since.
 - Periodic snapshots never throw; a stopped run writes the last after waiting for (not cancelling) the periodic writer,

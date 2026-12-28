@@ -610,6 +610,37 @@ class SyncRepositoryImplTest {
         assertEquals(SyncOutcome.Failure(SyncFailureReason.REMOTE_STORAGE_FULL), state.lastOutcome)
     }
 
+    /** A process that ends before the service answers leaves this index, by which a song put back is told from one deleted elsewhere. */
+    @Test
+    fun `a deletion is sent only once the index on disk says so`() = runTest {
+        val library = (1..3).associate { song(it) to "Song $it".encodeToByteArray() }
+        val stateLocalSource = FakeSyncIndexLocalSource(
+            index = SyncIndexDocument.of(
+                providerId = SyncProviderId.DROPBOX.id,
+                accountId = TEST_ACCOUNT.indexKey(),
+                lastSyncedAt = 1,
+                syncedPreferences = null,
+                syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
+                index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
+            ).encoded(),
+        )
+        val provider = FakeSyncProvider(files = library, account = TEST_ACCOUNT)
+        var sentOnDisk: Set<String>? = null
+        provider.onDelete = { sentOnDisk = stateLocalSource.document?.entries?.filterValues { it.isDeletionSent }?.keys }
+        val repository = syncRepository(
+            provider = provider,
+            stateLocalSource = stateLocalSource,
+            libraryFileLocalSource = FakeLibraryFileLocalSource(files = library - song(1)),
+        )
+
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        repository.awaitOutcome()
+
+        assertEquals(setOf(song(1).path), sentOnDisk)
+        assertEquals(setOf(song(2).path, song(3).path), assertNotNull(stateLocalSource.document).entries.keys)
+    }
+
     @Test
     fun `an automatic run marks itself as one in the index`() = runTest {
         val gate = CompletableDeferred<Unit>()

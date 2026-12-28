@@ -51,10 +51,16 @@ internal data class RemoteFileState(
     val size: Long = 0,
 )
 
-/** What the last successful run left behind for one file: the pair that was in step at that moment. */
+/**
+ * What the last successful run left behind for one file: the pair that was in step at that moment.
+ *
+ * [isDeletionSent]: the file was deleted here and that deletion handed to the service, which may have carried it out though
+ * no run heard so. The folder doing without the file then says nothing of another device, and a file here is one put back.
+ */
 internal data class SyncIndexEntry(
     val localHash: String,
     val remoteRevision: String,
+    val isDeletionSent: Boolean = false,
 )
 
 /**

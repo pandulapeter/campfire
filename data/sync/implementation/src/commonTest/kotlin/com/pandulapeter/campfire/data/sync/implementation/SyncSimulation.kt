@@ -72,9 +72,19 @@ internal class SyncSimulation(
     private val steps: Int,
     private val cloud: TestCloud,
     private val logger: Logger = QUIET,
+    isRestoring: Boolean = true,
 ) {
 
     private val random = Random(seed)
+
+    /** Draws the restores alone, so that a seed replays the same without them; null where none are made. */
+    private val restoreRandom = if (isRestoring) Random(seed + RESTORE_SEED_OFFSET) else null
+
+    /** The last version each device's user deleted under a name, which the app can put back as it was. */
+    private val restorable = mutableMapOf<Device, MutableMap<SyncKey, String>>()
+
+    /** The devices whose user replaced or deleted each version. */
+    private val endedOn = mutableMapOf<String, MutableSet<Device>>()
     private val confirmsAbsences = cloud.confirmsAbsences
 
     /** The true time, a minute later at every step; no device's clock tells it. */
@@ -199,6 +209,7 @@ internal class SyncSimulation(
     /** Changes [device]'s library the way the app does: never two files whose names differ only by case or form. */
     private suspend fun userStep(device: Device, isInsideItsRequest: Boolean = false) {
         if (device in lostLibraries) return
+        if (restoreRandom?.nextInt(8) == 0 && restore(device)) return
         val files = device.library.files
         // Pictures are added and deleted only with the songs naming them: a save stores them, [prune] deletes them.
         val existing = files.keys.filter { it.kind.isDocument }.sortedBy { it.path }
@@ -307,7 +318,7 @@ internal class SyncSimulation(
         val songs = if (key.kind == LibraryCollections.SETLISTS) SONG_NAMES.shuffled(random).take(random.nextInt(4)) else emptyList()
         val version = "v${++versions} by ${device.label}" + shown.joinToString("") { "\n{image: src=${it.key.name}}" } +
             attached.joinToString("") { "\n{meta: attachment ${it.key.name} Rehearsal take.pdf}" } + songs.joinToString("") { "\n$it" }
-        device.library.put(key, version.encodeToByteArray())?.let { saved -= it.decodeToString() }
+        device.library.put(key, version.encodeToByteArray())?.let { end(device, it.decodeToString()) }
         // A save during the device's own run may come before the run lists the library, which then lists something.
         deletedByRun[device]?.listsAnything = true
         saved += version
@@ -386,12 +397,42 @@ internal class SyncSimulation(
     private fun Device.namedPictures() = library.files.filterKeys { it.kind == LibraryCollections.SONGS }.values.flatMapTo(mutableSetOf()) { namedIn(it.decodeToString()) }
 
     private suspend fun delete(device: Device, key: SyncKey) {
-        device.library.remove(key)?.let { saved -= it.decodeToString() }
+        device.library.remove(key)?.decodeToString()?.let { version ->
+            end(device, version)
+            restorable.getOrPut(device) { mutableMapOf() }[key] = version
+        }
         // A deletion during the device's own run is of a file the run may have brought down, after a pass that listed
         // nothing: the next pass lists the rest, and may delete this one from the folder as the user asked.
         deletedByRun[device]?.listsAnything = true
         log += "${device.label} deletes ${key.name}"
         sharing.noteDeletion(device, key)
+    }
+
+    private fun end(device: Device, version: String) {
+        saved -= version
+        endedOn.getOrPut(version) { mutableSetOf() } += device
+    }
+
+    /**
+     * Undo, or a restore from the recently deleted: the bytes a user deleted here back under their name, with the pictures
+     * they name, which the app keeps for as long as the deletion can be undone. False where nothing can be put back. One no
+     * run heard of the deletion of is as if never deleted, so what another device's user did to that version meanwhile
+     * holds: it is promised only where nobody else replaced or deleted it.
+     */
+    private fun restore(device: Device): Boolean {
+        val waiting = restorable[device]?.filterKeys { key -> device.library.files.keys.none { it.isSameFileAs(key) } }.orEmpty()
+        val (key, version) = waiting.toList().randomOrNull(restoreRandom!!) ?: return false
+        restorable.getValue(device) -= key
+        val named = namedIn(version)
+        (PICTURES + ATTACHMENTS).filter { it.key.name in named }.forEach { file ->
+            if (file.key !in device.library.files) device.library.put(file.key, file.bytes)
+            lostOutsideSync -= file.key.name
+        }
+        device.library.put(key, version.encodeToByteArray())
+        deletedByRun[device]?.listsAnything = true
+        if (endedOn[version].orEmpty().all { it === device }) saved += version
+        log += "${device.label} restores ${key.name} = $version"
+        return true
     }
 
     private suspend fun rename(device: Device, key: SyncKey) {
@@ -837,6 +878,7 @@ internal class SyncSimulation(
 
     private companion object {
         const val MAXIMUM_SETTLING_ROUNDS = 6
+        const val RESTORE_SEED_OFFSET = 1_000_003
 
         /**
          * What sync logs on the way, dropped by default: thousands of runs log megabytes, which the suite's report keeps

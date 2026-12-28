@@ -172,6 +172,7 @@ internal class Device(
     suspend fun attempt(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy): SyncEngine.Result {
         var reported: (() -> SyncIndexDocument)? = null
         writtenIndexes.clear()
+        knownBefore.clear()
         writtenIndexes += index
         val result = try {
             synchronize(
@@ -184,6 +185,13 @@ internal class Device(
                 restorablePictures = { restorablePictures },
                 onIndexChanged = { snapshot ->
                     reported = snapshot
+                    writtenIndexes += snapshot()
+                },
+                onDeletionsSending = { snapshot ->
+                    reported = snapshot
+                    // Waited for, so no older one can be what a process that ends from here on leaves.
+                    knownBefore += writtenIndexes
+                    writtenIndexes.clear()
                     writtenIndexes += snapshot()
                 },
                 deletionPolicy = deletionPolicy,
@@ -206,6 +214,9 @@ internal class Device(
      * any of which `SyncRunner`'s throttled writer may have been the last to save.
      */
     private val writtenIndexes = mutableListOf<SyncIndexDocument>()
+
+    /** The indexes of the last [attempt] that a later write it waited for has replaced for certain. */
+    private val knownBefore = mutableListOf<SyncIndexDocument>()
 
     /**
      * The app killed during or right after the last [attempt], before it wrote the index it ended with: what the next
@@ -288,7 +299,7 @@ internal class Device(
      * The songs and setlists the index knew at any point of the last [attempt]: when it started, and in every index it
      * reported since. What the deletion guard measures a run's deletions against.
      */
-    val documentIndexKeysOfLastAttempt get() = writtenIndexes.flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
+    val documentIndexKeysOfLastAttempt get() = (knownBefore + writtenIndexes).flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
 
     /** What the app's rename and deletion of a shared item leave for the next run. */
     suspend fun journal(entry: SharedLinksJournal.Entry) = sharedLinksJournal.append(listOf(entry))

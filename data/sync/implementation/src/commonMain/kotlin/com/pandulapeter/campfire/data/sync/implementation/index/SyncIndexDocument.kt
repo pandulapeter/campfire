@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -85,14 +87,19 @@ internal data class SyncIndexDocument(
     val plantedFilesGoUp: Boolean = false,
 ) {
 
+    /** [isDeletionSent] is written only where it is true, the index having an entry per library file. */
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Entry(
         val localHash: String = "",
         val remoteRevision: String = "",
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val isDeletionSent: Boolean = false,
     )
 
     fun toIndex(collections: SyncCollections): Map<SyncKey, SyncIndexEntry> = entries.mapNotNull { (path, entry) ->
-        SyncKey.fromPath(path, collections)?.let { it to SyncIndexEntry(localHash = entry.localHash, remoteRevision = entry.remoteRevision) }
+        SyncKey.fromPath(path, collections)?.let {
+            it to SyncIndexEntry(localHash = entry.localHash, remoteRevision = entry.remoteRevision, isDeletionSent = entry.isDeletionSent)
+        }
     }.toMap()
 
     /** This document with the marker saying a run is going, and whether it is an automatic one. */
@@ -138,7 +145,7 @@ internal data class SyncIndexDocument(
             isRunInProgress = false,
             isAutomaticRunInProgress = false,
             entries = index.entries.associate { (key, entry) ->
-                key.path to Entry(localHash = entry.localHash, remoteRevision = entry.remoteRevision)
+                key.path to Entry(localHash = entry.localHash, remoteRevision = entry.remoteRevision, isDeletionSent = entry.isDeletionSent)
             },
         )
     }

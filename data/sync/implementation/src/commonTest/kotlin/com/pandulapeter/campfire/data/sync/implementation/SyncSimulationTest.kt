@@ -51,7 +51,8 @@ abstract class SyncSimulationTest {
 
     private fun simulate(part: Int) = runTest(timeout = 10.minutes) {
         val partSeeds = (1..seeds).chunked((seeds + PARTS - 1) / PARTS)[part] + if (part == PARTS - 1) pinnedSeeds else emptyList()
-        partSeeds.forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed)).run(this) }
+        // A pinned seed replays the steps it was found with, which had no restores.
+        partSeeds.forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed), isRestoring = seed !in pinnedSeeds).run(this) }
     }
 
     private companion object {

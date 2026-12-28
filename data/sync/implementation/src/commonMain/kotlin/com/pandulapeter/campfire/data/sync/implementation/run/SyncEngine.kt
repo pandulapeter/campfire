@@ -103,6 +103,7 @@ internal class SyncEngine(
     private val imageTransfers = ImageTransfers(libraryFileLocalSource, libraryFileLock, references, logger, imageWritesGate, READ_BATCH_SIZE)
     private val lostFileRestorer = LostFileRestorer(libraryFileLocalSource, collections, references, logger)
     private val documentTransfers = DocumentTransfers(libraryFileLocalSource, libraryFileLock, conflictResolver, logger)
+    private val remoteDeletions = RemoteDeletions(::failedOutcome)
 
     suspend fun synchronize(
         provider: SyncFolder,
@@ -110,6 +111,7 @@ internal class SyncEngine(
         accountId: String,
         onProgress: (SyncProgress) -> Unit,
         onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
+        onDeletionsSending: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
         onLocalFileChanged: suspend (SyncKey) -> Unit,
         deletionPolicy: SyncDeletionPolicy,
         answeredQuestion: Result.DeletionsNeedConfirmation? = null,
@@ -128,6 +130,7 @@ internal class SyncEngine(
             lastSyncedAt = document.lastSyncedAt,
             onProgress = onProgress,
             onIndexChanged = onIndexChanged,
+            onDeletionsSending = onDeletionsSending,
             onLocalFileChanged = onLocalFileChanged,
         )
 
@@ -338,7 +341,11 @@ internal class SyncEngine(
         plan.groupBy { it.order }.entries.sortedBy { it.key }.forEach { (_, group) ->
             group.filterIsInstance<SyncOperation.DeleteRemote>().takeIf { it.isNotEmpty() }
                 ?.let { deletions ->
-                    deleteRemotely(pass, deletions) { count ->
+                    results.withLock {
+                        deletions.forEach { (key) -> updated[key]?.let { updated[key] = it.copy(isDeletionSent = true) } }
+                        run.onDeletionsSending { pass.unfinishedIndex(updated, folderDocument::ownedFieldsIn) }
+                    }
+                    remoteDeletions.delete(pass, deletions) { count ->
                         results.withLock {
                             deletionsReportedAhead = (deletionsReportedAhead + count).coerceAtMost(deletions.size)
                             run.onProgress(SyncProgress(completed = (completed + deletionsReportedAhead).coerceAtMost(plan.size), total = plan.size))
@@ -370,7 +377,7 @@ internal class SyncEngine(
             }
             is SyncOperation.DeleteLocal -> documentTransfers.deleteLocally(pass, operation)
 
-            is SyncOperation.DeleteRemote -> deleteRemotely(pass, listOf(operation), onFinished = {}).single().second
+            is SyncOperation.DeleteRemote -> remoteDeletions.delete(pass, listOf(operation), onFinished = {}).single().second
 
             is SyncOperation.Forget -> OperationOutcome(removals = setOf(operation.key))
         }
@@ -379,46 +386,11 @@ internal class SyncEngine(
         failedOutcome(operation.key, exception.message, isLocalStorageFull = pass.noteIfRefusedForSpace(operation, exception))
     }
 
-    /**
-     * All of a pass's remote deletions go to the provider in one call rather than [CONCURRENT_TRANSFERS] at a time:
-     * another device that lists the folder while they are under way decides from what it sees gone whether to ask
-     * before following, so the shorter they take, the less of a large deletion reaches it unasked (see
-     * [SyncFolder.delete]). What ends a run ends it here too; anything else fails the files it was about. [onFinished]
-     * is the provider's count of deletions finished, for the progress alone.
-     */
-    private suspend fun deleteRemotely(
-        pass: SyncPass,
-        operations: List<SyncOperation.DeleteRemote>,
-        onFinished: suspend (count: Int) -> Unit,
-    ): List<Pair<SyncOperation, OperationOutcome>> {
-        val deletions = operations.associateBy { RemoteDeletion(kind = it.key.kind, name = it.key.name, expectedRevision = it.revision) }
-        val failures = try {
-            pass.run.provider.delete(deletions.keys.toList(), onFinished)
-        } catch (exception: Exception) {
-            if (exception.endsTheRun) throw exception
-            deletions.keys.associateWith { exception.message.orEmpty() }
-        }
-        return deletions.map { (deletion, operation) ->
-            operation to when (val reason = failures[deletion]) {
-                null -> OperationOutcome(removals = setOf(operation.key), summary = SyncSummary(deletedRemotely = 1))
-                else -> failedOutcome(operation.key, reason)
-            }
-        }
-    }
-
     /** The index is left alone, so the next run sees this file as it was and tries again. */
     private fun failedOutcome(key: SyncKey, reason: String?, isLocalStorageFull: Boolean = false): OperationOutcome {
         logger.log("Could not sync \"${key.path}\": $reason")
         return OperationOutcome(summary = SyncSummary(failed = listOf(key.name), isLocalStorageFull = isLocalStorageFull))
     }
-
-    /**
-     * Whether this ends the whole run rather than failing one file. A stopped run is not a file that failed: caught as
-     * one, a cancellation would fill the log with a line per file still in flight and hide whatever actually ended the
-     * run. The other three say something about every file after this one as well.
-     */
-    private val Exception.endsTheRun
-        get() = this is CancellationException || this is SyncRunEndingException
 
     private val SyncOperation.isImage get() = key.kind.role == SyncCollection.Role.CONTENT_FILE
     private val SyncOperation.order

@@ -96,6 +96,7 @@ internal suspend fun synchronize(
     logger: Logger = Logger.Standard,
     accountId: String = ACCOUNT_ID,
     onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
+    onDeletionsSending: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
     onLocalFileChanged: suspend (SyncKey) -> Unit = {},
     deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     heldPictures: () -> Set<String> = { emptySet() },
@@ -119,6 +120,7 @@ internal suspend fun synchronize(
     accountId = accountId,
     onProgress = onProgress,
     onIndexChanged = onIndexChanged,
+    onDeletionsSending = onDeletionsSending,
     onLocalFileChanged = onLocalFileChanged,
     deletionPolicy = deletionPolicy,
 )

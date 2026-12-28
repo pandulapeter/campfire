@@ -173,6 +173,17 @@ class SyncPlannerTest {
      * following both deletions would leave the song on no device, though nobody deleted it.
      */
     @Test
+    fun `a file here whose deletion was already sent is a new file whether or not the folder still has it`() {
+        val index = mapOf(SONG to entry(hash = "a", revision = "r1").copy(isDeletionSent = true))
+        fun planWith(remote: List<RemoteFileState>) =
+            SyncPlanner.plan(local = listOf(local(SONG, "a")), remote = remote, index = index, referencing = CAMPFIRE_REFERENCING)
+
+        assertEquals(listOf<SyncOperation>(SyncOperation.Upload(SONG, expectedRevision = null)), planWith(emptyList()))
+        assertEquals(listOf<SyncOperation>(SyncOperation.Upload(SONG, expectedRevision = "r1")), planWith(listOf(remote(SONG, "r1"))))
+        assertEquals(listOf<SyncOperation>(SyncOperation.Resolve(SONG, revision = "r2")), planWith(listOf(remote(SONG, "r2"))))
+    }
+
+    @Test
     fun `a file deleted remotely is put back when the same pass deletes its bytes remotely under another name`() {
         val renamed = SyncKey(LibraryCollections.SONGS, "Artist - Old title.cho")
         assertEquals(

@@ -94,6 +94,7 @@ class SyncEngineRestoreTest {
                 accountId = ACCOUNT_ID,
                 onProgress = {},
                 onIndexChanged = {},
+                onDeletionsSending = {},
                 onLocalFileChanged = {},
                 deletionPolicy = SyncDeletionPolicy.ASK,
             ),

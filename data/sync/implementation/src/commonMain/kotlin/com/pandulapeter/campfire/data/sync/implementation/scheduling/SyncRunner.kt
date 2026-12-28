@@ -159,6 +159,11 @@ internal class SyncRunner(
                             hasFinishedOperations = true
                             scheduleIndexWrite(marked)
                         },
+                        onDeletionsSending = { snapshot ->
+                            val marked = { document.keptIn(snapshot()).markedAsRunning(isAutomatic) }
+                            latestIndex = marked
+                            writeIndexNow(marked())
+                        },
                         onLocalFileChanged = libraryRefresher::onFileChanged,
                         deletionPolicy = deletionPolicy,
                         answeredQuestion = answeredQuestion,
@@ -360,6 +365,13 @@ internal class SyncRunner(
         // for as long as this call runs.
         val document = snapshot()
         indexWriteJob = scope.launch { indexStore.saveQuietly(document) }
+    }
+
+    /** Waits for [document] to be written, in the periodic writer's job, so that a run stopped meanwhile waits for it too. */
+    private suspend fun writeIndexNow(document: SyncIndexDocument) {
+        indexWriteJob?.join()
+        lastIndexWrite = environment.timeSource.markNow()
+        scope.launch { indexStore.saveQuietly(document) }.also { indexWriteJob = it }.join()
     }
 
     /**

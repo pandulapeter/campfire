@@ -178,7 +178,7 @@ internal object SyncPlanner {
         indexEntry: SyncIndexEntry?,
     ): SyncOperation? = when {
         local != null && remote != null -> {
-            val hasChangedLocally = indexEntry == null || indexEntry.localHash != local.hash
+            val hasChangedLocally = indexEntry == null || indexEntry.isDeletionSent || indexEntry.localHash != local.hash
             val hasChangedRemotely = indexEntry == null || indexEntry.remoteRevision != remote.revision
             when {
                 // In step and already written down, which is what most files are on most runs.
@@ -194,6 +194,8 @@ internal object SyncPlanner {
         local != null -> when {
             // Never seen by a sync run: new here, and the remote has no opinion about it yet.
             indexEntry == null -> SyncOperation.Upload(key, expectedRevision = null)
+            // Deleted here, and put back since the deletion was sent: the folder lacks it because this device asked for that.
+            indexEntry.isDeletionSent -> SyncOperation.Upload(key, expectedRevision = null)
             // Deleted over there, but edited here since the last run: the edit wins and puts the file back.
             indexEntry.localHash != local.hash -> SyncOperation.Upload(key, expectedRevision = null)
             else -> SyncOperation.DeleteLocal(key)

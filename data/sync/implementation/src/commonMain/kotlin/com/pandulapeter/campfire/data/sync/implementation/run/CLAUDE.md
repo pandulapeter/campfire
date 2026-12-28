@@ -42,6 +42,10 @@
   decision to upload them (an empty folder, or one edited here) is kept in the index
   (`SyncIndexDocument.plantedFilesGoUp`) until a run completes, so that a run taken up after the first uploads reads
   neither the folder they made as one in use nor the edited file, already up, as no longer edited.
+- **A deletion is marked in the index before it is sent** (`SyncIndexEntry.isDeletionSent`, on disk before the request): a
+  run cut off then does not know whether the service carried it out, and a file put back here (a restore, an import of
+  the same song) would match its entry and read as deleted by another device. Marked, it goes up. Accepted: a deletion job
+  still going in Dropbox after a later run found the put back file there and sent the same bytes takes it once more.
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a

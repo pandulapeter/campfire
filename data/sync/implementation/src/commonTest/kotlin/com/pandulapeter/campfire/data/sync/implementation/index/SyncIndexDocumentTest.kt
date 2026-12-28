@@ -17,8 +17,10 @@ import com.pandulapeter.campfire.data.sync.implementation.testEnvironment
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -135,6 +137,21 @@ class SyncIndexDocumentTest {
         store.save(document)
 
         assertEquals(document, store.load())
+    }
+
+    /** Only where it says something: the index has an entry per library file, and is written whole every few seconds. */
+    @Test
+    fun `an entry says that its deletion was sent only once it was`() = runTest {
+        val localSource = FakeSyncIndexLocalSource()
+        val store = SyncIndexStore(localSource, testEnvironment())
+        val kept = SyncIndexEntry(localHash = "hash1", remoteRevision = "r1")
+        val index = mapOf(song(1) to kept, song(2) to kept.copy(isDeletionSent = true))
+
+        store.save(SyncIndexDocument.of("dropbox", "dropbox:dbid:1", lastSyncedAt = 1, index, syncedPreferences = null, syncedPreferencesFields = emptySet()))
+
+        val entries = Json.parseToJsonElement(localSource.index!!).jsonObject.getValue("entries").jsonObject
+        assertEquals(listOf(false, true), listOf(song(1), song(2)).map { "isDeletionSent" in entries.getValue(it.path).jsonObject })
+        assertEquals(index, store.load().toIndex(LibraryCollections.all))
     }
 
     /** The index is keyed by a path, and a key has to survive the round trip through it unchanged. */

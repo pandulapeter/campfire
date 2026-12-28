@@ -172,6 +172,24 @@ abstract class TwoDeviceSyncTest {
     }
 
     @Test
+    fun `a song put back after a run cut off once its deletion was sent is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        cloud.onRequest = { request -> if (request.isWrite == true) request.dropConnection?.invoke() }
+        assertFailsWith<SyncNetworkException> { a.attempt(cloud, SyncDeletionPolicy.ASK) }
+        cloud.onRequest = {}
+        cloud.restoreNetwork()
+        assertTrue(cloud.view().files.none { it.first == song(1) }, "The deletion landed")
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
     fun `an edit on one device beats a deletion of the same song on the other`() = cloudTest {
         val (a, b) = devicesInStep()
         // Both ways round at once: the edit of the first song reaches the folder before its deletion does, and the
