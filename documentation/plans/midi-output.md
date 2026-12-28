@@ -45,8 +45,27 @@ case at hand is a user on Windows whose Korg PA1000 should open the matching Son
   only.
 - **The messages are shown beside the number**, since counting from 0 or 1 is what users of other apps get wrong most.
 
-Not covered: Yamaha Genos and PSR registrations, which take SysEx found out by users. One number reaches a preset on every
-other device confirmed; a scene or snapshot inside it would be a second value, for later.
+One number reaches a preset on every device confirmed but Yamaha's arrangers (below); a scene or snapshot inside it would be
+a second value, for later.
+
+- **A song's value for a device is a number or a message learned from it**, and the stored format has room for both from the
+  first version, which only writes numbers.
+
+## Yamaha's arrangers: learning a message
+
+A Genos registration has no number. By users' reports, the keyboard sends a SysEx message naming the registration's file
+when one is picked by hand, and recalls it on receiving the same message back: `F0 43 73 01 52 26 03 00 00 00`, the path as
+text (`USB:/…/Name.RGT`), `00 F7`. So the player presses "Learn", picks the registration on the keyboard, and Campfire keeps
+what it heard for that song. This is the step after the first version, since it needs input and SysEx.
+
+- **It is not Yamaha's alone**: any device that sends a message when a sound is picked can be learned the same way, with no
+  preset, numbering, or manual. It may become the easiest setup for everyone, beside typing numbers.
+- **Known for the Genos only**, SysEx sending and receiving switched on in its MIDI settings. The PSR-SX models are said to
+  work alike but the SX900 to lack one of the Genos' MIDI settings. A Tyros5 is reported to take bank and program change
+  instead, for one folder of registrations: the second preset.
+- **To check with an owner of each**: that the message sent back recalls the registration, whether the button inside its bank
+  comes as a second message, and what a renamed or moved file does (the path is in the message, so it likely has to be learned
+  again). Yamaha does not document these messages, by users' account, so an update of the keyboard may change them.
 
 ## First version
 
@@ -96,10 +115,10 @@ and the output above are its groundwork, the rest is its own work:
 ## Later, not to be built yet
 
 - Android, iOS, and the web.
-- Input: a device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to
+- Input beyond learning: a device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to
   the device it came from.
 - A number per setlist entry, a second value (scene or snapshot), messages per section or on leaving a song, recipes written
-  freely, SysEx, and importing a device's own song list.
+  freely, and importing a device's own song list.
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 
 ## Still open
