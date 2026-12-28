@@ -19,11 +19,20 @@ class MidiTargetTest {
         assertEquals(listOf("2- Pa1000"), MidiTarget("Pa1000").namesIn("HX Stomp XL", "2- Pa1000"))
         assertEquals(listOf("Pa1000"), MidiTarget("2- Pa1000").namesIn("HX Stomp XL", "Pa1000"))
         assertEquals(listOf("12- Pa1000"), MidiTarget("3- Pa1000").namesIn("12- Pa1000"))
+        assertEquals(listOf("2 - Pa1000"), MidiTarget("Pa1000").namesIn("2 - Pa1000"))
+    }
+
+    @Test
+    fun `an output of a device with several is found whatever number is in its brackets`() {
+        val names = arrayOf("3- Synth", "MIDIOUT2 (3- Synth)", "MIDIOUT3 (3- Synth)")
+        assertEquals(listOf("MIDIOUT2 (3- Synth)"), MidiTarget("MIDIOUT2 (Synth)").namesIn(*names))
+        assertEquals(listOf("MIDIOUT2 (Synth)"), MidiTarget("MIDIOUT2 (2- Synth)").namesIn("Synth", "MIDIOUT2 (Synth)"))
     }
 
     @Test
     fun `a number that is part of the name is kept`() {
         assertEquals(emptyList(), MidiTarget("88 Keys").namesIn("Keys", "61 Keys"))
+        assertEquals(emptyList(), MidiTarget("Synth (88 Keys)").namesIn("Synth (61 Keys)", "Synth (Keys)"))
     }
 
     @Test

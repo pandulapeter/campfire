@@ -14,7 +14,7 @@ public data class MidiTarget(
     val name: String,
     val uniqueId: Int? = null,
 ) {
-    /** [name] without the number Windows may put before it, and change each time the device is plugged in. */
+    /** [name] without the number Windows may put before it or its bracketed part ("MIDIOUT2 (2- Synth)"), and change each time the device is plugged in. */
     public val plainName: String get() = name.withoutNumber()
 
     /**
@@ -29,9 +29,9 @@ public data class MidiTarget(
         else -> outputs.filter { it.uniqueId == uniqueId }
     }
 
-    private fun String.withoutNumber() = replace(NUMBER, "")
+    private fun String.withoutNumber() = replace(NUMBER, "$1")
 
     private companion object {
-        private val NUMBER = Regex("^\\d+- ")
+        private val NUMBER = Regex("(^|\\()\\d+ ?- ")
     }
 }
