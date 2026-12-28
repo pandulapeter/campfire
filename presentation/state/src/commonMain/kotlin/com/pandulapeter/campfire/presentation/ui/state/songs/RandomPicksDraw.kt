@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state.songs
 
 import com.pandulapeter.campfire.data.model.preferences.RandomPicksSeed
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.RANDOM_PICKS_KEY
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,11 @@ class RandomPicksDraw(
     fun catchUp() {
         val drawnAt = drawnAt ?: return
         if (clock.now() - drawnAt >= REDRAW_INTERVAL) reshuffle()
+    }
+
+    /** Another tab left for the songs opens them; anything closed over them returns to the list as it was left. */
+    fun onBackStackChanged(previousTop: CampfireDestination?, stack: List<CampfireDestination>) {
+        if (stack.lastOrNull() == CampfireDestination.Songs && previousTop is CampfireDestination.TopLevel && previousTop != CampfireDestination.Songs) catchUp()
     }
 
     fun onAppStopped() {

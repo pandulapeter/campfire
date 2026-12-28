@@ -26,6 +26,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -43,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_scroll_down
 import com.pandulapeter.campfire.presentation.resources.song_details_song_position
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -160,6 +162,25 @@ internal class SongFullscreenTest {
         assertFullscreen()
     }
 
+    @Test
+    fun `a song edited or exported from the fullscreen mode is come back to outside it`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        pressF()
+        assertFullscreen()
+        pressWithCtrl(Key.E)
+        assertIs<CampfireDestination.SongEditor>(top())
+        pressEscape()
+        assertNotFullscreen()
+        pressF()
+        assertFullscreen()
+        pressWithCtrl(Key.S)
+        assertIs<DialogType.Export>(runOnIdle { viewModel.dialogHost.visibleDialog.value })
+        swipeBack()
+        // The export screen slides off over the song, which nothing can be read of until it is gone.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { count(hasContentDescription(string(Res.string.back))) == 1 }
+        assertNotFullscreen()
+    }
+
     private fun AppTestScope.assertFullscreen() {
         assertEquals(1, count(hasContentDescription(string(Res.string.song_details_fullscreen_leave))), "The strip is not there.")
         assertEquals(0, count(hasContentDescription(string(Res.string.back))), "The app bar is still there.")
@@ -192,6 +213,11 @@ internal class SongFullscreenTest {
 
     private fun AppTestScope.pressF() {
         onRoot().performKeyInput { pressKey(Key.F) }
+        waitForIdle()
+    }
+
+    private fun AppTestScope.pressWithCtrl(key: Key) {
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(key) } }
         waitForIdle()
     }
 

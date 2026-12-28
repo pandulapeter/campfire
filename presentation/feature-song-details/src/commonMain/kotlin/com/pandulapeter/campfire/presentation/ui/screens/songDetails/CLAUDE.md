@@ -53,7 +53,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   song scrolling by itself keeps its controls beside it**: its speed has no place in the strip. The room changes hands
   only with the bars at rest, or the song would be laid out twice.
 - **Back and Escape stop what plays, then leave the mode, then the song.** It belongs to the one screen it was entered
-  on (`SongFullscreen`), kept through its setlist's songs and under its editor, and is never a preference.
+  on (`SongFullscreen`), kept through its setlist's songs and under a sheet, and is never a preference. **Another screen over
+  the song (the editor, Export, an import) ends it for good** (`ModeEndings`): closing that never returns to it.
 - Not offered in an import preview nor while drawing, and drawing not in it: the tools stand where the strip would.
 
 ## The app bar

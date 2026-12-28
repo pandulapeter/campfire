@@ -212,6 +212,7 @@ class CampfireViewModel(
     private val modeEndings = ModeEndings(
         endSetlistReordering = { setlistsController.reorderingSetlistFileName = null },
         endSongSelection = { songSelection.end() },
+        songFullscreen = { navigator.songFullscreen },
     )
 
     /** Built before the dialog host and the navigator, as [modeEndings] is. */
@@ -256,12 +257,7 @@ class CampfireViewModel(
     ).apply {
         addOnBackStackChanged { _, stack -> modeEndings.onBackStackChanged(stack) }
         addOnBackStackChanged(soundLifetime::onBackStackChanged)
-        addOnBackStackChanged { previousTop, stack ->
-            // Another tab left for the songs opens them; anything closed over them returns to the list as it was left.
-            if (stack.lastOrNull() == CampfireDestination.Songs && previousTop is CampfireDestination.TopLevel && previousTop != CampfireDestination.Songs) {
-                randomPicksDraw.catchUp()
-            }
-        }
+        addOnBackStackChanged(randomPicksDraw::onBackStackChanged)
         addOnBackStackChanged { previousTop, _ -> editorSession.onBackStackChanged(previousTop) }
         addOnBackStackChanged { _, stack -> metronomeController.onBackStackChanged(stack) }
         addOnBackStackChanged { _, _ -> importController.onBackStackChanged() }

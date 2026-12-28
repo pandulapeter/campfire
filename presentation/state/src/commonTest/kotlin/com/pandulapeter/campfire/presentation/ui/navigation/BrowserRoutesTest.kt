@@ -129,13 +129,11 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `a fullscreen song repeats its address before what plays and under its editor`() {
+    fun `a fullscreen song repeats its address before what plays`() {
         val song = songDetails("a.cho")
         val songScreen = home.copy(backStack = listOf(CampfireDestination.Songs, song))
         assertEquals(listOf("songs", "song/a", "song/a"), BrowserRoutes.paths(inputs(songScreen, fullscreenSongDetailsId = song.id)))
         assertEquals(listOf("songs", "song/a", "song/a", "song/a"), BrowserRoutes.paths(inputs(songScreen, fullscreenSongDetailsId = song.id, isPlaying = true)))
-        val editor = home.copy(backStack = songScreen.backStack + CampfireDestination.SongEditor(fileName = "a.cho"))
-        assertEquals(listOf("songs", "song/a", "song/a", "song/a/edit"), BrowserRoutes.paths(inputs(editor, fullscreenSongDetailsId = song.id)))
     }
 
     @Test

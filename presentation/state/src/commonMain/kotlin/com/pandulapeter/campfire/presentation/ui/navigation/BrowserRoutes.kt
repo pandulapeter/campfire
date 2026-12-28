@@ -102,7 +102,7 @@ object BrowserRoutes {
                 } else {
                     val song = inputs.currentSongFileNames[destination.id]?.let(::songPathSegment).orEmpty()
                     add(destination.setlistFileName?.let { "$SETLIST/${setlistPathSegment(it)}/$song" } ?: "$SONG/$song")
-                    // The fullscreen mode is a step of its own to go back from, kept under an editor opened over the song.
+                    // The fullscreen mode is a step of its own to go back from.
                     if (destination.id == inputs.fullscreenSongDetailsId) add(last())
                 }
 

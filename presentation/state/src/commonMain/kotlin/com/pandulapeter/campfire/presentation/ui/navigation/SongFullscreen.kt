@@ -15,9 +15,9 @@ import androidx.compose.runtime.setValue
 
 /**
  * The fullscreen mode of a song details screen on [backStack], where the song is all there is besides a slim strip and
- * the step controls. It belongs to the one screen it was entered on, whose id no other screen ever has, so it stays on
- * under whatever is opened over that screen, and is gone with the screen without anything having to end it. This is the
- * only truth about the mode: the system's own full screen follows it, and never the other way round.
+ * the step controls. It belongs to the one screen it was entered on, whose id no other screen ever has, and ends as another
+ * screen covers that one (`ModeEndings`), never coming back with it; a sheet over the song leaves it on. This is the only
+ * truth about the mode: the system's own full screen follows it, and never the other way round.
  */
 class SongFullscreen(private val backStack: List<CampfireDestination>) {
 
@@ -44,8 +44,14 @@ class SongFullscreen(private val backStack: List<CampfireDestination>) {
     /** Turns the mode off where it is on for the screen on top, and answers whether it was. */
     fun leave(): Boolean {
         if (!isOnTop) return false
+        end()
+        return true
+    }
+
+    /** Turns the mode off wherever it is on. */
+    fun end() {
+        if (songDetailsId == null) return
         println("Song fullscreen: off")
         songDetailsId = null
-        return true
     }
 }

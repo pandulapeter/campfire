@@ -235,7 +235,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `a fullscreen song is still fullscreen after its editor closes and the next song opened is not`() = runTest {
+    fun `the mode is not turned on under an editor and the next song opened is not fullscreen`() = runTest {
         val navigator = navigator(backgroundScope)
         val song = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
         navigator.updateBackStack { add(song) }
@@ -244,7 +244,6 @@ class NavigatorTest {
         assertFalse(navigator.songFullscreen.isOnTop)
         assertFalse(navigator.songFullscreen.toggle())
         navigator.navigateBack()
-        assertTrue(navigator.songFullscreen.isOnTop)
         navigator.popBackStack()
         navigator.updateBackStack { add(CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)) }
         assertFalse(navigator.songFullscreen.isOnTop)
