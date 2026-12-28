@@ -80,6 +80,20 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
+    fun `chords behind lines with rows over them do not say the song has its chords there`() {
+        val song = convert("Green River Stone\n\nG        C\ngreen river stone here     D\nG        C\npaper lantern hill now     D\nG        C\nsilver button box here     D\nyellow window by the door  G\n")
+
+        assertTrue("[G]green riv[C]er stone here" in song && "[G]paper lan[C]tern hill now" in song && "[G]silver bu[C]tton box here" in song, song)
+    }
+
+    @Test
+    fun `a row over a line keeps its chords on the words in a song with its chords behind them`() {
+        val song = convert("Green River Stone\n\ngreen river stone here     D  G\npaper lantern hill now     D  G\nsilver button box here     D  G\nG        C\nyellow window by the door  Am  D\n")
+
+        assertTrue("silver button box here [D] [G]\n[G]yellow wi[C]ndow by the door [Am] [D]\n" in song, song)
+    }
+
+    @Test
     fun `syllables sung behind a gap are no chords`() {
         val text = convert("The Mill\n\ntra la la      la la la\nhey la la      la la\nhey my my      la la la la\nThe river runs by\n")
 

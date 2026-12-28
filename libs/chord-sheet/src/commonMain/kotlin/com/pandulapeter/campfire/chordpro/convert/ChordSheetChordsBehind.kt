@@ -26,8 +26,9 @@ import kotlin.math.roundToInt
  * reads the song, so that every later rule meets the chords as a row's and they end the line they were printed on.
  *
  * One line proves nothing: a page read across two columns, or a list of songs with their keys, ends lines so too. A song
- * is written this way where several lines are, and more of them than it has chord rows over a lyric. In any other song a
- * line ends in chords only where its rows play them ([withEndsSet]).
+ * is written this way where several lines are, and more of them than it has chord rows over a lyric, a line under such a
+ * row not counting: its chords go on from the row's, which they join. In any other song a line ends in chords only where
+ * its rows play them ([withEndsSet]).
  */
 internal object ChordSheetChordsBehind {
 
@@ -55,24 +56,33 @@ internal object ChordSheetChordsBehind {
         // The longest line of a verse may reach the column its chords stand in, which is then all that tells them.
         val columns = tails.filterNotNull().filter { it.isApart }.groupingBy { it.x.roundToInt() }.eachCount()
         fun isInColumn(tail: Tail) = tail.x.roundToInt().let { x -> (x - 1..x + 1).sumOf { columns[it] ?: 0 } } > 1
-        return lines.flatMapIndexed { index, line -> tails[index]?.takeIf { it.isApart || isInColumn(it) }?.let { parts(line, it) } ?: listOf(line) }
+        return withTailsSet(lines, lines.map(::isRowOver)) { index, _ -> tails[index]?.takeIf { it.isApart || isInColumn(it) } }
     }
 
     /**
      * [lines], a song's with its chords over the words, with the chords a line ends in after its last word (`and nobody is
-     * home    G  D`) put on the row over it, or on one of their own where it has none. Chords already on that row where they
-     * stand are only typed twice.
+     * home    G  D`) set apart from it ([withTailsSet]) where the song's rows play them.
      */
     private fun withEndsSet(lines: List<Rendered>, tails: List<Tail?>): List<Rendered> {
-        val isRow = lines.map { !it.isBehindWords && ChordSheetLooseRows.isReadable(it) && (it.row != null || ChordSheetSpellings.isRow(it.text)) }
+        val isRow = lines.map(::isRowOver)
         val played = lines.indices.filter { isRow[it] }.flatMapTo(HashSet()) { index ->
             namesIn(lines[index].text).takeIf { names -> names.size > 1 || lines.getOrNull(index + 1)?.let { LineFeatures.isSung(it.text) } == true }.orEmpty()
         }
         if (played.size < 2) return lines
+        return withTailsSet(lines, isRow) { index, row -> tails[index]?.takeIf { !isRow[index] && isPlayed(lines[index], it, played, row) } }
+    }
+
+    private fun isRowOver(line: Rendered) = !line.isBehindWords && ChordSheetLooseRows.isReadable(line) && (line.row != null || ChordSheetSpellings.isRow(line.text))
+
+    /**
+     * [lines] with the chords [tailOf] finds behind a line, given its index and the row over it, put on that row, or on one
+     * of their own where it has none. Chords already on that row where they stand are only typed twice.
+     */
+    private fun withTailsSet(lines: List<Rendered>, isRow: List<Boolean>, tailOf: (index: Int, row: Rendered?) -> Tail?): List<Rendered> {
         val set = mutableListOf<Rendered>()
         lines.forEachIndexed { index, line ->
             val row = set.lastOrNull()?.takeIf { index > 0 && isRow[index - 1] && it.bidi == null && '|' !in it.text }
-            val tail = tails[index]?.takeIf { !isRow[index] && isPlayed(line, it, played, row) }
+            val tail = tailOf(index, row)
             if (tail == null) {
                 set += line
                 return@forEachIndexed
@@ -168,7 +178,7 @@ internal object ChordSheetChordsBehind {
     }
 
     private fun isWrittenIn(lines: List<Rendered>, tails: List<Tail?>, fewest: Int): Boolean {
-        val behind = tails.count { it?.isApart == true }
+        val behind = lines.indices.count { tails[it]?.isApart == true && lines.getOrNull(it - 1)?.row == null }
         // A list of songs with their keys has one chord behind each and none anywhere else.
         val isPlayed = fewest == 1 || lines.indices.any { index -> ChordSheetSpellings.isRowOfSeveral(lines[index].text.substring(tails[index]?.start ?: 0)) }
         return isPlayed && behind >= fewest && behind > lines.indices.count { tails[it] == null && isOverWords(lines, it) }
