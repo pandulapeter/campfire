@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -50,7 +51,10 @@ class SongFullscreenWindowTest {
             if (isOver) {
                 LaunchedEffect(Unit) { exitApplication() }
             } else {
-                Window(onCloseRequest = {}, title = "App") {
+                val windowState = rememberWindowState()
+                Window(onCloseRequest = {}, title = "App", state = windowState) {
+                    // As the app's title bar asks, beside which the mode has to hear the window too.
+                    rememberIsFullscreen(window = window, windowState = windowState)
                     val audienceController = remember { AudienceController(scope, flowOf(true), MessageSink(scope)) }
                     SongFullscreenEffect(window, mode, audienceController) { isScreenFilled = it }
                     LaunchedEffect(window) { this@SongFullscreenWindowTest.window = window }

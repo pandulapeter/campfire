@@ -24,9 +24,7 @@ import com.jetbrains.JBR
 import com.jetbrains.WindowDecorations
 import java.awt.AWTEvent
 import java.awt.Toolkit
-import java.awt.Window
 import java.awt.event.MouseEvent
-import java.lang.reflect.Proxy
 import javax.swing.SwingUtilities
 
 /**
@@ -115,53 +113,6 @@ internal fun rememberIsFullscreen(
     return isMacFullScreen ?: (windowState.placement == WindowPlacement.Fullscreen)
 }
 
-/**
- * Hears the window entering and leaving macOS full screen through `com.apple.eawt`, which, like the trackpad's gestures
- * (see `TouchpadMagnification.kt`), exists only in a JDK built for macOS and is not exported by `java.desktop`, so it is
- * reached through reflection and the macOS build starts with the `--add-exports` that opens it. The change is reported
- * as the animation starts rather than once it is over, so that the content moves with the window instead of jumping
- * after it; its end is [onSettled]'s, before which macOS ignores being asked for another.
- *
- * @return What unregisters the listener, or null where none was registered.
- */
-internal fun Window.listenForMacFullScreen(onChanged: (Boolean) -> Unit, onSettled: (Boolean) -> Unit = {}): (() -> Unit)? {
-    if (!isMacOs) return null
-    return try {
-        val utilities = Class.forName("$EAWT_PACKAGE.FullScreenUtilities")
-        val listenerClass = Class.forName("$EAWT_PACKAGE.FullScreenListener")
-        val listener = Proxy.newProxyInstance(listenerClass.classLoader, arrayOf(listenerClass)) { proxy, method, arguments ->
-            when (method.name) {
-                "windowEnteringFullScreen" -> onChanged(true)
-                "windowExitingFullScreen" -> onChanged(false)
-                "windowEnteredFullScreen" -> onSettled(true)
-                "windowExitedFullScreen" -> onSettled(false)
-                // The JDK keeps its listeners in a list, which finds the one to remove by equals.
-                "equals" -> return@newProxyInstance proxy === arguments[0]
-                "hashCode" -> return@newProxyInstance System.identityHashCode(proxy)
-                "toString" -> return@newProxyInstance "FullScreenListener"
-            }
-            null
-        }
-        val window = this
-        utilities.getMethod("addFullScreenListenerTo", Window::class.java, listenerClass).invoke(null, window, listener)
-        val removeListener = utilities.getMethod("removeFullScreenListenerFrom", Window::class.java, listenerClass)
-        return { removeListener.invoke(null, window, listener) }
-    } catch (exception: Exception) {
-        println("Full screen notifications are not available: $exception")
-        null
-    }
-}
-
-/** Has macOS take the window into its full screen or out of it, as the green button does. */
-internal fun Window.toggleMacFullScreen() {
-    try {
-        val application = Class.forName("$EAWT_PACKAGE.Application")
-        application.getMethod("requestToggleFullScreen", Window::class.java).invoke(application.getMethod("getApplication").invoke(null), this)
-    } catch (exception: Exception) {
-        println("The full screen is not available: $exception")
-    }
-}
-
 internal val isMacOs = System.getProperty("os.name").orEmpty().lowercase().contains("mac")
 
 internal val isWindows = System.getProperty("os.name").orEmpty().lowercase().contains("windows")
@@ -177,5 +128,3 @@ private val MAC_TITLE_BAR_HEIGHT = 28.dp
  * The height of a Windows 11 title bar and its caption buttons, in the scaled pixels a dp is at the window's density.
  */
 private val WINDOWS_TITLE_BAR_HEIGHT = 32.dp
-
-private const val EAWT_PACKAGE = "com.apple.eawt"

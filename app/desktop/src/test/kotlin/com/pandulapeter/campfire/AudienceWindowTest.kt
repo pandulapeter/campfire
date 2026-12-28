@@ -113,12 +113,12 @@ class AudienceWindowTest {
     @Test
     fun `leaving the full screen says so in the app and the screen can be picked again`() {
         waitUntil("the app has the focus") { focusedTitle() == APP }
-        // Another screen than the app's where there is one: a laptop's own is not filled to its bounds beside its camera.
+        // Another screen than the app's where there is one. Filled by its width: a laptop's own is not to its top, beside its camera.
         val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().run { screenDevices.firstOrNull { it != defaultScreenDevice } ?: defaultScreenDevice }
         val target = screen.toAudienceTarget()
         repeat(2) {
             controller.present(target)
-            waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.size == screen.defaultConfiguration.bounds.size }
+            waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.width == screen.defaultConfiguration.bounds.width }
             waitForMacAnimation()
             val pressedAt = System.currentTimeMillis()
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt)

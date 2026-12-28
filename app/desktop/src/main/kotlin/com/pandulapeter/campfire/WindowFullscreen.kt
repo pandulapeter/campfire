@@ -51,5 +51,5 @@ private class MacWindowFullscreen(private val window: ComposeWindow) : WindowFul
         if (isFilled != this.isFilled) window.toggleMacFullScreen()
     }
 
-    override fun listen(onChanged: (Boolean) -> Unit) = window.listenForMacFullScreen(onChanged = {}, onSettled = onChanged) ?: {}
+    override fun listen(onChanged: (Boolean) -> Unit) = window.listenForMacFullScreen(onSettled = onChanged) ?: {}
 }
