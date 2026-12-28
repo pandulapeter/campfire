@@ -75,8 +75,8 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
   editor), the Playing and Tempo sheets the dock's chips open, the Backing screen's Save, Save as new style…, and Save
   as song… (and their keys), and the style picker's Rename and Delete; the Backing screen's draft, the device's, stays
   editable. Search, sorting, filters, text size, and the chords switch stay.
-- Folds nothing: every section is shown whole and no fold toggle is offered, so nothing goes missing on stage; the
-  saved folds are kept, and come back once the mode is off.
+- Folds nothing in a song: every section is shown whole and no fold toggle is offered, so nothing goes missing on
+  stage; the saved folds are kept, and come back once the mode is off. Setlists fold as ever.
 - Settings keeps every row; its two library actions are disabled, not hidden.
 - Files opened with, shared to, or dropped on Campfire are still imported, and a shared or dropped one-song text still
   opens the editor (`PastedSongController.isNewSongDropAvailable`): each is the user bringing something in on purpose.
