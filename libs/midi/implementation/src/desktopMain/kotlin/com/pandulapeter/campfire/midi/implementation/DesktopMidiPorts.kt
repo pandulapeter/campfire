@@ -17,10 +17,10 @@ import com.pandulapeter.campfire.midi.api.model.MidiMessage
 import com.pandulapeter.campfire.midi.api.model.MidiOpening
 import com.pandulapeter.campfire.midi.api.model.MidiOutput
 
-/** The outputs of macOS or Windows, through [NativeMidi]. Each call blocks the thread it is made on. */
+/** The outputs of macOS or Windows, through [NativeMidi], in a build that has it. Each call blocks the thread it is made on. */
 internal class DesktopMidiPorts : MidiPorts {
 
-    override val isSupported = NativeMidi.isPresent
+    override val isSupported = true
 
     override suspend fun outputs(): MidiListing {
         val native = try {

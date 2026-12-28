@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.midi.api.selection.SoundSelection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,12 +35,19 @@ import kotlin.time.Duration.Companion.seconds
 class DesktopMidiPortsTest {
 
     private val system = System.getProperty("os.name")
-    private val ports = DesktopMidiPorts()
+    private val ports = createMidiPorts()
     private val midi = MidiImpl(ports)
 
     @Test
-    fun `only macOS and Windows can send`() =
-        assertEquals(system.startsWith("Mac") || system.startsWith("Windows"), ports.isSupported)
+    fun `only macOS and Windows can send and only with the helper`() {
+        val hasHelper = File(System.getProperty("compose.application.resources.dir")).list().orEmpty().isNotEmpty()
+        assertEquals(hasHelper && (system.startsWith("Mac") || system.startsWith("Windows")), ports.isSupported)
+    }
+
+    @Test
+    fun `a build without the helper has no outputs`() = runBlocking {
+        if (!ports.isSupported) assertEquals(MidiListing.Found(emptyList()), ports.outputs())
+    }
 
     @Test
     fun `every output listed can be asked to open`() = onSupported {
