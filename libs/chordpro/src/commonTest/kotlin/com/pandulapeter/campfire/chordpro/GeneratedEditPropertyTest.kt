@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.grid.BackingAddition
+import com.pandulapeter.campfire.chordpro.grid.BlockEndings
 import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChanges
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
@@ -23,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
+import com.pandulapeter.campfire.chordpro.grid.ChordProChartCopy
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridFolds
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridLengths
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -43,7 +45,9 @@ import kotlin.test.assertEquals
  * What the editor's edits promise, held against generated songs of the lines an edit by line number gets wrong: chord rows
  * holding marks, lines going on in the next, brackets, tabs, grids, and sections left open, tempo and time signature lines
  * before parts and inside them, and strokes. Every word, chord,
- * and stroke not asked to change is read after the edit as it was before it, and as the same kind of line.
+ * and stroke not asked to change is read after the edit as it was before it, and as the same kind of line. A tab or a grid
+ * that a `#` line or a picture cuts into several items has them moved past one another alone: one removed, or
+ * moved past what is not of the same tab, leaves the rest where it stands, whatever that is then read as.
  */
 internal class GeneratedEditPropertyTest {
 
@@ -155,6 +159,13 @@ internal class GeneratedEditPropertyTest {
     }
 
     @Test
+    fun `a chart copied out of a song plays every grid at its tempo and in its time signature`() = forEachEdited { text, _ ->
+        val chart = ChordProChartCopy.chartOf(text, ChordProParser.summarize(text).metadata) ?: return@forEachEdited
+        fun timings(song: String) = ChordProSectionTimings.timingsOf(song).map { it.tempo to it.time }
+        assertEquals(timings(text), timings(chart), chart)
+    }
+
+    @Test
     fun `a line an item or a grid taken out takes nothing else with it`() = forEachEdited { text, random ->
         val place = placeIn(text, random)
         val blocks = ChordProSongBlocks.blocksOf(text)
@@ -178,7 +189,7 @@ internal class GeneratedEditPropertyTest {
     }
 
     /** Where an edit is made: a part, a line of it, the written lines of one of the things it holds, and a grid, each at random. */
-    private data class Place(val text: String, val block: Int, val line: Int, val after: Int, val item: IntRange?, val grid: Int, val otherGrid: Int, val isUp: Boolean)
+    private data class Place(val text: String, val block: Int, val line: Int, val after: Int, val item: IntRange?, val movedItem: IntRange?, val grid: Int, val otherGrid: Int, val isUp: Boolean)
 
     private fun placeIn(text: String, random: Random): Place {
         val blocks = ChordProSongBlocks.blocksOf(text)
@@ -186,21 +197,38 @@ internal class GeneratedEditPropertyTest {
         val at = if (blocks.isEmpty()) 0 else random.nextInt(blocks.size)
         val block = blocks.getOrNull(at)
         val content = block?.contents?.randomOrNull(random)
+        val isUp = random.nextBoolean()
+        val lines = text.lines()
+        val item = when {
+            content == null || content is SongBlockContent.Line -> null
+            block.isLyricSection || content.line !in block.firstLine..block.lastLine -> content.line..content.lastLine
+            // The inside of a tune is typed with its start and end lines.
+            else -> (block.startLine..block.lastLine).takeIf { block.isClosed }
+        }
         return Place(
             text = text,
             block = at,
             line = random.nextInt(maxOf(1, block?.lines?.size ?: 0)),
             after = random.nextInt(-1, maxOf(1, block?.lines?.size ?: 0)),
-            item = when {
-                content == null || content is SongBlockContent.Line -> null
-                block.isLyricSection || content.line !in block.firstLine..block.lastLine -> content.line..content.lastLine
-                // The inside of a tune is typed with its start and end lines.
-                else -> (block.startLine..block.lastLine).takeIf { block.isClosed }
+            item = item?.takeIf { cutRunOf(lines, it) == null },
+            movedItem = item?.takeIf { moved ->
+                val beside = if (isUp) (0 until moved.first).lastOrNull { lines[it].isNotBlank() } else (moved.last + 1..lines.lastIndex).firstOrNull { lines[it].isNotBlank() }
+                // An end line is no content's, but the run's it ends.
+                val contents = blocks.flatMap { it.contents }
+                val neighbour = beside?.let { if (isUp) contents.lastOrNull { it.line <= beside } else contents.firstOrNull { it.lastLine >= beside } }
+                cutRunOf(lines, moved) == neighbour?.let { cutRunOf(lines, it.line..it.lastLine) }
             },
             grid = random.nextInt(maxOf(1, grids)),
             otherGrid = random.nextInt(maxOf(1, grids)),
-            isUp = random.nextBoolean(),
+            isUp = isUp,
         )
+    }
+
+    /** The start line of the tab or grid that [item] is one of several items of, a `#` line or a picture cutting it; null for an item that is a whole. */
+    private fun cutRunOf(lines: List<String>, item: IntRange): Int? {
+        val isStart = ChordProSongBlocks.isStartLine(lines[item.first])
+        val isCut = BlockEndings.isInsideRun(lines, item.last + 1) || !isStart && BlockEndings.isInsideRun(lines, item.first)
+        return if (isCut) (0..item.first).last { ChordProSongBlocks.isStartLine(lines[it]) } else null
     }
 
     private val additions = mapOf<String, (Place) -> String?>(
@@ -236,7 +264,7 @@ internal class GeneratedEditPropertyTest {
 
     private val moves = mapOf<String, (Place) -> String?>(
         "line moved" to { ChordProBlockLines.withLineMoved(it.text, it.block, it.line, it.isUp)?.text },
-        "item moved" to { place -> place.item?.let { ChordProBlockItems.withItemMoved(place.text, it, place.isUp)?.text } },
+        "item moved" to { place -> place.movedItem?.let { ChordProBlockItems.withItemMoved(place.text, it, place.isUp)?.text } },
         "grid moved" to { ChordProGridSections.withSectionMoved(it.text, it.grid, it.otherGrid - it.grid) },
     )
 
@@ -330,10 +358,10 @@ internal class GeneratedEditPropertyTest {
         3 -> listOf("{start_of_chorus: Refrain}") + nextLyrics() + listOf("") + nextLyrics() + "{end_of_chorus}"
         // Left open: the next start line ends it, or the end of the song.
         4 -> listOf("{start_of_bridge}") + nextLyrics()
-        5 -> nextStrokes() + listOf("{start_of_tab}", "e|--1--3--|") + listOf("", "{end_of_tab}").random(this)
+        5 -> nextStrokes() + listOf("{start_of_tab}", "e|--1--3--|") + nextCut("e|--5--7--|") + listOf("", "{end_of_tab}").random(this)
         // A chart, its grids directly under each other or apart.
         6 -> List(nextInt(1, 4)) {
-            (if (nextInt(3) == 0) nextTimings() else emptyList()) + nextStrokes() + listOf("{start_of_grid}", "| Am . | G . |") + listOf(listOf(), listOf(""), listOf("{end_of_grid}")).random(this)
+            (if (nextInt(3) == 0) nextTimings() else emptyList()) + nextStrokes() + listOf("{start_of_grid}", "| Am . | G . |") + nextCut("| C . | D . |") + listOf(listOf(), listOf(""), listOf("{end_of_grid}")).random(this)
         }.flatten()
         7 -> listOf("{start_of_verse}") + nextLyrics() + listOf("{start_of_tab}", "e|--5--|") + listOf("", "{end_of_tab}", "{end_of_verse}").random(this)
         9 -> listOf("{start_of_chorus}") + nextLyrics() + listOf("{start_of_abc}", "X:1", "K:C", "CDE|", "{end_of_abc}") + listOf("", "{end_of_chorus}").random(this)
@@ -348,12 +376,18 @@ internal class GeneratedEditPropertyTest {
         else -> listOf("Verse 1:") + nextLyrics()
     }
 
-    /** A tempo or a time signature, or both, with a blank line after them or directly before what follows. */
-    private fun Random.nextTimings() = List(nextInt(1, 3)) { TIMINGS.random(this) } + listOfNotNull("".takeIf { nextInt(3) == 0 })
+    /**
+     * A tempo or a time signature, or both, with a blank line after them or directly before what follows; the first is at
+     * times no line of its own, but what a comment or a row above goes on in.
+     */
+    private fun Random.nextTimings() = listOfNotNull(listOf("# a note \\", "[Am]Goes on \\").random(this).takeIf { nextInt(6) == 0 }) + List(nextInt(1, 3)) { TIMINGS.random(this) } + listOfNotNull("".takeIf { nextInt(3) == 0 })
 
     private fun Random.nextLyrics() = List(nextInt(1, 4)) {
         (if (nextInt(8) == 0) nextTimings() else emptyList()) + nextStrokes() + LYRICS.random(this)
     }.flatten()
+
+    /** More of a tab or a grid, [row], under a `#` line or a picture, which its item on the pane ends at. */
+    private fun Random.nextCut(row: String) = if (nextInt(5) == 0) listOf(listOf("# second half", "{image: src=a.png}").random(this), row) else emptyList()
 
     private fun Random.nextStrokes() = listOfNotNull("{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"1\" path=\"0 0 9 9\"}".takeIf { nextInt(5) == 0 })
 
