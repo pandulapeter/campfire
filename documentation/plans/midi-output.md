@@ -9,8 +9,9 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** researched on 2026-12-28, not started. A proposal: where the numbers are kept and what syncs needs the owner's
-approval before anything is built. The first version is meant to be ready to try within weeks.
+**Status:** researched on 2026-12-28, not started. Decided by the owner: a song's values for a device are kept in the
+library's own data, never in the song file, and learning a message is wanted. The first version is meant to be ready to try
+within weeks; learning, then the song's tempo, follow it.
 
 ## Goal
 
@@ -99,7 +100,7 @@ what it heard for that song. This is the step after the first version, since it 
 - **Android and iOS are the easier ones** (`android.media.midi`, CoreMIDI): plug notifications and messages scheduled ahead
   are built in. The web has Chrome, Edge, and Firefox on the desktop, never Safari.
 
-## Second step: the song's tempo
+## After learning: the song's tempo
 
 MIDI clock is 24 pulses a beat; delays, amplifiers, and arpeggiators that follow it take the song's BPM from it. The devices
 and the output above are its groundwork, the rest is its own work:
