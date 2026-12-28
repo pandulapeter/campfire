@@ -47,6 +47,16 @@ internal class ZipReaderTest {
     }
 
     @Test
+    fun `an archive of more than 65535 entries without ZIP64 is read past the count that wrapped around`() = runTest {
+        val whole = overlappingArchive(byteArrayOf(1, 0, 0, -1, -1), count = 65_540, declaredSize = 0, crc = 0)
+
+        assertEquals(65_540, ZipReader.open(ByteArrayZipSource(whole)).recordCount)
+        assertFailsWith<ArchiveLimitException> { ZipReader.open(ByteArrayZipSource(whole), maxEntries = 65_539) }
+        // One off by anything else is damaged.
+        assertFailsWith<ZipException> { ZipReader.open(ByteArrayZipSource(whole.copyOf().also { it[it.size - 12] = 5 })) }
+    }
+
+    @Test
     fun `rejects an archive whose directory goes on past the entries it declares`() = runTest {
         val whole = ZipWriter.write(List(3) { ZipEntry("$it.cho", "{title: $it}".encodeToByteArray()) })
         // The end record ends the file, its count of entries 12 bytes before that.

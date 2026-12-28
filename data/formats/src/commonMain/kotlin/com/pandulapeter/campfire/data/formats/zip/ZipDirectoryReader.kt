@@ -18,9 +18,10 @@ import kotlinx.coroutines.yield
  * Reads the central directory of [source] into a [ZipDirectory]: it walks as many records as the end records declare,
  * from where they say the directory starts, each one only having to lie within the file (not within the directory's
  * declared size, which archives that read everywhere else do not always keep to). One going on past the declared count
- * is damaged, since the entries after it would go missing without a word. The directory is refused past
- * [maxCentralDirectorySize] (as declared, and as its records are walked) and past [maxEntries] declared entries, both
- * before anything is allocated for them.
+ * is walked to its end: a tool without ZIP64 writes a count of more than 65,535 entries wrapped around, which reads as
+ * well as any, and one off by anything else is damaged, since entries must not go missing without a word. The directory is refused past
+ * [maxCentralDirectorySize] and past [maxEntries] entries, both as declared, before anything is allocated for them, and
+ * as its records are walked.
  *
  * ZIP64 is read as [centralDirectoryBounds] and [zip64Values] say. A record whose marked value cannot be had is kept
  * with [FLAG_UNRESOLVED_ZIP64], so the walk leaves it out as one it cannot read.
@@ -46,13 +47,16 @@ internal suspend fun readZipDirectory(source: ZipSource, maxCentralDirectorySize
     if (bounds.entryCount > maxEntries) {
         throw ArchiveLimitException("The archive declares ${bounds.entryCount} entries, more than $maxEntries.")
     }
-    // No more records are walked than the archive declares, so the count just checked also bounds what is allocated.
     val totalEntries = bounds.entryCount.toInt()
     val records = SequentialReader(source)
     val builder = DirectoryBuilder(minOf(totalEntries, INITIAL_RECORD_CAPACITY))
     var position = bounds.offset
     var walked = 0L
-    repeat(totalEntries) {
+    var recordCount = 0
+    while (recordCount < totalEntries || records.isRecordAt(position)) {
+        if (++recordCount > maxEntries) {
+            throw ArchiveLimitException("The archive holds more than $maxEntries entries.")
+        }
         val header = records.bytesAt(position, RECORD_HEADER_SIZE, "a central directory header")
         val at = records.offsetOf(position)
         if (header.u32(at) != CENTRAL_DIRECTORY_SIGNATURE) {
@@ -101,13 +105,10 @@ internal suspend fun readZipDirectory(source: ZipSource, maxCentralDirectorySize
         }
         position = checkedSum(position, recordLength)
     }
-    if (position + SIGNATURE_SIZE <= size) {
-        val following = records.bytesAt(position, SIGNATURE_SIZE, "what follows the central directory")
-        if (following.u32(records.offsetOf(position)) == CENTRAL_DIRECTORY_SIGNATURE) {
-            throw ZipException("The central directory holds more than the $totalEntries entries the archive declares.")
-        }
+    if ((recordCount - totalEntries) % ENTRY_COUNT_WRAP != 0) {
+        throw ZipException("The central directory holds $recordCount entries and the archive declares $totalEntries.")
     }
-    return builder.build(source, bounds.entryDataEnd, centralDirectorySize = walked, recordCount = totalEntries)
+    return builder.build(source, bounds.entryDataEnd, centralDirectorySize = walked, recordCount = recordCount)
 }
 
 /**
@@ -123,6 +124,10 @@ private class SequentialReader(private val source: ZipSource) {
 
     /** Where [position] is in the array [bytesAt] last returned. */
     fun offsetOf(position: Long) = (position - bufferStart).toInt()
+
+    /** Whether another record starts at [position], where the last one ended. */
+    suspend fun isRecordAt(position: Long) = position + SIGNATURE_SIZE <= source.size &&
+        bytesAt(position, SIGNATURE_SIZE, "what follows a record").u32(offsetOf(position)) == CENTRAL_DIRECTORY_SIGNATURE
 
     /** An array holding the [length] bytes at [position], which must lie within the file. */
     suspend fun bytesAt(position: Long, length: Int, what: String): ByteArray {
@@ -209,6 +214,9 @@ private class DirectoryBuilder(initialCapacity: Int) {
 private const val END_RECORD_SIZE = 22
 private const val RECORD_HEADER_SIZE = 46
 private const val SIGNATURE_SIZE = 4
+
+/** What the 16 bits an archive without ZIP64 counts its entries in leave out. */
+private const val ENTRY_COUNT_WRAP = 1 shl 16
 
 /** A record header with the longest name and extra field the format allows, with room to spare. */
 private const val BUFFER_SIZE = 192 * 1024
