@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.midi.api.model.MidiFailure
 internal fun midiFailureOf(code: Int): MidiFailure? = when (code) {
     0 -> null
     CORE_MIDI_UNKNOWN_ENDPOINT, CORE_MIDI_OBJECT_NOT_FOUND, WINDOWS_BAD_DEVICE_ID, WINDOWS_NO_DRIVER, WINDOWS_NO_DEVICE -> MidiFailure.Missing
-    WINDOWS_ALLOCATED -> MidiFailure.InUse
+    WINDOWS_ALLOCATED, WINDOWS_NO_MEMORY -> MidiFailure.InUse
     else -> MidiFailure.Refused(code)
 }
 
@@ -27,4 +27,7 @@ private const val CORE_MIDI_OBJECT_NOT_FOUND = -10842
 private const val WINDOWS_BAD_DEVICE_ID = 2
 private const val WINDOWS_ALLOCATED = 4
 private const val WINDOWS_NO_DRIVER = 6
+
+/** What many drivers answer for an output another program holds, rather than [WINDOWS_ALLOCATED]. */
+private const val WINDOWS_NO_MEMORY = 7
 private const val WINDOWS_NO_DEVICE = 68

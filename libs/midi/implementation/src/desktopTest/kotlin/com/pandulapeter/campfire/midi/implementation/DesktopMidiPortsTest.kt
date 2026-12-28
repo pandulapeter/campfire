@@ -106,6 +106,7 @@ class DesktopMidiPortsTest {
     fun `the systems’ errors are read`() {
         assertNull(midiFailureOf(0))
         assertEquals(MidiFailure.InUse, midiFailureOf(4))
+        assertEquals(MidiFailure.InUse, midiFailureOf(7))
         assertEquals(MidiFailure.Missing, midiFailureOf(-10842))
         assertEquals(MidiFailure.Refused(-50), midiFailureOf(-50))
     }
