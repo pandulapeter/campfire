@@ -21,7 +21,8 @@ import com.pandulapeter.campfire.midi.api.model.MidiOutput
  * **No call here or on a [MidiPort] can be relied on to return**, nor to end when it is cancelled: each one is a driver's,
  * and a driver that hangs cannot be interrupted. A caller waits for one from outside, with a job it can give up on, never
  * with a timeout around the call itself, which would wait for the call to end. Calls come from several threads at once, and
- * a port is closed on another thread than the one it was opened on.
+ * a port is closed on another thread than the one it was opened on. What goes wrong is answered, not thrown: a call that
+ * throws all the same counts as refused, and a port whose [MidiPort.send] did is closed like any other.
  */
 public interface MidiPorts {
 

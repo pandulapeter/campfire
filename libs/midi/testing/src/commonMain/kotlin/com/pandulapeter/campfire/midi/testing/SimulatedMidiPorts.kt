@@ -62,6 +62,7 @@ class SimulatedMidiPorts(
         _calls += MidiCall.Opened(output.name)
         val found = pluggedIn.getOrNull(output.handle)?.takeIf { it.name == output.name }
         found?.hang?.pass()
+        found?.thrown?.let { throw it }
         when {
             found == null || !found.isPluggedIn -> MidiOpening.Failed(MidiFailure.Missing)
             else -> found.failure?.let(MidiOpening::Failed) ?: MidiOpening.Opened(Port(found))
@@ -96,6 +97,7 @@ class SimulatedMidiPorts(
             check(isOpen) { "Sent to ${output.name} after closing it: $message" }
             _calls += MidiCall.Sent(output = output.name, message = message.toString())
             output.hang.pass()
+            output.thrown?.let { throw it }
             output.beforeMessage(message)
             when {
                 output.unpluggedCount != unpluggedCount -> MidiFailure.Missing
@@ -113,6 +115,7 @@ class SimulatedMidiPorts(
             isOpen = false
             output.hang.pass()
             openPorts -= 1
+            output.thrown?.let { throw it }
         }
     }
 }

@@ -31,6 +31,9 @@ class SimulatedOutput(
     /** What opening the output, and sending to it, fails with, or null: another program's, or a driver's error. */
     var failure: MidiFailure? = null
 
+    /** What opening the output, sending to it, and closing it throw, once past [hang], or null: a driver breaking the rules. */
+    var thrown: Throwable? = null
+
     /** A driver of this output's that does not answer: opening, sending, and closing wait for it. */
     val hang = Hang()
 

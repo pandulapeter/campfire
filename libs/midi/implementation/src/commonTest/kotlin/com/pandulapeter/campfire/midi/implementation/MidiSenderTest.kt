@@ -57,6 +57,33 @@ class MidiSenderTest {
     }
 
     @Test
+    fun `a driver that throws refuses the sound and its port is closed`() = midiTest(korgOutput) {
+        korgOutput.thrown = IllegalStateException("Broken")
+        assertIs<MidiFailure.Refused>(assertIs<MidiSending.Failed>(sendEntry(511)).failure)
+
+        korgOutput.thrown = null
+        // The port is open by the first message, and the driver breaks from then on, its closing included.
+        korgOutput.beforeMessage = { throw IllegalStateException("Broken").also { korgOutput.thrown = it } }
+        assertIs<MidiFailure.Refused>(assertIs<MidiSending.Failed>(sendEntry(511)).failure)
+
+        korgOutput.beforeMessage = {}
+        korgOutput.thrown = null
+        assertEquals(MidiSending.Sent, sendEntry(511))
+    }
+
+    @Test
+    fun `a driver that throws after hanging can be sent to again`() = midiTest(korgOutput) {
+        korgOutput.hang.start()
+        assertEquals(MidiSending.NotAnswering, sendEntry(1))
+        assertEquals(MidiSending.NotAnswering, sendEntry(2))
+        korgOutput.thrown = IllegalStateException("Broken")
+        korgOutput.hang.release()
+        delay(1.milliseconds)
+        korgOutput.thrown = null
+        assertEquals(MidiSending.Sent, sendEntry(511))
+    }
+
+    @Test
     fun `the pauses a sound asks for are kept`() {
         val synth = BankedSynth(bankSettling = 100.milliseconds)
         midiTest(SimulatedOutput("Synth", synth)) {

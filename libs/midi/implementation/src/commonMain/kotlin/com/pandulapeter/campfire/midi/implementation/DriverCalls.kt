@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.midi.implementation
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -39,21 +41,35 @@ internal class DriverCalls(
     /**
      * What [call] answers, or null where it has not in time.
      *
+     * @param failed The answer of a call that throws.
      * @param onLateAnswer Run where the call blocks, on an answer nobody waits for any more.
      */
-    suspend fun <T : Any> ask(onLateAnswer: suspend (T) -> Unit = {}, call: suspend () -> T): T? {
-        val answer = scope.async(driver) { call() }
+    suspend fun <T : Any> ask(failed: T, onLateAnswer: suspend (T) -> Unit = {}, call: suspend () -> T): T? {
+        val answer = scope.async(driver) { answerOf(failed, call) }
         withTimeoutOrNull(PATIENCE) { answer.join() }
         if (answer.isCompleted) return answer.await()
         leftBehind++
         scope.launch(driver) {
-            onLateAnswer(answer.await())
+            answerOf(Unit) { onLateAnswer(answer.await()) }
             withContext(confined) { leftBehind-- }
         }
         return null
     }
 
-    private companion object {
+    /** Whatever [call] throws, since nobody is there to catch it: it would end the app. */
+    private suspend fun <T> answerOf(failed: T, call: suspend () -> T): T = try {
+        call()
+    } catch (throwable: Throwable) {
+        currentCoroutineContext().ensureActive()
+        println("MIDI: a call to the driver failed: $throwable")
+        failed
+    }
+
+    companion object {
+        /** The code of a call that threw, which is no system's. */
+        const val THREW = Int.MIN_VALUE
+
+
         private val PATIENCE = 2.seconds
         private const val MOST_LEFT_BEHIND = 2
     }

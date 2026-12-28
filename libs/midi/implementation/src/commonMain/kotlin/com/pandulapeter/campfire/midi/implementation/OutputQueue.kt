@@ -49,7 +49,7 @@ internal class OutputQueue(
         // Where one program holds an output at a time, opening it before it is let go would fail on ourselves.
         closing?.join()
         if (calls.isStuck) return MidiSending.NotAnswering
-        val outputs = when (val listing = calls.ask { ports.outputs() }) {
+        val outputs = when (val listing = calls.ask(failed = MidiListing.Unavailable(DriverCalls.THREW)) { ports.outputs() }) {
             null -> return MidiSending.NotAnswering
             is MidiListing.Unavailable -> return MidiSending.Failed(MidiFailure.Refused(listing.code))
             is MidiListing.Found -> target.findIn(listing.outputs)
@@ -57,6 +57,7 @@ internal class OutputQueue(
         if (outputs.size > 1) return MidiSending.Ambiguous
         val output = outputs.firstOrNull() ?: return MidiSending.Failed(MidiFailure.Missing)
         val opening = calls.ask(
+            failed = MidiOpening.Failed(MidiFailure.Refused(DriverCalls.THREW)),
             onLateAnswer = { if (it is MidiOpening.Opened) it.port.close() },
             call = { ports.open(output) },
         )
@@ -74,10 +75,14 @@ internal class OutputQueue(
         val failure = steps.firstNotNullOfOrNull { step ->
             delay(step.pauseBefore)
             // A port is not to be closed while a call to it is under way, so the one left behind does it as it returns.
-            val answer = calls.ask(onLateAnswer = { close() }) { Answer(send(step.message)) } ?: return MidiSending.NotAnswering
+            val answer = calls.ask(
+                failed = Answer(MidiFailure.Refused(DriverCalls.THREW)),
+                onLateAnswer = { close() },
+                call = { Answer(send(step.message)) },
+            ) ?: return MidiSending.NotAnswering
             answer.failure
         }
-        closing = scope.launch(confined) { calls.ask { close() } }
+        closing = scope.launch(confined) { calls.ask(failed = Unit) { close() } }
         return failure?.let(MidiSending::Failed) ?: MidiSending.Sent
     }
 

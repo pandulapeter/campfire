@@ -41,7 +41,7 @@ internal class MidiSender(
     private val queues = mutableMapOf<Any, OutputQueue>()
 
     override suspend fun outputs(): MidiListing? = scope.async(confined) {
-        if (listing.isStuck) null else listing.ask { ports.outputs() }
+        if (listing.isStuck) null else listing.ask(failed = MidiListing.Unavailable(DriverCalls.THREW)) { ports.outputs() }
     }.await()
 
     override suspend fun send(sender: String, target: MidiTarget, steps: List<MidiStep>): MidiSending = scope.async(confined) {
