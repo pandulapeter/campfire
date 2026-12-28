@@ -68,6 +68,8 @@ abstract class CompileNativeHelper(
         hostSystem.convention(listOf("mac" to "macos", "windows" to "windows", "linux" to "linux").firstOrNull { it.first in name }?.second ?: "other")
         hostArchitecture.convention(System.getProperty("os.arch").orEmpty())
         required.convention(project.providers.environmentVariable("CI").map { it == "true" }.orElse(false))
+        // A compiler installed since is no input, so a build that had none asks again.
+        outputs.upToDateWhen { task -> !(task as CompileNativeHelper).outputDirectory.get().asFileTree.isEmpty }
     }
 
     @TaskAction
