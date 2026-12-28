@@ -269,7 +269,8 @@ internal object ChordSheetSongSplit {
     private const val FEWEST_LINES_BETWEEN = 4
 
     private val pageWords = setOf(
-        "page", "p", "pg", "oldal", "seite", "pagina", "página", "pagină", "strana", "strona", "bladzijde", "сторінка", "σελίδα", "עמוד", "صفحه",
+        "page", "p", "pg", "pag", "pág", "folio", "sheet", "oldal", "seite", "pagina", "página", "pagină", "strana", "stránka", "strona", "bladzijde",
+        "blad", "side", "sida", "сторінка", "σελίδα", "עמוד", "صفحه",
     )
     private val continuationWords = pageWords + setOf("cont", "contd", "continued", "continuation", "continua", "folyt", "folytatás", "fortsetzung", "suite", "continuare")
 }
