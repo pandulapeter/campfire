@@ -28,8 +28,8 @@ import kotlin.math.ceil
 /**
  * The pictures a PDF's songs name, read through [loader]: their sizes for the layout ([sizesOf]) and their pixels for the
  * drawing, decoded by Coil at the size a page draws them, never at a photo's own. The file's pages decode theirs one page
- * at a time ([decodedFor]), the preview at [PREVIEW_SCALE] pixels a point in [scope], kept for the last
- * [KEPT_PREVIEW_PICTURES] it drew ([previewPainterOf]): a page drawn again on every frame of a zoom decodes nothing.
+ * at a time ([decodedFor]), the preview at [PREVIEW_SCALE] pixels a point in [scope], kept for at
+ * least the last [KEPT_PREVIEW_PICTURES] it drew ([previewPainterOf]): a page drawn again on every frame of a zoom decodes nothing.
  */
 class PrintPictures(
     private val loader: SongImageLoader,
@@ -53,8 +53,12 @@ class PrintPictures(
     /** Every file among the pictures of [page] decoded for a page image [scale] pixels a point, null for one that cannot be. */
     suspend fun decodedFor(page: PrintPage, scale: Float): Map<PrintImage, Painter?> = page.images.filter { it.drawing == null }.associateWith { decode(it.keyAt(scale)) }
 
-    /** [image] as the preview draws it, or null while it is decoded (which this starts) and where it cannot be. */
-    fun previewPainterOf(image: PrintImage): Painter? {
+    /**
+     * [image], one of the [pictureCount] of the page being drawn, as the preview draws it, or null while it is decoded
+     * (which this starts) and where it cannot be. As many are kept as this page and another as full hold: with fewer, each
+     * decoded would push out one the same page still needs, and it would be drawn again forever.
+     */
+    fun previewPainterOf(image: PrintImage, pictureCount: Int): Painter? {
         val key = image.keyAt(PREVIEW_SCALE)
         if (key in previews) return previews[key]
         if (decoding.add(key)) {
@@ -63,7 +67,7 @@ class PrintPictures(
                 decoding -= key
                 previews[key] = painter
                 previewOrder.addLast(key)
-                while (previewOrder.size > KEPT_PREVIEW_PICTURES) previews.remove(previewOrder.removeFirst())
+                while (previewOrder.size > maxOf(KEPT_PREVIEW_PICTURES, 2 * pictureCount)) previews.remove(previewOrder.removeFirst())
             }
         }
         return null

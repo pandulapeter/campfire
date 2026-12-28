@@ -101,6 +101,14 @@ internal class PrintPicturesTest {
         }
     }
 
+    @Test fun `the preview comes to show every picture of a page holding more than it keeps`() = runBlocking {
+        val pictures = PrintPictures(Library(mapOf("photo.png" to photo)), PlatformContext.INSTANCE, CoroutineScope(coroutineContext + Job()))
+        val images = List(30) { PrintImage("photo.png", x = 0f, y = 0f, width = 20f + it, height = 10f) }
+        withTimeout(10_000) {
+            while (images.map { pictures.previewPainterOf(it, pictureCount = images.size) }.any { it == null }) delay(5)
+        }
+    }
+
     @Test fun `a page draws a drawing it repeats without end only so many times`() {
         val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr))
         val drawing = SvgPictureReader.read("<svg width=\"9\" height=\"9\">${"<path d=\"M0 0h9v9h-9z\"/>".repeat(1_000)}</svg>")

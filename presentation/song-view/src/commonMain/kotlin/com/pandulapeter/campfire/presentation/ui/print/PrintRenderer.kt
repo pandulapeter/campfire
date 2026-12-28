@@ -196,7 +196,7 @@ class PrintRenderer(
                     drawSvg(drawing, topLeft = Offset(image.x, image.y), size = Size(image.width, image.height), colorOf = ::printedSvgColor)
                     return@forEach
                 }
-                val painter = if (image.drawing != null) null else if (decoded != null) decoded[image] else pictures?.previewPainterOf(image)
+                val painter = if (image.drawing != null) null else if (decoded != null) decoded[image] else pictures?.previewPainterOf(image, pictureCount = page.images.size)
                 translate(image.x, image.y) {
                     val size = Size(image.width, image.height)
                     if (painter == null) drawRect(PICTURE_PLACEHOLDER_COLOR, size = size) else with(painter) { draw(size, colorFilter = PRINTED_GRAYS.takeIf { decoded == null || page.marks.isNotEmpty() }) }
