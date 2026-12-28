@@ -145,7 +145,8 @@ class SectionPagingTest {
             val sections = List(random.nextInt(1, 12)) { List(random.nextInt(1, 8)) { random.nextInt(20, 120) } }
             val narrow = sections.indices.filter { random.nextBoolean() }.toSet()
             val maxRowHeight = random.nextInt(300, 900)
-            val grid = page(sections, maxRowHeight = maxRowHeight, narrow = narrow)
+            val kept = random.nextInt(sections.size)
+            val grid = page(sections, maxRowHeight = maxRowHeight, narrow = narrow, isKeptWithNext = { it == kept })
             val heights = sections.flatten().toIntArray()
             val pageBottoms = grid.arrange(heights, sectionGap = SECTION_GAP, rowGap = 0, unitSections = unitSections(sections)).pageBottoms
             pageBottoms.forEachIndexed { page, bottom -> assertTrue(bottom - (pageBottoms.getOrNull(page - 1) ?: 0) <= maxRowHeight) }

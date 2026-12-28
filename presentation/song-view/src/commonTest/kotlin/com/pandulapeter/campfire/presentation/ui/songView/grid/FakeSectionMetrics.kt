@@ -36,12 +36,14 @@ internal class FakeSectionMetrics(
 
 /**
  * The units of a song of the sections of [sections], each a list of its units, each unit a list of its line widths,
- * a section of [timingSections] being a change of tempo or time; a section of [cardSections] is drawn on a card.
+ * a section of [timingSections] being a change of tempo or time; a section of [cardSections] is drawn on a card, and
+ * a song that [startsWithBackingOffer] has the card offering one as its first section.
  */
 internal fun songUnitsOf(
     sections: List<List<List<Int>>>,
     timingSections: Set<Int> = emptySet(),
     cardSections: Set<Int> = emptySet(),
+    startsWithBackingOffer: Boolean = false,
 ): SongUnits {
     val units = sections.flatten()
     val sectionStarts = IntArray(sections.size + 1)
@@ -61,6 +63,7 @@ internal fun songUnitsOf(
         cardCount = cardCount,
         timingSections = timingSections.sorted(),
         isTimingSection = BooleanArray(sections.size) { it in timingSections },
+        startsWithBackingOffer = startsWithBackingOffer,
     )
 }
 

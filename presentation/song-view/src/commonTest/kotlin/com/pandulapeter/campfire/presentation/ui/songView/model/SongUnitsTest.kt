@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.SelectedShape
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SongUnitsTest {
@@ -40,6 +41,13 @@ class SongUnitsTest {
         val units = SongUnits.of(listOf(verseWithStanzas())) { false }
         assertContentEquals(intArrayOf(5), units.lineCount)
         assertContentEquals(booleanArrayOf(false), units.isStanzaBreakBefore)
+    }
+
+    @Test
+    fun `the card offering a backing is kept with what follows it`() {
+        val units = SongUnits.of(listOf(RenderSection.BackingOffer(isPartial = false), verseWithStanzas())) { true }
+        assertEquals(listOf(true, false), listOf(0, 1).map(units::isKeptWithNext))
+        assertFalse(SongUnits.of(listOf(verseWithStanzas())) { true }.isKeptWithNext(0))
     }
 
     @Test

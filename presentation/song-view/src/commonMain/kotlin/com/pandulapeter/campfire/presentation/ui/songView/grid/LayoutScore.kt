@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
  * the song's writer already marked a boundary. Only lines of lyrics count towards a stub: a row of chord diagrams, a
  * system of tablature, a comment or the song's own first section is no stranded line, and a section of them pays for
  * its cuts and nothing else. A section [isKeptWithNext] says so of - a change of tempo or time, which says how what is
- * under it is played - costs a stub where a column ends with it, as a header stranded at a column's foot would.
+ * under it is played, or the card offering a backing - costs more than any cut where a column ends with it, so it is left
+ * there only where that saves a page.
  */
 class LayoutScoring(
     val sectionStarts: IntArray,
@@ -72,7 +73,7 @@ class LayoutScoring(
     fun columnCost(from: Int, end: Int): Double {
         val startsInside = !isSectionStart(from)
         val endsInside = !isSectionStart(end)
-        val stranded = if (end < unitCount && !endsInside && isStrandedBefore(end)) STUB_PENALTY else 0.0
+        val stranded = if (end < unitCount && !endsInside && isStrandedBefore(end)) STRANDED_PENALTY else 0.0
         if (!startsInside && !endsInside) return stranded
         val firstSection = unitSections[from]
         val lastSection = unitSections[end - 1]
@@ -148,7 +149,7 @@ fun SectionGrid.score(
     for (unit in 1 until unitCount) {
         if (unitSections[unit] == unitSections[unit - 1] || isInSameCell(unit, unit - 1) || !scoring.isStrandedBefore(unit)) continue
         val isStacked = rows[unit] != rows[unit - 1] && pageOfRows[rows[unit]] == pageOfRows[rows[unit - 1]]
-        if (!isStacked) score += STUB_PENALTY
+        if (!isStacked) score += STRANDED_PENALTY
     }
 
     val arrangement = arrange(heights, sectionGap, rowGap = 0, unitSections = unitSections, piecePadding = piecePadding)
@@ -192,6 +193,9 @@ private const val STANZA_CUT_PENALTY = 0.5
 
 /** Cutting a section of [SHORT_SECTION_LINES] lines or fewer at all: a four-line verse in two halves is never worth a line of space. */
 private const val SHORT_SECTION_PENALTY = 6.0
+
+/** A section kept with its next left at a column's foot: more than the dearest cut, of a section of two lines, costs with its pieces. */
+private const val STRANDED_PENALTY = 36.0
 
 /** Per square line a column of a page that is not the last ends short of the screen. */
 private const val EMPTY_PENALTY = 1.0

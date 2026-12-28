@@ -121,6 +121,22 @@ class SongGridSearchTest {
     }
 
     @Test
+    fun `the card offering a backing shares the first page or strip column of a narrow window with the song`() = listOf(false, true).forEach { turnsByColumn ->
+        // Every line is of two rows here. What is under the card fits a page of its own whole, but not one with the card.
+        for (cardHeight in LINE_HEIGHT..3 * LINE_HEIGHT step LINE_HEIGHT / 2) for (lineCount in 2..8) {
+            val sections = listOf(listOf(List(cardHeight / (LINE_HEIGHT / 2)) { 300 }), List(lineCount) { listOf(600) })
+            val lowest = maxOf(lineCount * LINE_HEIGHT, cardHeight + SECTION_GAP + LINE_HEIGHT)
+            (lowest until cardHeight + SECTION_GAP + lineCount * LINE_HEIGHT step 10).forEach { availableHeight ->
+                val units = songUnitsOf(sections, startsWithBackingOffer = true)
+                val grid = SongGridSearch(units, FakeSectionMetrics(unitLinesOf(sections)), spec(availableHeight = availableHeight, turnsByColumn = turnsByColumn))
+                    .decide(settledWidth = 420).grid
+                val isAlone = if (grid.isStrip) grid.columns[0] != grid.columns[1] else grid.startsPage(grid.rows[1]) && grid.rows[0] != grid.rows[1]
+                assertFalse(isAlone, "A card $cardHeight high alone over $lineCount lines on a screen $availableHeight high, by column: $turnsByColumn")
+            }
+        }
+    }
+
+    @Test
     fun `narrow columns are taken only where they save a page`() {
         val narrowLines = search(song(count = 9, lines = 4, lineWidth = 250), spec(availableHeight = 700)).decide(settledWidth = 1_000).grid
         assertEquals(3, narrowLines.columnCounts.max())

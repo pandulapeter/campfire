@@ -84,6 +84,7 @@ internal class SongUnits(
     val cardCount: Int,
     val timingSections: List<Int> = emptyList(),
     val isTimingSection: BooleanArray = BooleanArray(0),
+    private val startsWithBackingOffer: Boolean = false,
 ) {
 
     /** Which sections are pictures, see [isKeptWhole]; set by [of] alone, and only for a song that holds one. */
@@ -100,6 +101,12 @@ internal class SongUnits(
      * what is under it is played.
      */
     fun isTiming(section: Int) = isTimingSection.getOrElse(section) { false }
+
+    /**
+     * Whether the section at [section] belongs with the one after it: a change of tempo or time signature, and the card
+     * offering a backing, which alone would leave the song's first page without the song.
+     */
+    fun isKeptWithNext(section: Int) = isTiming(section) || startsWithBackingOffer && section == 0
 
     companion object {
 
@@ -172,6 +179,7 @@ internal class SongUnits(
                 cardCount = cardCount,
                 timingSections = timingSectionsOf(sections),
                 isTimingSection = BooleanArray(sections.size) { sections[it] is RenderSection.Timing },
+                startsWithBackingOffer = sections.firstOrNull() is RenderSection.BackingOffer,
             ).apply {
                 if (sections.any { it is RenderSection.Image }) isKeptWholeSection = BooleanArray(sections.size) { sections[it] is RenderSection.Image }
             }
