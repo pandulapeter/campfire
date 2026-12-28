@@ -26,6 +26,9 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 - **Decide design choices yourself**: a UX or layout choice you can argue a recommendation for is built, and the report
   says what was chosen. Ask only for a real product choice: a ruling recorded
   here or in a `CLAUDE.md`, a data format, sync behaviour, or anything destructive or outward-facing.
+- **Every platform goes forward together**: a feature is built and tested on all the platforms that can have it before it
+  is taken further, never far ahead on some of them with the rest left for later. One that cannot have it is named, with
+  why.
 - **Fix clear rough edges unasked**: a retry that needs retyping, a lost input, or a misleading message that a check, a
   test, or a subagent turns up is fixed, tested, committed on its own, and mentioned, never offered as "say if you want
   that". Brief verifying subagents to do the same.

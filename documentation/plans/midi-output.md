@@ -10,7 +10,7 @@
 # Plan: MIDI messages sent as a song opens
 
 **Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3
-below**, and 2 has what is left to prove of the native library. This is written to be picked up by a session that has
+below** (the other platforms), and 2 has what is left to prove of the native library. This is written to be picked up by a session that has
 read nothing else: what is built is described where it is, and only what is still to do is here.
 
 ## Goal
@@ -24,7 +24,8 @@ did not do ever changes a sound on stage.
 
 **Decided by the owner**, everything else being open to a better argument: a song's values for a device are kept in the
 library's own data, never in the song file; learning a message is wanted, and comes before the tempo; no link to a
-device's own song list; the user with the Korg is not asked for anything before he gets the finished first version, so
+device's own song list; every platform goes forward together, none left behind while a screen or a later feature is
+built; the user with the Korg is not asked for anything before he gets the finished first version, so
 the work rests on manuals, the simulator, and the owner's two devices.
 
 ## What is built
@@ -53,7 +54,7 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
 
 Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages, and
 is noticed as it comes and goes). The Windows code has only been compiled against WinMM's headers with another compiler, so
-until these are done nothing says that it works; step 3 can be built meanwhile:
+until these are done nothing says that it works. Step 3 can go on meanwhile:
 
 - **CI's Windows runner**, on the next push: `desktopTest` there builds the helper with MSVC and runs
   `DesktopMidiPortsTest`, which lists the outputs, asks each to open, and closes it. It shows no arriving byte.
@@ -65,15 +66,36 @@ until these are done nothing says that it works; step 3 can be built meanwhile:
   its ID alone (a choice of the session that built it, not the owner's), so if it does not, the device has to be picked
   again after each move, and that choice is worth another look.
 
-### 3. The MIDI page, with Test
+### 3. iOS, Android, the web, and Linux
 
-Storage and sync of the setups, Settings → MIDI, and Test. The owner's devices are then tried on both systems, and what
-they do corrects the models.
+Each platform's own `MidiPorts` in place of `UnsupportedMidiPorts` (`createMidiPorts`), before any screen is built. All
+that decides when to send is shared and done. In this order:
 
-### 4. The song's number
+- **iOS**: CoreMIDI, called from Kotlin, with the errors `midiFailureOf` reads already (it moves to where both see it).
+  What the macOS helper found holds until shown otherwise: a client made on a thread with a run loop, an endpoint checked
+  before each send, and -50 for one that is gone. Test: a virtual destination on the simulator, if it allows one.
+- **Android**: `android.media.midi`, there only where the device has `FEATURE_MIDI`. What the app sends to is a device's
+  *input* port. Opening answers through a callback, and there is no identity that lasts, so an output is found by name.
+  Test: a `MidiDeviceService` of the test app's own, on the emulator, if it lists one.
+- **The web**: Web MIDI, in Chrome, Edge, and Firefox, never Safari, where `isSupported` is false (asked by whether the
+  browser has the function, never by its name). The browser asks the user for permission, so it is asked for as the MIDI
+  page opens and a refusal is told from having no outputs. Its IDs are text, which `uniqueId` (an `Int`) cannot hold yet:
+  settle that before anything is stored.
+- **Linux**: as "The platforms" says, in a virtual machine.
+- **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
+  otherwise by hand, and a device that goes and comes back is noticed. Whether Bluetooth outputs need pairing or a
+  permission in the app is found out here for each, and not built before it is known.
 
-Storage and sync of the numbers, the sheet, and sending as a song opens. **This completes the first version**, the first
-the user with the Korg sees.
+### 4. The MIDI page, with Test
+
+Storage and sync of the setups, Settings → MIDI, and Test. The owner's devices are then tried on every platform they can
+be connected to, and what they do corrects the models. The page and Test are built and tried on every platform at once,
+a phone's width included.
+
+### 5. The song's number
+
+Storage and sync of the numbers, the sheet, and sending as a song opens. **This completes the first version**, on every
+platform, the first the user with the Korg sees.
 
 - Tests: each line of "What does not" open a song, through the simulator; the stored format (two devices editing, an
   unknown kind, a `null`, and a longer list surviving a round trip, a rename, a deletion undone, and an older version's
@@ -81,10 +103,10 @@ the user with the Korg sees.
 - The release notes name only what was tried, and call the Korg preset one made from the manual. A Korg stays unproven
   until its user answers, and so does whichever of Windows' two MIDI stacks the owner's machine does not run.
 
-### 5. After the first version
+### 6. After the first version
 
 Learning; then the song's tempo and Campfire controlled by MIDI, in an order still to be picked (the control is the
-smaller one, and would be used on every song); then Linux. Each has its section below.
+smaller one, and would be used on every song). Each has its section below, and comes to every platform before the next.
 
 ## What the player does
 
@@ -192,7 +214,7 @@ program", and "Korg Pa SongBook".
   own API is still a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February
   2026), and a "2- " that climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which
   is worth a line in the help. A Helix needs Line 6's driver.
-- **Linux follows**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software outputs too. GitHub's
+- **Linux**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software outputs too. GitHub's
   runners cannot test it, so it waits for a virtual machine. Until then the page is not there.
 - Nothing native is loaded, and no MIDI client created, before `Midi` is first asked for its outputs or to send: so the
   app does neither before the MIDI page is opened or a device has an output.
@@ -293,8 +315,6 @@ Learning brings the input it needs, and it is smaller than the tempo, since noth
 
 ## Later, not to be built yet
 
-- Android, iOS (`android.media.midi`, CoreMIDI; both have plug notifications and scheduled sends), and the web (Chrome,
-  Edge, and Firefox on the desktop, never Safari).
 - Followed songs, a number per setlist entry, a scene or snapshot, and messages per section or on leaving a song.
 - **The backing's chords sent as notes**, after the tempo, whose timing they need: an arranger keyboard could play its
   own style over the song's chords, and a harmonizer or an arpeggiator follow them. To check in the manuals first (which
