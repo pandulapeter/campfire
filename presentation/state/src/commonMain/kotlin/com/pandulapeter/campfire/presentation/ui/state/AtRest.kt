@@ -22,17 +22,17 @@ import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 
 /**
- * The latest value each time the values have held still for [restMillis], and while they never do, [MAXIMUM_WAIT_MILLIS]
+ * The latest value each time the values have held still for [restMillis], and while they never do, [maximumWaitMillis]
  * after the first one not passed on: what is typed without a pause is written too, where a debounce would wait for its end.
  * Values arriving while one is being collected wait for it, and only the last of them is passed on.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun <T : Any> Flow<T>.atRest(restMillis: Long): Flow<T> = flow {
+internal fun <T : Any> Flow<T>.atRest(restMillis: Long, maximumWaitMillis: Long = MAXIMUM_WAIT_MILLIS): Flow<T> = flow {
     coroutineScope {
         val values = buffer(Channel.CONFLATED).produceIn(this)
         for (first in values) {
             var latest = first
-            val deadline = launch { delay(MAXIMUM_WAIT_MILLIS) }
+            val deadline = launch { delay(maximumWaitMillis) }
             while (true) {
                 latest = select {
                     deadline.onJoin { null }

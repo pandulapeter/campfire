@@ -1102,9 +1102,9 @@ class EditorSessionTest {
         advanceTimeBy(1.minutes)
         assertEquals(emptyList(), draftWrites)
         fixture.session.onEditorTextChanged(editorKey, "[C]Two")
-        advanceTimeBy(1.seconds)
+        advanceTimeBy(300)
         fixture.session.onEditorTextChanged(editorKey, "[C]Three")
-        advanceTimeBy(1_900)
+        advanceTimeBy(300)
         assertEquals(emptyList(), draftWrites)
         advanceTimeBy(1.minutes)
         assertEquals(listOf<EditorDraft?>(EditorDraft(fileName = "a.cho", text = "[C]Three", startingTextHash = songTextHash("[C]One"))), draftWrites)
@@ -1120,16 +1120,18 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `what is typed without a break is stored about every ten seconds`() = runTest {
+    fun `what is typed without a break is never more than about a second from being stored`() = runTest {
         files["a.cho"] = "[C]One"
         val fixture = followedEditor("a.cho")
-        repeat(62) { index ->
+        repeat(100) { index ->
             fixture.session.onEditorTextChanged(editorKey, "[C]One $index")
-            advanceTimeBy(500)
+            advanceTimeBy(200)
+            val stored = storedDraft?.text?.substringAfterLast(' ')?.toInt() ?: -1
+            assertTrue(index - stored <= 6, "Of the letters typed to $index, those to $stored are stored.")
         }
-        assertEquals(3, draftWrites.size)
-        advanceTimeBy(3.seconds)
-        assertEquals("[C]One 61", storedDraft?.text)
+        assertTrue(draftWrites.size <= 20, "Stored ${draftWrites.size} times.")
+        advanceTimeBy(1.seconds)
+        assertEquals("[C]One 99", storedDraft?.text)
     }
 
     @Test

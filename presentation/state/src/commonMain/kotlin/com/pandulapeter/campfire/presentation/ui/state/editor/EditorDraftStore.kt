@@ -74,8 +74,9 @@ internal class EditorDraftStore(
     }
 
     /** Keeps the copy in line while [changes] report that the text may have changed, for a process that ends without a pause. */
-    suspend fun follow(changes: Flow<Unit>) = changes.atRest(TYPING_REST_MILLIS).collect { store() }
+    suspend fun follow(changes: Flow<Unit>) = changes.atRest(TYPING_REST_MILLIS, MAXIMUM_TYPING_WAIT_MILLIS).collect { store() }
 }
 
-/** Short enough that a crash loses a line at most, long enough that a song is not written at every word. */
-private const val TYPING_REST_MILLIS = 2_000L
+/** Short enough that a crash loses a word or two, long enough that a song is not written at every letter. */
+private const val TYPING_REST_MILLIS = 500L
+private const val MAXIMUM_TYPING_WAIT_MILLIS = 1_000L
