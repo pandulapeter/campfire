@@ -54,6 +54,19 @@ internal object ChordProLineScanner {
     /** [read] for the text split into [lines]. */
     fun read(lines: List<String>): Sequence<ScannedLine> = scan(lines, fromIndex = 0, openEnvironment = null, joinsLines = true)
 
+    /**
+     * For each of the written [lines], the directive the song reads on it; null for any other line and for one the line
+     * above goes on in, whose words (or `#` comment) it is part of. What an edit of a kind of directive finds its lines by.
+     */
+    fun directivesOn(lines: List<String>): List<ChordProDirectives.Directive?> {
+        val directives = arrayOfNulls<ChordProDirectives.Directive>(lines.size)
+        read(lines).forEach { directives[it.index] = it.directive }
+        return directives.asList()
+    }
+
+    /** The written line after the line of [text] the song reads the written line [index] in, all of its halves passed. */
+    fun lineAfter(text: String, index: Int): Int = read(text).map { it.index + it.writtenLines.size }.firstOrNull { it > index } ?: (index + 1)
+
     /** Every line of [text], split by [ChordProLines.splitLines]. */
     fun scan(text: String) = scan(ChordProLines.splitLines(text))
 

@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 
@@ -36,12 +36,12 @@ public object ChordProCoverArt {
         val newLine = cover?.let { "{meta: ${ChordProMetaItems.COVER_NAME} $it}" }
         val kept = mutableListOf<String>()
         var hasWritten = false
-        lines.forEach { line ->
-            if (!line.isCover()) {
+        lines.zip(ChordProLineScanner.directivesOn(lines)).forEach { (line, directive) ->
+            if (directive == null || !ChordProMetaItems.isCoverMeta(directive)) {
                 kept += line
             } else if (newLine != null && !hasWritten) {
                 // A line that already names this cover stays exactly as it is written, spacing and spelling included.
-                kept += if (ChordProDirectives.matchDirective(line.trim())?.let(ChordProMetaItems::cover) == cover) line else newLine
+                kept += if (ChordProMetaItems.cover(directive) == cover) line else newLine
                 hasWritten = true
             }
         }
@@ -58,7 +58,4 @@ public object ChordProCoverArt {
      * types an address into checks against, so that it never offers to save something the file would not keep.
      */
     public fun usableUrl(value: String): String? = ChordProMetaItems.typedWebUrl(value)
-
-    /** Whether the line is a `{meta: cover …}` directive, usable or not. */
-    private fun String.isCover() = ChordProDirectives.matchDirective(trim())?.let(ChordProMetaItems::isCoverMeta) == true
 }

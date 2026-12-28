@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 
@@ -41,8 +41,7 @@ public object ChordProLanguages {
         val lines = linesOf(text)
         val kept = mutableListOf<String>()
         val declared = mutableListOf<String>()
-        lines.forEach { line ->
-            val code = line.language()
+        lines.zip(languagesOn(lines)).forEach { (line, code) ->
             // A language the song is to keep stays on the line it is already written on, spelling included; one that
             // is not wanted any more, and a repeat of one already kept, are the lines that go.
             if (code == null || (code in wanted && code !in declared)) {
@@ -75,11 +74,11 @@ public object ChordProLanguages {
      * normalizes them. Unlike the parsed `ChordProMetadata.languages`, which stop at `ChordProMetadata.MAX_LANGUAGES`,
      * this is the whole set, so an edit built on it never drops the languages past that.
      */
-    public fun declaredIn(text: String): List<String> = linesOf(text).mapNotNull { it.language() }.distinct()
+    public fun declaredIn(text: String): List<String> = languagesOn(linesOf(text)).filterNotNull().distinct()
 
     private fun linesOf(text: String) =
         ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProMetaItems.language(it) != null }
 
-    /** The language of a line that is a language directive, null for every other line. */
-    private fun String.language() = ChordProDirectives.matchDirective(trim())?.let { ChordProMetaItems.language(it) }
+    /** The language of each of [lines] that is a language directive, null for every other line. */
+    private fun languagesOn(lines: List<String>) = ChordProLineScanner.directivesOn(lines).map { directive -> directive?.let { ChordProMetaItems.language(it) } }
 }

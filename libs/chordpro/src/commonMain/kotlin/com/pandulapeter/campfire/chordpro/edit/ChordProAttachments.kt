@@ -13,8 +13,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProAttachmentDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 
@@ -51,8 +51,8 @@ public object ChordProAttachments {
         val declared = mutableSetOf<String>()
         val lines = linesOf(text)
         val kept = mutableListOf<String>()
-        lines.forEach { line ->
-            val attachment = ChordProDirectives.matchDirective(line.trim())?.let(ChordProMetaItems::attachment)
+        lines.zip(ChordProLineScanner.directivesOn(lines)).forEach { (line, directive) ->
+            val attachment = directive?.let(ChordProMetaItems::attachment)
             if (attachment == null) {
                 kept += line
             } else if (attachment.source in wantedSources && declared.add(attachment.source)) {

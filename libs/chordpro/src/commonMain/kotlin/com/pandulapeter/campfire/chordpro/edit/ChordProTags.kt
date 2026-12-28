@@ -11,8 +11,8 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 
@@ -40,7 +40,7 @@ public object ChordProTags {
         val lines = linesOf(text).toMutableList()
         // The lines rather than the parsed tags, which stop at ChordProMetadata.MAX_TAGS: a tag the file carries past
         // them is carried all the same, and writing it again would only add a duplicate line.
-        if (lines.any { line -> line.tag()?.let(fold)?.equals(key, ignoreCase = true) == true }) return text
+        if (tagsOn(lines).any { tag -> tag?.let(fold)?.equals(key, ignoreCase = true) == true }) return text
         lines.add(ChordProHeaderLayout.metadataInsertionIndex(lines, ChordProMetaItems.TAG_NAME), "{${ChordProMetaItems.TAG_NAME}: $trimmedTag}")
         return ChordProLines.joinLines(lines, text)
     }
@@ -56,15 +56,16 @@ public object ChordProTags {
         if (trimmedTag.isEmpty()) return text
         val key = fold(trimmedTag)
         val lines = linesOf(text)
-        val kept = lines.filterNot { line -> line.tag()?.let(fold)?.equals(key, ignoreCase = true) == true }
+        val tags = tagsOn(lines)
+        val kept = lines.filterIndexed { index, _ -> tags[index]?.let(fold)?.equals(key, ignoreCase = true) != true }
         return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
     }
 
     private fun linesOf(text: String) =
         ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProMetaItems.tag(it) != null }
 
-    /** The tag of a line that is a tag directive, null for every other line. */
-    private fun String.tag() = ChordProDirectives.matchDirective(trim())?.let { ChordProMetaItems.tag(it) }
+    /** The tag of each of [lines] that is a tag directive, null for every other line. */
+    private fun tagsOn(lines: List<String>) = ChordProLineScanner.directivesOn(lines).map { directive -> directive?.let { ChordProMetaItems.tag(it) } }
 
     /** A tag is one line of the file, so the line breaks a pasted value may carry are the spaces between its words. */
     private fun String.asTag() = replace(lineBreakRegex, " ").trim()

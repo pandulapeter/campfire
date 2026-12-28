@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProTypedWords
  * Lines written over several: one ending in a backslash goes on in the next, whose leading whitespace is dropped, as the
  * reference program joins them (`\\` at the end is therefore one backslash and still goes on). Reading joins: the
  * file keeps its lines, and a text edit sees them as they are written, except that an editor of one kind of directive
- * joins that kind's ([withDirectivesJoined]) and [ChordProHeaderLayout] reads a directive written over several as one.
+ * joins that kind's ([withDirectivesJoined]) and finds its lines as the song reads them ([ChordProLineScanner.directivesOn]).
  */
 internal object ChordProContinuations {
 

@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProHeader
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives.Directive
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives.hasSelectorSuffix
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives.matchDirective
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments.endOfEnvironment
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments.startOfEnvironment
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems.COVER_NAME
@@ -27,7 +26,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems.isLanguageMet
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems.isLinkMeta
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems.isTagMeta
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems.standardMeta
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMMENT
 
 /** Where the header of a song ends, where its body begins and where a metadata directive added to it goes, see [metadataInsertionIndex]. */
 internal object ChordProHeaderLayout {
@@ -70,15 +68,15 @@ internal object ChordProHeaderLayout {
      */
     fun metadataInsertionIndex(lines: List<String>, name: String): Int {
         val searched = if (name in ChordProHeader.changeableMetadata) lines.subList(0, bodyStartIndex(lines)) else lines
-        readLines(searched).lastOrNull { line -> matchDirective(line.trimmed)?.let(::metadataKind) == name }?.let { return it.end }
+        ChordProLineScanner.read(searched).lastOrNull { line -> line.directive?.let(::metadataKind) == name }?.let { return it.end }
         val rank = metadataOrder.indexOf(name).takeIf { it >= 0 } ?: metadataOrder.size
         var headerIndex = -1
         var insertionIndex = -1
-        for (line in readLines(lines)) {
-            if (line.trimmed.isEmpty() || line.trimmed.startsWith(SOURCE_COMMENT)) continue
-            val directive = matchDirective(line.trimmed) ?: break
+        for (line in ChordProLineScanner.read(lines)) {
+            if (line.trimmed.isEmpty() || line.isSourceComment) continue
+            val directive = line.directive ?: break
             if (!directive.isMetadata) break
-            if (headerIndex < 0) headerIndex = line.start
+            if (headerIndex < 0) headerIndex = line.index
             val otherRank = metadataKind(directive)?.let(metadataOrder::indexOf) ?: continue
             if (otherRank < rank) insertionIndex = line.end
         }
@@ -91,9 +89,9 @@ internal object ChordProHeaderLayout {
      */
     fun headerEndIndex(lines: List<String>): Int {
         var end = 0
-        for (line in readLines(lines)) {
-            if (line.trimmed.isEmpty() || line.trimmed.startsWith(SOURCE_COMMENT)) continue
-            val directive = matchDirective(line.trimmed) ?: break
+        for (line in ChordProLineScanner.read(lines)) {
+            if (line.trimmed.isEmpty() || line.isSourceComment) continue
+            val directive = line.directive ?: break
             if (!directive.isMetadata) break
             end = line.end
         }
@@ -130,22 +128,12 @@ internal object ChordProHeaderLayout {
      * with a selector suffix puts nothing in the song, so it begins nothing either. What stands before it is the
      * header, which is what a song opens with: its `{transpose}`, and the first of its `{key}`, `{tempo}` and `{time}`.
      */
-    fun bodyStartIndex(lines: List<String>): Int = readLines(lines).firstOrNull { line ->
-        if (line.trimmed.isEmpty() || line.trimmed.startsWith(SOURCE_COMMENT)) return@firstOrNull false
-        val directive = matchDirective(line.trimmed) ?: return@firstOrNull true
+    fun bodyStartIndex(lines: List<String>): Int = ChordProLineScanner.read(lines).firstOrNull { line ->
+        if (line.trimmed.isEmpty() || line.isSourceComment) return@firstOrNull false
+        val directive = line.directive ?: return@firstOrNull true
         !hasSelectorSuffix(directive.name) && startsBody(directive)
-    }?.start ?: lines.size
+    }?.index ?: lines.size
 
-    /** A line of the header as it is read: the written lines from [start] until [end], more than one only for a directive. */
-    private class ReadLine(val trimmed: String, val start: Int, val end: Int)
-
-    /** [lines] with every directive written over several as one, lazily, so that a caller done with the header stops there. */
-    private fun readLines(lines: List<String>): Sequence<ReadLine> = sequence {
-        var index = 0
-        while (index < lines.size) {
-            val end = index + if (ChordProContinuations.opensDirective(lines[index])) ChordProContinuations.lineCountAt(lines, index) else 1
-            yield(ReadLine(trimmed = ChordProContinuations.joined(lines.subList(index, end)).trim(), start = index, end = end))
-            index = end
-        }
-    }
+    /** The written line after [this] one, all of its halves passed where it is written over several. */
+    private val ChordProLineScanner.ScannedLine.end get() = index + writtenLines.size
 }

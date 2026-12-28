@@ -11,8 +11,8 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 
@@ -45,8 +45,7 @@ public object ChordProLinks {
         val declared = mutableSetOf<String>()
         val lines = linesOf(text)
         val kept = mutableListOf<String>()
-        lines.forEach { line ->
-            val directive = ChordProDirectives.matchDirective(line.trim())
+        lines.zip(ChordProLineScanner.directivesOn(lines)).forEach { (line, directive) ->
             val link = directive?.let(ChordProMetaItems::link)
             if (link == null) {
                 kept += line

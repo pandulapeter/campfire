@@ -193,10 +193,9 @@ public object ChordProHeader {
         if (text.isEmpty()) return Insertion(offset = 0, text = line, caretOffset = nameStart)
         val lines = ChordProLines.splitLines(text)
         val headerEnd = ChordProHeaderLayout.headerEndIndex(lines)
-        val lastDefinition = (0 until headerEnd).lastOrNull { index ->
-            ChordProDirectives.matchDirective(lines[index].trim())?.let { ChordProDefinitions.selectorOf(it.name) } != null
-        }
-        val index = lastDefinition?.plus(1) ?: headerEnd
+        val lastDefinition = ChordProLineScanner.read(lines).takeWhile { it.index < headerEnd }
+            .lastOrNull { line -> line.directive?.let { ChordProDefinitions.selectorOf(it.name) } != null }
+        val index = lastDefinition?.let { it.index + it.writtenLines.size } ?: headerEnd
         val separator = ChordProLines.lineSeparatorOf(text)
         val isAppended = index >= lines.size && !ChordProLines.endsWithLineBreak(text)
         val offset = if (isAppended) text.length else ChordProLines.lineStartOffsets(text).getOrElse(index) { text.length }

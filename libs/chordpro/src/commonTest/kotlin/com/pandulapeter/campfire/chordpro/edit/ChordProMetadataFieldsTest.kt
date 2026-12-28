@@ -253,4 +253,13 @@ class ChordProMetadataFieldsTest {
 
         assertEquals("$title\n{key: }\n[G]La\n{key: D}\n[D]La", ChordProMetadataFields.set("$title\n{key: G}\n[G]La\n{key: D}\n[D]La", mapOf(Field.KEY to null)))
     }
+
+    @Test
+    fun `a line a comment above goes on in is no field and nothing is written between the two`() {
+        val text = "# my note \\\n{key: Bm}\n[G]La"
+
+        assertEquals("{title: New}\n$text", ChordProMetadataFields.set(text, mapOf(Field.TITLE to "New")))
+        assertEquals("{key: C}\n$text", ChordProMetadataFields.set(text, mapOf(Field.KEY to "C")))
+        assertSame(text, ChordProMetadataFields.set(text, mapOf(Field.KEY to null)))
+    }
 }

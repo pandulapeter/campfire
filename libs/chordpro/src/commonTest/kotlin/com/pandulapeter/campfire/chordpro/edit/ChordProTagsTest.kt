@@ -211,4 +211,12 @@ class ChordProTagsTest {
 
         assertEquals("$title\n{tag: Slow}\n\n[C]Line", ChordProTags.addTag("$title\n\n[C]Line", "Slow"))
     }
+
+    @Test
+    fun `a tag a comment above goes on in is no tag of the song`() {
+        val text = "# my note \\\n{tag: Slow}\n[C]Line"
+
+        assertSame(text, ChordProTags.removeTag(text, "Slow"))
+        assertEquals("{tag: Slow}\n$text", ChordProTags.addTag(text, "Slow"))
+    }
 }

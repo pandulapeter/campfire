@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
@@ -119,7 +120,7 @@ public object ChordProMetadataFields {
         val lines = linesOf(text) { it in names }.toMutableList()
         var isChanged = false
         values.forEach { (field, value) ->
-            if (lines.none { it.kind() == field.directiveName }) {
+            if (field.directiveName !in kindsOn(lines)) {
                 val cleaned = value.replace('\r', ' ').replace('\n', ' ').trim()
                 val insertion = maxOf(
                     ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName),
@@ -142,8 +143,9 @@ public object ChordProMetadataFields {
     public fun mapTempoChanges(text: String, transform: (String) -> String?): String {
         val lines = linesOf(text) { it == Field.TEMPO.directiveName }
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
+        val kinds = kindsOn(lines)
         val kept = lines.mapIndexed { index, line ->
-            val isChange = index >= bodyStart && line.kind() == Field.TEMPO.directiveName
+            val isChange = index >= bodyStart && kinds[index] == Field.TEMPO.directiveName
             val newValue = if (isChange) transform(line.value().orEmpty()) else null
             if (newValue == null || newValue == line.value()) line else line.rewritten(Field.TEMPO, newValue)
         }
@@ -160,7 +162,8 @@ public object ChordProMetadataFields {
             linesOf(ChordProConditionals.resolved(text, selectors)) { it == field.directiveName }.takeIf { it.size == lines.size } ?: return text
         }
         val isReaderAware = readLines !== lines
-        val indices = lines.indices.filter { readLines[it].kind() == field.directiveName }
+        val kinds = kindsOn(readLines)
+        val indices = lines.indices.filter { kinds[it] == field.directiveName }
         // Several lines of a credit are edited as the one value they are shown as, so the same value keeps them apart.
         if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(readLines[it].value().orEmpty()) } }.value) {
             return text
@@ -218,11 +221,11 @@ public object ChordProMetadataFields {
      * The index of the last line of [lines] before [bodyStart] that writes [field] for some instrument
      * (`{capo-guitar: 5}`), or -1: a plain line inserted before it would come first for that instrument's readers.
      */
-    private fun lastWrittenForAnInstrument(lines: List<String>, field: Field, bodyStart: Int) = lines.indices.lastOrNull { index ->
-        index < bodyStart && lines[index].directive()?.name?.lowercase()?.let { name ->
+    private fun lastWrittenForAnInstrument(lines: List<String>, field: Field, bodyStart: Int) = ChordProLineScanner.directivesOn(lines).withIndex().lastOrNull { (index, directive) ->
+        index < bodyStart && directive?.name?.lowercase()?.let { name ->
             ChordProDirectives.hasSelectorSuffix(name) && name.substringBeforeLast('-').let { ChordProHeaderLayout.metadataAliases[it] ?: it } == field.directiveName
         } == true
-    } ?: -1
+    }?.index ?: -1
 
     /** The lines of [text], the directives of the kinds [isEdited] holds for on one line each. */
     private fun linesOf(text: String, isEdited: (kind: String?) -> Boolean) =
@@ -230,7 +233,8 @@ public object ChordProMetadataFields {
 
     private fun String.directive() = ChordProDirectives.matchDirective(trim())
 
-    private fun String.kind() = directive()?.let(ChordProHeaderLayout::metadataKind)
+    /** The kind of metadata each of [lines] declares as the song reads it, null for every other line. */
+    private fun kindsOn(lines: List<String>) = ChordProLineScanner.directivesOn(lines).map { directive -> directive?.let(ChordProHeaderLayout::metadataKind) }
 
     private fun String.value() = directive()?.let { ChordProMetaItems.standardMeta(it) ?: it }?.value?.trim()
 
