@@ -33,7 +33,8 @@ internal fun LaneEdits.wordsEdited(line: Int, edit: ChordProLyricEdit, merge: An
 
 /**
  * [text] with [lines] added at [place] (`ChordProBlockLines.withLinesAdded`), or in a verse of their own after its block, the
- * song's last where that is gone, where the text no longer has that place: words typed or pasted are never dropped. Null where they are all blank.
+ * song's last where that is gone, where the text no longer has that place: words typed or pasted are never dropped. Null where
+ * they are all blank.
  */
 internal fun withWordsAdded(text: String, place: PendingLine, lines: List<String>, isChordPro: Boolean): SongBlockEdit? {
     if (lines.all { it.isBlank() }) return null

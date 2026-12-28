@@ -342,8 +342,8 @@ public object ChordProSongBlocks {
     private fun runsOn(block: SongBlock) = block.environment == null && block.recall == null
 
     /**
-     * The lines of [block] from [start], closed where it was left open ([BlockEndings.closingLineOf]): placed before other lines, an open
-     * environment would take them in as its own.
+     * The lines of [block] from [start], closed where it was left open ([BlockEndings.closingLineOf]): placed before other lines,
+     * an open environment would take them in as its own.
      */
     internal fun linesOf(lines: List<String>, block: SongBlock, start: Int): List<String> {
         val closing = BlockEndings.closingLineOf(lines, block) ?: return lines.subList(start, block.lastLine + 1)
@@ -351,8 +351,8 @@ public object ChordProSongBlocks {
     }
 
     /**
-     * The line closing [block] ([BlockEndings.closingLineOf]) where [next] comes to stand after it and opens with anything but a start
-     * line, which would have ended it.
+     * The line closing [block] ([BlockEndings.closingLineOf]) where [next] comes to stand after it and opens with anything but a
+     * start line, which would have ended it.
      */
     private fun closingLineBetween(lines: List<String>, block: SongBlock?, next: SongBlock?): String? =
         block?.takeIf { next != null && (next.environment == null || next.leadLine < next.firstLine) }?.let { BlockEndings.closingLineOf(lines, it) }
@@ -412,8 +412,8 @@ public object ChordProSongBlocks {
     }
 
     /**
-     * The lines of [group] that are its own (its start, its [environment]'s end, or its heading, and its sung-over and style lines, which its head
-     * shows and its part's sheet edits, an unreadable `{x_campfire_over}` included), none of its contents.
+     * The lines of [group] that are its own (its start, its [environment]'s end, or its heading, and its sung-over and style
+     * lines, which its head shows and its part's sheet edits, an unreadable `{x_campfire_over}` included), none of its contents.
      */
     private fun ownLinesOf(group: SectionGroup, environment: String?, lines: List<String>): Set<Int> = when {
         group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { BlockEndings.isClosedBy(lines[it], environment) })

@@ -41,10 +41,10 @@ internal object LayoutBudget {
     const val MAX_UNBROKEN_CHARACTERS = 10_000
 
     /**
-     * The sections that fit the budget, and whether anything was left out. It stops at the end of the last section
-     * that fits, so that what is shown ends where the song pauses; only a first section that does not fit on its own -
-     * a file with no blank line in it, which the parser takes for one paragraph - is cut inside, at a line, and left out too where not even its
-     * first line fits, since its heading alone would stand for nothing.
+     * The sections that fit the budget, and whether anything was left out. It stops at the end of the last section that fits, so
+     * that what is shown ends where the song pauses; only a first section that does not fit on its own - a file with no blank
+     * line in it, which the parser takes for one paragraph - is cut inside, at a line, and left out too where not even its first
+     * line fits, since its heading alone would stand for nothing.
      */
     fun fit(sections: List<RenderSection>): Pair<List<RenderSection>, Boolean> {
         var lines = 0

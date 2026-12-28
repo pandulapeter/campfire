@@ -26,8 +26,9 @@ internal object MusicXmlArchive {
 
     /**
      * The songs of the archive holding [files] (the entries called [entryNames], in the same order, those left unread too), one
-     * per score, a listed one that is unread or not there reported by its name, or null where it is none, as an e-book is, which has a container too. A score naming no title is titled by
-     * [archiveName] (the archive's own name without its extension), or among several by its entry's.
+     * per score, a listed one that is unread or not there reported by its name, or null where it is none, as an e-book is, which
+     * has a container too. A score naming no title is titled by [archiveName] (the archive's own name without its extension), or
+     * among several by its entry's.
      */
     fun read(entryNames: List<String>, files: List<ImportedFile>, archiveName: String?): List<ImportedFile>? {
         val byName = entryNames.mapIndexed { index, name -> pathOf(name) to files[index] }.toMap()

@@ -13,10 +13,10 @@ package com.pandulapeter.campfire.presentation.ui
  * Has the system's full screen of a window follow what the app wants of it, where the user can leave it by the system's own
  * means and the system takes its time over a change.
  *
- * Only a full screen asked for here is ever left again: one the window was already in is the user's, and stays as it was.
- * One that ends unasked while the app wants it, whoever asked for it, was left by the user, which [onLeft] is told. Nothing is asked for while the last
- * request is still being carried out, since macOS ignores what it hears during its animation; what is wanted by then is
- * asked for once it has ended.
+ * Only a full screen asked for here is ever left again: one the window was already in is the user's, and stays as it was. One
+ * that ends unasked while the app wants it, whoever asked for it, was left by the user, which [onLeft] is told. Nothing is asked
+ * for while the last request is still being carried out, since macOS ignores what it hears during its animation; what is wanted
+ * by then is asked for once it has ended.
  *
  * @param request Asks the system to fill the screen, or to stop. Its outcome is told to [onSystemChanged], or to [onRefused].
  */

@@ -19,11 +19,11 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 public object ChordSheetStructure {
 
     /**
-     * True where the first [MAX_LINES] lines of [text] (within its first [MAX_CHARACTERS] characters, since a line may
-     * be of any length) hold a directive ChordPro defines on a line of its own, chords in brackets written against the syllable they are sung on (`[G]Hello`) on at least two lines, or chord rows over
-     * lyrics: at least two chord rows, one of them with two chords or more, and one of them right above a line of
-     * lyrics. A single token on a row of its own is as likely a list item (`- A`), a clause (`(a)`) or a sung syllable
-     * (`La`), and a bracket followed by a parenthesis is a Markdown link, so neither counts.
+     * True where the first [MAX_LINES] lines of [text] (within its first [MAX_CHARACTERS] characters, since a line may be of any
+     * length) hold a directive ChordPro defines on a line of its own, chords in brackets written against the syllable they are
+     * sung on (`[G]Hello`) on at least two lines, or chord rows over lyrics: at least two chord rows, one of them with two chords
+     * or more, and one of them right above a line of lyrics. A single token on a row of its own is as likely a list item (`- A`),
+     * a clause (`(a)`) or a sung syllable (`La`), and a bracket followed by a parenthesis is a Markdown link, so neither counts.
      */
     public fun hasSongStructure(text: String): Boolean {
         val lines = text.take(MAX_CHARACTERS).lineSequence().take(MAX_LINES).toList()

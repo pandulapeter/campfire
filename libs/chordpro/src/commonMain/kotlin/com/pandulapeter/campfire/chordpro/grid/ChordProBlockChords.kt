@@ -23,15 +23,15 @@ import com.pandulapeter.campfire.chordpro.text.Graphemes
 public object ChordProBlockChords {
 
     /**
-     * [text] with the chords of every lyric line of the block [target] replaced by those of the line at the same place
-     * among the lyric lines of the block [source] (blank lines not counted), in the source's order: each starts on the
-     * word with the source's word index, as far into it as in the source where the target word is that long, else (and
-     * one letter into another word, where no syllable of it is likely to start) on its first character; a chord after
-     * the source's last word goes after the target's, and one past the target's words on its last word, by the same
-     * rule. A place another copied chord took gives the next free character after it. A target chord row holding marks stays
-     * one ([ChordProRowTokens.withChordsReplaced]). Annotations and marks on the target stay, and so do the chords of a
-     * line the source has none for, of a line of chords alone where the source's line has none (it would be left blank),
-     * and of a line written over several (whose places the line edits cannot name). Null where either names no lyric section, or nothing changes.
+     * [text] with the chords of every lyric line of the block [target] replaced by those of the line at the same place among the
+     * lyric lines of the block [source] (blank lines not counted), in the source's order: each starts on the word with the
+     * source's word index, as far into it as in the source where the target word is that long, else (and one letter into another
+     * word, where no syllable of it is likely to start) on its first character; a chord after the source's last word goes after
+     * the target's, and one past the target's words on its last word, by the same rule. A place another copied chord took gives
+     * the next free character after it. A target chord row holding marks stays one ([ChordProRowTokens.withChordsReplaced]).
+     * Annotations and marks on the target stay, and so do the chords of a line the source has none for, of a line of chords alone
+     * where the source's line has none (it would be left blank), and of a line written over several (whose places the line edits
+     * cannot name). Null where either names no lyric section, or nothing changes.
      */
     public fun withChordsCopied(text: String, source: Int, target: Int): String? {
         if (source == target) return null

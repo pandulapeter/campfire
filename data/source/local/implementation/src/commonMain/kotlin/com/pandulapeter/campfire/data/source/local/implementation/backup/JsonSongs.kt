@@ -30,14 +30,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * The songs of a JSON document written by an app this has no reader of its own for: any object, at any depth, that
- * holds both a title and a chord sheet. A chord sheet is a multi-line text with the structure of one
- * ([ChordSheetStructure]), or one of at least four lines under a key named `lyrics`: a notes app writes every note as a
- * `title` and a `content`, and none of them is a song. JustChords' export, known by its name, holds nothing but songs, so there
- * whatever a song's own key ([JUST_CHORDS_KEY]) holds is its text, and one with none is reported. What else such an object holds that a header can carry - the
- * artist, the key, the capo, the tempo, the time signature, the copyright, the tags - is written into it. The content's
- * first lines are never taken for a title or an artist the object names differently, and stay in the song then; the
- * object's spelling of its title is the one written.
+ * The songs of a JSON document written by an app this has no reader of its own for: any object, at any depth, that holds both a
+ * title and a chord sheet. A chord sheet is a multi-line text with the structure of one ([ChordSheetStructure]), or one of at
+ * least four lines under a key named `lyrics`: a notes app writes every note as a `title` and a `content`, and none of them is a
+ * song. JustChords' export, known by its name, holds nothing but songs, so there whatever a song's own key ([JUST_CHORDS_KEY])
+ * holds is its text, and one with none is reported. What else such an object holds that a header can carry - the artist, the key,
+ * the capo, the tempo, the time signature, the copyright, the tags - is written into it. The content's first lines are never
+ * taken for a title or an artist the object names differently, and stay in the song then; the object's spelling of its title is
+ * the one written.
  *
  * Bounded twice: the document is at most [ImportLimits.MAX_TEXT_FILE_SIZE], and the walk stops after [MAX_NODES] values
  * or [MAX_DEPTH] levels with what it has found, JSON inside a string included; past the values, the document is reported as
