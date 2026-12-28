@@ -112,6 +112,10 @@ names on launch.
   the leading `{transpose}` travels with the key; tags are NFC-composed and merged. An unlistable *directory* throws, so
   an unreachable library never looks empty.
 - Documents: 16 MiB limit.
+- **The library simulation** (`LibrarySimulationTest`) uses the app's whole graph at random, cut off by failed writes and
+  restarts, and holds it to what the user was promised, never to the code. Sweep thousands of seeds by hand after a change
+  to deletions, renames, or the import. What it leaves out are limits: deletions naming a deleted song whose name another
+  song has since, and a deletion killed before its file went, which is both there and waiting to be restored.
 - **The corpus tests** (`ImportCorpusTest`, `BackupCorpusTest`) run only with `campfire.importCorpus`, never in CI.
   `ArchiveImportTest` imports every archive twice over the app's whole graph, which must give the same plan, result, and
   files with nothing left in `imports/`; keep its CI part within a minute. `LargeArchiveImportTest` runs under a 128 MiB
