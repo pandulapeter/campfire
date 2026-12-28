@@ -127,11 +127,26 @@ class PastedLyricsTest {
     }
 
     @Test
-    fun `a comment pasted with no words is kept as written after the part and a header alone as words`() {
+    fun `comments and changes pasted with no words are kept as written where they are pasted`() {
+        val song = { added: String -> "{title: Song}\n\n{start_of_verse}\nA\n${added}B\n{end_of_verse}\n\nC\n" }
+        listOf("{comment: Softly}\n{comment: Twice}", "{tempo: 90}", "{time: 3/4}", "{key: G}", "{transpose: 2}", "{tempo: 90}\n{comment: Softly}").forEach { pasted ->
+            assertEquals(song("$pasted\n"), lyricsPasted(song(""), block = 0, before = 4, pasted = pasted)!!.text)
+        }
+    }
+
+    @Test
+    fun `lines that only describe a song are words pasted alone or beside a change and left out beside a comment`() {
         val song = "{title: Song}\n\n{start_of_verse}\nA\n{end_of_verse}\n"
-        assertEquals("{title: Song}\n\n{start_of_verse}\nA\n{end_of_verse}\n\n{comment: Softly}\n{comment: Twice}\n", lyricsPasted(song, block = 0, before = 4, pasted = "{comment: Softly}\n{comment: Twice}")!!.text)
-        val pasted = lyricsPasted(song, block = 0, before = 4, pasted = "{title: Other}\n{artist: One}")!!
-        assertEquals(listOf("A", "{title: Other}", "{artist: One}"), wordsOf(pasted.text))
+        fun added(pasted: String) = lyricsPasted(song, block = 0, before = 4, pasted = pasted)!!.text
+        assertEquals(listOf("A", "{title: Other}", "{artist: One}"), wordsOf(added("{title: Other}\n{artist: One}")))
+        assertEquals(song.replace("A\n", "A\n&#123;artist: One}\n{tempo: 90}\n"), added("{artist: One}\n{tempo: 90}"))
+        assertEquals(song.replace("A\n", "A\n{comment: Softly}\n"), added("{artist: One}\n{comment: Softly}"))
+    }
+
+    @Test
+    fun `a comment pasted into a new song’s empty verse takes its place and a tempo alone leaves it to type into`() {
+        assertEquals("{title: Song}\n\n{comment: Softly}\n", lyricsPasted(newSong, block = 0, before = null, pasted = "{comment: Softly}")!!.text)
+        assertEquals("{title: Song}\n\n{start_of_verse}\n{tempo: 90}\n{end_of_verse}\n", lyricsPasted(newSong, block = 0, before = null, pasted = "{tempo: 90}")!!.text)
     }
 
     @Test

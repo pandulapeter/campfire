@@ -39,6 +39,21 @@ public object ChordProBlockLines {
         val blocks = ChordProSongBlocks.blocksOf(text)
         val target = blocks.getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val added = writtenLinesOf(lines, isChordPro, keepsGaps = target.environment != null).ifEmpty { return null }
+        return withWrittenLinesAdded(text, blocks, block, before, added)
+    }
+
+    /**
+     * [text] with [directives], lines that are no words (a `{tempo}`, a `{comment}`, a `#` line), as written where [withLinesAdded] adds a line, the
+     * blank ones among them left out. Null where that gives null.
+     */
+    public fun withDirectivesAdded(text: String, block: Int, before: Int?, directives: List<String>): SongBlockEdit? {
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        if (blocks.getOrNull(block)?.isTypedInto != true) return null
+        return withWrittenLinesAdded(text, blocks, block, before, directives.filter { it.isNotBlank() }.ifEmpty { return null })
+    }
+
+    private fun withWrittenLinesAdded(text: String, blocks: List<SongBlock>, block: Int, before: Int?, added: List<String>): SongBlockEdit? {
+        val target = blocks[block]
         val written = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
         val place = (before ?: firstLineOf(text, target)).let { place -> target.lines.firstOrNull { it.line == place }?.firstLine ?: if (place in written.indices) LyricMarkLines.itemStartOf(written, place) else place }
         if (place !in placesOf(text, blocks, block, written)) return null

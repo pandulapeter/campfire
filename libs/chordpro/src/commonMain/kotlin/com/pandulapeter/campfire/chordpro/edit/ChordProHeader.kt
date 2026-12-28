@@ -49,6 +49,18 @@ public object ChordProHeader {
     public val changeableMetadata: Set<String> = MetadataKind.entries.filter { it.isTimingChange }.map { it.longName }.toSet()
 
     /**
+     * The written lines of [text] that only describe the song it is of (its title, its tags), which say nothing where they stand, and every other,
+     * a `{key}`, `{tempo}`, or `{time}` among those: a song's body may change them.
+     */
+    public fun descriptionSplitFrom(text: String): Pair<List<String>, List<String>> {
+        val (description, rest) = ChordProLineScanner.read(text).toList()
+            .partition { line -> line.directive?.let(ChordProHeaderLayout::metadataKind).let { it != null && it !in keptInBody } }
+        return description.flatMap { it.writtenLines } to rest.flatMap { it.writtenLines }
+    }
+
+    private val keptInBody = MetadataKind.entries.filter { it.isKeptInBody }.map { it.longName }.toSet()
+
+    /**
      * What an editor's button for a directive of kind [name] writes into [text], and where the caret goes, with [value]
      * as what the directive is to say (the text the user had selected, or nothing):
      * - the [repeatableMetadata] get one more line by [insert], and the [changeableMetadata] whatever [insertChangeable]
