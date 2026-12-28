@@ -45,6 +45,10 @@ class CheckSyncSeamsTest(unittest.TestCase):
         text = source(f"{SYNC}.run", f"{CAMPFIRE}.data.model.songbook.Thing", f"{SYNC}.sharedState.Thing")
         self.assertEqual([], problems(SYNC_MAIN + "run/File.kt", text))
 
+    def test_the_engine_knows_no_followed_link(self):
+        for name in (f"{SYNC}.followed.FollowedLinksStep", f"{CAMPFIRE}.data.model.follow.FollowedLink"):
+            self.assertEqual(1, len(problems(SYNC_MAIN + "run/File.kt", source(f"{SYNC}.run", name))), name)
+
     def test_a_star_import_bringing_in_a_forbidden_name_fails(self):
         self.assertEqual(1, len(problems(SYNC_MAIN + "run/File.kt",
                                          source(f"{SYNC}.run", f"{CAMPFIRE}.data.model.library.*"))))
@@ -56,7 +60,7 @@ class CheckSyncSeamsTest(unittest.TestCase):
         self.assertEqual([], problems(SYNC_MAIN + "run/File.kt", source(f"{SYNC}.run", f"{CAMPFIRE}.data.model.*")))
 
     def test_campfire_s_side_of_the_sync_module_is_not_judged(self):
-        for package in (SYNC, f"{SYNC}.shared", f"{SYNC}.preferences"):
+        for package in (SYNC, f"{SYNC}.shared", f"{SYNC}.preferences", f"{SYNC}.followed"):
             with self.subTest(package=package):
                 text = source(package, f"{CAMPFIRE}.chordpro.edit.libraryFilesNamedBy", f"{SYNC}.shared.SharedCopyStep")
                 self.assertEqual([], problems(SYNC_MAIN + "LibrarySyncRules.kt", text))

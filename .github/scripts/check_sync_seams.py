@@ -47,8 +47,10 @@ ENGINE_FORBIDDEN_PACKAGES = (
     f"{CAMPFIRE}.data.model.setlist",
     f"{CAMPFIRE}.data.model.preferences",
     f"{CAMPFIRE}.data.model.share",
+    f"{CAMPFIRE}.data.model.follow",
     f"{CAMPFIRE}.data.model.importing",
     f"{SYNC}.shared",
+    f"{SYNC}.followed",
     f"{SYNC}.preferences",
 )
 ENGINE_FORBIDDEN_DECLARATIONS = (
