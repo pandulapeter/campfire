@@ -39,6 +39,7 @@ NOT_PRODUCT = re.compile(r"(^|/)src/\w*[tT]est/|^(tools|\.github|gradle|document
 # Up to this many changed lines a change, or what became of one since it was read, is small. In a blind trial on four past
 # landings one reader found 43 % of the defects known by then, and two, reading apart, 62 %.
 SMALL = 60
+LATEST = 60
 BY_HAND = re.compile(r"""\bgit\s+-C\s+("[^"]*"|\S+)\s+merge\s+--ff-only\s""")
 
 BRIEF = """You did not write this change, and it is about to reach users on Android, iOS, macOS, Windows, Linux, and the web.
@@ -77,12 +78,12 @@ def product_lines(before, after):
 
 
 def replayed(read_base, read_head, base):
-    """The tree of what was read, brought onto the commit the branch starts from now, or None where that conflicts or the
-    commits are gone."""
+    """The tree of what was read, brought onto the commit the branch starts from now, or None where the commits are gone. A
+    conflict leaves its marks in the tree, so that the file it is in counts as unread, and every other as read."""
     result = subprocess.run(
         ["git", "merge-tree", "--write-tree", f"--merge-base={read_base}", base, read_head], capture_output=True, text=True,
     )
-    return result.stdout.split("\n")[0] if result.returncode == 0 else None
+    return result.stdout.split("\n")[0] if result.returncode < 2 else None
 
 
 def reads_file():
@@ -93,7 +94,8 @@ def judged_reads(base, head):
     """Every read recorded, as (lines read by nobody since, commit read, verdict, summary), the last one last."""
     try:
         with open(reads_file(), encoding="utf-8") as file:
-            lines = file.read().splitlines()
+            # Those of the branches under way: replaying each takes tens of milliseconds.
+            lines = file.read().splitlines()[-LATEST:]
     except FileNotFoundError:
         return []
     unread = {}
@@ -108,16 +110,26 @@ def judged_reads(base, head):
     return reads
 
 
+def open_findings(exact):
+    """What was found in the change as it stands and not answered since: an answer is to all found before it, never after."""
+    found = []
+    for verdict, summary in exact:
+        if verdict == "answered":
+            found = []
+        elif verdict == "found":
+            found.append(summary)
+    return found
+
+
 def missing(lines, reads):
     """What a change of so many lines still lacks before it may land, or an empty string."""
     if not lines:
         return ""
     # A read of another branch, or of one that has landed, leaves at least the whole of this one unread.
-    near = [read for read in reads if read[0] <= SMALL and read[0] < lines and read[2] != "answered"]
-    exact = [read[2:] for read in near if not read[0]]
-    answers = sum(not read[0] and read[2] == "answered" for read in reads)
-    found = [summary for verdict, summary in exact if verdict == "found"]
-    if len(found) > answers:
+    near = [read for read in reads if read[0] <= SMALL and read[2] != "answered"]
+    exact = [read[2:] for read in reads if not read[0]]
+    found = open_findings(exact)
+    if found:
         return "A reader found: " + "; ".join(found) + ". Fix it, or answer what is wrong with .githooks/land --answer \"<why>\"."
     readers = max((1 if lines <= SMALL else 2) - len(near), 0 if any(verdict == "clear" for verdict, _ in exact) else 1)
     if not readers:
@@ -134,7 +146,9 @@ def branch():
 def brief():
     base, head = branch()
     lines = product_lines(base, head)
-    near = [read for read in judged_reads(base, head) if read[0] <= SMALL and read[0] < lines]
+    own = git("rev-list", f"{base}..{head}").split()
+    # Not what another reader made of this very state: the two are to read apart.
+    near = [read for read in judged_reads(base, head) if read[0] and (read[0] < min(lines, SMALL + 1) or read[1] in own)]
     top = git("rev-parse", "--show-toplevel").strip()
     earlier = ""
     if near:
@@ -164,7 +178,11 @@ def main(arguments):
     elif arguments[:1] == ["--read"] and len(arguments) == 5 and arguments[3] in ("clear", "found"):
         record(*arguments[1:])
     elif arguments[:1] == ["--answer"] and len(arguments) == 2:
-        record(*branch(), "answered", arguments[1])
+        base, head = branch()
+        found = open_findings([read[2:] for read in judged_reads(base, head) if not read[0]])
+        if found:
+            record(base, head, "answered", arguments[1])
+        print("Answered: " + "; ".join(found) if found else "Nothing is open in the change as it stands.")
     elif arguments == ["--check"]:
         base, head = branch()
         lines = product_lines(base, head)

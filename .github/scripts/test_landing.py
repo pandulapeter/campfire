@@ -82,9 +82,30 @@ class LandingTest(unittest.TestCase):
         self.read("found", "loses songs")
         self.read("clear")
         self.assertRefused()
-        self.assertIn("loses songs", brief())
+        # The second reader is to read apart from the first.
+        self.assertNotIn("loses songs", brief())
         main(["--answer", "no song is ever there"])
+        main(["--answer", "no song is ever there, typed again"])
         self.assertLands()
+        self.read("found", "loses setlists")
+        self.assertRefused()
+
+    def test_the_reader_of_a_fix_is_told_what_was_found_however_large_the_fix(self):
+        self.change(("line 5\n", "five\n"))
+        self.read("found", "loses songs")
+        self.change(("five\n", "cinq\n"))
+        self.assertIn("loses songs", brief())
+
+    def test_a_finding_outlives_a_rebase_that_conflicts_in_a_document(self):
+        self.commit("app/CLAUDE.md", "ours\n")
+        self.change(("line 5\n", "five\n"))
+        self.read("found", "loses songs")
+        self.git("checkout", "-q", "main")
+        self.commit("app/CLAUDE.md", "theirs\n")
+        self.git("checkout", "-q", "work")
+        self.git("rebase", "-q", "-X", "theirs", "main")
+        self.read("clear")
+        self.assertRefused()
 
     def test_a_fix_after_the_reads_is_read_by_one_more(self):
         self.change(("line 5\n", "five\n" * (SMALL + 1)))

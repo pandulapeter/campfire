@@ -28,9 +28,13 @@ while :; do
     python3 .github/scripts/landing.py --check
     # Asked before the checks rather than after them, which take minutes.
     git -C "$main" update-index -q --refresh || true
-    git -C "$main" read-tree -m -u --dry-run HEAD "$head" || { echo "The main checkout holds changes of its own to these files; ask the user." >&2; exit 1; }
+    git -C "$main" read-tree -m -u --dry-run HEAD "$head" || { echo "The main checkout cannot take this now, for the reason above; if it holds changes of its own, ask the user." >&2; exit 1; }
     if git diff --name-only main "$head" | grep -qvE '\.md$'; then
         .githooks/verify --branch
+    fi
+    if [ "$(git symbolic-ref --quiet --short HEAD)" != "$branch" ]; then
+        echo "$branch is no longer checked out here; nothing landed." >&2
+        exit 1
     fi
     if [ "$(git rev-parse HEAD)" = "$head" ] && git merge-base --is-ancestor main "$head"; then
         if git -C "$main" merge --ff-only "$head"; then exit 0; fi
