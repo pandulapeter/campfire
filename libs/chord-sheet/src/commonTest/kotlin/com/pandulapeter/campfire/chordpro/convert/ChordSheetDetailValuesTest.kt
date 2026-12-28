@@ -128,4 +128,21 @@ class ChordSheetDetailValuesTest {
         assertEquals("{artist: Dana Levi}", headerOf("Artist: Dana Levi\nWords and music: Dana Levi"))
         assertEquals("{artist: The Invented Band}\n{composer: Dana Levi}\n{lyricist: Dana Levi}", headerOf("Artist: The Invented Band\nWords and music: Dana Levi"))
     }
+
+    @Test
+    fun `a name or a value with no label right under a chord row is sung`() {
+        for (line in listOf("Singer: green river stone", "Singers: paper lantern hill", "Writer: silver button box", "capo green on river 3 stone", "= 60")) {
+            val song = songUnderRow(line)
+            assertEquals("Green River Stone\n\n$line", song.replace("{title: Green River Stone}", "Green River Stone").replace(Regex("\\[[^\\]]*]"), "").trimEnd(), song)
+        }
+    }
+
+    @Test
+    fun `a labelled capo or tempo right under a chord row is a detail`() {
+        assertTrue("{capo: 3}" in songUnderRow("Capo: 3"))
+        assertTrue("{capo: 3}" in songUnderRow("Capo 3"))
+        assertTrue("{tempo: 92}" in songUnderRow("Tempo: 92"))
+    }
+
+    private fun songUnderRow(line: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("Green River Stone\n\nG    C\n$line")).single()
 }

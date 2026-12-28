@@ -219,17 +219,30 @@ internal object LineKinds {
 
     /**
      * A detail in the song's header or on a line known to hold one ([Rendered.isDetail]), a copyright or CCLI line anywhere, or a credit of its composer or lyricist ending it
-     * ([isFooterCredit]); any other detail past the header is as likely sung.
+     * ([isFooterCredit]); any other detail past the header is as likely sung, and so is a name or a value with no label
+     * right under a chord row ([isSungDetail]).
      */
     private fun metadata(context: Context, index: Int): Evidence? {
         val metadata = context.lines[index].metadata
         return (
-            (ChordSheetProfile.isInHeader(index) || context.lines[index].isDetail) && (metadata?.second?.isNotBlank() == true || context.features[index].headerRow != null) ||
+            (ChordSheetProfile.isInHeader(index) || context.lines[index].isDetail) &&
+                (metadata?.second?.isNotBlank() == true && !isSungDetail(context, index) || context.features[index].headerRow != null) ||
                 isFooterCredit(context, index) ||
                 metadata?.first == "copyright" || metadata?.first == ChordSheetSiteDetails.CCLI ||
                 context.features[index].bodyRow != null
             ).gives(LineKind.METADATA)
     }
+
+    /**
+     * Whether a line that reads as a detail is sung under its chord row: a name behind its label (`Singer: green river`), which
+     * may cue who sings it, or a value with no label at all. A labelled capo, key, tempo, or time is a detail there too.
+     */
+    private fun isSungDetail(context: Context, index: Int): Boolean {
+        val line = context.lines[index]
+        return !line.isDetail && isSungUnderRow(context, index) && (line.metadata?.first in nameFields || ChordSheetMetadata.metadata(line.text, mayBeUnlabelled = false) == null)
+    }
+
+    private val nameFields = setOf("artist", "composer", "lyricist", "title", "album", ChordSheetMetadata.CREDIT, ChordSheetMetadata.WRITERS)
 
     /**
      * A composer's or lyricist's credit labelled with a colon (`Composição: Someone`, which Cifra Club prints under every

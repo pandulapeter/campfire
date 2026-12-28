@@ -31,8 +31,9 @@ internal object ChordSheetMetadata {
      * with no gap between them (`Tuning: E A D G B EKey: G`) is a row ([labelledRow]), not one value, and a capo of none
      * (`Capo: No capo`, `Capo: 0`) is [NO_CAPO], while one switched off (`Capo OFF`) is a capo of 0, which the file says. The details a site prints besides these are [ChordSheetSiteDetails]'.
      * The line is matched as [folded]; numbers are read from that, and every other value is cut from the line as written.
+     * A value with no label at all is read only where it [mayBeUnlabelled].
      */
-    internal fun metadata(text: String): Pair<String, String>? {
+    internal fun metadata(text: String, mayBeUnlabelled: Boolean = true): Pair<String, String>? {
         if (credits(text) != null) return null
         val trimmed = text.trim(::isSpaceOrMark)
         val folded = folded(trimmed)
@@ -82,7 +83,7 @@ internal object ChordSheetMetadata {
         }
         ChordSheetSiteDetails.detail(text)?.let { return it }
         if (trimmed.startsWith('\u00a9')) return "copyright" to trimmed.removePrefix("\u00a9").trim()
-        return ChordSheetDetailValues.unlabelled(folded)
+        return if (mayBeUnlabelled) ChordSheetDetailValues.unlabelled(folded) else null
     }
 
     /**
