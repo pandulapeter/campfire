@@ -28,7 +28,8 @@ Skipped or unreadable files are logged to the injected `Logger`.
 - **Text**: written as UTF-8, read through `decodeLibraryText`; a fallback-read file is written back as UTF-8. On the
   web bytes cross the Wasm boundary as a one-char-per-byte string (typed array copies are per byte).
 - **Atomic writes** on JVM (own `.campfire-<n>.tmp` per write, named without the target so a name at the length limit
-  still saves) and iOS (`atomically`). OPFS:
+  still saves) and iOS (`atomically`; a copy goes under a name of its process, by which the next process deletes a
+  leftover, never by its date, which is its source's). OPFS:
   - Without `createWritable()` (Safari < 26, all iOS 18 browsers) writes go to `app/web`'s journaled `opfs-writer.js`
     worker; a failed worker fails its waiting writes and the next write starts another.
   - With it, a new file is created behind an empty `<name>.campfire-new` marker, by which recovery deletes an empty

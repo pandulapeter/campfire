@@ -143,6 +143,19 @@ class IosFileStorageContractTest : FileStorageContractTest() {
     }
 
     @Test
+    fun `the first use of a directory deletes what copies cut off by a kill left there and nothing else`() = runTest {
+        val folder = directoryPath(StorageDirectory.FILES)
+        fileManager.createDirectoryAtPath("$folder/.campfire-${Uuid.random()}.tmp", true, null, null)
+        val kept = fileManager.contentsOfDirectoryAtPath(folder, null).orEmpty().map { it.toString() } + listOf(PICTURE, ".campfire-notes.tmp", "a.tmp")
+        val leftovers = listOf(".campfire-${Uuid.random()}.tmp", ".campfire-${Uuid.random()}-${Uuid.random()}.tmp")
+        (kept.drop(1) + leftovers).forEach { fileManager.createFileAtPath("$folder/$it", null, null) }
+
+        val names = newStorage().listNames(StorageDirectory.FILES)
+
+        assertEquals(kept.sorted(), names.sorted())
+    }
+
+    @Test
     fun `a file the app owns is taken into the imports by a move over whatever had its name`() = runTest {
         val storage = newStorage()
         val bytes = byteArrayOf(4, 5, 6, 7)

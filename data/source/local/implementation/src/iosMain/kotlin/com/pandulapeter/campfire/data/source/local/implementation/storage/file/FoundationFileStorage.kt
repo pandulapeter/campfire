@@ -59,6 +59,7 @@ import platform.posix.memcpy
 import platform.posix.remove
 import platform.posix.rename
 import platform.posix.strerror
+import platform.posix.unlink
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.uuid.Uuid
@@ -229,11 +230,12 @@ internal class FoundationFileStorage(
     override suspend fun copyInto(from: StorageDirectory, fromName: String, to: StorageDirectory, toName: String) = withContext(Dispatchers.IO) {
         val source = filePath(from, fromName)
         val target = filePath(to, toName)
-        val temporary = "${directoryPath(to)}/.campfire-${Uuid.random()}.tmp"
+        val temporary = "${directoryPath(to)}/$TEMPORARY_FILE_PREFIX${Uuid.random()}.tmp"
         createDirectory(to)
         memScoped {
             val error = alloc<ObjCObjectVar<NSError?>>()
             if (!fileManager.copyItemAtPath(source, toPath = temporary, error = error.ptr)) {
+                unlink(temporary)
                 throw LibraryStorageException("Could not copy \"$fromName\": ${error.value?.localizedDescription}", error.value.asStorageCause())
             }
         }
@@ -303,6 +305,16 @@ internal class FoundationFileStorage(
     }
 
     /**
+     * Deletes the temporary files of copies another process did not live to finish ([copyInto]). Told by their names, never
+     * by their age: a copy keeps its source's dates, so one another thread has just begun can look years old.
+     */
+    private fun removeLeftovers(path: String) {
+        fileManager.contentsOfDirectoryAtPath(path, null).orEmpty().filterIsInstance<String>()
+            .filter { LEFTOVER_NAME.matches(it) && !it.startsWith(TEMPORARY_FILE_PREFIX) }
+            .forEach { unlink("$path/$it") }
+    }
+
+    /**
      * Brings what an older version left in [directory] in line with [isInDeviceBackup], once per process and before the
      * directory is used: a [FOLDER_MARKED] folder made before the folder was marked gets its mark, and in the library's
      * files and the preferences every file whose mark is wrong (a picture an older version's copy left out, an attachment
@@ -311,6 +323,7 @@ internal class FoundationFileStorage(
      */
     private fun firstUse(directory: StorageDirectory, path: String) {
         if (!fileManager.fileExistsAtPath(path)) return
+        removeLeftovers(path)
         when (directory) {
             in FOLDER_MARKED -> setExcludedFromBackup(NSURL.fileURLWithPath(path, isDirectory = true), isExcluded = true, name = directory.name)
             StorageDirectory.FILES, StorageDirectory.PREFERENCES -> {
@@ -346,6 +359,9 @@ internal class FoundationFileStorage(
     }
 
     private companion object {
+        /** Every temporary name of this process starts so, which is what tells one in use from a leftover. */
+        val TEMPORARY_FILE_PREFIX = ".campfire-${Uuid.random()}-"
+        val LEFTOVER_NAME = Regex("""\.campfire-[0-9a-f-]+\.tmp""")
         val LISTED_KEYS = listOf(NSURLIsDirectoryKey, NSURLFileSizeKey, NSURLContentModificationDateKey, NSURLIsExcludedFromBackupKey)
 
         /** The directories kept out of the backup by a mark on the folder, since everything they hold stays out. */
