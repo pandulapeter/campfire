@@ -24,7 +24,8 @@ What's planned for Campfire, grouped by area.
 
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
   their make. A song has a number per device, and the device's setup turns it into messages. macOS and Windows
-  first, then learning the message a device sends, the song's tempo, and Linux. Plan: [midi-output.md](plans/midi-output.md)
+  first, then learning the message a device sends, the song's tempo, a footswitch turning Campfire's pages, and Linux.
+  Plan: [midi-output.md](plans/midi-output.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 

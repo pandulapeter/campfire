@@ -174,12 +174,11 @@ What needs no device:
 - **The native code on Windows** matters most, since a fault in it ends the app, where Java would only fail to send:
   listing, opening, and closing on the x64 runner CI has, before the user's machine is the first to run it. What arrives
   needs a loopback: GitHub's ARM image is reported to run the new MIDI service, so a probe job tries it, with an x64 JDK
-  under emulation (the helper is built for x64 only). The owner's
-  Windows machine covers the rest by hand: loopMIDI for what arrives, and both devices for real drivers and unplugging.
+  under emulation (the helper is built for x64 only). The owner's Windows machine covers the rest by hand: loopMIDI for
+  what arrives, and both devices for real drivers and unplugging.
 
 What stays unproven before release: a Korg, until its user has tried it, and whichever of Windows' two MIDI stacks the
-owner's machine does not run. The release
-notes name only what was tried.
+owner's machine does not run. The release notes name only what was tried.
 
 ## A rig around an HX Stomp XL
 
@@ -193,18 +192,19 @@ What each step brings a guitarist whose sound is all in one unit (the owner's ow
 - **Snapshots** (four, CC 69 = 0 to 3) change with no gap, so they mark a song's sections rather than songs: "messages
   per section" below, best while a backing plays, which knows the section heard. A preset already opens on the snapshot
   it was saved with.
-- **Turning pages needs nothing from Campfire**: its footswitches can send computer keys over USB. Whether its list has
-  the arrows or Page Up and Down is to be checked in HX Edit.
+- **Turning pages may already work**: its footswitches can send computer keys over USB, which song details takes from
+  any pedal. Whether its list has the arrows or Page Up and Down is to be checked in HX Edit. MIDI does it better
+  ("Campfire controlled by MIDI" below).
 - **Pedals behind it** may not hear what comes over USB: its Thru is documented for the MIDI jack only.
 
 ## Order of work
 
-1. **The native library, the kinds, and the MIDI page with Test**, on macOS and Windows. Tried on both
-   of the owner's devices on both systems, then **given to the user with the Korg**: their keyboard answering Test is the only proof of the preset,
-   and comes before the rest is built on it.
+1. **The native library, the kinds, and the MIDI page with Test**, on macOS and Windows. Tried on both of the owner's
+   devices on both systems, then **given to the user with the Korg**: their keyboard answering Test is the only proof of
+   the preset, and comes before the rest is built on it.
 2. **The song's number**: storage, sync, the sheet, and sending as a song opens. This completes the first version.
 3. **Learning** (below), before the tempo (the owner's): it finishes this feature, and the tempo starts another.
-4. The song's tempo, then Linux.
+4. The song's tempo, and Campfire controlled by MIDI (both below), in an order still to be picked, then Linux.
 
 ## Learning: the sound picked on the device
 
@@ -222,7 +222,8 @@ needs input and SysEx in the native library, so it is the step after the first v
 - **So what was heard is sent back at once, and the player says whether the right sound came up** before it is kept.
 - **What the device's kind can read becomes its number**, so the four Korg messages show as entry 511; anything else is
   kept as it was heard. Messages arriving together are one value; notes, clock, and active sensing are not listened to.
-- **Listening only while the sheet waits for it**, and nothing heard is ever passed on, so no loop can form.
+- **Listening only while the sheet waits for it** (until Campfire can be controlled, below), and nothing heard is ever
+  passed on, so no loop can form.
 - **Yamaha's arrangers** are why messages are kept as heard: a Genos registration has no number. By users' reports it
   sends a SysEx message naming the registration's file, `F0 43 73 01 52 26 03 00 00 00`, the path as text
   (`USB:/…/Name.RGT`), `00 F7`, and recalls it on receiving the same back. Known for the Genos only, with SysEx switched
@@ -242,14 +243,36 @@ MIDI clock is 24 pulses a beat; delays, amplifiers, and arpeggiators that follow
 - CoreMIDI, Android, and Web MIDI schedule pulses ahead; WinMM cannot, so a thread sends each. A pulse there is reported
   to come up to 84 ms late as another device is plugged in: measure before promising anything.
 
+## After learning: Campfire controlled by MIDI
+
+The same cable the other way: a footswitch turns the page, so an HX Stomp XL on the floor is the paging pedal too.
+Learning brings the input it needs, and it is smaller than the tempo, since nothing has to be timed.
+
+- **What it adds to a pedal sending keys**: it works while another app has the focus, an iPad keeps its on-screen
+  keyboard (reported to hide while a unit poses as one), and more than the arrows can be reached.
+- **The actions are those the keyboard has in song details**, and go through the same code: a step on or back, the next
+  or previous song, the backing, and the metronome. A step keeps every rule of the pedal's (the question before the next
+  song included), and nothing can be reached by MIDI alone. Nothing that writes to the library is offered.
+- **Set up by learning**: on the device's page in Settings, pick an action, press the footswitch. No message numbers,
+  and no action assigned by default.
+- **One press is one step**: a switch may send a second value as it is let go, or another on every other press. Only the
+  learned message acts, value included, and pressing twice while learning shows which kind of switch it is.
+- **Listening only while a song is on screen**, and only to devices with an action assigned.
+- **No loops**: only learned messages act. "Next song" from a footswitch sends that song's sound as any other way there
+  does, even to the device it came from, which is the point: one press turns the song and changes the preset. The
+  program change the device may answer with is ignored.
+- **A device's sound opening its song** is a step further (pick preset 12, and its song opens). It must not send back to
+  the device it came from, and is ambiguous once two songs share a preset, so it waits until someone asks.
+- **To check on the Stomp**: whether a switch's command is kept per preset, so that paging has to be set up in each one,
+  and whether the switch can still do anything else.
+
 ## Later, not to be built yet
 
 - Android, iOS (`android.media.midi`, CoreMIDI; both have plug notifications and scheduled sends), and the web (Chrome,
   Edge, and Firefox on the desktop, never Safari).
 - Followed songs, a number per setlist entry, a scene or snapshot, and messages per section or on leaving a song.
 - One list of every song with its number, and exporting it, if setting many songs one at a time proves slow.
-- A device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to the
-  device it came from.
+
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 
 ## Not planned
