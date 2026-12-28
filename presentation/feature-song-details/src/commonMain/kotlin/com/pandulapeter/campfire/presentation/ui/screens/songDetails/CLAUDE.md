@@ -46,9 +46,12 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 
 ## The fullscreen mode (`fullscreen/`)
 
-- It hides the app bar, the dock, and the setlist's pager bar, **never the step controls**, whose play and
-  auto-scroll buttons are what a player needs most. A slim strip says what those bars alone did: the song, its sounding
-  key and capo, its place in the setlist, the next song waiting for its confirmation, and the audience screen.
+- It hides the app bar, the dock, and the setlist's pager bar, **and gives the song the room of its step controls**: a tap,
+  a pedal, and the keys step it, so the arrows would only cost it lines (the owner's). A slim strip says what those alone
+  did: the song, its sounding key and capo, its place in the setlist, the next song waiting for its confirmation, the
+  audience screen, the dots of its stops (whose actions step it for a screen reader), and its backing's play and stop. **A
+  song scrolling by itself keeps its controls beside it**: its speed has no place in the strip. The room changes hands
+  only with the bars at rest, or the song would be laid out twice.
 - **Back and Escape stop what plays, then leave the mode, then the song.** It belongs to the one screen it was entered
   on (`SongFullscreen`), kept through its setlist's songs and under its editor, and is never a preference.
 - Not offered in an import preview nor while drawing, and drawing not in it: the tools stand where the strip would.
@@ -114,7 +117,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 With Backing tracks on, never in an import preview; the pager resting on another song stops it. Song details only plays
 a song's styles: they are picked and edited on the song editor's Visual pane alone (`ui/songBacking`).
 
-- **Its play and pause is the last of the step buttons, never the dock's** (the owner's), whatever the dock's switches:
+- **Its play and pause is the last of the step buttons, never the dock's** (the owner's; in the strip while fullscreen),
+  whatever the dock's switches:
   round and in the primary color as the Backing screen's, set apart from the steps. Only on a song with a backing (one
   that leaves sections out keeps it, since it plays), there from the screen's first frame, then grown and shrunk as the
   pager turns. **Nothing takes a step button's place as the song changes** (tested): in a setlist holding a backing its

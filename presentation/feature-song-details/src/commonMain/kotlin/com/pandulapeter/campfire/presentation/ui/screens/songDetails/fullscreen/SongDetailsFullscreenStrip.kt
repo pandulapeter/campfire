@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SetlistSlots
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsHolders
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsSteps
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.headerKeyOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.isKeyShown
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songPositionText
@@ -40,6 +41,7 @@ internal fun SongDetailsFullscreenStrip(
     songs: List<Song>,
     pagerState: PagerState,
     steps: SongDetailsSteps,
+    dock: SongDockState,
     setlistFileName: String?,
     setlistSlots: SetlistSlots?,
     isPositionShown: Boolean,
@@ -70,6 +72,7 @@ internal fun SongDetailsFullscreenStrip(
         ),
         nextSongTitle = nextSongTitleOf(songs, pagerState, steps),
         audienceController = holders.audienceController,
+        controls = { SongFullscreenControls(steps, dock, onBackingPlayed = holders.preferencesController::rememberSongBackingPlayed) },
         onConfirmNextSong = { steps.stepForward(null) },
         onLeave = { holders.navigator.songFullscreen.leave() },
     )

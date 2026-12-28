@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.LocalSongFullscreenStage
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
@@ -38,24 +39,25 @@ internal fun BoxScope.SongControlsOverPages(
     isDrawing: Boolean,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    // In the fullscreen mode a song read in pages has them in its strip instead (SongFullscreenControls).
+    val areStepControlsShown = steps.isContinuous || LocalSongFullscreenStage.current?.areStepControlsInStrip != true
     val backing = dock.backing
     val backingFileName = dock.songKey
     val hasBacking = dock.rows.hasBackingButton && backing != null && backingFileName != null
-    val hasBackingButton = hasBacking && !isDrawing
+    val hasBackingButton = hasBacking && !isDrawing && areStepControlsShown
     // The pages composed beside this one know of a backing the library's listing does not say.
     val isBackingInSetlist = remember(songs) { songs.size > 1 && songs.any { it.isListedWithBacking } } || songs.size > 1 && dock.contents.values.any { it.hasBacking }
     val hasBackingRoom = hasBacking || backing != null && isBackingInSetlist
-    val backingStart = rememberBackingStartHolder(backing, steps.current.scrollState)
     val hasStopButton = hasBackingButton && rememberHasBackingStop(backing, backingFileName)
     StepControls(
         isNudging = steps.isContinuous,
         isRow = isRow,
-        stepper = steps.current.stepper,
-        isSongScrollable = steps.isSongScrollable,
+        stepper = steps.current.stepper.takeIf { areStepControlsShown },
+        isSongScrollable = steps.isSongScrollable && areStepControlsShown,
         canStepBackInSong = steps.canStepBackInSong,
         canStepForwardInSong = steps.canStepForwardInSong,
-        hasPreviousSong = steps.hasPreviousSongToStepTo,
-        hasNextSong = steps.hasNextSongToStepTo,
+        hasPreviousSong = steps.hasPreviousSongToStepTo && areStepControlsShown,
+        hasNextSong = steps.hasNextSongToStepTo && areStepControlsShown,
         contentPadding = contentPadding,
         onStepBack = { steps.stepBack(null) },
         onStepForward = { steps.stepForward(null) },
@@ -79,11 +81,7 @@ internal fun BoxScope.SongControlsOverPages(
                 SongBackingStopButton(
                     isVisible = hasStopButton,
                     backing = backing,
-                    fileName = backingFileName,
-                    onStopped = {
-                        // One stopped as it started takes the page back to where it was instead.
-                        if (!backingStart.isJustStarted) coroutineScope.scrollBackToTop(steps.current.scrollState, "the backing's stop button")
-                    },
+                    onStop = { steps.stopBacking(backing, backingFileName) },
                 )
             }
         },

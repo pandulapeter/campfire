@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -41,7 +42,7 @@ import kotlin.test.assertTrue
 internal class EditorRoundTripTest {
 
     @Test
-    fun `the editor opens on the line read and song details comes back to it after a Save`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
+    fun `the editor opens on the line read and song details comes back to it after a Save`() = runAppTest(window = WINDOW, platform = ImpersonatedPlatform.WINDOWS) {
         openSong(RISING_SUN_TITLE)
         repeat(STEPS) { pressKey(Key.DirectionDown) }
         pressWithCtrl(Key.E)
@@ -93,6 +94,9 @@ internal class EditorRoundTripTest {
 
 private val CHORD = Regex("\\[[^]]*]")
 private const val STEPS = 3
+
+/** Small enough for the last page to start with a verse. */
+private val WINDOW = TestWindow(width = 800.dp, height = 600.dp)
 private const val FIRST_VERSE = "There is a house in New Orleans You call the Rising Sun"
 private val INSERTED = (1..16).joinToString(separator = "") { "A line written above the one read $it\n" }
 private const val MIN_RUN = 4

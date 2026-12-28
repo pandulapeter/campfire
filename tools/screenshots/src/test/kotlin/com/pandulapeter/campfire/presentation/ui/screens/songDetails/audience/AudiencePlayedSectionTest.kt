@@ -9,13 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -93,8 +96,11 @@ internal class AudiencePlayedSectionTest {
     /** Plays the song from its last verse, any bar of which the metronome is then told to have got to. */
     private fun AppTestScope.playSong(): SilentMetronome {
         val verse = onAllNodes(hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()).onLast()
-        verse.performScrollTo()
-        waitForIdle()
+        // A page at a time, as a reader gets there: scrolled to, the page would rest between two.
+        while (audienceController.frame.value?.sections?.lastOrNull()?.lines?.firstOrNull()?.text != lineOf(VERSES)) {
+            onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+            waitForIdle()
+        }
         verse.performClick()
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }

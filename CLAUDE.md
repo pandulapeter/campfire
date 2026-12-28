@@ -175,8 +175,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   pedal alone; it starts at its first line, its chords, scales, and tempo in the dock; scrolling by itself, it holds
   still from its top until the lines above the reading line are played, and plays on through a setlist but never moves
   on by itself: `ui/screens/songDetails` (`dock`, `stepping`, `autoScroll`), `ui/songView`.
-- Fullscreen mode leaves the song, a slim strip, and the step controls; Back stops what plays, then leaves the mode, then
-  the song: `ui/screens/songDetails` (`fullscreen`).
+- Fullscreen mode leaves the song and a slim strip with its dots and play (a song scrolling by itself keeps its
+  controls too); Back stops what plays, then leaves the mode, then the song: `ui/screens/songDetails` (`fullscreen`).
 - A directive or section written for an instrument (`{capo-guitar: 5}`, `{start_of_verse-ukulele}`) is read by its
   players alone, on the song's page, in its PDF, and in the lists; the file and its editor keep every one: `chordpro`.
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.

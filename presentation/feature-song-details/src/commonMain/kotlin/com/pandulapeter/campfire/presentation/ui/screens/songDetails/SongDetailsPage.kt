@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.drawing.LocalSongDrawing
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.stepControlsRoom
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
@@ -267,10 +268,11 @@ internal fun SongDetailsPage(
         val topPadding = contentPadding.calculateTopPadding() + PAGE_TOP_PADDING
         val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
+        val stepControlsRoom = stepControlsRoom(isContinuous = isContinuous, turnsByColumn = turnsByColumn)
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
         val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, rememberTuneHeard(it, model.backingPlays), scrollState, flingBehavior, isContinuous) }
         val timingPicks = rememberSongTimingPicks(model, flingBehavior, scrollState, isContinuous, timings, gridBacking, rememberTuneHeard(gridBacking, model.backingPlays))
-        val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
+        val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + stepControlsRoom.atBottom
         // The lyrics scroll, so the room they have without scrolling, which decides their columns, is told to them from outside.
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val currentFontScale = fontScale()
@@ -339,9 +341,7 @@ internal fun SongDetailsPage(
                     rowViewportHeight = if (isContinuous) NO_ROW_VIEWPORT else { { liveViewportHeight } },
                     rowViewportTopPadding = topPadding,
                     rowViewportBottomPadding = bottomPadding,
-                    // The buttons are as far from the end of the screen as the text is, so the text only has to leave
-                    // them their own width and a gap, and none where they are a row, which the bottom padding leaves room for.
-                    stepButtonInset = if (turnsByColumn) 0.dp else STEP_BUTTON_SIZE + STEP_BUTTON_GAP,
+                    stepButtonInset = stepControlsRoom.atEnd,
                     // The controls of the scroll are in the step buttons' column whatever the song.
                     keepsStepButtonInset = keepsStepButtonInset || isContinuous,
                     canCutSections = true,

@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -68,7 +69,7 @@ import org.jetbrains.compose.resources.painterResource
  * What is left of the app bar in the fullscreen mode, as low as one line of text: the [song] read and the way out of the
  * mode ([onLeave]). While a step past the song's end waits for the press that confirms it, the strip says which song that
  * press goes to ([nextSongTitle]) in the setlist's pager bar's place, and goes on to it when selected ([onConfirmNextSong]).
- * The audience screen keeps its mark here, as nothing else on the screen would say that there is one.
+ * [controls] are the song's own (`SongFullscreenControls`). The audience screen keeps its mark here, as nothing else on the screen would say that there is one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +77,7 @@ internal fun SongFullscreenStrip(
     song: FullscreenSong,
     nextSongTitle: String?,
     audienceController: AudienceController,
+    controls: @Composable RowScope.() -> Unit,
     onConfirmNextSong: () -> Unit,
     onLeave: () -> Unit,
 ) {
@@ -108,12 +110,13 @@ internal fun SongFullscreenStrip(
                 )
             }
         }
+        controls()
         AudienceMark(audienceController)
         // The touch target is taller than the strip and hangs over the edges of it, so only its width is laid out.
-        Box(modifier = Modifier.width(TOUCH_TARGET), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.width(STRIP_TOUCH_TARGET), contentAlignment = Alignment.Center) {
             CampfireIconButton(
-                modifier = Modifier.requiredSize(TOUCH_TARGET),
-                iconModifier = Modifier.size(ICON_SIZE),
+                modifier = Modifier.requiredSize(STRIP_TOUCH_TARGET),
+                iconModifier = Modifier.size(STRIP_ICON_SIZE),
                 icon = painterResource(Res.drawable.ic_fullscreen_exit),
                 label = stringResource(Res.string.song_details_fullscreen_leave),
                 shortcut = KeyShortcut.FULLSCREEN,
@@ -170,7 +173,7 @@ private fun AudienceMark(controller: AudienceController) {
     val isBlackedOut by controller.isBlackedOut.collectAsStateWithLifecycle()
     if (target == null) return
     Icon(
-        modifier = Modifier.padding(start = 8.dp).size(ICON_SIZE),
+        modifier = Modifier.padding(start = 8.dp).size(STRIP_ICON_SIZE),
         painter = painterResource(if (isBlackedOut) Res.drawable.ic_visibility_off else Res.drawable.ic_audience_screen),
         contentDescription = stringResource(if (isBlackedOut) Res.string.audience_blackout else Res.string.audience_screen),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -182,5 +185,5 @@ private const val SEPARATOR = " · "
 private val MIN_HEIGHT = 28.dp
 private val VERTICAL_PADDING = 4.dp
 private val HORIZONTAL_PADDING = 16.dp
-private val ICON_SIZE = 20.dp
-private val TOUCH_TARGET = 48.dp
+internal val STRIP_ICON_SIZE = 20.dp
+internal val STRIP_TOUCH_TARGET = 48.dp

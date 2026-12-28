@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.rem
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.StopPlayingToDraw
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.restsWhileDrawing
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.drawingShortcuts
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.LocalSongFullscreenStage
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.AppBarOrFullscreenStrip
@@ -179,7 +180,7 @@ fun SongDetailsScreen(
         cover = autoScrollCoverOf(visibleDialog, holders.navigator.backStack.lastOrNull()),
         writeSpeed = holders.preferencesController::setAutoScrollSpeed,
         isSetlist = destination.setlistFileName != null && !isImportPreview,
-        isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
+        backing = backingControls,
         isHeldToSong = isDrawing,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
@@ -211,7 +212,7 @@ fun SongDetailsScreen(
     ) {
         AppBarOrFullscreenStrip(
             stage = fullscreen,
-            strip = { SongDetailsFullscreenStrip(holders, songs, pagerState, steps, destination.setlistFileName, setlistSlots, isPositionShown = hasPagerControls, userPreferences) },
+            strip = { SongDetailsFullscreenStrip(holders, songs, pagerState, steps, dock, destination.setlistFileName, setlistSlots, isPositionShown = hasPagerControls, userPreferences) },
         ) { AppBarOrDrawingBar(drawingMode, settledWidth) { SongDetailsAppBar(
             holders = holders,
             songActions = songActions,
@@ -246,7 +247,7 @@ fun SongDetailsScreen(
                     bar = { SongPreviewBar(holders, importPreview, pagerState.currentPage, songPadding, baseBottom) },
                 ) { bottomPadding ->
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
-                    CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls, LocalSongDrawingMode provides drawingMode) {
+                    CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls, LocalSongDrawingMode provides drawingMode, LocalSongFullscreenStage provides fullscreen) {
                         SongDetailsPager(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = songPadding,

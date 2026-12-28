@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
-import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -45,7 +44,7 @@ internal class DockSidePanelTest {
     }
 
     @Test
-    fun `widening the window slides the panel in and narrowing it takes it out without moving the song`() =
+    fun `widening the window slides the panel in and narrowing it takes it out without the song swaying`() =
         runAppTest(window = NARROW) {
             openSong()
             waitForIdle()
@@ -54,14 +53,16 @@ internal class DockSidePanelTest {
                 val before = firstLine()
                 mainClock.autoAdvance = false
                 resizeWindow(window.width, window.height)
-                // The song's start stays on its keyline on every frame of the dock moving and of the song laid out anew.
-                repeat(SWITCH_FRAMES) {
+                val starts = List(SWITCH_FRAMES) {
                     mainClock.advanceTimeByFrame()
-                    val line = firstLine()
-                    assertTrue(abs(line.left - before.left) < 1f, "The song's start jumped to $line from $before as the dock moved.")
+                    firstLine().left
                 }
                 mainClock.autoAdvance = true
                 waitForIdle()
+                // The song is centered, so its start moves to where the new width has it, and never past either place.
+                val after = firstLine().left
+                val way = minOf(before.left, after) - 1f..maxOf(before.left, after) + 1f
+                assertTrue(starts.all { it in way }, "The song's start swayed from ${before.left} to $after as the dock moved: $starts.")
                 assertPlaced()
             }
         }

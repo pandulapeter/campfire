@@ -71,7 +71,8 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
  *
  * The [SectionGrid] is decided for the width the layout settles at ([extraWidth]), the columns themselves are laid
  * out in the width that is available right now, so that a layout that is still being resized keeps its sections
- * where they are and only lets them grow into the space as it arrives.
+ * where they are and only lets them grow into the space as it arrives. Width it is about to lose (the dock's side panel
+ * sliding in) is never used: the columns, centered in it, would sway out and back.
  *
  * A section glides to a new place ([sectionGlides]), followed by its first line of text: where it was placed before and
  * where it is placed now are measured in the lookahead pass, and the approach pass places it that far from its new place, the distance running
@@ -169,9 +170,9 @@ internal fun SongSectionsLayout(
     ) { allMeasurables, constraints ->
         val unitCount = units.unitSections.size
         val measurables = allMeasurables.take(unitCount)
-        val cardMeasurables = allMeasurables.subList(unitCount, unitCount + units.cardCount)
-        val width = if (viewportWidth.isSpecified) viewportWidth.roundToPx() else constraints.maxWidth
-        val settledWidth = width + extraWidth.roundToPx()
+        val liveWidth = if (viewportWidth.isSpecified) viewportWidth.roundToPx() else constraints.maxWidth
+        val settledWidth = liveWidth + extraWidth.roundToPx()
+        val width = if (viewportWidth.isSpecified) liveWidth else minOf(liveWidth, settledWidth)
         val columnGapPx = columnGap.roundToPx()
         val sectionGapPx = sectionGap.roundToPx()
         val rowGapPx = rowGap.roundToPx()
@@ -263,7 +264,7 @@ internal fun SongSectionsLayout(
                 ),
             )
         }
-        val cardPlaceables = cards.map { (card, bounds) -> cardMeasurables[card].measure(cardConstraints(bounds.width, bounds.height)) }
+        val cardPlaceables = cards.map { (card, bounds) -> allMeasurables[unitCount + card].measure(cardConstraints(bounds.width, bounds.height)) }
         val dividerTopsNow = arrangement.dividerTops.take((grid.pageCount - 1).coerceAtLeast(0))
         if (isLookingAhead && sectionGlides != null) {
             sectionGlides.followPlacement(

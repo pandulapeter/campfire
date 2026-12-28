@@ -10,25 +10,36 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
 
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen
 import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen_leave
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
+import com.pandulapeter.campfire.presentation.resources.song_details_scroll_down
 import com.pandulapeter.campfire.presentation.resources.song_details_song_position
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -37,6 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
+import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
@@ -46,6 +58,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.koin.mp.KoinPlatform
 
 /** The song's fullscreen mode: what it hides, what its strip says instead, and every way in and out of it. */
 @OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
@@ -57,11 +70,48 @@ internal class SongFullscreenTest {
         tap(hasContentDescription(string(Res.string.song_details_fullscreen)))
         assertFullscreen()
         assertTrue(count(hasText(RISING_SUN_TITLE, substring = true)) > 0, "The strip does not name the song.")
-        assertTrue(count(hasContentDescription(string(Res.string.song_details_next_page))) > 0, "The step buttons are gone.")
         pressEscape()
         assertNotFullscreen()
         pressEscape()
         assertEquals(CampfireDestination.Songs, top())
+    }
+
+    @Test
+    fun `a fullscreen song read in pages takes the room of its step buttons and is stepped by a tap`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        assertTrue(count(stepButton()) > 0, "There were no step buttons to begin with.")
+        pressF()
+        assertEquals(0, count(stepButton()), "The step buttons are still beside the song.")
+        assertTrue(count(readsPage(0)) > 0, "The strip does not show where the song is.")
+        onRoot().performTouchInput { click(Offset(x = centerX, y = height * 0.9f)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { count(readsPage(1)) > 0 }
+        pressF()
+        assertTrue(count(stepButton()) > 0, "The step buttons did not come back.")
+    }
+
+    @Test
+    fun `a fullscreen song plays and stops its backing from the strip`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        pressF()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        tap(hasContentDescription(string(Res.string.song_details_backing_play_from_start)) and isInStrip())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and isInStrip()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { count(stop) == 1 }
+        tap(stop)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing && count(stop) == 0 }
+        assertFullscreen()
+    }
+
+    @Test
+    fun `a fullscreen song scrolling by itself keeps its controls beside it`() = runAppTest(songLayout = SongLayout.CONTINUOUS, platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        val scrollDown = hasContentDescription(string(Res.string.song_details_scroll_down))
+        assertEquals(1, count(scrollDown))
+        pressF()
+        assertFullscreen()
+        assertEquals(1, count(scrollDown))
     }
 
     @Test
@@ -123,6 +173,16 @@ internal class SongFullscreenTest {
         assertEquals(1, count(opensTempoSheet()), "The dock is not back.")
     }
 
+    private fun AppTestScope.stepButton() = hasContentDescription(string(Res.string.song_details_next_page)) and hasClickAction()
+
+    /** Centred on the strip's line: a section's chip may stop the backing as well. */
+    private fun isInStrip() = SemanticsMatcher("is in the strip") { it.boundsInRoot.center.y < STRIP_HEIGHT }
+
+    /** The dots, at the page of [index]. */
+    private fun readsPage(index: Int) = SemanticsMatcher("reads page $index") {
+        it.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)?.current == index.toFloat()
+    }
+
     /** The strip's text is one line with the parts isolated, so each is looked for on its own. */
     private fun AppTestScope.assertStripSays(part: String) = assertTrue(count(hasText(part, substring = true)) > 0, "The strip does not say \"$part\".")
 
@@ -145,4 +205,5 @@ internal class SongFullscreenTest {
 private const val FIRST_SONG_TITLE = "Home on the Range"
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val MAX_STEPS = 20
+private const val STRIP_HEIGHT = 28f
 private const val TIMEOUT_MILLIS = 5_000L

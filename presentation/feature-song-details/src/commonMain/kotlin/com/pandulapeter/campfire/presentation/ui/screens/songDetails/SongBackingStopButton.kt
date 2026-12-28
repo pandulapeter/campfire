@@ -48,14 +48,12 @@ internal fun SongBackingStopButton(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
     backing: SongBackingControls,
-    fileName: String,
-    onStopped: () -> Unit,
+    onStop: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val onClick = {
         println("Song details: backing stop button pressed")
-        backing.playback.stop(fileName)
-        onStopped()
+        onStop()
     }
     Box(
         modifier = modifier

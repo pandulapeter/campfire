@@ -1,0 +1,139 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_next_page
+import com.pandulapeter.campfire.presentation.resources.song_details_previous_page
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsSteps
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.rememberBackingButtonState
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.rememberHasBackingStop
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.StepProgressIndicator
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
+
+/**
+ * What the strip holds of the controls that stand beside a song read in pages outside the mode (`StepControls`), whose
+ * room the song has here: the dots of its stops, and its backing's stop and play ([dock]). The song is stepped by a tap on
+ * either half of it, a pedal, and the keys, and for a screen reader, which has none of those, by the dots' own actions. A
+ * song scrolling by itself keeps its controls beside it, so there is nothing of them here.
+ */
+@Composable
+internal fun RowScope.SongFullscreenControls(
+    steps: SongDetailsSteps,
+    dock: SongDockState,
+    onBackingPlayed: () -> Unit,
+) {
+    if (steps.isContinuous) return
+    val stepper = steps.current.stepper
+    val previousLabel = stringResource(Res.string.song_details_previous_page)
+    val nextLabel = stringResource(Res.string.song_details_next_page)
+    StepProgressIndicator(
+        modifier = Modifier
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(previousLabel) { steps.stepBack(null).let { true } },
+                    CustomAccessibilityAction(nextLabel) { steps.stepForward(null).let { true } },
+                )
+            }
+            .animateContentSize()
+            .padding(horizontal = 8.dp)
+            .width((DOT_ROOM * (stepper?.stopCount ?: 0)).coerceAtMost(MAX_DOTS_WIDTH))
+            .fillMaxHeight(),
+        stepper = stepper,
+        isHorizontal = true,
+    )
+    val backing = dock.backing
+    val fileName = dock.songKey
+    val hasBacking = dock.rows.hasBackingButton && backing != null && fileName != null
+    StripControlVisibility(isVisible = hasBacking && rememberHasBackingStop(backing, fileName)) {
+        if (backing != null && fileName != null) BackingStop(backing, fileName, steps)
+    }
+    StripControlVisibility(isVisible = hasBacking) {
+        if (backing != null && fileName != null) BackingPlay(backing, fileName, onBackingPlayed)
+    }
+}
+
+@Composable
+private fun RowScope.StripControlVisibility(isVisible: Boolean, content: @Composable () -> Unit) = AnimatedVisibility(
+    visible = isVisible,
+    enter = fadeIn() + expandHorizontally(clip = false),
+    exit = fadeOut() + shrinkHorizontally(clip = false),
+) {
+    // As the button leaving the mode, taller than the strip and hanging over the edges of it.
+    Box(modifier = Modifier.width(STRIP_TOUCH_TARGET), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+private fun BackingStop(backing: SongBackingControls, fileName: String, steps: SongDetailsSteps) {
+    val label = stringResource(Res.string.song_details_backing_stop)
+    CampfireIconButton(
+        modifier = Modifier.requiredSize(STRIP_TOUCH_TARGET).semantics { contentDescription = label },
+        label = label,
+        onClick = {
+            println("Song details: backing stop button pressed in the fullscreen strip")
+            steps.stopBacking(backing, fileName)
+        },
+    ) {
+        BackingPlayMark(state = BackingPlayState.Playing, size = STRIP_ICON_SIZE)
+    }
+}
+
+/** In the primary color, as the play and pause outside the mode is filled with it. */
+@Composable
+private fun BackingPlay(backing: SongBackingControls, fileName: String, onPressed: () -> Unit) {
+    val button = rememberBackingButtonState(backing, fileName)
+    CampfireIconButton(
+        modifier = Modifier.requiredSize(STRIP_TOUCH_TARGET).semantics {
+            contentDescription = button.label
+            button.stateSemantics(this)
+        },
+        label = button.label,
+        shortcut = button.shortcut,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        onClick = {
+            onPressed()
+            button.onClick()
+        },
+    ) {
+        BackingPlayMark(state = button.state, size = STRIP_ICON_SIZE, isPausing = button.isPausing)
+    }
+}
+
+/** As far apart as [StepProgressIndicator] draws its dots; more than fit in [MAX_DOTS_WIDTH] it scrolls through. */
+private val DOT_ROOM = 12.dp
+private val MAX_DOTS_WIDTH = 72.dp

@@ -29,7 +29,7 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   fits (nothing to scroll) has neither, save the setlist's way on to the song beside it. In a setlist they go on to the
   next song's top and the previous song's end (that page's scroll is set to its end beforehand, else a second press
   skips it).
-- **The buttons never cover a line**: a scrolling song is laid out narrower (shorter under a row of them, below); the
+- **The buttons never cover a line** (fullscreen has none, `../CLAUDE.md`): a scrolling song is laid out narrower (shorter under a row of them, below); the
   full width is kept where the song fits as one row and the full-width grid does too, never in a setlist. An unpaged
   single column is assumed to scroll.
 - The dots count reachable stops.

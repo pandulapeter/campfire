@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
@@ -30,6 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.rememberSongAutoScrolling
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.PageStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -50,12 +52,20 @@ internal data class SongDetailsSteps(
     val canStepBackInSong: Boolean,
     val canStepForwardInSong: Boolean,
     val nextSongConfirmation: NextSongConfirmation,
+    val backingStart: BackingStartHolder,
     val stepActions: SongStepActions,
     val stepBack: (from: Int?) -> Unit,
     val stepForward: (from: Int?) -> Unit,
 ) {
     /** Whether the song scrolls by itself or could be started doing so, which Space then plays and stops ([spaceActionOf]). */
     val isAutoScrollTaking get() = isContinuous && (autoScrolling.isPlaying || autoScrolling.scroller?.canPlay == true)
+
+    /** Stops the [backing] of the song [fileName], and takes the page back to the song's start. */
+    fun stopBacking(backing: SongBackingControls, fileName: String) {
+        backing.playback.stop(fileName)
+        // One stopped as it started takes the page back to where it was instead.
+        if (!backingStart.isJustStarted) coroutineScope.scrollBackToTop(current.scrollState, "the backing's stop button")
+    }
 
     /** Takes the scroll, the stepper, and the self-scrolling of the page that has become the current one. */
     fun onCurrentPage(scrollState: ScrollState, stepper: SongStepper, autoScroller: SongAutoScroller) {
@@ -80,7 +90,7 @@ internal class CurrentSongPage {
  * The [SongDetailsSteps] of a pager ([pagerState]) through [songs], the one on screen being [currentSong]; [cover] is
  * what covers the screen, which a song scrolling by itself stops or pauses under, and [isSetlist] whether the songs are
  * a setlist's (outside an import preview), where, as the Preferences say, a step past a song's end waits for a second
- * press and a song scrolling by itself plays on into the next one; [isBackingPlaying] whether a song's backing plays on
+ * press and a song scrolling by itself plays on into the next one; [backing] plays a song's backing on
  * the screen, which takes the scrolling by itself away while it does; [isHeldToSong]
  * whether a step stays in the song, as while it is drawn on; [backStop] what the first step back stops with it.
  */
@@ -93,7 +103,7 @@ internal fun rememberSongDetailsSteps(
     cover: AutoScrollCover,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
     isSetlist: Boolean,
-    isBackingPlaying: Boolean,
+    backing: SongBackingControls?,
     isHeldToSong: Boolean,
     backStop: SongBackStop,
 ): SongDetailsSteps {
@@ -119,7 +129,7 @@ internal fun rememberSongDetailsSteps(
         lastPage = songs.lastIndex,
         isPlayedThroughSetlist = isSetlist && userPreferences?.shouldAutoScrollThroughSetlist != false,
         songFileName = currentSong?.fileName,
-        isBackingPlaying = isBackingPlaying,
+        isBackingPlaying = backing?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
         backStop = backStop,
         writeSpeed = writeSpeed,
     )
@@ -158,6 +168,7 @@ internal fun rememberSongDetailsSteps(
         canStepBackInSong = canStepBackInSong,
         canStepForwardInSong = canStepForwardInSong,
         nextSongConfirmation = nextSongConfirmation,
+        backingStart = rememberBackingStartHolder(backing, current.scrollState),
         stepActions = stepActions,
         stepBack = rememberLatestStep(stepActions) { from -> stepBack(from) },
         stepForward = rememberLatestStep(stepActions) { from -> stepForward(from) },
