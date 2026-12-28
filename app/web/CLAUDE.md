@@ -55,6 +55,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   returns without an error, so the loading screen would cover it forever. A browser recent enough but without WebGL 2
   (hardware acceleration off, an old phone's blocklisted GPU) gets its own `cannotDraw` texts, not the versions ones.
   The browser versions named must stay in step with the probes.
+- `canStore` last asks for OPFS, before the library is claimed: a browser refusing it (Firefox's private windows, blocked
+  site data) gets its own `cannotStore` texts, since the app would call the library unreadable, or never start.
 - Compose empties the element it gets, so it gets `#app` and the loading screen is a sibling. `CampfireApp` waits two
   frames before `onAppReady` (`withFrameNanos` resumes while its own frame is still being assembled).
 - **`campfire-selection-guard` holds `Selection.setBaseAndExtent` to the node's length** (tested): Compose's web text
