@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -135,7 +137,21 @@ private fun SongLine(modifier: Modifier = Modifier, song: FullscreenSong) = Name
     modifier = modifier.fillMaxHeight().wrapContentHeight(),
     name = { StripText(modifier = Modifier.semantics { heading() }, text = song.name) },
     separator = { if (song.note != null) StripText(text = SEPARATOR, isQuiet = true) },
-    note = { if (song.note != null) StripText(text = song.note, isQuiet = true) },
+    note = { isNameLeftOut ->
+        if (song.note != null) {
+            val spokenSeparator = listSeparator()
+            StripText(
+                modifier = Modifier.semantics {
+                    if (isNameLeftOut()) {
+                        contentDescription = song.name + spokenSeparator + song.note
+                        heading()
+                    }
+                },
+                text = song.note,
+                isQuiet = true,
+            )
+        }
+    },
 )
 
 @Composable
