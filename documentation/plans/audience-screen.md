@@ -21,14 +21,21 @@ left is Google Cast, the only wireless route from an Android phone without Mirac
   Campfire server.
 - **Discovery only on request.** Cast devices are searched for (mDNS on the local network) only once the Cast button is
   tapped, while its dialog is open or a session is live, never in the background or because a song is open.
-- **The Cast button is Google's, in song details' app bar**, never in the overflow menu, as the
-  [terms](https://developers.google.com/cast/docs/terms) say (5.1.1 to 5.1.3). It is there whenever the device is on Wi-Fi,
-  as the [checklist](https://developers.google.com/cast/docs/design_checklist/cast-button) asks on Android and iOS, and
-  not only once a TV is found: that would need the discovery refused above. The "Audience screen" switch removes the
-  button and every Cast request with the feature.
-- **Cast devices are chosen in Google's own dialog**: the checklist wants them "never under another dialog, menu, or
-  control". The audience sheet keeps the other screens and lists no Cast device. One audience screen at a time still:
-  starting either route ends the other, which also settles a TV that takes both AirPlay and Cast.
+- **Cast is a row of the audience sheet, never a button in the app bar** (the owner's, 2026-12-28): casting is no
+  primary action of song details, and more important ones were kept out of its bar. The "Chromecast" row stands beside
+  the other screens with Google's own button in it, there whenever the device is on Wi-Fi rather than only once a TV is
+  found, which would need the discovery refused above. While casting, the row names the TV. The "Audience screen" switch
+  removes it and every Cast request with the feature.
+- **The accepted risk**: the [terms](https://developers.google.com/cast/docs/terms) want the button at the top level (5.1.2)
+  and on every page showing content that can be sent (5.1.3), which a sheet does not meet on a plain reading. Google can
+  de-register the application for it, which would end casting and nothing else. Should Google object, the fallback is a
+  Chromecast switch, off by default, that puts the button in song details' app bar for those who turn it on.
+- **Cast devices are chosen in Google's own dialog**, opened by the row: the
+  [checklist](https://developers.google.com/cast/docs/design_checklist/cast-button) wants them "never under another dialog,
+  menu, or control", so the sheet lists none of them. One audience screen at a time still: starting either route ends the
+  other, which also settles a TV that takes both AirPlay and Cast.
+- **Cast counts as a route of its own**: where it is the only one (iOS before 27), the audience screen's menu entry, key,
+  and switch are there for it, which today go away without a target.
 - **The terms also ask for** protection against burn-in, nothing stored on the TV, casting only when asked, working on
   every Cast device, and reasonable compliance with the
   [design checklist](https://developers.google.com/cast/docs/design_checklist), which wants an introduction the first time.
@@ -58,8 +65,9 @@ and not whether that holds for one never published. The $5 fee was for the accou
   frame with the DOM (sections, lines, chords over lyrics); `AudienceScreen`'s fit and style rules are then written down
   for both, and a frame test fixture is shared so both render the same frames. The terms want every Cast device to work,
   so passing on the newest ones alone does not settle it: an old Chromecast without WasmGC would need the JS page.
-- **The button without discovery.** That Google's button can stand in the app bar with nothing searched for until it is
-  tapped, on Android (the media router) and on iOS (`disableDiscoveryAutostart`, after the first launch too).
+- **The button without discovery.** That Google's button can stand in the audience sheet, a Compose one, with nothing
+  searched for until it is tapped, on Android (the media router) and on iOS (`disableDiscoveryAutostart`, after the first
+  launch too).
 - **iOS: the Cast SDK in this Xcode project.** Whether the static or the dynamic product of Google's Swift package
   (`google-cast-ios-sdk`; CocoaPods gets no updates after 4.8.6) fits beside the Kotlin framework, and its size.
   Permissions: Local Network (`NSLocalNetworkUsageDescription`) with `NSBonjourServices` `_googlecast._tcp` and
