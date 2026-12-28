@@ -490,6 +490,30 @@ class RowSnappingTest {
     }
 
     /** A single section stepped to at 59, whose 400 lines of [lineHeight] start at 100. */
+    /** A strip whose second section, of six lines, is cut into three columns [slot] pixels apart. */
+    private fun cutStrip(slot: Int) = List(5) { it * slot }.let { stops ->
+        SongRows(
+            restingOffsets = stops,
+            bottoms = stops,
+            stepOffsets = stops,
+            stepSections = listOf(0, 1, 1, 1, 2),
+            isSteppedByRow = true,
+            isAcross = true,
+            pieces = listOf(0 to 0, 1 to 0, 1 to 1, 1 to 2, 1 to 3, 1 to 4, 1 to 5, 2 to 0).mapIndexed { index, (section, item) ->
+                val column = listOf(0, 1, 1, 2, 2, 3, 3, 4)[index]
+                SongPiece(start = stops[column] + 10, end = stops[column] + slot - 10, section = section, items = item..item)
+            },
+        )
+    }
+
+    @Test
+    fun `the reader stays on the column of a cut section they were at`() {
+        for (column in 0..4) {
+            val anchor = readingAnchorOf(scroll = column * 600, rows = cutStrip(slot = 600))!!
+            assertEquals(column * 400, anchoredScrollOffset(anchor, cutStrip(slot = 400), viewportHeight = 1000, maxValue = 4000))
+        }
+    }
+
     private fun tallSection(lineHeight: Int) = SongRows(
         stepOffsets = listOf(59),
         stepSections = listOf(0),

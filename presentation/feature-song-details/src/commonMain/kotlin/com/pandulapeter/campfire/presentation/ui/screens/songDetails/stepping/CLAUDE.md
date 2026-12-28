@@ -70,7 +70,7 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
 ## Keeping the reader in place
 
 - The scroll keeps pixels across a resize, pinch, fold, or transposition, so at rest a `ReadingAnchor` (the stop's first
-  section and the offset past it) is recorded and, inside a tall stop, a `LineAnchor`. Once a new layout has held still
+  section, with its first item where the stop goes on with a cut section, and the offset past it) is recorded and, inside a tall stop, a `LineAnchor`. Once a new layout has held still
   for 250 ms it scrolls there, snapped. Anchors are taken at rest and after each frame a song scrolls by itself, never
   from its own moves nor while a new layout waits to be followed, so a pinch through many layouts returns to the
   starting row.
