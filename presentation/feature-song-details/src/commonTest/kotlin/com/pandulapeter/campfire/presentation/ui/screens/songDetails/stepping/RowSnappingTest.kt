@@ -554,6 +554,22 @@ class RowSnappingTest {
         assertEquals(400, anchoredScrollOffset(anchor, narrower, viewportHeight = 1000, maxValue = 800))
     }
 
+    @Test
+    fun `the reader inside a page that goes on with a section stays on that page`() {
+        val rows = SongRows(
+            restingOffsets = listOf(0, 1000),
+            bottoms = listOf(980, 2500),
+            stepOffsets = listOf(0, 1000),
+            stepSections = listOf(0, 0),
+            isSteppedByRow = true,
+            lineTops = List(25) { it * 100 },
+            lineBottoms = List(25) { it * 100 + 80 },
+            lineSections = List(25) { 0 },
+        )
+        val anchor = readingAnchorOf(scroll = 1300, rows = rows)!!
+        assertEquals(1300, anchoredScrollOffset(anchor, rows, viewportHeight = 1000, maxValue = 4000))
+    }
+
     /** A single section stepped to at 59, whose 400 lines of [lineHeight] start at 100. */
     private fun tallSection(lineHeight: Int) = SongRows(
         stepOffsets = listOf(59),

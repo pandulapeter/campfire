@@ -417,8 +417,8 @@ internal fun anchoredScrollOffset(anchor: ReadingAnchor, rows: SongRows, viewpor
         line.offset >= line.height -> height + (line.offset - line.height)
         else -> (line.offset.toLong() * height / line.height).toInt()
     }
-    // The line may now be in a row that starts with another section, so the row is looked up by the line's own.
-    val stop = stopHolding(line.section, rows)
+    // The line may now be in a row that starts with another section, or on a later page of its own.
+    val stop = stopAt(top, rows.stepOffsets).coerceAtLeast(0)
     return (top + mapped - readingTop).coerceAtMost(lastFreeOffset(stop, rows, viewportHeight)).coerceIn(0, maxValue)
 }
 
