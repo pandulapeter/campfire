@@ -15,6 +15,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
  * Everything is read while drawing, the layout, [highlighting]'s problems and matches, and what an input method is
  * [composing] being snapshot state, so a change of any of them redraws the field alone. The lines are laid out in the
  * field's [style], whose line height is not trimmed (Material's), so that a line alone is as tall as among the others.
+ * [LineLayouts] keeps the lines, so they stay out of the paragraph cache the field's own layout is in ([withoutParagraphCache]).
  * Placed where its coordinates are the text layout's, inside the field's margins.
  */
 @Composable
@@ -42,6 +44,7 @@ internal fun Modifier.highlightedLines(
     composing: () -> TextRange?,
     layout: () -> TextLayoutResult?,
 ): Modifier {
+    val fontFamilyResolver = LocalFontFamilyResolver.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val lineLayouts = remember(measurer) { LineLayouts(measurer) }
     val band = remember(scrollState) { derivedStateOf { drawnBand(scroll = scrollState.value, viewportHeight = scrollState.viewportSize) } }
@@ -57,20 +60,23 @@ internal fun Modifier.highlightedLines(
         val firstLine = drawn?.let { fieldLayout.getLineForVerticalPosition(it.first.toFloat()) } ?: 0
         val lastLine = drawn?.let { fieldLayout.getLineForVerticalPosition(it.last.toFloat()) } ?: (fieldLayout.lineCount - 1)
         lineLayouts.startDrawing(style = style, fieldLayout = fieldLayout)
-        for (line in firstLine..lastLine) {
-            val drawnLine = lineLayouts.drawnLine(fieldLayout, line) { start, end ->
-                lineSpans(
-                    start = start,
-                    end = end,
-                    text = text,
-                    tokens = tokens,
-                    problems = problems,
-                    search = search,
-                    composing = composition,
-                    styles = highlighting.styles,
-                )
+        // Around the drawing too, not the measuring alone: Compose lays a text out again as it is first drawn.
+        fontFamilyResolver.withoutParagraphCache {
+            for (line in firstLine..lastLine) {
+                val drawnLine = lineLayouts.drawnLine(fieldLayout, line) { start, end ->
+                    lineSpans(
+                        start = start,
+                        end = end,
+                        text = text,
+                        tokens = tokens,
+                        problems = problems,
+                        search = search,
+                        composing = composition,
+                        styles = highlighting.styles,
+                    )
+                }
+                drawText(textLayoutResult = drawnLine.layout, topLeft = drawnLine.topLeft)
             }
-            drawText(textLayoutResult = drawnLine.layout, topLeft = drawnLine.topLeft)
         }
         lineLayouts.finishDrawing()
     }

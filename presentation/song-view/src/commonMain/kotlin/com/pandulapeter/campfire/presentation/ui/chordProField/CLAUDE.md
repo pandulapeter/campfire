@@ -42,6 +42,9 @@ here so that every screen typing ChordPro shares it.
   line of Arabic letters the other tokens are drawn without weight or slant instead (`lineSpans`): Skia shapes its
   spaces and brackets with its letters, so a bold chord moves them, and kept bold in the field the chords of a long
   Arabic or Persian song cost Android most of a second a letter.
+- **The drawn lines stay out of Skia's paragraph cache** (`withoutParagraphCache`, `TypedSongCopiesTest`), which keeps
+  128 texts whatever their length: a line it takes in between two letters makes it keep the whole song at each. They
+  cannot have a font resolver of their own instead (one draws the whole app: `ui/theme`).
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems` handed
   in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing lines
   and grids only, never chords over lyrics; a style named is the text's own or a built-in's id; tabs only in the song
