@@ -60,10 +60,11 @@ internal class SongStepper(
     // followed, and a pedal pressed twice in quick succession means two steps from where the song was, not one step and
     // a bit from wherever the first had got to. Snapshot state, since it is also where the reader is headed (see
     // [headedOffset]).
-    private var stepTarget by mutableStateOf<Int?>(null)
+    private var currentStep by mutableStateOf<Step?>(null)
+    private val stepTarget get() = currentStep?.let(::targetOf)
 
     /** Whether the song is being scrolled by a step rather than by a finger or a fling. */
-    val isStepping get() = stepTarget != null
+    val isStepping get() = currentStep != null
 
     /** Where the next step is counted from: where the one being animated is headed, or where the song is. */
     val origin get() = stepTarget ?: scrollState.value
@@ -117,26 +118,33 @@ internal class SongStepper(
      * meanwhile, as the dock's panel comes in beside it, has that stop somewhere else, which the step then goes on to.
      */
     suspend fun step(direction: Int, from: Int? = null) {
-        var target = stepTargetFrom(from ?: origin, direction) ?: return
-        var rows = flingBehavior.rows
-        stepTarget = target
+        var step = Step(target = stepTargetFrom(from ?: origin, direction) ?: return, rows = flingBehavior.rows)
+        currentStep = step
         try {
-            animateTo(target)
-            while (rows != flingBehavior.rows) {
-                val newRows = flingBehavior.rows
-                val readingTop = flingBehavior.readingWindow.top
-                val place = readingAnchorOf(target, rows, readingTop) ?: break
-                val maxValue = scrollState.maxValue
-                val moved = anchoredScrollOffset(place, newRows, scrollState.viewportSize, maxValue, readingTop) ?: break
-                target = settledScrollTarget(moved, newRows, scrollState.viewportSize, maxValue)
-                rows = newRows
-                stepTarget = target
-                animateTo(target)
+            animateTo(step.target)
+            while (step.rows != flingBehavior.rows) {
+                step = Step(target = targetOf(step), rows = flingBehavior.rows)
+                currentStep = step
+                animateTo(step.target)
             }
         } finally {
-            if (stepTarget == target) stepTarget = null
+            if (currentStep === step) currentStep = null
         }
     }
+
+    /** Where [step] is headed among the rows laid out now. */
+    private fun targetOf(step: Step): Int {
+        val rows = flingBehavior.rows
+        if (step.rows == rows) return step.target
+        val readingTop = flingBehavior.readingWindow.top
+        val maxValue = scrollState.maxValue
+        val place = readingAnchorOf(step.target, step.rows, readingTop) ?: return step.target
+        val target = anchoredScrollOffset(place, rows, scrollState.viewportSize, maxValue, readingTop) ?: return step.target
+        return settledScrollTarget(target, rows, scrollState.viewportSize, maxValue)
+    }
+
+    /** A step being animated to [target], a scroll position among the [rows] it was counted in. */
+    private class Step(val target: Int, val rows: SongRows)
 
     private suspend fun animateTo(target: Int) {
         if (target == scrollState.value) return

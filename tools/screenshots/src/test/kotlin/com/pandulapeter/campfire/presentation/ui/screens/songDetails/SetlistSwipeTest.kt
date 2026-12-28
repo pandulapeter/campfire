@@ -159,6 +159,32 @@ internal class SetlistSwipeTest {
     }
 
     @Test
+    fun `steps pressed through a verse of several columns as the chord panel slides in turn a column each`() =
+        runSetlistTest(first = shortSong("A"), second = cutSong("B")) {
+            flicksTo("Opening B")
+            val columns = List(3) {
+                linesInView().first().also {
+                    onRoot().performKeyInput { pressKey(Key.PageDown) }
+                    waitForIdle()
+                }
+            }
+            for (delay in FLING_TAIL_MILLIS) {
+                flicksTo("Opening A", direction = -1)
+                mainClock.autoAdvance = false
+                flickWithoutRest()
+                mainClock.advanceTimeBy(delay)
+                repeat(2) {
+                    onRoot().performKeyInput { pressKey(Key.PageDown) }
+                    mainClock.advanceTimeBy(PAUSE_MILLIS)
+                }
+                mainClock.autoAdvance = true
+                waitForIdle()
+                assertAtRest()
+                assertEquals(columns[2], linesInView().first(), "Two steps pressed $delay ms after the finger left did not turn two columns.")
+            }
+        }
+
+    @Test
     fun `a screen reader turns every column of a song before the next one`() = runSetlistTest {
         val seen = linkedSetOf<String>()
         fun page(action: SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>) {
@@ -329,6 +355,10 @@ internal class SetlistSwipeTest {
         fun songOf(line: String) = if (line.endsWith("has")) line.first() else line.last()
 
         fun shortSong(name: String) = "{title: Swiped $name}\n{artist: Nobody}\n\nOpening $name\n"
+
+        /** The [longSong]'s lines as a single verse, and as many again, cut into more columns than any page holds. */
+        fun cutSong(name: String) = longSong(name).replace("{end_of_verse}\n\n{start_of_verse}\n", "")
+            .replace("{end_of_verse}", "Still [C]more of them\n".repeat(36) + "{end_of_verse}")
 
         fun longSong(name: String) = buildString {
             append(shortSong(name)).append("\n")
