@@ -76,12 +76,13 @@ internal class BrowserFullscreen(
             return
         }
         scope.launch {
-            // A tab switched away from is told of its full screen's end first, and only then that it is hidden.
+            // A tab switched away from is told of its full screen's end first, and only then that it is hidden. It may be
+            // back in front by the end of the wait, which a browser draws out in a hidden page.
             delay(PAGE_HIDING_WAIT)
             // The mode may have been left by the app just before, with nothing for the press to leave but the song.
             if (!fullscreen.isOnTop) return@launch
             println("Song fullscreen: ended by the browser")
-            if (isPageInFront()) pressUnheardEscape() else fullscreen.leave()
+            if (!isPageAway && isPageInFront()) pressUnheardEscape() else fullscreen.leave()
         }
     }
 }

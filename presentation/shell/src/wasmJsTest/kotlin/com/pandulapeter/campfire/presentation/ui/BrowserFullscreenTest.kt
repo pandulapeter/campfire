@@ -80,6 +80,16 @@ class BrowserFullscreenTest {
     }
 
     @Test
+    fun `switching to another tab and straight back presses nothing and ends the mode`() = fullscreenTest {
+        endFullscreen()
+        setInFront(false)
+        setInFront(true)
+        advanceUntilIdle()
+        assertEquals(0, escapesOnCanvas())
+        assertFalse(mode.isOnTop)
+    }
+
+    @Test
     fun `an end told only as the page comes back from another tab presses nothing`() = fullscreenTest {
         endFullscreen(isTold = false)
         setInFront(false)
@@ -91,11 +101,12 @@ class BrowserFullscreenTest {
     }
 
     @Test
-    fun `the browser asking for the microphone presses nothing`() = fullscreenTest {
+    fun `the browser asking for the microphone presses nothing and ends the mode`() = fullscreenTest {
         isMicrophoneAskedFor = true
         endFullscreen()
         advanceUntilIdle()
         assertEquals(0, escapesOnCanvas())
+        assertFalse(mode.isOnTop)
     }
 
     /** Runs [test] with the mode on and the page filling the screen, over a canvas that counts the Escapes it hears. */
