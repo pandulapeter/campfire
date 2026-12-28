@@ -1,0 +1,84 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
+
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * The promises a song's page makes to a reader with nothing but a pedal, held to over made-up songs laid out by the app's own
+ * search and placement ([GeneratedPage]): in pages, turned by column, and in one column, at any size of the window and the text.
+ */
+class GeneratedPageTest {
+
+    @Test
+    fun `every line that fits the screen is whole on it on the way through a song and on the way back`() = forEachSong { sections, random ->
+        // A song in one column is moved by a nudge rather than stepped through.
+        val page = GeneratedPage(sections, generatedSetup(random, isContinuous = false))
+        for (rests in listOf(page.restsOnTheWayOn(), page.restsOnTheWayBack())) {
+            page.rows.pieces.filterNot(page::isTooTall).forEach { line ->
+                assertTrue(rests.any { page.isWhole(line, it) }, "$line is never whole at $rests: $page")
+            }
+        }
+    }
+
+    @Test
+    fun `a step back from a stop returns to the one the step on came from`() = forEachSong { sections, random ->
+        val page = GeneratedPage(sections, generatedSetup(random, isContinuous = false))
+        // Inside a stop taller than the screen a step goes by the page, whose lines need not start at the same places both ways.
+        page.restsOnTheWayOn().filter(page::isStop).zipWithNext().filter { (from, to) -> page.next(from) == to }.forEach { (from, to) ->
+            assertClose(from, checkNotNull(page.previous(to)), "A step on from $from to $to and one back: $page")
+        }
+    }
+
+    @Test
+    fun `a place a step comes to rest at is one nothing moves the song from`() = forEachSong { sections, random ->
+        val page = GeneratedPage(sections, generatedSetup(random))
+        page.rests().forEach { rest ->
+            assertEquals(rest, page.settled(rest), "A fling ending where a step does: $page")
+            val again = page.placeOf(page.anchorAt(rest))
+            // The empty space after a song's last line is nothing to come back to.
+            if (rest == page.maxValue) assertTrue(rest - again in 0..page.window.end, "The end of the song laid out again is $again: $page")
+            else assertClose(rest, again, "The same layout again: $page")
+        }
+    }
+
+    @Test
+    fun `a new layout keeps the reader’s line on the screen and rests as a fling would`() = forEachSong { sections, random ->
+        val before = GeneratedPage(sections, generatedSetup(random))
+        val after = GeneratedPage(sections, generatedSetup(random, isContinuous = before.setup.isContinuous))
+        before.rests().forEach { rest ->
+            val anchor = before.anchorAt(rest)
+            val place = after.placeOf(anchor)
+            assertEquals(place, after.settled(place), "Laid out from $before at $rest, the song does not rest in $after")
+            val line = after.pieceOf(anchor) ?: return@forEach assertEquals(0, place, "Above the song’s first line in $before, and not in $after")
+            val isKept = if (before.isStop(rest) && !after.isTooTall(line)) after.isWhole(line, place) else after.isPartlyInView(line, place)
+            assertTrue(isKept, "The reader of $before at $rest was reading $line, which is not in view at $place: $after")
+        }
+    }
+
+    private fun assertClose(expected: Int, actual: Int, message: String) =
+        assertTrue(actual - expected in -1..1, "$message was $actual rather than $expected")
+
+    private fun forEachSong(check: (sections: List<List<GeneratedLine>>, random: Random) -> Unit) = repeat(SONGS) { seed ->
+        val random = Random(seed)
+        try {
+            check(generatedSections(random), random)
+        } catch (failure: Throwable) {
+            throw AssertionError("Seed $seed: ${failure.message}", failure)
+        }
+    }
+
+    private companion object {
+        const val SONGS = 2_000
+    }
+}

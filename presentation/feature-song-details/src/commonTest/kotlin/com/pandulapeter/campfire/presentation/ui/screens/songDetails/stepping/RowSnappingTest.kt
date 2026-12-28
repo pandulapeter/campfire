@@ -120,6 +120,7 @@ class RowSnappingTest {
         target = target,
         rows = SongRows(restingOffsets = dividers, bottoms = bottoms),
         viewportHeight = viewport,
+        window = ReadingWindow(),
         maxValue = maxValue,
     )
 
@@ -173,18 +174,18 @@ class RowSnappingTest {
     fun `a song put between two rows by a new layout settles on one of them`() {
         // Both rows end 700 below where they rest, and are followed by empty space down to the next one.
         val rows = SongRows(restingOffsets = listOf(300, 1400), bottoms = listOf(1000, 2100))
-        assertEquals(300, settledScrollTarget(target = 700, rows = rows, viewportHeight = 1000, maxValue = 3000))
-        assertEquals(1400, settledScrollTarget(target = 1100, rows = rows, viewportHeight = 1000, maxValue = 3000))
-        assertEquals(1400, settledScrollTarget(target = 1400, rows = rows, viewportHeight = 1000, maxValue = 3000))
+        assertEquals(300, settledScrollTarget(target = 700, rows = rows, viewportHeight = 1000, window = ReadingWindow(), maxValue = 3000))
+        assertEquals(1400, settledScrollTarget(target = 1100, rows = rows, viewportHeight = 1000, window = ReadingWindow(), maxValue = 3000))
+        assertEquals(1400, settledScrollTarget(target = 1400, rows = rows, viewportHeight = 1000, window = ReadingWindow(), maxValue = 3000))
     }
 
     @Test
     fun `a song put inside a row it is reading through stays there`() {
         val rows = SongRows(restingOffsets = listOf(500, 2500), bottoms = listOf(2500, 4000))
-        assertEquals(1200, settledScrollTarget(target = 1200, rows = rows, viewportHeight = 1000, maxValue = 3000))
-        assertEquals(1500, settledScrollTarget(target = 1700, rows = rows, viewportHeight = 1000, maxValue = 3000))
+        assertEquals(1200, settledScrollTarget(target = 1200, rows = rows, viewportHeight = 1000, window = ReadingWindow(), maxValue = 3000))
+        assertEquals(1500, settledScrollTarget(target = 1700, rows = rows, viewportHeight = 1000, window = ReadingWindow(), maxValue = 3000))
         // Not read in rows, a song stays wherever it was put.
-        assertEquals(1700, settledScrollTarget(target = 1700, rows = SongRows(), viewportHeight = 1000, maxValue = 3000))
+        assertEquals(1700, settledScrollTarget(target = 1700, rows = SongRows(), viewportHeight = 1000, window = ReadingWindow(), maxValue = 3000))
     }
 
     @Test
@@ -427,10 +428,10 @@ class RowSnappingTest {
         assertEquals(ReadingAnchor(section = 2, offset = 0), anchor)
         // A narrower window puts sections 2 and 3 in a row of their own, starting at 1900, and section 4 in the next one.
         val after = SongRows(restingOffsets = listOf(300, 1100, 1900, 2700), bottoms = listOf(900, 1700, 2500, 3300), stepOffsets = listOf(300, 1100, 1900, 2700), stepSections = listOf(0, 1, 2, 4), isSteppedByRow = true)
-        assertEquals(1900, anchoredScrollOffset(anchor!!, after, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(1900, anchoredScrollOffset(anchor!!, after, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
         // A wider one joins the first two rows, and the reader's section is now in the first.
         val wider = SongRows(restingOffsets = listOf(300, 1300), bottoms = listOf(1000, 2000), stepOffsets = listOf(300, 1300), stepSections = listOf(0, 5), isSteppedByRow = true)
-        assertEquals(300, anchoredScrollOffset(anchor, wider, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(300, anchoredScrollOffset(anchor, wider, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
@@ -439,9 +440,9 @@ class RowSnappingTest {
         val anchor = readingAnchorOf(scroll = 1800, rows = rows)!!
         assertEquals(ReadingAnchor(section = 3, offset = 500), anchor)
         val shorter = SongRows(restingOffsets = listOf(300, 1100), bottoms = listOf(900, 2400), stepOffsets = listOf(300, 1100), stepSections = listOf(0, 3), isSteppedByRow = true)
-        assertEquals(1400, anchoredScrollOffset(anchor, shorter, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(1400, anchoredScrollOffset(anchor, shorter, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
         val muchShorter = SongRows(restingOffsets = listOf(300, 1100), bottoms = listOf(900, 1800), stepOffsets = listOf(300, 1100), stepSections = listOf(0, 3), isSteppedByRow = true)
-        assertEquals(1100, anchoredScrollOffset(anchor, muchShorter, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(1100, anchoredScrollOffset(anchor, muchShorter, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
@@ -451,13 +452,13 @@ class RowSnappingTest {
         val offered = SongRows(stepOffsets = listOf(0, 200, 900, 1600), stepSections = listOf(0, 1, 2, 3), sections = offer)
         val plain = SongRows(stepOffsets = listOf(0, 700, 1400), stepSections = listOf(0, 1, 2))
         val anchor = readingAnchorOf(scroll = 950, rows = offered)!!
-        assertEquals(750, anchoredScrollOffset(anchor, plain, viewportHeight = 1000, maxValue = 4000))
-        assertEquals(950, anchoredScrollOffset(readingAnchorOf(scroll = 750, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(750, anchoredScrollOffset(anchor, plain, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
+        assertEquals(950, anchoredScrollOffset(readingAnchorOf(scroll = 750, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
         // On the card itself they are at the song’s top without it, and at the song’s top they are shown the card.
-        assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 100, rows = offered)!!, plain, viewportHeight = 1000, maxValue = 4000))
-        assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 0, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 100, rows = offered)!!, plain, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
+        assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 0, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
         // Resting on the first verse under the card, they stay on it through a layout that changes neither.
-        assertEquals(200, anchoredScrollOffset(readingAnchorOf(scroll = 200, rows = offered)!!, offered, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(200, anchoredScrollOffset(readingAnchorOf(scroll = 200, rows = offered)!!, offered, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
@@ -470,9 +471,9 @@ class RowSnappingTest {
             lineBottoms = listOf(180, 300, 400, 500),
             lineSections = listOf(0, 1, 1, 1),
             sections = offer,
-        )
-        val plain = SongRows(stepOffsets = listOf(0), stepSections = listOf(0), lineTops = listOf(0, 100, 200), lineBottoms = listOf(100, 200, 300), lineSections = listOf(0, 0, 0))
-        assertEquals(150, anchoredScrollOffset(readingAnchorOf(scroll = 350, rows = offered)!!, plain, viewportHeight = 100, maxValue = 4000))
+        ).withPiecesOfLines()
+        val plain = SongRows(stepOffsets = listOf(0), stepSections = listOf(0), lineTops = listOf(0, 100, 200), lineBottoms = listOf(100, 200, 300), lineSections = listOf(0, 0, 0)).withPiecesOfLines()
+        assertEquals(150, anchoredScrollOffset(readingAnchorOf(scroll = 350, rows = offered)!!, plain, viewportHeight = 100, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
@@ -481,7 +482,7 @@ class RowSnappingTest {
         assertEquals(ReadingAnchor(section = null, offset = 0), readingAnchorOf(scroll = 0, rows = rows))
         val anchor = readingAnchorOf(scroll = 200, rows = rows)!!
         val shorterHeader = rows.copy(stepOffsets = listOf(150, 1150))
-        assertEquals(150, anchoredScrollOffset(anchor, shorterHeader, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(150, anchoredScrollOffset(anchor, shorterHeader, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
@@ -491,8 +492,8 @@ class RowSnappingTest {
         assertEquals(ReadingAnchor(section = 3, offset = 100), readingAnchorOf(scroll = 700, rows = columns))
         // A single column stacks all four, and the reader is kept in section 3.
         val column = SongRows(stepOffsets = listOf(-24, 800, 1600, 2400), stepSections = listOf(0, 1, 2, 3))
-        assertEquals(2500, anchoredScrollOffset(ReadingAnchor(section = 3, offset = 100), column, viewportHeight = 1000, maxValue = 4000))
-        assertEquals(2000, anchoredScrollOffset(ReadingAnchor(section = 3, offset = 100), column, viewportHeight = 1000, maxValue = 2000))
+        assertEquals(2500, anchoredScrollOffset(ReadingAnchor(section = 3, offset = 100), column, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
+        assertEquals(2000, anchoredScrollOffset(ReadingAnchor(section = 3, offset = 100), column, viewportHeight = 1000, maxValue = 2000, window = ReadingWindow()))
     }
 
     /** A strip whose second section, of six lines, is cut into three columns [slot] pixels apart. */
@@ -515,7 +516,7 @@ class RowSnappingTest {
     fun `the reader stays on the column of a cut section they were at`() {
         for (column in 0..4) {
             val anchor = readingAnchorOf(scroll = column * 600, rows = cutStrip(slot = 600))!!
-            assertEquals(column * 400, anchoredScrollOffset(anchor, cutStrip(slot = 400), viewportHeight = 1000, maxValue = 4000))
+            assertEquals(column * 400, anchoredScrollOffset(anchor, cutStrip(slot = 400), viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
         }
     }
 
@@ -550,8 +551,8 @@ class RowSnappingTest {
                 SongPiece(start = stops[column] + 10, end = stops[column] + 390, section = section, items = item..item)
             },
         )
-        val anchor = ReadingAnchor(section = 2, offset = 0)
-        assertEquals(400, anchoredScrollOffset(anchor, narrower, viewportHeight = 1000, maxValue = 800))
+        val anchor = ReadingAnchor(section = 2, offset = 0, line = LineAnchor(section = 2, item = 0, offset = 0, height = 380))
+        assertEquals(400, anchoredScrollOffset(anchor, narrower, viewportHeight = 1000, maxValue = 800, window = ReadingWindow()))
     }
 
     @Test
@@ -565,10 +566,18 @@ class RowSnappingTest {
             lineTops = List(25) { it * 100 },
             lineBottoms = List(25) { it * 100 + 80 },
             lineSections = List(25) { 0 },
-        )
+        ).withPiecesOfLines()
         val anchor = readingAnchorOf(scroll = 1300, rows = rows)!!
-        assertEquals(1300, anchoredScrollOffset(anchor, rows, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(1300, anchoredScrollOffset(anchor, rows, viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
     }
+
+    /** These rows of a single column with the pieces it is made of, one per line, which every real layout lists too. */
+    private fun SongRows.withPiecesOfLines() = copy(
+        pieces = lineTops.indices.map { line ->
+            val item = line - lineSections.indexOf(lineSections[line])
+            SongPiece(start = lineTops[line], end = lineBottoms[line], section = lineSections[line], items = item..item)
+        },
+    )
 
     /** A single section stepped to at 59, whose 400 lines of [lineHeight] start at 100. */
     private fun tallSection(lineHeight: Int) = SongRows(
@@ -577,21 +586,21 @@ class RowSnappingTest {
         lineTops = List(400) { 100 + it * lineHeight },
         lineBottoms = List(400) { 100 + (it + 1) * lineHeight },
         lineSections = List(400) { 0 },
-    )
+    ).withPiecesOfLines()
 
     @Test
     fun `a text size change inside a tall section keeps the line`() {
         // Line 30 is at the top of what is read, with 5 px of it above.
         val anchor = readingAnchorOf(scroll = 700 - 41 + 5, rows = tallSection(20), readingTop = 41)!!
-        assertEquals(LineAnchor(section = 0, index = 30, offset = 5, height = 20), anchor.line)
-        assertEquals(100 + 30 * 36 + 9 - 41, anchoredScrollOffset(anchor, tallSection(36), viewportHeight = 450, maxValue = 100_000, readingTop = 41))
-        assertEquals(100 + 30 * 60 + 15 - 41, anchoredScrollOffset(anchor, tallSection(60), viewportHeight = 450, maxValue = 100_000, readingTop = 41))
+        assertEquals(LineAnchor(section = 0, item = 30, offset = 5, height = 20), anchor.line)
+        assertEquals(100 + 30 * 36 + 9 - 41, anchoredScrollOffset(anchor, tallSection(36), viewportHeight = 450, maxValue = 100_000, window = ReadingWindow(top = 41)))
+        assertEquals(100 + 30 * 60 + 15 - 41, anchoredScrollOffset(anchor, tallSection(60), viewportHeight = 450, maxValue = 100_000, window = ReadingWindow(top = 41)))
     }
 
     @Test
     fun `shrinking the text inside a tall section never moves the reader to a later line`() {
         val anchor = readingAnchorOf(scroll = 100 + 30 * 36 - 41 + 5, rows = tallSection(36), readingTop = 41)!!
-        assertEquals(700 + 2 - 41, anchoredScrollOffset(anchor, tallSection(20), viewportHeight = 450, maxValue = 100_000, readingTop = 41))
+        assertEquals(700 + 2 - 41, anchoredScrollOffset(anchor, tallSection(20), viewportHeight = 450, maxValue = 100_000, window = ReadingWindow(top = 41)))
     }
 
     @Test
@@ -600,7 +609,7 @@ class RowSnappingTest {
         val anchor = readingAnchorOf(scroll = 8100, rows = rows, readingTop = 41)!!
         assertEquals(ReadingAnchor(section = 1, offset = 0), anchor)
         val larger = tallSection(36).copy(stepOffsets = listOf(59, 14500), stepSections = listOf(0, 1))
-        assertEquals(14500, anchoredScrollOffset(anchor, larger, viewportHeight = 450, maxValue = 100_000, readingTop = 41))
+        assertEquals(14500, anchoredScrollOffset(anchor, larger, viewportHeight = 450, maxValue = 100_000, window = ReadingWindow(top = 41)))
     }
 
     /** Rows 0 and 1 in a single column: sections 0 to 2 in the first, three lines of 100 px each from 300. */
@@ -613,7 +622,7 @@ class RowSnappingTest {
         lineTops = List(9) { 300 + it * 100 },
         lineBottoms = List(9) { 400 + it * 100 },
         lineSections = List(9) { it / 3 },
-    )
+    ).withPiecesOfLines()
 
     /** Sections 0 and 1 in the first row, section 2 in a row of its own from 1000, with lines of 150 px. */
     private fun sectionTwoInARowOfItsOwn(sectionTwoLines: Int = 3) = SongRows(
@@ -625,32 +634,46 @@ class RowSnappingTest {
         lineTops = List(6) { 300 + it * 100 } + List(sectionTwoLines) { 1000 + it * 150 },
         lineBottoms = List(6) { 400 + it * 100 } + List(sectionTwoLines) { 1150 + it * 150 },
         lineSections = List(6) { it / 3 } + List(sectionTwoLines) { 2 },
-    )
+    ).withPiecesOfLines()
 
     @Test
     fun `a line is found in the row its section moved to`() {
         // The reader is 20 px into the second line of section 2.
         val anchor = readingAnchorOf(scroll = 1020, rows = rowOfThreeSections)!!
-        assertEquals(LineAnchor(section = 2, index = 1, offset = 20, height = 100), anchor.line)
-        assertEquals(1150 + 30, anchoredScrollOffset(anchor, sectionTwoInARowOfItsOwn(), viewportHeight = 200, maxValue = 4000))
+        assertEquals(LineAnchor(section = 2, item = 1, offset = 20, height = 100), anchor.line)
+        assertEquals(1150 + 30, anchoredScrollOffset(anchor, sectionTwoInARowOfItsOwn(), viewportHeight = 200, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
-    fun `a line the new layout does not page through falls back to the stop`() {
+    fun `a line the new layout has no piece of is looked for where its section is`() {
         val anchor = readingAnchorOf(scroll = 1020, rows = rowOfThreeSections)!!
-        val byStop = anchor.copy(line = null)
-        // Section 2 folded to a single piece.
+        // Section 2 folded to a single piece, which its row starts with.
         val folded = sectionTwoInARowOfItsOwn(sectionTwoLines = 1)
-        assertEquals(anchoredScrollOffset(byStop, folded, viewportHeight = 200, maxValue = 4000), anchoredScrollOffset(anchor, folded, viewportHeight = 200, maxValue = 4000))
-        // Section 2 in a row of several columns, which lists no lines.
-        val columns = sectionTwoInARowOfItsOwn(sectionTwoLines = 0)
-        assertEquals(anchoredScrollOffset(byStop, columns, viewportHeight = 200, maxValue = 4000), anchoredScrollOffset(anchor, columns, viewportHeight = 200, maxValue = 4000))
+        assertEquals(1000, anchoredScrollOffset(anchor, folded, viewportHeight = 200, maxValue = 4000, window = ReadingWindow()))
+        // Nothing of section 2 at all, whose stop then stands in for it.
+        val byStop = anchor.copy(line = null)
+        val gone = sectionTwoInARowOfItsOwn(sectionTwoLines = 0)
+        assertEquals(anchoredScrollOffset(byStop, gone, viewportHeight = 200, maxValue = 4000, window = ReadingWindow()), anchoredScrollOffset(anchor, gone, viewportHeight = 200, maxValue = 4000, window = ReadingWindow()))
+    }
+
+    @Test
+    fun `a step back brings a system of tablature cut across by the top edge in whole`() {
+        // Systems of 203 px in a view of 352, the one from 611 to 814 cut at the top of the last page.
+        val tab = SongRows(
+            stepOffsets = listOf(0),
+            stepSections = listOf(0),
+            lineTops = listOf(2, 205, 408, 611, 814),
+            lineBottoms = listOf(205, 408, 611, 814, 1017),
+            lineSections = List(5) { 0 },
+        )
+        val back = previousStepTarget(scroll = 649, rows = tab, viewportHeight = 376, window = ReadingWindow(top = 24, end = 8, overlap = 58), maxValue = 649)!!
+        assertTrue(back + 376 >= 814 && back + 24 <= 611, "The system from 611 to 814 is not whole at $back.")
     }
 
     @Test
     fun `a song not laid out yet has no anchor`() {
         assertEquals(null, readingAnchorOf(scroll = 100, rows = SongRows()))
-        assertEquals(null, anchoredScrollOffset(ReadingAnchor(section = 1, offset = 0), SongRows(), viewportHeight = 1000, maxValue = 4000))
+        assertEquals(null, anchoredScrollOffset(ReadingAnchor(section = 1, offset = 0), SongRows(), viewportHeight = 1000, maxValue = 4000, window = ReadingWindow()))
     }
 
     @Test
@@ -719,7 +742,7 @@ class RowSnappingTest {
         assertEquals(420, nextStepTarget(0, rows, viewportHeight = 1_000, window = window, maxValue = 420))
         assertEquals(null, nextStepTarget(420, rows, viewportHeight = 1_000, window = window, maxValue = 420))
         assertEquals(0, previousStepTarget(420, rows, viewportHeight = 1_000, window = window, maxValue = 420))
-        assertEquals(420f, snappedScrollTarget(start = 0f, target = 300f, rows = rows, viewportHeight = 1_000, maxValue = 420))
+        assertEquals(420f, snappedScrollTarget(start = 0f, target = 300f, rows = rows, viewportHeight = 1_000, window = window, maxValue = 420))
         assertEquals(listOf(0, 420), reachableStops(rows, maxValue = 420, minGap = window.lineHeight))
     }
 }

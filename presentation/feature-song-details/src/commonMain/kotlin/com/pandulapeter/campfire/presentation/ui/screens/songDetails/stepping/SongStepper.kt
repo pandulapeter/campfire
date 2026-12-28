@@ -136,11 +136,11 @@ internal class SongStepper(
     private fun targetOf(step: Step): Int {
         val rows = flingBehavior.rows
         if (step.rows == rows) return step.target
-        val readingTop = flingBehavior.readingWindow.top
+        val window = flingBehavior.readingWindow
         val maxValue = scrollState.maxValue
-        val place = readingAnchorOf(step.target, step.rows, readingTop) ?: return step.target
-        val target = anchoredScrollOffset(place, rows, scrollState.viewportSize, maxValue, readingTop) ?: return step.target
-        return settledScrollTarget(target, rows, scrollState.viewportSize, maxValue)
+        val place = readingAnchorOf(step.target, step.rows, window.top) ?: return step.target
+        val target = anchoredScrollOffset(place, rows, scrollState.viewportSize, maxValue, window) ?: return step.target
+        return settledScrollTarget(target, rows, scrollState.viewportSize, window, maxValue)
     }
 
     /** A step being animated to [target], a scroll position among the [rows] it was counted in. */

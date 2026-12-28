@@ -12,115 +12,109 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 
 /**
- * Where the reader is in a song, in terms that outlive a new layout of it: the stop they are past - a row, or a section
- * where the song is not stepped through by rows - named by the section it starts with ([section], null above the first
- * one), and how far past it they are ([offset]). Sections are counted from the song's own first one
- * ([SongRows.offeredSectionCount]), so the card above them is before it, and its coming or going moves no reader;
- * [wasOffered] says whether that card was there, which a reader at the song's top is shown only as it arrives. A section
- * cut over several stops starts more than one of them, so one that goes on with it is also named by the first [item] of the
- * section it shows.
+ * Where the reader is in a song, in terms that outlive a new layout of it: the [line] they are at, which is the first one of
+ * the stop they rest on - a row, or a section where the song is not stepped through by rows - or, inside a stop that is
+ * taller than the screen, the one being read. Where the new layout has nothing of its section, the stop stands in for it, named
+ * by the section it starts with ([section], null above the first one), and how far past it they are ([offset]).
  *
- * Inside a stop that is taller than the screen that offset is a number of pixels, which is a different line at every
- * text size, so there the reader is also anchored by the [line] they are reading, and the stop only stands in for it
- * where the new layout has no such line.
+ * Sections are counted from the song's own first one ([SongRows.offeredSectionCount]), so the card above them is before it,
+ * and its coming or going moves no reader; [wasOffered] says whether that card was there, which a reader at the song's top is
+ * shown only as it arrives.
  */
-internal data class ReadingAnchor(val section: Int?, val offset: Int, val line: LineAnchor? = null, val wasOffered: Boolean = false, val item: Int? = null)
+internal data class ReadingAnchor(val section: Int?, val offset: Int, val line: LineAnchor? = null, val wasOffered: Boolean = false)
 
 /**
- * The piece of a single column the reader is at (see [SongRows.lineTops]), named by its [section] and its [index] among
- * that section's pieces - both the same in every layout, since a section a single column holds is composed one chunk
- * per line whatever the width and the text size - with how far below its top the reading position is ([offset]) and
- * how tall it was then ([height]), so that the place inside a line that has wrapped differently is kept as a proportion.
+ * The piece of the song the reader is at (see [SongRows.pieces]), named by its [section] and the first [item] of it the piece
+ * holds - both the same in every layout, whichever page or column holds the piece - with how far below its top the
+ * reading position is ([offset], negative above it) and how tall it was then ([height]), so that the place inside a line that
+ * has wrapped differently is kept as a proportion: the number of pixels is a different line at every text size.
  */
-internal data class LineAnchor(val section: Int, val index: Int, val offset: Int, val height: Int)
+internal data class LineAnchor(val section: Int, val item: Int, val offset: Int, val height: Int)
 
 /**
  * Where the reader is at [scroll] among the stops of [rows]: past the lowest one above it, which in columns read top to
- * bottom need not be the last one listed, and at the line that is under [readingTop], where reading starts below the
- * top of the viewport. A reader resting on the stop itself is anchored by the stop alone, so that they are put back on
- * it exactly. Null before the song has been laid out.
+ * bottom need not be the last one listed, and at the line that reading starts at, under what the top edge fades out: up to
+ * [readingTop] of the viewport, and no more than is scrolled past the row's own top. A reader resting on the stop itself is
+ * at its first line. Null before the song has been laid out.
  */
 internal fun readingAnchorOf(scroll: Int, rows: SongRows, readingTop: Int = 0): ReadingAnchor? {
     if (rows.stepOffsets.isEmpty() || rows.stepSections.size != rows.stepOffsets.size) return null
     val stop = stopAt(scroll, rows.stepOffsets)
     if (stop < 0) return ReadingAnchor(section = null, offset = scroll)
-    val stopSection = rows.stepSections[stop]
     val offered = rows.offeredSectionCount
     val offset = scroll - rows.stepOffsets[stop]
-    val anchor = ReadingAnchor(section = stopSection - offered, offset = offset.coerceAtLeast(0), wasOffered = offered > 0, item = continuedItemAt(stop, rows))
-    if (offset <= POSITION_TOLERANCE || !rows.hasLines) return anchor
-    // The rows before the stop hold only earlier sections, so a stop with no line of its own - a row of several
-    // columns - finds none here and is anchored as before.
-    val at = scroll + readingTop
-    var line = -1
-    rows.lineTops.forEachIndexed { index, top ->
-        if (rows.lineSections[index] >= stopSection && top <= at) line = index
-    }
-    if (line < 0) return anchor
-    val lineSection = rows.lineSections[line]
-    return anchor.copy(
-        line = LineAnchor(
-            section = lineSection - offered,
-            index = (0 until line).count { rows.lineSections[it] == lineSection },
-            offset = at - rows.lineTops[line],
-            height = rows.lineBottoms[line] - rows.lineTops[line],
-        ),
+    val isAtStop = offset <= POSITION_TOLERANCE
+    val position = scroll + minOf(readingTop, rows.scrolledIntoRow(scroll))
+    val pieces = piecesOf(stop, rows)
+    // The last one starting above the position, or the first one in the gap over it.
+    val line = if (isAtStop) pieces.firstOrNull() else pieces.filter { it.start <= position }.maxByOrNull { it.start } ?: pieces.firstOrNull()
+    return ReadingAnchor(
+        section = rows.stepSections[stop] - offered,
+        offset = offset.coerceAtLeast(0),
+        line = line?.let {
+            LineAnchor(
+                section = it.section - offered,
+                item = it.items.first,
+                offset = if (isAtStop) 0 else position - it.start,
+                height = it.end - it.start,
+            )
+        },
+        wasOffered = offered > 0,
     )
 }
 
 /**
  * The scroll position that puts the reader back where [anchor] says they were among [rows] laid out anew: on the same
- * line under [readingTop], as far into it as they were in proportion to its height, where the new layout still pages
- * through that line in a single column; otherwise past the stop that now holds the section theirs started with, as far
- * as they were past theirs. Never so far into a row that its content ends above the bottom of the viewport, and above
- * the first stop no further down than it. Null before the song has been laid out.
+ * line under the top edge's fade, as far into it as they were in proportion to its height, the first line of a stop being read
+ * from the stop itself, but never so far into a row that its content ends above the bottom of what can be read. Where the line
+ * is no longer a piece of its own, its section folded since, at the piece of the section that comes before it; without any,
+ * past the stop that now holds the section theirs started with, as far as they were past theirs; and above the first stop no
+ * further down than it. Null before the song has been laid out.
  */
-internal fun anchoredScrollOffset(anchor: ReadingAnchor, rows: SongRows, viewportHeight: Int, maxValue: Int, readingTop: Int = 0): Int? {
+internal fun anchoredScrollOffset(anchor: ReadingAnchor, rows: SongRows, viewportHeight: Int, maxValue: Int, window: ReadingWindow): Int? {
     if (rows.stepOffsets.isEmpty() || rows.stepSections.size != rows.stepOffsets.size) return null
-    val offered = rows.offeredSectionCount
-    val line = anchor.line?.let { it.copy(section = it.section + offered) }
+    if (anchor.section == null) return anchor.offset.coerceIn(0, rows.stepOffsets.min().coerceAtLeast(0)).coerceIn(0, maxValue)
     // A reader resting on the song's first section is at its top, where a card that arrives above it is shown.
-    val isAtSongTop = !anchor.wasOffered && anchor.section == 0 && anchor.offset <= POSITION_TOLERANCE && line == null && anchor.item == null
-    val section = (anchor.section ?: return anchor.offset.coerceIn(0, rows.stepOffsets.min().coerceAtLeast(0)).coerceIn(0, maxValue)) +
-        if (isAtSongTop) 0 else offered
+    val isAtSongTop = !anchor.wasOffered && anchor.section == 0 && anchor.offset <= POSITION_TOLERANCE && (anchor.line == null || anchor.line.item == 0)
+    if (isAtSongTop) return rows.stepOffsets[stopHolding(0, rows)].coerceIn(0, maxValue)
+    val offered = rows.offeredSectionCount
+    val section = anchor.section + offered
     // The reader was on the card, which this layout has none of: the song's top is what took its place.
     if (section < 0) return rows.stepOffsets[stopHolding(0, rows)].coerceIn(0, maxValue)
-    val lineIndex = if (line != null && rows.hasLines) {
-        // A section folded since lists one piece where it listed many, and one now in a row of several lists none.
-        var seen = 0
-        rows.lineSections.indices.firstOrNull { index -> rows.lineSections[index] == line.section && seen++ == line.index }
-    } else {
-        null
-    }
-    if (line == null || lineIndex == null) {
+    val line = anchor.line
+    val piece = line?.let { rows.pieces.lastOrNull { piece -> piece.section == it.section + offered && piece.items.first <= it.item } }
+    if (line == null || piece == null) {
         // Songs not read in rows have a stop at every section, and in columns side by side another's can be the lower one.
-        val stop = (if (rows.isSteppedByRow) stopShowing(section, anchor.item ?: 0, rows) else null) ?: stopHolding(section, rows)
-        return (rows.stepOffsets[stop] + anchor.offset).coerceAtMost(lastFreeOffset(stop, rows, viewportHeight)).coerceIn(0, maxValue)
+        val stop = stopHolding(section, rows)
+        return (rows.stepOffsets[stop] + anchor.offset).coerceAtMost(lastFreeOffset(stop, rows, viewportHeight, window)).coerceIn(0, maxValue)
     }
-    val top = rows.lineTops[lineIndex]
-    val height = rows.lineBottoms[lineIndex] - rows.lineTops[lineIndex]
-    // Rounded down, towards what has been read. A reader in the gap after the line keeps their distance from it in
+    // A reader resting on a stop is at the start of its line, and so is one whose line this layout has no piece for.
+    val isAtLineStart = anchor.offset <= POSITION_TOLERANCE || line.item != piece.items.first
+    val offset = if (isAtLineStart) 0 else line.offset
+    val stop = stopAt(piece.start, rows.stepOffsets).coerceAtLeast(0)
+    if (isAtLineStart && piece == piecesOf(stop, rows).firstOrNull()) return rows.stepOffsets[stop].coerceIn(0, maxValue)
+    val height = piece.end - piece.start
+    // Rounded down, towards what has been read. A reader in the gap before or after the line keeps their distance from it in
     // pixels, since a gap does not grow with the text.
-    val mapped = when {
-        line.offset >= line.height -> height + (line.offset - line.height)
-        else -> (line.offset.toLong() * height / line.height).toInt()
+    val position = piece.start + when {
+        offset <= 0 -> offset
+        offset >= line.height -> height + (offset - line.height)
+        else -> (offset.toLong() * height / line.height).toInt()
     }
-    // The line may now be in a row that starts with another section, or on a later page of its own.
-    val stop = stopAt(top, rows.stepOffsets).coerceAtLeast(0)
-    return (top + mapped - readingTop).coerceAtMost(lastFreeOffset(stop, rows, viewportHeight)).coerceIn(0, maxValue)
+    // The scroll that has reading start there: near the top of a row the fade is only as long as the row is scrolled past it.
+    val rowTop = piece.start - rows.scrolledIntoRow(piece.start)
+    val target = rowTop + maxOf(position - rowTop - window.top, (position - rowTop) / 2)
+    return target.coerceAtMost(lastFreeOffset(stop, rows, viewportHeight, window)).coerceIn(0, maxValue)
 }
 
-/** The first item of its section that the [stop] of [rows] shows where it goes on with one an earlier stop started, null on any other. */
-private fun continuedItemAt(stop: Int, rows: SongRows): Int? {
-    val section = rows.stepSections[stop]
-    val top = rows.stepOffsets[stop]
-    return rows.pieces.filter { it.section == section && it.start >= top }.minOfOrNull { it.items.first }?.takeIf { it > 0 }
-}
-
-/** The index of the stop of [rows] that shows the [item] of [section], null where the section is not among their pieces. */
-private fun stopShowing(section: Int, item: Int, rows: SongRows): Int? {
-    val piece = rows.pieces.filter { it.section == section && it.items.first <= item }.maxByOrNull { it.items.first } ?: return null
-    return stopAt(piece.start, rows.stepOffsets).takeIf { it >= 0 }
+/**
+ * The pieces of the song read from the [stop] of [rows], in the song's order: all of its row, or its section where the song is
+ * not stepped through by rows.
+ */
+private fun piecesOf(stop: Int, rows: SongRows) = if (rows.isSteppedByRow) {
+    rows.pieces.filter { stopAt(it.start, rows.stepOffsets) == stop }
+} else {
+    rows.pieces.filter { it.section == rows.stepSections[stop] }
 }
 
 /** The index of the stop of [rows] that holds [section]: the one starting with the latest section not after it. */
@@ -132,9 +126,8 @@ private fun stopHolding(section: Int, rows: SongRows): Int {
     return stop
 }
 
-/** The furthest a reader in the [stop] of [rows] may be scrolled, which in a row is where its content meets the bottom of the viewport. */
-private fun lastFreeOffset(stop: Int, rows: SongRows, viewportHeight: Int): Int {
-    val stepOffset = rows.stepOffsets[stop]
+/** The furthest a reader in the [stop] of [rows] may be scrolled, which in a row is where its content ends at the bottom of what can be read. */
+private fun lastFreeOffset(stop: Int, rows: SongRows, viewportHeight: Int, window: ReadingWindow): Int {
     val bottom = if (rows.isSteppedByRow) rows.bottoms.getOrNull(stop) else null
-    return bottom?.let { it - viewportHeight }?.coerceAtLeast(stepOffset) ?: Int.MAX_VALUE
+    return bottom?.let { window.scrollToEnd(it, viewportHeight).coerceAtLeast(rows.stepOffsets[stop]) } ?: Int.MAX_VALUE
 }

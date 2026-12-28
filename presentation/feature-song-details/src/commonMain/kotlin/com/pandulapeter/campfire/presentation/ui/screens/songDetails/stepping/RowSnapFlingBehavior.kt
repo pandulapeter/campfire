@@ -172,7 +172,7 @@ internal class RowSnapFlingBehavior(
         val currentAnchor = anchor ?: return
         if (isBeingMoved) return
         if (reflow.isHeightAlone) {
-            val target = anchoredScrollOffset(currentAnchor, rows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow.top) ?: return
+            val target = anchoredScrollOffset(currentAnchor, rows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow) ?: return
             scrollState.dispatchRawDelta((target - scrollState.value).toFloat())
             // Short of it the scroll is not at the reader's place, and an anchor taken from there would be kept instead of theirs.
             if (scrollState.value == target) isFollowingLayout = false
@@ -197,8 +197,8 @@ internal class RowSnapFlingBehavior(
      */
     private fun readerTarget(anchor: ReadingAnchor, placedRows: SongRows, followsPlayed: Boolean): Pair<Int, Boolean>? {
         val maxValue = scrollState.maxValue
-        val target = anchoredScrollOffset(anchor, placedRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow.top) ?: return null
-        val kept = settledScrollTarget(target.coerceAtMost(maxValue), placedRows, scrollState.viewportSize, maxValue)
+        val target = anchoredScrollOffset(anchor, placedRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow) ?: return null
+        val kept = settledScrollTarget(target.coerceAtMost(maxValue), placedRows, scrollState.viewportSize, readingWindow, maxValue)
         val played = if (followsPlayed) playedScrollTarget?.invoke(kept) else null
         return (played ?: kept) to (played != null)
     }
@@ -243,6 +243,7 @@ internal class RowSnapFlingBehavior(
             target = cappedTarget,
             rows = currentRows,
             viewportHeight = scrollState.viewportSize,
+            window = readingWindow,
             maxValue = scrollState.maxValue,
         )
         flingTarget = target.roundToInt()
@@ -331,7 +332,7 @@ internal class RowSnapFlingBehavior(
                 // Read after the wait, since a scroll the reader made during it came to rest on this layout.
                 val currentAnchor = anchor ?: return@collectLatest
                 if (isBeingMoved) return@collectLatest
-                val target = anchoredScrollOffset(currentAnchor, currentRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow.top) ?: return@collectLatest
+                val target = anchoredScrollOffset(currentAnchor, currentRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow) ?: return@collectLatest
                 withTimeoutOrNull(LAYOUT_SETTLE_MILLIS * 4) { snapshotFlow { scrollState.maxValue }.first { it >= target } }
                 val (reachableTarget, isPlayed) = readerTarget(currentAnchor, currentRows, followsPlayed = true) ?: return@collectLatest
                 if (reachableTarget == scrollState.value) return@collectLatest
@@ -382,7 +383,7 @@ internal class RowSnapFlingBehavior(
         // A new layout placed while it was held has its stops elsewhere, and the scroll only rests the song it ends on.
         if (isPassed && !scrollState.isScrollInProgress) {
             val value = scrollState.value
-            scrollState.dispatchRawDelta((settledScrollTarget(value, rows, scrollState.viewportSize, scrollState.maxValue) - value).toFloat())
+            scrollState.dispatchRawDelta((settledScrollTarget(value, rows, scrollState.viewportSize, readingWindow, scrollState.maxValue) - value).toFloat())
         }
         anchorReader()
     }
