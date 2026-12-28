@@ -61,6 +61,12 @@ class RestoredSetlistEntriesTest {
         assertEquals(listOf("a", "x_(2)", "b"), names(entries("a", "b").withSongRestored(before, fileName = "x.cho", restoredFileName = "x_(2).cho")))
     }
 
+    @Test
+    fun `a song that came back under the name of another one deleted beside it keeps its own settings and place`() {
+        val besideAnother = listOf(Setlist.Entry("x_(2).cho", transposition = -3)) + before
+        assertEquals(before.map { if (it.songFileName == "x.cho") it.copy(songFileName = "x_(2).cho") else it }, entries("a", "b").withSongRestored(besideAnother, fileName = "x.cho", restoredFileName = "x_(2).cho"))
+    }
+
     private fun entries(vararg names: String) = names.map { Setlist.Entry("$it.cho") }
 
     private fun names(entries: List<Setlist.Entry>?) = entries?.map { it.songFileName.removeSuffix(".cho") }

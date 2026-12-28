@@ -24,14 +24,12 @@ internal fun List<Setlist.Entry>.withSongRestored(before: List<Setlist.Entry>, f
     if (any { it.names(restoredFileName) }) return this
     val others = before.filterNot { it.names(fileName) }
     if (isNotEmpty() && others.isNotEmpty() && none { entry -> others.any { it.names(entry.songFileName) } }) return null
-    val was = before.map { if (it.names(fileName)) it.copy(songFileName = restoredFileName) else it }
-    return was.foldIndexed(this) { index, entries, entry ->
-        if (!entry.names(restoredFileName)) return@foldIndexed entries
-        val previous = was.take(index).asReversed().firstNotNullOfOrNull { neighbor -> entries.indexOfLast { it.names(neighbor.songFileName) }.takeIf { it >= 0 } }
-        val next = was.drop(index + 1).firstNotNullOfOrNull { neighbor -> entries.indexOfFirst { it.names(neighbor.songFileName) }.takeIf { it >= 0 } }
-        val position = previous?.plus(1) ?: next ?: entries.size
-        entries.take(position) + entry + entries.drop(position)
-    }
+    // By its place rather than by its new name, which may be one that another song deleted out of [before] had.
+    val index = before.indexOfFirst { it.names(fileName) }.takeIf { it >= 0 } ?: return this
+    val previous = before.take(index).asReversed().firstNotNullOfOrNull { neighbor -> indexOfLast { it.names(neighbor.songFileName) }.takeIf { it >= 0 } }
+    val next = before.drop(index + 1).firstNotNullOfOrNull { neighbor -> indexOfFirst { it.names(neighbor.songFileName) }.takeIf { it >= 0 } }
+    val position = previous?.plus(1) ?: next ?: size
+    return take(position) + before[index].copy(songFileName = restoredFileName) + drop(position)
 }
 
 private fun Setlist.Entry.names(fileName: String) = LibraryFiles.isSameLibraryName(songFileName, fileName)
