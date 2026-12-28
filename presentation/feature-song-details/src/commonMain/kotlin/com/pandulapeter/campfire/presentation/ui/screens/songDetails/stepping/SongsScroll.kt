@@ -26,8 +26,10 @@ import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -47,12 +49,15 @@ import kotlinx.coroutines.launch
  * song beside it comes in ([SongsScrollState]), and rests it on a column or a song, whichever is next, as a pager whose
  * pages are the columns would. The pager and the strips take no input of their own, so what a pager offers a screen reader is
  * offered here.
+ *
+ * @param isHeldToSong Whether the songs stay on the one they rest on, as while it is drawn on: its columns still go by.
  */
 @Composable
 internal fun Modifier.songsScroll(
     pagerState: PagerState,
     steppers: Map<Int, SongStepper>,
     scrollStates: Map<Int, ScrollState>,
+    isHeldToSong: Boolean,
 ): Modifier {
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
@@ -60,7 +65,8 @@ internal fun Modifier.songsScroll(
     val density = LocalDensity.current
     val decay = rememberSplineBasedDecay<Float>()
     val effect = rememberOverscrollEffect()
-    val state = remember(pagerState, steppers, scrollStates, isRtl) { SongsScrollState(pagerState, steppers, scrollStates, isRtl) }
+    val currentIsHeldToSong by rememberUpdatedState(isHeldToSong)
+    val state = remember(pagerState, steppers, scrollStates, isRtl) { SongsScrollState(pagerState, steppers, scrollStates, isRtl, isHeldToSong = { currentIsHeldToSong }) }
     val flingBehavior = remember(state, decay, density) {
         val snapping = snapFlingBehavior(
             snapLayoutInfoProvider = NextStop(state, flingVelocity = with(density) { FLING_VELOCITY.toPx() }),
@@ -71,7 +77,7 @@ internal fun Modifier.songsScroll(
     }
     fun turn(delta: Int): Boolean {
         val page = pagerState.targetPage + delta
-        if (page !in 0..<pagerState.pageCount) return false
+        if (isHeldToSong || page !in 0..<pagerState.pageCount) return false
         coroutineScope.launch { pagerState.turnTo(page) }
         return true
     }
@@ -101,6 +107,7 @@ internal class SongsScrollState(
     private val steppers: Map<Int, SongStepper>,
     private val scrollStates: Map<Int, ScrollState>,
     private val isRtl: Boolean,
+    private val isHeldToSong: () -> Boolean,
 ) : ScrollableState {
 
     override val isScrollInProgress get() = pagerState.isScrollInProgress
@@ -142,6 +149,7 @@ internal class SongsScrollState(
         val next = if (isAtRest) pagerState.currentPage + direction else (if (delta > 0) ceil(position) else floor(position)).toInt()
         if (next !in 0..<pagerState.pageCount) return 0f
         if (isAtRest) {
+            if (isHeldToSong()) return 0f
             // A song that is not laid out yet cannot say how many columns it has, so it is neither left nor entered from its end.
             if (steppers[pagerState.currentPage]?.flingBehavior?.isLaidOut != true) return 0f
             if (delta < 0 && steppers[next]?.flingBehavior?.isLaidOut != true) return 0f

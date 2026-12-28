@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScroller
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.rememberRowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.songsScroll
@@ -134,7 +135,7 @@ internal fun SongPages(
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
         modifier = Modifier.fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
-            .songGestures(pagerState, dock, pageScrollStates, fontScaleController),
+            .songGestures(pagerState, dock, pageScrollStates, fontScaleController, isHeldToSong = LocalSongDrawingMode.current?.active != null),
         state = pagerState,
         key = { songs.pageKeyAt(it, pageKey) },
         beyondViewportPageCount = 1,
@@ -266,8 +267,9 @@ private fun Modifier.songGestures(
     dock: SongDockState,
     pageScrollStates: SnapshotStateMap<Int, ScrollState>,
     fontScaleController: FontScaleController,
+    isHeldToSong: Boolean,
 ) = fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale)
-    .songsScroll(pagerState, dock.steppers, pageScrollStates)
+    .songsScroll(pagerState, dock.steppers, pageScrollStates, isHeldToSong)
 
 /**
  * Settles the text size as a swipe starts: a swipe right after a pinch must not hand the song it leaves the size from

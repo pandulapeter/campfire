@@ -28,6 +28,7 @@ import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.ScrollWheel
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -40,6 +41,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
@@ -47,6 +49,7 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
@@ -414,6 +417,31 @@ internal class SongDrawingTest {
         assertFalse(MARK in File(songsFolder, "other.cho").readText())
         onAllNodes(next).onLast().performTouchInput { click() }
         waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasContentDescription("Other words", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a sideways swipe leaves neither the song of a setlist drawn on nor its strokes, by the page or by the column`() = PageTurn.entries.forEach { pageTurn ->
+        runAppTest(
+            platform = ImpersonatedPlatform.WINDOWS,
+            pageTurn = pageTurn,
+            libraryFiles = mapOf(
+                "songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray(),
+                "songs/other.cho" to "{title: Another song}\n\n[C]Other words\n".encodeToByteArray(),
+                "setlists/both.setlist.json" to """{"title": "Both", "songs": [{"file": "$HOUSE_OF_THE_RISING_SUN", "transposition": 0}, {"file": "other.cho", "transposition": 0}]}""".encodeToByteArray(),
+            ),
+        ) {
+            tap(hasText(string(Res.string.setlists)) and hasClickAction())
+            openSong()
+            startDrawing()
+            drawOver(firstLine())
+            onRoot().performMouseInput {
+                moveTo(center)
+                repeat(20) { scroll(5f, ScrollWheel.Horizontal) }
+            }
+            assertTrue(redIn(firstLine()) > 0, "The page left the song drawn on, turned by $pageTurn.")
+            assertEquals(SONG, songFile().readText(), "The strokes were saved unasked.")
+            onNode(hasContentDescription(string(Res.string.save))).assertExists()
+        }
     }
 
     @Test
