@@ -22,8 +22,8 @@ the step keys, fewest pages first.
   columns sideways; a song in one column keeps its start edge. A row of fewer columns (the last page) starts at the fullest row's start edge.
 - **Several counts fit one row → the most even fill**; more columns only by a margin and wrapping no more lines.
 - **Spare room goes around the song, never into it** (the owner's): sections and columns pulled apart read as strangers.
-  Pages are planned with `leastSectionGapOf`, so they hold all they can, and a page's gaps grow back to `SECTION_GAP` at
-  most; columns stand no further apart than `MAX_SPREAD_COLUMN_GAPS` column gaps. **A song read whole is centered** as one
+  Pages are planned with `leastSectionGapOf`, so they hold all they can, and the gaps of a page that is a single row grow
+  back to `SECTION_GAP` at most, those of one with joined rows never; columns stand no further apart than `MAX_SPREAD_COLUMN_GAPS` column gaps. **A song read whole is centered** as one
   block by its tallest column, 45% above, since exact centering reads low; **one of several pages starts each at the top**,
   where the eye goes after a turn, its slack under it. Columns share one top, so the eye finds the next one's first line
   where the last one's was. The room is the one the grid was decided for, so it never scrolls. `ColumnSpreads` is what the
