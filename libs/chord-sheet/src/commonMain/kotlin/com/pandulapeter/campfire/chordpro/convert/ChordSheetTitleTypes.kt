@@ -88,18 +88,22 @@ internal class ChordSheetTitleTypes private constructor(
          * The chapters' names, among [openings] or not, and the lines printed with one. One is told by its own type, larger than the
          * [main] one of the songs, or by standing over the columns the next title is in: two titles of the songs' type in a row are a
          * song the reading lost. A chapter's name on a page of its own has nothing beside it but the part's name in such a type too
-         * and the page's number: a stanza there is a short song's.
+         * and the page's number: a stanza there under a line of its own is a short song's.
          */
         private fun headings(openings: List<Entry>, entries: List<Entry>, main: Type): Set<Entry> {
             fun isNextTo(opening: Entry, next: Entry) = entries.subList(opening.index + 1, next.index).none { it.line.text.any(Char::isLetter) }
             val over = openings.zipWithNext().filter { (opening, next) -> opening.sheet == next.sheet && isNextTo(opening, next) && (opening.type.size > main.size && next.type == main || next.isOver(opening)) }
             val apart = openings.filter { it.isLead }.flatMap { next ->
                 val page = entries.subList(0, next.index).let { before -> before.takeLastWhile { it.sheet == before.last().sheet } }
-                val isApart = page.none { it.line.isChordRow } && page.size <= MOST_LINES_OF_A_CHAPTER && page.count { comparableWords(it.line.text).size >= FEWEST_SUNG_WORDS } < LINES_OF_A_STANZA && page.all { entry -> entry.type.size > main.size || entry.line.text.all(Char::isDigit) }
+                val isApart = page.none { it.line.isChordRow } && page.size <= MOST_LINES_OF_A_CHAPTER && !isShortSong(page) && page.all { entry -> entry.type.size > main.size || entry.line.text.all(Char::isDigit) }
                 if (isApart) page else emptyList()
             }
             return over.mapTo(mutableSetOf()) { it.first } + apart
         }
+
+        /** Whether [page] is a stanza under its title, a line more than a chapter's name wraps into. */
+        private fun isShortSong(page: List<Entry>) = page.count { it.line.text.any(Char::isLetter) } > LINES_OF_A_STANZA &&
+            page.count { comparableWords(it.line.text).size >= FEWEST_SUNG_WORDS } >= LINES_OF_A_STANZA
 
         /**
          * The names over songs that are of none. Over the first of [openings] on a page, where only one line has words, it is a chapter's
