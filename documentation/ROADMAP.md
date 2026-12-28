@@ -11,14 +11,20 @@
 
 What's planned for Campfire, grouped by area.
 
-## Short-term
-
-- **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
-  windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
+## In progress
+- Vertical dock: chord diagram headers should span the full dock width
+- Bug: in read only mode all setlist are expanded and they cannot be collapsed
+- Fullscreen mode for song details...?
+- Text size and layout mode should be saved by screen size (foldable support)
 - **The website after the Settings redesign**, with the release that ships it: sync, Sync preferences, and shared links are
   now under Settings → Sync, no longer Settings → Library (importing, deleting the library, and Recently deleted stay
   there). The sync guide (`support/sync-devices`) and the privacy policy's "Stop sharing everything" still say Library, in
   every language (`i18n`), and the guide's picture (`guide-sync-devices`) shows the old tabs.
+
+## Short-term
+
+- **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
+  windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 
 ## Long-term
 
