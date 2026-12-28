@@ -28,7 +28,8 @@ did not do ever changes a sound on stage.
    words (below). The device is named after its output.
 2. **Test**, on the same page: type a number, and the device changes to it. This is where the channel and the first
    number are put right. "Nothing happened?" lists what is usually off on the device: its MIDI channel, receiving
-   program changes, and MIDI over USB.
+   program changes, and MIDI over USB, and for a preset what its manual asks for (on a Korg Pa: the channel set to
+   Control, and Style Play or Song Play mode).
 3. **In a song, the menu's MIDI entry** opens a sheet with a row per device: type the number, and it is sent once the
    field has held still for half a second, so **the player hears whether it is right as they set it**. The bytes are
    never shown there.
@@ -102,6 +103,9 @@ own:
 - **Read only mode** sends, and its sheet offers only "Send again", since that mode is the one used on stage.
 - **Setlists** use the library's number, unlike key, tempo, and capo: it describes the player's gear, not an
   arrangement. A number of a setlist's own can follow if asked for.
+- **Fullscreen mode** (landing before this) sends as the screen does without it. Its strip gets nothing of MIDI's and
+  the menu is not there, so the sheet waits until the mode is left; the message about a device not reached is shown
+  there too, with its "Send again".
 - **Import previews and the editor** send nothing and have no entry.
 - **Followed songs come later**: a followed name must never enter the per-song maps, so their number belongs in the
   link's own record, beside their key and tempo (`ui/state/following`).
@@ -111,9 +115,9 @@ own:
 - **What opens a song**: song details opened on it, or the pager settling on it (`settledPage`, as the backing follows),
   never a page swiped past. Going to another song and back sends again, and so does the same number on the next song,
   since the player may have changed the device by hand.
-- **What does not**: returning from the editor, Settings, or a sheet, a resized window, a file saved or renamed, a sync
-  that changes a number, a device's setup edited, an output coming back, and a song shown again as the app starts.
-  So the last song opened is remembered by a holder of the screen's, not by an effect.
+- **What does not**: returning from the editor, Settings, or a sheet, fullscreen mode entered or left, a resized window,
+  a file saved or renamed, a sync that changes a number, a device's setup edited, an output coming back, and a song
+  shown again as the app starts. So the last song opened is remembered by a holder of the screen's, not by an effect.
 - **A worker thread per output**, a daemon that quitting never waits for, so a driver that hangs (a native call cannot
   be cancelled) silences its own device alone, and never the list of outputs. A song's messages to a device are sent
   whole, never cut off half-way; of the songs waiting behind them only the newest is sent. A worker stuck past the two
@@ -122,8 +126,10 @@ own:
   versions of Windows, where one program holds an output at a time, stay free for others. Nothing is reset on closing,
   which would silence held notes.
 - **An output that is gone, in use, or not answering for two seconds** gives a message over the song naming the device,
-  once until a send succeeds, and stays on its row in the sheet and in Settings. Nothing is sent later by itself: the
-  next song does, or "Send again".
+  with "Send again" on it, once until a send succeeds, and stays on its row in the sheet and in Settings. Nothing is
+  sent later by itself: the next song does, or "Send again".
+- **The log keeps what was sent**: the outputs found, a device's kind and options, each message's bytes, and each error.
+  A user whose device does not react can then send a log that says whether Campfire, the setup, or the device is wrong.
 - **An output's name is not an identity on Windows**, which may put "2- " before it. It is compared without that, never
   guessed between two alike; the user picks again.
 
@@ -150,9 +156,34 @@ own:
 - **Privacy**: Campfire makes no request, but an output can be a network session the user set up in the system. The root
   `CLAUDE.md` says so with the feature.
 
-## Proving it with two devices
+## Proving it
 
-**Both of the owner's devices count.** Neither has been tried yet; this is from their manuals:
+Only the owner's hardware and the simulator below are counted on (the owner's): the user with the Korg gets the finished
+first version, not a trial build, and answers with feedback on that.
+
+### The simulator
+
+`:libs:midi:testing`, as `FakeDrive` is for Google Drive: an implementation of `:libs:midi:api` with simulated devices
+behind it, for the tests of any module and never in the app.
+
+- **A device is a model of what its manual says**: it takes bytes and says which sound it is on, and can have a sound
+  picked by hand and answer with the bytes it would send, for learning. Four are enough: a Korg Pa (SongBook entries on
+  its Control channel alone, the four messages in order), an HX Stomp XL (banks ignored, a program change sent as a
+  preset is picked), an MPC (a track or a sequence from 0, any channel), and an older synth that misses a program sent
+  too soon after its bank.
+- **Its faults are knobs**: unplugged and plugged in again, renamed ("2- "), in use, refusing, and stuck.
+- **So a test reads as the feature does**: open the song, and the Korg shows entry 511. The UI tests
+  (`tools/screenshots`) can drive the whole app this way, setup included.
+- **By hand too, before the devices are here**: a Gradle task puts a model behind a virtual port, so the real app lists
+  it and sends to it, and the terminal says what it did. On macOS that is a virtual destination, on Windows the far end
+  of a loopMIDI cable, read through Java, so that our own code is not checked by itself.
+- **What it cannot prove** is that a manual was read right, since the same reading writes both sides. So the models are
+  written from the manuals' own examples, a byte a model does not expect fails the test, and what the two real devices
+  send and take corrects theirs. The Korg's stays an assumption until its user answers.
+
+### The owner's two devices
+
+At hand a few days into the work. Neither has been tried yet; this is from their manuals:
 
 - **Akai MPC Key 37**: a MIDI device over USB while standalone (USB MIDI Port 1 switched on in Preferences → MIDI /
   Sync), with a **MIDI Monitor** of what arrives. So it checks what any kind really puts on the wire, Korg's four
@@ -161,24 +192,24 @@ own:
   shows the program number to send. It ignores banks. It **sends** a program change when a preset is picked by hand, so
   it can prove learning, and it follows MIDI clock, so it can prove the tempo.
 
-What needs no device:
+### In CI
 
 - **Kinds** as pure common code: the exact bytes of every kind and option, at the ends of every range, against the
   manuals' own examples (Korg's entry 2563 is CC 6 = 25, CC 38 = 63).
-- **Sending** against a fake output on virtual time: each line of "What does not" above, newest wins, a device's
+- **Sending** against the simulator on virtual time: each line of "What does not" above, newest wins, a device's
   messages never cut, an output gone or in use, and one device stuck while the other is still sent to.
 - **The stored format**: two devices editing, an unknown kind, a `null`, and a longer list surviving a round trip, a
   rename, a deletion undone, and an older version's base.
 - **The native code on macOS**: a test creates a virtual destination and compares what it receives (worked locally from
   a plain JVM; GitHub's runners are untried).
 - **The native code on Windows** matters most, since a fault in it ends the app, where Java would only fail to send:
-  listing, opening, and closing on the x64 runner CI has, before the user's machine is the first to run it. What arrives
+  listing, opening, and closing on the x64 runner CI has, before a user's machine is the first to run it. What arrives
   needs a loopback: GitHub's ARM image is reported to run the new MIDI service, so a probe job tries it, with an x64 JDK
   under emulation (the helper is built for x64 only). The owner's Windows machine covers the rest by hand: loopMIDI for
   what arrives, and both devices for real drivers and unplugging.
 
-What stays unproven before release: a Korg, until its user has tried it, and whichever of Windows' two MIDI stacks the
-owner's machine does not run. The release notes name only what was tried.
+What stays unproven at release: a Korg, and whichever of Windows' two MIDI stacks the owner's machine does not run. The
+release notes name only what was tried, and call the Korg preset one made from the manual.
 
 ## A rig around an HX Stomp XL
 
@@ -199,10 +230,11 @@ What each step brings a guitarist whose sound is all in one unit (the owner's ow
 
 ## Order of work
 
-1. **The native library, the kinds, and the MIDI page with Test**, on macOS and Windows. Tried on both of the owner's
-   devices on both systems, then **given to the user with the Korg**: their keyboard answering Test is the only proof of
-   the preset, and comes before the rest is built on it.
-2. **The song's number**: storage, sync, the sheet, and sending as a song opens. This completes the first version.
+1. **Without hardware**: the simulator, the kinds, the native library (macOS first; Windows on the owner's machine, as
+   fullscreen mode's Windows step is), and the MIDI page with Test, tried against the simulator behind a virtual port.
+   As soon as the owner's devices are at hand they are tried on both systems, and the models corrected.
+2. **The song's number**: storage, sync, the sheet, and sending as a song opens. This completes the first version, the
+   first the user with the Korg sees.
 3. **Learning** (below), before the tempo (the owner's): it finishes this feature, and the tempo starts another.
 4. The song's tempo, and Campfire controlled by MIDI (both below), in an order still to be picked, then Linux.
 
