@@ -162,8 +162,10 @@ private fun AudienceWindow(
             if (!isWayland) window.graphicsConfiguration?.device?.let { onMoved(it.toAudienceTarget()) }
         }
         // Of the window rather than of its state, which macOS may leave as it was (see rememberIsFullscreen).
-        fun fillScreen(isFilled: Boolean) {
-            if (isSystemFullScreen) window.placement = if (isFilled) WindowPlacement.Fullscreen else WindowPlacement.Floating else onFilledScreen()
+        fun fillScreen(isFilled: Boolean) = when {
+            isMacOs && isSystemFullScreen -> window.fullscreen()?.fill(isFilled) ?: Unit
+            isSystemFullScreen -> window.placement = if (isFilled) WindowPlacement.Fullscreen else WindowPlacement.Floating
+            else -> onFilledScreen()
         }
         if (isSystemFullScreen) {
             val latestIsFilled by rememberUpdatedState(isFilled)
