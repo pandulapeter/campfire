@@ -124,6 +124,21 @@ class SyncEngineAbsenceTest {
     }
 
     @Test
+    fun `a song put back while a stale listing still shows the one deleted goes up again`() = runTest {
+        val library = librarySongs(5)
+        val provider = FakeSyncProvider(files = library, confirmsAbsences = true)
+        provider.delete(listOf(RemoteDeletion(LibraryCollections.SONGS, song(1).name, expectedRevision = "r1")))
+        val local = FakeLibraryFileLocalSource(files = library)
+        provider.listingFault = FakeSyncProvider.ListingFault.Stale(writesAgo = 1, notBefore = 0)
+
+        val first = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library - song(1))))
+        synchronize(local, provider, first.index)
+
+        assertEquals(library.keys, local.files.keys)
+        assertEquals(library.keys, provider.files.keys)
+    }
+
+    @Test
     fun `a question the folder fails to answer keeps every file here`() = runTest {
         val library = librarySongs(10)
         val local = FakeLibraryFileLocalSource(files = library)

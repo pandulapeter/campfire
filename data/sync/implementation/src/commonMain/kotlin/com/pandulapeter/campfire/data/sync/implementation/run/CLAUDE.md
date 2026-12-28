@@ -106,7 +106,8 @@
     before), and a rename back onto a name another device just renamed away from then lists at both names with the same
     bytes. So a file the index has never seen, the same on both sides, whose bytes the plan deletes remotely under
     another name (`SyncOperation.Resolve.isTwinOfDeletion`) is asked of `stillHolds` before it is recorded in step, and
-    uploaded over the revision listed if the folder no longer holds it: one request per such rename, and none from a
+    uploaded over the revision listed if the folder no longer holds it. So is any such file on a device that has synced
+    with the folder before, which a restore right after its deletion makes: one request for each, and none from a
     provider that does not confirm absences (`SyncFolder.confirmsAbsences`), whose listings are whole.
 - **Failures**: only `SyncRunEndingException`s end a run. `CancellationException` is caught *first* and rethrown. A
   failed or still contested file is named beside `lastSyncedAt`, which any run that got to the end moves. A write refused

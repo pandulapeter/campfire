@@ -269,7 +269,7 @@ internal class Device(
             isSettlingSharedCopies = false
         }
         val withBase = settled?.let { preferencesSync?.withBase(completed.index, it.document) } ?: completed.index
-        index = withBase.copy(syncedPreferencesRevision = settled?.revision)
+        index = withBase.copy(syncedPreferencesRevision = settled?.revision, lastSyncedAt = 1)
     }
 
     /** What a step after a completed run answers, or null where it failed short of ending the run. */
