@@ -14,8 +14,6 @@
 a connected screen or in a window. What is left is Google Cast, the only wireless route from an Android phone without
 Miracast, and from an iPhone before iOS 27.
 
-**Open, the owner's:** the Play declaration below (Decisions, "Android asks too").
-
 ## Decisions
 
 ### The sheet
@@ -39,7 +37,8 @@ Miracast, and from an iPhone before iOS 27.
   `ACCESS_LOCAL_NETWORK`. Asked and worded as on iOS. Play wants a
   [declaration](https://support.google.com/googleplay/android-developer/answer/16935362) for it from 2027-08-25, saying why
   the system's picker is not enough; "Media casting" is one of its categories. Our reason: the system's output switcher
-  is for apps that play media, and would split the one list. Should Play refuse, Cast leaves the Android build.
+  is for apps that play media, and would split the one list. The owner accepts making it (2026-12-28); should Play
+  refuse, Cast leaves the Android build.
 - **Cast counts as a route of its own**: where the app ID is set and, on Android, Play services are there, the audience
   screen's menu entry, key, and switch are shown for it, without a search. Elsewhere no trace of it is.
 - **New texts**: looking for TVs (with why), none found, permission refused, connecting, could not connect to the named TV.
