@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
@@ -493,6 +494,7 @@ internal class SyncSimulation(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
+                violation = crashOf(exception)
                 Attempt.Failed(exception.message.orEmpty())
             } catch (_: ProcessKilled) {
                 Attempt.Killed
@@ -564,6 +566,7 @@ internal class SyncSimulation(
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
+            crashOf(exception)?.let { throw it }
             Attempt.Failed(exception.message.orEmpty())
         } finally {
             actor = outer
@@ -612,7 +615,7 @@ internal class SyncSimulation(
         when (fault) {
             Fault.OFFLINE -> request?.dropConnection?.invoke() ?: throw SyncNetworkException("Offline")
             Fault.ANSWER_LOST -> request?.loseAnswer?.invoke() ?: throw SyncNetworkException("Answer lost")
-            Fault.REFUSED -> request?.refuse?.invoke() ?: throw IllegalStateException("Refused")
+            Fault.REFUSED -> request?.refuse?.invoke() ?: throw Exception("Refused")
             Fault.STOPPED -> running?.cancel()
             Fault.KILLED -> if (random.nextBoolean()) {
                 if (request?.dropConnection == null) throw ProcessKilled()
@@ -635,14 +638,14 @@ internal class SyncSimulation(
             Fault.READ_FAILS -> runningDevice!!.library.let { library ->
                 library.onRead = {
                     library.onRead = {}
-                    throw IllegalStateException("Unreadable")
+                    throw LibraryStorageException("Unreadable")
                 }
             }
 
             Fault.WRITE_FAILS -> runningDevice!!.library.let { library ->
                 library.onWrite = {
                     library.onWrite = {}
-                    throw IllegalStateException("Disk full")
+                    throw LibraryStorageException("Disk full")
                 }
             }
 
@@ -927,3 +930,6 @@ internal class SyncSimulation(
         val SETLIST_NAMES = listOf("gig.setlist.json", "Gig.setlist.json", "gig (2).setlist.json", "rehearsal.setlist.json")
     }
 }
+
+/** The failure of the test where [exception] ended a run and is a crash of its code rather than what the world can answer it (no network, a refusal, a full disk). */
+internal fun crashOf(exception: Exception) = (exception as? RuntimeException)?.let { AssertionError("A run crashed: $it", it) }

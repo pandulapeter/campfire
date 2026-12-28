@@ -62,6 +62,8 @@ class DocxFuzzTest {
             extract()
         } catch (exception: CancellationException) {
             fail("Seed $seed was cancelled", exception)
+        } catch (error: IndexOutOfBoundsException) {
+            fail("Seed $seed failed with $error", error)
         } catch (_: Exception) {
         } catch (error: Throwable) {
             fail("Seed $seed failed with $error", error)

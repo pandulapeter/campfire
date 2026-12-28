@@ -279,7 +279,8 @@ internal class Device(
         throw exception
     } catch (exception: SyncRunEndingException) {
         throw exception
-    } catch (_: Exception) {
+    } catch (exception: Exception) {
+        crashOf(exception)?.let { throw it }
         null
     }
 

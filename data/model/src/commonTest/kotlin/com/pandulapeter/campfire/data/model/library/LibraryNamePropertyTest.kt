@@ -72,13 +72,13 @@ internal class LibraryNamePropertyTest {
             val base = random.nextName()
             if (!base.passes(check)) {
                 val shrunk = base.shrunk(check)
-                val message = runCatching { check(shrunk) }.exceptionOrNull()?.message
-                fail("Seed $seed, iteration $iteration, shrunk to ${shrunk.escaped()}: $message")
+                val failure = runCatching { check(shrunk) }.exceptionOrNull()
+                fail("Seed $seed, iteration $iteration, shrunk to ${shrunk.escaped()}: $failure", failure)
             }
         }
     }
 
-    private fun String.passes(check: (String) -> Unit) = runCatching { check(this) }.exceptionOrNull() !is AssertionError
+    private fun String.passes(check: (String) -> Unit) = runCatching { check(this) }.isSuccess
 
     /** The shortest input still failing [check] that dropping single characters, then whole surrogate pairs, reaches. */
     private fun String.shrunk(check: (String) -> Unit): String {
