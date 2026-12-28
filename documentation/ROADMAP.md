@@ -22,10 +22,8 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
-  their make. The song's file names standard messages (bank and program changes, control changes), never a device's own
-  feature; a device needing a longer sequence, as Korg's SongBook may (the user who asked has one), is at most a shortcut
-  that fills them in. The MIDI output is picked on each device and off by default, and a song's messages are sent once
-  it settles, never for one swiped past. Desktop first, tried on the owner's AKAI synths.
+  their make. The song names a number, and each device's own setup turns it into messages. Desktop first; a draft to be
+  researched and expanded. Plan: [midi-output.md](plans/midi-output.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 
