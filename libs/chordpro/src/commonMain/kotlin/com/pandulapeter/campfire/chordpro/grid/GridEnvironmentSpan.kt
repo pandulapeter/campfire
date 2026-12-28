@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 /**
  * Where one grid environment is written in a text, as whole written lines: from its `{start_of_grid}` line ([start]) to
  * its `{end_of_grid}` line, or, for one left open, to the last line before the next environment starts or the text ends
- * ([end], inclusive), and the [lines] it holds. Found as the parser finds environments, so that each is numbered as
+ * ([end], inclusive), the `{tempo}` and `{time}` lines and the strokes directly above that start being the next one's, and the [lines] it holds. Found as the parser finds environments, so that each is numbered as
  * [com.pandulapeter.campfire.chordpro.model.ChordProLine.Grid.environment] numbers it: one holding no line numbers nothing.
  */
 internal class GridEnvironmentSpan(
@@ -65,11 +65,14 @@ internal class GridEnvironmentSpan(
             var lines = mutableListOf<GridTextLine>()
             var directives = mutableListOf<ChordProLineScanner.ScannedLine>()
             var lastLine = 0
+            // Where the lines directly above the one read that a start line there would take as its own begin.
+            var leadStart: Int? = null
             fun close(end: Int, isClosed: Boolean) {
                 val start = open ?: return
                 val directive = start.directive ?: return
                 if (lines.isNotEmpty()) {
-                    spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value, lines, directives)
+                    val own = directives.filter { it.index <= end }
+                    spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value, lines, own)
                 }
                 open = null
                 lines = mutableListOf()
@@ -77,6 +80,8 @@ internal class GridEnvironmentSpan(
             }
             for (line in scanned) {
                 lastLine = line.index + line.writtenLines.size - 1
+                val lead = leadStart
+                leadStart = if (ChordProSectionTimings.kindOf(line.raw) != null || LyricMarkLines.isStroke(line.raw)) lead ?: line.index else null
                 if (line.isSourceComment) continue
                 val directive = line.directive
                 if (directive != null) {
@@ -84,7 +89,7 @@ internal class GridEnvironmentSpan(
                     if (ChordProDirectives.hasSelectorSuffix(directive.name)) continue
                     val start = ChordProEnvironments.startOfEnvironment(directive.name)
                     if (start != null) {
-                        close(line.index - 1, isClosed = false)
+                        close((lead ?: line.index) - 1, isClosed = false)
                         if (start.lowercase() == ChordProVocabulary.GRID) {
                             open = line
                             margins = GridShapes.marginsOf(directive.value)

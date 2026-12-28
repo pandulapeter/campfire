@@ -62,7 +62,7 @@ public object ChordProChartCopy {
         metadata: ChordProMetadata,
     ): String {
         val first = openingTimingOf(text, scanned, spans.first().environment, metadata)
-        val timingLines = scanned.filter { it.environment == null && (it.directive?.name == ChordProVocabulary.TEMPO || it.directive?.name == ChordProVocabulary.TIME) }
+        val timingLines = scanned.filter { it.directive?.name == ChordProVocabulary.TEMPO || it.directive?.name == ChordProVocabulary.TIME }
         val written = mutableListOf<String>()
         metadata.key?.trim()?.takeIf { it.isNotEmpty() }?.let { written += "{${ChordProVocabulary.KEY}: $it}" }
         first.tempo?.let { written += "{${ChordProVocabulary.TEMPO}: $it}" }

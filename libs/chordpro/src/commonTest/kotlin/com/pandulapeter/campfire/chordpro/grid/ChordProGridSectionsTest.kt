@@ -543,4 +543,15 @@ class ChordProGridSectionsTest {
             assertEquals(bars, ChordProGridSections.sectionsOf(ChordProGridSections.withPasses(repeated, 0, 1)).single().bars.map { it.cells })
         }
     }
+
+    @Test
+    fun `a grid left open leaves the tempo and the strokes directly above the next one to that`() {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"1\" path=\"0 0 9 9\"}"
+        listOf("{tempo: 80}", "{time: 3/4}", stroke).forEach { own ->
+            val song = text("{title: T}", "{tempo: 100}", "{time: 4/4}", "", "{start_of_grid}", "| A |", "{start_of_grid}", "| B |", own, "{start_of_grid}", "| C |", "{end_of_grid}")
+            val moved = ChordProGridSections.withSectionMoved(song, 1, 1)
+            assertEquals(listOf("| A |", "| C |", "| B |"), moved.lines().filter { it.startsWith("|") }, moved)
+            assertEquals(moved.lines().indexOf("| C |") - 2, moved.lines().indexOf(own), moved)
+        }
+    }
 }

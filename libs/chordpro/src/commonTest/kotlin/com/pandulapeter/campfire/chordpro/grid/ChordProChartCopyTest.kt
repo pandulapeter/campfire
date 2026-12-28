@@ -121,6 +121,12 @@ class ChordProChartCopyTest {
         assertEquals("{tempo: 96}", chartOf("{tempo: 96}\n{start_of_grid}\nwords\n{end_of_grid}\n{start_of_grid}\n| G |\n{end_of_grid}")!!.lines().first())
     }
 
+    @Test
+    fun `a tempo between two grids the first of which is left open is copied with the second`() {
+        val chart = chartOf("{tempo: 100}\n{start_of_grid: A}\n| A . | D . |\n{tempo: 80}\n{start_of_grid: B}\n| C . | G . |\n{end_of_grid}")!!
+        assertEquals(listOf("100", "80"), ChordProSectionTimings.timingsOf(chart).map { it.tempo }, chart)
+    }
+
     /** The chart of [song] as a walk of a library reads it: with the metadata of the song's summary. */
     private fun chartOf(song: String) = ChordProChartCopy.chartOf(song, ChordProParser.summarize(song).metadata)
 
