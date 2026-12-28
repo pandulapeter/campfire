@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
-import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.text.Graphemes
@@ -127,6 +126,19 @@ public object ChordProLyricChords {
         return withLine(text, line) { raw -> insertedAt(raw, position, "[$written]") }
     }
 
+    /**
+     * The written line [raw], read as [lyrics], with [chords] (each before the character at its position of the line's words)
+     * in place of its own, its annotations staying; [raw] itself where that would leave nothing on it, as a blank line ends
+     * a stanza and drops the line's strokes on the next one.
+     */
+    internal fun withChordsReplaced(raw: String, lyrics: ChordProLine.Lyrics, chords: List<Pair<Int, String>>): String {
+        val own = lyrics.chords.indices.filter { !lyrics.chords[it].isMark && !lyrics.chords[it].isAnnotation }.mapNotNull(bracketsOf(lyrics)::get).toSet()
+        var result = raw
+        chordBracketsOf(raw).withIndex().reversed().forEach { (index, bracket) -> if (index in own) result = result.removeRange(bracket.range) }
+        chords.forEach { (position, name) -> nameOf(name)?.let { result = insertedAt(result, position, "[$it]") } }
+        return if (result.isBlank()) raw else result
+    }
+
     private fun isMarkedRowAt(text: String, line: Int) = ChordProLines.splitLines(text).getOrNull(line)?.let(ChordProRowTokens::isMarkedRow) == true
 
     private fun withLine(text: String, line: Int, edit: (String) -> String): String {
@@ -172,23 +184,7 @@ public object ChordProLyricChords {
         return withBracketAt(raw, rawOf.getOrNull(at) ?: raw.length, bracket)
     }
 
-    /**
-     * [raw] with [bracket] at [offset], outside its brackets. A `[` before it that nothing closes is a character of the
-     * lyric, which the end of [bracket] would close, so it is written as a reference, but in an `<img>` tag, which it is part of.
-     */
-    private fun withBracketAt(raw: String, offset: Int, bracket: String): String {
-        val before = raw.substring(0, offset)
-        val closedEnd = ChordProDirectives.brackets(before).lastOrNull()?.let { it.range.last + 1 } ?: 0
-        return buildString {
-            append(before, 0, closedEnd)
-            var consumedUntil = closedEnd
-            (ChordProImageTags.rangesOn(before) + listOf(offset..offset)).forEach { tag ->
-                if (tag.first < closedEnd) return@forEach
-                append(before.substring(consumedUntil, tag.first).replace("[", ChordProTypedWords.referenceOf('[')))
-                consumedUntil = minOf(tag.last + 1, offset)
-                append(before, tag.first, consumedUntil)
-            }
-            append(bracket).append(raw, offset, raw.length)
-        }
-    }
+    /** [raw] with [bracket] at [offset], outside its brackets, whose end closes no `[` standing before it. */
+    private fun withBracketAt(raw: String, offset: Int, bracket: String): String =
+        ChordProTypedWords.withOpenBracketsWritten(raw.substring(0, offset)) + bracket + raw.substring(offset)
 }

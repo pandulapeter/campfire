@@ -56,4 +56,25 @@ class ChordProBlockChordsTest {
         assertNull(ChordProBlockChords.withChordsCopied(song("A"), source = 0, target = 5))
         assertNull(ChordProBlockChords.withChordsCopied(song("[G]Amazing [C]grace how [G]swe[D]et"), source = 0, target = 1))
     }
+
+    /** The lines of a verse of [target] given the chords of one of [source]. */
+    private fun given(source: List<String>, vararg target: String): List<String>? {
+        val text = (listOf("{start_of_verse}") + source + listOf("{end_of_verse}", "", "{start_of_verse}") + target + "{end_of_verse}").joinToString("\n")
+        return ChordProBlockChords.withChordsCopied(text, source = 0, target = 1)?.lines()?.drop(source.size + 4)
+    }
+
+    @Test
+    fun `a chord row holding marks stays a row and every line below it gets its own chords`() {
+        val source = listOf("[Am]Some [G]words", "[F]more [C]words")
+        assertEquals(listOf("| [Am] [G] . . . |", "[F]Sing [C]this line", "and that line", "{end_of_verse}"), given(source, "| [D] . . . |", "Sing this line", "and that line"))
+        assertEquals(listOf("[F]Sing this line", "| [*riff] [Am] . [G] |", "{end_of_verse}"), given(listOf("[F]One", "[Am]Some [G]words"), "Sing this line", "| [*riff] [D] . [E] [A] |"))
+        assertEquals(listOf("[Am]Sing [G]this", "| [D] . |", "{end_of_verse}"), given(listOf("[Am]Some [G]words", "no chords"), "Sing this", "| [D] . |"))
+    }
+
+    @Test
+    fun `a row of chords alone keeps its strokes and is never left blank`() {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 0 9 9\"}"
+        assertEquals(listOf(stroke, "[F] [C]", "Sing", "{end_of_verse}"), given(listOf("[F]more [C]words"), stroke, "[Am] [G]", "Sing"))
+        assertEquals(listOf(stroke, "[Am] [G]", "[F]Sing", "{end_of_verse}"), given(listOf("no chords", "[F]more"), stroke, "[Am] [G]", "Sing"))
+    }
 }

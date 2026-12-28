@@ -10,12 +10,15 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
+import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * One song block's chords given to another ("Use Verse 1's chords"), so that a verse sung like the first gets its chords
  * in one step. A chord is copied by the word it starts on, never by its column: words of another verse fall elsewhere.
+ * Each line is written once, in its own place, so no line is taken out or put in and every stroke stays above its line.
  */
 public object ChordProBlockChords {
 
@@ -25,39 +28,36 @@ public object ChordProBlockChords {
      * word with the source's word index, as far into it as in the source where the target word is that long, else (and
      * one letter into another word, where no syllable of it is likely to start) on its first character; a chord after
      * the source's last word goes after the target's, and one past the target's words on its last word, by the same
-     * rule. A place another copied chord took gives the next free character after it. Annotations and a chord row's
-     * marks on the target stay, and so do the chords of a line the source has none for, and of a line written over
-     * several (whose places the line edits cannot name). Null where either names no lyric section, or nothing changes.
+     * rule. A place another copied chord took gives the next free character after it. A target chord row holding marks stays
+     * one ([ChordProRowTokens.withChordsReplaced]). Annotations and marks on the target stay, and so do the chords of a
+     * line the source has none for, of a line of chords alone where the source's line has none (it would be left blank),
+     * and of a line written over several (whose places the line edits cannot name). Null where either names no lyric section, or nothing changes.
      */
     public fun withChordsCopied(text: String, source: Int, target: Int): String? {
         if (source == target) return null
         val blocks = ChordProSongBlocks.blocksOf(text)
         val (from, to) = listOf(source, target).map { index -> blocks.getOrNull(index)?.takeIf { it.isLyricSection && it.recall == null } ?: return null }
         val sung = from.lines.mapNotNull { it.lyrics }
-        var result = text
+        val written = ChordProLines.splitLines(text).toMutableList()
         to.lines.filter { it.lyrics != null }.forEachIndexed { index, line ->
             val lyrics = line.lyrics ?: return@forEachIndexed
             val copied = sung.getOrNull(index) ?: return@forEachIndexed
-            if (!line.isContinued) result = withLineChords(result, line.line, lyrics, copied)
+            if (!line.isContinued) written[line.line] = withLineChords(written[line.line], lyrics, copied)
         }
-        return result.takeIf { it != text }
+        return ChordProLines.joinLines(written, text).takeIf { it != text }
     }
 
-    /** [text] with the chords of its line [line], read as [lyrics], replaced by those of [source]. */
-    private fun withLineChords(text: String, line: Int, lyrics: ChordProLine.Lyrics, source: ChordProLine.Lyrics): String {
-        var result = text
-        lyrics.chords.indices.reversed().filter { lyrics.chords[it].isChord }.forEach { chord ->
-            ChordProLyricChords.bracketOf(lyrics, chord)?.let { result = ChordProLyricChords.withChordRemoved(result, line, it) }
-        }
+    /** The written line [raw], read as [lyrics], with its chords replaced by those of [source]. */
+    private fun withLineChords(raw: String, lyrics: ChordProLine.Lyrics, source: ChordProLine.Lyrics): String {
+        val copied = source.chords.filter { it.isChord }
+        if (ChordProRowTokens.isMarkedRow(raw)) return ChordProRowTokens.withChordsReplaced(raw, copied.map { it.name })
         val from = wordsOf(source.text)
         val to = wordsOf(lyrics.text)
         val taken = HashSet<Int>()
-        source.chords.filter { it.isChord }.forEach { chord ->
-            val position = freePlace(lyrics.text, placeOf(chord.position, source.text, lyrics.text, from, to), taken)
-            taken += position
-            result = ChordProLyricChords.withChordAdded(result, line, position, chord.name)
+        val placed = copied.map { chord ->
+            freePlace(lyrics.text, placeOf(chord.position, source.text, lyrics.text, from, to), taken).also { taken += it } to chord.name
         }
-        return result
+        return ChordProLyricChords.withChordsReplaced(raw, lyrics, placed)
     }
 
     private val ChordProLine.Lyrics.Chord.isChord get() = !isMark && !isAnnotation && name.isNotEmpty()

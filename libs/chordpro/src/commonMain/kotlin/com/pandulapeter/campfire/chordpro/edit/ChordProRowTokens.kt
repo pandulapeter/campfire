@@ -95,6 +95,26 @@ public object ChordProRowTokens {
     }
 
     /**
+     * The marked row [raw] with its chords named [names] in order, its marks and annotations staying: more of them than it
+     * holds follow its last chord, and the ones left over go. [raw] itself where there are no names or it holds no chord to
+     * name, as a row of marks alone would read as words.
+     */
+    internal fun withChordsReplaced(raw: String, names: List<String>): String {
+        val tokens = tokensOf(raw) ?: return raw
+        val chords = ChordProParser.parseLyrics(raw).chords
+        val own = tokens.indices.filter { !chords[it].isMark && !chords[it].isAnnotation }
+        if (names.isEmpty() || own.isEmpty()) return raw
+        var result = raw
+        own.withIndex().reversed().forEach { (place, index) ->
+            result = when {
+                place >= names.size -> removedFrom(result, tokens, index)
+                else -> result.replaceRange(tokens[index].range, (if (place == own.lastIndex) names.drop(place) else listOf(names[place])).joinToString(" ") { "[$it]" })
+            }
+        }
+        return if (tokensOf(result) != null && isChordRow(ChordProParser.parseLyrics(result))) result else raw
+    }
+
+    /**
      * [text] with the row [line] edited by [edit] (given its tokens and the chords the parser reads them as, one to one),
      * kept only where the row is still a chord row read as tokens alike.
      */

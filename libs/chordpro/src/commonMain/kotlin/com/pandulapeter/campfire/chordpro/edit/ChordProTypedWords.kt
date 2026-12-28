@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
 
@@ -100,6 +102,26 @@ internal object ChordProTypedWords {
         if (first >= 0 && (result[first] == '#' || result[first] == '{')) result = result.replaceRange(first, first + 1, referenceOf(result[first]))
         if (result.endsWith(ChordProContinuations.MARKER)) result = result.dropLast(1) + referenceOf(ChordProContinuations.MARKER)
         return result
+    }
+
+    /**
+     * [line], a lyric line or the start of one, for a text that may hold a `]` to go after it: a `[` in it that nothing
+     * closes is a character of the words, which that `]` would close, hiding them in a bracket, so it is written as a
+     * reference, but in an `<img>` tag, which it is part of. Whatever puts text after a written line's own asks this.
+     */
+    fun withOpenBracketsWritten(line: String): String {
+        val closedEnd = ChordProDirectives.brackets(line).lastOrNull()?.let { it.range.last + 1 } ?: 0
+        if (line.indexOf('[', closedEnd) < 0) return line
+        return buildString {
+            append(line, 0, closedEnd)
+            var consumedUntil = closedEnd
+            (ChordProImageTags.rangesOn(line) + listOf(line.length..line.length)).forEach { tag ->
+                if (tag.first < closedEnd) return@forEach
+                append(line.substring(consumedUntil, tag.first).replace("[", referenceOf('[')))
+                consumedUntil = minOf(tag.last + 1, line.length)
+                append(line, tag.first, consumedUntil)
+            }
+        }
     }
 
     /** [character] written as the reference the parser reads as it: by name where it has a short one. */
