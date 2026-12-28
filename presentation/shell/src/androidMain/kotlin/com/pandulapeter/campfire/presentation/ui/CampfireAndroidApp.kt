@@ -137,6 +137,7 @@ fun CampfireAndroidApp(
     AppLinksEffect(viewModel = viewModel, appLinks = appLinks, widgetFiles = widgetFiles)
     AudiencePresentationEffect(controller = viewModel.audienceController)
     val activity = LocalActivity.current as? ComponentActivity
+    SystemBarsEffect(activity = activity, fullscreen = viewModel.navigator.songFullscreen)
     // Android clears the view model with every activity that is destroyed outside a configuration change, finishing
     // or not ("Don't keep activities" destroys it on every trip to the background), and only a finishing one is the
     // app being left. Registered after ComponentActivity's own observer, so it hears ON_DESTROY first: the lifecycle
