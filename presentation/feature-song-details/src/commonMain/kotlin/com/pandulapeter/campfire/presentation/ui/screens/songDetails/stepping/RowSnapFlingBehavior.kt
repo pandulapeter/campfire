@@ -94,6 +94,12 @@ internal class RowSnapFlingBehavior(
     var isFollowingLayout by mutableStateOf(false)
         private set
 
+    /** Whether the scroll all the songs share moves this one along, which its own scroll knows nothing of, see [hold]. */
+    private var isHeld by mutableStateOf(false)
+
+    /** Whether the reader, or a step, is moving the song, which is then not to be put back on the place it had before. */
+    val isBeingMoved get() = isHeld || scrollState.isScrollInProgress
+
     /** Where the reader is in the song, see [keepReaderInPlace]. */
     private var anchor: ReadingAnchor? = null
 
@@ -120,7 +126,7 @@ internal class RowSnapFlingBehavior(
         val currentAnchor = anchor
         val isOnlyHeightChanged = previousViewport != null && previousViewport.width == viewport.width && previousViewport.height != viewport.height
         var isReplaced = false
-        if (currentAnchor != null && isOnlyHeightChanged && !scrollState.isScrollInProgress) {
+        if (currentAnchor != null && isOnlyHeightChanged && !isBeingMoved) {
             anchoredScrollOffset(currentAnchor, placedRows, viewport.height, Int.MAX_VALUE, readingWindow.top)?.let { target ->
                 // Clamped to the extent of the previous layout, which only a reader near the end of the song can be past;
                 // the rest of the way is then left to keepReaderInPlace.
@@ -244,7 +250,7 @@ internal class RowSnapFlingBehavior(
                 delay(LAYOUT_SETTLE_MILLIS)
                 // Read after the wait, since a scroll the reader made during it came to rest on this layout.
                 val currentAnchor = anchor ?: return@collectLatest
-                if (scrollState.isScrollInProgress) return@collectLatest
+                if (isBeingMoved) return@collectLatest
                 val target = anchoredScrollOffset(currentAnchor, currentRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow.top) ?: return@collectLatest
                 withTimeoutOrNull(LAYOUT_SETTLE_MILLIS * 4) { snapshotFlow { scrollState.maxValue }.first { it >= target } }
                 // Snapped as a fling is, since the place kept can fall between two rows of the new layout - a reader deep
@@ -279,6 +285,19 @@ internal class RowSnapFlingBehavior(
     /** Puts a song that is about to come in at its first column, or its last ([isAtEnd]), whatever place the reader left it at, as [landOn] does. */
     fun enter(isAtEnd: Boolean) {
         scrollState.dispatchRawDelta((if (isAtEnd) scrollState.maxValue else 0) - scrollState.value.toFloat())
+        anchorReader()
+    }
+
+    /**
+     * Has the song moved along by a scroll begun over another one ([SongsScrollState]) left to it, through any new layout,
+     * until [release], where the reader then is.
+     */
+    fun hold() {
+        isHeld = true
+    }
+
+    fun release() {
+        isHeld = false
         anchorReader()
     }
 

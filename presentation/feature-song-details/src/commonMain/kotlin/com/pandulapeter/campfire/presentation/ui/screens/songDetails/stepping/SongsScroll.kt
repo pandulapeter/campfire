@@ -121,28 +121,44 @@ internal class SongsScrollState(
     /** The strip of the song at rest, null between two songs, and in a song that is no strip. */
     private val strip get() = if (pagerState.currentPageOffsetFraction == 0f) stripOf(pagerState.currentPage) else null
 
+    /** The scroll of the strip this one began on, which it has to itself, null while it does not run. */
+    private var ownStripScroll: ScrollState? = null
+
+    /** The other strips it has moved since it began. */
+    private val heldStrips = mutableSetOf<RowSnapFlingBehavior>()
+
     /** The pager's scroll and the strip's are held for as long as this one lasts, so that a step of either ends it, or is ended by it. */
     override suspend fun scroll(scrollPriority: MutatePriority, block: suspend ScrollScope.() -> Unit) = pagerState.scroll(scrollPriority) {
         val scope = object : ScrollScope {
             override fun scrollBy(pixels: Float) = dispatchRawDelta(pixels)
         }
         try {
-            strip?.scroll?.scroll(scrollPriority) { scope.block() } ?: scope.block()
+            val began = strip?.scroll
+            ownStripScroll = began
+            if (began == null) scope.block() else began.scroll(scrollPriority) { scope.block() }
         } finally {
+            ownStripScroll = null
             strip?.noteReaderMoved()
+            heldStrips.forEach { it.release() }
+            heldStrips.clear()
         }
     }
 
     override fun dispatchRawDelta(delta: Float): Float {
         var left = delta
         while (left != 0f) {
-            val moved = strip?.scrollBy(left) ?: 0f
+            val moved = strip?.also(::hold)?.scrollBy(left) ?: 0f
             left -= moved
             val turned = if (abs(left) < MOVED_TOLERANCE) 0f else turnBy(left)
             left -= turned
             if (moved == 0f && turned == 0f || abs(left) < MOVED_TOLERANCE) break
         }
         return delta - left
+    }
+
+    /** Only while [scroll] runs, which is what lets go of it. */
+    private fun hold(strip: Strip) {
+        if (pagerState.isScrollInProgress && strip.scroll !== ownStripScroll && heldStrips.add(strip.flingBehavior)) strip.flingBehavior.hold()
     }
 
     /** The step that brings the next column of the song at rest in, on ([delta] over zero) or back, null at that end of it. */
@@ -192,7 +208,9 @@ internal class SongsScrollState(
 
         fun columnStep(direction: Int): (suspend () -> Unit)? = (direction * sign).takeIf { stepper.canStep(it) }?.let { { stepper.step(it) } }
 
-        fun noteReaderMoved() = stepper.flingBehavior.noteReaderMoved()
+        val flingBehavior get() = stepper.flingBehavior
+
+        fun noteReaderMoved() = flingBehavior.noteReaderMoved()
 
         fun distancesToStops(): Pair<Float, Float> {
             val stops = reachableStops(stepper.flingBehavior.rows, scroll.maxValue) + 0 + scroll.maxValue

@@ -113,6 +113,26 @@ internal class SetlistSwipeTest {
     }
 
     @Test
+    fun `a swipe running on into a song whose chords take a panel from the page never takes it back`() = runSetlistTest(first = shortSong("A")) {
+        mainClock.autoAdvance = false
+        val seen = mutableListOf<Int>()
+        SWIPE.forEach { distance ->
+            onRoot().performMouseInput {
+                moveTo(center)
+                scroll(distance.dp.toPx() / notchDistance(), ScrollWheel.Horizontal)
+                advanceEventTime(STEP_MILLIS)
+            }
+            linesInView().firstOrNull()?.let { seen += LINES.indexOf(it) }
+        }
+        repeat(SETTLE_FRAMES) {
+            mainClock.advanceTimeByFrame()
+            linesInView().firstOrNull()?.let { seen += LINES.indexOf(it) }
+        }
+        assertTrue(seen.last() > LINES.indexOf("Opening B"), "The swipe did not run on into the second song.")
+        assertEquals(seen.sorted(), seen, "The song went back under the swipe.")
+    }
+
+    @Test
     fun `a screen reader turns every column of a song before the next one`() = runSetlistTest {
         val seen = linkedSetOf<String>()
         fun page(action: SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>) {
@@ -259,6 +279,7 @@ internal class SetlistSwipeTest {
         const val COLUMN_START = 20f
         const val STEP = 120f
         const val STEP_MILLIS = 16L
+        const val SETTLE_FRAMES = 90
 
         /** Between two swipes, the fingers lifted and put down again. */
         const val PAUSE_MILLIS = 100L

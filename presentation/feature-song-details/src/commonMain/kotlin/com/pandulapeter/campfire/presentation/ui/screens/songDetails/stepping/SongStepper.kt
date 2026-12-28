@@ -73,7 +73,7 @@ internal class SongStepper(
      * at rest. Null while a finger is still dragging it, or something else moves it, which says nothing yet about where
      * it will be read.
      */
-    val headedOffset get() = stepTarget ?: flingBehavior.flingTarget ?: scrollState.value.takeUnless { scrollState.isScrollInProgress }
+    val headedOffset get() = stepTarget ?: flingBehavior.flingTarget ?: scrollState.value.takeUnless { flingBehavior.isBeingMoved }
 
     /**
      * The pieces of the song on the screen ([piecesOnScreen]): the screen a step or a fling being animated comes to rest
