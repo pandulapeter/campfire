@@ -9,67 +9,102 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** draft, not started. The design below is a proposal to be researched and expanded; the song file's format needs
-the owner's approval before anything is built. The first version is meant to be ready to try within weeks.
+**Status:** researched on 2026-12-28, not started. A proposal: where the numbers are kept and what syncs needs the owner's
+approval before anything is built. The first version is meant to be ready to try within weeks.
 
 ## Goal
 
-A keyboard, an effects unit, or lights follow the song on screen, whatever their make. Nothing in the format, the code, or
-the interface may assume one brand; a device's peculiarity is data. The test case at hand is a user on Windows whose Korg
-PA1000 should open the matching SongBook entry, by typing its number alone.
+A keyboard, an effects unit, or lights follow the song on screen, whatever their make: the player opens a song, and the
+right sound, effects, or scene is there. Nothing in the format, the code, or the interface may assume one brand. The test
+case at hand is a user on Windows whose Korg PA1000 should open the matching SongBook entry, by typing its number alone.
 
-## Proposed design: a number in the song, the device's setup in the app
+## Proposed design
 
-- **The song file says what the song is on a device**, by the name of a target and a number, such as
-  `{x_campfire_midi: Keys 511}` (spelling open), one line per target. It never holds raw messages: those are one device's
-  own, so a shared song would send them to a bandmate's different gear, and a new keyboard would mean editing every song.
-- **The app's settings say how to reach a target**: its name, MIDI output, channel (shown as 1 to 16), and a recipe turning
-  the number into messages. No target is set up by default, and a number whose target a device lacks sends nothing.
-- **A recipe is data, a list of messages with places for the number or its parts**, filled in by presets:
-  - program change, the device counting from 0 or from 1;
-  - bank select and program change, for numbers past 128;
-  - an NRPN or a pair of control changes, the number split by 100 or by 128.
-- **Korg's SongBook is a preset of the last**, no code of its own. For entry 511, on the keyboard's control channel (16 in
-  the user's working setup), in this order: CC 99 = 2, CC 98 = 64, CC 6 = 5, CC 38 = 11.
+- **A MIDI device is set up once, in Settings**: a name, an output, a channel (shown as 1 to 16), and how it takes a song's
+  number. None is set up by default.
+- **Each song has a number per device**, kept in the library's per-song preferences by the device's generated ID, never in
+  the song file. The number describes one player's gear, not the song: in the file it would reach bandmates with other
+  gear, and a format in people's files cannot be taken back. A later "write into the song file" stays possible.
+- **The setups and the numbers sync together; the output does not.** Each installation picks its own output, and a setup
+  arriving by sync sends nothing until it is given one there: a band sharing one folder sees each other's devices, and
+  each sends only its own.
+- **What this costs**: an exported or shared song leaves the numbers behind, and without sync they stay on one computer.
+  The interface says so; exporting and importing the list of numbers is the first follow-up.
+- **How a device takes a number is data**, chosen from presets that can be adjusted: the number the device counts from (0
+  or 1), a page size (128, 100, or 16), fixed messages sent first, and which message carries each part.
+
+| Preset | Covers, by the makers' documents or users' reports |
+|---|---|
+| Program change | Simple devices, Gig Performer, QLC+ |
+| Bank and program change: CC 0, CC 32, or both, either of them fixed | Nord Stage 4, Roland RD, Yamaha Montage and MODX, Kronos, Kemper, Helix, Quad Cortex, Fractal, Strymon, Boss |
+| Two control changes after fixed ones | Korg Pa's SongBook |
+| A note (with its note-off) or a control change | Ableton Live's scenes, lighting programs |
+
+- **Korg's SongBook is values of the third preset**, no code of its own. Entry 511, on the channel the keyboard assigns to
+  Control (usually 16), in this order: CC 99 = 2, CC 98 = 64, CC 6 = 5, CC 38 = 11. It works in Style Play and Song Play mode
+  only.
+- **The messages are shown beside the number**, since counting from 0 or 1 is what users of other apps get wrong most.
+
+Not covered: Yamaha Genos and PSR registrations, which take SysEx found out by users. One number reaches a preset on every
+other device confirmed; a scene or snapshot inside it would be a second value, for later.
 
 ## First version
 
-- Output only, on the desktop. `javax.sound.midi` needs no new dependency.
-- The directive read, kept, and written by `:libs:chordpro`, with a number per target in the editor's song info.
-- The recipes as pure common code with unit tests, the four messages above among them.
+- Output only, on the desktop: Windows and Linux through `javax.sound.midi`, macOS through a small CoreMIDI helper of the
+  app's own (below).
+- The number edited beside the song's other playing values, never in the text editor, and carried through a file's rename.
+- The recipes as pure common code with unit tests, the four Korg messages among them.
 - `:libs:midi:api` / `:implementation`, as the metronome's: lists the outputs, opens one, and sends bytes. It knows nothing
-  of songs or recipes, which leaves room for input and other platforms.
-- Sent once the pager settles on a song, and again on every return to it, since the device may have been changed by hand;
-  never for a song swiped past, nor on a save, a resized window, or a return to the app.
-- Nothing is sent from the editor, an import preview, or a followed song. Read only mode sends.
-- An output is remembered by name and used again when it is back. A failed send never holds up the page, and Settings says
-  why an output cannot be opened (another program may hold it).
-- A test button per target. A "MIDI" switch in Settings → Features hides all of it.
+  of songs or recipes.
+- Sent once the pager settles on a song, and again on every return to it, with a "Send again" for a device changed by
+  hand; never for a song swiped past, nor on a save, a resized window, or a return to the app.
+- Nothing is sent from the editor or an import preview. Read only mode sends. A followed song can have a number, since its
+  file is not written.
+- Sent off the main thread. Outputs are looked up again before sending; one that is gone is waited for, and one that cannot
+  be opened is explained in Settings. A failed send cannot be: Java discards it.
+- A test button per device. A "MIDI" switch in Settings → Features hides all of it.
+
+## The platforms
+
+- **Java on macOS is not enough** (JetBrains Runtime 21, tried with a virtual output on 2026-12-28): notes and control
+  changes arrive in order, but a device connected after launch is never listed (JDK-8139153, open since 2015). SysEx is
+  broken too (JDK-8013365). CoreMidi4J (EPL-1.0) was last released in 2021 and has open notarizing issues. The desktop build
+  compiles a native helper already.
+- **The App Store sandbox** lets every app reach the MIDI server on current macOS; older versions are unchecked.
+- **Windows**: Java lists devices plugged in later. Windows 11 from 24H2 on is getting a MIDI stack in which programs share
+  an output; before it, one program holds it at a time. Korg says not to install its own USB driver there, and to remove an
+  installed one: worth a line in the help.
+- **An output's name is not an identity**: Windows may put "2- " before it or renumber it. Compare without that, never
+  guess between two alike, and let the user pick again. macOS has a unique ID.
+- **No library for all platforms**: ktmidi (MIT) only wraps `javax.sound.midi` on Java 21.
+- **Android and iOS are the easier ones** (`android.media.midi`, CoreMIDI): plug notifications and messages scheduled ahead
+  are built in. The web has Chrome, Edge, and Firefox on the desktop, never Safari.
+
+## Second step: the song's tempo
+
+MIDI clock is 24 pulses a beat; delays, amplifiers, and arpeggiators that follow it take the song's BPM from it. The devices
+and the output above are its groundwork, the rest is its own work:
+
+- **Tempo alone** (a delay's echoes in time) needs even pulses. **Beats in step** with the metronome or a backing also needs
+  Start and the sound's latency, from the metronome's sample clock (`libs/metronome`).
+- Devices differ once pulses stop: some keep the tempo, a Helix returns to its preset's. So per device, off by default:
+  for a few seconds, or for as long as the song is open. Sent after the preset change.
+- Java ignores send times, so a thread sends every pulse, and on macOS it cannot send them at all. CoreMIDI, Android, and
+  Web MIDI schedule them ahead; `:libs:midi` gets send times then. Measure the jitter on Windows before promising anything:
+  some devices do not smooth it.
 
 ## Later, not to be built yet
 
-- Android, iOS, and the web (no Web MIDI in Safari).
-- Input: a device's message opening its song, the same number and recipe read backwards. A song opened that way must not
-  send back to the device it came from. MIDI pedals turning pages.
-- A number per setlist entry or per library (`ui/playing`'s overrides), which followed songs would need too.
-- Recipes written freely by the user, messages per section, on leaving a song, start and stop, clock (on the metronome's
-  sample clock), and SysEx. Importing a device's own song list.
-- Other apps' MIDI lines read on import, such as OnSong's `MIDI:`, whose channels count from zero.
+- Android, iOS, and the web.
+- Input: a device's message opening its song, or a MIDI pedal turning pages. A song opened that way must not send back to
+  the device it came from.
+- A number per setlist entry, a second value (scene or snapshot), messages per section or on leaving a song, recipes written
+  freely, SysEx, and importing a device's own song list.
+- Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 
-## To research
+## Still open
 
-- **Names in a band**: two keyboardists both calling their target "Keys" would send each other's numbers. Compare a
-  number per device (the overrides above) with one in the file, and say which should come first.
-- **Free recipes**: whether presets alone cover common gear (Nord, Yamaha, Roland, Kemper, Helix, lighting programs), read
-  from the devices' own MIDI documentation, or whether the first version needs free ones.
-- **macOS**: Java is reported to list only the devices present at launch, and to break SysEx; CoreMidi4J (EPL-1.0, a native
-  library) is said to fix both. Weigh it against a helper of the app's own, and check what the App Store sandbox asks for.
-- **Windows and Linux**: whether Java sees a device plugged in later, and whether Korg's USB driver lets two programs share
-  its port, since the keyboard's own Windows program may hold it.
-- **One library for every platform**: ktmidi's targets, license, and upkeep, against a small implementation per platform.
-- **Pacing**: whether devices need a gap between messages. Program changes can be tried on the owner's AKAI synths; the
-  SongBook only by the user who asked.
-- **Sync**: whether target definitions join the synced preferences, the output itself staying each device's own.
-- **Other apps**: BandHelper is the closest precedent (devices hold the channel, port, and numbering, and presets refer to
-  them). MobileSheets' users complain that returning to a song sends nothing. Read both manuals before the interface is
-  drawn.
+- What the owner's AKAI synths respond to, and whether any device needs a gap between messages. The SongBook can only be
+  tried by the user who asked.
+- What happens to an output Java holds open while its device is unplugged and plugged back in, on Windows.
+- Whether Linux lists Bluetooth and software outputs: Java reads ALSA's raw ports.
