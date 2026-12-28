@@ -183,12 +183,13 @@ internal object PdfRunningLines {
     /**
      * Whether every one of [pages], two at least, ends in a footer a wide bottom margin lifts out of it (an album and its
      * year under each page of a song): the lowest line of each page outside the margins, in its lower half, the same
-     * words at the same place on all of them. The song's own last line differs from page to page.
+     * words at the same place on all of them. The song's own last line differs from page to page, unless it is chords or a
+     * call for the chorus.
      */
     fun hasLiftedFooter(pages: List<Page>): Boolean {
         if (pages.size < 2) return false
         val footers = pages.map { page -> liftedFooter(page)?.let { "${signature(it, page.height)}:${it.text.trim()}" } }
-        return footers.first() != null && footers.distinct().size == 1
+        return footers.first() != null && footers.distinct().size == 1 && liftedFooter(pages.first())?.let(::isSongEnd) != true
     }
 
     /** The lowest line of [page] outside its margins and in its lower half, where a lifted footer stands. */
@@ -230,16 +231,19 @@ internal object PdfRunningLines {
      * [pages], those starting or ending on the baseline that half of them and three at least do having what is printed there
      * among their [Page.edges]: a wide margin sets the header or the footer inside the band every page has. There songs start and
      * end as well, but no two of their first or last lines are the same, but for a footer's page number, while one header
-     * stands on a chapter's every page; the chords and headings that may open several pages are songs' all the same. A number alone on every page is only a running one if it counts them ([firstPageNumber]).
+     * stands on a chapter's every page; the chords and headings that may open several pages, and the chords and calls for a chorus that may close them, are songs' all the same. A number alone on every page is only a running one if it counts them ([firstPageNumber]).
      */
     fun withSharedMargins(pages: List<Page>): List<Page> {
         val head = sharedBaseline(pages.map { it.head }) { it }
         val foot = sharedBaseline(pages.map { it.foot }) { it.replace(number, "") }
         return pages.map { page ->
-            val shared = page.copy(head = page.head.takeIf { row -> head != null && baseline(row) == head && row.none { isOfSong(it.text.trim(), pages.size) } }.orEmpty(), foot = page.foot.takeIf { foot != null && baseline(it) == foot }.orEmpty())
+            val shared = page.copy(head = page.head.takeIf { row -> head != null && baseline(row) == head && row.none { isOfSong(it.text.trim(), pages.size) } }.orEmpty(), foot = page.foot.takeIf { row -> foot != null && baseline(row) == foot && row.none(::isSongEnd) }.orEmpty())
             shared.copy(edges = shared.head + page.edges + shared.foot)
         }
     }
+
+    /** Whether [line] is the chords or the call for a chorus that a song ends in. A lone letter is as likely a thumb index's. */
+    private fun isSongEnd(line: Line) = line.text.trim().let { it.length > 1 && ChordSheetConverter.isSongEnd(it) }
 
     private fun baseline(rows: List<Line>) = rows.firstOrNull()?.y?.roundToInt()
 

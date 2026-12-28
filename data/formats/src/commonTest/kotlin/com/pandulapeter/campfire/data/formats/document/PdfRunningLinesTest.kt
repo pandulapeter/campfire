@@ -188,6 +188,19 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `chords and a call for the chorus ending most pages at one height are no footer`() = runTest {
+        listOf("G  D  G", "Chorus", "Repeat chorus").forEach { end ->
+            // Six pages of eight share it, then all of them.
+            listOf(6, 8).forEach { count ->
+                val pages = extract(8) { page ->
+                    "1 0 0 1 50 700 Tm (A line sung on page $page) Tj 1 0 0 1 50 200 Tm (${if (page <= count) end else "And so ends page $page"}) Tj"
+                }
+                assertEquals(List(count) { end }, pages.take(count).map { it.last() })
+            }
+        }
+    }
+
+    @Test
     fun `a chapter’s name on every other page of its stretch is dropped after its first`() = runTest {
         val pages = extract(20) { page ->
             val header = if (page in 6..12 && page % 2 == 0) "1 0 0 1 ${if (page % 4 == 0) 50 else 80} 780 Tm (Songs of the sea) Tj " else ""

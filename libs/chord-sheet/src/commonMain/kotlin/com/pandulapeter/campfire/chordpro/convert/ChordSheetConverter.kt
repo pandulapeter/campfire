@@ -335,6 +335,9 @@ public object ChordSheetConverter {
     /** Whether [text] is what a song is made of besides its words: a row of chords, a section's heading, or a field with its value. */
     public fun isSongPart(text: String): Boolean = isChordRow(text) || isHeading(text) || metadata(text) != null
 
+    /** Whether [text] is what a song may end in besides its words: a row of chords, or a call for its chorus. */
+    public fun isSongEnd(text: String): Boolean = isChordRow(text) || ChordSheetHeadings.parse(text)?.let { it.isRepeat || it.type == "chorus" } == true
+
     /** Whether [lines], a whole page's, call the natural B `H`, by the page's own scale or tuning, which [convert] is told of a song cut from it. */
     public fun namesH(lines: List<String>): Boolean = ChordSheetFlatB.namesH(lines)
 

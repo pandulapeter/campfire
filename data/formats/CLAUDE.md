@@ -59,7 +59,7 @@ kept.
   larger than theirs, no other such line under it (`Psalm 7`, a song a page); a page count is never a bare `1/2`, which a
   time signature also reads as. A page number is known above the margin too where the lowest lines of half the pages
   count them, and a header or footer in a wide margin where half of the pages share its baseline and few differ in its
-  words: names that do (a song a page) are titles.
+  words: names that do (a song a page) are titles, and chords or a call for the chorus end the songs there.
 - On one baseline, glyphs all set in monospace and glyphs set in none, four ems apart or more, are two lines (a page's
   button printed level with a sheet typed in monospace), each read in the column's direction, a monospace chord row
   last, so nothing stands between it and its lyric; a chord row's gaps and a proportional line stay whole.
