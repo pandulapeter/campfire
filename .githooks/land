@@ -8,26 +8,34 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Lands the branch checked out in this worktree on main: rebases it, refuses product code no fresh reader has read as it
-# now stands (landing.py, which also takes --brief and --read, the reader's side of it), runs `verify --branch`, and
-# fast-forwards main. If main moves while the checks run, it starts over, so that what lands is what was checked.
+# now stands (landing.py, which also takes the reader's --brief and --read and the author's --answer), runs
+# `verify --branch`, and fast-forwards main to the very commit checked. If main or the branch moves while the checks run, it
+# starts over.
 set -e
 cd "$(git rev-parse --show-toplevel)"
 if [ $# -gt 0 ]; then
     exec python3 .github/scripts/landing.py "$@"
 fi
-branch=$(git symbolic-ref --short HEAD)
+branch=$(git symbolic-ref --quiet --short HEAD) || { echo "No branch is checked out here; finish or abort a rebase first." >&2; exit 1; }
 main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-if [ "$branch" = main ] || [ "$(git -C "$main" symbolic-ref --short HEAD)" != main ]; then
+if [ "$branch" = main ] || [ "$(git -C "$main" symbolic-ref --quiet --short HEAD)" != main ]; then
     echo "Run this in the worktree of the branch to land, with main checked out in $main." >&2
     exit 1
 fi
 while :; do
     git rebase --quiet main
+    head=$(git rev-parse HEAD)
     python3 .github/scripts/landing.py --check
-    if [ -n "$(git diff --name-only main HEAD | grep -vE '\.md$' || true)" ]; then
+    # Asked before the checks rather than after them, which take minutes.
+    git -C "$main" update-index -q --refresh || true
+    git -C "$main" read-tree -m -u --dry-run HEAD "$head" || { echo "The main checkout holds changes of its own to these files; ask the user." >&2; exit 1; }
+    if git diff --name-only main "$head" | grep -qvE '\.md$'; then
         .githooks/verify --branch
     fi
-    if git merge-base --is-ancestor main HEAD; then break; fi
-    echo "main moved meanwhile; checking again on top of it."
+    if [ "$(git rev-parse HEAD)" = "$head" ] && git merge-base --is-ancestor main "$head"; then
+        if git -C "$main" merge --ff-only "$head"; then exit 0; fi
+        # Refused for another reason than a landing that came first.
+        if git merge-base --is-ancestor main "$head"; then exit 1; fi
+    fi
+    echo "main or this branch moved meanwhile; checking again."
 done
-git -C "$main" merge --ff-only "$branch"

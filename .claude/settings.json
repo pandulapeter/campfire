@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/landing.py\" --hook",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/.github/scripts/landing.py\" ] || python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/landing.py\" --hook",
             "statusMessage": "Checking how a branch lands"
           }
         ]

@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import unittest
 
-from landing import BY_HAND, SMALL, brief, is_product, main, missing_reads, state
+from landing import BY_HAND, SMALL, branch, brief, is_product, main, missing
 
 SONG = "app/src/commonMain/Song.kt"
 
@@ -47,56 +47,124 @@ class LandingTest(unittest.TestCase):
             content = content.replace(old, new)
         self.commit(SONG, content)
 
+    def read(self, verdict, summary="something"):
+        main(["--read", *branch(), verdict, summary])
+
+    def assertLands(self):
+        self.assertEqual(0, main(["--check"]))
+
+    def assertRefused(self):
+        self.assertEqual(1, main(["--check"]))
+
+    def rebase_onto(self, *replacements):
+        self.git("checkout", "-q", "main")
+        self.change(*replacements)
+        self.git("checkout", "-q", "work")
+        self.git("rebase", "-q", "main")
+
     def test_product_code_is_what_a_user_runs(self):
-        for path in (SONG, "app/ios/iosApp/ContentView.swift", "app/web/src/wasmJsMain/resources/index.html", "libs/midi/src/main/c/Midi.c"):
+        for path in (SONG, "app/ios/iosApp/ContentView.swift", "app/web/src/wasmJsMain/resources/index.html",
+                     "data/remote/src/desktopMain/native/windows/View.cpp", "data/remote/src/desktopMain/native/macos/View.m",
+                     "app/android/src/main/AndroidManifest.xml", "app/desktop/proguard-rules.pro"):
             self.assertTrue(is_product(path), path)
         for path in ("a/src/commonTest/SongTest.kt", "tools/screenshots/src/main/Shot.kt", "a/values/strings.xml", "a/CLAUDE.md",
                      "libs/midi/testing/src/commonMain/Fake.kt", ".github/scripts/run.mjs", "a/build.gradle.kts"):
             self.assertFalse(is_product(path), path)
 
-    def test_a_small_change_lands_after_one_clear_read_and_not_after_one_that_found_something(self):
+    def test_a_small_change_lands_once_read_clear(self):
         self.change(("line 5\n", "five\n"))
-        self.assertEqual(1, main(["--check"]))
-        main(["--read", "found", "it breaks"])
-        self.assertEqual(1, main(["--check"]))
-        main(["--read", "clear", "nothing"])
-        self.assertEqual(0, main(["--check"]))
+        self.assertRefused()
+        self.read("clear")
+        self.assertLands()
 
-    def test_a_fix_after_the_read_has_to_be_read_too(self):
+    def test_something_found_blocks_however_many_read_it_clear_until_it_is_fixed_or_answered(self):
         self.change(("line 5\n", "five\n"))
-        main(["--read", "clear", "nothing"])
-        self.change(("five\n", "5\n"))
-        self.assertEqual(1, main(["--check"]))
-        self.assertIn("Since its last read", brief())
+        self.read("found", "loses songs")
+        self.read("clear")
+        self.assertRefused()
+        self.assertIn("loses songs", brief())
+        main(["--answer", "no song is ever there"])
+        self.assertLands()
 
-    def test_a_rebase_keeps_the_read_though_main_changed_the_lines_beside_it(self):
+    def test_a_fix_after_the_reads_is_read_by_one_more(self):
+        self.change(("line 5\n", "five\n" * (SMALL + 1)))
+        self.read("found")
+        self.read("clear")
+        self.change(("five\nline 6\n", "line 6\n"))
+        self.assertRefused()
+        self.read("clear")
+        self.assertLands()
+
+    def test_a_larger_change_takes_two_readers(self):
+        self.change(("line 5\n", "five\n" * (SMALL + 1)))
+        self.read("clear")
+        self.assertRefused()
+        self.read("clear")
+        self.assertLands()
+
+    def test_much_added_to_a_small_change_that_was_read_is_read_by_two(self):
         self.change(("line 5\n", "five\n"))
-        main(["--read", "clear", "nothing"])
+        self.read("clear")
+        self.read("clear")
+        self.change(("line 6\n", "six\n" * (SMALL + 1)))
+        self.read("clear")
+        self.assertRefused()
+
+    def test_a_line_moved_or_a_space_taken_out_after_the_read_is_unread(self):
+        self.change(("line 5\n", ""), ("line 12\n", "line 5\nline 12\n"))
+        self.read("clear")
+        self.change(("line 5\n", ""), ("line 15\n", "line 5\nline 15\n"))
+        self.assertRefused()
+        self.read("clear")
+        self.change(("line 5\n", "line5\n"))
+        self.assertRefused()
+
+    def test_a_read_is_of_the_commit_the_brief_named_not_of_one_made_meanwhile(self):
+        self.change(("line 5\n", "five\n"))
+        named = branch()
+        self.change(("line 6\n", "six\n"))
+        main(["--read", *named, "clear", "nothing"])
+        self.assertRefused()
+
+    def test_reads_outlive_a_rebase_before_and_after_a_fix(self):
+        self.change(("line 9\n", "nine\n" * (SMALL + 1)))
+        self.read("clear")
+        self.read("clear")
+        self.rebase_onto(("line 0\n", "new\nline 0\n"), ("line 13\n", "thirteen\n"))
+        self.assertLands()
+        self.change(("nine\nline 10\n", "line 10\n"))
+        self.rebase_onto(("line 18\n", "eighteen\n"))
+        self.assertRefused()
+        self.read("clear")
+        self.assertLands()
+
+    def test_the_reads_of_another_branch_and_of_a_landed_one_count_for_nothing(self):
+        self.change(("line 5\n", "five\n"))
+        self.read("clear")
         self.git("checkout", "-q", "main")
-        self.change(("line 0\n", "new\nline 0\n"), ("line 7\n", "seven\n"))
-        self.git("checkout", "-q", "work")
-        self.git("rebase", "-q", "main")
-        self.assertEqual(0, main(["--check"]))
+        self.git("merge", "-q", "--ff-only", "work")
+        self.git("checkout", "-q", "-b", "next")
+        self.change(("line 15\n", "fifteen\n"))
+        self.assertRefused()
+        self.git("checkout", "-q", "-b", "other", "main")
+        self.change(("line 10\n", "ten\n"))
+        self.read("clear")
+        self.git("checkout", "-q", "next")
+        self.assertRefused()
 
     def test_tests_texts_and_documentation_land_unread(self):
         self.commit("app/src/commonTest/SongTest.kt", "x\n" * 500)
         self.commit("app/CLAUDE.md", "x\n")
-        self.assertEqual("", state()[2])
-        self.assertEqual(0, main(["--check"]))
+        self.assertLands()
 
-    def test_a_larger_change_takes_two_readers_and_its_fix_one(self):
-        self.assertEqual(2, missing_reads("a", SMALL + 1, [], []))
-        self.assertEqual(1, missing_reads("a", SMALL + 1, ["1"], [("a", "1", "clear"), ("a", "1", "found")]))
-        self.assertEqual(1, missing_reads("b", SMALL + 1, ["1", "2"], [("a", "1", "clear"), ("a", "1", "found")]))
-        self.assertEqual(0, missing_reads("b", SMALL + 1, ["1", "2"], [("a", "1", "clear"), ("a", "1", "found"), ("b", "2", "clear")]))
-        # Another branch's reads are nobody's here.
-        self.assertEqual(2, missing_reads("b", SMALL + 1, ["2"], [("a", "1", "clear"), ("a", "1", "clear")]))
+    def test_what_is_missing_names_how_many_readers_to_start(self):
+        self.assertIn("two fresh agents", missing(SMALL + 1, []))
+        self.assertIn("a fresh agent", missing(SMALL + 1, [(3, "a", "clear", "-"), (3, "a", "found", "-")]))
 
-    def test_the_hook_refuses_a_fast_forward_typed_by_hand_only(self):
-        for command in ("git -C /main merge --ff-only work", "git rebase main && git merge --ff-only work"):
+    def test_the_hook_refuses_the_merge_into_the_main_checkout_only(self):
+        for command in ("git -C /main merge --ff-only work", 'git rebase main && git -C "/a b" merge --ff-only work'):
             self.assertTrue(BY_HAND.search(command), command)
-        for command in (".githooks/land", "git merge-base main HEAD", "git log --grep=ff-only", "git merge work",
-                        "git commit -m 'Never merge --ff-only by hand.'"):
+        for command in (".githooks/land", "git merge --ff-only main", "git -C /main log --grep=ff-only", "grep -r 'merge --ff-only' ."):
             self.assertFalse(BY_HAND.search(command), command)
 
 

@@ -21,8 +21,8 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
 - **Land with `.githooks/land`**, run in the worktree, one design at a time: it rebases, verifies, and fast-forwards
   `main`, and refuses product code that no fresh reader has read as it now stands. Two readers for a change of any size,
   one for a small one, are agents told only to run `.githooks/land --brief` there and do what it says: never your account
-  of the change, which is what they are to doubt. Fix what they find at the design, answer in a message a finding that is
-  wrong, and have the change read again. A second read that still finds something serious in what the first led you to
+  of the change, which is what they are to doubt. Fix what they find at the design, answer a finding that is wrong
+  with `--answer "<why>"`, and have a fix read again. A second read that still finds something serious in what the first led you to
   change means the design is wrong: list every case the feature has and design once. A merge the main checkout's own
   uncommitted files refuse is the user's to resolve: ask. Never push unless asked.
 - **A run of small fixes landed together** (a review's list, a lane) builds once, not once per commit: commit each with
