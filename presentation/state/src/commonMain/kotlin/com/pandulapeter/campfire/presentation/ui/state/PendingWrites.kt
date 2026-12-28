@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateListOf
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.PendingOverrides
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Every value of one view model that waits for its debounce before it is written, so that none can be made that the way
@@ -21,11 +22,14 @@ import kotlinx.coroutines.CoroutineScope
  *
  * @param delayMillis How long a value has to hold still before it is written.
  * @param writePreferences The write a debounced preference saves itself with, `UpdateUserPreferencesUseCase`.
+ * @param storePreferences Writes the preferences whose last write failed, `StoreUserPreferencesUseCase`: tried as the app
+ *   leaves the front ([flushAll]) and comes back to it ([onAppStarted]), as nothing else would until another one changes.
  */
 class PendingWrites(
     private val scope: CoroutineScope,
     val delayMillis: Long,
     private val writePreferences: PreferencesWrite,
+    private val storePreferences: suspend () -> Unit,
 ) {
     private val preferences = mutableListOf<DebouncedPreference<*>>()
     private val overrides = mutableListOf<PendingOverrides<*>>()
@@ -65,9 +69,9 @@ class PendingWrites(
 
     /**
      * Takes the overrides' waiting writes at once, cancelling their debounces, and returns what writes everything that
-     * is waiting: the preferences in one read-modify-write (`DebouncedPreference.flushAll`), then the overrides, and last what
-     * screens hold. For a
-     * scope that is being cancelled, which has to take the overrides before it goes and write them on another.
+     * is waiting: the preferences in one read-modify-write (`DebouncedPreference.flushAll`) and whatever of them an earlier
+     * write could not store, then the overrides, and last what screens hold. For a scope that is being cancelled, which has
+     * to take the overrides before it goes and write them on another.
      */
     fun takeAll(): suspend () -> Unit {
         val waitingOverrides = overrides.map { it.takeWaiting() }
@@ -75,6 +79,7 @@ class PendingWrites(
         val heldWrites = held.toList()
         return {
             DebouncedPreference.flushAll(*preferences.toTypedArray(), write = writePreferences)
+            storePreferences()
             waitingOverrides.forEach { it() }
             waitingWrites.forEach { it() }
             heldWrites.forEach { it.write() }
@@ -83,6 +88,11 @@ class PendingWrites(
 
     /** Writes everything that is waiting, see [takeAll]. */
     suspend fun flushAll() = takeAll()()
+
+    /** Called whenever the app is in sight again (ON_START), where the storage may have the room it lacked. */
+    fun onAppStarted() {
+        scope.launch { storePreferences() }
+    }
 
     private class HeldWrite(val isUnwritten: () -> Boolean, val write: suspend () -> Unit)
 

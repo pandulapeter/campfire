@@ -469,7 +469,7 @@ class ExportControllerTest {
                     storedPreferences = update(storedPreferences)
                 }
             },
-            pendingWrites = PendingWrites(backgroundScope, delayMillis = 0L, writePreferences = { storedPreferences = it(storedPreferences) }),
+            pendingWrites = PendingWrites(backgroundScope, delayMillis = 0L, writePreferences = { storedPreferences = it(storedPreferences) }, storePreferences = {}),
         )
         return Triple(controller, dialogHost, messageSink)
     }

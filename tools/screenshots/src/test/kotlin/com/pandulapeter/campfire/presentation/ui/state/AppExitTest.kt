@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -85,6 +86,26 @@ internal class AppExitTest {
         runOnIdle { viewModel.appExitController.onAppPaused() }
         waitForLibrary { storedPreferences()["fontScale"]?.jsonPrimitive?.float == FONT_SCALE }
         assertWaitingPreferencesWritten(storedPreferences())
+    }
+
+    @Test
+    fun `a preference the storage refused is written as the app leaves the front, and as it comes back`() = runAppTest {
+        listOf<Pair<Boolean, () -> Unit>>(
+            true to { viewModel.appExitController.onAppPaused() },
+            false to { viewModel.pendingWrites.onAppStarted() },
+        ).forEach { (value, tryAgain) ->
+            val document = File(dataDirectory, "preferences/preferences.json")
+            // A folder that holds something cannot be replaced by a file, on any system.
+            document.delete()
+            File(document, "in the way").mkdirs()
+            runOnIdle { viewModel.preferencesController.setPerformanceModeEnabled(value) }
+            waitForLibrary { viewModel.preferencesController.userPreferencesState.value.let { it is DataState.Failure && it.data?.isPerformanceModeEnabled == value } }
+            document.deleteRecursively()
+            runOnIdle { tryAgain() }
+            waitForLibrary { document.isFile }
+            // A default is not written.
+            assertEquals(value, storedPreferences()["isPerformanceModeEnabled"]?.jsonPrimitive?.booleanOrNull ?: false)
+        }
     }
 
     @Test

@@ -30,7 +30,7 @@ class PendingOverridesTest {
 
     private fun TestScope.overrides() = PendingOverrides(
         scope = backgroundScope,
-        pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}),
+        pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}),
         stored = stored,
         name = "tempo",
         write = { place, value ->

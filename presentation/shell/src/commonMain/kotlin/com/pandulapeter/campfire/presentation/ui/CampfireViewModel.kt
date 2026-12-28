@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtCacheSizeUseCas
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncProvidersUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
-import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
+import com.pandulapeter.campfire.domain.api.preferences.StoreUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.library.IsFirstRunUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.LoadSongCreditsUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
@@ -134,7 +134,7 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class CampfireViewModel(
     libraryUseCases: LibraryUseCases,
-    getUserPreferences: GetUserPreferencesUseCase,
+    storeUserPreferences: StoreUserPreferencesUseCase,
     getSyncState: GetSyncStateUseCase,
     getSyncProviders: GetSyncProvidersUseCase,
     isFirstRun: IsFirstRunUseCase,
@@ -184,7 +184,7 @@ class CampfireViewModel(
     internal val messageSink: MessageSink = MessageSink(viewModelScope)
 
     /** Every value waiting for its debounce, which the holders make theirs through it; built before them. */
-    internal val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke)
+    internal val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke, storeUserPreferences::invoke)
 
     /**
      * The tags and languages the song list is narrowed to. Held here and in [savedStateStore] only, so it lasts exactly as
@@ -273,7 +273,7 @@ class CampfireViewModel(
 
     internal val preferencesController: PreferencesController = PreferencesController(
         scope = viewModelScope,
-        getUserPreferences = getUserPreferences,
+        getUserPreferences = libraryUseCases.getUserPreferences,
         updateUserPreferences = updateUserPreferences,
         requestPersistence = ::requestLibraryPersistence,
     )

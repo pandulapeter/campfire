@@ -135,6 +135,7 @@ fun CampfireApp(
     // Coming back to the app on the song list after a stay away opens it again, for the random picks too (RandomPicksDraw).
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         viewModel.metronomeController.onAppStarted()
+        viewModel.pendingWrites.onAppStarted()
         viewModel.randomPicksDraw.onAppStarted(isSongsOnTop = viewModel.navigator.backStack.lastOrNull() == CampfireDestination.Songs)
     }
     val rootPreferences by rememberRootPreferences(viewModel.userPreferences)
