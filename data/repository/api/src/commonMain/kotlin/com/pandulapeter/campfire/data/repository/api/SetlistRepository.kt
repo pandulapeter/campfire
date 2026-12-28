@@ -102,6 +102,9 @@ interface SetlistRepository {
     /** The stored document of one setlist, for exporting it unchanged, whether it decodes or not. Null if it is missing. */
     suspend fun loadSetlistDocument(fileName: String): String?
 
+    /** As [SongRepository.confirmRestored], for the stored [document] of a setlist. */
+    suspend fun confirmRestored(fileName: String, document: String): Boolean
+
     /**
      * Waits for a change to the setlist that is being written, which would otherwise put the file back.
      *

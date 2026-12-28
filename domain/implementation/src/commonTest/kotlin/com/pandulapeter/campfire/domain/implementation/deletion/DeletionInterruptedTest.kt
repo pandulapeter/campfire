@@ -15,13 +15,11 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
 import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
-import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
@@ -145,15 +143,14 @@ class DeletionInterruptedTest {
                 override suspend fun releaseDeletedFiles() = Unit
             },
             songRepository = object : SongRepositoryStub() {
+                override suspend fun confirmRestored(fileName: String, text: String) = fileName in disk.songs
+
                 override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song {
                     disk.write { disk.songs += fileName }
                     return testSong(fileName)
                 }
 
                 override suspend fun adoptImported(songs: Collection<Song>) = Unit
-            },
-            songContentRepository = object : SongContentRepositoryStub() {
-                override suspend fun loadSongContent(fileName: String, useCache: Boolean) = SongContent(fileName = fileName, text = "Words").takeIf { fileName in disk.songs }
             },
             setlistRepository = DiskSetlistRepository(disk),
             userPreferencesRepository = DiskUserPreferencesRepository(disk),
@@ -210,6 +207,8 @@ class DeletionInterruptedTest {
             disk.setlists.values.filter { setlist -> setlist.entries.any { it.songFileName == songFileName } }
 
         override suspend fun loadSetlistDocument(fileName: String) = fileName.takeIf { it in disk.setlists }
+
+        override suspend fun confirmRestored(fileName: String, document: String) = fileName in disk.setlists
 
         override suspend fun parseSetlist(document: String) = ParsedSetlist(disk.setlists.getValue(document), isDated = true)
 

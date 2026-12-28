@@ -200,6 +200,12 @@ internal class SongRepositoryImpl(
 
     override fun importFileName(fallbackTitle: String, text: String) = songLocalSource.importFileName(fallbackTitle, text)
 
+    override suspend fun noteImporting(fileNames: Collection<String>) = libraryFileLock.withLock { songLocalSource.noteCreated(fileNames) }
+
+    override suspend fun confirmRestored(fileName: String, text: String) = libraryFileLock.withLock {
+        (songLocalSource.loadSongContent(fileName)?.text == text).also { isThere -> if (isThere) songLocalSource.noteCreated(listOf(fileName)) }
+    }.also { isThere -> if (isThere) libraryChanges.onLibraryChanged() }
+
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?) = nameMutex.withLock {
         libraryFileLock.withLock {
             songLocalSource.importSong(fileName = fileName, text = text, shouldReplace = shouldReplace, takenNames = takenNames)

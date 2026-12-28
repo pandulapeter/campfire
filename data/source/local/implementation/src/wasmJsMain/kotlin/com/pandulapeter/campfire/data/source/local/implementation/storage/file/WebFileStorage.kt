@@ -13,4 +13,7 @@ import org.koin.core.annotation.Single
 
 /** The app's [FileStorage] on the web: [OpfsFileStorage] at the root of the origin's file system. */
 @Single
-internal class WebFileStorage : FileStorage by OpfsFileStorage(rootSegments = emptyList())
+internal class WebFileStorage : PlatformStorage {
+
+    override val files: FileStorage = OpfsFileStorage(rootSegments = emptyList())
+}

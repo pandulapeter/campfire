@@ -62,6 +62,10 @@ internal class RecordingSongRepository(
 
     override fun importFileName(fallbackTitle: String, text: String): String = throw UnsupportedOperationException()
 
+    override suspend fun noteImporting(fileNames: Collection<String>): Unit = throw UnsupportedOperationException()
+
+    override suspend fun confirmRestored(fileName: String, text: String): Boolean = throw UnsupportedOperationException()
+
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song =
         throw UnsupportedOperationException()
 

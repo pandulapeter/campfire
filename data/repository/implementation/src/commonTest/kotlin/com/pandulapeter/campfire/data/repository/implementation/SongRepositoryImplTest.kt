@@ -40,6 +40,19 @@ import kotlin.test.assertTrue
 class SongRepositoryImplTest {
 
     @Test
+    fun `a song is confirmed as restored only while its file holds the text`() = runTest {
+        val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "restored"))
+        val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+
+        assertFalse(repository.confirmRestored(FILE_NAME, text = "another"))
+        assertFalse(repository.confirmRestored("gone.cho", text = "restored"))
+        assertEquals(emptyList(), localSource.created)
+
+        assertTrue(repository.confirmRestored(FILE_NAME, text = "restored"))
+        assertEquals(listOf(FILE_NAME), localSource.created)
+    }
+
+    @Test
     fun `a guarded save over a file that changed underneath it writes nothing`() = runTest {
         val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "synced"))
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)

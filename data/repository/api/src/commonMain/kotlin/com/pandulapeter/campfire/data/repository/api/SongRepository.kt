@@ -82,6 +82,15 @@ interface SongRepository {
      */
     suspend fun editSongs(fileNames: Collection<String>, edit: (text: String) -> String): EditedSongs
 
+    /** Says that an import is about to write new songs under [fileNames], see `SongLocalSource.noteCreated`. */
+    suspend fun noteImporting(fileNames: Collection<String>)
+
+    /**
+     * Whether the file [fileName] holds exactly [text] already, so that a restore has nothing to write. Sync then takes it
+     * for one the user put back all the same: it may be there only until a run hears of its deletion.
+     */
+    suspend fun confirmRestored(fileName: String, text: String): Boolean
+
     /**
      * Writes an imported song under [fileName] and returns it, suffixing the name until it is free unless
      * [shouldReplace] says otherwise. The cached list is left alone: an import writes many files at once and ends

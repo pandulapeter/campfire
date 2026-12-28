@@ -185,6 +185,8 @@ internal class SongLocalSourceImpl(
         return copyName
     }
 
+    override suspend fun noteCreated(fileNames: Collection<String>) = fileStorage.noteCreated(StorageDirectory.SONGS, fileNames)
+
     override suspend fun deleteSong(fileName: String) = fileStorage.delete(StorageDirectory.SONGS, fileName)
 
     override suspend fun exists(fileName: String) = fileStorage.exists(StorageDirectory.SONGS, fileName)

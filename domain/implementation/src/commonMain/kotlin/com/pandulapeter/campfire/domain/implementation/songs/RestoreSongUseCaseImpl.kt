@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
-import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
@@ -32,7 +31,6 @@ internal class RestoreSongUseCaseImpl(
     private val recentlyDeletedRepository: RecentlyDeletedRepository,
     private val imageRepository: ImageRepository,
     private val songRepository: SongRepository,
-    private val songContentRepository: SongContentRepository,
     private val setlistRepository: SetlistRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val saveWithDraftImages: SaveWithDraftImagesUseCase,
@@ -79,7 +77,7 @@ internal class RestoreSongUseCaseImpl(
 
     /** The name the song is filed under: its own, also where another device's edit or a sync run put the same text back meanwhile. */
     private suspend fun write(song: DeletedSong, text: String): String {
-        if (songContentRepository.loadSongContent(song.fileName, useCache = false)?.text == text) return song.fileName
+        if (songRepository.confirmRestored(song.fileName, text)) return song.fileName
         val restored = songRepository.importSong(fileName = song.fileName, text = text, shouldReplace = false, takenNames = null)
         songRepository.adoptImported(listOf(restored))
         return restored.fileName

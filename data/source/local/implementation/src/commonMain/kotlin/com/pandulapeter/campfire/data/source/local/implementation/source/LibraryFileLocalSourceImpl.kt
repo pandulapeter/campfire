@@ -23,9 +23,8 @@ import com.pandulapeter.campfire.data.source.local.implementation.uniqueName
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import org.koin.core.annotation.Single
 
-@Single
+/** Built in the module over the platform's own files (`PlatformStorage`), since sync's writes are not the user's. */
 internal class LibraryFileLocalSourceImpl(
     private val fileStorage: FileStorage,
 ) : LibraryFileLocalSource {

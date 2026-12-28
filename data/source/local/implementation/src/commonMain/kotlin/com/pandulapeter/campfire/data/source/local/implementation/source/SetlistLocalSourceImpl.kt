@@ -182,6 +182,8 @@ internal class SetlistLocalSourceImpl(
 
     override suspend fun loadSetlistDocument(fileName: String) = fileStorage.readText(StorageDirectory.SETLISTS, fileName)
 
+    override suspend fun noteCreated(fileName: String) = fileStorage.noteCreated(StorageDirectory.SETLISTS, listOf(fileName))
+
     override suspend fun deleteSetlist(fileName: String) = fileStorage.delete(StorageDirectory.SETLISTS, fileName)
 
     private fun today() = Clock.System.todayIn(TimeZone.currentSystemDefault())

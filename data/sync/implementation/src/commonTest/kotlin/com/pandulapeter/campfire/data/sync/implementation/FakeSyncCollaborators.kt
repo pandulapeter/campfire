@@ -257,6 +257,10 @@ internal class RecordingSongRepository(
 
     override fun importFileName(fallbackTitle: String, text: String): String = throw UnsupportedOperationException()
 
+    override suspend fun noteImporting(fileNames: Collection<String>): Unit = throw UnsupportedOperationException()
+
+    override suspend fun confirmRestored(fileName: String, text: String): Boolean = throw UnsupportedOperationException()
+
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song =
         throw UnsupportedOperationException()
 
@@ -325,6 +329,8 @@ internal class RecordingSetlistRepository : SetlistRepository {
     override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean): Setlist = throw UnsupportedOperationException()
 
     override suspend fun loadSetlistFileSizes(): Map<String, Long> = throw UnsupportedOperationException()
+
+    override suspend fun confirmRestored(fileName: String, document: String): Boolean = throw UnsupportedOperationException()
 
     override suspend fun loadSetlistDocument(fileName: String): String? = throw UnsupportedOperationException()
 

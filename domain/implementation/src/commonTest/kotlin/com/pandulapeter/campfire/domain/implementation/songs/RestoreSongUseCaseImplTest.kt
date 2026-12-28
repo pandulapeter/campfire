@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
@@ -22,7 +21,6 @@ import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedReposi
 import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
-import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
@@ -46,6 +44,7 @@ class RestoreSongUseCaseImplTest {
     private var preferences = TEST_PREFERENCES
     private var isStorageFull = false
     private var releases = 0
+    private val confirmed = mutableListOf<String>()
     private val recentlyDeleted = FakeRecentlyDeletedRepository()
     private val deleted = DeletedSong(
         fileName = "a.cho",
@@ -76,6 +75,7 @@ class RestoreSongUseCaseImplTest {
         files["a.cho"] = "Words"
         assertTrue(restoreDeleted())
         assertEquals(mapOf("a.cho" to "Words"), files)
+        assertEquals(listOf("a.cho"), confirmed, "Said to sync as put back, though nothing was written")
         assertEquals(listOf("a.cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
     }
 
@@ -296,6 +296,8 @@ class RestoreSongUseCaseImplTest {
             }
         },
         songRepository = object : SongRepositoryStub() {
+            override suspend fun confirmRestored(fileName: String, text: String) = (files[fileName] == text).also { if (it) confirmed += fileName }
+
             override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song {
                 check(!isStorageFull) { "No room." }
                 val name = if (fileName in files) fileName.replace(".cho", "_(2).cho") else fileName
@@ -304,9 +306,6 @@ class RestoreSongUseCaseImplTest {
             }
 
             override suspend fun adoptImported(songs: Collection<Song>) = Unit
-        },
-        songContentRepository = object : SongContentRepositoryStub() {
-            override suspend fun loadSongContent(fileName: String, useCache: Boolean) = files[fileName]?.let { SongContent(fileName = fileName, text = it) }
         },
         setlistRepository = setlistRepository,
         userPreferencesRepository = object : UserPreferencesRepositoryStub() {

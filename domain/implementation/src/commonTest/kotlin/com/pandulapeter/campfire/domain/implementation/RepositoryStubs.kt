@@ -81,6 +81,8 @@ internal open class SongRepositoryStub : SongRepository {
     override suspend fun saveEditedSong(content: SongContent, startingTextHash: String?): String? = unexpected()
     override suspend fun createSong(title: String, artist: String, text: String): Song = unexpected()
     override fun importFileName(fallbackTitle: String, text: String): String = unexpected()
+    override suspend fun noteImporting(fileNames: Collection<String>): Unit = unexpected()
+    override suspend fun confirmRestored(fileName: String, text: String): Boolean = unexpected()
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song = unexpected()
     override suspend fun adoptImported(songs: Collection<Song>): Unit = unexpected()
     override suspend fun copySongToItsName(song: Song): SongCopy? = unexpected()
@@ -128,6 +130,7 @@ internal open class SetlistRepositoryStub : SetlistRepository {
     override suspend fun adoptImported(setlists: Collection<Setlist>): Unit = unexpected()
     override suspend fun loadSetlistFileSizes(): Map<String, Long> = unexpected()
     override suspend fun loadSetlistDocument(fileName: String): String? = unexpected()
+    override suspend fun confirmRestored(fileName: String, document: String): Boolean = unexpected()
     override suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit): Unit = unexpected()
     override suspend fun deleteAllSetlists(): Unit = unexpected()
 }

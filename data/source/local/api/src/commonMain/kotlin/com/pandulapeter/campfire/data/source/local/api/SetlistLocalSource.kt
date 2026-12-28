@@ -83,5 +83,8 @@ interface SetlistLocalSource {
      */
     suspend fun loadSetlistDocument(fileName: String): String?
 
+    /** Marks the setlist as put here by the user ([CreatedLibraryFiles]), where a restore found it there already. */
+    suspend fun noteCreated(fileName: String)
+
     suspend fun deleteSetlist(fileName: String)
 }

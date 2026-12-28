@@ -109,6 +109,12 @@ interface SongLocalSource {
      */
     suspend fun copySongAsOtherVersion(fileName: String): String?
 
+    /**
+     * Marks the songs of these names as put here by the user ([CreatedLibraryFiles]): ahead of an import writing them, which
+     * then takes one write rather than one a song, or where a restore found its text there already.
+     */
+    suspend fun noteCreated(fileNames: Collection<String>)
+
     suspend fun deleteSong(fileName: String)
 
     suspend fun exists(fileName: String): Boolean

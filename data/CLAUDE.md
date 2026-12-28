@@ -27,6 +27,9 @@ library/files/<sha256 hex>.<ext>       the pictures songs show and the files the
 preferences/preferences.json           UserPreferences; never exported (.bad keeps the last undecodable one)
 preferences/sync-credentials.json      desktop and web; Keystore (sync-credentials.bin) / Keychain on Android / iOS
 preferences/sync-index.json            what sync last saw of both sides, file by file
+preferences/sync-created-files.json    the songs, setlists, and styles the user put where none was, until sync sent them
+                                       (`CreatedLibraryFiles`); only beside an index, in no backup either: a restored
+                                       device meets every file for the first time
 preferences/sync-credentials-forget-pending
 preferences/sync-arriving-from-move    the last connection ended in a move: the next one takes its folder's note as read
 preferences/sync-left-move-notes       the ids of the moved library notes this device left, withdrawn where it returns
@@ -59,7 +62,7 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 The Android/iOS system backup copies `library/` (its songs, setlists, and styles; Android without `library/files/`,
 whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
-credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing
+credentials, the sync index and its marks, the shared links mirror and journal, the editor draft and its pictures, the Backing
 screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`,
 `exports/`, `imports/`, or `followed/`
 (`app/android/src/main/res/xml`; on iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`),

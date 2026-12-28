@@ -27,7 +27,10 @@ import platform.Foundation.NSUserDomainMask
  * which are app state rather than user documents - go to the application support directory, out of the user's way.
  */
 @Single
-internal class IosFileStorage(logger: Logger) : FileStorage by FoundationFileStorage(logger, ::appRootPath)
+internal class IosFileStorage(logger: Logger) : PlatformStorage {
+
+    override val files: FileStorage = FoundationFileStorage(logger, ::appRootPath)
+}
 
 private fun appRootPath(directory: StorageDirectory): String {
     // The covers are the app's own copies of something that can be downloaded again, and the draft's pictures belong to an

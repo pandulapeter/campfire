@@ -106,6 +106,13 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
         return copyName
     }
 
+    /** Every song said to have been put here by the user, in order. */
+    val created = mutableListOf<String>()
+
+    override suspend fun noteCreated(fileNames: Collection<String>) {
+        created += fileNames
+    }
+
     override suspend fun deleteSong(fileName: String) {
         if (fileName == undeletableFileName) throw IllegalStateException("The file is in use.")
         files.remove(fileName)

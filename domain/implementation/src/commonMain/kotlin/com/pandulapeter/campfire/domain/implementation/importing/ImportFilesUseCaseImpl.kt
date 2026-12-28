@@ -190,6 +190,7 @@ internal class ImportFilesUseCaseImpl(
             if (nextSongIndex == 0) {
                 libraryNames = songRepository.loadSongsIfNeeded()?.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
                 takenNames = libraryNames?.toHashSet()
+                noteNewSongs()
             }
             val libraryNames = libraryNames
             val takenNames = takenNames
@@ -280,6 +281,19 @@ internal class ImportFilesUseCaseImpl(
                 if (stagedBytes >= MAX_STAGED_BYTES_PER_HOLD && nextSongIndex < plan.songs.size) return false
             }
             return true
+        }
+
+        /**
+         * Says which songs this import is about to create, before the first of them: sync is told of each file the user puts
+         * into the library, and one by one that is a write a song of a record as long as the import. One written under
+         * another name than planned is told of as it is written.
+         */
+        private suspend fun noteNewSongs() {
+            val created = plan.songs
+                .filterIndexed { index, entry -> action(ImportEntryKey(ImportEntryKey.Kind.SONG, index), entry.status) == Action.WRITE }
+                .map { it.fileName }
+                .filter { LibraryFiles.identityKey(it) !in libraryNames.orEmpty() }
+            if (created.size > 1) songRepository.noteImporting(created)
         }
 
         /** Puts the songs and setlists written since the last call into their lists, in one change each. */

@@ -13,6 +13,10 @@ Skipped or unreadable files are logged to the injected `Logger`.
 
 ## `FileStorage` (the only per-platform part)
 
+- **`MarkingFileStorage`** is the `FileStorage` everything but sync's `LibraryFileLocalSourceImpl` is given: it marks a
+  song, setlist, or style written, moved, or copied to a name nothing held, before the write, so no source can forget
+  to. Sync writes through `PlatformStorage`, unmarked; nothing else may take that one. Pictures and attachments are not
+  marked: their names are their content, and a song naming one already keeps it.
 - **Performance**: saving must not list the directory; on OPFS a listing opens every file, which would make an import
   quadratic. The one exception is sync's write over a downloaded name (`existingSpellingOf`), so a file made meanwhile
   under another spelling is not given a twin; it lists names alone, and a first sync of 3,000 songs measured no slower for

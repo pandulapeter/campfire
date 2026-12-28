@@ -51,7 +51,9 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
   dated it, and the song files one names, read only to keep a planted demo song). False, null, or empty for non-setlist
   bytes.
 - Outside `library/`, never exported, synced, or backed up: `CoverArtLocalSource` (never throws),
-  `SyncCredentialsLocalSource`, `SyncIndexLocalSource` (also the forget-credentials-owed note), `SharedLinksLocalSource`
+  `SyncCredentialsLocalSource`, `SyncIndexLocalSource` (also the forget-credentials-owed note), `CreatedLibraryFiles`
+  (what sync's `run/CreatedFiles` reads; the storage marks, `noteCreated` on the song and setlist sources adding an
+  import's songs in one write and a restore that finds its text there), `SharedLinksLocalSource`
   (mirror and journal, opaque, null only when missing), `EditorDraftLocalSource`, `BackingDraftLocalSource`, and
   `ImportStagingLocalSource` (the launch's cleanup of earlier sessions' staged files; `receiveArchive`, a download's or
   an arriving file's archive (`:data:model`'s `ReceivedArchive`, written front to back or taken whole from a platform's

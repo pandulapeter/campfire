@@ -51,4 +51,28 @@ class RestoreSetlistUseCaseImplTest {
         assertEquals("Another gig", files.getValue("gig.setlist.json").title)
         assertEquals(listOf(testSetlist("gig_(2).setlist.json", title = "Gig", entries = listOf("a.cho"))), listed)
     }
+
+    @Test
+    fun `a setlist that is there already is said to have been put back rather than written`() = runTest {
+        val gig = testSetlist("gig.setlist.json", title = "Gig")
+        val recentlyDeleted = FakeRecentlyDeletedRepository()
+        val confirmed = mutableListOf<Pair<String, String>>()
+        val restore = RestoreSetlistUseCaseImpl(
+            recentlyDeleted,
+            object : SetlistRepositoryStub() {
+                override suspend fun loadSetlistDocument(fileName: String) = "stored"
+
+                override suspend fun parseSetlist(document: String) = ParsedSetlist(gig.copy(fileName = "parsed.setlist.json", size = 0), isDated = true)
+
+                override suspend fun confirmRestored(fileName: String, document: String): Boolean {
+                    confirmed += fileName to document
+                    return true
+                }
+            },
+        )
+
+        restore(recentlyDeleted.addSetlist(gig))
+
+        assertEquals(listOf("gig.setlist.json" to "stored"), confirmed)
+    }
 }

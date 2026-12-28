@@ -277,6 +277,13 @@ interface FileStorage {
      */
     fun pathOf(directory: StorageDirectory, name: String): String
 
+    /**
+     * Says that the user puts the files [names] into [directory]: ahead of writing them, for an import that would otherwise
+     * have each of its songs marked by a write of its own, or where a file is found to hold already what was to be put
+     * back, which no write says. See [MarkingFileStorage], the only one to do anything.
+     */
+    suspend fun noteCreated(directory: StorageDirectory, names: Collection<String>) = Unit
+
     /** Does nothing if the file does not exist. */
     suspend fun delete(directory: StorageDirectory, name: String)
 

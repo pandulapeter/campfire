@@ -165,6 +165,15 @@ internal class SetlistRepositoryImpl(
 
     override suspend fun loadSetlistDocument(fileName: String) = setlistLocalSource.loadSetlistDocument(fileName)
 
+    override suspend fun confirmRestored(fileName: String, document: String) = writing {
+        (setlistLocalSource.loadSetlistDocument(fileName) == document).also { isThere ->
+            if (isThere) {
+                setlistLocalSource.noteCreated(fileName)
+                libraryChanges.onLibraryChanged()
+            }
+        }
+    }
+
     override suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit) = writing {
         latest(fileName)?.let { onBeforeDeletion(it) }
         setlistLocalSource.deleteSetlist(fileName)

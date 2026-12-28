@@ -14,4 +14,7 @@ import org.koin.core.annotation.Single
 
 /** The library and preferences in the folder [desktopDataDirectory] names, which the desktop app keeps its guard and log beside. */
 @Single
-internal class DesktopFileStorage : FileStorage by JvmFileStorage(desktopDataDirectory())
+internal class DesktopFileStorage : PlatformStorage {
+
+    override val files: FileStorage = JvmFileStorage(desktopDataDirectory())
+}

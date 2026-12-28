@@ -136,6 +136,18 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
+    fun `the songs an import creates are announced in one go before the first is written`() = runTest {
+        val songs = FakeSongRepository(mutableMapOf("taken.cho" to "{title: Taken}\nHere\n"))
+        val files = listOf("One", "Two", "Three", "Taken").map { ImportedFile("$it.cho", "{title: $it}\nWords\n".encodeToByteArray()) }
+        val plan = prepare(songs)(files)
+        val choices = ImportChoices(leftOut = setOf(ImportEntryKey(ImportEntryKey.Kind.SONG, plan.songs.indexOfFirst { it.fileName == "three.cho" })))
+
+        ImportFilesUseCaseImpl(songs, FakeSetlistRepository(), Logger.Standard, FakeImageRepository(), importStagingRepository = FakeStaging()).invoke(plan, choices)
+
+        assertEquals(listOf(listOf("one.cho", "two.cho") to 0), songs.noted)
+    }
+
+    @Test
     fun `archives that could not be opened are reported in the result as the review listed them`() = runTest {
         val plan = ImportPlan(skippedFiles = SkippedFile.all(listOf("broken.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE))
 
@@ -1399,7 +1411,13 @@ class ImportFilesUseCaseImplTest {
         val importCalls = mutableListOf<Pair<String, Boolean>>()
         val takenNamesPerCall = mutableListOf<Set<String>?>()
         val adopted = mutableListOf<String>()
+        /** Every announcement of songs to come, with how many were written before it. */
+        val noted = mutableListOf<Pair<List<String>, Int>>()
         var rescanCount = 0
+
+        override suspend fun noteImporting(fileNames: Collection<String>) {
+            noted += fileNames.toList() to importCalls.size
+        }
 
         override suspend fun loadSongsIfNeeded() = files.keys.map { testSong(it) }
 

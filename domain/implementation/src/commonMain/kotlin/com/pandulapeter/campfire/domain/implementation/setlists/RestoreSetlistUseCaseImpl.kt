@@ -41,12 +41,14 @@ internal class RestoreSetlistUseCaseImpl(
 
     /** Whether the very setlist is filed under its name, as where the deletion was cut off before its file went. */
     private suspend fun isInLibrary(setlist: Setlist): Boolean {
+        val document = setlistRepository.loadSetlistDocument(setlist.fileName) ?: return false
         val filed = try {
-            setlistRepository.loadSetlistDocument(setlist.fileName)?.let { setlistRepository.parseSetlist(it) }?.setlist
+            setlistRepository.parseSetlist(document)?.setlist
         } catch (_: NewerSetlistException) {
             null
         }
         // Neither is of the document: a parsed one is named by its title and has no size.
-        return filed?.copy(fileName = setlist.fileName, size = setlist.size) == setlist
+        return filed?.copy(fileName = setlist.fileName, size = setlist.size) == setlist &&
+            setlistRepository.confirmRestored(setlist.fileName, document)
     }
 }

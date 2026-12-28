@@ -30,6 +30,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -443,6 +444,19 @@ class SetlistRepositoryImplTest {
         assertEquals(listOf(listOf("b.cho")), repository.setlists.first().data?.map { setlist -> setlist.entries.map { it.songFileName } })
     }
 
+    @Test
+    fun `a setlist is confirmed as restored only while its file holds the document`() = runTest {
+        val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME)))
+        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+
+        assertFalse(repository.confirmRestored(FILE_NAME, document = "Another"))
+        assertFalse(repository.confirmRestored(SECOND_FILE_NAME, document = "Gig"))
+        assertEquals(emptyList(), localSource.created)
+
+        assertTrue(repository.confirmRestored(FILE_NAME, document = "Gig"))
+        assertEquals(listOf(FILE_NAME), localSource.created)
+    }
+
     /** A setlists directory held in a map, whose writes can be held back until the test lets them through. */
     private class FakeSetlistLocalSource(setlists: List<Setlist>) : SetlistLocalSource {
 
@@ -533,7 +547,14 @@ class SetlistRepositoryImplTest {
 
         override suspend fun loadSetlistFileSizes() = files.mapValues { (_, setlist) -> setlist.size }
 
-        override suspend fun loadSetlistDocument(fileName: String) = throw UnsupportedOperationException()
+        override suspend fun loadSetlistDocument(fileName: String) = files[fileName]?.title
+
+        /** Every setlist said to have been put here by the user, in order. */
+        val created = mutableListOf<String>()
+
+        override suspend fun noteCreated(fileName: String) {
+            created += fileName
+        }
 
         /** A file whose deletion fails, as one held open by another program would on Windows. */
         var undeletableFileName: String? = null

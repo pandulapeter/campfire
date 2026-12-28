@@ -23,4 +23,7 @@ internal class AndroidFileStorage(
     // Provided rather than declared: the context is what the Android app shell hands to Koin as it starts, which no
     // shared module can see.
     @Provided context: Context,
-) : FileStorage by JvmFileStorage(context.applicationContext.filesDir)
+) : PlatformStorage {
+
+    override val files: FileStorage = JvmFileStorage(context.applicationContext.filesDir)
+}
