@@ -75,6 +75,10 @@
         <item quantity="one">%1$d فایل پشتیبانی‌نشده یا نامعتبر</item>
         <item quantity="other">%1$d فایل پشتیبانی‌نشده یا نامعتبر</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d فایل از نسخهٔ جدیدتری از Campfire</item>
+        <item quantity="other">%1$d فایل از نسخهٔ جدیدتری از Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d فایل بزرگ‌تر از حد مجاز وارد کردن</item>
         <item quantity="other">%1$d فایل بزرگ‌تر از حد مجاز وارد کردن</item>
@@ -187,6 +191,10 @@
     <plurals name="import_review_skipped">
         <item quantity="one">%1$d فایل نه آهنگ است و نه فهرست اجرا و وارد نمی‌شود.</item>
         <item quantity="other">%1$d فایل نه آهنگ هستند و نه فهرست اجرا و وارد نمی‌شوند.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">%1$d فایل با نسخهٔ جدیدتری از Campfire ساخته شده است. برای وارد کردنش Campfire را به‌روز کنید.</item>
+        <item quantity="other">%1$d فایل با نسخهٔ جدیدتری از Campfire ساخته شده‌اند. برای وارد کردنشان Campfire را به‌روز کنید.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">%1$d فایل بیش از حد بزرگ است و وارد نمی‌شود.</item>

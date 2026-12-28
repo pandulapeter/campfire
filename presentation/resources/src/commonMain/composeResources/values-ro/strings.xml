@@ -80,6 +80,11 @@
         <item quantity="few">%1$d fișiere neacceptate sau nevalide</item>
         <item quantity="other">%1$d de fișiere neacceptate sau nevalide</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d fișier dintr-o versiune mai nouă de Campfire</item>
+        <item quantity="few">%1$d fișiere dintr-o versiune mai nouă de Campfire</item>
+        <item quantity="other">%1$d de fișiere dintr-o versiune mai nouă de Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d fișier peste limita de mărime a importului</item>
         <item quantity="few">%1$d fișiere peste limita de mărime a importului</item>
@@ -215,6 +220,11 @@
         <item quantity="one">Un fișier nu este nici cântec, nici listă și nu poate fi importat.</item>
         <item quantity="few">%1$d fișiere nu sunt nici cântece, nici liste și nu pot fi importate.</item>
         <item quantity="other">%1$d de fișiere nu sunt nici cântece, nici liste și nu pot fi importate.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Un fișier a fost creat de o versiune mai nouă de Campfire. Actualizează Campfire ca să-l imporți.</item>
+        <item quantity="few">%1$d fișiere au fost create de o versiune mai nouă de Campfire. Actualizează Campfire ca să le imporți.</item>
+        <item quantity="other">%1$d de fișiere au fost create de o versiune mai nouă de Campfire. Actualizează Campfire ca să le imporți.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Un fișier este prea mare și nu poate fi importat.</item>

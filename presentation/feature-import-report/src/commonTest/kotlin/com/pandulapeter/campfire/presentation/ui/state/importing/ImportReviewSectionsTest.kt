@@ -53,6 +53,19 @@ class ImportReviewSectionsTest {
     }
 
     @Test
+    fun `a file of a newer version is listed and counted under a reason of its own`() {
+        val plan = PLAN.copy(skippedFiles = PLAN.skippedFiles + SkippedFile("later.setlist.json", SkippedFile.Reason.NEWER_VERSION))
+
+        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList(), fold)
+
+        assertEquals(listOf("later.setlist.json"), sections.single { it.kind == Kind.NEWER_VERSION }.rows.map { it.fileName })
+        assertEquals(listOf("cover.jpg"), sections.single { it.kind == Kind.SKIPPED }.rows.map { it.fileName })
+        val summary = importReviewSummary(plan, ImportChoices())
+        assertEquals(1, summary.newerVersionCount)
+        assertEquals(1, summary.skippedCount)
+    }
+
+    @Test
     fun `a file that could not be read is listed and counted under a reason of its own`() {
         val plan = PLAN.copy(skippedFiles = PLAN.skippedFiles + SkippedFile("offline.cho", SkippedFile.Reason.UNREADABLE_FILE))
 
@@ -155,6 +168,7 @@ class ImportReviewSectionsTest {
                 alreadyThereCount = 1,
                 leftOutCount = 0,
                 skippedCount = 1,
+                newerVersionCount = 0,
                 oversizedCount = 0,
                 unreadableCount = 0,
                 protectedCount = 0,

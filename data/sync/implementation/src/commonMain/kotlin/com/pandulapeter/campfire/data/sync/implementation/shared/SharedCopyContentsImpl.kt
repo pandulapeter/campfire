@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.source.local.api.ArchiveLocalSource
 import com.pandulapeter.campfire.data.source.local.api.SetlistLocalSource
@@ -28,13 +29,20 @@ internal class SharedCopyContentsImpl(
 ) : SharedCopyContents {
 
     override suspend fun setlistSongFileNames(bytes: ByteArray) =
-        setlistLocalSource.parseSetlist(bytes.decodeToString())?.setlist?.entries?.map { it.songFileName }
+        setlistOf(bytes)?.entries?.map { it.songFileName }
 
     override suspend fun titleOf(kind: SharedLinkKind, fileName: String, bytes: ByteArray) = when (kind) {
-        SharedLinkKind.SETLIST -> setlistLocalSource.parseSetlist(bytes.decodeToString())?.setlist?.title
+        SharedLinkKind.SETLIST -> setlistOf(bytes)?.title
         // Read from the file again rather than parsed from the bytes, since parsing a song is the song source's
         // business; the file is the one just packed, and a title read a moment later only names it.
         SharedLinkKind.SONG -> songLocalSource.loadSong(fileName)?.title
+    }
+
+    /** Null for bytes that are no setlist this version reads, a newer version's among them. */
+    private suspend fun setlistOf(bytes: ByteArray) = try {
+        setlistLocalSource.parseSetlist(bytes.decodeToString())?.setlist
+    } catch (_: NewerSetlistException) {
+        null
     }
 
     override fun libraryFileNamesOf(bytes: ByteArray) = libraryFilesNamedBy(bytes.decodeLibraryText())

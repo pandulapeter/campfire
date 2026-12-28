@@ -21,9 +21,9 @@ import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.data.source.local.api.NewerSetlistException
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toSong
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat

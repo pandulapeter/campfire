@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeStyleRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
@@ -272,6 +273,22 @@ class PrepareImportUseCaseImplTest {
 
         assertEquals(listOf("broken.setlist.json"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertEquals(listOf("gig.setlist.json"), plan.setlists.map { it.sourceFileName })
+    }
+
+    @Test
+    fun `a setlist a newer version wrote is skipped for that and the rest is still planned`() = runTest {
+        val files = listOf("gig", "newer").map { ImportedFile("$it.setlist.json", it.encodeToByteArray()) } + song("one.cho")
+
+        val plan = prepare(
+            parseSetlist = { document ->
+                if (document == "newer") throw NewerSetlistException()
+                ParsedSetlist(testSetlist(fileName = "$document.setlist.json"), isDated = true)
+            },
+        )(files)
+
+        assertEquals(listOf(SkippedFile("newer.setlist.json", SkippedFile.Reason.NEWER_VERSION)), plan.skippedFiles)
+        assertEquals(listOf("gig.setlist.json"), plan.setlists.map { it.sourceFileName })
+        assertEquals(listOf("one.cho"), plan.songs.map { it.sourceFileName })
     }
 
     @Test

@@ -75,6 +75,10 @@
         <item quantity="one">%1$d niet-ondersteund of ongeldig bestand</item>
         <item quantity="other">%1$d niet-ondersteunde of ongeldige bestanden</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d bestand uit een nieuwere versie van Campfire</item>
+        <item quantity="other">%1$d bestanden uit een nieuwere versie van Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d bestand boven de maximale importgrootte</item>
         <item quantity="other">%1$d bestanden boven de maximale importgrootte</item>
@@ -187,6 +191,10 @@
     <plurals name="import_review_skipped">
         <item quantity="one">Eén bestand is geen nummer of setlist en kan niet worden geïmporteerd.</item>
         <item quantity="other">%1$d bestanden zijn geen nummers of setlists en kunnen niet worden geïmporteerd.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Eén bestand is gemaakt met een nieuwere versie van Campfire. Update Campfire om het te importeren.</item>
+        <item quantity="other">%1$d bestanden zijn gemaakt met een nieuwere versie van Campfire. Update Campfire om ze te importeren.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Eén bestand is te groot en kan niet worden geïmporteerd.</item>

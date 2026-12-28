@@ -31,6 +31,7 @@ internal data class ImportReportSection(
         UNPROCESSED,
         LEFT_OUT,
         SKIPPED,
+        NEWER_VERSION,
         OVERSIZED,
         UNREADABLE,
         UNOPENED,
@@ -94,6 +95,7 @@ internal fun importReportSections(
         ImportReportSection(ImportReportSection.Kind.UNPROCESSED, result.unprocessedFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.LEFT_OUT, result.leftOutFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.SKIPPED, result.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).toRows()),
+        ImportReportSection(ImportReportSection.Kind.NEWER_VERSION, result.skippedFiles.namesOf(SkippedFile.Reason.NEWER_VERSION).toRows()),
         ImportReportSection(ImportReportSection.Kind.OVERSIZED, result.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED).toRows()),
         ImportReportSection(
             ImportReportSection.Kind.UNREADABLE,

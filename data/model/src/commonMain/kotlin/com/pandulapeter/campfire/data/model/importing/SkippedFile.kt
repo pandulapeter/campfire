@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.model.importing
 
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
+
 /**
  * A file of an import batch that brings nothing into the library, by [name], and the [reason] the report gives for it.
  * A document read but for some of its pages is one too, named with those (`songbook.pdf#page=3-5`).
@@ -40,6 +42,9 @@ data class SkippedFile(
 
         /** An archive that could not be opened: damaged, cut off as a broken download leaves one, or protected by a password. */
         UNOPENED_ARCHIVE,
+
+        /** A setlist a later version of the app wrote, in a format this one cannot read, see [NewerSetlistException]. */
+        NEWER_VERSION,
     }
 
     companion object {

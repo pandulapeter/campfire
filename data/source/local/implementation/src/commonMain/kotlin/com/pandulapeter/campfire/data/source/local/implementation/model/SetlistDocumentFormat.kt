@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
 import com.pandulapeter.campfire.data.model.JsonBounds
-import com.pandulapeter.campfire.data.source.local.api.NewerSetlistException
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

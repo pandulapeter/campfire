@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.setlists
 
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
@@ -40,7 +41,11 @@ internal class RestoreSetlistUseCaseImpl(
 
     /** Whether the very setlist is filed under its name, as where the deletion was cut off before its file went. */
     private suspend fun isInLibrary(setlist: Setlist): Boolean {
-        val filed = setlistRepository.loadSetlistDocument(setlist.fileName)?.let { setlistRepository.parseSetlist(it) }?.setlist
+        val filed = try {
+            setlistRepository.loadSetlistDocument(setlist.fileName)?.let { setlistRepository.parseSetlist(it) }?.setlist
+        } catch (_: NewerSetlistException) {
+            null
+        }
         // Neither is of the document: a parsed one is named by its title and has no size.
         return filed?.copy(fileName = setlist.fileName, size = setlist.size) == setlist
     }

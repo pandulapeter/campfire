@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
+import com.pandulapeter.campfire.presentation.resources.import_newer_version
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ReportNote
 import androidx.compose.animation.AnimatedContent
@@ -90,6 +91,7 @@ internal fun ImportReviewSummaryCard(
             SummaryText(plainTextResource(Res.string.import_review_left_out_count, summary.leftOutCount.grouped()))
         }
         SummaryNote(Res.plurals.import_review_skipped, summary.skippedCount)
+        SummaryNote(Res.plurals.import_newer_version, summary.newerVersionCount)
         SummaryNote(Res.plurals.import_oversized, summary.oversizedCount)
         SummaryNote(Res.plurals.import_unreadable_documents, summary.unreadableCount)
         SummaryNote(Res.plurals.import_protected_documents, summary.protectedCount)

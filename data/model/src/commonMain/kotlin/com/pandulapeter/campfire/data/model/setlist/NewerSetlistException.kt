@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.data.source.local.api
+package com.pandulapeter.campfire.data.model.setlist
 
 /** A setlist file in a format only a later version of the app knows: nothing this version holds may be written over it. */
 class NewerSetlistException : IllegalArgumentException("The setlist was written by a newer version of Campfire.")

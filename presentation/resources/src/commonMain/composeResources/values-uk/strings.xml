@@ -80,6 +80,11 @@
         <item quantity="few">%1$d непідтримувані або недійсні файли</item>
         <item quantity="other">%1$d непідтримуваних або недійсних файлів</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d файл із новішої версії Campfire</item>
+        <item quantity="few">%1$d файли з новішої версії Campfire</item>
+        <item quantity="other">%1$d файлів із новішої версії Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d файл перевищує ліміт розміру імпорту</item>
         <item quantity="few">%1$d файли перевищують ліміт розміру імпорту</item>
@@ -215,6 +220,11 @@
         <item quantity="one">%1$d файл не є ні піснею, ні сетлистом, тому його не можна імпортувати.</item>
         <item quantity="few">%1$d файли не є ні піснями, ні сетлистами, тому їх не можна імпортувати.</item>
         <item quantity="other">%1$d файлів не є ні піснями, ні сетлистами, тому їх не можна імпортувати.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">%1$d файл створено новішою версією Campfire. Онови Campfire, щоб імпортувати його.</item>
+        <item quantity="few">%1$d файли створено новішою версією Campfire. Онови Campfire, щоб імпортувати їх.</item>
+        <item quantity="other">%1$d файлів створено новішою версією Campfire. Онови Campfire, щоб імпортувати їх.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">%1$d файл завеликий, тому його не можна імпортувати.</item>

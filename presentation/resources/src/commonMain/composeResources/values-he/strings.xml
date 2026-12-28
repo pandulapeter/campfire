@@ -80,6 +80,11 @@
         <item quantity="two">שני קבצים לא נתמכים או לא תקינים</item>
         <item quantity="other">%1$d קבצים לא נתמכים או לא תקינים</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">קובץ אחד מגרסה חדשה יותר של Campfire</item>
+        <item quantity="two">שני קבצים מגרסה חדשה יותר של Campfire</item>
+        <item quantity="other">%1$d קבצים מגרסה חדשה יותר של Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">קובץ אחד חורג ממגבלת הגודל לייבוא</item>
         <item quantity="two">שני קבצים חורגים ממגבלת הגודל לייבוא</item>
@@ -214,6 +219,11 @@
         <item quantity="one">קובץ אחד אינו שיר ואינו סט־ליסט, ולכן אי אפשר לייבא אותו.</item>
         <item quantity="two">שני קבצים אינם שירים ואינם סט־ליסטים, ולכן אי אפשר לייבא אותם.</item>
         <item quantity="other">%1$d קבצים אינם שירים ואינם סט־ליסטים, ולכן אי אפשר לייבא אותם.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">קובץ אחד נוצר בגרסה חדשה יותר של Campfire. כדי לייבא אותו, עדכנו את Campfire.</item>
+        <item quantity="two">שני קבצים נוצרו בגרסה חדשה יותר של Campfire. כדי לייבא אותם, עדכנו את Campfire.</item>
+        <item quantity="other">%1$d קבצים נוצרו בגרסה חדשה יותר של Campfire. כדי לייבא אותם, עדכנו את Campfire.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">קובץ אחד גדול מדי ואי אפשר לייבא אותו.</item>

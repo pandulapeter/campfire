@@ -75,6 +75,10 @@
         <item quantity="one">%1$d μη υποστηριζόμενο ή μη έγκυρο αρχείο</item>
         <item quantity="other">%1$d μη υποστηριζόμενα ή μη έγκυρα αρχεία</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d αρχείο από νεότερη έκδοση του Campfire</item>
+        <item quantity="other">%1$d αρχεία από νεότερη έκδοση του Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d αρχείο πάνω από το όριο μεγέθους της εισαγωγής</item>
         <item quantity="other">%1$d αρχεία πάνω από το όριο μεγέθους της εισαγωγής</item>
@@ -187,6 +191,10 @@
     <plurals name="import_review_skipped">
         <item quantity="one">Ένα αρχείο δεν είναι ούτε τραγούδι ούτε setlist και δεν μπορεί να εισαχθεί.</item>
         <item quantity="other">%1$d αρχεία δεν είναι ούτε τραγούδια ούτε setlist και δεν μπορούν να εισαχθούν.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Ένα αρχείο δημιουργήθηκε με νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να το εισαγάγεις.</item>
+        <item quantity="other">%1$d αρχεία δημιουργήθηκαν με νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να τα εισαγάγεις.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Ένα αρχείο είναι πολύ μεγάλο και δεν μπορεί να εισαχθεί.</item>

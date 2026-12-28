@@ -80,6 +80,11 @@
         <item quantity="few">%1$d nepodporované nebo neplatné soubory</item>
         <item quantity="other">%1$d nepodporovaných nebo neplatných souborů</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d soubor z novější verze Campfire</item>
+        <item quantity="few">%1$d soubory z novější verze Campfire</item>
+        <item quantity="other">%1$d souborů z novější verze Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d soubor přesahuje limit velikosti importu</item>
         <item quantity="few">%1$d soubory přesahují limit velikosti importu</item>
@@ -213,6 +218,11 @@
         <item quantity="one">Jeden soubor není píseň ani setlist a nelze ho importovat.</item>
         <item quantity="few">Nelze importovat %1$d soubory, které nejsou písně ani setlisty.</item>
         <item quantity="other">Nelze importovat %1$d souborů, které nejsou písně ani setlisty.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Jeden soubor vytvořila novější verze Campfire. Pokud ho chceš importovat, aktualizuj Campfire.</item>
+        <item quantity="few">%1$d soubory vytvořila novější verze Campfire. Pokud je chceš importovat, aktualizuj Campfire.</item>
+        <item quantity="other">%1$d souborů vytvořila novější verze Campfire. Pokud je chceš importovat, aktualizuj Campfire.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Jeden soubor je příliš velký a nelze ho importovat.</item>

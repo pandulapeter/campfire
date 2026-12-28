@@ -30,7 +30,8 @@ class ImportReportSectionsTest {
                 importedSongFileNames = listOf("a.cho"),
                 importedSetlistFileNames = emptyList(),
                 skippedFiles = SkippedFile.all(listOf("photo.png"), SkippedFile.Reason.UNSUPPORTED) +
-                    SkippedFile.all(listOf("broken.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE),
+                    SkippedFile.all(listOf("broken.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE) +
+                    SkippedFile.all(listOf("later.setlist.json"), SkippedFile.Reason.NEWER_VERSION),
                 duplicateFileNames = listOf("b.cho"),
                 failure = ImportResult.Failure.OTHER,
                 failedFileNames = listOf("c.txt"),
@@ -39,7 +40,8 @@ class ImportReportSectionsTest {
             songs = listOf(song("a"), song("b")),
             setlists = emptyList(),
         )
-        assertEquals(listOf(Kind.FAILED, Kind.UNPROCESSED, Kind.SKIPPED, Kind.UNOPENED, Kind.SONGS, Kind.DUPLICATES), sections.map { it.kind })
+        assertEquals(listOf(Kind.FAILED, Kind.UNPROCESSED, Kind.SKIPPED, Kind.NEWER_VERSION, Kind.UNOPENED, Kind.SONGS, Kind.DUPLICATES), sections.map { it.kind })
+        assertEquals(listOf("later.setlist.json"), sections.first { it.kind == Kind.NEWER_VERSION }.rows.map { it.fileName })
         assertEquals(listOf("broken.zip"), sections.first { it.kind == Kind.UNOPENED }.rows.map { it.fileName })
     }
 

@@ -75,6 +75,10 @@
         <item quantity="one">%1$d nem támogatott vagy érvénytelen fájl</item>
         <item quantity="other">%1$d nem támogatott vagy érvénytelen fájl</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d fájl a Campfire egy újabb verziójából</item>
+        <item quantity="other">%1$d fájl a Campfire egy újabb verziójából</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d importálási méretkorlátot túllépő fájl</item>
         <item quantity="other">%1$d importálási méretkorlátot túllépő fájl</item>
@@ -187,6 +191,10 @@
     <plurals name="import_review_skipped">
         <item quantity="one">Egy fájl se nem dal, se nem lista, ezt nem lehet importálni.</item>
         <item quantity="other">%1$d fájl se nem dal, se nem lista, ezeket nem lehet importálni.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Egy fájlt a Campfire egy újabb verziója készített. Frissítsd a Campfire-t, hogy importálhasd.</item>
+        <item quantity="other">%1$d fájlt a Campfire egy újabb verziója készített. Frissítsd a Campfire-t, hogy importálhasd őket.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Egy fájl túl nagy, ezt nem lehet importálni.</item>

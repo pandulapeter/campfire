@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
+import com.pandulapeter.campfire.presentation.resources.import_status_newer_version
 import com.pandulapeter.campfire.presentation.ui.components.WarningCard
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ImportFeatureWarning
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ItemWidth
@@ -195,6 +196,7 @@ private val ImportReviewSection.Kind.label: PluralStringResource
         ImportReviewSection.Kind.STYLES -> Res.plurals.import_review_styles
         ImportReviewSection.Kind.DUPLICATES -> Res.plurals.import_status_duplicates
         ImportReviewSection.Kind.SKIPPED -> Res.plurals.import_status_skipped
+        ImportReviewSection.Kind.NEWER_VERSION -> Res.plurals.import_status_newer_version
         ImportReviewSection.Kind.OVERSIZED -> Res.plurals.import_status_oversized
         ImportReviewSection.Kind.UNREADABLE -> Res.plurals.import_status_unreadable
         ImportReviewSection.Kind.UNOPENED -> Res.plurals.import_status_unopened

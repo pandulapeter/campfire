@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.api
 
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
@@ -57,6 +58,8 @@ interface SetlistLocalSource {
      * Parses an exported `*.setlist.json` document. The result carries the file name it would like to have, derived
      * from its title, which [importSetlist] turns into a free one, and today's date where the document names no day of
      * its own, which [ParsedSetlist.isDated] says. Null when the document is not a setlist.
+     *
+     * @throws NewerSetlistException for a setlist in a format only a later version of the app knows.
      */
     suspend fun parseSetlist(document: String): ParsedSetlist?
 

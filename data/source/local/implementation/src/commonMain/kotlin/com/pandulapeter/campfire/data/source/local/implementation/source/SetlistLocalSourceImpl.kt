@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.uniqueName
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.BatchRead
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -158,6 +159,8 @@ internal class SetlistLocalSourceImpl(
         SetlistDocumentFormat.decode(document)
             .takeIf { it.title.isNotBlank() }
             ?.let { ParsedSetlist(setlist = it.toModel(setlistFileName(it.title), size = 0, undatedDay = today()), isDated = it.isDated) }
+    } catch (exception: NewerSetlistException) {
+        throw exception
     } catch (exception: Exception) {
         logger.log("Could not parse an imported setlist: ${exception.message}")
         null

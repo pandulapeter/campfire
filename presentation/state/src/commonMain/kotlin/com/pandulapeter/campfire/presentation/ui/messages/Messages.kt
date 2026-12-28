@@ -393,7 +393,7 @@ private fun importCounts(result: ImportResult) = listOf(
     Res.plurals.import_result_files_restored to result.restoredFileCount,
     Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) && !LibraryFiles.isStyleFileName(it) },
     Res.plurals.import_result_setlists_already_there to result.duplicateFileNames.count(LibraryFiles::isSetlistFileName),
-    Res.plurals.import_result_skipped to result.skippedFiles.count { it.reason == SkippedFile.Reason.UNSUPPORTED || it.reason == SkippedFile.Reason.UNREADABLE_FILE },
+    Res.plurals.import_result_skipped to result.skippedFiles.count { it.reason in PLAINLY_SKIPPED },
     Res.plurals.import_review_images_left_out to result.songsWithFilesLeftOut.sumOf { it.pictureCount },
     Res.plurals.import_review_attachments_left_out to result.songsWithFilesLeftOut.sumOf { it.attachmentCount },
 ).filter { (_, count) -> count > 0 }
@@ -409,3 +409,6 @@ private fun pageLinksSwitchedOffText() = textResource(
     stringResource(Res.string.settings),
     stringResource(Res.string.settings_features),
 )
+
+/** The reasons a file is left out for that [importCounts] counts as skipped. */
+private val PLAINLY_SKIPPED = setOf(SkippedFile.Reason.UNSUPPORTED, SkippedFile.Reason.UNREADABLE_FILE, SkippedFile.Reason.NEWER_VERSION)

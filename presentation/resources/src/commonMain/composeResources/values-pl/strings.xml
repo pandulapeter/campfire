@@ -80,6 +80,11 @@
         <item quantity="few">%1$d nieobsługiwane lub nieprawidłowe pliki</item>
         <item quantity="other">%1$d nieobsługiwanych lub nieprawidłowych plików</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d plik z nowszej wersji Campfire</item>
+        <item quantity="few">%1$d pliki z nowszej wersji Campfire</item>
+        <item quantity="other">%1$d plików z nowszej wersji Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d plik przekracza limit rozmiaru importu</item>
         <item quantity="few">%1$d pliki przekraczają limit rozmiaru importu</item>
@@ -211,6 +216,11 @@
         <item quantity="one">Jeden plik nie jest ani piosenką, ani setlistą i nie można go zaimportować.</item>
         <item quantity="few">%1$d pliki nie są ani piosenkami, ani setlistami i nie można ich zaimportować.</item>
         <item quantity="other">%1$d plików nie jest ani piosenkami, ani setlistami i nie można ich zaimportować.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Jeden plik utworzyła nowsza wersja Campfire. Zaktualizuj Campfire, aby go zaimportować.</item>
+        <item quantity="few">%1$d pliki utworzyła nowsza wersja Campfire. Zaktualizuj Campfire, aby je zaimportować.</item>
+        <item quantity="other">%1$d plików utworzyła nowsza wersja Campfire. Zaktualizuj Campfire, aby je zaimportować.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Jeden plik jest za duży i nie można go zaimportować.</item>

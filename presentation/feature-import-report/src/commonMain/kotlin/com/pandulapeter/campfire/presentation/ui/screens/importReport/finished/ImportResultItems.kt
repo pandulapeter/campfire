@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.finished
 
+import com.pandulapeter.campfire.presentation.resources.import_status_newer_version
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
@@ -200,6 +201,7 @@ private val ImportReportSection.Kind.label: PluralStringResource
         ImportReportSection.Kind.UNPROCESSED -> Res.plurals.import_status_unprocessed
         ImportReportSection.Kind.LEFT_OUT -> Res.plurals.import_status_left_out
         ImportReportSection.Kind.SKIPPED -> Res.plurals.import_status_skipped
+        ImportReportSection.Kind.NEWER_VERSION -> Res.plurals.import_status_newer_version
         ImportReportSection.Kind.OVERSIZED -> Res.plurals.import_status_oversized
         ImportReportSection.Kind.UNREADABLE -> Res.plurals.import_status_unreadable
         ImportReportSection.Kind.UNOPENED -> Res.plurals.import_status_unopened

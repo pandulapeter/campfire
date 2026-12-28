@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.model.library.decodeImportedSongText
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
@@ -406,7 +407,12 @@ internal class PrepareImportUseCaseImpl(
 
     private suspend fun parseSetlists(files: List<IncomingFile>, triage: ImportTriage) = files.mapNotNull { (file, origin) ->
         yield()
-        val parsed = setlistRepository.parseSetlist(file.bytes.decodeLibraryText())
+        val parsed = try {
+            setlistRepository.parseSetlist(file.bytes.decodeLibraryText())
+        } catch (_: NewerSetlistException) {
+            triage.skip(file.name, SkippedFile.Reason.NEWER_VERSION)
+            return@mapNotNull null
+        }
         if (parsed == null) triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
         parsed?.let { SetlistFile(file = file, origin = origin, parsed = it) }
     }

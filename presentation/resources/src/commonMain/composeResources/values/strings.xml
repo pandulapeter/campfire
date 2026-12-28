@@ -75,6 +75,10 @@
         <item quantity="one">%1$d unsupported or invalid file</item>
         <item quantity="other">%1$d unsupported or invalid files</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d file from a newer version of Campfire</item>
+        <item quantity="other">%1$d files from a newer version of Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d file over the import size limit</item>
         <item quantity="other">%1$d files over the import size limit</item>
@@ -187,6 +191,10 @@
     <plurals name="import_review_skipped">
         <item quantity="one">One file is neither a song nor a setlist and cannot be imported.</item>
         <item quantity="other">%1$d files are neither songs nor setlists and cannot be imported.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">One file was made by a newer version of Campfire. Update Campfire to import it.</item>
+        <item quantity="other">%1$d files were made by a newer version of Campfire. Update Campfire to import them.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">One file is too large and cannot be imported.</item>

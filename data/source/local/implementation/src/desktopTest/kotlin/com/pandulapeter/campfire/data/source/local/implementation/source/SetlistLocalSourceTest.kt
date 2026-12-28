@@ -10,9 +10,12 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -118,6 +121,12 @@ class SetlistLocalSourceTest {
         val reread = setlistLocalSource.loadSetlists().single()
         assertTrue(reread.isDated)
         assertEquals(date, reread.setlist.date)
+    }
+
+    @Test
+    fun `a setlist document of a newer version is told apart from one that is no setlist`() = runBlocking {
+        assertFailsWith<NewerSetlistException> { setlistLocalSource.parseSetlist("""{"version":99,"title":"Later"}""") }
+        assertNull(setlistLocalSource.parseSetlist("""{"version":1}"""))
     }
 
     @Test

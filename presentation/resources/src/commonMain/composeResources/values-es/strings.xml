@@ -75,6 +75,10 @@
         <item quantity="one">%1$d archivo no compatible o no válido</item>
         <item quantity="other">%1$d archivos no compatibles o no válidos</item>
     </plurals>
+    <plurals name="import_status_newer_version">
+        <item quantity="one">%1$d archivo de una versión más reciente de Campfire</item>
+        <item quantity="other">%1$d archivos de una versión más reciente de Campfire</item>
+    </plurals>
     <plurals name="import_status_oversized">
         <item quantity="one">%1$d archivo supera el límite de tamaño de importación</item>
         <item quantity="other">%1$d archivos superan el límite de tamaño de importación</item>
@@ -187,6 +191,10 @@
     <plurals name="import_review_skipped">
         <item quantity="one">Un archivo no es ni una canción ni un repertorio y no se puede importar.</item>
         <item quantity="other">%1$d archivos no son ni canciones ni repertorios y no se pueden importar.</item>
+    </plurals>
+    <plurals name="import_newer_version">
+        <item quantity="one">Un archivo se creó con una versión más reciente de Campfire. Actualiza Campfire para importarlo.</item>
+        <item quantity="other">%1$d archivos se crearon con una versión más reciente de Campfire. Actualiza Campfire para importarlos.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Un archivo es demasiado grande y no se puede importar.</item>
