@@ -64,7 +64,8 @@ behaviour named. What is false is fixed or dropped. No trimming, no reading of e
   holds it now (`git blame` on the defect's line: landed from 2026-12-29 on, it passed the gate; before that it is counted
   apart); what was accepted, disproven, and decided; what was not run or read.
 - The line "Last measured" in `.claude/working-style.md`, overwritten: serious defects found in code the gate let through,
-  over the landings it let through since the last sweep. Where it has not fallen, `BRIEF` (`landing.py`) or a generated
+  over the landings it let through since the last sweep. Beside it the median minutes and rounds of a landing (`landing-log`
+  in the git common directory: day, minutes, rounds, branch). Where it has not fallen, `BRIEF` (`landing.py`) or a generated
   test changes, never the wording of a rule.
 - The report, in a few lines: that same measure first, then the fixes, then what was not reached. Do not push.
 

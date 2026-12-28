@@ -25,7 +25,8 @@ makes one impossible to forget, not to forge.
 
 `--brief` prints what a reader is to do, `--read <base> <head> clear|found "<what>"` records it, `--answer "<why>"` is the
 author's to a finding that is wrong, and `--check` exits 1 while something is missing. `--hook` is the Claude Code hook
-before a shell command (.claude/settings.json): it refuses the merge into the main checkout that sessions used to type.
+before a shell command (.claude/settings.json): it refuses the merge into the main checkout that
+sessions used to type, and a build that does not wait for its turn.
 """
 
 import json
@@ -42,14 +43,21 @@ SMALL = 60
 LATEST = 60
 BY_HAND = re.compile(r"""\bgit\s+-C\s+("[^"]*"|\S+)\s+merge\s+--ff-only\s""")
 
+# A build outside the queue: the wrapper where a command starts, after any variables and the like.
+BARE_BUILD = re.compile(r"""(?:^|[;&|(\n"'])\s*(?:(?:\w+=\S*|nohup|time|exec|then|do|!)\s+)*[\w./$~{}-]*\bgradlew(?:\.bat)?(?=\s|$)""")
+# What a command writes to a file is no command.
+HERE_DOCUMENT = re.compile(r"""<<-?\s*(["']?)(\w+)\1.*?^\s*\2$""", re.DOTALL | re.MULTILINE)
+
 BRIEF = """You did not write this change, and it is about to reach users on Android, iOS, macOS, Windows, Linux, and the web.
 Break it: find an input, or a sequence of what a user or the system does, that ends in a wrong outcome.
 
 The change:   git -C {top} diff {base} {head} -- . ':(exclude)*.md'
 The tree:     {top} (read all of every class it changes, their callers, and the nearest CLAUDE.md; edit nothing)
 {earlier}
-Report scenarios only, each with the input or the sequence, the path through the code, the wrong outcome, and whether
-someone loses work, reads something wrong, or is stuck (serious) or not (minor). Report also a second mechanism beside one
+Report scenarios only, each with the input or the sequence, the path through the code, the wrong outcome, and whether it is
+serious: work lost or damaged, a crash, someone stuck, or, for something people plausibly do, an outcome worse than main's
+today. All else is minor: what main does no better, a rare input, and a suggestion or a guess that is off but no worse than
+main's and undone with a tap. Report also a second mechanism beside one
 that did the job, a test that would pass with its defect in place, and a fix or a new kind of input that did not enter
 the generated test of its area. Name what you could not settle by reading.
 
@@ -168,11 +176,17 @@ def record(base, head, verdict, summary):
 
 def main(arguments):
     if arguments[:1] == ["--hook"]:
-        command = (json.load(sys.stdin).get("tool_input") or {}).get("command") or ""
+        command = HERE_DOCUMENT.sub("", (json.load(sys.stdin).get("tool_input") or {}).get("command") or "")
         if BY_HAND.search(command):
             print("Land with .githooks/land, run in the branch's worktree (git rebase main first, if it lacks the script): it "
                   "rebases, checks that a fresh reader has read the product code as it now stands, verifies, and merges "
                   "(commit-messages skill).", file=sys.stderr)
+            return 2
+        if not os.environ.get("CI") and "CAMPFIRE_UNQUEUED=1" not in command and BARE_BUILD.search(command):
+            print("Build with .githooks/gradle <tasks> in place of ./gradlew: it waits for one of the slots all sessions share. "
+                  "While working, build the touched modules and their tests; .githooks/land checks the whole once, and the other "
+                  "platforms are CI's unless the change is theirs. Only what keeps running (:app:desktop:run, the web's "
+                  "development server) goes around the queue: CAMPFIRE_UNQUEUED=1 ./gradlew <task>.", file=sys.stderr)
             return 2
     elif arguments == ["--brief"]:
         print(brief())

@@ -25,8 +25,8 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   - What they find serious is fixed at the design, and the fix read again. A minor finding is fixed only where that takes
     something away or puts it right in place, else named in the report. One you can show wrong is answered with
     `--answer "<why>"`.
-  - A second read that finds something serious in the fix is the moment to stop adding (`working-style.md`, the high-level
-    picture).
+  - A second read that finds something serious in the fix ends the adding: cut the change back to the simplest behaviour
+    that is better than main's and that both reads left standing, name in the report what it does not cover, and land that.
   - A rebase conflict in a `CLAUDE.md` or a `strings.xml` keeps every sentence and key of both sides, never one side whole.
     A merge the main checkout's own uncommitted files refuse is the user's to resolve: ask. Never push unless asked.
 - **Commits landed together** (those of one cause, or of a lane) build once, not once per commit: commit each with

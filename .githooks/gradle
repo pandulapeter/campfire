@@ -1,0 +1,15 @@
+#!/bin/sh
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# ./gradlew once a slot shared by every worktree is free (lib.sh): how sessions build (landing.py's hook refuses the bare
+# wrapper).
+set -e
+cd "$(git rev-parse --show-toplevel)"
+. .githooks/lib.sh
+gradle_queued "$@"
