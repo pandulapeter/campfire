@@ -40,7 +40,7 @@ The rest is that skill's: agents' models, verifying a finding before fixing it, 
 
 - Freeze the commit in a worktree of its own and build the real thing there: the Android release APK (keep its
   mapping), the desktop release app, the web's production build, and the iOS app. Debug builds hide what shrinking
-  breaks and exaggerate what is slow. Fixes go on a second worktree's branch, lanes on branches off it.
+  breaks and exaggerate what is slow. Each lane of fixes is a worktree of its own off `main`.
 - Fix a red CI run first; read why each recent one was red.
 - Look up the open issues of the versions we ship of Compose Multiplatform and its Skiko (JetBrains' YouTrack, project
   CMP), above all for text input on the web: a regression there reaches users however good our code is.
@@ -81,7 +81,6 @@ racing, work repeated per song, per line, or per letter.
 
 ## 4. Land
 
-- Each lane lands by itself through `.githooks/land` (`commit-messages`), whose readers did not write it; ask one of them
-  for the platforms its author did not run. After the last, every platform is built and every suite run.
+- Each lane lands by itself through `.githooks/land` (`commit-messages`), whose readers did not write it. After the last, every platform is built and every suite run.
 - The memory note records what was not reached, and why each serious find was missed before. A cause seen twice changes a
   check or a test, not this list.

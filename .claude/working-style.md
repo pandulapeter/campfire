@@ -69,8 +69,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   no `MANUAL_CHECKS.md`, no per-platform test scripts). Verify what you can (tests, builds, the offscreen renderer, the
   emulator and simulator), automate what pays, and trust the rest. Name a hand check only where only a person or a
   device can tell and a mistake would hurt (data loss, a crash, a store rejection), once, in the reply.
-- **The owner tests less than Claude does**: their silence means a look or a behaviour is wanted, never that it was
-  tried. Plans, roadmap entries, and reports still carry no steps for them to try, hear, or judge ("if the owner finds it
+- **The owner tests less than Claude does**: their silence accepts a look or a behaviour and says nothing of whether it
+  works, which Claude's own tests and runs prove. Plans, roadmap entries, and reports still carry no steps for them to try, hear, or judge ("if the owner finds it
   abrupt"); a plan left with only such lines is finished.
 - **No ignored tests**: a test exposing a real defect gets the defect fixed in its own commit, never an `@Ignore`; if it
   truly cannot be fixed, stop and report.

@@ -253,9 +253,9 @@ wrong or undo it".
 - **Code that rewrites text or files, reads foreign input, or keeps state across layout and gestures is held by a generated
   test** of what the user is promised for every input (`GeneratedSongs`, `SyncSimulationTest`, `RandomWalk`), since most
   serious defects were inputs nobody had thought of an example for. A new kind of input, and the input of every defect
-  fixed there, enters that generator in the same change.
-- **A test never returns early where it cannot run**: it is reported as skipped (`assumeTrue`), or it proves nothing and
-  says it passed.
+  fixed there, enters the area's generator in the same change; where there is none, a new feature adds it, a fix does not.
+- **A test never returns early where it cannot run**, which reports it as passed: `assumeTrue` in a JVM test skips it, and a
+  common test goes into the source set where it can run.
 - Logic is tested in its own module; what only the running app shows (layout, navigation, a sheet over the keyboard)
   gets a UI test in `tools/screenshots` (its `CLAUDE.md`). Don't add another test module or framework.
 - **Tests assert behaviour, not implementation.** Check what a user or a caller could observe — a returned value, a

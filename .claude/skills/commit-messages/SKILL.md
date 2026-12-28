@@ -19,15 +19,19 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   you left), run `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every worktree,
   recording the staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
 - **Land with `.githooks/land`**, run in the worktree, one design at a time: it rebases, verifies, and fast-forwards
-  `main`, and refuses product code that no fresh reader has read as it now stands. Two readers for a change of any size,
-  one for a small one, are agents told only to run `.githooks/land --brief` there and do what it says: never your account
-  of the change, which is what they are to doubt. Fix what they find at the design, answer a finding that is wrong
-  with `--answer "<why>"`, and have a fix read again. A second read that still finds something serious in what the first led you to
-  change means the design is wrong: list every case the feature has and design once. A merge the main checkout's own
-  uncommitted files refuse is the user's to resolve: ask. Never push unless asked.
-- **A run of small fixes landed together** (a review's list, a lane) builds once, not once per commit: commit each with
-  `CAMPFIRE_DEFER_GRADLE=1 git commit -m "…"` (the hook's fast checks still run), then land them, with nothing
-  uncommitted: `land` runs `.githooks/verify --branch` once. A failure is fixed in a commit of its own on top.
+  `main`, and refuses product code that no fresh reader has read as it now stands. It says how many readers are missing
+  (two, or one for up to 60 lines): agents told only to run `.githooks/land --brief` there and do what it says, never your
+  account of the change, which is what they are to doubt.
+  - What they find serious is fixed at the design, and the fix read again. A minor finding is fixed only where that takes
+    something away or puts it right in place, else named in the report. One you can show wrong is answered with
+    `--answer "<why>"`.
+  - A second read that still finds something serious in what the first led you to change means the design is wrong: list
+    every case the feature has and design once.
+  - A rebase conflict in a `CLAUDE.md` or a `strings.xml` keeps every sentence and key of both sides, never one side whole.
+    A merge the main checkout's own uncommitted files refuse is the user's to resolve: ask. Never push unless asked.
+- **Commits landed together** (those of one cause, or of a lane) build once, not once per commit: commit each with
+  `CAMPFIRE_DEFER_GRADLE=1 git commit -m "…"` (the hook's fast checks still run), then land them, with nothing uncommitted.
+  A failure is fixed in a commit of its own on top.
 - **A subagent in a harness-isolated worktree cannot reach the main checkout** (its sandbox refuses `git -C`): it commits,
   rebases on `main`, and reports its branch; the parent lands it and removes the worktree and branch.
 - **Never touch another session's locks**: a `.git/index.lock` or a slot in `.git/gradle-slots` belongs to a running

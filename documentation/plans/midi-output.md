@@ -99,6 +99,7 @@ No screen is built before all of them send.
   allowed everywhere but the web. Only the MIDI page's own button calls it, never `outputs()` or `send`: `DriverCalls`
   gives up on a call after two seconds, so a prompt waited for inside one would read as a system that hangs.
 - No feed of changes: the page and the sheet ask `outputs()` once a second while they are on screen, never otherwise.
+  Nothing to build before step 4.
 - `MidiModule` offers the unsupported ports to `offlineDefinitions` too, and `NoMidiPorts` (`app/di`), a copy of them,
   goes.
 

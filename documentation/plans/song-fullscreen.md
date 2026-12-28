@@ -21,7 +21,7 @@ hooks, and the input's listeners.
 1. **Make the test able to fail.** `SongFullscreenWindowTest.withFullscreen` returns early on Windows, so every test in
    it passes there, in CI's Windows job too, without checking anything. Take the return out, have `isFillingScreen` ask
    on Windows for the screen's whole bounds (it accepts nine tenths of the height, which a taskbar leaves), and open its
-   window with `extendContentIntoTitleBar()`, as the app's. The tests then fail until step 3.
+   window with `extendContentIntoTitleBar()`, as the app's. They are seen failing on Windows, and land with step 3, never red.
 2. **One answer for whether the window fills the screen**: `TitleBarInsets` (through `rememberIsFullscreen`) and the
    title bar's mouse listener (`TitleBar.kt`) ask `WindowState.placement`, which stays floating for a window filled by
    its bounds, so the strip would stay and a press on the song's own strip would drag the window. Both take the
@@ -47,7 +47,7 @@ The song, the page, the scroll, and a playing backing or click are kept. The win
 | Situation | Behaviour |
 |---|---|
 | Entered from a maximized window | Restored, then filled; maximized again on leaving |
-| The audience screen shown on another screen | Fills all the same: `SongFullscreenEffect` asks `canFillMacScreen` on macOS alone |
+| The audience screen shown on another screen | Fills all the same, which it does not today: `SongFullscreenEffect` asks `canFillMacScreen` everywhere but on Linux, and is to ask it on macOS alone |
 | Win + Down, Win + an arrow, or a drag out of it | Leaves the mode, as macOS's green button does |
 | Minimized, Win + D, or Alt + Tab | The mode stays, and the screen is filled again on return |
 | Its screen unplugged, or its resolution or scaling changed | Filled again on the screen it is on now |

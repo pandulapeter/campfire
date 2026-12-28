@@ -145,7 +145,7 @@ blame follows.
 ## Risks
 
 - **Stored formats.** Moved `@Serializable` sealed types need `@SerialName` (the journal's have it); the upgrade
-  tests (`upgrade-5.2.0` to `upgrade-6.0.0`: the index, the credentials, the shared links), read from their new
+  tests (`upgrade-5.2.0` to `upgrade-6.2.0`: the index, the credentials, the shared links), read from their new
   modules, guard the rest.
 - **Test reach.** `TwoDeviceSyncTest` and `SyncSimulationTest` drive Campfire's whole wiring (`TestSyncRepository`,
   `FakeSyncCollaborators` with `SongRepository` and `UserPreferences`), and the plugin checks test configurations too,

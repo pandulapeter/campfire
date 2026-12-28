@@ -10,8 +10,8 @@ already on `main` from an angle no landing had, and its result is first of all a
 serious defects that got past the landing reads**, each with the landing that let it through and the generated test or
 check that now holds it. Many of them mean that the landings are at fault, and that is what to mend, not the sweep.
 
-**When to run:** when the owner asks, after a large feature or a refactor built over several landings, and never as a
-release's check, which is `app-review`'s.
+**When to run:** only when the owner asks, usually after a large feature or refactor built over several landings; never as
+a release's check, which is `app-review`'s.
 
 ## 1. Prepare
 
@@ -42,8 +42,10 @@ release's check, which is `app-review`'s.
   a flag, or a heuristic is accepted instead and noted: of 129 fixes of four sweeps in December 2026, 74 had little or no
   effect for a user, and 25 repaired another fix of the same sweep.
 - The input that showed a defect enters the generated test of its area (`code-style`, Tests).
-- Lanes that share no files may run in worktrees of their own, one agent each, told to use only its own worktree and
-  scratch folder and to commit by path; at most two builds at once (`gradle_queued` in `.githooks/lib.sh`).
+- Lanes that share no files may run in worktrees of their own, one agent each, with a scratch folder of its own, every
+  command starting `cd <worktree> &&`, and `git show --stat HEAD` after each commit: a lane once ran another's scripts and
+  committed into its worktree. At most two builds run at once, which a direct `./gradlew` does not heed; `gradle_queued` in
+  `.githooks/lib.sh` does.
 - One finding, one commit. **Each cause lands by itself through `.githooks/land`**: its readers are the check on the fixes,
   and the sweep has none of its own.
 
@@ -63,7 +65,8 @@ behaviour named. What is false is fixed or dropped. No trimming, no reading of e
 ## 6. Finish
 
 - The memory note `<ordinal>-review.md`: date, range, angle; the serious defects with the landing each got past and what
-  holds it now; what was accepted, disproven, and decided; what was not run or read. Nothing else.
+  holds it now (the commit's hash is in `$(git rev-parse --git-common-dir)/landing-reads` if it was read; what landed before
+  2026-12-29 never was, and is counted apart); what was accepted, disproven, and decided; what was not run or read.
 - The report, in a few lines: that same measure first, then the fixes, then what was not reached. Do not push.
 
 Platform compile checks, where the hooks' desktop build is not enough: `androidMain` `:app:android:compileDebugKotlin`;

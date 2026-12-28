@@ -145,9 +145,9 @@ jobs:
             nothing else links to it); an entry done in part is rewritten to say only what is left, the parts left out
             for the owner named there in a few words.
 
-          - **Before the report, have the work read by someone who did not write it**: one subagent, given only the range
-            `$START..HEAD` (its hash), this checkout, and the words of `BRIEF` in `.github/scripts/landing.py`, never
-            your account of it. Fix what it finds that is serious, at the design, in commits of their own, and have those
+          - **Before the report, have the work read by someone who did not write it**: one subagent, given only
+            `git diff $START HEAD -- . ':(exclude)*.md'` (the hash written out), this checkout, and the first and the
+            "Report scenarios" paragraph of `BRIEF` in `.github/scripts/landing.py`, never your account of the work. Fix what it finds that is serious, at the design, in commits of their own, and have those
             read again. Keep a tenth of the budget for this; a commit whose defect you cannot fix is reverted.
 
           Finally, write a short Markdown report to the file named by the SUMMARY environment variable: the commits
