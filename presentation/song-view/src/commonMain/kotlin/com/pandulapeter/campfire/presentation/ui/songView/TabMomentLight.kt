@@ -31,8 +31,13 @@ internal data class TabLitBar(val system: Int, val bar: Int) : Comparable<TabLit
 }
 
 /**
- * A tab's moment lit: the [moment]th of the [count] of its bar ([TabHeard.moments]), in the heard bar [index] (a repeat
+ * A tab's moment lit: the [moments] heard together of the [count] of its bar ([TabHeard.moments]), in the heard bar [index] (a repeat
  * lights its moments again). Drawn only where the drawn bar has as many: a move to strings the reader lacks may drop one.
  */
 @Immutable
-internal data class TabLitMoment(val bar: TabLitBar, val index: Int, val moment: Int, val count: Int)
+internal data class TabLitMoment(val bar: TabLitBar, val index: Int, val moments: IntRange, val count: Int)
+
+/** What is lit [fraction] of the way through the bar ([TabHeard.momentAt]): every column of the chord heard by then. */
+internal fun TabHeard.litMomentAt(fraction: Float, beatEnd: Float): TabLitMoment? = momentAt(fraction, beatEnd)?.let { last ->
+    TabLitMoment(TabLitBar(system, bar), index, moments.indexOf(moments[last])..last, moments.size)
+}

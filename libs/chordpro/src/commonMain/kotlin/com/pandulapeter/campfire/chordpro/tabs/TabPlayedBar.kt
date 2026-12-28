@@ -55,11 +55,16 @@ public data class TabPlayedBar(
 }
 
 /**
- * The column where at least one fret number of a bar starts, [step] steps of [TabPlayedBar.steps] into the bar (an exact
+ * The fret numbers of a bar played together, starting at [columns] (one, but for a chord whose fret numbers of one and two
+ * digits are aligned to the right, `10` over `-8`), [step] steps of [TabPlayedBar.steps] into the bar (an exact
  * fraction of it), and the notes struck or sounded there. A harmonic or a ghost note alone makes a moment with no notes,
  * since it still stands where the time is read.
  */
-public data class TabMoment(val step: Int, val column: Int, val notes: List<TabNote>)
+public data class TabMoment(val step: Int, val columns: List<Int>, val notes: List<TabNote>) {
+
+    /** The first of its [columns], which its time is read by. */
+    val column: Int get() = columns.first()
+}
 
 /**
  * One note of a [TabMoment]: on the staff line [string] from the top (0 the top line, the highest string), at [fret],

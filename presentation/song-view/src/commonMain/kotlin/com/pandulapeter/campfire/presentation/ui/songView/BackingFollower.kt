@@ -144,7 +144,7 @@ internal class BackingFollower(private val backing: GridBacking) {
                 if (backing.isHeld()) return@collectLatest followed.moment.moveTo(scope, null)
                 val beatEnd = beatEndOf(beat.beatIndex, beat.timeSignature.beats)
                 glideThrough(beat) { fraction ->
-                    followed.moment.moveTo(scope, tab.momentAt(fraction, beatEnd)?.let { TabLitMoment(TabLitBar(tab.system, tab.bar), tab.index, it, tab.moments.size) })
+                    followed.moment.moveTo(scope, tab.litMomentAt(fraction, beatEnd))
                 }
             }
         }

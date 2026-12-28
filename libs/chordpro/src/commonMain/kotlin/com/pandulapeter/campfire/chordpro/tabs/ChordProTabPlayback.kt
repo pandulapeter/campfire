@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
  * - **Bars** are the spans between the columns where every staff line of a system has a bar line, each a bar of the time
  *   signature in force at the tab's first line (4/4 where the song names none). A system with no bar line is one bar,
  *   silent where it is wider than a bar is written and nothing closes it, as is a bar only some strings have a bar line in.
- * - **Moments** are the columns where a fret number starts on any string; the letters between frets are techniques.
+ * - **Moments** are the columns where a fret number starts on any string, fret numbers sharing a column (`10` over `-8`)
+ *   being one, at the first of them; the letters between frets are techniques.
  * - **A bar is read on a lattice** ([TabBarLattice]): even steps of a division the meter offers
  *   ([BackingStyle.resolutionsOf]), from the bar's first or second column, filling it to within one step (or exactly
  *   after a wider pad), every moment on a step; the coarsest that places them all, unless two placements of it disagree,

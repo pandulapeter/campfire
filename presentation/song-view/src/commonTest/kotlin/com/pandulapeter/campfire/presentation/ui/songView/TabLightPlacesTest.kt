@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.model.TabTuning
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBars
+import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -72,6 +73,24 @@ class TabLightPlacesTest {
         assertEquals(2, tab.momentAt(2 / 6f))
         assertEquals(3, tab.momentAt(0.9f))
         assertEquals(null, TabHeard(0, 0, 0, 0, listOf(0.5f)).momentAt(0.2f))
+    }
+
+    @Test
+    fun `every fret of a chord aligned to the right is lit at once - moved up and down too`() {
+        val text = "{time: 4/4}\n{sot}\ne|--------------------------|\nB|--------------------------|\nG|--------------------------|\n" +
+            "D|-12-12-10-12--------------|\nA|-12-12-10-12----12----11--|\nE|-10-10--8-10--------------|\n{eot}"
+        val song = ChordProParser.parse(text)
+        val tab = ChordProTabPlayback.tabsOf(song, player(GUITAR)).single()
+        val heard = SongHeardBar(environment = 0, line = 0, bar = 0, index = 0, isTab = true).let { tabHeardOf(it, tab, isAlone = false)!! }
+        val lit = heard.litMomentAt(2 / 8f, beatEnd = 0.5f)!!
+        listOf(0 to listOf("10", "10", "8"), 2 to listOf("12", "12", "10"), -2 to listOf("8", "8", "6")).forEach { (semitones, expected) ->
+            val lines = ChordProTransposer.transpose(song, semitones).blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Tab>().map { it.text }
+            val drawn = TabDrawnBars.of(lines).single()
+            val row = ChordProTabWrapper.wrapLines(lines, maxColumns = 80).single()
+            assertEquals(lit.count, drawn.moments.size)
+            val frets = lit.moments.flatMap { tabLitFretsOf(row, drawn, it) }.sortedBy { it.line }
+            assertEquals(expected, frets.map { fret -> row[fret.line].text.drop(fret.column).takeWhile(Char::isDigit) }, "Moved by $semitones")
+        }
     }
 
     private fun player(tuning: TabTuning) = TabPlayer(

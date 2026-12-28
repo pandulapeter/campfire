@@ -110,7 +110,7 @@ internal fun DrawScope.drawLitFrets(row: TabRow, top: Float, light: TabRunLight,
     light.light.moment.forEachLit { lit, alpha ->
         val bar = light.barOf(lit.bar)?.takeIf { it.moments.size == lit.count } ?: return@forEachLit
         val tops = row.lines.runningFold(top) { lineTop, line -> lineTop + line.height }
-        tabLitFretsOf(row.source, bar, lit.moment).forEach { fret ->
+        lit.moments.flatMap { tabLitFretsOf(row.source, bar, it) }.forEach { fret ->
             val text = row.lines[fret.line].texts.firstOrNull { it.column == fret.column } ?: return@forEach
             drawText(textLayoutResult = text.layout, color = color, topLeft = Offset(text.x, tops[fret.line] + text.y), alpha = alpha)
         }

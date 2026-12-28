@@ -18,8 +18,10 @@ import com.pandulapeter.campfire.chordpro.tabs.TabSystemBars.lastAtMost
  * lines at [columns], with a note starting at each of [moments] (columns, in order).
  *
  * A run drawn for a reader is moved to their strings, which widens a column and may change a string's line, but keeps
- * every bar line and every moment in order: the bar heard *k* of a system is the bar drawn *k*, and its moment *i* the
- * moment drawn *i*, wherever each is drawn.
+ * every bar line and every moment in order: the bar heard *k* of a system is the bar drawn *k*, and the *i*th column its
+ * moments start at ([TabMoment.columns], one after another) the moment drawn *i*, wherever each is drawn. The fret numbers
+ * of a chord aligned to the right are therefore not one moment here: a move may leave them sharing no column (`10` over
+ * `-8` down to `8-` over `-6`), and the strokes drawn on a tab are kept by the numbers of these moments.
  */
 public data class TabDrawnBar(
     val system: Int,

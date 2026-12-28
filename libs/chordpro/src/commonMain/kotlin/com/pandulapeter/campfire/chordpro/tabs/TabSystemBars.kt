@@ -57,7 +57,8 @@ internal object TabSystemBars {
         var carried: String? = null
         val written = spans.mapIndexed { bar, span ->
             val frets = notes[bar]
-            val placed = TabBarLattice.of(span.width, frets.map { it.column }.toSet(), resolutions)
+            val together = playedTogether(frets)
+            val placed = TabBarLattice.of(span.width, together.map { it.first().columns.first }, resolutions)
             val untimed = if (frets.isEmpty()) null else untimedReasonOf(staff, lastColumns, span, isOnlyBar = spans.size == 1, isPlaced = placed != null)
             val lattice = placed.takeIf { untimed == null }
             val steps = lattice?.steps ?: span.width
@@ -73,8 +74,12 @@ internal object TabSystemBars {
             val moments = if (lattice == null) {
                 emptyList()
             } else {
-                frets.groupBy { it.column }.entries.sortedBy { it.key }.map { (column, sounded) ->
-                    TabMoment(step = lattice.stepOf(column)!!, column = span.first + column, notes = sounded.mapNotNull { it.note })
+                together.map { chord ->
+                    TabMoment(
+                        step = lattice.stepOf(chord.first().columns.first)!!,
+                        columns = chord.map { span.first + it.columns.first }.distinct(),
+                        notes = chord.sortedBy { it.string }.mapNotNull { it.note },
+                    )
                 }
             }
             Written(
@@ -183,8 +188,27 @@ internal object TabSystemBars {
         return high
     }
 
-    /** A fret number in a bar: its column in the bar, and the note it sounds, null for one that sounds nothing. */
-    private class Fret(val column: Int, val note: TabNote?)
+    /** A fret number in a bar: its staff line, its columns in the bar, and the note it sounds, null for one that sounds nothing. */
+    private class Fret(val string: Int, val columns: IntRange, val note: TabNote?)
+
+    /**
+     * [frets] by the moment they are played at, in order: the ones sharing a column, whichever end they are aligned to
+     * (`10` over `8-` or `-8`). All of a moment's share one, so that no two of them are ever on the same string.
+     */
+    private fun playedTogether(frets: List<Fret>): List<List<Fret>> {
+        val moments = mutableListOf<MutableList<Fret>>()
+        var sharedUntil = -1
+        frets.sortedBy { it.columns.first }.forEach { fret ->
+            if (fret.columns.first <= sharedUntil) {
+                moments.last() += fret
+                sharedUntil = minOf(sharedUntil, fret.columns.last)
+            } else {
+                moments += mutableListOf(fret)
+                sharedUntil = fret.columns.last
+            }
+        }
+        return moments
+    }
 
     /** The fret numbers of each of [spans], from every staff line of [system]. */
     private fun notesOf(system: ChordProTabRetuner.StaffSystem, staff: List<String>, start: Int, spans: List<Span>): List<List<Fret>> {
@@ -198,7 +222,7 @@ internal object TabSystemBars {
                 val isSilent = before == HARMONIC || before == GHOST
                 val isLegato = before?.lowercaseChar() in TECHNIQUES && line.getOrNull(range.first - 2).let { it != null && (it.isAsciiDigit || it == GHOST_END) }
                 val note = openStrings?.getOrNull(string)?.takeUnless { isSilent }?.let { TabNote(string = string, fret = fret, pitch = it + fret, isLegato = isLegato) }
-                frets[bar] += Fret(column = range.first - spans[bar].first, note = note)
+                frets[bar] += Fret(string = string, columns = range.first - spans[bar].first..range.last - spans[bar].first, note = note)
             }
         }
         return frets

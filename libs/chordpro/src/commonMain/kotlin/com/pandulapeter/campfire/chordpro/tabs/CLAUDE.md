@@ -39,6 +39,8 @@
   the object's KDoc; **a bar the columns do not settle (`TabBarLattice`) plays no notes** but keeps its length and chords,
   so a sloppy tab is silent rather than wrong. Why is `TabSilence`, the one source of every explanation; the Text pane
   marks only tabs that play (`TabProblems`), the Visual pane's chip explains every one, and song details none.
+- **Fret numbers sharing a column are one moment heard** (`10` over `-8`), but as many as they start at in `TabDrawnBars`:
+  the strokes in song files are numbered by those, and a move may part them, so never merge them there.
 - `{x_campfire_tab: play="false"}` and a style line inside a tab are read into every line of it
   (`ChordProLine.Tab.isPlayed`, `style`) wherever they stand in it, never into the metadata; one outside a tab, or in a
   tab holding no line, says nothing. **A tab plays at its place by default**; `play="false"` leaves it a demonstration,
@@ -48,8 +50,8 @@
   by the parser's count, for its writers and problems.
 - A bar and a moment are named by the source columns as written and the staff lines' indices among the environment's
   lines (blank ones not counted), which the drawing's moves and wraps keep in order: the drawing finds them again by
-  reading its own lines the same way (`TabDrawnBars`, bar *k* of system *s*, moment *i*), and `wrapLines`' rows say the
-  run's line and columns each was cut from (`TabRowLine.columnOf`).
+  reading its own lines the same way (`TabDrawnBars`, bar *k* of system *s*, column *i* of its moments), and `wrapLines`' rows
+  say the run's line and columns each was cut from (`TabRowLine.columnOf`).
 - **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, only where a bar of it sounds
   (`hasReadableBar`, so a sketch takes no time in the order), only where its selector holds for the reader
   (`ChordProConditionals.holds`), read only when a `TabPlayer` is given; every caller whose plays are matched to

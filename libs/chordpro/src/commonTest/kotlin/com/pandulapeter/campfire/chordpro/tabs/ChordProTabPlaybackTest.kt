@@ -111,6 +111,30 @@ class ChordProTabPlaybackTest {
     }
 
     @Test
+    fun `a chord of one and two digit frets is one moment whichever end they are aligned to`() {
+        listOf("-10-10--8-10", "-10-10-8--10", "-10-10-08-10").forEach { low ->
+            val bar = tabsOf("{time: 4/4}\n" + riffOf(low)).single().bars.single()
+            assertEquals(8, bar.steps, low)
+            assertEquals(listOf(0, 1, 2, 3, 5, 7), bar.moments.map { it.step }, low)
+            assertEquals(listOf(10, 10, 8), bar.moments[2].notes.map { it.fret }, low)
+            assertEquals(listOf(3, 4, 5), bar.moments[2].notes.map { it.string }, low)
+        }
+        val aligned = tabsOf("{time: 4/4}\n" + riffOf("-10-10--8-10")).single().bars.single()
+        assertEquals(listOf(9, 10), aligned.moments[2].columns)
+        assertEquals(9, aligned.moments[2].column)
+    }
+
+    @Test
+    fun `fret numbers overlapping in a chain never put two of one string in a moment`() {
+        val bar = tabsOf("{time: 4/4}\n{sot}\ne|12-12-----------|\nB|-10-------------|\nG|--10------------|\nD|----------------|\nA|----------------|\nE|----------------|\n{eot}").single().bars.single()
+        assertTrue(bar.moments.all { moment -> moment.notes.distinctBy { it.string }.size == moment.notes.size })
+    }
+
+    /** The first bar of a riff of fifths, [low] its lowest string's four chords. */
+    private fun riffOf(low: String) = listOf("e", "B", "G").joinToString("\n", prefix = "{sot}\n", postfix = "\n") { "$it|${"-".repeat(26)}|" } +
+        "D|-12-12-10-12--------------|\nA|-12-12-10-12----12----11--|\nE|$low--------------|\n{eot}"
+
+    @Test
     fun `a system with no bar line is one bar`() {
         val tab = tabsOf("{time: 4/4}\n{sot}\ne-0---0---0---0--\nB-1---1---1---1--\n{eot}").single()
         assertEquals(1, tab.bars.size)

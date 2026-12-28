@@ -16,8 +16,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 /**
  * A tab's bar a backing plays, as the page lights it ([TabMomentLight]): the tab [environment], the [bar]th bar of its
  * [system]th system holding a staff (as `TabPlayedBar` names it), its [index] among the tab's heard bars (a repeat
- * heard again is another), and where in the bar each of its notes starts ([moments], fractions of the bar, ascending;
- * none for a bar its columns do not read). [isAlone] where the tab loops alone, its bars none of the song's order.
+ * heard again is another), and where in the bar each column its notes start at is heard ([moments], fractions of the bar,
+ * ascending, the same for the columns of one chord; none for a bar its columns do not read). [isAlone] where the tab loops alone, its bars none of the song's order.
  */
 @Immutable
 data class TabHeard(
@@ -61,7 +61,7 @@ fun tabHeardOf(bar: SongHeardBar?, tab: PlayableTab?, isAlone: Boolean): TabHear
         system = played.system,
         bar = played.bar,
         index = bar.index,
-        moments = played.moments.map { it.step.toFloat() / played.steps.coerceAtLeast(1) },
+        moments = played.moments.flatMap { moment -> moment.columns.map { moment.step.toFloat() / played.steps.coerceAtLeast(1) } },
         isAlone = isAlone,
     )
 }
