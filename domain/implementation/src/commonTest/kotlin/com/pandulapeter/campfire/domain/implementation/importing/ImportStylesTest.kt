@@ -89,13 +89,16 @@ class ImportStylesTest {
     }
 
     @Test
-    fun `a style wanting a library style’s name is still asked about after a copy of that library style`() = runTest {
+    fun `a library style the batch brings back is never offered to be replaced`() = runTest {
         repository.files["folk_strum.style"] = FOLK
         val waltz = styleText("Folk strum", beats = 6)
+        val files = listOf(file("a/mine.style", FOLK), file("b/folk_strum.style", waltz))
 
-        val plan = plan(file("a/folk_strum.style", FOLK), file("b/folk_strum.style", waltz))
-
-        assertEquals(listOf(ImportPlan.Status.IDENTICAL, ImportPlan.Status.CONFLICTING), plan.styles.map { it.status })
+        for (batch in listOf(files, files.reversed())) {
+            repository.files.keys.retainAll(setOf("folk_strum.style"))
+            write(plan(*batch.toTypedArray()), ImportChoices(conflictResolution = ImportConflictResolution.REPLACE))
+            assertEquals(mapOf("folk_strum.style" to FOLK, "folk_strum_2.style" to waltz), repository.files)
+        }
     }
 
     @Test
