@@ -19,11 +19,13 @@ import com.pandulapeter.campfire.presentation.ui.platform.encodeShareInboxManife
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
@@ -37,6 +39,8 @@ import platform.Foundation.create
 import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.timeIntervalSinceNow
 import platform.Foundation.writeToFile
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationState
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNUserNotificationCenter
 
@@ -91,7 +95,16 @@ private suspend fun drain() {
             fileManager.removeItemAtPath("$inboxPath/$name", error = null)
         }
     }
-    names.filterNot { it.endsWith(PARTIAL_SUFFIX) }.forEach { name -> importShare("$inboxPath/$name") }
+    names.filterNot { it.endsWith(PARTIAL_SUFFIX) }.forEach { name ->
+        // The app may have been left while the share before this one was imported: the rest wait for it to come back, which
+        // drains the inbox again. Not "is it active", which it may not be yet while it comes to the front.
+        if (isAppInBackground()) return
+        importShare("$inboxPath/$name")
+    }
+}
+
+private suspend fun isAppInBackground() = withContext(Dispatchers.Main) {
+    UIApplication.sharedApplication.applicationState == UIApplicationState.UIApplicationStateBackground
 }
 
 @OptIn(ExperimentalForeignApi::class)
