@@ -17,7 +17,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 
 - **Quality over speed**: find the cause and fix it there, refactoring or reorganizing the code where that is the right
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
-  that needs longer takes longer, or is reported as not done.
+  that needs longer takes longer, or is reported as not done. The bar is that a review with fresh eyes finds nothing
+  serious in what landed, so a next feature waits until the last one has been read, mended, and landed.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
   delay, or platform switch of ours to hide what Compose does wrong. Read its source and prove the bug is Compose's, find
   the ticket in JetBrains' tracker (YouTrack, project CMP) or prepare one with a standalone reproduction for the owner to
@@ -68,8 +69,9 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   no `MANUAL_CHECKS.md`, no per-platform test scripts). Verify what you can (tests, builds, the offscreen renderer, the
   emulator and simulator), automate what pays, and trust the rest. Name a hand check only where only a person or a
   device can tell and a mistake would hurt (data loss, a crash, a store rejection), once, in the reply.
-- **The owner tests continuously**: plans, roadmap entries, and reports carry no steps for the owner to try, hear, or
-  judge ("if the owner finds it abrupt"); silence means happy. A plan left with only such lines is finished.
+- **The owner tests less than Claude does**: their silence means a look or a behaviour is wanted, never that it was
+  tried. Plans, roadmap entries, and reports still carry no steps for them to try, hear, or judge ("if the owner finds it
+  abrupt"); a plan left with only such lines is finished.
 - **No ignored tests**: a test exposing a real defect gets the defect fixed in its own commit, never an `@Ignore`; if it
   truly cannot be fixed, stop and report.
 - **No scheduled test runs**: every test runs on every push to `main` (a slow one is made faster or split over
@@ -106,10 +108,10 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 
 ## Subagents and tokens
 
-The owner watches token use. Spawn subagents with `model: "opus"` (reviewers, plan writers, challengers, lanes,
-regression reads), `sonnet` or `haiku` for matching text against code and mechanical edits, chosen unasked; keep the
+The owner watches token use, and puts quality before it. Spawn subagents with `model: "opus"` (the readers of a landing,
+reviewers, lanes), `sonnet` or `haiku` for matching text against code and mechanical edits, chosen unasked; keep the
 parent's own reading and probing to what cannot be delegated (spawn area reviewers first, rather than pre-reading their
-area). The `codebase-review` skill applies this to sweeps, whose plans land without a `/code-review` each.
+area). The readers `.githooks/land` asks for are never saved on: they cost minutes, and a sweep's fixes an evening.
 
 ## Settled: do not propose again
 
