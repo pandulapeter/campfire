@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
  * A line of chords is taken for one written over a lyric only where its spacing places them: it is indented, or two of
  * its chords stand two spaces apart or more. `[Am] [G]` above a verse is how an instrumental bar is written, and stays.
  * The lyric under it is a line of words with no chord of its own, outside a tab, a grid, and a delegated environment.
+ * Either is a line written on one line: a chord set into one half of a line going on in the next would part the two.
  *
  * Columns are the editor field's: a tab is one, a cluster as many as its letters (a mark none, a wide character or an
  * emoji two). A chord is never inserted inside a markup tag, a character reference, or a cluster: between a letter and
@@ -85,8 +86,10 @@ public object ChordProChordLinesAbove {
 
     /** The indexes of the [lines] that are chords written over the lyric on the line after them, past its strokes, each with that lyric's. */
     private fun mergeableLines(lines: List<String>): Map<Int, Int> {
-        val scanned = ChordProLineScanner.scan(lines).toList()
-        val isPlain = scanned.map { line -> line.directive == null && !line.isSourceComment && !line.isLiteral && line.raw.isNotBlank() }
+        val isPlain = BooleanArray(lines.size)
+        ChordProLineScanner.read(lines).forEach { line ->
+            isPlain[line.index] = line.writtenLines.size == 1 && line.directive == null && !line.isSourceComment && !line.isLiteral && line.raw.isNotBlank()
+        }
         val chordLines = mutableMapOf<Int, Int>()
         var index = 0
         while (index < lines.size - 1) {
@@ -130,11 +133,15 @@ public object ChordProChordLinesAbove {
         val atoms = ChordProLyricColumns.atoms(trimmed)
         // In a row of brackets and whitespace (isPlacedChordLine), every index is a column.
         val placed = ChordProDirectives.brackets(chords).map { bracket -> ChordProLyricColumns.chordIndex(atoms, bracket.range.first) to "[${bracket.content}]" }
-        val result = StringBuilder(trimmed)
-        // From the last, so that every insertion leaves the indexes of the ones still to be made where they were.
-        placed.asReversed().forEach { (index, chord) ->
-            if (index == null) result.insert(trimmed.length, " $chord") else result.insert(index, chord)
+        var written = 0
+        return buildString {
+            placed.forEach { (index, chord) ->
+                // A bracket the lyric leaves open is one of its words, which the chord would close.
+                append(ChordProTypedWords.withOpenBracketsWritten(trimmed.substring(written, index ?: trimmed.length)))
+                append(if (index == null) " $chord" else chord)
+                written = index ?: trimmed.length
+            }
+            append(trimmed, written, trimmed.length)
         }
-        return result.toString()
     }
 }

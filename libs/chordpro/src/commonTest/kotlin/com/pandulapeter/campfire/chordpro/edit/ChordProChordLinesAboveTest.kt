@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -179,5 +180,19 @@ class ChordProChordLinesAboveTest {
     @Test
     fun `every other byte of the text is kept`() {
         assertEquals("a\r\nHello [G]world\r\nb\r\n", ChordProChordLinesAbove.merged("a\r\n      [G]\r\nHello world\r\nb\r\n"))
+    }
+
+    @Test
+    fun `a lyric going on in the next line or part of the one above keeps its chords above it`() {
+        assertNull(ChordProChordLinesAbove.merged(" [Am]    [G]\nSing \\\n  the rest"))
+        assertNull(ChordProChordLinesAbove.merged("Sing \\\n [Am]    [G]\nthe rest"))
+    }
+
+    @Test
+    fun `a bracket the lyric leaves open stays one of its words`() {
+        val merged = ChordProChordLinesAbove.merged("  [Am]     [G]\na [not closed")!!
+        assertEquals("a [Am]&#91;not close[G]d", merged)
+        val line = ChordProParser.parseLyrics(merged)
+        assertEquals("a [not closed" to listOf("Am", "G"), line.text to line.chords.map { it.name })
     }
 }
