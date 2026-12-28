@@ -27,7 +27,7 @@ internal class SyncRun(
     val lastSyncedAt: Long,
     val onProgress: (SyncProgress) -> Unit,
     val onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
-    /** Returns once the index, naming the deletions about to be sent ([SyncIndexEntry.isDeletionSent]), is on disk. */
+    /** Returns once the index, naming the deletions about to be sent ([SyncIndexEntry.isDeletionSent]), is on disk; throws where it cannot be. */
     val onDeletionsSending: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
     val onLocalFileChanged: suspend (SyncKey) -> Unit,
 ) {

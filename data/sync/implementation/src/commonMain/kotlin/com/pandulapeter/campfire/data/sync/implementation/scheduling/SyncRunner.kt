@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDocumen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -367,11 +368,15 @@ internal class SyncRunner(
         indexWriteJob = scope.launch { indexStore.saveQuietly(document) }
     }
 
-    /** Waits for [document] to be written, in the periodic writer's job, so that a run stopped meanwhile waits for it too. */
+    /**
+     * Waits for [document] to be written, in the periodic writer's job, so that a run stopped meanwhile waits for it too, and
+     * throws where it was refused, which ends the run as any other storage failure does: a deletion sent without its mark on
+     * disk would take the file again once it is put back here.
+     */
     private suspend fun writeIndexNow(document: SyncIndexDocument) {
         indexWriteJob?.join()
         lastIndexWrite = environment.timeSource.markNow()
-        scope.launch { indexStore.saveQuietly(document) }.also { indexWriteJob = it }.join()
+        scope.async { indexStore.save(document) }.also { indexWriteJob = it }.await()
     }
 
     /**

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocumen
 import com.pandulapeter.campfire.data.sync.implementation.index.indexKey
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.havePreferencesFailed
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
@@ -639,6 +640,41 @@ class SyncRepositoryImplTest {
 
         assertEquals(setOf(song(1).path), sentOnDisk)
         assertEquals(setOf(song(2).path, song(3).path), assertNotNull(stateLocalSource.document).entries.keys)
+    }
+
+    @Test
+    fun `a deletion whose mark the storage refuses is not sent and ends the run as a storage failure`() = runTest {
+        val library = (1..3).associate { song(it) to "Song $it".encodeToByteArray() }
+        val stateLocalSource = FakeSyncIndexLocalSource(
+            index = SyncIndexDocument.of(
+                providerId = SyncProviderId.DROPBOX.id,
+                accountId = TEST_ACCOUNT.indexKey(),
+                lastSyncedAt = 1,
+                syncedPreferences = null,
+                syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
+                index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
+            ).encoded(),
+            onSaveIndex = { text ->
+                if (text != null && decodeSyncIndex(text).entries.values.any { it.isDeletionSent }) {
+                    throw LibraryStorageException("Refused", OutOfSpaceException())
+                }
+            },
+        )
+        val provider = FakeSyncProvider(files = library, account = TEST_ACCOUNT)
+        var sent = 0
+        provider.onDelete = { sent++ }
+        val repository = syncRepository(
+            provider = provider,
+            stateLocalSource = stateLocalSource,
+            libraryFileLocalSource = FakeLibraryFileLocalSource(files = library - song(1)),
+        )
+
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        val state = repository.awaitOutcome()
+
+        assertEquals(0, sent)
+        assertEquals(SyncOutcome.Failure(SyncFailureReason.LOCAL_STORAGE_FULL), state.lastOutcome)
     }
 
     @Test
