@@ -217,6 +217,20 @@ class PdfTextExtractorTest {
         assertEquals(2, extracted.size)
         assertEquals("hi", extracted.first().lines.single().spans.joinToString("") { it.text })
         assertTrue(extracted.last().lines.isEmpty())
+        assertEquals(listOf(false, true), extracted.map { it.isUnread })
+    }
+
+    @Test
+    fun `a page whose contents were cut off the end of the file is unread and one without any is empty`() = runTest {
+        val whole = pages("BT /F1 10 Tf 50 700 Td (hi) Tj ET", "BT /F1 10 Tf 50 700 Td (bye) Tj ET")
+        val cut = whole.copyOf(whole.decodeToString().indexOf("7 0 obj"))
+        assertEquals(listOf(false, true), PdfTextExtractor.extract(cut).pages.map { it.isUnread })
+
+        val inArray = whole.decodeToString().replace("/Contents 7 0 R", "/Contents [7 0 R 9 0 R]").encodeToByteArray()
+        assertEquals(listOf(false, true), PdfTextExtractor.extract(inArray).pages.map { it.isUnread })
+
+        val empty = whole.decodeToString().replace("/Contents 7 0 R", "               ").encodeToByteArray()
+        assertEquals(listOf(false, false), PdfTextExtractor.extract(empty).pages.map { it.isUnread })
     }
 
     @Test
@@ -248,9 +262,9 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `a document whose only page is malformed is still unreadable`() = runTest {
+    fun `a document whose only page is malformed is damaged as a whole`() = runTest {
         val bytes = PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (hi) Tj ET").decodeToString().replace("/MediaBox [0 0 612 792]", "/MediaBox [0 0 0 0]")
-        assertFailsWith<IllegalArgumentException> { PdfTextExtractor.extract(bytes.encodeToByteArray()) }
+        assertTrue(assertFails { PdfTextExtractor.extract(bytes.encodeToByteArray()) } !is UnreadableDocumentException)
     }
 
     @Test

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.model.importing
 
 /**
  * A file of an import batch that brings nothing into the library, by [name], and the [reason] the report gives for it.
+ * A document read but for some of its pages is one too, named with those (`songbook.pdf#page=3-5`).
  * One list of these, rather than one list per reason, so that what asks whether anything was skipped asks once.
  */
 data class SkippedFile(

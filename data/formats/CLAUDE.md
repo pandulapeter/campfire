@@ -31,7 +31,8 @@ kept.
   paid for each time), and the syntax budget every object parse of a document shares, the recovery scan's included.
   Bridging spaces are charged to the text budget, so a tiny monospace font cannot pad a page to hundreds of megabytes. A
   budget running out is `PdfLimitException`, not a malformed object.
-- Damage is local: a malformed page, font, or form costs only itself; the document fails only when more than half its
+- Damage is local: a malformed page, font, or form costs only itself, and a page that cannot be read, its contents cut off
+  the file's end too, is named to the user (`ChordSheet.Page.isUnread`); the document fails only when more than half its
   glyphs or pages do. Budgets, a broken page tree, and over 2,000 pages fail it whole (a songbook silently
   losing its tail is worse than one reported unreadable).
 - An encrypted PDF is a `ProtectedDocumentException`, one that opens without a password included (its permissions are not

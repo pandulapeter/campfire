@@ -279,6 +279,7 @@ internal class PrepareImportUseCaseImpl(
         var wholePage: List<String>? = null
         var croppedPage: PageTextCrop.ConvertedPage? = null
         var cutAfterLines: Int? = null
+        var unreadPages: String? = null
         val converted = when {
             isDocument -> {
                 val extracted = try {
@@ -300,6 +301,7 @@ internal class PrepareImportUseCaseImpl(
                     triage.skip(file.name, SkippedFile.Reason.UNREADABLE_DOCUMENT)
                     return emptyList()
                 }
+                unreadPages = extracted.unreadPagesOf(file.name)
                 ChordSheetConverter.convertInSteps(extracted, String::normalizedToNfc, pageScores = { PageDocumentCrop.scoresOf(extracted, pageCropper, logger) }, pause = ::yield)
             }
             file.name.endsWith(LibraryFiles.TEXT_EXTENSION, true) || file.isPlainTextByContent -> if (AbcText.isAbc(original!!)) {
@@ -377,6 +379,7 @@ internal class PrepareImportUseCaseImpl(
             triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
             return emptyList()
         }
+        unreadPages?.let { triage.skip(it, SkippedFile.Reason.UNREADABLE_FILE) }
         return songs
     }
 

@@ -62,7 +62,7 @@ object PdfTextExtractor {
      * is printed: a page short of text can be read as columns, which would cut a running line into parts that no other
      * page's running line matches. [head] and [foot] are the page's highest and lowest row laid out so where they stand inside those margins.
      */
-    internal data class Page(val lines: List<Line>, val height: Double, val edges: List<Line> = emptyList(), val pictureRows: Int = 0, val head: List<Line> = emptyList(), val foot: List<Line> = emptyList()) {
+    internal data class Page(val lines: List<Line>, val height: Double, val edges: List<Line> = emptyList(), val pictureRows: Int = 0, val head: List<Line> = emptyList(), val foot: List<Line> = emptyList(), val isUnread: Boolean = false) {
         /** The last of the lines in type larger than the page's text that open it: its title, under any header set as large. */
         val title: Line? by lazy(LazyThreadSafetyMode.NONE) {
             val sizes = lines.associateWith { line -> line.spans.filter { it.text.isNotBlank() }.map { it.size } }.filterValues { it.isNotEmpty() }
@@ -82,7 +82,7 @@ object PdfTextExtractor {
     /**
      * Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber
      * them, a [ProtectedDocumentException] for an encrypted document, and an [UnreadableDocumentException] for a whole one
-     * with no text to read.
+     * with no text to read. A page that cannot be read is empty and says so ([ChordSheet.Page.isUnread]).
      */
     suspend fun extract(bytes: ByteArray): ChordSheet {
         val file = PdfFile(bytes)
@@ -91,7 +91,6 @@ object PdfTextExtractor {
         val failedFonts = mutableSetOf<PdfDictionary>()
         val visited = mutableSetOf<PdfValue>()
         val budget = PdfContentBudget()
-        var failedPages = 0
 
         // A malformed font costs the text shown in it, which counts as unreadable, and is not built again on every Tf.
         fun font(dictionary: PdfDictionary): PdfFont? {
@@ -106,6 +105,12 @@ object PdfTextExtractor {
                 failedFonts += dictionary
                 null
             }
+        }
+
+        /** The stream [value] names, null for none; one that is not in the file was cut off with its end, and its page is no empty one. */
+        fun contentStream(value: PdfValue?): ByteArray? {
+            if (value == null || file.resolve(value).let { it is PdfKeyword && it.value == "null" }) return null
+            return file.stream(value) ?: error("PDF page contents are missing")
         }
 
         suspend fun readPage(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, crop: List<PdfValue>, rotation: Int): Page {
@@ -125,7 +130,7 @@ object PdfTextExtractor {
             }
             val interpreter = PdfContentInterpreter(file = file, budget = budget, font = ::font, point = ::point)
             val contents = file.resolve(dictionary["Contents"])
-            val streams = if (contents is PdfArray) contents.values.mapNotNull(file::stream) else listOfNotNull(file.stream(contents))
+            val streams = if (contents is PdfArray) contents.values.mapNotNull(::contentStream) else listOfNotNull(contentStream(dictionary["Contents"]))
             val length = streams.sumOf { it.size.toLong() + 1 }
             requireWithinLimit(length <= ImportLimits.MAX_IMPORT_SIZE) { "PDF page content limit" }
             budget.chargeWork(length)
@@ -155,7 +160,7 @@ object PdfTextExtractor {
         }
 
         // A malformed page costs only itself: its slot stays, empty, so that page numbers and the running lines still
-        // count it, and it counts as unreadable, so that a document of one bad page is still unreadable as a whole.
+        // count it and the import can name it, and it counts as unreadable, so that a document of one bad page is still unreadable as a whole.
         // Budgets and encryption are the document's, and the next page would only run into them again.
         suspend fun page(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, crop: List<PdfValue>, rotation: Int) {
             // A songbook whose tail is silently left out is worse than one that is reported as unreadable.
@@ -168,8 +173,8 @@ object PdfTextExtractor {
                 throw exception
             } catch (exception: Exception) {
                 if (file.isEncrypted) throw exception
-                budget.shown++; budget.unreadable++; failedPages++
-                Page(emptyList(), 792.0)
+                budget.shown++; budget.unreadable++
+                Page(emptyList(), 792.0, isUnread = true)
             }
             yield()
         }
@@ -185,10 +190,11 @@ object PdfTextExtractor {
             else for (child in file.array(dictionary["Kids"])) walk(child, resources, box, crop, rotation, depth + 1)
         }
         walk(file.catalog()["Pages"], null, listOf(PdfNumber(0.0), PdfNumber(0.0), PdfNumber(612.0), PdfNumber(792.0)), emptyList(), 0)
+        // Damage, not a scan: said before anything is asked of the text, which the missing pages say nothing about.
+        check(pages.count { it.isUnread } * 2 <= pages.size) { "Most PDF pages are unreadable" }
         // Before the fonts are judged, since a music font often maps its glyphs to nothing.
         if (budget.music * 2 > budget.shown) throw SheetMusicException()
         requireReadable(budget.shown > 0 && budget.unreadable * 2 <= budget.shown) { "PDF has no readable font mapping" }
-        requireReadable(failedPages * 2 <= pages.size) { "Most PDF pages are unreadable" }
         val lines = pages.sumOf { page -> page.lines.count { it.text.isNotBlank() } }
         requireReadable(!PdfPictureRows.isDrawn(pages.sumOf { it.pictureRows }, lines)) { "PDF draws its text as pictures" }
         val laidOut = withSharedMargins(pages)
@@ -212,7 +218,7 @@ object PdfTextExtractor {
                     line === footer
             }
         }
-        return ChordSheet(pages = PdfParagraphs.lines(kept).map(ChordSheet::Page))
+        return ChordSheet(pages = PdfParagraphs.lines(kept).mapIndexed { index, lines -> ChordSheet.Page(lines, isUnread = pages[index].isUnread) })
     }
 
     /**

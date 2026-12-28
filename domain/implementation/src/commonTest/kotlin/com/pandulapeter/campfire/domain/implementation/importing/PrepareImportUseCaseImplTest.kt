@@ -191,6 +191,17 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a document read but for some pages imports the rest and names those pages`() = runTest {
+        val song = ChordSheet.ofPlainText(SHEET).pages.single()
+        val unread = ChordSheet.Page(emptyList(), isUnread = true)
+
+        val plan = prepare(extract = { ChordSheet(pages = listOf(song, unread, unread, song, unread)) })(listOf(ImportedFile("book.pdf", byteArrayOf(1))))
+
+        assertTrue(plan.songs.isNotEmpty())
+        assertEquals(listOf(SkippedFile("book.pdf#page=2-3,5", SkippedFile.Reason.UNREADABLE_FILE)), plan.skippedFiles)
+    }
+
+    @Test
     fun `an archive holding more entries than an import reads is reported as too large and not as one that cannot be opened`() = runTest {
         val staging = FakeStaging()
         val limit = archiveLimitException()
