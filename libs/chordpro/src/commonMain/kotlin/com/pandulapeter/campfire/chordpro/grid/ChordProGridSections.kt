@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
-import kotlin.math.abs
 
 /**
  * A text's grids as the named sections of a chart, read and edited: each a standard labelled `{start_of_grid}`, its
@@ -203,36 +202,25 @@ public object ChordProGridSections {
 
     /**
      * [text] with the grid [environment] moved [offset] places (-1 before the one before it, 2 after the two after it),
-     * the grids it passes each moving one place back towards where it stood: a move is one swap with a neighbour at a
-     * time, so whatever stands between two grids (a blank line, a verse's lyrics) stays where it is. Each takes the
-     * `{tempo}` and `{time}` standing directly before it along, every section playing in the tempo and time signature it
-     * did ([ChordProSectionTimings]). Unchanged where there is no grid that far.
+     * the grids it passes each moving one place back towards where it stood: whatever stands between two grids (a blank
+     * line, a verse's lyrics) stays where it is. Each takes the `{tempo}` and `{time}` standing directly before it along,
+     * every section playing in the tempo and time signature it did ([ChordProSectionTimings]). Unchanged where there is no
+     * grid that far.
      */
     public fun withSectionMoved(text: String, environment: Int, offset: Int): String {
-        val count = GridEnvironmentSpan.spansOf(text).size
-        if (offset == 0 || environment !in 0 until count || environment + offset !in 0 until count) return text
-        val step = if (offset > 0) 1 else -1
-        var moved = text
-        var at = environment
-        repeat(abs(offset)) {
-            moved = withNeighbourSwapped(moved, at, step)
-            at += step
-        }
-        val origins = (0 until count).toMutableList().apply { add(environment + offset, removeAt(environment)) }
-        return ChordProSectionTimings.withTimingsKept(text, moved, origins)
-    }
-
-    private fun withNeighbourSwapped(text: String, environment: Int, step: Int): String {
         val spans = GridEnvironmentSpan.spansOf(text)
-        val moved = spans[environment]
-        val other = spans[environment + step]
-        val (first, second) = if (moved.start < other.start) moved to other else other to moved
-        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), second.end)
-        val firstStart = ChordProSectionTimings.blockStartOf(lines, first)
-        val secondStart = ChordProSectionTimings.blockStartOf(lines, second)
-        val swapped = lines.subList(0, firstStart) + blockOf(lines, second, secondStart) +
-            lines.subList(first.end + 1, secondStart) + blockOf(lines, first, firstStart) + lines.subList(second.end + 1, lines.size)
-        return ChordProLines.joinLines(swapped, text)
+        if (offset == 0 || environment !in spans.indices || environment + offset !in spans.indices) return text
+        val order = spans.indices.toMutableList<Int?>().apply { add(environment + offset, removeAt(environment)) }
+        val passed = minOf(environment, environment + offset)..maxOf(environment, environment + offset)
+        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), spans[passed.last].end)
+        val starts = passed.associateWith { ChordProSectionTimings.blockStartOf(lines, spans[it]) }
+        val moved = lines.subList(0, starts.getValue(passed.first)).toMutableList()
+        passed.forEach { place ->
+            val from = order[place]!!
+            moved += blockOf(lines, spans[from], starts.getValue(from))
+            moved += lines.subList(spans[place].end + 1, starts[place + 1] ?: lines.size)
+        }
+        return ChordProSectionTimings.withTimingsKept(text, ChordProLines.joinLines(moved, text), order)
     }
 
     /**

@@ -355,4 +355,10 @@ class ChordProSongBlocksTest {
             assertEquals(text(*(lines - "One").toTypedArray()), ChordProSongBlocks.withBlockRemoved(text(*lines.toTypedArray()), block = 0))
         }
     }
+
+    @Test
+    fun `a part moved past every other takes time growing with the song’s length`() {
+        fun songOf(blocks: Int) = "{title: Song}\n" + (0 until blocks).joinToString("\n") { "\n{start_of_verse: V$it}\n[G]Words [C]here\n{end_of_verse}" }
+        assertTakesTimeInProportion(wholeSize = 1_024, inputOf = { blocks -> songOf(blocks) to blocks - 1 }) { (song, offset) -> ChordProSongBlocks.withBlockMoved(song, block = 0, offset = offset) }
+    }
 }

@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMMENT
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
-import kotlin.math.abs
 
 /**
  * A song's parts as its text writes them ([SongBlock]), read and edited whole: moved past their neighbours, copied,
@@ -207,17 +206,26 @@ public object ChordProSongBlocks {
 
     /** [text] with the block [block] moved [offset] places (-1 before the one before it, 2 after the two after it). */
     public fun withBlockMoved(text: String, block: Int, offset: Int): String {
-        val count = blocksOf(text).size
-        if (offset == 0 || block !in 0 until count || block + offset !in 0 until count) return text
-        val step = if (offset > 0) 1 else -1
-        var moved = text
-        var at = block
-        repeat(abs(offset)) {
-            moved = withNeighbourSwapped(moved, at, step)
-            at += step
+        val blocks = blocksOf(text)
+        if (offset == 0 || block !in blocks.indices || block + offset !in blocks.indices) return text
+        val order = blocks.indices.toMutableList<Int?>().apply { add(block + offset, removeAt(block)) }
+        val placed = order.map { blocks[it!!] }
+        val passed = minOf(block, block + offset)..maxOf(block, block + offset)
+        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), blocks[passed.last].lastLine)
+        val moved = lines.subList(0, blocks[passed.first].leadLine).toMutableList()
+        passed.forEach { place ->
+            val here = placed[place]
+            // A blank line keeps a part running on from taking in what now follows it.
+            if (placed.getOrNull(place - 1)?.let(::runsOn) == true && runsOn(here) && moved.lastOrNull()?.isNotBlank() == true) moved += ""
+            moved += linesOf(lines, here, here.leadLine)
+            // What stands between two parts stays where it is, whichever parts it is between now.
+            val between = lines.subList(blocks[place].lastLine + 1, blocks.getOrNull(place + 1)?.leadLine ?: lines.size)
+            val next = between.firstOrNull() ?: placed.getOrNull(place + 1)?.let { lines[it.leadLine] }
+            if (runsOn(here) && next?.isNotBlank() == true) moved += ""
+            moved += between
         }
-        val origins = (0 until count).toMutableList().apply { add(block + offset, removeAt(block)) }
-        return ChordProBlockTimings.withTimingsKept(text, moved, origins)
+        blocks.getOrNull(passed.last + 1)?.let { moved += lines.subList(it.leadLine, lines.size) }
+        return ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(moved, text), order)
     }
 
     /** [text] with a copy of the block [block] right after it, a blank line between them. */
@@ -324,39 +332,11 @@ public object ChordProSongBlocks {
     }
 
     /**
-     * [text] with the block [block] and the one [step] from it swapped, every block they stand beside kept a block of its
-     * own (a blank line put where a part running on would take in the one now after it); [text] where either is missing,
-     * as after an edit that changed how many blocks there are.
-     */
-    private fun withNeighbourSwapped(text: String, block: Int, step: Int): String {
-        val blocks = blocksOf(text)
-        val index = minOf(block, block + step)
-        val first = blocks.getOrNull(index) ?: return text
-        val second = blocks.getOrNull(index + 1) ?: return text
-        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), second.lastLine)
-        val before = lines.subList(0, first.leadLine)
-        val between = lines.subList(first.lastLine + 1, second.leadLine)
-        val after = lines.subList(second.lastLine + 1, lines.size)
-        val isBeforeRunningOn = blocks.getOrNull(index - 1)?.let(::runsOn) == true && runsOn(second) && before.lastOrNull()?.isNotBlank() == true
-        val swapped = before + (if (isBeforeRunningOn) listOf("") else emptyList()) +
-            apart(second, linesOf(lines, second, second.leadLine), between.ifEmpty { lines.subList(first.leadLine, first.lastLine + 1) }) +
-            between + apart(first, linesOf(lines, first, first.leadLine), after) + after
-        return ChordProLines.joinLines(swapped, text)
-    }
-
-    /**
      * Whether [block] takes in a line written directly after it, or may be taken in by one running on before it: a paragraph,
      * a Campfire 3 heading, and a grid or tab outside a section (which opens a paragraph of its own), never an environment
      * nor a recall.
      */
     private fun runsOn(block: SongBlock) = block.environment == null && block.recall == null
-
-    /**
-     * [moved], the lines of [block], with a blank line after it where it [runsOn] and [next] (what now follows it) starts
-     * with a line that is not blank.
-     */
-    private fun apart(block: SongBlock, moved: List<String>, next: List<String>): List<String> =
-        if (runsOn(block) && next.firstOrNull()?.isNotBlank() == true) moved + "" else moved
 
     /**
      * The lines of [block] from [start], closed by its `{end_of_…}` where it was left open: placed before other lines, an
