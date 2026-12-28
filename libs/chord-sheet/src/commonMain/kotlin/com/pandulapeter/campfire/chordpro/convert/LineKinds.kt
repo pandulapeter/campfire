@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
+import kotlin.math.roundToInt
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
 internal enum class LineKind {
@@ -219,8 +220,8 @@ internal object LineKinds {
 
     /**
      * A detail in the song's header or on a line known to hold one ([Rendered.isDetail]), a copyright or CCLI line anywhere, or a credit of its composer or lyricist ending it
-     * ([isFooterCredit]); any other detail past the header is as likely sung, and so is a name or a value with no label
-     * right under a chord row ([isSungDetail]).
+     * ([isFooterCredit]); any other detail past the header is as likely sung, and one or two are under a chord row in the header
+     * too ([isSungDetail]).
      */
     private fun metadata(context: Context, index: Int): Evidence? {
         val metadata = context.lines[index].metadata
@@ -234,15 +235,38 @@ internal object LineKinds {
     }
 
     /**
-     * Whether a line that reads as a detail is sung under its chord row: a name behind its label (`Singer: green river`), which
-     * may cue who sings it, or a value with no label at all. A labelled capo, key, tempo, or time is a detail there too.
+     * Whether a line that reads as a detail is sung under its chord row: a cue naming who sings it (`Singer: green river`) or
+     * a sentence with a capo in it ([ChordSheetDetailValues.isCapoSentence]), where the row is one set over it ([isSetOver]).
+     * An intro or a list of the song's chords stands over the header's lines too.
      */
     private fun isSungDetail(context: Context, index: Int): Boolean {
         val line = context.lines[index]
-        return !line.isDetail && isSungUnderRow(context, index) && (line.metadata?.first in nameFields || ChordSheetMetadata.metadata(line.text, mayBeUnlabelled = false) == null)
+        val isCue = line.metadata?.first == "artist" && line.text.substringBefore(':').trim().lowercase() in singerLabels
+        val isSentence = line.metadata?.first == "capo" && ChordSheetDetailValues.isCapoSentence(line.text)
+        return (isCue || isSentence) && !line.isDetail && isSungUnderRow(context, index) && isSetOver(context, index)
     }
 
-    private val nameFields = setOf("artist", "composer", "lyricist", "title", "album", ChordSheetMetadata.CREDIT, ChordSheetMetadata.WRITERS)
+    /**
+     * Whether the row over the line at [index] is set over its words: another row and its lyric follow the line at once, or
+     * the row's chords stand within the line, far apart and not all as far, as a list of chords is typed.
+     */
+    private fun isSetOver(context: Context, index: Int): Boolean {
+        val sung = context.lines.getOrNull(index + 2)?.takeIf { context.candidates[index + 2] == null && LineFeatures.isSung(it.text) }
+        if (sung != null && context.candidates[index + 1] != null) return true
+        val (row, line) = context.lines[index - 1] to context.lines[index]
+        val words = tokens(line.text)
+        val (start, end) = line.positions[words.first().index] to line.positions[words.last().end - 1]
+        val advance = (end - start) / maxOf(1, words.last().end - 1 - words.first().index)
+        val chords = context.candidates[index - 1].orEmpty().filter { rowChord(it.text) }
+        val gaps = chords.zipWithNext { a, b -> ((row.positions[b.index] - row.positions[a.end - 1]) / advance).roundToInt() }
+        return row.positions[chords.last().index] <= end && gaps.any { it > CLOSEST_COLUMNS } && (gaps.size == 1 || gaps.distinct().size > 1)
+    }
+
+    /** How many letters' widths apart two chords of a row stand at most where the row is as likely a list of them. */
+    private const val CLOSEST_COLUMNS = 3
+
+    /** The labels of an artist that say who sings a line as well. */
+    private val singerLabels = setOf("singer", "singers", "singer(s)", "performer")
 
     /**
      * A composer's or lyricist's credit labelled with a colon (`Composição: Someone`, which Cifra Club prints under every

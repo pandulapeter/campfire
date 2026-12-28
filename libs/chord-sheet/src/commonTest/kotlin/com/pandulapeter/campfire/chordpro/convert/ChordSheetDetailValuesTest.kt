@@ -130,19 +130,34 @@ class ChordSheetDetailValuesTest {
     }
 
     @Test
-    fun `a name or a value with no label right under a chord row is sung`() {
-        for (line in listOf("Singer: green river stone", "Singers: paper lantern hill", "Writer: silver button box", "capo green on river 3 stone", "= 60")) {
-            val song = songUnderRow(line)
-            assertEquals("Green River Stone\n\n$line", song.replace("{title: Green River Stone}", "Green River Stone").replace(Regex("\\[[^\\]]*]"), "").trimEnd(), song)
+    fun `a singer’s cue or a sentence with a capo is sung under the row set over it`() {
+        for (line in listOf("Singer: green river stone", "Singers: paper lantern hill", "Performer: silver button box", "capo green on river 3 stone")) {
+            assertSung(line, "G    C\n$line")
+            assertSung(line, "G  C\n$line\nG       D\nyellow window by the door")
+            assertSung(line, "G    C\n$line\nG       D")
         }
     }
 
     @Test
-    fun `a labelled capo or tempo right under a chord row is a detail`() {
-        assertTrue("{capo: 3}" in songUnderRow("Capo: 3"))
-        assertTrue("{capo: 3}" in songUnderRow("Capo 3"))
-        assertTrue("{tempo: 92}" in songUnderRow("Tempo: 92"))
+    fun `a detail right under a chord row stays one`() {
+        val details = mapOf(
+            "120 bpm" to "{tempo: 120}", "\u2669 = 120" to "{tempo: 120}", "= 120" to "{tempo: 120}", "Tempo: 92" to "{tempo: 92}",
+            "Capo on the 2nd fret" to "{capo: 2}", "Capo: 3" to "{capo: 3}", "Capo 3" to "{capo: 3}", "Put the capo on fret 3" to "{capo: 3}",
+            "Artist: The Invented Band" to "{artist: The Invented Band}", "Album: Paper Lanterns" to "{album: Paper Lanterns}",
+            "Words and music by Dana Levi" to "{artist: Dana Levi}", "Writer: Dana Levi" to "{artist: Dana Levi}",
+        )
+        for (row in listOf("G C D G", "G    C")) for ((line, header) in details) songOf("$row\n$line\n\nG       D\nyellow window by the door").let { assertTrue(header in it, "$row\n$line\n$it") }
     }
 
-    private fun songUnderRow(line: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("Green River Stone\n\nG    C\n$line")).single()
+    @Test
+    fun `a singer named under an intro or a list of chords is a detail`() {
+        for (row in listOf("G C D G", "G  C  D  G", "G   C   D   G", "G        C        D        G        C")) {
+            val song = songOf("$row\nSinger: Dana Levi\n\nG       D\nyellow window by the door")
+            assertTrue("{artist: Dana Levi}" in song, "$row\n$song")
+        }
+    }
+
+    private fun assertSung(line: String, sheet: String) = songOf(sheet).let { song -> assertTrue(line in song.replace(Regex("\\[[^\\]]*]"), "") && "{artist" !in song && "{capo" !in song, song) }
+
+    private fun songOf(sheet: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("Green River Stone\n\n$sheet")).single()
 }

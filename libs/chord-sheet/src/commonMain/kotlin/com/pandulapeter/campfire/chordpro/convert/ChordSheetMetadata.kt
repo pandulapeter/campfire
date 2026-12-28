@@ -31,9 +31,8 @@ internal object ChordSheetMetadata {
      * with no gap between them (`Tuning: E A D G B EKey: G`) is a row ([labelledRow]), not one value, and a capo of none
      * (`Capo: No capo`, `Capo: 0`) is [NO_CAPO], while one switched off (`Capo OFF`) is a capo of 0, which the file says. The details a site prints besides these are [ChordSheetSiteDetails]'.
      * The line is matched as [folded]; numbers are read from that, and every other value is cut from the line as written.
-     * A value with no label at all is read only where it [mayBeUnlabelled].
      */
-    internal fun metadata(text: String, mayBeUnlabelled: Boolean = true): Pair<String, String>? {
+    internal fun metadata(text: String): Pair<String, String>? {
         if (credits(text) != null) return null
         val trimmed = text.trim(::isSpaceOrMark)
         val folded = folded(trimmed)
@@ -83,7 +82,7 @@ internal object ChordSheetMetadata {
         }
         ChordSheetSiteDetails.detail(text)?.let { return it }
         if (trimmed.startsWith('\u00a9')) return "copyright" to trimmed.removePrefix("\u00a9").trim()
-        return if (mayBeUnlabelled) ChordSheetDetailValues.unlabelled(folded) else null
+        return ChordSheetDetailValues.unlabelled(folded)
     }
 
     /**
@@ -338,7 +337,7 @@ internal object ChordSheetMetadata {
         RegexOption.IGNORE_CASE,
     )
     private val unlabelledMetadata = Regex("^(${anyOf(plainCapoLabels + plainKeyLabels + setOf("tempo", "time", "words and music by", "words & music by"))})\\s+(.+)$", RegexOption.IGNORE_CASE)
-    private val capoPreposition = Regex("^(?:on|at|na|no|en|in|im|am|auf|au|sur|al|pe|\u00e0|\u05e2\u05dc(?:\\s+\u05e9\u05e8\u05d9\u05d2)?|\u05d1\u05e9\u05e8\u05d9\u05d2)\\s+", RegexOption.IGNORE_CASE)
+    internal val capoPreposition = Regex("^(?:on|at|na|no|en|in|im|am|auf|au|sur|al|pe|\u00e0|\u05e2\u05dc(?:\\s+\u05e9\u05e8\u05d9\u05d2)?|\u05d1\u05e9\u05e8\u05d9\u05d2)\\s+", RegexOption.IGNORE_CASE)
     private val romanNumerals = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
     private val romanCapo = Regex("^(XII|XI|X|IX|IV|V?I{1,3}|V)(?:\\s+(?:FRET|TRASTE|TASTO|BUND|BUNDSTAB))?$")
     /** A numeral of several letters is one before other words too (`II progu`), where a single one may be a word. */

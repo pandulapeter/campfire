@@ -114,6 +114,18 @@ internal object ChordSheetDetailValues {
         return fret.toInt().takeIf { it in FRETS && !isFar && !otherFret.containsMatchIn(after.substring(said.range.last + 1)) }?.toString()
     }
 
+    /**
+     * Whether a line that says a capo ([saidCapo]) is as likely a sentence with the word in it: other words lead to its
+     * number, more follow, and none of them is a fret (`capo green on river 3 stone`).
+     */
+    fun isCapoSentence(text: String): Boolean {
+        val line = folded(text)
+        val said = capoWord.find(line)?.let { fretAfterCapo.find(line.substring(it.range.last + 1)) } ?: return false
+        val lead = said.groupValues[1].trim(::isSpaceOrMark)
+        return "$lead ".replace(ChordSheetMetadata.capoPreposition, "").any(Char::isLetter) && !fretWord.containsMatchIn(line) &&
+            wordsIn(line.substring(line.indexOf(said.value) + said.value.length).dropWhile { !it.isWhitespace() }) > 0
+    }
+
     private fun wordsIn(text: String) = text.split(' ').count { it.isNotEmpty() }
 
     /**
@@ -220,6 +232,7 @@ internal object ChordSheetDetailValues {
     private val number = Regex("[0-9]+")
     private val fretAfterCapo = Regex("^((?:[^0-9#♯♭]*(?!\\p{L})[^0-9#♯♭])?)([0-9]{1,2})(?![0-9])")
     private val otherFret = Regex("^\\p{L}{0,3}[^\\p{Nd}\\p{L}]*(?:\\p{L}{1,4}[^\\p{Nd}\\p{L}]+)?[0-9]")
+    private val fretWord = Regex("(?<!\\p{L})${ChordSheetSiteDetails.CAPO_UNIT}", RegexOption.IGNORE_CASE)
     private val saidMeter = Regex("(?<![0-9/.,])(?:[2-9]|1[0-9])/(?:16|2|4|8)(?![0-9/])")
     private val meterApart = Regex("(?:^|[,;:·|(]|(?<!\\p{L})(?:timing|meter|rhythm|in))\\s*${saidMeter.pattern}", RegexOption.IGNORE_CASE)
     private val saidTempo = Regex("(?<![0-9])([0-9]{2,3})\\s*bpm|(?<!\\p{L})tempo[^\\p{Nd}\\p{L}]{1,4}([0-9]{2,3})(?![0-9])", RegexOption.IGNORE_CASE)
