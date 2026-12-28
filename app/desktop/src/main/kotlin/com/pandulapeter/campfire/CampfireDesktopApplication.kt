@@ -262,6 +262,10 @@ private fun WindowInputEffects(
         onDispose { window.removeWindowFocusListener(focusListener) }
     }
     DisposableEffect(window) {
+        val stopReleasing = window.releaseKeysLostToMacFullScreen()
+        onDispose { stopReleasing?.invoke() }
+    }
+    DisposableEffect(window) {
         val wakeReturn = WakeReturn(onReturned = { KoinPlatform.getKoin().get<SynchronizeOnReturnUseCase>().invoke() })
         window.addWindowFocusListener(wakeReturn)
         onDispose { window.removeWindowFocusListener(wakeReturn) }
