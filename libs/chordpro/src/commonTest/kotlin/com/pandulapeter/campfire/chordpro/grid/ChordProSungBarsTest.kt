@@ -101,12 +101,49 @@ class ChordProSungBarsTest {
     }
 
     @Test
-    fun `a restated chord opening a line takes the last row start that leaves one for each chord after it`() {
+    fun `a restated chord opening a line takes the row it can open`() {
         val grid = "{start_of_grid: A}\n| C | C |\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n"
         val bars = assertNotNull(sungBars(grid + "[C]One\n[C]Two [G]three"))
         assertEquals(listOf(listOf(0, 0, 0, 2), listOf(1, 0, 2, 3), listOf(1, 1, 3, 4)), bars.chords.map { it.named() })
         val unsplit = assertNotNull(sungBars(grid + "[C]One [C]two [G]three"))
         assertEquals(listOf(listOf(0, 0, 0, 3), listOf(0, 1, 0, 3), listOf(0, 2, 3, 4)), unsplit.chords.map { it.named() })
+    }
+
+    /** The heard bars each line of [lyrics] is lit over, sung over a grid of [rows]. */
+    private fun barsOfLines(rows: String, lyrics: String): List<List<Int>> {
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n$rows\n{end_of_grid}\n\n{x_campfire_over: A}\n$lyrics"))
+        val barCount = bars.chords.maxOf { it.until.bar }
+        return (0 until barCount).groupBy { bars.lineAt(it) }.values.toList()
+    }
+
+    @Test
+    fun `lines on one chord share its bars evenly where the grid has fewer or more rows than lines`() {
+        val fourLines = "[D]One\n[D]Two\n[D]Three\n[D]Four"
+        val pairs = listOf(listOf(0, 1), listOf(2, 3), listOf(4, 5), listOf(6, 7))
+        assertEquals(pairs, barsOfLines("| D | D | D | D |\n| D | D | D | D |", fourLines))
+        assertEquals(pairs, barsOfLines("| D | D | D | D | D | D | D | D |", fourLines))
+        assertEquals(listOf(listOf(0, 1, 2, 3), listOf(4, 5, 6, 7)), barsOfLines("| D | D |\n| D | D |\n| D | D |\n| D | D |", "[D]One\n[D]Two"))
+    }
+
+    @Test
+    fun `a last line going on to other chords counts them in its share`() {
+        assertEquals(
+            listOf(listOf(0, 1), listOf(2, 3), listOf(4, 5), listOf(6)),
+            barsOfLines("| D | D | D | D |\n| D | D | D | G |", "[D]One\n[D]Two\n[D]Three\n[D]Four [G]five").map { bars -> bars.filter { it < 7 } },
+        )
+    }
+
+    @Test
+    fun `lines on one chord each take their own row where there are as many rows`() {
+        assertEquals(listOf(listOf(0, 1, 2, 3), listOf(4, 5)), barsOfLines("| D | D | D | D |\n| D | D |", "[D]One\n[D]Two"))
+        val threeRows = "| D | D | D | D |\n| D | D | D | D |\n| D | D | D | D |"
+        assertEquals(listOf(listOf(0, 1, 2, 3), listOf(4, 5, 6, 7), listOf(8, 9, 10, 11)), barsOfLines(threeRows, "[D]One\n[D]Two\n[D]Three"))
+    }
+
+    @Test
+    fun `lines on one chord whose bars do not divide between them are all heard over the whole run`() {
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| D | D | D | D |\n| D | D | D | D |\n{end_of_grid}\n\n{x_campfire_over: A}\n[D]One\n[D]Two\n[D]Three"))
+        assertEquals(listOf(listOf(0, 0, 0, 8), listOf(1, 0, 0, 8), listOf(2, 0, 0, 8)), bars.chords.map { it.named() })
     }
 
     @Test

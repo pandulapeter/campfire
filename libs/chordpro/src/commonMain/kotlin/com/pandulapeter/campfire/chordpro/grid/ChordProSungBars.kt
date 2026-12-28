@@ -63,8 +63,10 @@ public data class SungBars(val chords: List<SungChord>, val pickups: List<SungPi
  * the first chord and after the last it is no change.
  *
  * A run the grid states more often than the lyrics write it is cut where a lyric line starts again on its chord: a verse
- * line restarting on `[D]` while the bars before it are still on D takes the D that opens a pass or a grid row (the
- * last such in the run that leaves a statement for each chord after it), and the chord before sounds up to there.
+ * line restarting on `[D]` while the bars before it are still on D takes the D that opens a pass or a grid row, and the
+ * chord before sounds up to there. Where the run has as many rows as lines, each line takes its own; else lines that
+ * all start in the run share its bars evenly, so four lines over two rows of D are two bars each; where they cannot,
+ * the grid does not say which line is where, and each sounds for the whole run.
  *
  * A grid's last change, struck after the downbeat of its last bar, may be left unwritten over the lyrics: a turnaround
  * into what follows, which songs write over the next section's first word. It is lit nowhere, the chord before ending
@@ -130,7 +132,7 @@ public object ChordProSungBars {
             if (writtenRun.size == changeRun.size) {
                 writtenRun.zip(changeRun) { chord, change -> chord.heardOver(listOf(change)) }
             } else {
-                piecesOf(writtenRun, changeRun).flatMap { (chords, pieceChanges) ->
+                piecesOf(writtenRun, changeRun, linesEnd = linesEndOf(sung, heard, index)).flatMap { (chords, pieceChanges) ->
                     chords.mapIndexed { position, chord ->
                         chord.heardOver(if (chords.size == pieceChanges.size) listOf(pieceChanges[position]) else pieceChanges)
                     }
@@ -186,22 +188,55 @@ public object ChordProSungBars {
 
     /**
      * One run of a chord, [written] over the lyrics and stated as [changes] in the grid, more often in one than the other,
-     * cut into pieces where a chord of [written] that starts a lyric line, after the run's first, takes the last change
-     * opening a row that leaves a change for each chord after it. Uncut where none can.
+     * cut into pieces where a chord of [written] starts a lyric line, after the run's first: each at a row of its own
+     * ([rowCutsOf]), else at an even share of the bars up to [linesEnd] ([evenCutsOf]). Uncut where neither
+     * can, never cut for some of its lines alone.
      */
-    private fun piecesOf(written: List<WrittenChord>, changes: List<Change>): List<Pair<List<WrittenChord>, List<Change>>> {
+    private fun piecesOf(written: List<WrittenChord>, changes: List<Change>, linesEnd: SungBarPosition?): List<Pair<List<WrittenChord>, List<Change>>> {
         if (changes.size < written.size) return listOf(written to changes)
-        val cuts = mutableListOf(0 to 0)
-        written.forEachIndexed { position, chord ->
-            if (position == 0 || !chord.isLineStart) return@forEachIndexed
-            val earliest = maxOf(position, cuts.last().second + 1)
-            val latest = changes.size - (written.size - position)
-            (latest downTo earliest).firstOrNull { changes[it].isRowStart }?.let { cuts += position to it }
-        }
+        val lineStarts = written.indices.filter { it > 0 && written[it].isLineStart }
+        val lineCuts = rowCutsOf(written, changes, lineStarts) ?: evenCutsOf(written, changes, lineStarts, linesEnd) ?: emptyList()
+        val cuts = listOf(0 to 0) + lineCuts
         return cuts.mapIndexed { index, (chord, change) ->
             val next = cuts.getOrNull(index + 1)
             written.subList(chord, next?.first ?: written.size) to changes.subList(change, next?.second ?: changes.size)
         }
+    }
+
+    /** Each of [lineStarts] with the row of [changes] it opens, null where there are not as many or one leaves too few changes for its chords. */
+    private fun rowCutsOf(written: List<WrittenChord>, changes: List<Change>, lineStarts: List<Int>): List<Pair<Int, Int>>? {
+        val rowStarts = changes.indices.filter { it > 0 && changes[it].isRowStart }
+        return if (rowStarts.size == lineStarts.size) lineStarts.zip(rowStarts).takeIf { it.leavesAChangeForEach(written, changes) } else null
+    }
+
+    /**
+     * Each of [lineStarts] with the change opening its even share of the whole bars from the run's start to [linesEnd], null
+     * where the run starts within a line or a bar, its last line ends at no known place, or the bars do not divide so.
+     */
+    private fun evenCutsOf(written: List<WrittenChord>, changes: List<Change>, lineStarts: List<Int>, linesEnd: SungBarPosition?): List<Pair<Int, Int>>? {
+        val start = changes.first().from
+        if (linesEnd == null || !written.first().isLineStart || start.fraction > 0.0) return null
+        val bars = linesEnd.bar + (if (linesEnd.fraction > 0.0) 1 else 0) - start.bar
+        val lines = lineStarts.size + 1
+        if (bars % lines != 0) return null
+        val changeAt = changes.withIndex().associate { (index, change) -> change.from to index }
+        return lineStarts.mapIndexed { index, chord ->
+            chord to (changeAt[SungBarPosition(start.bar + (index + 1) * (bars / lines), 0.0)] ?: return null)
+        }.takeIf { it.leavesAChangeForEach(written, changes) }
+    }
+
+    /** Whether every piece these cuts make of [written] and [changes] has a change for each of its chords. */
+    private fun List<Pair<Int, Int>>.leavesAChangeForEach(written: List<WrittenChord>, changes: List<Change>) =
+        (listOf(0 to 0) + this + (written.size to changes.size)).zipWithNext().all { (cut, next) -> next.second - cut.second >= next.first - cut.first }
+
+    /**
+     * Where the last lyric line reaching into the run [index] of [sung] ends in [heard]: the end of the run holding its last
+     * chord, or null where the next line goes on with that chord, so that the grid does not say.
+     */
+    private fun linesEndOf(sung: List<List<WrittenChord>>, heard: List<List<Change>>, index: Int): SungBarPosition? {
+        val line = sung[index].last().line
+        val last = (index..sung.lastIndex).last { sung[it].first().line == line || it == index }
+        return if (sung[last].last().line == line) heard[last].last().until else null
     }
 
     /** The chord changes of [bars], each until the next, silence before the first chord and after the last left out. */
