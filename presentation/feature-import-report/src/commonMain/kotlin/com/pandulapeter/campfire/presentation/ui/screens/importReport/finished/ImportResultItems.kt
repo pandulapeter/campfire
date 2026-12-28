@@ -30,7 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
@@ -164,12 +163,7 @@ private fun ImportReportRowItem(
     onClick = onClick,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {
-        SearchableText(
-            text = row.title ?: row.fileName,
-            style = nameStyle(row.title ?: row.fileName),
-            maxLines = 1,
-            overflow = if (row.title == null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
-        )
+        SearchableText(text = row.title ?: row.fileName, style = nameStyle(row.title ?: row.fileName))
     },
     supportingContent = listOfNotNull(
         row.subtitle,

@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
@@ -237,12 +236,7 @@ private fun ImportReviewInfoRow(
     onClick = onClick,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {
-        SearchableText(
-            text = row.headline(),
-            style = nameStyle(row.headline()),
-            maxLines = 1,
-            overflow = if (row.title == null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
-        )
+        SearchableText(text = row.headline(), style = nameStyle(row.headline()))
     },
     supportingContent = if (row.repeatCount > 0) {
         { Text(pluralTextResource(Res.plurals.import_review_repeated, row.repeatCount + 1, (row.repeatCount + 1).grouped())) }
