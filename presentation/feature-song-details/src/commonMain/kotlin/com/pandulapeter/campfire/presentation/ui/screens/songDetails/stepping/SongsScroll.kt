@@ -139,7 +139,7 @@ internal class SongsScrollState(
         } finally {
             ownStripScroll = null
             strip?.noteReaderMoved()
-            heldStrips.forEach { it.release() }
+            heldStrips.forEach { it.release(isPassed = it !== strip?.flingBehavior) }
             heldStrips.clear()
         }
     }

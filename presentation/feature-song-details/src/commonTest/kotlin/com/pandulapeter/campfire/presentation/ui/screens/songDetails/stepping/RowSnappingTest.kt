@@ -9,6 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
+import androidx.compose.animation.splineBasedDecay
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -512,6 +518,23 @@ class RowSnappingTest {
             val anchor = readingAnchorOf(scroll = column * 600, rows = cutStrip(slot = 600))!!
             assertEquals(column * 400, anchoredScrollOffset(anchor, cutStrip(slot = 400), viewportHeight = 1000, maxValue = 4000))
         }
+    }
+
+    @Test
+    fun `a song scrolled past while it was laid out anew is left on a column`() {
+        val scrollState = ScrollState(initial = 1200)
+        val behavior = RowSnapFlingBehavior(
+            scrollState = scrollState,
+            decay = splineBasedDecay(Density(1f)),
+            defaultFling = object : FlingBehavior {
+                override suspend fun ScrollScope.performFling(initialVelocity: Float) = initialVelocity
+            },
+        )
+        behavior.onRowsPlaced(cutStrip(slot = 600), viewport = IntSize(1200, 1000))
+        behavior.hold()
+        behavior.onRowsPlaced(cutStrip(slot = 500), viewport = IntSize(1000, 1000))
+        behavior.release(isPassed = true)
+        assertEquals(1000, scrollState.value)
     }
 
     private fun tallSection(lineHeight: Int) = SongRows(

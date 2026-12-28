@@ -290,14 +290,20 @@ internal class RowSnapFlingBehavior(
 
     /**
      * Has the song moved along by a scroll begun over another one ([SongsScrollState]) left to it, through any new layout,
-     * until [release], where the reader then is.
+     * until [release].
      */
     fun hold() {
         isHeld = true
     }
 
-    fun release() {
+    /** Lets go of a song held, and leaves the reader where it is, or on the stop nearest to it where it was scrolled past ([isPassed]). */
+    fun release(isPassed: Boolean) {
         isHeld = false
+        // A new layout placed while it was held has its stops elsewhere, and the scroll only rests the song it ends on.
+        if (isPassed && !scrollState.isScrollInProgress) {
+            val value = scrollState.value
+            scrollState.dispatchRawDelta((settledScrollTarget(value, rows, scrollState.viewportSize, scrollState.maxValue) - value).toFloat())
+        }
         anchorReader()
     }
 
