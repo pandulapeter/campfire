@@ -9,8 +9,8 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3
-below** (the other platforms), and 2 has what is left to prove of the native library. This is written to be picked up by
+**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3a
+below** (what the seam lacks), and 2 has what is left to prove of the native library. This is written to be picked up by
 a session that has read nothing else: what is built is described where it is, and only what is still to do is here, with
 what a review should look at first ("Open to challenge").
 
@@ -37,13 +37,12 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
   which turn the numbers typed into messages (`Program` with an optional `Bank`, and `Parameter`, whose
   `KORG_PA_SONG_BOOK` is the preset for the Korg); and `MidiPorts` / `MidiPort`, the seam a platform implements: list,
   open, send, close. Above it is `Midi`, what the app calls: `outputs()`, and `send(sender, target, steps)`, answered
-  with a `MidiSending`. `MidiTarget` is an output as it was picked (what "What is stored" keeps on this installation), and
-  its `findIn` tells the sheet and Settings whether it is connected.
-  `Midi.isSupported` says whether the platform can send (the desktop on macOS and Windows), and so whether the page is
-  there.
+  with a `MidiSending`. `MidiTarget` is an output as it was picked (what "What is stored" keeps on this installation),
+  and its `findIn` tells the sheet and Settings whether it is connected. `Midi.isSupported` says whether the platform
+  can send (the desktop on macOS and Windows), and so whether the page is there.
 - **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and `DesktopMidiPorts` over the
-  native helper. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's graph): a UI test overrides `MidiPorts`
-  with the simulator, and `offlineDefinitions` (`app/di`) with none.
+  native helper. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's graph): a UI test overrides
+  `MidiPorts` with the simulator, and `offlineDefinitions` (`app/di`) with none.
 - **`./gradlew :libs:midi:implementation:simulateMidiDevice --args="korg"`** (or `stomp`, `synth`) stands a simulated
   device behind an output of the system, so that the real app can be tried with no hardware.
 - **`:libs:midi:testing`**: `SimulatedMidiPorts`, a system with simulated devices (`KorgPa`, `HxStompXl`, `BankedSynth`)
@@ -55,78 +54,102 @@ Choices of the sessions that built this, not the owner's, and what each costs:
 
 - **An output with an ID is found by it alone; one without by its exact name, then without "2- "** (`MidiTarget`). So on
   Windows, of two alike with the one picked unplugged, the other gets its sounds: names alone cannot tell them apart.
-- **The newest waiting sound is per `sender`, not per output** (`OutputQueue`). A song without a number for a device does
-  not take back the one before it that still waits for that device.
+- **The newest waiting sound is per `sender`, not per output** (`OutputQueue`). A song without a number for a device
+  does not take back the one before it that still waits for that device.
 - **Two seconds are counted for each call to a driver, not for a whole sound**, and two calls left behind stop further
   tries on that output until one returns (`DriverCalls`).
 - **A message in a call left behind may still arrive**, after a newer sound even. Nothing can take it back; only what
   would have followed it is dropped.
 - **An output Campfire itself holds in a stuck call reads as not answering**, not as in use by another program.
 - **A failed closing is not reported**: the sound counts as sent once its last message is handed over.
-- **`MidiSender` logs every sound's bytes**, which is fine for numbers. A learned message can hold a file's path (Yamaha's,
-  below), so the log's rules (`ui/platform`) have to be looked at again then.
+- **`MidiSender` logs every sound's bytes**, which is fine for numbers. A learned message can hold a file's path
+  (Yamaha's, below), so the log's rules (`ui/platform`) have to be looked at again then.
 
 ## Order of work
 
 ### 2. The native library: Windows is still to be proven
 
-Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages, and
-is noticed as it comes and goes). The Windows code has only been compiled against WinMM's headers with another compiler, so
-until these are done nothing says that it works. Step 3 can go on meanwhile:
+Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages,
+and is noticed as it comes and goes). The Windows code has only been compiled against WinMM's headers with another
+compiler, so until these are done nothing says that it works. Step 3 can go on meanwhile:
 
 - **CI's Windows runner**, on the next push: `desktopTest` there builds the helper with MSVC and runs
   `DesktopMidiPortsTest`, which lists the outputs, asks each to open, and closes it. It shows no arriving byte.
 - **CI's macOS runner** has never made a virtual output for us either: `DesktopMidiPortsTest` there is the first try.
-- **What arrives on Windows** needs a loopback: by hand on the owner's machine with loopMIDI and `simulateMidiDevice` (its
-  KDoc says how), or a probe job on GitHub's ARM image, reported to run Windows' new MIDI service, with an x64 JDK under
-  emulation (the helper is built for x64 only).
-- **To check on macOS with a device**: whether it keeps its unique ID on another USB port. `MidiTarget` finds an output by
-  its ID alone (a choice of the session that built it, not the owner's), so if it does not, the device has to be picked
-  again after each move, and that choice is worth another look.
+- **What arrives on Windows** needs a loopback: by hand on the owner's machine with loopMIDI and `simulateMidiDevice`
+  (its KDoc says how).
+- **To check on macOS with a device**: whether it keeps its unique ID on another USB port. A device's output is found by
+  its ID alone (another program's by its name), so if it does not, the device is picked again after each move. It never
+  falls back to the name, which could send to another program's output.
+- **Not run yet**: a packaged, sandboxed Mac build that loads the helper (that the library is collected for the package
+  and that ProGuard keeps its binding were checked), and the Windows build of the web view helper, whose compile task
+  now shares its code with this one (`CompileNativeHelper`). CI builds both.
+- **To check the Windows source without Windows**: `zig cc -target x86_64-windows-gnu -shared -Wall -lwinmm`, with a
+  JDK's `jni.h` and a `jni_md.h` written for Windows. It finds what does not compile, not what does not work.
 
-- **Not run yet**: a packaged, sandboxed Mac build that loads the helper (that the library is collected for the package and
-  that ProGuard keeps its binding were checked), and the Windows build of the web view helper, whose compile task now
-  shares its code with this one (`CompileNativeHelper`). CI builds both.
-- **To check the Windows source without Windows**: `zig cc -target x86_64-windows-gnu -shared -Wall -lwinmm`, with a JDK's
-  `jni.h` and a `jni_md.h` written for Windows. It finds what does not compile, not what does not work.
+### 3. The other platforms
 
-### 3. iOS, Android, the web, and Linux
+No screen is built before all of them send.
 
-Each platform's own `MidiPorts` in place of `UnsupportedMidiPorts` (`createMidiPorts`), before any screen is built. All
-that decides when to send is shared and done. In this order:
+**3a. What the seam lacks**, landed and tested on the desktop first, so that no platform reopens it:
 
-- **iOS**: CoreMIDI, called from Kotlin, with the errors `midiFailureOf` reads already (it moves to where both see it).
-  What the macOS helper found holds until shown otherwise: a client made on a thread with a run loop, an endpoint checked
-  before each send, and -50 for one that is gone. Test: a virtual destination on the simulator, if it allows one.
-- **Android**: `android.media.midi`, there only where the device has `FEATURE_MIDI`. What the app sends to is a device's
-  *input* port. Opening answers through a callback, and there is no identity that lasts, so an output is found by name.
-  Test: a `MidiDeviceService` of the test app's own, on the emulator, if it lists one.
-- **The web**: Web MIDI, in Chrome, Edge, and Firefox, never Safari, where `isSupported` is false (asked by whether the
-  browser has the function, never by its name). The browser asks the user for permission, so it is asked for as the MIDI
-  page opens and a refusal is told from having no outputs. Its IDs are text, which `uniqueId` (an `Int`) cannot hold yet:
-  settle that before anything is stored. **`DriverCalls` gives up on a call after two seconds**, so a permission prompt
-  waited for inside `outputs()` would read as a system that hangs: ask for it outside, as a step of its own.
-- **Linux**: as "The platforms" says, in a virtual machine.
-- **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
-  otherwise by hand, and a device that goes and comes back is noticed. Whether Bluetooth outputs need pairing or a
-  permission in the app is found out here for each, and not built before it is known.
+- `uniqueId` becomes a `String?` in `MidiOutput` and `MidiTarget` (the desktop's number as text), so the web's IDs fit
+  and nothing stored changes later.
+- `MidiListing.NotAllowed`, a failure of the same name for a send, and `MidiPorts.requestAccess()`, which answers
+  allowed everywhere but the web. Only the MIDI page's own button calls it, never `outputs()` or `send`: `DriverCalls`
+  gives up on a call after two seconds, so a prompt waited for inside one would read as a system that hangs.
+- No feed of changes: the page and the sheet ask `outputs()` once a second while they are on screen, never otherwise.
+- `MidiModule` offers the unsupported ports to `offlineDefinitions` too, and `NoMidiPorts` (`app/di`), a copy of them,
+  goes.
 
-### 4. The MIDI page, with Test
+**3b to 3e**, each with commits of its own, are each platform's `MidiPorts` in place of `UnsupportedMidiPorts`
+(`createMidiPorts`) and its `createDriverDispatcher`, where a call may block for good:
 
-Storage and sync of the setups, Settings → MIDI, and Test. The owner's devices are then tried on every platform they can
-be connected to, and what they do corrects the models. The page and Test are built and tried on every platform at once,
-a phone's width included.
+- **3b. iOS**: CoreMIDI, called from Kotlin, with the errors `midiFailureOf` reads already (it moves to where both see
+  it). A thread is made for each call and ends as it returns, since Kotlin/Native has no pool that grows. What the macOS
+  helper found holds until shown otherwise: a client made on a thread with a run loop, an endpoint checked before each
+  send, and -50 for one that is gone. Test: a virtual destination on the simulator, if it allows one.
+- **3c. Android**: `android.media.midi`, there only where the device has `FEATURE_MIDI`. What the app sends to is a
+  device's *input* port. Opening answers through a callback, and there is no identity that lasts, so an output is found
+  by name. `createMidiPorts` has no `Context` yet. The dispatcher is the desktop's, moved to `jvmSharedMain`. Test: a
+  `MidiDeviceService` of the test app's own, on the emulator, if it lists one.
+- **3d. The web**: Web MIDI, in Chrome, Edge, and Firefox, never Safari, where `isSupported` is false (asked by whether
+  the browser has the function, never by its name). `Dispatchers.Default` stays, since nothing blocks there; a promise
+  that never settles is left behind as a call is.
+- **3e. Linux**: as "The platforms" says, in a virtual machine.
+
+**Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
+otherwise by hand, a device that goes and comes back is noticed, and `MidiSenderTest` passes there. Whether Bluetooth
+outputs need pairing or a permission in the app is found out for each, and not built before it is known.
+
+### To ask the owner before 4a
+
+- **Setups and numbers always sync**, whatever the device shares, so everybody on a shared folder sees every member's
+  devices and numbers. Recommended: yes, as chord shapes do.
+- **Linux in the first version**: a native source of its own, provable only in a virtual machine. Recommended: yes,
+  last.
+- **Followed songs send nothing in the first version**. Recommended: yes, since their number needs a place of its own.
+
+### 4. The devices
+
+- **4a.** The stored setups, this installation's outputs, and their sync, with the format's tests and no UI: two devices
+  editing, an unknown kind, a remnant (below), an older version's base, and a removal against an edit of each field.
+- **4b.** Settings → MIDI, listing and adding, on every platform at once, a phone's width included.
+- **4c.** Test. The owner's devices are then tried on every platform they can be connected to, and what they do corrects
+  the models.
 
 ### 5. The song's number
 
-Storage and sync of the numbers, the sheet, and sending as a song opens. **This completes the first version**, on every
-platform, the first the user with the Korg sees.
+- **5a.** The stored numbers, with the format's tests: two devices editing, a `null`, a longer list, a rename, a
+  deletion undone, Delete library, and an older version's base.
+- **5b.** Sending as a song opens, with no UI: one test over the simulator for each line of the table under "Sending".
+- **5c.** The sheet.
+- **5d.** The message for a device not reached, in fullscreen and read only mode too, and a UI test that opens a song
+  and finds the simulated Korg on its entry (`tools/screenshots`).
 
-- Tests: each line of "What does not" open a song, through the simulator; the stored format (two devices editing, an
-  unknown kind, a `null`, and a longer list surviving a round trip, a rename, a deletion undone, and an older version's
-  base); and a UI test that opens a song and finds the simulated Korg on its entry (`tools/screenshots`).
-- The release notes name only what was tried, and call the Korg preset one made from the manual. A Korg stays unproven
-  until its user answers, and so does whichever of Windows' two MIDI stacks the owner's machine does not run.
+**This completes the first version**, on every platform, the first the user with the Korg sees. The release notes name
+only what was tried, and call the Korg preset one made from the manual. A Korg stays unproven until its user answers,
+and so does whichever of Windows' two MIDI stacks the owner's machine does not run.
 
 ### 6. After the first version
 
@@ -145,7 +168,8 @@ smaller one, and would be used on every song). Each has its section below, and c
    field has held still for half a second, so **the player hears whether it is right as they set it**. The bytes are
    never shown there.
 4. From then on, opening the song sends it. With forty songs to set, the sheet opens with its field focused and Enter
-   closes it.
+   closes it, sending at once what the half second was waiting for. A field left empty removes the number and sends
+   nothing.
 
 **How a device picks its sound is offered as presets**, a kind with its options filled in: "Program number", "Bank and
 program", and "Korg Pa SongBook".
@@ -154,6 +178,11 @@ program", and "Korg Pa SongBook".
   documents the messages or someone has tried it. Whatever has no preset takes one of the first two, then learning.
 - **Two numbers, never "bank × 128 + program"**: nobody should do that sum. A Helix's `16B` still has to be typed as the
   program number its preset list shows beside it; formats copying each display are not planned.
+- **"Bank and program" sends the bank as controller 0, with controller 32 as 0** (to check against the Nord Stage 4's
+  manual before building). The other way round is a second preset, once a device needs it, not an option.
+- **A song's numbers are kept as typed.** Changing a device's first number or its preset once songs have numbers for it
+  asks first, naming how many will send something else. A number the new preset cannot read sends nothing, and the sheet
+  says so.
 - **More kinds** (a control change, a note) come when someone needs lights or Ableton Live.
 
 ## What is stored
@@ -163,28 +192,38 @@ program", and "Korg Pa SongBook".
   gets into the format. An unknown kind is kept, sends nothing, and says that it needs a newer Campfire; an option that
   would change what a released version sends is a new kind (`SoundSelection` in `:libs:midi:api` is what a stored kind
   is turned into; the stored form and its reading are the data layer's). The kind is stored as text, so that an unknown
-  one never fails the reading of the preferences.
+  one never fails the reading of the preferences. Each kind reads only its own options, since a merge can leave another
+  kind's beside them.
 - **A song's value**: `midi` in its per-song entry, `{ "<device ID>": [17, 2] }`, each place in the list having the
   meaning its kind gives it: for `program` the program, the bank, and later a scene or snapshot. It is merged as a
   whole, or two edits could mix one's program with the other's bank. From the first version on a place may be `null` (a
   Helix has snapshots but no banks: `[17, null, 3]`), and what is beyond the places this version uses is kept as it is.
+- **Readable is decided by shape alone, for each device ID on its own**: a list of whole numbers and `null`. Never by
+  the kind's ranges, which belong to sending (`SoundSelection.stepsFor`), nor by whether the device is known here: a
+  value a version drops as out of range is taken for a removal later (`data/sync/implementation/preferences`). An entry
+  of any other shape is kept from the base untouched, and the song's other entries are still read.
 - **Learned messages will be a field of their own**, not a second form of `midi`: a value a released version cannot read
   is taken for a removal once it can (`data/sync/implementation/preferences`). Older versions pass a new field through,
   so nothing has to be built for it now. A song has one of the two for a device: writing either clears the other in the
   same write.
-- **The output is this installation's** (device ID → the output's name, and its ID where the system has one), never synced: a band
-  sharing one folder sees each other's devices, and each sends only to its own. A setup arriving by sync sends nothing
-  until it is given an output there.
+- **The output is this installation's** (device ID → the output's name, and its ID where the system has one), never
+  synced: a band sharing one folder sees each other's devices, and each sends only to its own. A setup arriving by sync
+  sends nothing until it is given an output there.
 - **Synced as the chord shapes and tag colors are**, always and at the top level of `preferences.json`, never under
   `settings`, whose categories are off by default. Both names join `OWNED_FIELDS` and the sets in
   `withoutFieldsNotOwnedBy`; a setup is written field by field over the base, keeping what this version does not know.
-- **Per-song maps**: `midi` joins every function of `UserPreferencesSongMaps.kt` and `SongOverrides`, or a rename, or a
-  deletion undone, loses the number.
+- **Per-song maps**: `midi` joins every place `transpositions` and `SongOverrides` are named in `data/model`,
+  `data/source/local/implementation`, and `data/sync/implementation/preferences` (grep both; `SyncedPreferences.applyTo`
+  and `respelled`, and Recently deleted's record on disk, included), or a rename, a respelling, or a deletion undone
+  loses the number. A record written before this has no `midi` and reads as none. Delete library removes the songs'
+  numbers with the other overrides, and keeps the devices, which are no part of the library.
 - **Removing a device keeps its songs' numbers**, unseen, as a chord's shape and a tag's color outlive their songs.
   Removed with it, they would be gone for good where another computer's edit brings the device back, and in a shared
   folder one player could wipe another's forty songs.
 - **Accepted**: an exported or shared song leaves its numbers behind (the page says so); a song renamed on an older
-  version loses its number; a device removed here comes back if another device edited it meanwhile.
+  version loses its number.
+- **A device removed here while another device edited it** merges to the edited fields alone (`FolderDocumentJson`). A
+  setup without a readable `name` and `kind` is such a remnant: never shown, sends nothing, and written out as removed.
 
 ## Where it is in the app
 
@@ -203,24 +242,40 @@ program", and "Korg Pa SongBook".
   MIDI's and the menu is not there, so the sheet waits until the mode is left; the message about a device not reached is
   shown there too, with its "Send again".
 - **Import previews and the editor** send nothing and have no entry.
-- **Followed songs come later**: a followed name must never enter the per-song maps, so their number belongs in the
-  link's own record, beside their key and tempo (`ui/state/following`).
+- **Followed songs** send nothing in the first version, and their menu has no MIDI entry: a followed name must never
+  enter the per-song maps. Their number belongs in the link's own record later, beside their key and tempo
+  (`ui/state/following`).
 
 ## Sending
 
-- **What opens a song**: song details opened on it, or the pager settling on it (`settledPage`, as the backing follows:
-  `SongDetailsPagerEffects.kt`, `RememberSongBackingControls.kt`), never a page swiped past. Going to another song and
-  back sends again, and so does the same number on the next song, since the player may have changed the device by hand.
-- **What does not**: returning from the editor, Settings, or a sheet, fullscreen mode entered or left, a resized window,
-  a file saved or renamed, a sync that changes a number, a device's setup edited, an output coming back, and a song
-  shown again as the app starts. So the last song opened is remembered by a holder of the screen's, not by an effect.
-- **How it goes out is built** (`libs/midi/implementation`): whole, one sound at a time for an output, only the newest of
-  those waiting, given up on after two seconds, and never sent later by itself. The caller passes the device's ID as the
-  `sender`, so that two devices set up on one output do not take each other's place, and calls `send` as a song opens, on
-  "Send again", and in Test alike.
+**What was last sent for is one value in `Navigator`**, beside `songDetailsCurrentSongs`, which already knows the song
+every details screen rests on: the pair of the screen's `id` and the song's file name. `onSongDetailsPageSettled` sends
+when the top screen's pair differs from it, and nothing else sends by itself, so nothing new watches the pager.
+
+| Situation | Behaviour |
+|---|---|
+| Song details opened on a song, or the pager settling on one | Sends, the same number as the last song's too: the player may have changed the device by hand |
+| A page swiped past | Nothing |
+| Another song and back | Sends again |
+| A start from a widget, a shortcut, a file, or a web address | It is an open: sends |
+| The app started again, its back stack restored | Nothing: the pair is seeded with the top song screen |
+| A song's screen closed, uncovering another song's | Sends the uncovered one's |
+| The web's Back and Forward (`restoreNavigationState`) | As the screens they lead to |
+| Back from the editor, Settings, or a sheet; fullscreen mode entered or left; a resized window | Nothing |
+| The song renamed | Nothing: `followSongRename` rewrites the pair |
+| The file saved, a number changed by a sync, a setup edited, an output coming back | Nothing |
+| An import preview | Never sets the pair; the song it becomes sends once it is written |
+| Access to MIDI not granted in this browser session | Sends and asks nothing; reads as a device not reached, whose action leads to the MIDI page |
+
+- **How it goes out is built** (`libs/midi/implementation`): whole, one sound at a time for an output, only the newest
+  of those waiting, given up on after two seconds, and never sent later by itself. The caller passes the device's ID as
+  the `sender`, so that two devices set up on one output do not take each other's place, and calls `send` as a song
+  opens, on "Send again", and in Test alike.
 - **An output that is gone, in use, or not answering** (every `MidiSending` but `Sent` and `Superseded`) gives a message
-  over the song naming the device, with "Send again" on it, once until a send succeeds, and stays on its row in the sheet
-  and in Settings. `Ambiguous` asks for the output to be picked again.
+  over the song naming the device, with "Send again" on it, once until a send succeeds, and stays on its row in the
+  sheet and in Settings. There is one message whatever the number of devices ("2 devices not reached"), replaced by the
+  next song's, never stacked; "once" is counted per device for the app's run. `Superseded` shows nothing. `Ambiguous`
+  asks for the output to be picked again.
 - **The log keeps what was sent**: `MidiSender` logs each sound's output, bytes, and outcome. Still to be logged are the
   outputs found (as Settings lists them) and a device's kind and options. A user whose device does not react can then
   send a log that says whether Campfire, the setup, or the device is wrong.
@@ -236,10 +291,10 @@ program", and "Korg Pa SongBook".
     is stale.
 - **macOS**: the App Store sandbox needs no entitlement (tried on 27.3; older versions are unchecked).
 - **Windows**: WinMM, whose helper sends no SysEx yet (`midiOutLongMsg`), which learning needs. The new MIDI stack
-  (rolling out in Windows 11 since early 2026) keeps WinMM working and lets programs share an output; its own API is still
-  a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February 2026), and a "2- " that
-  climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which is worth a line in the
-  help. A Helix needs Line 6's driver.
+  (rolling out in Windows 11 since early 2026) keeps WinMM working and lets programs share an output; its own API is
+  still a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February 2026), and a "2-
+  " that climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which is worth a line in
+  the help. A Helix needs Line 6's driver.
 - **Linux**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software outputs too. GitHub's
   runners cannot test it, so it is tried in a virtual machine.
 - Nothing native is loaded, and no MIDI client created, before `Midi` is first asked for its outputs or to send: so the

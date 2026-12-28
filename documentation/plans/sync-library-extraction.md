@@ -9,16 +9,11 @@
 -->
 # Plan: the sync library, extracted inside the repo
 
-**Status:** draft, checked against the code on 2026-12-15 (`main` at 68976c4200). Nothing is implemented. Parked until
-a second app is actually being built: before that, the moves below are churn in the riskiest code with no consumer to
-shape the API. Its groundwork landed for 5.5.1: the sync seams described in `data/sync/implementation/CLAUDE.md` and
-the provider core in `data/source/remote/implementation/CLAUDE.md`, both kept by `.github/scripts/check_sync_seams.py`.
-
-**Still feasible:** yes. Since the last check Google Drive, shared links on both services, the move between services,
-and the folder documents' merges all landed (377 commits in the modules below), and the engine (`run/`, `index/`,
-`scheduling/`, `connection/`, `merge/`, about 5,700 lines) and the provider core (`auth/`, `network/`, `crypto/`, about
-2,700) still import nothing of Campfire's side. The second provider also proved the provider API on a service unlike
-Dropbox. What grew is the wiring (Koin, below) and the provider API's surface (shared files); neither changes a step.
+**Parked: do not start.** It starts when a second app that syncs exists in a repository of its own: before that, the
+moves below are churn in the riskiest code, with no consumer to shape the API and nothing for a user. Until then the
+seams kept by `.github/scripts/check_sync_seams.py` are the whole of the work: the engine (`run/`, `index/`,
+`scheduling/`, `connection/`, `merge/`) and the provider core (`auth/`, `network/`, `crypto/`) import nothing of
+Campfire's side. Every name below was last checked on 2026-12-28 and is checked again on the day it starts.
 
 **Goal:** the sync engine, the provider API, both providers, and what they need of local storage live in app-agnostic
 `:libs:sync:*` modules, with Campfire their first consumer and the second app shaping the API. A later provider is then
@@ -49,35 +44,34 @@ libs:sync:provider-google-drive
                            and `GoogleDriveConfiguration` (client, secret, API key, redirect, collections, cap)
 libs:sync:testing          today's :data:source:remote:testing: FakeDrive and FakeDropbox, in-memory services behind
                            Ktor's MockEngine, with their clients and connected credentials; a consumer's tests run sync against it offline
-libs:storage               (step X7, independent) FileStorage, SecretStore, their platform implementations and
-                           contract tests, with the directories declared by the app
 ```
 
 `provider-core` is its own module because Drive needs every line of it. **A provider's public surface is one factory
 function and its configuration** (Drive's `googleDriveSyncProvider`, built that way from the start): the class and
 everything it is built of stay internal, so other modules' tests use what a consumer will. Dropbox has the same shape
 (`dropboxSyncProvider`, `DropboxConfiguration`). The app's own wiring still builds both classes, sharing one client and
-one credentials store; X5 moves it onto the factories, which then take those two. Drive's build keys (`GOOGLE_DRIVE_KEYS`, generated per platform) stay Campfire's: the library
-takes the values, never a build script. Drive's `DriveListing` uses `conflictCopyName` and `LibraryFiles.identityKey`,
-both of which go to `api` with name identity in X2. `storage` is `libs:storage`, not
-`libs:sync:storage`: the engine needs only the ports in `api`, while `FileStorage` serves the whole app (imports,
-staging, exports, OPFS). **Shared links:** what a folder does for them is the provider API's and moves with it
-(`SyncFolder.uploadSharedFile`, `createSharedLink`, `deleteSharedFile`, `hasSharedFile`, the listing's shared files:
-a file by its share id, implemented by both providers); what is shared and the account's registry (`shared/`) stay in
-Campfire. A `libs:sync:shared-links` with `SharedCopyContents` as the app's payload builder is possible once a second
-app wants links. `SyncProviderId` stays an enum of the library's own providers (a stored name in the index and in links).
+one credentials store; X5 moves it onto the factories, which then take those two. Drive's build keys
+(`GOOGLE_DRIVE_KEYS`, generated per platform) stay Campfire's: the library takes the values, never a build script.
+Drive's `DriveListing` uses `conflictCopyName` and `LibraryFiles.identityKey`, both of which go to `api` with name
+identity in X2. `FileStorage` serves the whole app (imports, staging, exports, OPFS) and stays, the engine needing only
+the ports in `api`; it moves only if the second app needs it. **Shared links:** what a folder does for them is the
+provider API's and moves with it (`SyncFolder.uploadSharedFile`, `createSharedLink`, `deleteSharedFile`,
+`hasSharedFile`, the listing's shared files: a file by its share id, implemented by both providers); what is shared and
+the account's registry (`shared/`) stay in Campfire. `SyncProviderId` stays an enum of the library's own providers (a
+stored name in the index and in links).
 
 What stays in Campfire: `:data:sync:implementation` becomes the adapter (collections, references, setlist comparison,
 the synced preferences codec, the library observer, `SyncRepositoryImpl`, `DemoLibraryRepositoryImpl`, shared links,
-`DataSyncModule`); `:data:source:remote:implementation` keeps covers, catalogues, and import downloads, and builds the
-Dropbox provider; `:data:source:local:implementation` implements the storage ports over `FileStorage`.
+followed links (`followed/`), `DataSyncModule`); `:data:source:remote:implementation` keeps covers, catalogues, import
+downloads, pages from links, and the update check, and builds the Dropbox provider; `:data:source:local:implementation`
+implements the storage ports over `FileStorage`.
 
-**Koin:** the `libs:sync:*` modules do not apply `campfire-koin` and carry no annotations; Campfire's
-`DataSyncModule` and `DataRemoteSourceModule` build them with `@Single` functions. Unlike `libs:metronome` (one
-`@Single` class with no app input), almost every engine class needs an app-supplied value Koin cannot inject: the six
-definitions in `data/sync/implementation/.../Module.kt` and both providers are already hand-built for this reason. It
-also keeps the Koin compiler plugin's per-Kotlin-version pin out of a later artifact. This is the largest share of the
-wiring: 8 engine files (`SyncRunner`, `SyncRunScheduler`, `SyncRemoteWatcher`, `SyncLibraryRefresher`,
+**Koin:** the `libs:sync:*` modules do not apply `campfire-koin` and carry no annotations; Campfire's `DataSyncModule`
+and `DataRemoteSourceModule` build them with `@Single` functions. Unlike `libs:metronome` (one `@Single` class with no
+app input), almost every engine class needs an app-supplied value Koin cannot inject: the six definitions in
+`data/sync/implementation/.../Module.kt` and both providers are already hand-built for this reason. It also keeps the
+Koin compiler plugin's per-Kotlin-version pin out of a later artifact. This is the largest share of the wiring: 9 engine
+files (`SyncStateHolder`, `SyncRunner`, `SyncRunScheduler`, `SyncRemoteWatcher`, `SyncLibraryRefresher`,
 `SyncConnectionManager`, `LibraryMove`, `LibraryMovedNotes`, `SyncIndexStore`) and 14 provider core files (the
 credentials and pending authorization stores, and each platform's authenticator, authorization, and connectivity
 monitor) declare themselves today, so X3 and X4 turn each into a function in the adapter, the platform ones in the
@@ -93,11 +87,11 @@ adapter's platform source sets.
    `canHoldFileName`), `SyncIndexLocalSource`, `LibraryChanges` (the scheduler's trigger), and, through
    `SyncCredentialsStore`, `SyncCredentialsLocalSource`; `LibraryFileLock` and `LibraryStorageException` come from
    local api. All move to `api` as ports (typealiases left
-   in local api for one step); their implementations stay in `:data:source:local:implementation` until X7.
+   in local api for one step); their implementations stay in `:data:source:local:implementation`.
 3. **Shared primitives.** `Logger`, `recovering`, `JsonBounds`, `Sha256`, `isOutOfSpace`, `conflictCopyName`,
-   `LibraryMovedNotice`, and `SystemBrowser` / `AuthorizationCompletionPage` live in `:data:model`. `api` gets what the engine needs (`SyncLogger` as a fun
-   interface the adapter wraps `Logger` in; `Sha256`, `JsonBounds`, the completion page and browser types moved, with
-   `:data:model` typealiasing or delegating).
+   `LibraryMovedNotice`, and `SystemBrowser` / `AuthorizationCompletionPage` live in `:data:model`. `api` gets what the
+   engine needs (`SyncLogger` as a fun interface the adapter wraps `Logger` in; `Sha256`, `JsonBounds`, the completion
+   page and browser types moved, with `:data:model` typealiasing or delegating).
 4. **Visibility.** Today's `internal` across `run/`, `scheduling/`, and `connection/` becomes `public` between engine
    and adapter; keep the adapter-facing surface to the engine's entry points, the ports, and the step and observer
    types.
@@ -117,15 +111,14 @@ blame follows.
 - **X1. Guard.** Extend `LibraryPlugin`: a `:libs:sync:*` module may depend only on `:libs:sync:*`, so
   `:libs:chordpro` cannot slip in (the existing rule would allow it), with a `build-logic` test. `check_sync_seams.py`
   then retires for the moved packages.
-- **X2. `libs:sync:api`.** Create the module; move the provider API (`data/source/remote/api/.../sync/`, `hashing/`,
-  `ConnectivityMonitor`), the sync state models, identity and NFC, `Sha256`, the storage ports, and `LibraryFileLock`,
-  with their tests (`RedirectUriTest`, `SyncRunEndingExceptionTest`, `LocalContentHashTest`, the identity tests). The
-  old modules re-export or typealias for this one step. Done: `campfire-library` passes; `api` depends on coroutines
-  and serialization only.
+- **X2. `libs:sync:api`**, in four commits, each with its types' tests and every target compiled after a clean build,
+  the old modules delegating or typealiasing meanwhile: **X2a** names, NFC, and hashing; **X2b** the storage ports and
+  `LibraryFileLock`; **X2c** the sync state models; **X2d** the provider API (`data/source/remote/api/.../sync/`,
+  `ConnectivityMonitor`). Done: `campfire-library` passes; `api` depends on coroutines and serialization only.
 - **X3. `libs:sync:engine`.** Move `run/`, `index/`, `scheduling/`, `connection/`, `merge/`, `SyncEnvironment`,
-  `SyncStateHolder`, `SyncModels.kt`, and the tests that use only them (planner, engine, deletion guard, index, scheduling,
-  `SyncPlannerUpgradeFrom520Test` with its `upgrade-5.2.0/preferences/sync-index.json` and songs), rewriting their
-  fakes over a test collection set with Campfire's ids. Done: engine tests green in the new module;
+  `SyncStateHolder`, `SyncModels.kt`, and the tests that use only them (planner, engine, deletion guard, index,
+  scheduling, `SyncPlannerUpgradeFrom520Test` with its `upgrade-5.2.0/preferences/sync-index.json` and songs), rewriting
+  their fakes over a test collection set with Campfire's ids. Done: engine tests green in the new module;
   `TwoDeviceSyncTest` and `SyncSimulationTest` still green in the adapter.
 - **X4. `libs:sync:provider-core`.** Move `network/` (sync transport, call admission, error mapping, backoff, client
   holder and factories, stall and declared-length helpers, `Json`), `auth/`, `crypto/`, and the connectivity monitors
@@ -138,20 +131,16 @@ blame follows.
   and catalogues use the same `HttpClientHolder`, so the app still builds one client. `AndroidSyncAuthenticator`'s
   `@Provided Context` is handed in by the adapter's `androidMain`. Done: Android and iOS sign-in, desktop loopback, and
   web redirect compile; the four `HttpClientFactory` actuals moved with their Ktor engines.
-- **X5. `libs:sync:provider-dropbox` and `libs:sync:provider-google-drive`.** Move `dropbox/` and its 13 test files,
-  and `googleDrive/` and its 10, each behind its factory, and `:data:source:remote:testing`
-  whole to `libs:sync:testing`. `DataRemoteSourceModule.syncProviders` keeps its "no key, no provider" rule. Done: `DropboxAuthorizationTest` checks the same authorization URL.
+- **X5. `libs:sync:provider-dropbox` and `libs:sync:provider-google-drive`.** Move `dropbox/` and `googleDrive/` with
+  their tests, each behind its factory, and `:data:source:remote:testing` whole to `libs:sync:testing`, once its
+  dependencies on `:data:source:local:api` and `:data:model` are replaced by `:libs:sync:api`.
+  `DataRemoteSourceModule.syncProviders` keeps its "no key, no provider" rule. Done: `DropboxAuthorizationTest` checks
+  the same authorization URL.
 - **X6. Wiring and docs.** Drop X2's typealiases where only imports remain; `DataSyncModule` builds the engine, steps,
   and observer; `app:di` names no new module (none has Koin). One `CLAUDE.md` per new module, carrying the contract and
   invariant sections from today's files; the root `CLAUDE.md` module graph; and its Privacy section, which says
   `:data:source:remote:implementation` is "the only module that makes a network call" and will name
   `libs:sync:provider-*` too. Done: `:data:source:remote:api` holds no `sync/`; the `CLAUDE.md` names check passes.
-- **X7. `libs:storage` (optional, after X2).** Move `storage/file/` and `storage/secret/` with `StorageDirectory`
-  turned into app-declared directories (path segments, backup policy) and the contract tests (`iosSimulatorArm64Test`,
-  `wasmJsBrowserTest` in headless Chrome); the sync port implementations (collection files, index, credentials) follow
-  as generic ones. Open for this step's spike: `takeInto(file: Any)` takes the web's `PickedFile` (`:data:model`
-  `web/`), `OutOfSpaceException` is the import's too, and `FileNames.kt`'s numbering is shared by the import and sync's
-  conflict copies. Done: both contract suites green.
 
 ## Risks
 

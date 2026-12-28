@@ -29,15 +29,18 @@ What's planned for Campfire, grouped by area.
   footswitch turning Campfire's pages.
   Plan: [midi-output.md](plans/midi-output.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
-  windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
+  windows it is shown on already. Not in the next release, and begins with a test on a real TV that may end it.
+  Plan: [audience-screen.md](plans/audience-screen.md)
 
 ## Long-term
 
-- **Multi-cursor support in the editor**: multiple carets and column selection.
+- **Column editing in the editor**, on the desktop and desktop browsers: a column of a tab selected, typed over, copied,
+  and pasted at once, and carets added by a click. Waits for the web's typing fix under Blocked.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
   app-agnostic `:libs:sync:*` modules, so later apps (a diary, a notes app) could share it and a new provider would be
-  one library module. Parked until a second app is being built.
+  one library module. Parked: not to be started until a second app
+  that syncs exists.
   Plan: [sync-library-extraction.md](plans/sync-library-extraction.md)
 
 ## Blocked
