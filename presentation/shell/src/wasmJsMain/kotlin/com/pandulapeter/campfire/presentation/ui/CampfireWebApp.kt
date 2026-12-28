@@ -117,6 +117,7 @@ fun CampfireWebApp(
         }
     }
     PlainKeyShortcutsEffect(viewModel)
+    BrowserFullscreenEffect(viewModel.navigator.songFullscreen)
     val metronome = koinInject<Metronome>()
     LaunchedEffect(viewModel, metronome) {
         WebMetronomeNotifier.forEachRequest(
