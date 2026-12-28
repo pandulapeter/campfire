@@ -50,7 +50,8 @@ The tree:     {top} (read all of every class it changes, their callers, and the 
 {earlier}
 Report scenarios only, each with the input or the sequence, the path through the code, the wrong outcome, and whether
 someone loses work, reads something wrong, or is stuck (serious) or not (minor). Report also a second mechanism beside one
-that did the job, and a test that would pass with its defect in place. Name what you could not settle by reading.
+that did the job, a test that would pass with its defect in place, and a fix or a new kind of input that did not enter
+the generated test of its area. Name what you could not settle by reading.
 
 Then record the read, with `found` if anything is serious and `clear` if not:
   cd {top} && .githooks/land --read {base} {head} clear|found "<one line>"

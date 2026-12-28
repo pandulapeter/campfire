@@ -42,10 +42,6 @@ a release's check, which is `app-review`'s.
   a flag, or a heuristic is accepted instead and noted: of 129 fixes of four sweeps in December 2026, 74 had little or no
   effect for a user, and 25 repaired another fix of the same sweep.
 - The input that showed a defect enters the generated test of its area (`code-style`, Tests).
-- Lanes that share no files may run in worktrees of their own, one agent each, with a scratch folder of its own, every
-  command starting `cd <worktree> &&`, and `git show --stat HEAD` after each commit: a lane once ran another's scripts and
-  committed into its worktree. At most two builds run at once, which a direct `./gradlew` does not heed; `gradle_queued` in
-  `.githooks/lib.sh` does.
 - One finding, one commit. **Each cause lands by itself through `.githooks/land`**: its readers are the check on the fixes,
   and the sweep has none of its own.
 
@@ -65,8 +61,11 @@ behaviour named. What is false is fixed or dropped. No trimming, no reading of e
 ## 6. Finish
 
 - The memory note `<ordinal>-review.md`: date, range, angle; the serious defects with the landing each got past and what
-  holds it now (the commit's hash is in `$(git rev-parse --git-common-dir)/landing-reads` if it was read; what landed before
-  2026-12-29 never was, and is counted apart); what was accepted, disproven, and decided; what was not run or read.
+  holds it now (`git blame` on the defect's line: landed from 2026-12-29 on, it passed the gate; before that it is counted
+  apart); what was accepted, disproven, and decided; what was not run or read.
+- The line "Last measured" in `.claude/working-style.md`, overwritten: serious defects found in code the gate let through,
+  over the landings it let through since the last sweep. Where it has not fallen, `BRIEF` (`landing.py`) or a generated
+  test changes, never the wording of a rule.
 - The report, in a few lines: that same measure first, then the fixes, then what was not reached. Do not push.
 
 Platform compile checks, where the hooks' desktop build is not enough: `androidMain` `:app:android:compileDebugKotlin`;

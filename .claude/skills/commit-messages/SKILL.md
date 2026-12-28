@@ -12,21 +12,21 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   the harness's worktree tool) and work only there; never edit in the main checkout, which is the user's. No other
   branch is created unless the user asks for one. A worktree has its own index and `build/`, so nothing in it waits on
   another session or builds another session's work.
-- **Commit often, unasked.** Commit each step once it compiles and its whole diff, read top to bottom, is one design
-  (nothing beside something that already does its job, nothing whose cause you cannot name), without waiting for the
+- **Commit often, unasked.** Commit each step once it compiles and its whole diff, read top to bottom, is one
+  design, without waiting for the
   user's hand check (subagents too). Stage your paths by name, never `git add -A` or `git add .` (the owner edits files
   such as notes while a session runs, and one was once swept into a commit; `git status --short` first, and mention what
   you left), run `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every worktree,
   recording the staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
 - **Land with `.githooks/land`**, run in the worktree, one design at a time: it rebases, verifies, and fast-forwards
-  `main`, and refuses product code that no fresh reader has read as it now stands. It says how many readers are missing
-  (two, or one for up to 60 lines): agents told only to run `.githooks/land --brief` there and do what it says, never your
+  `main`, and refuses product code that no fresh reader has read as it now stands. It says how many readers are missing:
+  agents told only to run `.githooks/land --brief` there and do what it says, never your
   account of the change, which is what they are to doubt.
   - What they find serious is fixed at the design, and the fix read again. A minor finding is fixed only where that takes
     something away or puts it right in place, else named in the report. One you can show wrong is answered with
     `--answer "<why>"`.
-  - A second read that still finds something serious in what the first led you to change means the design is wrong: list
-    every case the feature has and design once.
+  - A second read that finds something serious in the fix is the moment to stop adding (`working-style.md`, the high-level
+    picture).
   - A rebase conflict in a `CLAUDE.md` or a `strings.xml` keeps every sentence and key of both sides, never one side whole.
     A merge the main checkout's own uncommitted files refuse is the user's to resolve: ask. Never push unless asked.
 - **Commits landed together** (those of one cause, or of a lane) build once, not once per commit: commit each with

@@ -18,7 +18,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 - **Quality over speed**: find the cause and fix it there, refactoring or reorganizing the code where that is the right
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
   that needs longer takes longer, or is reported as not done. The bar is that a review with fresh eyes finds nothing
-  serious in what landed, so a next feature waits until the last one has been read, mended, and landed.
+  serious in what landed, so a next feature waits until the last one has been read, mended, and landed. Last measured
+  (`codebase-review`, Finish): not yet since the landings are read, from 2026-12-29 on.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
   delay, or platform switch of ours to hide what Compose does wrong. Read its source and prove the bug is Compose's, find
   the ticket in JetBrains' tracker (YouTrack, project CMP) or prepare one with a standalone reproduction for the owner to
@@ -70,8 +71,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   emulator and simulator), automate what pays, and trust the rest. Name a hand check only where only a person or a
   device can tell and a mistake would hurt (data loss, a crash, a store rejection), once, in the reply.
 - **The owner tests less than Claude does**: their silence accepts a look or a behaviour and says nothing of whether it
-  works, which Claude's own tests and runs prove. Plans, roadmap entries, and reports still carry no steps for them to try, hear, or judge ("if the owner finds it
-  abrupt"); a plan left with only such lines is finished.
+  works, which Claude's own tests and runs prove. Plans, roadmap entries, and reports still carry no steps for them to
+  try, hear, or judge ("if the owner finds it abrupt"); a plan left with only such lines is finished.
 - **No ignored tests**: a test exposing a real defect gets the defect fixed in its own commit, never an `@Ignore`; if it
   truly cannot be fixed, stop and report.
 - **No scheduled test runs**: every test runs on every push to `main` (a slow one is made faster or split over
