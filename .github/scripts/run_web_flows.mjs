@@ -178,6 +178,9 @@ async function startApp(address = '') {
     ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }));
     await page('Runtime.enable');
     await page('Page.enable');
+    // Chrome keeps some of its window for bars it does not draw, and chrome-headless-shell does not, so the page's own size
+    // is set: the flows turn pages, which a taller window has fewer of.
+    await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 660, deviceScaleFactor: 1, mobile: false });
     // Chrome answers that a tab is closed before its page let go of the library, and a start in between waits for it only
     // briefly (index.html's claimLibrary). A plain file of the same origin can wait for the lock without the app.
     await page('Page.navigate', { url: `${origin}/app/build.json` });
