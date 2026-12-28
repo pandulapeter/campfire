@@ -10,8 +10,9 @@
 # Plan: MIDI messages sent as a song opens
 
 **Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3
-below** (the other platforms), and 2 has what is left to prove of the native library. This is written to be picked up by a session that has
-read nothing else: what is built is described where it is, and only what is still to do is here.
+below** (the other platforms), and 2 has what is left to prove of the native library. This is written to be picked up by
+a session that has read nothing else: what is built is described where it is, and only what is still to do is here, with
+what a review should look at first ("Open to challenge").
 
 ## Goal
 
@@ -25,8 +26,8 @@ did not do ever changes a sound on stage.
 **Decided by the owner**, everything else being open to a better argument: a song's values for a device are kept in the
 library's own data, never in the song file; learning a message is wanted, and comes before the tempo; no link to a
 device's own song list; every platform goes forward together, none left behind while a screen or a later feature is
-built; the user with the Korg is not asked for anything before he gets the finished first version, so
-the work rests on manuals, the simulator, and the owner's two devices.
+built; the user with the Korg is not asked for anything before he gets the finished first version, so the work rests on
+manuals, the simulator, and the owner's two devices.
 
 ## What is built
 
@@ -48,6 +49,23 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
 - **`:libs:midi:testing`**: `SimulatedMidiPorts`, a system with simulated devices (`KorgPa`, `HxStompXl`, `BankedSynth`)
   and everything that can go wrong with one.
 
+## Open to challenge
+
+Choices of the sessions that built this, not the owner's, and what each costs:
+
+- **An output with an ID is found by it alone; one without by its exact name, then without "2- "** (`MidiTarget`). So on
+  Windows, of two alike with the one picked unplugged, the other gets its sounds: names alone cannot tell them apart.
+- **The newest waiting sound is per `sender`, not per output** (`OutputQueue`). A song without a number for a device does
+  not take back the one before it that still waits for that device.
+- **Two seconds are counted for each call to a driver, not for a whole sound**, and two calls left behind stop further
+  tries on that output until one returns (`DriverCalls`).
+- **A message in a call left behind may still arrive**, after a newer sound even. Nothing can take it back; only what
+  would have followed it is dropped.
+- **An output Campfire itself holds in a stuck call reads as not answering**, not as in use by another program.
+- **A failed closing is not reported**: the sound counts as sent once its last message is handed over.
+- **`MidiSender` logs every sound's bytes**, which is fine for numbers. A learned message can hold a file's path (Yamaha's,
+  below), so the log's rules (`ui/platform`) have to be looked at again then.
+
 ## Order of work
 
 ### 2. The native library: Windows is still to be proven
@@ -66,6 +84,12 @@ until these are done nothing says that it works. Step 3 can go on meanwhile:
   its ID alone (a choice of the session that built it, not the owner's), so if it does not, the device has to be picked
   again after each move, and that choice is worth another look.
 
+- **Not run yet**: a packaged, sandboxed Mac build that loads the helper (that the library is collected for the package and
+  that ProGuard keeps its binding were checked), and the Windows build of the web view helper, whose compile task now
+  shares its code with this one (`CompileNativeHelper`). CI builds both.
+- **To check the Windows source without Windows**: `zig cc -target x86_64-windows-gnu -shared -Wall -lwinmm`, with a JDK's
+  `jni.h` and a `jni_md.h` written for Windows. It finds what does not compile, not what does not work.
+
 ### 3. iOS, Android, the web, and Linux
 
 Each platform's own `MidiPorts` in place of `UnsupportedMidiPorts` (`createMidiPorts`), before any screen is built. All
@@ -80,7 +104,8 @@ that decides when to send is shared and done. In this order:
 - **The web**: Web MIDI, in Chrome, Edge, and Firefox, never Safari, where `isSupported` is false (asked by whether the
   browser has the function, never by its name). The browser asks the user for permission, so it is asked for as the MIDI
   page opens and a refusal is told from having no outputs. Its IDs are text, which `uniqueId` (an `Int`) cannot hold yet:
-  settle that before anything is stored.
+  settle that before anything is stored. **`DriverCalls` gives up on a call after two seconds**, so a permission prompt
+  waited for inside `outputs()` would read as a system that hangs: ask for it outside, as a step of its own.
 - **Linux**: as "The platforms" says, in a virtual machine.
 - **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
   otherwise by hand, and a device that goes and comes back is noticed. Whether Bluetooth outputs need pairing or a
@@ -147,7 +172,7 @@ program", and "Korg Pa SongBook".
   is taken for a removal once it can (`data/sync/implementation/preferences`). Older versions pass a new field through,
   so nothing has to be built for it now. A song has one of the two for a device: writing either clears the other in the
   same write.
-- **The output is this installation's** (device ID → the output's name, and its ID on macOS), never synced: a band
+- **The output is this installation's** (device ID → the output's name, and its ID where the system has one), never synced: a band
   sharing one folder sees each other's devices, and each sends only to its own. A setup arriving by sync sends nothing
   until it is given an output there.
 - **Synced as the chord shapes and tag colors are**, always and at the top level of `preferences.json`, never under
@@ -210,12 +235,13 @@ program", and "Korg Pa SongBook".
   - RtMidi (MIT-style) is the fallback if our own code proves troublesome; ktmidi only wraps Java here, and CoreMidi4J
     is stale.
 - **macOS**: the App Store sandbox needs no entitlement (tried on 27.3; older versions are unchecked).
-- **Windows**: WinMM, whose helper sends no SysEx yet (`midiOutLongMsg`), which learning needs. The new MIDI stack (rolling out in Windows 11 since early 2026) keeps WinMM working and lets programs share an output; its
-  own API is still a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February
-  2026), and a "2- " that climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which
-  is worth a line in the help. A Helix needs Line 6's driver.
+- **Windows**: WinMM, whose helper sends no SysEx yet (`midiOutLongMsg`), which learning needs. The new MIDI stack
+  (rolling out in Windows 11 since early 2026) keeps WinMM working and lets programs share an output; its own API is still
+  a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February 2026), and a "2- " that
+  climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which is worth a line in the
+  help. A Helix needs Line 6's driver.
 - **Linux**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software outputs too. GitHub's
-  runners cannot test it, so it waits for a virtual machine. Until then the page is not there.
+  runners cannot test it, so it is tried in a virtual machine.
 - Nothing native is loaded, and no MIDI client created, before `Midi` is first asked for its outputs or to send: so the
   app does neither before the MIDI page is opened or a device has an output.
 - **Privacy**: Campfire makes no request, but an output can be a network session the user set up in the system. The root
