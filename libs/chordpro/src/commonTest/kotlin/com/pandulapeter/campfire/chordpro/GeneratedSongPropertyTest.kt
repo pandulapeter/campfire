@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.fail
 
 /**
  * The module's promises held against generated songs: headers, sections and their recalls, chords of every shape and
@@ -119,39 +118,8 @@ internal class GeneratedSongPropertyTest {
         assertEquals(libraryFilesNamedBy(text), ChordProParser.summarize(text).librarySources)
     }
 
-    /** Runs [check] on every generated song, reporting the seed and the shortest failing text cutting lines reaches. */
-    private fun forEachGenerated(isWellFormed: Boolean = false, check: (String) -> Unit) = SEEDS.forEach { seed ->
-        val random = Random(seed)
-        repeat(ITERATIONS) { iteration ->
-            val lines = random.nextSong(isWellFormed)
-            if (!lines.passes(check)) {
-                val shrunk = lines.shrunk(check)
-                val message = runCatching { check(shrunk.joinToString("\n")) }.exceptionOrNull()?.message
-                fail("Seed $seed, iteration $iteration, shrunk to:\n${shrunk.joinToString("\n")}\n---\n$message")
-            }
-        }
-    }
-
-    private fun List<String>.passes(check: (String) -> Unit) = runCatching { check(joinToString("\n")) }.exceptionOrNull() !is AssertionError
-
-    private fun List<String>.shrunk(check: (String) -> Unit): List<String> {
-        var current = this
-        var isShrinking = true
-        while (isShrinking) {
-            isShrinking = false
-            var index = 0
-            while (index < current.size) {
-                val candidate = current.filterIndexed { candidateIndex, _ -> candidateIndex != index }
-                if (!candidate.passes(check)) {
-                    current = candidate
-                    isShrinking = true
-                } else {
-                    index++
-                }
-            }
-        }
-        return current
-    }
+    private fun forEachGenerated(isWellFormed: Boolean = false, check: (String) -> Unit) =
+        forEachGeneratedSong(SEEDS, ITERATIONS, generate = { nextSong(isWellFormed) }, check = check)
 
     private fun Random.nextSong(isWellFormed: Boolean): List<String> = buildList {
         repeat(nextInt(0, 6)) { add(nextHeaderLine()) }
