@@ -50,11 +50,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -203,7 +205,7 @@ fun SetlistDetailsDialog(
 
 /**
  * The date field with the switch for its countdown next to it, which moves under the field where the two do not fit
- * side by side - on a phone the dialog is narrower than a date and a label, and a date cut short is no date.
+ * side by side, by the width the two texts have in this language and at this text size - a date cut short is no date.
  */
 @Composable
 private fun SetlistDateRow(
@@ -215,8 +217,11 @@ private fun SetlistDateRow(
     // Above the two layouts rather than in the field, so that the calendar stays open, on the day picked in it, when
     // the sheet crosses the width between them - a rotation, a window resized.
     var isPickerVisible by rememberSaveable { mutableStateOf(false) }
+    val textMeasurer = rememberTextMeasurer()
+    val textsWidth = textMeasurer.measure(dateText(date), LocalTextStyle.current, maxLines = 1).size.width +
+        textMeasurer.measure(stringResource(Res.string.setlists_countdown), MaterialTheme.typography.bodyLarge, maxLines = 1).size.width
     BoxWithConstraints {
-        if (maxWidth >= MIN_DATE_ROW_WIDTH) {
+        if (constraints.maxWidth >= textsWidth + with(LocalDensity.current) { DATE_ROW_CONTROLS_WIDTH.roundToPx() }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SetlistDateField(
                     modifier = Modifier.weight(1f),
@@ -291,12 +296,7 @@ private fun SetlistDateField(
     }
     OutlinedTextField(
         modifier = modifier,
-        value = stringResource(
-            Res.string.setlists_date_value,
-            date.year.toString(),
-            date.month.number.toString().padStart(length = 2, padChar = '0'),
-            date.day.toString().padStart(length = 2, padChar = '0'),
-        ),
+        value = dateText(date),
         onValueChange = {},
         readOnly = true,
         singleLine = true,
@@ -313,14 +313,25 @@ private fun SetlistDateField(
     )
 }
 
+@Composable
+private fun dateText(date: LocalDate) = stringResource(
+    Res.string.setlists_date_value,
+    date.year.toString(),
+    date.month.number.toString().padStart(length = 2, padChar = '0'),
+    date.day.toString().padStart(length = 2, padChar = '0'),
+)
+
 private fun today() = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
 private const val MAX_DESCRIPTION_LENGTH = 300
 
 private const val DESCRIPTION_LINES = 3
 
-/** What a whole date and the countdown's label take side by side, in either language. */
-private val MIN_DATE_ROW_WIDTH = 360.dp
+/**
+ * What stands beside the two texts of the date's row: the field's padding (16 dp, and 4 dp to its icon) and its icon button (48 dp),
+ * the gap (8 dp), and the checkbox with its padding (48 dp) and the padding after its label (12 dp).
+ */
+private val DATE_ROW_CONTROLS_WIDTH = 136.dp
 
 /** What Material's `OutlinedTextField` leaves above its border for the label that sits on it. */
 private val OUTLINED_FIELD_LABEL_ROOM = 8.dp
