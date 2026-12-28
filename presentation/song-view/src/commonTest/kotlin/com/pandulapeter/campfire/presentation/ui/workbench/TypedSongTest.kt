@@ -11,6 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -278,6 +281,14 @@ class TypedSongTest {
         if (song.written == null && song.words.isBlank()) return
         assertEquals(written.text, song.words, about)
         assertEquals(written.chords.map { it.position to it.name }, song.lyrics.chords.map { it.position to it.name }, about)
+    }
+
+    @Test
+    fun `a note written for a line gone from the song goes after its part`() {
+        var text = "{start_of_verse}\nA\n{end_of_verse}\n"
+        val edits = LaneEdits(readingOf = ::BackingDraftReading, onDraftChanged = { _, change -> text = change(text) }, isInert = { false }, keepsStyles = true)
+        edits.noteAdded(LinePlace(block = 2, at = 4), words = "Softly", style = CommentStyle.PLAIN, selector = null)
+        assertEquals("{start_of_verse}\nA\n{end_of_verse}\n\n{comment: Softly}\n", text)
     }
 
     private companion object {

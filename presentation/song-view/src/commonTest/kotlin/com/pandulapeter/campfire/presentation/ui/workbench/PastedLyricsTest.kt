@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlinx.coroutines.test.runTest
@@ -116,6 +118,34 @@ class PastedLyricsTest {
     fun `nothing but blank lines pastes nothing`() {
         assertEquals(null, lyricsPasted(newSong, block = 0, before = null, pasted = "\n \n"))
     }
+
+    @Test
+    fun `words pasted after a tab left open in a part with its own end line are all written`() {
+        val open = "{start_of_verse}\nOne\n{start_of_tab}\ne|--1--|\n{end_of_verse}\n"
+        val pasted = lyricsPasted(open, block = 0, before = 4, pasted = "Two\nThree\n\nFour")!!
+        assertEquals("{start_of_verse}\nOne\n{start_of_tab}\ne|--1--|\n{end_of_tab}\nTwo\nThree\n{end_of_verse}\n\n{start_of_verse}\nFour\n{end_of_verse}\n", pasted.text)
+    }
+
+    @Test
+    fun `a comment pasted with no words is kept as written after the part and a header alone as words`() {
+        val song = "{title: Song}\n\n{start_of_verse}\nA\n{end_of_verse}\n"
+        assertEquals("{title: Song}\n\n{start_of_verse}\nA\n{end_of_verse}\n\n{comment: Softly}\n{comment: Twice}\n", lyricsPasted(song, block = 0, before = 4, pasted = "{comment: Softly}\n{comment: Twice}")!!.text)
+        val pasted = lyricsPasted(song, block = 0, before = 4, pasted = "{title: Other}\n{artist: One}")!!
+        assertEquals(listOf("A", "{title: Other}", "{artist: One}"), wordsOf(pasted.text))
+    }
+
+    @Test
+    fun `words whose place is gone from the song go into a verse of their own`() {
+        val song = "{start_of_verse}\nA\n{end_of_verse}\n"
+        val written = "{start_of_verse}\nA\n{end_of_verse}\n\n{start_of_verse}\nx\ny\n{end_of_verse}\n"
+        assertEquals("$written\n{start_of_verse}\nz\n{end_of_verse}\n", lyricsPasted(song, block = 3, before = 9, pasted = "x\ny\n\nz")!!.text)
+        val typed = withWordsAdded(song, PendingLine(block = 0, before = 9), listOf("x", "y"), isChordPro = true)!!
+        assertEquals(written, typed.text)
+        assertEquals(listOf(5, 6), typed.lines)
+        assertEquals(null, withWordsAdded(song, PendingLine(block = 0, before = 9), listOf(" "), isChordPro = true))
+    }
+
+    private fun wordsOf(text: String) = ChordProSongBlocks.blocksOf(text).flatMap { it.lines }.mapNotNull { it.lyrics?.text }
 
     @Test
     fun `the chords of lines pasted are read in the player’s notation as the Text pane reads them`() {

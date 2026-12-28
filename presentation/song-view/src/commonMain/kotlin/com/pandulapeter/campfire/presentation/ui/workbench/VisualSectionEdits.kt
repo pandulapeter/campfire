@@ -199,7 +199,10 @@ internal fun LaneEdits.noteRemoved(comment: SongBlockContent.Comment) {
 internal fun LaneEdits.noteAdded(after: LinePlace, words: String, style: CommentStyle, selector: String?) {
     println("Visual note added: ${style.name.lowercase()}")
     changeText { current ->
-        ChordProBlockComments.withCommentAdded(current, after.block, after.at, words, style)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
+        // Where its line is gone from the song, after its part, so that its words are never dropped.
+        val edit = ChordProBlockComments.withCommentAdded(current, after.block, after.at, words, style)
+            ?: ChordProBlockComments.withCommentAfterBlock(current, blockNearest(current, after.block), words, style)
+        edit?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
     }
 }
 

@@ -14,12 +14,13 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
-import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PastedStanzas
+import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.presentation.ui.chordProField.songOverTemplate
+import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.isEmptyLyricSection
 
 /** A song's [text] once lyrics were pasted into it on the Visual pane, and how the paste was read ([readAs]). */
@@ -36,7 +37,8 @@ internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
  * nothing at all ([isEmptyLyricSection]), goes: a paste into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into
  * stanzas (`PastedStanzas`): the first one's lines go into the block there, every further one is a verse of its own
  * after it, in order, for the player to rename or cut. A whole song pasted into a new one takes the template's place
- * ([songOverTemplate]). Null where nothing was pasted.
+ * ([songOverTemplate]). ChordPro of no section is kept as written after the block, and a header alone goes in as words, so that a
+ * paste is never dropped ([withWordsAdded]). Null where nothing was pasted.
  */
 internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: String, notation: ChordNotation): PastedLyrics? {
     val inStandard = { read: String -> ChordProNotation.convertText(read, from = notation, to = ChordNotation.STANDARD) }
@@ -53,14 +55,23 @@ internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: St
         // A converted sheet is laid out as the Text pane lays out a paste, so that its sections stand apart as the song's
         // own do; ChordPro is the player's own text, kept as written.
         val fragment = converted?.let(ChordProPrettifier::prettify) ?: lyrics
-        val added = ChordProBlockSections.withFragmentAdded(text, block, fragment)?.text ?: return null
-        val isLeftEmpty = ChordProSongBlocks.blocksOf(added).getOrNull(block)?.isEmptyLyricSection() == true
-        return PastedLyrics(if (isLeftEmpty) ChordProSongBlocks.withBlockRemoved(added, block) else added, readAs)
+        val after = blockNearest(text, block)
+        ChordProBlockSections.withFragmentAdded(text, after, fragment)?.text?.let { added ->
+            val isLeftEmpty = ChordProSongBlocks.blocksOf(added).getOrNull(block)?.isEmptyLyricSection() == true
+            return PastedLyrics(if (isLeftEmpty) ChordProSongBlocks.withBlockRemoved(added, block) else added, readAs)
+        }
+        withLooseLinesAdded(text, after, fragment)?.let { return PastedLyrics(it.text, readAs) }
     }
     val isChordPro = readAs != PastedAs.LYRICS
     val stanzas = PastedStanzas.stanzasOf(converted ?: lyrics).ifEmpty { return null }
-    val written = ChordProBlockLines.withLinesAdded(text, block, before, stanzas.first(), isChordPro)?.text ?: return null
-    return PastedLyrics(ChordProBlockSections.withVersesAdded(written, block, stanzas.drop(1), isChordPro)?.text ?: written, readAs)
+    val written = withWordsAdded(text, PendingLine(block, before), stanzas.first(), isChordPro) ?: return null
+    return PastedLyrics(ChordProBlockSections.withVersesAdded(written.text, written.blocks.firstOrNull() ?: block, stanzas.drop(1), isChordPro)?.text ?: written.text, readAs)
+}
+
+/** [text] with what [fragment] holds beside its header where that is no section (comments, a picture) after the block [after], as written; null where it holds none. */
+private fun withLooseLinesAdded(text: String, after: Int?, fragment: String): SongBlockEdit? {
+    val loose = ChordProSongBlocks.blocksOf(fragment).singleOrNull()?.takeIf { it.isLoose } ?: return null
+    return ChordProBlockSections.withEnvironmentAdded(text, after, fragment.lines().subList(loose.leadLine, loose.lastLine + 1))
 }
 
 private fun String.hasSections() = ChordProSongBlocks.blocksOf(this).any { it.environment != null || it.recall != null || !it.isLyricSection }
