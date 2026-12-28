@@ -123,7 +123,7 @@ jobs:
           use AskUserQuestion and never wait for an answer.
           - There is no memory directory here; skip memory reads and writes.
           - Hard cap: $BUDGET US dollars for this whole run (enforced by --max-budget-usd; past it the run stops
-            mid-work). Work alone in this checkout: no worktrees, no subagents. Read what the change needs, not more.
+            mid-work). Work alone in this checkout: no worktrees, and no subagent but the reader below. Read what the change needs, not more.
             Commit each step as soon as it is verified, so a run cut short keeps it.
           - You run in print mode: ending your turn ends the run. Never end it before the report is written.
           - Gradle: one build at a time. While iterating, run only the touched modules' tests
@@ -144,6 +144,11 @@ jobs:
           - The roadmap, in the last commit: an entry done in full is removed (with `git rm` of its plan, checking that
             nothing else links to it); an entry done in part is rewritten to say only what is left, the parts left out
             for the owner named there in a few words.
+
+          - **Before the report, have the work read by someone who did not write it**: one subagent, given only the range
+            `$START..HEAD` (its hash), this checkout, and the words of `BRIEF` in `.github/scripts/landing.py`, never
+            your account of it. Fix what it finds that is serious, at the design, in commits of their own, and have those
+            read again. Keep a tenth of the budget for this; a commit whose defect you cannot fix is reverted.
 
           Finally, write a short Markdown report to the file named by the SUMMARY environment variable: the commits
           (short hash and message each), the parts left out with why, the renders copied, and the final test results.

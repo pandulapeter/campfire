@@ -7,7 +7,7 @@
 # https://mozilla.org/MPL/2.0/.
 
 # An unattended fix of the plans in documentation/issues/: Claude Code lands them one commit each, in the order its
-# README gives (or EXECUTION.md, when the plans come with one), working alone in the checkout to keep the cost down. The
+# README gives, working alone in the checkout to keep the cost down. The
 # workflow pushes the result onto main and dispatches tests.yml on it (a push made with the workflow's token starts
 # no workflow by itself). A plan that changes .github/workflows is left for a normal checkout, since the workflow's
 # token cannot push such a change. Dispatched by hand only.
@@ -66,17 +66,17 @@ jobs:
           SUMMARY: ${{ runner.temp }}/summary.md
         run: |
           cat > "$RUNNER_TEMP/prompt.md" <<'PROMPT'
-          Land the plans in `documentation/issues/`: follow `documentation/issues/EXECUTION.md` if there is one, else
-          the execution section of the codebase-review skill, in the merge order the plans' README.md gives.
+          Land the plans in `documentation/issues/`, in the order its README.md gives: read a plan and the files it names,
+          do exactly what it says with the tests it asks for, find moved code by the quoted snippet, and delete the plan
+          file in the commit of its fix.
 
           You are running unattended in a GitHub Actions job (Ubuntu, 4 cores, 16 GB, no display, no device, no Xcode,
           no Dropbox account). Nobody can answer a question until the run is over: never use AskUserQuestion and never
-          wait for an answer. These overrides of EXECUTION.md and the codebase-review skill hold for this run:
-          - The user has said to carry out every plan: its preconditions (the challenge, the decisions) count as met,
-            and each open decision takes its recommended default.
+          wait for an answer. For this run:
+          - The user has said to carry out every plan: each open decision takes its recommended default.
           - There is no memory directory here; skip memory reads and writes.
           - Hard cap: $BUDGET US dollars for this whole run (enforced by --max-budget-usd; past it the run stops
-            mid-work). Do the work yourself, plan by plan, in this checkout: no lanes, no worktrees, no subagents.
+            mid-work). Do the work yourself, plan by plan, in this checkout: no worktrees, and no subagent but the reader below.
             Read only what a plan names and what its fix needs. Commit each plan as soon as it is verified, so a run cut
             short keeps every landed plan; take the plans in the merge order, so the cheapest to lose come last.
           - You run in print mode: ending your turn ends the run. Never end it before the report is written.
@@ -88,15 +88,19 @@ jobs:
             beyond a comment is skipped and left for a normal checkout.
           - A plan changing `.github/workflows/`, which this job's token cannot push, is skipped and left for a normal
             checkout. Never commit anything under `.github/workflows/`.
-          - A plan that turns out wrong or impossible is skipped as the skill says: revert, leave its file, note why.
+          - A plan that turns out wrong or impossible is skipped: revert, leave its file, note why.
           - The pre-commit hook is installed and must pass; never bypass it with --no-verify.
           - Load the `code-style` skill before the first edit and the `commit-messages` skill before the first commit.
             Take only its message format from it: its worktree, branch, `.githooks/verify` and deferral, and landing
             rules do not apply here. Commit with a plain `git commit` on HEAD in this checkout, where the workflow
             counts the commits it pushes.
-          - Do not branch or push; the workflow pushes main after you finish. The one-commit-per-plan rule, the
-            commit checks, and the finish (deleting the folder once no plan file is left, else trimming the README to
-            the skipped ones) hold as written.
+          - Do not branch or push; the workflow pushes main after you finish. One commit a plan;
+            once no plan file is left delete the folder, else trim the README to the skipped ones.
+
+          - **Before the report, have the work read by someone who did not write it**: one subagent, given only the range
+            `$START..HEAD` (its hash), this checkout, and the words of `BRIEF` in `.github/scripts/landing.py`, never
+            your account of it. Fix what it finds that is serious, at the design, in commits of their own, and have those
+            read again. Keep a tenth of the budget for this; a commit whose defect you cannot fix is reverted.
 
           Finally, write a short Markdown report to the file named by the SUMMARY environment variable: the commits
           landed (short hash and message each), the plans skipped with why, and the final test results. Use the Oxford

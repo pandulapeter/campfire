@@ -28,8 +28,8 @@ keep passing the same old code: that is what this one is for.
 - **Every proved finding is fixed by design, corner cases included**: at its cause, in the class whose responsibility it
   is, with a test. A fix that needs special cases, flags, or a second path beside the old one says the design is wrong:
   step back and find the structure in which the bug, and those fixed there before, cannot happen; their tests stay and
-  pass. Several findings in one area are one design question, not several patches. Only a case shown to be unreachable
-  is left. Only a product decision, a stored or synced format, or something destructive waits for the owner, as one
+  pass. Several findings in one area are one design question, not several patches. Left are a case shown to be
+  unreachable, and a minor one whose fix would add a branch, a flag, or a heuristic (`codebase-review`, Fix). Only a product decision, a stored or synced format, or something destructive waits for the owner, as one
   question with a recommendation; there is no plans folder.
 - **Nothing is left out silently**: the report names every finding not fixed, with the reason, and every area not read.
 - **Performance is measured, never argued from reading**: a number before and one after, on the platform that is slow.
@@ -75,15 +75,13 @@ racing, work repeated per song, per line, or per letter.
 - Each lane ends in tests seen failing without the fix, the most for what could do the most harm. **What was slow gets
   a test that its cost stays in proportion** (`EditorTypingCostTest` is the model), so that the next review does not
   find it again.
-- A fix that redesigns something goes to a fresh agent that did not write it, told to break it on the platforms its
-  author did not run.
 - A bug of a dependency is searched for in its tracker and prepared as a comment or an issue with a standalone
   reproduction, which the owner posts. One of Compose's is never worked around: it goes to the roadmap's Blocked section
   with its ticket (`.claude/working-style.md`, Deciding).
 
 ## 4. Land
 
-- One fresh agent reads the whole range for regressions and one for code quality; fix what they find.
-- Rebase, `.githooks/verify --branch`, every platform built, every suite run, then land as `commit-messages` says.
+- Each lane lands by itself through `.githooks/land` (`commit-messages`), whose readers did not write it; ask one of them
+  for the platforms its author did not run. After the last, every platform is built and every suite run.
 - The memory note records what was not reached, and why each serious find was missed before. A cause seen twice changes a
   check or a test, not this list.
