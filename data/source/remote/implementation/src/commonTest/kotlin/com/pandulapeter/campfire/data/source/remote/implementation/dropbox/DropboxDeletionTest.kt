@@ -91,23 +91,28 @@ class DropboxDeletionTest {
                 1 -> respondJson(
                     """{".tag":"complete","entries":[
                         {".tag":"success","metadata":{}},
-                        {".tag":"failure","failure":{".tag":"too_many_write_operations"}}
+                        {".tag":"failure","failure":{".tag":"too_many_write_operations"}},
+                        {".tag":"failure","failure":{".tag":"path_write","path_write":{".tag":"too_many_write_operations"}}}
                     ]}""",
                 )
 
                 2 -> respondJson("""{".tag":"failed","failed":{".tag":"too_many_write_operations"}}""")
-                else -> respondJson("""{".tag":"complete","entries":[{".tag":"success","metadata":{}}]}""")
+                else -> respondJson("""{".tag":"complete","entries":[{".tag":"success","metadata":{}},{".tag":"success","metadata":{}}]}""")
             }
         }
 
         val finished = mutableListOf<Int>()
-        assertEquals(expected = emptyMap(), actual = provider.delete(songDeletions(2)) { finished += it })
+        assertEquals(expected = emptyMap(), actual = provider.delete(songDeletions(3)) { finished += it })
         assertEquals(
-            expected = listOf(listOf("/songs/song_1.cho", "/songs/song_2.cho"), listOf("/songs/song_2.cho"), listOf("/songs/song_2.cho")),
+            expected = listOf(
+                listOf("/songs/song_1.cho", "/songs/song_2.cho", "/songs/song_3.cho"),
+                listOf("/songs/song_2.cho", "/songs/song_3.cho"),
+                listOf("/songs/song_2.cho", "/songs/song_3.cho"),
+            ),
             actual = sentPaths,
         )
-        // The file deleted at once is finished with the first job, the busy one only with the job that took it.
-        assertEquals(expected = listOf(1, 0, 1), actual = finished)
+        // The file deleted at once is finished with the first job, the busy ones only with the job that took them.
+        assertEquals(expected = listOf(1, 0, 2), actual = finished)
     }
 
     /** A page that is not Dropbox's comes from something in between, and says nothing about any one file. */

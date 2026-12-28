@@ -374,7 +374,7 @@ internal class DropboxSyncProvider(
                     // Already gone is the outcome that was asked for, and a file that changed since is one the next
                     // run will see and bring back rather than destroy.
                     reason.startsWith("path_lookup/not_found") || reason.startsWith("path_write/conflict") -> Unit
-                    reason.startsWith("too_many_write_operations") && attempt < SyncHttpTransport.MAXIMUM_RETRIES -> busy += deletion
+                    BUSY in reason && attempt < SyncHttpTransport.MAXIMUM_RETRIES -> busy += deletion
                     else -> failures[deletion] = reason
                 }
             }
@@ -438,6 +438,9 @@ internal class DropboxSyncProvider(
 
         /** How long the revocation a disconnect answers waits for Dropbox, first to renew the token and then to revoke it. */
         const val REVOKE_TIMEOUT_MILLIS = 10_000L
+
+        /** A deletion refused only for now, named by itself or as what stopped the write (`path_write/…`). */
+        const val BUSY = "too_many_write_operations"
 
         /** The most entries Dropbox takes in one `delete_batch`. */
         const val DELETE_BATCH_LIMIT = 1000
