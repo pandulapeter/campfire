@@ -45,9 +45,9 @@ class ChordSheetLimitsTest {
 
     @Test
     fun `a document is counted by the words of its lines and not by the pieces they are drawn in`() {
-        fun document(lines: Int) = ChordSheet(
-            pages = listOf(ChordSheet.Page(List(lines) { ChordSheet.Line("we gather".mapIndexed { index, letter -> ChordSheet.Span(letter.toString(), index.toDouble(), index + 1.0) }) })),
-        )
+        // One line for all of them: millions of pieces held apart are more than a test gets on Android.
+        val line = ChordSheet.Line("we gather".mapIndexed { index, letter -> ChordSheet.Span(letter.toString(), index.toDouble(), index + 1.0) })
+        fun document(lines: Int) = ChordSheet(pages = listOf(ChordSheet.Page(List(lines) { line })))
         assertFailsWith<ChordSheetTooLargeException> { ChordSheetConverter.convert(document(lines = 190_000)) }
         ChordSheetLimits.requireFits(document(lines = 180_000))
     }
