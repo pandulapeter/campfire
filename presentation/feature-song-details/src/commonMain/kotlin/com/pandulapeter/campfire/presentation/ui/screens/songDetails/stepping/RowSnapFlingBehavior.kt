@@ -405,7 +405,8 @@ internal fun anchoredScrollOffset(anchor: ReadingAnchor, rows: SongRows, viewpor
         null
     }
     if (line == null || lineIndex == null) {
-        val stop = anchor.item?.let { stopShowing(section, it, rows) } ?: stopHolding(section, rows)
+        // Songs not read in rows have a stop at every section, and in columns side by side another's can be the lower one.
+        val stop = (if (rows.isSteppedByRow) stopShowing(section, anchor.item ?: 0, rows) else null) ?: stopHolding(section, rows)
         return (rows.stepOffsets[stop] + anchor.offset).coerceAtMost(lastFreeOffset(stop, rows, viewportHeight)).coerceIn(0, maxValue)
     }
     val top = rows.lineTops[lineIndex]

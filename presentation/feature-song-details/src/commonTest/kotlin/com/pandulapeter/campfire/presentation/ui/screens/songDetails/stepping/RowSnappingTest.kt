@@ -495,7 +495,6 @@ class RowSnappingTest {
         assertEquals(2000, anchoredScrollOffset(ReadingAnchor(section = 3, offset = 100), column, viewportHeight = 1000, maxValue = 2000))
     }
 
-    /** A single section stepped to at 59, whose 400 lines of [lineHeight] start at 100. */
     /** A strip whose second section, of six lines, is cut into three columns [slot] pixels apart. */
     private fun cutStrip(slot: Int) = List(5) { it * slot }.let { stops ->
         SongRows(
@@ -537,6 +536,25 @@ class RowSnappingTest {
         assertEquals(1000, scrollState.value)
     }
 
+    @Test
+    fun `the reader at the start of a section stays with it where it now starts further down a column`() {
+        val stops = listOf(0, 400, 800)
+        val narrower = SongRows(
+            restingOffsets = stops,
+            bottoms = stops,
+            stepOffsets = stops,
+            stepSections = listOf(0, 1, 2),
+            isSteppedByRow = true,
+            isAcross = true,
+            pieces = listOf(Triple(0, 0, 0), Triple(1, 1, 0), Triple(1, 2, 0), Triple(2, 2, 1)).map { (column, section, item) ->
+                SongPiece(start = stops[column] + 10, end = stops[column] + 390, section = section, items = item..item)
+            },
+        )
+        val anchor = ReadingAnchor(section = 2, offset = 0)
+        assertEquals(400, anchoredScrollOffset(anchor, narrower, viewportHeight = 1000, maxValue = 800))
+    }
+
+    /** A single section stepped to at 59, whose 400 lines of [lineHeight] start at 100. */
     private fun tallSection(lineHeight: Int) = SongRows(
         stepOffsets = listOf(59),
         stepSections = listOf(0),
