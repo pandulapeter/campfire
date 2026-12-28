@@ -107,10 +107,11 @@ public object ChordProLyricWords {
 
     /**
      * [text] with the line [line] joined to the end of the line above it, as a line break taken out; where a blank line
-     * stands above (a stanza gap), that blank line taken out alone. Refused (the text given back) where either is no
-     * lyric line written on one line (a directive, a `#` line, a tab's, a grid's, or another program's line, one going on
-     * in the next), and for a line of no words, whose chords would land at the end of the line above: it is removed
-     * whole instead (`ChordProBlockLines.withLineRemoved`).
+     * stands above (a stanza gap), that blank line taken out alone. A line above written over several is written on one, as
+     * it reads. Refused (the text given back) where either is no lyric line (a directive, a `#` line, a tab's, a grid's, or
+     * another program's line), where the line joined is written over several or is part of the line above already, and for a
+     * line of no words, whose chords would land at the end of the line above: it is removed whole instead
+     * (`ChordProBlockLines.withLineRemoved`).
      */
     public fun withLineJoined(text: String, line: Int): String = lineJoined(text, line).text
 
@@ -120,17 +121,18 @@ public object ChordProLyricWords {
         val lines = ChordProLines.splitLines(text)
         if (line !in lines.indices) return refused
         val first = LyricMarkLines.startOf(lines, line)
-        val above = first - 1
-        if (above < 0) return refused
-        val scanned = ChordProLineScanner.scan(lines).filterIndexed { index, _ -> index == above || index == line }.toList()
-        if (scanned.any { !isLyricLine(it) } || ChordProParser.parseLyrics(lines[line]).text.isBlank()) return refused
-        if (lines[above].isBlank()) return SongBlockEdit(ChordProLines.joinLines(lines.subList(0, above) + lines.subList(first, lines.size), text), lines = listOf(line - 1))
-        val strokes = LyricMarkLines.edited(lines.subList(first, line), start = 0, end = 0, words = " ".repeat(ChordProParser.parseLyrics(lines[above]).text.length)).single()
-        val firstAbove = LyricMarkLines.startOf(lines, above)
-        val strokesAbove = lines.subList(firstAbove, above).map(LyricMarkLines::withLineJoined)
+        val read = ChordProLineScanner.read(lines).takeWhile { it.index <= line }.toList()
+        val above = read.lastOrNull { it.index < first }?.takeIf { it.index + it.writtenLines.size == first } ?: return refused
+        val joined = read.last().takeIf { it.index == line && it.writtenLines.size == 1 } ?: return refused
+        if (!isLyricLine(above) || !isLyricLine(joined) || ChordProParser.parseLyrics(joined.raw).text.isBlank()) return refused
+        if (above.raw.isBlank()) return SongBlockEdit(ChordProLines.joinLines(lines.subList(0, above.index) + lines.subList(first, lines.size), text), lines = listOf(line - above.writtenLines.size))
+        val strokes = LyricMarkLines.edited(lines.subList(first, line), start = 0, end = 0, words = " ".repeat(ChordProParser.parseLyrics(above.raw).text.length)).single()
+        val firstAbove = LyricMarkLines.startOf(lines, above.index)
+        val strokesAbove = lines.subList(firstAbove, above.index).map(LyricMarkLines::withLineJoined)
+        val start = if (']' in joined.raw) ChordProTypedWords.withOpenBracketsWritten(above.raw) else above.raw
         return SongBlockEdit(
-            text = ChordProLines.joinLines(lines.subList(0, firstAbove) + strokesAbove + strokes + (lines[above] + lines[line]) + lines.subList(line + 1, lines.size), text),
-            lines = listOf(above + strokes.size),
+            text = ChordProLines.joinLines(lines.subList(0, firstAbove) + strokesAbove + strokes + (start + joined.raw) + lines.subList(line + 1, lines.size), text),
+            lines = listOf(above.index + strokes.size),
         )
     }
 

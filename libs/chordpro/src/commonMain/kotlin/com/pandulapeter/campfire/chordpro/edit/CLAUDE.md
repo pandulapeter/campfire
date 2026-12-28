@@ -55,7 +55,7 @@
   or a `&` only where the reader would start a tag or a reference there once the edit is made (one already in the line
   as itself too, a bare `&` before typed `amp;`), so "Rock & Roll" stays plain for programs that do not read markup.
   A join never moves chords by surprise: refused for a line of no words (it is removed instead) and across anything
-  but a one-line lyric line; across a stanza gap it takes the blank line alone.
+  but a lyric line; across a stanza gap it takes the blank line alone.
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.

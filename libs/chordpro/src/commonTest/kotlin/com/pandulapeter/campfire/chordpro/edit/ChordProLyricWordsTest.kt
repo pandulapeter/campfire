@@ -182,4 +182,22 @@ class ChordProLyricWordsTest {
         assertEquals(null, ChordProLyricWords.writtenRangeOf(text, line = 1, start = 5, end = 6))
         assertEquals(null, ChordProLyricWords.writtenRangeOf(text, line = 0, start = 0, end = 4))
     }
+
+    @Test
+    fun `a line joined to one written over several joins the line it reads as and keeps its strokes`() {
+        val stroke = { at: Int -> "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"$at\" path=\"0 0 9 9\"}" }
+        val joined = ChordProLyricWords.lineJoined("${stroke(0)}\ngoing \\\n  on now \n${stroke(1)}\nnext words", line = 4)
+        assertEquals("${stroke(0)}\n${stroke(14)}\ngoing on now next words", joined.text)
+        assertEquals(listOf(2), joined.lines)
+        // The later half of a line is on the line above already.
+        assertEquals("going \\\non now", ChordProLyricWords.withLineJoined("going \\\non now", line = 1))
+    }
+
+    @Test
+    fun `a bracket left open above keeps its words where the line joined to it closes one`() {
+        val joined = ChordProLyricWords.withLineJoined("a [not closed \nwords [G]here", line = 1)
+        assertEquals("a &#91;not closed words [G]here", joined)
+        assertEquals("a [not closed words here", ChordProParser.parseLyrics(joined).text)
+        assertEquals("a [not closed words", ChordProLyricWords.withLineJoined("a [not closed \nwords", line = 1))
+    }
 }
