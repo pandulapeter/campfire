@@ -12,10 +12,9 @@ package com.pandulapeter.campfire.presentation.ui
 import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import com.pandulapeter.campfire.presentation.ui.platform.hideSystemBars
 
 /**
  * Hides both system bars while the song on top is fullscreen; a swipe from an edge shows them for a moment. They may stand
@@ -25,9 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
 internal fun SystemBarsEffect(activity: Activity?, fullscreen: SongFullscreen) {
     val isHidden = fullscreen.isOnTop
     DisposableEffect(activity, isHidden) {
-        val controller = activity?.window?.takeIf { isHidden }?.let { WindowCompat.getInsetsController(it, it.decorView) }
-        controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller?.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
+        val show = activity?.window?.takeIf { isHidden }?.hideSystemBars(WindowInsetsCompat.Type.systemBars())
+        onDispose { show?.invoke() }
     }
 }

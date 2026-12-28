@@ -85,8 +85,8 @@ reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes 
   may still have it open. On Android Campfire's own import alias is left out of the apps offered. The Mac App Store
   sandbox allows `Desktop.open`, since Launch Services hands the opening app a sandbox extension.
 - `CompactKeyboardEffect` (Android only): while typing in a short window, hides the status bar of the window it is in
-  (the dialog's own or the activity's), swipeable back, restoring what it found afterwards. A landscape keyboard leaves
-  the smallest phone ~150dp, a third of which the status bar would take.
+  (the dialog's own or the activity's). A landscape keyboard leaves the smallest phone ~150dp, a third of which the status
+  bar would take. A window's bars are hidden through `hideSystemBars` alone, or one effect's end shows another's.
 
 ## The process log (`ProcessLog.kt`)
 
