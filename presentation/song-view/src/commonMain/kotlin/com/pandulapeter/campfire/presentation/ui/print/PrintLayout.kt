@@ -219,7 +219,7 @@ private class PrintLayouter(
      * date, the description, and the songs' artists follow [PrintSettings.showOverviewDetails], not the song sheets'
      * artist option.
      */
-    private fun overview(source: PrintSource) {
+    private suspend fun overview(source: PrintSource) {
         columns = 1
         columnWidth = columnWidthFor(columns)
         place(printRows.wrapped(source.title, printRows.titleStyle, columnWidth))
@@ -232,6 +232,7 @@ private class PrintLayouter(
         columnWidth = columnWidthFor(columns)
         columnTop = y
         source.songs.forEach { entry ->
+            pauseIfDue()
             val detail = entry.song?.metadata?.key?.takeIf { options.showKey }?.let { " (${labels.labelled(labels.key, it)})" }.orEmpty()
             val missing = if (entry.song == null) " [${labels.inAppDirection(labels.missing)}]" else ""
             val title = printRows.wrapped("${entry.index}. ${entry.title.setApart()}$detail$missing", printRows.chordStyle, columnWidth)
