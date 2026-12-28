@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songView.model.withSectionsNumbered
 import com.pandulapeter.campfire.presentation.ui.tabs.TabNoticeLabels
+import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
 import com.pandulapeter.campfire.presentation.ui.tabs.tabReadingOf
 import kotlinx.coroutines.Dispatchers
@@ -122,11 +123,26 @@ class PrintSourceReader(
         tabNoticeLabels: TabNoticeLabels,
         sectionLabels: DefaultSectionLabels,
         player: PrintPlayer = PrintPlayer(),
-    ): PrintSource = withContext(Dispatchers.Default) {
+    ): PrintSource {
         val readerPreferences = userPreferencesState.value.data
         val preferences = readerPreferences?.of(player)
+        // The tabs are printed for the reader as the screen shows them: theirs, moved to their strings. Asked for here,
+        // since the readers of tabs are remembered on the main thread alone.
+        val tabs = preferences?.let { tabReadingOf(preferences = it, labels = tabNoticeLabels) }
+        return withContext(Dispatchers.Default) { analysed(source, dialog, sectionLabels, readerPreferences, preferences, tabs) }
+    }
+
+    /** [source] as [preferences] have it printed, whose tabs are read as [tabs], [readerPreferences] being the app's own. */
+    private suspend fun analysed(
+        source: PrintSource,
+        dialog: DialogType.Export,
+        sectionLabels: DefaultSectionLabels,
+        readerPreferences: UserPreferences?,
+        preferences: UserPreferences?,
+        tabs: TabReading?,
+    ): PrintSource {
         // The library lists each song as the reader's instrument reads it (`Song.readBy`), so for another its text is read again.
-        val otherInstrument = preferences?.instrument?.takeIf { it != readerPreferences.instrument }
+        val otherInstrument = preferences?.instrument?.takeIf { it != readerPreferences?.instrument }
         val songs = songsByFileName()
         val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
         // Collected whether or not the export asks for the diagrams and their degrees, so that ticking them lays the pages out
@@ -136,8 +152,6 @@ class PrintSourceReader(
         // Read whether or not the export asks for them, as the chords are, and only with the feature on, which is also where
         // the export offers them.
         val suggestsScales = FeatureSwitches.of(preferences).areScalesEnabled
-        // The tabs are printed for the reader as the screen shows them: theirs, moved to their strings.
-        val tabs = preferences?.let { tabReadingOf(preferences = it, labels = tabNoticeLabels) }
         val printSongs = source.songs.map { printSong ->
             // Each is milliseconds of work, on the web's only thread.
             yield()
@@ -210,7 +224,7 @@ class PrintSourceReader(
                 ),
             )
         }
-        source.copy(songs = printSongs, instrument = preferences?.instrument, isAnalysed = true)
+        return source.copy(songs = printSongs, instrument = preferences?.instrument, isAnalysed = true)
     }
 
     private fun songsByFileName() = screenData.value.data?.run { unfilteredSongs + followedSongs }.orEmpty().associateBy { it.fileName }
