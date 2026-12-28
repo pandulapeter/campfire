@@ -60,6 +60,18 @@ class SetlistRepositoryImplTest {
     }
 
     @Test
+    fun `a rename whose old file cannot be deleted lists both files`() = runTest {
+        val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho"))).apply { undeletableFileName = FILE_NAME }
+        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        repository.loadSetlistsIfNeeded()
+
+        assertFailsWith<IllegalStateException> { repository.renameSetlist(FILE_NAME, "Summer", "", DATE, isCountdownShown = false) }
+
+        assertEquals(localSource.files.values.toSet(), repository.setlists.first().data?.toSet())
+        assertEquals(setOf(FILE_NAME, RENAMED_FILE_NAME), localSource.files.keys)
+    }
+
+    @Test
     fun `a rename of a setlist that is gone writes nothing`() = runTest {
         val localSource = FakeSetlistLocalSource(emptyList())
         val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
@@ -511,7 +523,7 @@ class SetlistRepositoryImplTest {
         override suspend fun renameSetlist(setlist: Setlist, title: String, onBeforeDeletion: suspend (newFileName: String) -> Unit): Setlist {
             val renamed = setlist.copy(title = title, fileName = "${title.lowercase()}.setlist.json").also { files[it.fileName] = it }
             onBeforeDeletion(renamed.fileName)
-            files.remove(setlist.fileName)
+            deleteSetlist(setlist.fileName)
             return renamed
         }
 

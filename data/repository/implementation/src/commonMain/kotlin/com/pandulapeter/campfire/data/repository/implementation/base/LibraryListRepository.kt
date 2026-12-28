@@ -30,6 +30,17 @@ internal abstract class LibraryListRepository<T> : BaseLocalDataRepository<List<
         current.orEmpty().filterNot { fileNameOf(it) in fileNames } + items
     }
 
+    /**
+     * Runs [move], which writes a file under a new name and then deletes the old one. One that throws may have left the
+     * file under either name or both, which only the folder can tell, so the list is read from it again.
+     */
+    protected suspend fun <R> moving(move: suspend () -> R): R = try {
+        move()
+    } catch (exception: Exception) {
+        reloadData()
+        throw exception
+    }
+
     protected fun dropFromCache(fileName: String) = updateData { current ->
         current.orEmpty().filterNot { fileNameOf(it) == fileName }
     }

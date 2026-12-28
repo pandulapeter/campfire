@@ -86,7 +86,7 @@ internal class StyleRepositoryImpl(
             null
         } else {
             rename(style.text)?.let { text ->
-                styleLocalSource.renameStyle(fileName, text).also { renamed -> written(renamed, replacing = fileName) }
+                moving { styleLocalSource.renameStyle(fileName, text) }.also { renamed -> written(renamed, replacing = fileName) }
             }
         }
     }

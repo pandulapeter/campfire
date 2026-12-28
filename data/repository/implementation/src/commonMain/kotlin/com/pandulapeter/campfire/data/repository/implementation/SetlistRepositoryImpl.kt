@@ -140,7 +140,7 @@ internal class SetlistRepositoryImpl(
     ) = writing {
         latest(fileName)?.let { setlist ->
             val edited = setlist.copy(description = description, date = date, isCountdownShown = isCountdownShown)
-            setlistLocalSource.renameSetlist(setlist = edited, title = title, onBeforeDeletion = onBeforeDeletion).also { renamed ->
+            moving { setlistLocalSource.renameSetlist(setlist = edited, title = title, onBeforeDeletion = onBeforeDeletion) }.also { renamed ->
                 putInCache(renamed, replacing = fileName)
                 libraryChanges.onLibraryChanged()
             }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** The cached list of styles follows every write, and a sync run's changes through [StyleRepositoryImpl.refresh]. */
@@ -82,6 +83,17 @@ class StyleRepositoryImplTest {
     }
 
     @Test
+    fun `a rename whose old file cannot be deleted lists both files`() = runTest {
+        val created = repository.createStyle("Folk")
+        localSource.isUndeletable = true
+
+        assertFailsWith<IllegalStateException> { repository.renameStyle(created.fileName) { "Waltz" } }
+
+        assertEquals(listOf("Folk", "Waltz"), names())
+        assertEquals(setOf("folk.style", "waltz.style"), localSource.files.keys)
+    }
+
+    @Test
     fun `a rename whose change gives nothing writes nothing`() = runTest {
         repository.createStyle("Folk")
 
@@ -135,8 +147,9 @@ class StyleRepositoryImplTest {
         }
 
         override suspend fun renameStyle(fileName: String, text: String): LibraryStyle {
-            files.remove(fileName)
-            return saveStyle(nameOf(text), text)
+            val renamed = saveStyle(nameOf(text), text)
+            deleteStyle(fileName)
+            return renamed
         }
 
         override suspend fun parseStyle(fileName: String, text: String) = style(nameOf(text), text)
@@ -145,7 +158,11 @@ class StyleRepositoryImplTest {
 
         override suspend fun loadStyleFileSizes() = files.mapValues { it.value.length.toLong() }
 
+        /** Set to make a deletion fail, as one of a file held open by another program would on Windows. */
+        var isUndeletable = false
+
         override suspend fun deleteStyle(fileName: String) {
+            if (isUndeletable) throw IllegalStateException("The file is in use.")
             files.remove(fileName)
         }
     }
