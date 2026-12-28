@@ -127,6 +127,18 @@ internal class SectionStrokesTest {
     private fun Page.bracket(first: String, last: String, x: Float = 2f) =
         listOf(Offset(x, line(first).firstBaseline - 14f), Offset(x + 1f, line(last).lastBaseline + 4f))
 
+    @Test
+    fun `a bracket from a wrapped line’s last row down past shorter lines is kept`() {
+        val text = "There is a house down in New Orleans they call the Rising Sun\nSomebody told me\nEverybody went\nNobody ever came\nTomorrow I go"
+        // Over the middle of the row's short first word at some of these, and never of the last line's long one.
+        for (reach in 10..50 step 4) {
+            val page = drawnOn(text, width = 400)
+            val top = page.line("There").also { assertTrue(it.layout.lineCount > 1) }.lastBaseline - 6f
+            val bottom = page.line("Tomorrow").lastBaseline
+            assertNotNull(page.draw(listOf(Offset(reach.toFloat(), top), Offset(2f, top), Offset(2f, bottom), Offset(reach.toFloat(), bottom))).fall, "Reaching $reach pixels.")
+        }
+    }
+
     private fun assertNear(expected: List<Offset>, actual: List<Offset>) {
         assertEquals(expected.size, actual.size)
         expected.zip(actual).forEach { (a, b) -> assertTrue((a - b).getDistance() < 0.5f, "$a and $b") }

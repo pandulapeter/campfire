@@ -153,7 +153,8 @@ internal class SectionStrokes(private val section: RenderSection.Lines, private 
         if (covered.size < if (isAroundWords) 2 else 3) return null
         val first = covered.first()
         val last = covered.last()
-        val position = first.line.characterNear(bounds.center.x, firstRow ?: 0) ?: return null
+        // A row found is one of the first line held, which a bracket beside a verse may not start at.
+        val position = first.line.characterNear(bounds.center.x, firstRow?.takeIf { isAroundWords } ?: 0) ?: return null
         val end = if (isAroundWords) last.line.characterNear(bounds.center.x, lastRow) else null
         val firstBaseline = (if (end == null) first.line.firstBaseline else first.line.baselineAt(position)) ?: return null
         val lastBaseline = (if (end == null) last.line.lastBaseline else last.line.baselineAt(end)) ?: return null
