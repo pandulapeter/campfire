@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -160,6 +161,15 @@ class ImportPlanAdditionTest {
     }
 
     @Test
+    fun `a second question about a style’s name goes in numbered`() {
+        val plan = plan(styles = listOf(style("rock.style", "one", ImportPlan.Status.CONFLICTING)))
+        val grown = plan.withAdded(
+            plan(styles = listOf(style("Rock.style", "two", ImportPlan.Status.CONFLICTING), style("waltz.style", "three", ImportPlan.Status.CONFLICTING))),
+        )
+        assertEquals(listOf(ImportPlan.Status.CONFLICTING, ImportPlan.Status.NEW, ImportPlan.Status.CONFLICTING), grown.styles.map { it.status })
+    }
+
+    @Test
     fun `only file names not skipped already are added to the skipped ones`() {
         val plan = plan(skipped = listOf("cover.jpg"))
         assertEquals(listOf("cover.jpg", "notes.pdf"), plan.withAdded(plan(skipped = listOf("cover.jpg", "notes.pdf"))).skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
@@ -169,9 +179,10 @@ class ImportPlanAdditionTest {
     private fun plan(
         songs: List<ImportPlan.SongEntry> = emptyList(),
         setlists: List<ImportPlan.SetlistEntry> = emptyList(),
+        styles: List<ImportPlan.StyleEntry> = emptyList(),
         skipped: List<String> = emptyList(),
         sourceNames: List<String> = emptyList(),
-    ) = ImportPlan(songs = songs, setlists = setlists, skippedFiles = SkippedFile.all(skipped, SkippedFile.Reason.UNSUPPORTED), sourceNames = sourceNames)
+    ) = ImportPlan(songs = songs, setlists = setlists, styles = styles, skippedFiles = SkippedFile.all(skipped, SkippedFile.Reason.UNSUPPORTED), sourceNames = sourceNames)
 
     private fun song(
         fileName: String,
@@ -187,6 +198,13 @@ class ImportPlanAdditionTest {
         sourceFileName = sourceFileName,
         repeatedEntryIndex = repeatedEntryIndex,
         origin = origin,
+    )
+
+    private fun style(fileName: String, text: String, status: ImportPlan.Status) = ImportPlan.StyleEntry(
+        fileName = fileName,
+        style = LibraryStyle(fileName = fileName, name = fileName, text = text, size = 0),
+        status = status,
+        sourceFileName = fileName,
     )
 
     private fun setlist(fileName: String, vararg songFileNames: String, status: ImportPlan.Status = ImportPlan.Status.NEW) = ImportPlan.SetlistEntry(

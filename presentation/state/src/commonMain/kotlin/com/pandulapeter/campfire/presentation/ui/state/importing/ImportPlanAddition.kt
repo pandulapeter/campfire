@@ -88,6 +88,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
     val askedSongs = songs.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
     val keptLibrarySetlists = keptLibrarySetlistKeys + added.keptLibrarySetlistKeys
     val askedSetlists = setlists.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
+    val askedStyles = styles.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
     return ImportPlan(
         songs = listedSongs.map { if (it.isConflictAbout(keptLibrarySongs)) it.numbered() else it } +
             addedSongs.map { if (it.isConflictAbout(keptLibrarySongs) || it.isConflictAbout(askedSongs)) it.numbered() else it },
@@ -96,7 +97,8 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
                 val shifted = entry.copy(origin = entry.origin?.plus(originOffset))
                 if (shifted.isConflictAbout(keptLibrarySetlists) || shifted.isConflictAbout(askedSetlists)) shifted.numbered() else shifted
             },
-        styles = styles + addedStyles,
+        // One whose library file a batch brings back unchanged is still asked about, as within one batch.
+        styles = styles + addedStyles.map { if (it.isConflictAbout(askedStyles)) it.numbered() else it },
         skippedFiles = skippedFiles + newSkipped,
         sourceNames = sourceNames + added.sourceNames,
     )
@@ -129,6 +131,11 @@ private fun ImportPlan.SetlistEntry.isConflictAbout(identityKeys: Set<String>) =
     status == ImportPlan.Status.CONFLICTING && LibraryFiles.identityKey(takenFileName) in identityKeys
 
 private fun ImportPlan.SetlistEntry.numbered() = copy(status = ImportPlan.Status.NEW, replacesFileName = null)
+
+private fun ImportPlan.StyleEntry.isConflictAbout(identityKeys: Set<String>) =
+    status == ImportPlan.Status.CONFLICTING && LibraryFiles.identityKey(fileName) in identityKeys
+
+private fun ImportPlan.StyleEntry.numbered() = copy(status = ImportPlan.Status.NEW)
 
 /** Whether the entry [key] names is a question about a name the library has, which only such an entry's choice answers. */
 internal fun ImportPlan.isConflicting(key: ImportEntryKey) = when (key.kind) {
