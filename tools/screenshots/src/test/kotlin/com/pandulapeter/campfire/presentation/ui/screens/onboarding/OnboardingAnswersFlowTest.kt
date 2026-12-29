@@ -11,11 +11,14 @@ package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.onboarding_chords_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_title
@@ -45,9 +48,11 @@ internal class OnboardingAnswersFlowTest {
         next()
         waitForPage(Res.string.onboarding_instrument_title)
         val onlySing = hasText(string(Res.string.onboarding_only_sing)) and isToggleable()
+        val place = onNode(onlySing).fetchSemanticsNode().boundsInRoot
         tap(onlySing)
         waitForLibrary { storedPreferences()["isLyricsOnlyModeEnabled"]?.jsonPrimitive?.content == "true" }
         waitForIdle()
+        assertEquals(place, onNode(onlySing).fetchSemanticsNode().boundsInRoot, "The switch moved from under the finger.")
         assertEquals(0, count(hasText(string(Res.string.instrument_guitar), substring = true)), "The instrument is still asked of somebody who only sings.")
         next()
         waitForPage(Res.string.onboarding_sync_title)
@@ -92,6 +97,16 @@ internal class OnboardingAnswersFlowTest {
         restart()
         waitForIdle()
         assertEquals(0, count(hasText(string(Res.string.onboarding_welcome_title))), "A skipped onboarding came back.")
+    }
+
+    @Test
+    fun `a double tap on Back stops at the first page rather than leaving the onboarding`() = runAppTest(isFirstRun = true) {
+        waitForPage(Res.string.onboarding_welcome_title)
+        next()
+        waitForPage(Res.string.onboarding_instrument_title)
+        onNode(hasText(string(Res.string.back)) and hasClickAction()).performTouchInput { doubleClick() }
+        waitForIdle()
+        assertEquals(true, isOnPage(Res.string.onboarding_welcome_title), "A second tap on Back left the onboarding.")
     }
 
     private fun AppTestScope.next() = tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())

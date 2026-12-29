@@ -142,7 +142,7 @@ fun InstrumentPill(
     val nameStyle = style.withShrinkingLetterSpacing()
     // Dimmed the way the list items of Settings are while their section is switched off. The container a tab swap draws
     // is outside the dimmed layer, so it is given the dimmed color, which an opaque one drawn at half its alpha is.
-    val alpha = if (isEnabled) 1f else DISABLED_ALPHA
+    val alpha by animateFloatAsState(if (isEnabled) 1f else DISABLED_ALPHA)
     val chrome = if (isTabChromePart) {
         rememberSharedTabChrome(element = TabChromeElement.INSTRUMENT_PILL, containerColor = containerColor.copy(alpha = containerColor.alpha * alpha))
     } else {

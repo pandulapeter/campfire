@@ -20,7 +20,9 @@ opens it again.
   the theme and its color, so that the first tap already changes the app.
 - **I only sing** on the instrument's page is the chords switched off (with their diagrams and the Chords tab), never a
   preference of its own nor an entry of the instruments, which the tools pick from too. It takes the two chord pages;
-  the metronome, the tuner, and the scales stay.
+  the metronome, the tuner, and the scales stay. It stands above the instrument, which fades out but
+  keeps its place: the switch may not move from under the finger, nor an instrument that does not matter show (both the
+  owner's).
 - **Chords** and **Notation**, only with chords on, are two pages, never one: a page asks one question with one answer.
   Chords comes first, since every reader has a taste in how they look and few need another notation: its answers are
   Settings' own two switches under one preview, never a card per look with a preview in each. The preview stays put as
