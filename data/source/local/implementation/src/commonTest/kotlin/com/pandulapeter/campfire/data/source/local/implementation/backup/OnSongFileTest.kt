@@ -340,4 +340,11 @@ class OnSongFileTest {
     private companion object {
         val SHEET = "G" + " ".repeat(11) + "D\nDown by the river"
     }
+
+    @Test
+    fun `a tag closed in a line is kept as it is while a styled part loses its mark`() {
+        val text = read("Riverlight\nThe Invented Band\n\n[G]Down <b>by</b> the <i>[D]river</i> </softly sung>")
+
+        assertTrue("[G]Down <b>by</b> the <i>[D]river</i> softly sung" in text, text)
+    }
 }

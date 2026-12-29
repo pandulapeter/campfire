@@ -52,7 +52,8 @@ internal object OnSongBody {
     /** The marks a styled line or part starts with, each of which may follow another. */
     private const val MARKS = """(?:[*/!_]|[&>][^\s:&<>]+:)+"""
 
-    private val STYLED_PART = Regex("""<$MARKS([^<>]*)>""")
+    /** Not the end of a tag (`</b>`), which reads as one letter in italics. */
+    private val STYLED_PART = Regex("""<(?!/(?:[bius]|em|strong)>)$MARKS([^<>]*)>""")
 
     /** Only right before a word or a chord: a row of slashes counts beats. */
     private val LINE_STYLE = Regex("""^\s*$MARKS(?=[\[("'\p{L}\p{N}])""")
