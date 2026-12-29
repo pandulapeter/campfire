@@ -51,6 +51,10 @@ while :; do
         echo "$branch is no longer checked out here; nothing landed." >&2
         exit 1
     fi
+    if [ "$(git -C "$main" symbolic-ref --quiet --short HEAD)" != main ]; then
+        echo "The main checkout is no longer on main; nothing landed." >&2
+        exit 1
+    fi
     if [ "$(git rev-parse HEAD)" = "$head" ] && git merge-base --is-ancestor main "$head"; then
         if git -C "$main" merge --ff-only "$head"; then
             # Read by codebase-review: the day, minutes from asking to landed, rounds of checks (1 unless main moved), branch.
