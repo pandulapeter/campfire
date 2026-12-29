@@ -537,7 +537,9 @@ class SongRepositoryImplTest {
         repository.loadSongsIfNeeded()
 
         repository.refresh(setOf(decomposed))
+        assertEquals(listOf(composed), repository.songs.first().data?.map { it.fileName })
 
+        repository.refresh(setOf(composed, decomposed))
         assertEquals(listOf(composed), repository.songs.first().data?.map { it.fileName })
     }
 

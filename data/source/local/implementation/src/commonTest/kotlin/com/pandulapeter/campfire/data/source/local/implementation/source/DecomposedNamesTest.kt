@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.test.runTest
@@ -44,6 +45,21 @@ class DecomposedNamesTest {
     }
 
     @Test
+    fun `a setlist names its songs as the library lists them and its file stays as it is`() = runTest {
+        val document = """{"title":"Gig","date":"2026-12-24","songs":[{"file":"$DECOMPOSED.cho","transposition":2},{"file":"$COMPOSED.cho"}]}"""
+        storage.writeText(StorageDirectory.SONGS, "$DECOMPOSED.cho", "{title: Song}")
+        storage.writeText(StorageDirectory.SETLISTS, "Gig.setlist.json", document)
+        val song = SongLocalSourceImpl(storage, Logger.Standard).loadSongs(known = emptyList()) {}.single().fileName
+        val setlists = SetlistLocalSourceImpl(storage, Logger.Standard)
+        val entries = listOf(Setlist.Entry(songFileName = song, transposition = 2))
+
+        assertEquals(entries, setlists.loadSetlists().single().setlist.entries)
+        assertEquals(entries, setlists.loadSetlist("Gig.setlist.json")?.entries)
+        assertEquals(entries, setlists.parseSetlist(document)?.setlist?.entries)
+        assertEquals(document, setlists.loadSetlistDocument("Gig.setlist.json"))
+    }
+
+    @Test
     fun `what the preferences keep for a song follows it and what was set last wins`() = runTest {
         storage.writeText(
             StorageDirectory.PREFERENCES,
@@ -62,19 +78,26 @@ class DecomposedNamesTest {
         storage.writeText(StorageDirectory.PREFERENCES, "editor-draft.json", """{"fileName":"$DECOMPOSED.cho","text":"Typed"}""")
         storage.writeText(StorageDirectory.PREFERENCES, "backing-draft.cho", "{tempo: 96}")
         storage.writeText(StorageDirectory.PREFERENCES, "backing-draft-origin.json", """{"styleFileName":"$DECOMPOSED.style","styleText":""}""")
-        storage.writeText(StorageDirectory.DELETED, "1.json", """{"deletedAt":5,"song":{"fileName":"$DECOMPOSED.cho","text":""}}""" + "\n")
-        storage.writeText(StorageDirectory.DELETED, "2.json", """{"deletedAt":5,"setlist":{"fileName":"$DECOMPOSED.setlist.json","text":"{}"}}""" + "\n")
+        storage.writeText(StorageDirectory.DELETED, "1.json", """{"deletedAt":5,"song":{"fileName":"$DECOMPOSED.cho","text":"","setlists":{"a.setlist.json":"$SETLIST"}}}""" + "\n")
+        storage.writeText(StorageDirectory.DELETED, "2.json", """{"deletedAt":5,"setlist":{"fileName":"$DECOMPOSED.setlist.json","text":"$SETLIST"}}""" + "\n")
 
         assertEquals("$COMPOSED.cho", EditorDraftLocalSourceImpl(storage, Logger.Standard).loadEditorDraft()?.fileName)
         assertEquals(StyleOrigin.Library(fileName = "$COMPOSED.style", text = ""), BackingDraftLocalSourceImpl(storage, Logger.Standard).loadBackingDraft()?.origin)
         val deleted = RecentlyDeletedLocalSourceImpl(storage, Logger.Standard).loadRecords().readable
-        assertEquals("$COMPOSED.cho", deleted.filterIsInstance<RecentlyDeleted.Song>().single().song.fileName)
-        assertEquals("$COMPOSED.setlist.json", deleted.filterIsInstance<RecentlyDeleted.Setlist>().single().setlist.fileName)
+        val song = deleted.filterIsInstance<RecentlyDeleted.Song>().single().song
+        val setlist = deleted.filterIsInstance<RecentlyDeleted.Setlist>().single().setlist
+        assertEquals("$COMPOSED.cho", song.fileName)
+        assertEquals(listOf("$COMPOSED.cho"), song.setlists.single().entries.map { it.songFileName })
+        assertEquals("$COMPOSED.setlist.json", setlist.fileName)
+        assertEquals(listOf("$COMPOSED.cho"), setlist.entries.map { it.songFileName })
     }
 
     private companion object {
         /** One name in its two Unicode forms, escaped so that no editor or formatter folds them into one. */
         const val COMPOSED = "\u043c\u0456\u0439"
         const val DECOMPOSED = "\u043c\u0456\u0438\u0306"
+
+        /** A setlist's document as a record of a deletion holds it, a text within its JSON. */
+        const val SETLIST = """{\"title\":\"Gig\",\"songs\":[{\"file\":\"$DECOMPOSED.cho\"}]}"""
     }
 }

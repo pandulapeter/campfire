@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.formats.document.XmlElement
 import com.pandulapeter.campfire.data.formats.document.parseXml
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistSongDocument
@@ -69,7 +70,8 @@ internal object OpenSongSet {
      *
      * [resolve] is the batch name of the song an item is, where the archive the set came in holds it. Any other item
      * points at a name of its own within the set, numbered where two items share one, and carries its title in
-     * [ImportedFile.setlistSongTitles], for the import to find the song elsewhere.
+     * [ImportedFile.setlistSongTitles], for the import to find the song elsewhere. The name is composed, as iOS reads the
+     * setlist naming it.
      */
     fun files(set: Set, fallbackTitle: String, usedNames: BatchNames, resolve: (Item) -> String?): List<ImportedFile> {
         val title = set.title ?: fallbackTitle
@@ -77,7 +79,7 @@ internal object OpenSongSet {
         val setNames = BatchNames().apply { resolved.filterNotNull().forEach { used += it.lowercase() } }
         val titles = mutableMapOf<String, String>()
         val entries = set.songs.mapIndexed { index, item ->
-            val file = resolved[index] ?: ForeignSongHeader.uniqueName(base = item.name, extension = LibraryFiles.SONG_EXTENSION, usedNames = setNames)
+            val file = resolved[index] ?: ForeignSongHeader.uniqueName(base = item.name.normalizedToNfc(), extension = LibraryFiles.SONG_EXTENSION, usedNames = setNames)
                 .also { titles[it] = item.name }
             SetlistSongDocument(file = file)
         }

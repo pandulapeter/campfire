@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.api.RecentlyDeletedLocalSource
+import com.pandulapeter.campfire.data.source.local.implementation.mapper.respelled
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDeletedSetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
@@ -83,7 +84,12 @@ internal class RecentlyDeletedLocalSourceImpl(
         val setlist = document.setlist
         return if (setlist == null) {
             requireNotNull(document.song) { "The record holds nothing." }.toModel()
-                .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName)) }
+                .let { song ->
+                    song.copy(
+                        fileName = fileStorage.listedNameOf(song.fileName),
+                        setlists = song.setlists.map { it.copy(entries = it.entries.respelled(fileStorage::listedNameOf)) },
+                    )
+                }
                 .toRecentlyDeleted(id = id, deletedAt = document.deletedAt, size = size)
         } else {
             RecentlyDeleted.Setlist(
@@ -91,7 +97,7 @@ internal class RecentlyDeletedLocalSourceImpl(
                 deletedAt = document.deletedAt,
                 size = size,
                 setlist = setlist.toModel(undatedDay = Clock.System.todayIn(TimeZone.currentSystemDefault()))
-                    .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName)) },
+                    .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName), entries = it.entries.respelled(fileStorage::listedNameOf)) },
             )
         }
     }

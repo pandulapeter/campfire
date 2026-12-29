@@ -52,6 +52,13 @@ internal fun Setlist.toDocument() = SetlistDocument(
     unknownFields = unknownFields.toFields(),
 )
 
+/**
+ * The entries as the storage lists the songs they name ([listedNameOf], `FileStorage.listedNameOf`), so that they can be
+ * compared with the library's songs. The first of two that then name one song wins, as in [toModel].
+ */
+internal fun List<Setlist.Entry>.respelled(listedNameOf: (String) -> String) =
+    map { it.copy(songFileName = listedNameOf(it.songFileName)) }.distinctBy { it.songFileName }
+
 internal fun SetlistSongDocument.toModel() =
     Setlist.Entry(songFileName = file, transposition = transposition, tempo = tempo, capo = capo, unknownFields = unknownFields.toFieldsText())
 

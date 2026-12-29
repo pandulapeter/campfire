@@ -27,11 +27,12 @@ internal abstract class LibraryListRepository<T> : BaseLocalDataRepository<List<
 
     /**
      * [items] in place of the cached entries of [fileNames], which drops every one of those files [items] lacks. An item's
-     * own name counts too: the storage may list a file asked for as [fileNames] spells it under another spelling.
+     * own name counts too: the storage may list a file asked for as [fileNames] spells it under another spelling,
+     * and answers two spellings of one file with the one item, which the list, keyed by the name, holds once.
      */
     protected fun replaceInCache(fileNames: Set<String>, items: Collection<T>) = updateData { current ->
         val replaced = items.mapTo(fileNames.toHashSet(), ::fileNameOf)
-        current.orEmpty().filterNot { fileNameOf(it) in replaced } + items
+        current.orEmpty().filterNot { fileNameOf(it) in replaced } + items.distinctBy(::fileNameOf)
     }
 
     /**

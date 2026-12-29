@@ -18,7 +18,11 @@ import com.pandulapeter.campfire.data.model.share.SharedLinkKind
  */
 internal interface SharedCopyContents {
 
-    /** The song file names the setlist document [bytes] names, in its order, or null where it is no setlist. */
+    /**
+     * The song file names the setlist document [bytes] names, in its order, or null where it is no setlist. They are
+     * spelled as the document spells them, never as this device lists them: the copy carries the document as it is and
+     * its songs under these names, and every device has to build the same bytes.
+     */
     suspend fun setlistSongFileNames(bytes: ByteArray): List<String>?
 
     /** The title the library file [fileName], holding [bytes], goes by in the app, or null where it cannot be read. */

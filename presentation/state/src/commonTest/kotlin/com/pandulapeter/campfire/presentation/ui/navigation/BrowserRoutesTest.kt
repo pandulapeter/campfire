@@ -109,6 +109,24 @@ class BrowserRoutesTest {
     )
 
     @Test
+    fun `an address naming a song or a setlist in decomposed letters opens the composed one`() {
+        // й and é decomposed, as the widgets of version 6.3.0 on iOS link to them.
+        val fileName = "\u043c\u0456\u0439.cho"
+        val accented = setlist.copy(fileName = "caf\u00e9.setlist.json", entries = listOf(Setlist.Entry(songFileName = fileName)))
+        fun backStackOf(path: String) = BrowserRoutes
+            .resolve(path = path, songs = songs + song(fileName), setlists = listOf(accented), current = home, isPerformanceModeEnabled = false)
+            ?.backStack
+            ?.let(::shown)
+        val songSegment = "%D0%BC%D1%96%D0%B8%CC%86"
+
+        assertEquals(shown(listOf(CampfireDestination.Songs, songDetails(fileName))), backStackOf("song/$songSegment"))
+        assertEquals(
+            shown(listOf(CampfireDestination.Songs, CampfireDestination.Setlists, songDetails(fileName, setlistFileName = accented.fileName))),
+            backStackOf("setlist/cafe%CC%81/$songSegment"),
+        )
+    }
+
+    @Test
     fun `every screen - search and settings category is an entry of its own`() =
         statesWithPaths.forEach { (state, paths) -> assertEquals(paths, BrowserRoutes.paths(inputs(state))) }
 

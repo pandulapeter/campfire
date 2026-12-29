@@ -204,7 +204,7 @@ internal class PrepareImportUseCaseImpl(
             (intake != ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)).also { isPicture -> if (!isPicture) triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED) }
         }
         val linkedImages = pictureLinks.planned(files = songFiles.map { it.file }, remainingImageSize = ImportLimits.MAX_IMPORT_IMAGES_SIZE, onProgress = onProgress)
-        val parsedSetlists = parseSetlists(setlistFiles, triage)
+        val parsedSetlists = parseSetlists(setlistFiles, triage, BatchSongNames((songFiles + documentFiles).map { it.origin to it.file.name }))
         val setlistSongs = parsedSetlists.filter { it.origin != null }
             .groupBy({ it.origin!! }) { incoming -> incoming.parsed.setlist.entries.mapTo(hashSetOf()) { it.songFileName } }
         val songs = planSongs(songFiles, documentFiles, setlistSongs, triage, linkedImages, onProgress) + looseFiles.restoring
@@ -405,7 +405,7 @@ internal class PrepareImportUseCaseImpl(
     /** A setlist file of the batch as it was read, before the songs it names are known. */
     private class SetlistFile(val file: ImportedFile, val origin: Int?, val parsed: ParsedSetlist)
 
-    private suspend fun parseSetlists(files: List<IncomingFile>, triage: ImportTriage) = files.mapNotNull { (file, origin) ->
+    private suspend fun parseSetlists(files: List<IncomingFile>, triage: ImportTriage, songNames: BatchSongNames) = files.mapNotNull { (file, origin) ->
         yield()
         val parsed = try {
             setlistRepository.parseSetlist(file.bytes.decodeLibraryText())
@@ -414,7 +414,7 @@ internal class PrepareImportUseCaseImpl(
             return@mapNotNull null
         }
         if (parsed == null) triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
-        parsed?.let { SetlistFile(file = file, origin = origin, parsed = it) }
+        parsed?.let { SetlistFile(file = file, origin = origin, parsed = it.copy(setlist = songNames.respelled(it.setlist, origin))) }
     }
 
     /**

@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.api.SetlistLocalSource
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.isDated
+import com.pandulapeter.campfire.data.source.local.implementation.mapper.respelled
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
 import com.pandulapeter.campfire.data.source.local.implementation.moveFile
@@ -60,7 +61,7 @@ internal class SetlistLocalSourceImpl(
             try {
                 when (answer) {
                     is BatchRead.Text -> SetlistDocumentFormat.decode(answer.text).let { document ->
-                        ParsedSetlist(setlist = document.toModel(file.name, size = file.size, undatedDay = today()), isDated = document.isDated)
+                        ParsedSetlist(setlist = document.toListedModel(file.name, size = file.size), isDated = document.isDated)
                     }
                     BatchRead.Missing -> null
                     is BatchRead.Failed -> throw answer.cause
@@ -91,7 +92,7 @@ internal class SetlistLocalSourceImpl(
      * dated in memory only, to be tried again by the next read.
      */
     private suspend fun SetlistDocument.toDatedModel(fileName: String, size: Long): Setlist {
-        val setlist = toModel(fileName, size = size, undatedDay = today())
+        val setlist = toListedModel(fileName, size = size)
         if (isDated) return setlist
         return try {
             saveSetlist(setlist)
@@ -126,7 +127,7 @@ internal class SetlistLocalSourceImpl(
      * edited by hand is read by (`toModel`).
      */
     override suspend fun saveSetlist(setlist: Setlist): Setlist {
-        val deduplicated = setlist.copy(entries = setlist.entries.distinctBy { it.songFileName })
+        val deduplicated = setlist.copy(entries = setlist.entries.respelled(fileStorage::listedNameOf))
         val text = SetlistDocumentFormat.encode(deduplicated.toDocument())
         fileStorage.writeText(directory = StorageDirectory.SETLISTS, name = deduplicated.fileName, text = text)
         // Every platform writes the text as UTF-8 with nothing before it, so this is the file's size without asking
@@ -158,7 +159,7 @@ internal class SetlistLocalSourceImpl(
     override suspend fun parseSetlist(document: String): ParsedSetlist? = try {
         SetlistDocumentFormat.decode(document)
             .takeIf { it.title.isNotBlank() }
-            ?.let { ParsedSetlist(setlist = it.toModel(setlistFileName(it.title), size = 0, undatedDay = today()), isDated = it.isDated) }
+            ?.let { ParsedSetlist(setlist = it.toListedModel(setlistFileName(it.title), size = 0), isDated = it.isDated) }
     } catch (exception: NewerSetlistException) {
         throw exception
     } catch (exception: Exception) {
@@ -185,6 +186,10 @@ internal class SetlistLocalSourceImpl(
     override suspend fun noteCreated(fileName: String) = fileStorage.noteCreated(StorageDirectory.SETLISTS, listOf(fileName))
 
     override suspend fun deleteSetlist(fileName: String) = fileStorage.delete(StorageDirectory.SETLISTS, fileName)
+
+    /** The one place a setlist's document becomes the setlist everything above holds, its songs named as they are listed. */
+    private fun SetlistDocument.toListedModel(fileName: String, size: Long) = toModel(fileName, size = size, undatedDay = today())
+        .let { it.copy(entries = it.entries.respelled(fileStorage::listedNameOf)) }
 
     private fun today() = Clock.System.todayIn(TimeZone.currentSystemDefault())
 }

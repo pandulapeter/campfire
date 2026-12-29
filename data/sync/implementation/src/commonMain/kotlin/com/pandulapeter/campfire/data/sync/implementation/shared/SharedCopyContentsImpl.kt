@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.source.local.api.ArchiveLocalSource
+import com.pandulapeter.campfire.data.source.local.api.SetlistComparison
 import com.pandulapeter.campfire.data.source.local.api.SetlistLocalSource
 import com.pandulapeter.campfire.data.source.local.api.SongLocalSource
 import org.koin.core.annotation.Single
@@ -24,12 +25,13 @@ import org.koin.core.annotation.Single
 @Single
 internal class SharedCopyContentsImpl(
     private val setlistLocalSource: SetlistLocalSource,
+    private val setlistComparison: SetlistComparison,
     private val songLocalSource: SongLocalSource,
     private val archiveLocalSource: ArchiveLocalSource,
 ) : SharedCopyContents {
 
     override suspend fun setlistSongFileNames(bytes: ByteArray) =
-        setlistOf(bytes)?.entries?.map { it.songFileName }
+        setlistOf(bytes)?.let { setlistComparison.songFilesNamedBy(bytes).filter { it.isNotBlank() } }
 
     override suspend fun titleOf(kind: SharedLinkKind, fileName: String, bytes: ByteArray) = when (kind) {
         SharedLinkKind.SETLIST -> setlistOf(bytes)?.title

@@ -65,7 +65,8 @@ Skipped or unreadable files are logged to the injected `Logger`.
 - **One Unicode form on iOS**: Foundation writes names decomposed, so the storage answers every name composed
   (`listedNameOf`), and nothing above it may ask the file system for names itself. The other platforms answer the name as
   it is: Android, Linux, and OPFS hold two files under a name's two forms, and the Mac's JVM writes the form it is given.
-  A document naming library files, but a setlist, whose entries are found by identity, reads them through `listedNameOf`.
+  A document naming library files, a setlist included, is read through `listedNameOf` and never rewritten for it; what
+  goes out as the document's own bytes (a shared copy) names its songs as those bytes do.
 - **JVM**: reads through a `FileChannel`, not `FileInputStream`, which Windows opens without delete sharing (a scan
   would block sync's renames). Reads and writes go in 64 KiB slices: Android moves each through a direct buffer of its
   size on the Java heap, cached per thread for good. Move and delete retry where Windows says the file is held open

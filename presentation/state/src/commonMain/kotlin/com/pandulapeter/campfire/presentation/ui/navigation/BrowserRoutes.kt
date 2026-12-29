@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 
@@ -366,8 +367,11 @@ object BrowserRoutes {
 
     private fun songFileName(segment: String, fileNames: Set<String>) = candidates(segment, LibraryFiles.SONG_EXTENSION).firstOrNull { it in fileNames }
 
-    /** The file names a decoded path segment may stand for: the one with the extension taken off it, or itself. */
-    private fun candidates(segment: String, extension: String) = listOf(segment + extension, segment)
+    /**
+     * The file names a decoded path segment may stand for: the one with the extension taken off it, or itself, each as it
+     * is written before its composed form, since a widget placed on iOS by version 6.3.0 or older links to decomposed ones.
+     */
+    private fun candidates(segment: String, extension: String) = listOf(segment + extension, segment).flatMap { listOf(it, it.normalizedToNfc()) }
 
     private val SettingsCategory.pathSegment get() = name.lowercase()
 

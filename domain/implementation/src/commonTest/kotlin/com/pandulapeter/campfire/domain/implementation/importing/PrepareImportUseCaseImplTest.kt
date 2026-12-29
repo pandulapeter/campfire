@@ -477,6 +477,27 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `an archive’s setlist finds its songs in another Unicode form and under the names they get`() = runTest {
+        // Escaped, so that no editor or formatter folds the two forms into one.
+        val composed = "\u043c\u0456\u0439"
+        val decomposed = "\u043c\u0456\u0438\u0306"
+        listOf(composed to decomposed, decomposed to composed).forEach { (onFile, inSetlist) ->
+            val staging = FakeStaging()
+            val song = ImportedFile("$onFile.cho", "{title: Song}\n".encodeToByteArray())
+            val files = listOf(song, ImportedFile("${onFile}_2.cho", song.bytes), ImportedFile("gig.setlist.json", "{}".encodeToByteArray()))
+            val plan = prepare(
+                archive = FakeArchiveRepository(staging = staging) { _, _ -> files },
+                parseSetlist = { ParsedSetlist(testSetlist(fileName = "gig.setlist.json", entries = listOf("$inSetlist.cho", "${inSetlist}_2.cho")), isDated = true) },
+            )(listOf(staging.received(ImportedFile("gig.zip", byteArrayOf(1)))))
+
+            assertEquals(listOf(null, null), plan.songs.map { it.repeatedEntryIndex })
+            val names = ImportPlanner.plannedSongFileNames(plan.songs)
+            val written = with(ImportPlanner) { plan.setlists.single().let { it.setlist.withSongFileNames(names.forOrigin(it.origin)) } }
+            assertEquals(listOf("Song.cho", "Song_2.cho"), written.entries.map { it.songFileName })
+        }
+    }
+
+    @Test
     fun `a setlist is still read as one`() = runTest {
         val plan = prepare(parseSetlist = { ParsedSetlist(testSetlist(fileName = "gig.setlist.json"), isDated = true) })(
             listOf(ImportedFile("gig.setlist.json", "{}".encodeToByteArray())),
