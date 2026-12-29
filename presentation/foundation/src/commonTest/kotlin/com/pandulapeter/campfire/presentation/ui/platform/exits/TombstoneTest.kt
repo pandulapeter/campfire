@@ -37,7 +37,7 @@ class TombstoneTest {
         number(1, id) + bytes(2, number(1, id) + text(2, name) + frames.fold(ByteArray(0)) { all, frame -> all + bytes(4, frame) }),
     )
 
-    private val tombstone = number(5, 100) + number(6, 102) + text(9, "com.pandulapeter.campfire") +
+    private val tombstone = text(2, "google/a/b:17/C/1:user/release-keys") + number(5, 100) + number(6, 102) + text(9, "com.pandulapeter.campfire") +
         bytes(10, number(1, 11) + text(2, "SIGSEGV") + number(3, -6) + text(4, "SI_TKILL") + number(8, 1) + number(9, 0x10)) +
         text(14, "it is gone") +
         thread(100, "main", number(1, 1)) +
@@ -52,6 +52,7 @@ class TombstoneTest {
     @Test
     fun `the signal and the crashed thread’s frames are read and nothing of the system’s log`() = assertEquals(
         """
+        Build fingerprint: google/a/b:17/C/1:user/release-keys
         Signal 11 (SIGSEGV), code -6 (SI_TKILL), at 0x10
         Abort message: it is gone
         Thread RenderThread

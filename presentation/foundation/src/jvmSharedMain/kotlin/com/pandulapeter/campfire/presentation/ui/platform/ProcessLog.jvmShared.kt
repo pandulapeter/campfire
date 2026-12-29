@@ -24,7 +24,7 @@ import java.io.PrintStream
  * to the default handler too, and an exception a coroutine lets through (viewModelScope has no handler of its own) ends up
  * there as well. The handler that was there before is still called after the exception is written down, which on
  * Android is what ends the process and reports the crash. Such an exception also leaves `campfire.crash` beside the log,
- * see [isCrashReportPending].
+ * see [hasPendingCrashReport].
  *
  * Called once, as early as the shell can: the desktop's process that owns the data directory only, after the
  * single-instance check, since a second process that hands its files over and exits would otherwise rotate the running
@@ -53,7 +53,7 @@ fun installProcessLog(directory: File, processId: Long) {
     }
     val marker = File(directory, CRASH_MARKER_NAME)
     crashMarker = marker
-    pendingCrashReport.value = marker.exists()
+    isCrashPending = marker.exists()
     exitIntake = exitIntakeOf(directory = directory, marker = marker, processId = processId)
     errorNote = File(directory, ERROR_NOTE_NAME)
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -104,7 +104,7 @@ private fun exitIntakeOf(directory: File, marker: File, processId: Long): ExitIn
         write = ::println,
         onCrash = {
             marker.createNewFile()
-            pendingCrashReport.value = true
+            isCrashPending = true
         },
     ).also { if (exception != null) marker.writeText("") }
 } catch (exception: Exception) {
@@ -150,7 +150,8 @@ actual fun readProcessLog(): String? {
 /**
  * The log without the name the user logs in to the computer with, which a desktop's paths are full of: the home
  * directory becomes `~`, and the name where it is a whole segment of any other path (a file opened from another disk, a
- * sandboxed app whose home is its container) becomes `<user>`. A phone's paths name no one.
+ * sandboxed app whose home is its container) becomes `<user>`, as does the short form Windows gives a long name in some
+ * paths (`C:\Users\PANDUL~1`). A phone's paths name no one.
  */
 internal fun String.withoutUserName(home: String?, userName: String?): String {
     var text = this
@@ -158,8 +159,10 @@ internal fun String.withoutUserName(home: String?, userName: String?): String {
     if (!userName.isNullOrBlank()) {
         text = text.replace(Regex("(?<=[/\\\\])${Regex.escape(userName)}(?=[/\\\\]|$)", RegexOption.MULTILINE), "<user>")
     }
-    return text
+    return text.replace(shortUserFolder, "<user>")
 }
+
+private val shortUserFolder = Regex("(?<=[/\\\\]Users[/\\\\])[^/\\\\\\s]+~\\d+", RegexOption.IGNORE_CASE)
 
 /**
  * The charset is passed by name: the constructor taking a `Charset` is Java 10's, which Android has only from API 33,

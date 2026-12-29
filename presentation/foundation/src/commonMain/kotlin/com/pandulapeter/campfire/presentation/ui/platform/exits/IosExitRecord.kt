@@ -14,7 +14,9 @@ import kotlin.time.Instant
 
 /**
  * A crash or a hang of MetricKit's (`MXCrashDiagnostic`, `MXHangDiagnostic`), which has no id and no time of its own: it is
- * told from the others by the payload it came in and its place there.
+ * told from the others by the payload it came in, its place there, and its process, or before iOS 17 its stack, whose
+ * addresses are other ones in every process. A hang is one the app survived, so it is never offered: one the system ended the
+ * app for is a crash.
  *
  * @param from The start of the time the payload covers, and [until] its end, in milliseconds since the epoch.
  * @param processId Null before iOS 17, which does not say.
@@ -35,20 +37,21 @@ internal fun iosExitRecord(
     hangSeconds: Double?,
     reasons: List<String>,
     stackTree: () -> String,
-) = ExitRecord(
-    id = "${if (hangSeconds == null) "crash" else "hang"}/$from/$until/$index/${processId ?: ""}",
-    isCrash = hangSeconds == null || hangSeconds >= FREEZE_SECONDS,
-    processId = processId,
-    time = until,
-    mayBeException = hangSeconds == null && signal == SIGABRT,
-    headline = listOf(
-        "by ${Instant.fromEpochMilliseconds(until)}",
-        if (hangSeconds == null) "crashed" else "did not respond for $hangSeconds seconds",
-        build,
-    ).joinToString(", "),
-    details = { (reasons.filter { it.isNotBlank() } + stackOf(stackTree())).joinToString("\n") },
-)
+): ExitRecord {
+    val stack by lazy { stackOf(stackTree()) }
+    return ExitRecord(
+        id = "${if (hangSeconds == null) "crash" else "hang"}/$from/$until/$index/${processId ?: stack.hashCode()}",
+        isCrash = hangSeconds == null,
+        processId = processId,
+        time = until,
+        mayBeException = hangSeconds == null && signal == SIGABRT,
+        headline = listOf(
+            "by ${Instant.fromEpochMilliseconds(until)}",
+            if (hangSeconds == null) "crashed" else "did not respond for $hangSeconds seconds",
+            build,
+        ).joinToString(", "),
+        details = { (reasons.filter { it.isNotBlank() } + stack).joinToString("\n") },
+    )
+}
 
-/** A hang shorter than this is only written down: MetricKit counts from a fraction of a second, which nobody would report. */
-private const val FREEZE_SECONDS = 5.0
 private const val SIGABRT = 6

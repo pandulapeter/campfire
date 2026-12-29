@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_title
 import com.pandulapeter.campfire.presentation.resources.whats_new_message
-import com.pandulapeter.campfire.presentation.ui.platform.isCrashReportPending
+import com.pandulapeter.campfire.presentation.ui.platform.hasPendingCrashReport
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -46,7 +46,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -123,15 +122,9 @@ class FirstRunController(
     fun start(setAsideDraft: StateFlow<EditorDraft?>) {
         scope.launch { plantDemoLibraryOnFirstRun() }
         scope.launch { showWhatsNewOnVersionChange() }
-        val isCrashPendingAtStart = isCrashReportPending.value
         scope.launch {
-            if (isCrashPendingAtStart) offerCrashReport()
+            offerCrashReport()
             offerSetAsideDraft(setAsideDraft)
-        }
-        scope.launch {
-            // The system can hand over its record of a crash after the app has started, and after another was answered about.
-            if (isCrashPendingAtStart) isCrashReportPending.first { !it }
-            isCrashReportPending.filter { it }.collect { offerCrashReport() }
         }
     }
 
@@ -384,13 +377,18 @@ class FirstRunController(
     }
 
     /**
-     * Asks whether to send the log of a session that ended in a crash ([isCrashReportPending]), once the app is on
-     * screen with nothing in front of it, as What's new waits. A question another dialog took the place of is asked at
-     * the next launch, since only an answer forgets the crash.
+     * Asks whether to send the log of a session that ended in a crash ([hasPendingCrashReport]), once the app is on
+     * screen with nothing in front of it, as What's new waits, and never over a song, which may be being played. A question
+     * another dialog took the place of is asked at the next launch, since only an answer forgets the crash; so is one of a
+     * crash the system tells of only later in this run.
      */
     private suspend fun offerCrashReport() {
         awaitAppOnScreen()
-        awaitNothingInFront()
+        if (!hasPendingCrashReport()) return
+        do {
+            snapshotFlow { isSongOnTop }.first { !it }
+            awaitNothingInFront()
+        } while (isSongOnTop)
         dialogHost.showIfNoneIsShown(DialogType.SendProcessLog(isAfterCrash = true))
     }
 
@@ -406,6 +404,8 @@ class FirstRunController(
             if (setAside.value != null && !hasEditor && dialogHost.showIfNoneIsShown(DialogType.SetAsideDraft)) return
         }
     }
+
+    private val isSongOnTop get() = backStack.lastOrNull() is CampfireDestination.SongDetails
 
     private val hasEditor get() = backStack.any { it is CampfireDestination.SongEditor }
 

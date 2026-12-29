@@ -74,7 +74,7 @@ import kotlin.experimental.ExperimentalNativeApi
  * reads, passing everything on to the console they went to before (Xcode's) and into the log. Its write end does not
  * block: should the reader ever fall behind, what the app prints is lost rather than the app stopped in the middle of a
  * `println`. An exception nobody caught is written into the log by the thread it ended, at once, since the process ends
- * before the reader would get to it, and leaves `campfire.crash` beside the log, see [isCrashReportPending].
+ * before the reader would get to it, and leaves `campfire.crash` beside the log, see [hasPendingCrashReport].
  *
  * Called once, by the app's view controller, and never by the share extension, which is a process of its own.
  */
@@ -104,7 +104,7 @@ fun installProcessLog() {
     }
     installedWriter = writer
     crashMarkerPath = "$directory/campfire.crash"
-    pendingCrashReport.value = access("$directory/campfire.crash", F_OK) == 0
+    isCrashPending = access("$directory/campfire.crash", F_OK) == 0
     errorNotePath = "$directory/campfire.editor-error"
     NSThread {
         forward(readEnd = readEnd, console = console, writer = writer)
@@ -181,7 +181,7 @@ private fun exitIntakeOf(directory: String, console: Int, writer: ProcessLogWrit
         },
         onCrash = {
             fopen(marker, "a")?.let(::fclose)
-            pendingCrashReport.value = true
+            isCrashPending = true
         },
     ).also { if (exception != null) writeTextFile(marker, "") }
 }

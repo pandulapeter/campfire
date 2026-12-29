@@ -33,4 +33,10 @@ class ProcessLogUserNameTest {
             log.withoutUserName(home = "/Users/anna/Library/Containers/campfire/Data", userName = "anna"),
         )
     }
+
+    @Test
+    fun `the short form Windows gives a long name is left out too`() = assertEquals(
+        "Read C:\\Users\\<user>\\AppData\\Local\\Temp\\hs_err_pid4.log",
+        "Read C:\\Users\\KATALI~1\\AppData\\Local\\Temp\\hs_err_pid4.log".withoutUserName(home = "C:\\Users\\Kataliné", userName = "Kataliné"),
+    )
 }

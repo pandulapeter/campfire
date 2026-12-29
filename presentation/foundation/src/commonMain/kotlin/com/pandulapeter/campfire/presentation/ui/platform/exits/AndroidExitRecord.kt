@@ -18,7 +18,7 @@ import kotlin.time.Instant
  *
  * @param status The signal's number for a process a signal ended.
  * @param isLowMemoryReported False on a device whose kills for memory are recorded as a plain SIGKILL.
- * @param description The system's own words.
+ * @param words The system's own, which name the reason, the memory in use, and what it was told of the cause.
  */
 @OptIn(ExperimentalTime::class)
 internal fun androidExitRecord(
@@ -28,13 +28,12 @@ internal fun androidExitRecord(
     isLowMemoryReported: Boolean,
     processId: Long,
     time: Long,
-    description: String?,
+    words: String,
     details: () -> String,
 ): ExitRecord {
     val isInFront = importance == IMPORTANCE_FOREGROUND
     val isMemoryKill = reason == REASON_LOW_MEMORY || reason == REASON_MEMORY_LIMITER ||
         (reason == REASON_SIGNALED && status == SIGKILL && !isLowMemoryReported)
-    val name = REASON_NAMES[reason] ?: "reason $reason"
     return ExitRecord(
         id = "$processId/$time",
         isCrash = when {
@@ -45,12 +44,7 @@ internal fun androidExitRecord(
         processId = processId,
         time = time,
         mayBeException = reason == REASON_CRASH,
-        headline = listOfNotNull(
-            "${Instant.fromEpochMilliseconds(time)}, $name",
-            "status $status".takeIf { status != 0 },
-            if (isInFront) "in front" else "importance $importance",
-            description?.takeIf { it.isNotBlank() },
-        ).joinToString(", "),
+        headline = "${Instant.fromEpochMilliseconds(time)}, $words",
         details = details,
     )
 }
@@ -66,25 +60,3 @@ private const val SIGKILL = 9
 
 /** SIGILL, SIGTRAP, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, and SIGSYS. */
 private val CRASH_SIGNALS = setOf(4, 5, 6, 7, 8, 11, 31)
-
-private val REASON_NAMES = mapOf(
-    0 to "ended for a reason unknown",
-    1 to "ended by itself",
-    REASON_SIGNALED to "ended by a signal",
-    REASON_LOW_MEMORY to "ended to free memory",
-    REASON_CRASH to "crashed on an error nobody caught",
-    REASON_CRASH_NATIVE to "crashed in native code",
-    REASON_ANR to "ended as it did not respond",
-    7 to "failed to start",
-    8 to "ended by a changed permission",
-    9 to "ended for using too much of the device",
-    10 to "ended by the user",
-    11 to "ended as its user was stopped",
-    12 to "ended with something it depended on",
-    13 to "ended by the system",
-    14 to "ended while frozen in the background",
-    15 to "ended by a changed component",
-    16 to "ended by an update",
-    REASON_MEMORY_LIMITER to "ended for using too much memory",
-    18 to "ended for breaking a limit of the system's",
-)

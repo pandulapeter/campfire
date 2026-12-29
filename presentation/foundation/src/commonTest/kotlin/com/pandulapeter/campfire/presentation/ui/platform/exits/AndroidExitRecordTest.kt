@@ -24,7 +24,7 @@ class AndroidExitRecordTest {
         isLowMemoryReported = isLowMemoryReported,
         processId = 12,
         time = 0,
-        description = "the system’s words",
+        words = "the system’s words",
         details = { "" },
     )
 
@@ -52,12 +52,6 @@ class AndroidExitRecordTest {
         assertEquals(false, isCrash(2, status = 9, importance = IN_FRONT))
         assertEquals(false, isCrash(2, status = 15))
     }
-
-    @Test
-    fun `the line names the time and the reason and the system’s own words`() = assertEquals(
-        "1970-01-01T00:00:00Z, crashed in native code, status 11, in front, the system’s words",
-        record(5, status = 11, importance = IN_FRONT).headline,
-    )
 
     private companion object {
         const val IN_FRONT = 100

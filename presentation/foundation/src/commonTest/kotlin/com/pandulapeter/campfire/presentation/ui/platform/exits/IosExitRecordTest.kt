@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.platform.exits
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class IosExitRecordTest {
 
@@ -27,7 +29,7 @@ class IosExitRecordTest {
         ]}
     """
 
-    private fun record(signal: Int? = null, hangSeconds: Double? = null) = iosExitRecord(
+    private fun record(signal: Int? = null, hangSeconds: Double? = null, tree: String = this.tree) = iosExitRecord(
         from = 0,
         until = 60_000,
         index = 0,
@@ -55,10 +57,11 @@ class IosExitRecordTest {
     }
 
     @Test
-    fun `a long hang is a crash and a short one is not`() {
-        assertEquals(true, record(hangSeconds = 5.0).isCrash)
-        assertEquals(false, record(hangSeconds = 0.6).isCrash)
-    }
+    fun `a hang the app survived is no crash however long`() = assertEquals(false, record(hangSeconds = 60.0).isCrash)
+
+    @Test
+    fun `two crashes of one minute are told apart by their stacks where the system names no process`() =
+        assertEquals(2, listOf(tree, tree.replace("8192", "9000")).map { record(signal = 11, tree = it).id }.toSet().size)
 
     @Test
     fun `only an abort can be an exception nobody caught`() {
@@ -76,8 +79,19 @@ class IosExitRecordTest {
 
     @Test
     fun `a stack as deep as an endless recursion leaves is read to its bound`() {
-        val frame = """{"binaryName": "Campfire", "address": 5, "sampleCount": 1, "subFrames": ["""
-        val json = """{"callStacks": [{"callStackRootFrames": [""" + frame.repeat(5_000) + "]}".repeat(5_000) + "]}]}"
-        assertEquals(61, stackOf(json).lines().size)
+        val lines = stackOf(treeOfDepth(5_000)).lines()
+        assertEquals(61, lines.size)
     }
+
+    @Test
+    fun `a deep stack keeps both of its ends within what the log takes of a record`() {
+        val details = record(tree = treeOfDepth(150)).details()
+        assertTrue(details.length < MAX_DETAILS_LENGTH)
+        listOf("#0 ", "#29 ", "#120 ", "#149 ").forEach { assertTrue(it in details, it) }
+        assertFalse("#75 " in details)
+    }
+
+    private fun treeOfDepth(depth: Int) = """{"callStacks": [{"callStackRootFrames": [""" +
+        """{"binaryUUID": "70B89F27-1634-3580-A695-57CDB41D7743", "binaryName": "Campfire", "address": 4299165696, "subFrames": [""".repeat(depth) +
+        "]}".repeat(depth) + "]}]}"
 }

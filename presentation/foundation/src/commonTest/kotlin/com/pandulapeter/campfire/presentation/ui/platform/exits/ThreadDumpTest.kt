@@ -17,6 +17,7 @@ class ThreadDumpTest {
     private val dump = """
         ----- pid 4242 at 2026-12-29 03:12:00 -----
         Cmd line: com.pandulapeter.campfire
+        Build fingerprint: 'google/a/b:17/C/1:user/release-keys'
 
         DALVIK THREADS (3):
         "main" prio=5 tid=1 Blocked
@@ -42,6 +43,7 @@ class ThreadDumpTest {
     @Test
     fun `the main thread is taken with the ones holding what it waits for`() = assertEquals(
         """
+        Build fingerprint: 'google/a/b:17/C/1:user/release-keys'
         "main" prio=5 tid=1 Blocked
           at a.b.c(Unknown Source:3)
           - waiting to lock <0x0a> (a java.lang.Object) held by thread 12

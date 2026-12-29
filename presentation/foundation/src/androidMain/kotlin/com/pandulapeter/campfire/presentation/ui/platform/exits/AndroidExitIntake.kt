@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.platform.exits
 
 import android.app.ActivityManager
+import android.app.Application
 import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
@@ -29,7 +30,12 @@ fun takeExitRecordsOfAndroid(context: Context) {
     thread(name = "ExitRecords", priority = Thread.MIN_PRIORITY) {
         try {
             val activityManager = context.getSystemService(ActivityManager::class.java)
-            intake.take(activityManager.getHistoricalProcessExitReasons(context.packageName, 0, 0).map { it.toRecord() })
+            // The renderer of a web view is recorded as a process of the app's too, which outlives it and any page it was reading.
+            intake.take(
+                activityManager.getHistoricalProcessExitReasons(context.packageName, 0, 0)
+                    .filter { it.processName == Application.getProcessName() }
+                    .map { it.toRecord() },
+            )
         } catch (exception: Exception) {
             println("Could not read the system's records: ${exception.message}")
         }
@@ -44,7 +50,7 @@ private fun ApplicationExitInfo.toRecord() = androidExitRecord(
     isLowMemoryReported = ActivityManager.isLowMemoryKillReportSupported(),
     processId = pid.toLong(),
     time = timestamp,
-    description = description,
+    words = toString(),
     details = {
         try {
             traceInputStream?.use { it.readAtMost(MAX_TRACE_BYTES) }

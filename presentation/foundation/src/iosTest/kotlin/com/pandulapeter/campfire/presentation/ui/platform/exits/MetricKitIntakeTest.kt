@@ -83,6 +83,6 @@ class MetricKitIntakeTest {
         assertEquals(4242, crash.processId)
         assertEquals("by 1970-01-01T00:01:00Z, did not respond for 6.0 seconds, $build", hang.headline)
         assertEquals(stack, hang.details())
-        assertEquals(listOf(true, true), listOf(crash.isCrash, hang.isCrash))
+        assertEquals(listOf(true, false), listOf(crash.isCrash, hang.isCrash))
     }
 }

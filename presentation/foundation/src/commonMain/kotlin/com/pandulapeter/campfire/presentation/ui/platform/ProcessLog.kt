@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.platform
 
 import com.pandulapeter.campfire.data.model.library.ExportedFile
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlin.concurrent.Volatile
 
 /**
  * Everything the process printed lately, oldest line first, each one stamped with the time it was written at: the
@@ -32,13 +30,14 @@ expect fun readProcessLog(): String?
  * next time. Never on the web, whose uncaught errors come as often from a browser extension or a request nobody waited for as
  * from the app, and where the page goes on running after them.
  */
-val isCrashReportPending: StateFlow<Boolean> get() = pendingCrashReport.asStateFlow()
+fun hasPendingCrashReport() = isCrashPending
 
-internal val pendingCrashReport = MutableStateFlow(false)
+@Volatile
+internal var isCrashPending = false
 
-/** Forgets the crash [isCrashReportPending] reported, once the user has answered about it either way. */
+/** Forgets the crash [hasPendingCrashReport] reported, once the user has answered about it either way. */
 fun forgetPendingCrashReport() {
-    pendingCrashReport.value = false
+    isCrashPending = false
     forgetCrashMarker()
 }
 
