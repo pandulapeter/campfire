@@ -31,6 +31,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assume.assumeTrue
 
 /**
  * Scores the page models the app ships (`composeResources/files/page-model.bin` and `page-model-marked.bin`) on the
@@ -52,10 +53,7 @@ class PageCorpusTest {
     @Test
     fun `the page corpus is cropped and reported`() {
         val path = System.getProperty("campfire.pageCorpus").orEmpty()
-        if (path.isBlank()) {
-            println("Page corpus not configured (campfire.pageCorpus)")
-            return
-        }
+        assumeTrue("Page corpus not configured (campfire.pageCorpus)", path.isNotBlank())
         val plain = pageSongOf("pageModelWeights") ?: return
         val marked = pageSongOf("pageModelMarkedWeights") ?: return
         val corpus = File(path)

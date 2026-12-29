@@ -53,6 +53,7 @@ internal class ZipFuzzTest {
             val entries = List(random.nextInt(1, 8)) { entry(random, it, maxSize = 4_000) }
             ZipWriter.write(if (seed % 4 == 3) entries + ZipEntry("nested.zip", ZipWriter.write(entries)) else entries)
         }
+        var readCount = 0
         repeat(MUTATIONS) { seed ->
             val mutator = Mutator(seed)
             val original = archives[seed % archives.size]
@@ -81,15 +82,18 @@ internal class ZipFuzzTest {
                 fail("Seed $seed failed with $exception", exception)
             }
             if (content != null) {
+                readCount++
                 assertTrue(content.chargedSize <= budget && content.entries.sumOf { it.bytes.size.toLong() } <= budget, "Seed $seed read past its budget")
                 content.entries.forEach { assertTrue(it.bytes.size <= (limits[it.name] ?: -1), "Seed $seed read ${it.name} past its limit") }
             }
         }
+        assertTrue(readCount > MUTATIONS / 20, "Only $readCount damaged archives are read rather than refused")
     }
 
     @Test
     fun `damaged deflate streams inflate or are refused`() = runTest {
         val streams = deflateStreamsToDamage(maxSize = 4_000)
+        var readCount = 0
         repeat(MUTATIONS) { seed ->
             val mutator = Mutator(seed)
             val stream = mutator.mutate(streams[seed % streams.size])
@@ -111,12 +115,15 @@ internal class ZipFuzzTest {
                 expectedSize >= 0 -> assertEquals(expectedSize, output.size, "Seed $seed")
                 else -> assertTrue(output.size <= Inflater.MAX_ENTRY_SIZE, "Seed $seed")
             }
+            if (output != null) readCount++
         }
+        assertTrue(readCount > MUTATIONS / 20, "Only $readCount damaged streams inflate rather than are refused")
     }
 
     @Test
     fun `damaged deflate streams inflate to one output however they are read`() = runTest {
         val streams = deflateStreamsToDamage(maxSize = 100_000)
+        var readCount = 0
         repeat(MUTATIONS) { seed ->
             val mutator = Mutator(seed)
             val stream = mutator.mutate(streams[seed % streams.size])
@@ -124,6 +131,7 @@ internal class ZipFuzzTest {
             val prefix = inflateOrRefuse("Seed $seed, a prefix of $maxOutput") { Inflater.inflate(stream, maxOutput = maxOutput) }
             val whole = inflateOrRefuse("Seed $seed") { Inflater.inflate(stream) }
             if (prefix != null && whole != null) {
+                readCount++
                 assertContentEquals(whole.copyOf(minOf(maxOutput, whole.size)), prefix, "Seed $seed, a prefix of $maxOutput")
             }
             // The size the stream really inflates to, where it does, so that the whole of it is read into a sink as often as not.
@@ -136,6 +144,7 @@ internal class ZipFuzzTest {
             if (whole != null && declaredSize == whole.size) assertContentEquals(whole, streamed, "Seed $seed, $declaredSize bytes declared")
             assertTrue(sink.isAbandoned != (sink.sha256Hex != null), "Seed $seed ended its sink ${if (sink.isAbandoned) "twice" else "never"}")
         }
+        assertTrue(readCount > MUTATIONS / 20, "Only $readCount damaged streams inflate rather than are refused")
     }
 
     /** What [inflate] returns, or null where it refuses the stream with a [ZipException], the only way it may fail. */

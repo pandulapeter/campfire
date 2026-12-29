@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import org.junit.Assume.assumeTrue
 
 /**
  * Archives imported as the app imports them, received into the staging folder, through the review's plan and Import
@@ -69,10 +70,7 @@ class ArchiveImportTest {
     @Test
     fun `the archives of the private import corpus import`() {
         val path = System.getProperty("campfire.importCorpus").orEmpty()
-        if (path.isBlank()) {
-            println("Import corpus not configured (campfire.importCorpus)")
-            return
-        }
+        assumeTrue("Import corpus not configured (campfire.importCorpus)", path.isNotBlank())
         val corpus = File(path)
         if (!corpus.isDirectory) fail("The import corpus $path is not a folder")
         val archives = runBlocking { ArchiveCases.corpus(corpus) }

@@ -12,17 +12,14 @@ package com.pandulapeter.campfire.data.formats.document
 import com.pandulapeter.campfire.data.formats.zip.ByteArrayBuilder
 import com.pandulapeter.campfire.data.formats.zip.Deflater
 import com.pandulapeter.campfire.data.formats.zip.Mutator
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import kotlin.test.fail
 
 /**
- * Valid documents damaged at random, byte by byte and token by token: each is read or refused with an [Exception], which
- * the import reports as an unreadable file. An [Error] (a stack overflow, running out of memory) is a crash on Android
- * and a trap on the web, and a document that never finishes is a hang; the readers' own limits must stop both.
+ * Valid documents damaged at random, byte by byte and token by token: each is read or refused by one of the reader's own
+ * checks ([readOrRefuse]), which the import reports as an unreadable file, and a document that never finishes is a hang; the readers' own limits must stop both.
  */
 class PdfFuzzTest {
 
@@ -30,21 +27,13 @@ class PdfFuzzTest {
     fun `damaged documents are read or refused`() = runTest {
         val documents = documents()
         documents.forEach { assertTrue(PdfTextExtractor.extract(it).pages.isNotEmpty()) }
-        repeat(MUTATIONS) { seed ->
+        val readCount = (0 until MUTATIONS).count { seed ->
             val mutator = Mutator(seed)
             val document = documents[seed % documents.size]
             val damaged = if (mutator.random.nextBoolean()) mutator.mutate(document) else damageTokens(mutator, document)
-            try {
-                PdfTextExtractor.extract(damaged)
-            } catch (exception: CancellationException) {
-                fail("Seed $seed was cancelled", exception)
-            } catch (error: IndexOutOfBoundsException) {
-                fail("Seed $seed failed with $error", error)
-            } catch (_: Exception) {
-            } catch (error: Throwable) {
-                fail("Seed $seed failed with $error", error)
-            }
+            readOrRefuse("Seed $seed") { PdfTextExtractor.extract(damaged) }
         }
+        assertTrue(readCount > MUTATIONS / 20, "Only $readCount damaged documents are read rather than refused")
     }
 
     /** Rewrites the numbers, references, names, and keywords the structure of a document hangs on. */

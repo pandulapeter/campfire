@@ -31,12 +31,13 @@ internal class Zip64FuzzTest {
             RealWriterArchives.PYTHON_ZIP64.hexToByteArray(),
             RealWriterArchives.INFO_ZIP_ZIP64_STREAMED.hexToByteArray(),
         ) + builtArchives().map { it.bytes() }
-        repeat(MUTATIONS) { seed ->
+        val readCount = (0 until MUTATIONS).count { seed ->
             val mutator = Mutator(seed)
             val original = archives[seed % archives.size]
             val archive = if (seed % 3 == 0) mutator.mutate(original) else damageZip64(mutator, original)
-            assertReadInPartOrRefused(ByteArrayZipSource(archive), mutator, "Seed $seed")
+            isReadInPartOrRefused(ByteArrayZipSource(archive), mutator, "Seed $seed")
         }
+        assertTrue(readCount > MUTATIONS / 20, "Only $readCount damaged archives are read rather than refused")
     }
 
     @Test
@@ -47,17 +48,19 @@ internal class Zip64FuzzTest {
             RealWriterArchives.PYTHON_LARGE,
             RealWriterArchives.JAVA_LARGE,
         )
-        repeat(MUTATIONS / 3) { seed ->
+        val readCount = (0 until MUTATIONS / 3).count { seed ->
             val mutator = Mutator(seed)
             val original = archives[seed % archives.size]
             val (head, tail) = original.pieces.map { (offset, hex) -> offset to hex.hexToByteArray() }
             val damagedTail = if (seed % 3 == 0) mutator.mutate(tail.second) else damageZip64(mutator, tail.second)
             val source = SparseZipSource(tail.first + damagedTail.size, listOf(head, tail.first to damagedTail))
-            assertReadInPartOrRefused(source, mutator, "Seed $seed")
+            isReadInPartOrRefused(source, mutator, "Seed $seed")
         }
+        assertTrue(readCount > MUTATIONS / 3 / 20, "Only $readCount damaged archives are read rather than refused")
     }
 
-    private suspend fun assertReadInPartOrRefused(source: ZipSource, mutator: Mutator, message: String) {
+    /** Whether [source] is read, within what the import allows it; false where it is refused. */
+    private suspend fun isReadInPartOrRefused(source: ZipSource, mutator: Mutator, message: String): Boolean {
         val budget = mutator.random.nextLong(0, 20_000)
         val limits = mutableMapOf<String, Long>()
         val content = try {
@@ -85,6 +88,7 @@ internal class Zip64FuzzTest {
             assertTrue(content.chargedSize <= budget && content.entries.sumOf { it.bytes.size.toLong() } <= budget, "$message read past its budget")
             content.entries.forEach { assertTrue(it.bytes.size <= (limits[it.name] ?: -1), "$message read ${it.name} past its limit") }
         }
+        return content != null
     }
 
     /**

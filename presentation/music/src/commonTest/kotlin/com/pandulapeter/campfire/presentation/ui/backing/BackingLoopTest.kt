@@ -18,11 +18,13 @@ import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -304,7 +306,7 @@ class BackingLoopTest {
     @Test
     fun `an arrangement no longer wanted stops rather than finishing`() = runTest {
         var isFinished = false
-        val _ = runCatching {
+        assertFailsWith<CancellationException> {
             coroutineScope {
                 cancel()
                 loopOf("{x_campfire_start_of_style: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_style: Hit}", *grid)

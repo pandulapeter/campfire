@@ -22,6 +22,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assume.assumeTrue
 
 /**
  * Writes the lines the app's own document reader finds in the page model's documents (`tools/page-model`): the import
@@ -35,10 +36,7 @@ class PageCorpusDocumentsDump {
     @Test
     fun `the page corpus documents are dumped as lines`() = runBlocking {
         val path = System.getProperty("campfire.pageCorpus").orEmpty()
-        if (path.isBlank()) {
-            println("Page corpus not configured (campfire.pageCorpus)")
-            return@runBlocking
-        }
+        assumeTrue("Page corpus not configured (campfire.pageCorpus)", path.isNotBlank())
         val corpus = File(path)
         val output = File(corpus, "documents").apply { mkdirs() }
         val sources = buildList {

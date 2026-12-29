@@ -60,7 +60,9 @@ internal class SongPageWalkTest {
         walk(seed = 2, pageTurn = PageTurn.COLUMN, appearance = TestAppearance(language = AppLanguage.HEBREW))
 
     @Test
-    fun `a setlist in one column keeps the reader’s place whatever happens to its page`() = walk(seed = 4, pageTurn = PageTurn.PAGE, actions = FEW_ACTIONS, songLayout = SongLayout.CONTINUOUS)
+    fun `a setlist in one column keeps the reader’s place whatever happens to its page`() =
+        // Most walks this short are laid out anew only near the song's top, or where the view does not tell the reader's line.
+        listOf(7, 10).forEach { seed -> walk(seed = seed, pageTurn = PageTurn.PAGE, actions = FEW_ACTIONS, songLayout = SongLayout.CONTINUOUS) }
 
     private fun walk(seed: Int, pageTurn: PageTurn, actions: Int = ACTIONS, songLayout: SongLayout = SongLayout.PAGES, appearance: TestAppearance = TestAppearance()) =
         runSetlistTest(songs = songsOf(Random(seed)), pageTurn, songLayout, appearance) {

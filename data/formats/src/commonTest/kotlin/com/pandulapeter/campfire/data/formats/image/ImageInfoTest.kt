@@ -126,10 +126,13 @@ internal class ImageInfoTest {
     fun `damaged images are read within bounds or refused`() {
         val mutator = Mutator(seed = 11)
         val images = validImages()
+        var readCount = 0
         repeat(20_000) { round ->
             val info = ImageInfo.of(mutator.mutate(images[round % images.size].bytes)) ?: return@repeat
+            readCount++
             assertTrue(info.width in 1..ImageInfo.MAX_SIDE && info.height in 1..ImageInfo.MAX_SIDE, "Round $round: $info")
         }
+        assertTrue(readCount > 1_000, "Only $readCount damaged images are read rather than refused")
     }
 
     private fun validImages() = listOf(

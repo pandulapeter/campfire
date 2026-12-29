@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.storage.file
 
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 import java.io.File
 import java.nio.file.AccessDeniedException
 import java.nio.file.FileSystemException
@@ -95,7 +96,7 @@ class JvmFileStorageTest {
         fileStorage.writeText(StorageDirectory.SONGS, "b.cho", "old")
         val files = listOf("a.cho", "b.cho").map { name -> root.walk().first { it.name == name }.toPath() }
         // Only Windows' file systems keep the attribute, and only Windows refuses a replace or a deletion for it.
-        if ("dos" !in files.first().fileSystem.supportedFileAttributeViews()) return@runBlocking
+        assumeTrue("The file system has no read only attribute.", "dos" in files.first().fileSystem.supportedFileAttributeViews())
         files.forEach { Files.setAttribute(it, "dos:readonly", true) }
 
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "new")
@@ -106,12 +107,12 @@ class JvmFileStorageTest {
     }
 
     @Test
-    fun `reports a file it cannot read as a failure rather than as missing`() = runBlocking {
+    fun `reports a file it cannot read as a failure rather than as missing`() = runBlocking<Unit> {
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
         val file = root.walk().first { it.name == "a.cho" }
         file.setReadable(false)
         // Permissions mean nothing to a superuser, and the case cannot be set up there.
-        if (file.canRead()) return@runBlocking
+        assumeTrue("Permissions are not enforced.", !file.canRead())
 
         assertFailsWith<LibraryStorageException> { fileStorage.readText(StorageDirectory.SONGS, "a.cho") }
         assertFailsWith<LibraryStorageException> { fileStorage.readBytes(StorageDirectory.SONGS, "a.cho") }
@@ -126,7 +127,7 @@ class JvmFileStorageTest {
         directory.setExecutable(false)
         try {
             // Permissions mean nothing to a superuser or on Windows, and the case cannot be set up there.
-            if (directory.resolve("a.cho").exists()) return@runBlocking
+            assumeTrue("Permissions are not enforced.", !directory.resolve("a.cho").exists())
 
             assertEquals(listOf(StoredFileInfo(name = "a.cho", size = 0, lastModified = 0)), fileStorage.list(StorageDirectory.SONGS))
         } finally {
@@ -135,15 +136,12 @@ class JvmFileStorageTest {
     }
 
     @Test
-    fun `reports a directory it cannot list as a storage failure`() = runBlocking {
+    fun `reports a directory it cannot list as a storage failure`() = runBlocking<Unit> {
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
         val directory = root.walk().first { it.name == "songs" && it.isDirectory }
         directory.setReadable(false)
         // Permissions mean nothing to a superuser or on Windows, and the case cannot be set up there.
-        if (directory.list() != null) {
-            directory.setReadable(true)
-            return@runBlocking
-        }
+        assumeTrue(directory.list() == null)
 
         assertFailsWith<LibraryStorageException> { fileStorage.list(StorageDirectory.SONGS) }
         assertFailsWith<LibraryStorageException> { fileStorage.listNames(StorageDirectory.SONGS) }
@@ -161,15 +159,12 @@ class JvmFileStorageTest {
     }
 
     @Test
-    fun `reports a directory a scan cannot list as a storage failure`() = runBlocking {
+    fun `reports a directory a scan cannot list as a storage failure`() = runBlocking<Unit> {
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
         val directory = root.walk().first { it.name == "songs" && it.isDirectory }
         directory.setReadable(false)
         // Permissions mean nothing to a superuser or on Windows, and the case cannot be set up there.
-        if (directory.list() != null) {
-            directory.setReadable(true)
-            return@runBlocking
-        }
+        assumeTrue(directory.list() == null)
 
         assertFailsWith<LibraryStorageException> { fileStorage.listForScan(StorageDirectory.SONGS) }
         directory.setReadable(true)

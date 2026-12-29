@@ -29,6 +29,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assume.assumeTrue
 
 /**
  * Scores the importer against the private corpus named by `campfire.importCorpus`: other programs' documents, each beside
@@ -44,10 +45,7 @@ class ImportCorpusTest {
     @Test
     fun `the import corpus is scored and reported`() = runBlocking {
         val path = System.getProperty("campfire.importCorpus").orEmpty()
-        if (path.isBlank()) {
-            println("Import corpus not configured (campfire.importCorpus)")
-            return@runBlocking
-        }
+        assumeTrue("Import corpus not configured (campfire.importCorpus)", path.isNotBlank())
         val corpus = File(path)
         if (!corpus.isDirectory) fail("The import corpus $path is not a folder")
         val heldOut = System.getProperty("campfire.pageModelHeldOut").orEmpty().takeIf { it.isNotBlank() }?.let(::HeldOutModels)

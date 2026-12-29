@@ -12,11 +12,10 @@ package com.pandulapeter.campfire.data.formats.document
 import com.pandulapeter.campfire.data.formats.zip.Mutator
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
-import kotlin.test.fail
+import kotlin.test.assertTrue
 
 /**
  * Word documents built from Word's own elements at random and then damaged, as markup and as archives: each is read or
@@ -26,6 +25,7 @@ class DocxFuzzTest {
 
     @Test
     fun `generated and damaged markup is read or refused`() = runTest {
+        var readCount = 0
         repeat(DOCUMENTS) { seed ->
             val random = Random(seed)
             var xml = document(random)
@@ -35,8 +35,9 @@ class DocxFuzzTest {
                 if (random.nextBoolean()) xml = damage(random, xml) else styles = damage(random, styles)
             }
             // An undamaged document is read whole, so the generator stays a source of documents worth damaging.
-            if (damages == 0) DocxTextExtractor.fromXml(xml, styles) else read(seed) { DocxTextExtractor.fromXml(xml, styles) }
+            if (damages == 0) DocxTextExtractor.fromXml(xml, styles) else if (isRead(seed) { DocxTextExtractor.fromXml(xml, styles) }) readCount++
         }
+        assertTrue(readCount > 20, "Only $readCount damaged documents are read rather than refused")
     }
 
     @Test
@@ -50,25 +51,15 @@ class DocxFuzzTest {
                 ),
             )
         }
-        repeat(DOCUMENTS) { seed ->
+        val readCount = (0 until DOCUMENTS).count { seed ->
             val mutator = Mutator(seed)
             val archive = mutator.mutate(archives[seed % archives.size])
-            read(seed) { DocxTextExtractor.extract(archive) }
+            isRead(seed) { DocxTextExtractor.extract(archive) }
         }
+        assertTrue(readCount > 20, "Only $readCount damaged archives are read rather than refused")
     }
 
-    private suspend fun read(seed: Int, extract: suspend () -> Unit) {
-        try {
-            extract()
-        } catch (exception: CancellationException) {
-            fail("Seed $seed was cancelled", exception)
-        } catch (error: IndexOutOfBoundsException) {
-            fail("Seed $seed failed with $error", error)
-        } catch (_: Exception) {
-        } catch (error: Throwable) {
-            fail("Seed $seed failed with $error", error)
-        }
-    }
+    private suspend fun isRead(seed: Int, extract: suspend () -> Unit) = readOrRefuse("Seed $seed", extract)
 
     /** A body of paragraphs, runs, tables, and content controls, nested as deep as the generator happens to go. */
     private fun document(random: Random): String {

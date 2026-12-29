@@ -15,6 +15,7 @@ import java.io.File
 import java.text.Normalizer
 import kotlin.test.Test
 import kotlin.test.fail
+import org.junit.Assume.assumeTrue
 
 /**
  * Other apps' real backups, under the private corpus's `backups/` (`campfire.importCorpus`; blank skips it, so never in
@@ -35,10 +36,7 @@ class BackupCorpusTest {
     @Test
     fun `every backup in the private import corpus imports whole and survives a round trip`() {
         val path = System.getProperty("campfire.importCorpus").orEmpty()
-        if (path.isBlank()) {
-            println("Import corpus not configured (campfire.importCorpus)")
-            return
-        }
+        assumeTrue("Import corpus not configured (campfire.importCorpus)", path.isNotBlank())
         val backups = File(path, BACKUPS)
         if (!backups.isDirectory) fail("The import corpus $path has no $BACKUPS folder")
         val files = backups.walkTopDown().onEnter { !it.name.startsWith(".") }

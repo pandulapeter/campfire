@@ -23,8 +23,13 @@ class StepCoverageTest {
     @Test
     fun `every line of a song stepped by its rows is whole on one of the screens stepped to`() = assertEveryLineShown(isSteppedByRow = true)
 
-    private fun assertEveryLineShown(isSteppedByRow: Boolean) = repeat(SONG_COUNT) { seed ->
-        val song = generatedSong(Random(seed), isSteppedByRow) ?: return@repeat
+    private fun assertEveryLineShown(isSteppedByRow: Boolean) {
+        val songs = (0 until SONG_COUNT).mapNotNull { seed -> generatedSong(Random(seed), isSteppedByRow)?.let { seed to it } }
+        assertTrue(songs.size > SONG_COUNT / 2, "Only ${songs.size} songs are stepped through")
+        songs.forEach { (seed, song) -> assertEveryLineShown(seed, song) }
+    }
+
+    private fun assertEveryLineShown(seed: Int, song: GeneratedSong) {
         val forward = song.walk(from = 0) { nextStepTarget(it, song.rows, song.viewportHeight, song.window, song.maxValue) }
         val back = song.walk(from = song.maxValue) { previousStepTarget(it, song.rows, song.viewportHeight, song.window, song.maxValue) }
         song.lines.forEach { line ->

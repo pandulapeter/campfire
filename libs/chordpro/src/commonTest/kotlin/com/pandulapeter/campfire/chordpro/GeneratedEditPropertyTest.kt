@@ -37,6 +37,8 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Change.Setting
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -141,19 +143,28 @@ internal class GeneratedEditPropertyTest {
     }
 
     @Test
-    fun `whatever else is added moved or set in a part or a grid loses no line of the song`() = forEachEdited { text, random ->
+    fun `whatever else is added moved or set in a part or a grid loses no line of the song`() {
+        val made = mutableSetOf<String>()
+        forEachEdited { text, random -> assertLosesNoLine(text, placeIn(text, random), made) }
+        // An edit that is refused in every song would be held by nothing here.
+        assertEquals(emptySet(), additions.keys + moves.keys + rewrites.keys - made, "Never made")
+    }
+
+    private fun assertLosesNoLine(text: String, place: Place, made: MutableSet<String>) {
         val lines = linesOf(text)
-        val place = placeIn(text, random)
         additions.forEach { (name, edit) ->
             val edited = edit(place) ?: return@forEach
+            made += name
             assertEquals(emptyList(), lines.withoutEach(linesOf(edited)), "$name $place:\n$edited")
         }
         moves.forEach { (name, edit) ->
             val edited = edit(place) ?: return@forEach
+            made += name
             assertEquals(lines.sorted(), linesOf(edited).sorted(), "$name $place:\n$edited")
         }
         rewrites.forEach { (name, edit) ->
             val edited = edit(place) ?: return@forEach
+            made += name
             assertEquals(wordsOf(text), wordsOf(edited), "$name $place:\n$edited")
         }
     }
@@ -403,6 +414,10 @@ internal class GeneratedEditPropertyTest {
             listOf("[Am]Some [G]words"), listOf("plain words here"), listOf("| [Am] . . . |"), listOf("[*riff] [G] . [C] x2"), listOf("[Am] [G]"),
             listOf("   [Am]    [G]", "Sing this line"), listOf("  [Am]     [G]", "a [not closed"), listOf(" [Am]    [G]", "Sing \\", "  the rest"),
             listOf("going \\", "[G]on now"), listOf("a [not closed"), listOf("words [D]here] too"), listOf("<b>bo[C]ld</b> x"),
-        )
+            // But for directives cut short, two lines of which joined are at times a whole one (`{title:` and `{:}`).
+        ) + (HardName.entries.map { it.text } + (HardText.entries - HardText.DIRECTIVES_CUT).map { it.text }).filter { it.length < MAX_LINE_LENGTH }.map { listOf("[Am]Now $it") }
+
+        /** The longest texts are held by [GeneratedSongPropertyTest]: here every edit reads the song several times. */
+        const val MAX_LINE_LENGTH = 500
     }
 }

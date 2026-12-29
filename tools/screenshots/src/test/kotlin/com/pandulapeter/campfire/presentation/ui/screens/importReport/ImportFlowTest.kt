@@ -69,6 +69,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.koin.dsl.module
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -232,7 +233,8 @@ internal class ImportFlowTest {
         extraFakes = listOf(module { single<ImportDownloadRepository> { WebsiteDownloads(setlistArchive()) } }),
     ) {
         // A release without a card to offer leaves its button's text empty, and then there is nothing to press.
-        val button = string(Res.string.whats_new_card_button).takeIf { it.isNotBlank() } ?: return@runAppTest
+        val button = string(Res.string.whats_new_card_button)
+        assumeTrue(button.isNotBlank())
         waitForText(button)
         onNode(hasText(button) and hasClickAction()).performClick()
         waitForText(SETLIST_TITLE)
