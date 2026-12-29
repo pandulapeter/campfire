@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.chordpro.convert.GeneratedSheet.Spacing
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -87,6 +89,19 @@ class GeneratedSheetPropertyTest {
         val read = read(seed, text, isPage = true, knownTitle = PageTitle(sheet.header.title, sheet.header.artist))
         assertSameSong(sheet, read, seed, text)
         if (layout.spacing != Spacing.NONE) assertChorusesEnd(sheet, read, seed, text)
+    }
+
+    /** No text pasted ends the conversion, and none of the song around it is lost for it. */
+    @Test
+    fun `a song around any text comes back whole`() = (HardName.entries.map { it.name to it.text } + HardText.entries.map { it.name to it.text }).forEach { (name, text) ->
+        listOf(false, true).forEach { isPage ->
+            listOf("G        D\nDown by the river\n$text\nC        G\nSang until morning", "$text\n\n[G]Down by the [D]river\nSang until morning", text).forEachIndexed { index, pasted ->
+                val converted = ChordSheetConverter.convert(ChordSheet.ofPlainText(pasted), isPage = isPage).joinToString("\n").replace(CHORD, "")
+                ChordProParser.parse(converted)
+                if (index < 2) assertTrue("Down by the river" in converted && "Sang until morning" in converted, "$name, a page: $isPage\n${converted.take(500)}")
+            }
+            ChordSheetConverter.convertFragment(text)
+        }
     }
 
     /** A minor's small letter spelled out, as the converter may or may not do. */
@@ -179,5 +194,6 @@ class GeneratedSheetPropertyTest {
     private companion object {
         val SEEDS = 0 until 400
         val word = Regex("\\S+")
+        val CHORD = Regex("\\[[A-G]]")
     }
 }

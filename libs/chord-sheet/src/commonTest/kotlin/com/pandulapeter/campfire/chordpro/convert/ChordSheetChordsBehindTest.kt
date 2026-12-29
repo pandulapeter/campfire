@@ -29,6 +29,21 @@ class ChordSheetChordsBehindTest {
     private val blank = ChordSheet.Line(emptyList())
 
     @Test
+    fun `chords are read behind words whose every letter carries a mark however far they stand`() {
+        val songs = listOf(
+            "Hindi" to listOf("मेरे साथी", "तुम्हारी रातों में", "मेरी रानी"),
+            "Bengali" to listOf("তোমার কাছে", "তুমি যাবে", "মোরা গাহি"),
+            "Telugu" to listOf("రావే జాబిల్లి", "రారా కృష్ణా", "మేలుకో రాజా"),
+        )
+        songs.forEach { (language, lines) ->
+            for (gap in 2..8) {
+                val song = convert(lines.joinToString("\n", prefix = "The Mill\n\n", postfix = "\n") { it + " ".repeat(gap) + "Am  G" })
+                assertTrue(lines.joinToString("\n") { "$it [Am] [G]" } in song, "$language, $gap spaces:\n$song")
+            }
+        }
+    }
+
+    @Test
     fun `chords printed behind the words end their lines`() {
         val song = convert("The Mill\n\nThe river runs by           a e\nand carries leaves          C G C\nof every autumn             F\nI ever knew\n")
 

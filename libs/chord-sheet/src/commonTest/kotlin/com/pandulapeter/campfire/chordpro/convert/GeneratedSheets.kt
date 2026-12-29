@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import kotlin.random.Random
 
 /** A chord sung on the word at [word], [offset] characters in, or past the line's last word where [word] is their number. */
@@ -55,11 +56,11 @@ internal data class GeneratedSheet(val header: SheetHeader, val parts: List<Sung
      * alone stands there too or, where not [areRowsBehind], at the margin; a line of them among sung ones always does.
      */
     fun asBehind(layout: Layout, areRowsBehind: Boolean): String {
-        val column = parts.maxOf { part -> part.lines.maxOf { it.words.joinToString(" ").length } } + BEHIND_GAP
+        val column = parts.maxOf { part -> part.lines.maxOf { columnsOf(it.words.joinToString(" ")) } } + BEHIND_GAP
         val rows = if (areRowsBehind) emptySet() else parts.filter { part -> part.lines.all { it.words.isEmpty() } }.flatMap { it.lines }.toSet()
         return written(layout) { line ->
             val chords = line.chords.joinToString("  ") { it.name }
-            listOf(" ".repeat(layout.indent) + if (line in rows || line.chords.isEmpty()) line.words.joinToString(" ") + chords else line.words.joinToString(" ").padEnd(column) + chords)
+            listOf(" ".repeat(layout.indent) + if (line in rows || line.chords.isEmpty()) line.words.joinToString(" ") + chords else line.words.joinToString(" ").let { it + " ".repeat(column - columnsOf(it)) } + chords)
         }
     }
 
@@ -96,14 +97,15 @@ internal data class GeneratedSheet(val header: SheetHeader, val parts: List<Sung
         private fun rowsOf(line: SungLine): Pair<String, String> {
             val row = StringBuilder()
             val lyric = StringBuilder()
+            fun offsetOf(chord: SungChord) = columnsOf(line.words.getOrElse(chord.word) { "" }.take(chord.offset))
             for (word in 0..line.words.size) {
                 val chords = line.chords.filter { it.word == word }
                 if (word > 0) lyric.append(' ')
-                if (chords.isNotEmpty() && row.isNotEmpty()) while (lyric.length + chords.first().offset < row.length + CHORD_GAP) lyric.append(' ')
-                val start = lyric.length
+                if (chords.isNotEmpty() && row.isNotEmpty()) while (columnsOf(lyric) + offsetOf(chords.first()) < row.length + CHORD_GAP) lyric.append(' ')
+                val start = columnsOf(lyric)
                 chords.forEach { chord ->
                     // A row of chords alone, and chords after the last word, stand apart from each other as typed.
-                    val column = if (word == line.words.size) maxOf(start, if (row.isEmpty()) 0 else row.length + TRAILING_GAP) else start + chord.offset
+                    val column = if (word == line.words.size) maxOf(start, if (row.isEmpty()) 0 else row.length + TRAILING_GAP) else start + offsetOf(chord)
                     while (row.length < column) row.append(' ')
                     row.append(chord.name)
                 }
@@ -148,6 +150,19 @@ internal data class GeneratedSheet(val header: SheetHeader, val parts: List<Sung
     }
 }
 
+/** How many columns [text] takes where every letter is as wide, as whoever sets chords over it sees it: a mark none, and a wide letter two. */
+private fun columnsOf(text: CharSequence): Int {
+    val line = text.toString()
+    var columns = 0
+    var index = 0
+    while (index < line.length) {
+        val end = Graphemes.clusterEnd(line, index)
+        columns += Graphemes.clusterWidth(line, index, end)
+        index = end
+    }
+    return columns
+}
+
 /** What the songs of a language are written with: words, among them ones that are chord names too, and labels as its sheets print them. */
 private class SheetLanguage(words: String, chordLike: String, val verse: String, val chorus: String, val bridge: String, val intro: String, val outro: String) {
     val words = words.split(' ')
@@ -169,6 +184,12 @@ private val languages = listOf(
     SheetLanguage("když noc padá tiše nad starým městem jdeme spolu domů přes pole zpívám dál tuhle píseň", "A Do Ale Ach", "Sloka", "Refrén", "Bridge", "Předehra", "Dohra"),
     SheetLanguage("коли ніч лягає тихо над старим містом ми йдемо разом додому через поле співаючи", "А Ми До Де", "Куплет", "Приспів", "Бридж", "Вступ", "Кода"),
     SheetLanguage("όταν νύχτα πέφτει σιγά πάνω στην παλιά πόλη γυρίζουμε μαζί σπίτι τραγουδώντας ξανά", "Α Με Να Θα", "Κουπλέ", "Ρεφρέν", "Γέφυρα", "Εισαγωγή", "Φινάλε"),
+    // Songs of scripts the app has no language of, whose sheets are headed in English; their words are of marks and wide letters.
+    // Those of marks sing none that is a chord: the space before one would be measured as the gap [sheetBehind] speaks of.
+    SheetLanguage("밤하늘의 별들이 조용히 내려와 우리의 노래를 들으며 천천히 춤추네 그대와 함께 걸어가는 바닷가", "A So Do Oh", "Verse", "Chorus", "Bridge", "Intro", "Outro"),
+    SheetLanguage("よぞらの ほしたちが しずかに おりてきて ぼくらの うたを きいている あなたと 海辺を 歩いてゆく", "A Do So Oh", "Verse", "Chorus", "Bridge", "Intro", "Outro"),
+    SheetLanguage("कहानी तुम्हारी रातों में गूंजती रहती मेरे साथ चलो नदिया किनारे प्यार की धीमी धुन", "हो आ ओ रे", "Verse", "Chorus", "Bridge", "Intro", "Outro"),
+    SheetLanguage("คืนนี้ ดวงดาว ส่องแสง ลงมา ฟังเพลง ของเรา เดินไป ด้วยกัน ริมทะเล ที่รัก", "โอ้ นะ ลา เอ", "Verse", "Chorus", "Bridge", "Intro", "Outro"),
 )
 
 /** Words that are chord names too, in small letters. */
@@ -227,7 +248,8 @@ internal fun Random.sheet(isLabelled: Boolean = nextInt(3) != 0): GeneratedSheet
  * blank lines show that they only space it.
  */
 internal fun Random.sheetBehind(spacing: GeneratedSheet.Spacing): GeneratedSheet {
-    val sheet = sheet()
+    // Of letters that carry no marks: the width of a gap is told by the letters of its line, and a mark is counted as one.
+    val sheet = generateSequence { sheet() }.first { sheet -> sheet.parts.none { part -> part.lines.any { line -> line.words.any(::hasMarks) } } }
     val key = behindKeys.random(this)
     fun chords(count: Int, at: Int) = key.shuffled(this).take(count).map { SungChord(at, 0, it) }
     val interlude = SungPart(label = null, type = null, lines = listOf(SungLine(emptyList(), chords(4, 0))))
@@ -258,6 +280,8 @@ internal fun Random.sheetBehind(spacing: GeneratedSheet.Spacing): GeneratedSheet
         },
     )
 }
+
+private fun hasMarks(word: String) = word.any { it.category == CharCategory.NON_SPACING_MARK }
 
 /** Verses of one line each, with a chorus of one among them. */
 internal fun Random.hymn(): GeneratedSheet {
@@ -301,12 +325,15 @@ private fun Random.chordsOver(words: List<String>, key: List<String>) = buildLis
     words.forEachIndexed { index, word ->
         // A name behind the room the chords before it need (`Chante encore    la`) is as likely a chord behind the words.
         if (nextInt(3) == 0 && (start >= end || word.lowercase() !in namesSung)) {
-            val chord = SungChord(index, if (word.length > 4 && nextInt(3) == 0) nextInt(2, word.length) else 0, key.random(this@chordsOver))
-            start = maxOf(start, end - chord.offset)
-            end = start + chord.offset + chord.name.length + 2
+            // Never inside a letter and its marks, where no chord can be sung.
+            val syllables = (2 until word.length).filter { Graphemes.clusterStart(word, it) == it && columnsOf(word.take(it)) >= 2 }
+            val chord = SungChord(index, if (word.length > 4 && syllables.isNotEmpty() && nextInt(3) == 0) syllables.random(this@chordsOver) else 0, key.random(this@chordsOver))
+            val offset = columnsOf(word.take(chord.offset))
+            start = maxOf(start, end - offset)
+            end = start + offset + chord.name.length + 2
             add(chord)
         }
-        start += word.length + 1
+        start += columnsOf(word) + 1
     }
     if (nextInt(8) == 0) add(SungChord(words.size, 0, key.random(this@chordsOver)))
 }

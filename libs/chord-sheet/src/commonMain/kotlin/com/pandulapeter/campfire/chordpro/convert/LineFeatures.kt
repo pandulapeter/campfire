@@ -78,6 +78,7 @@ internal data class LineFeatures(
         /** Whether [text] holds a word somebody could sing. */
         fun isSung(text: String) = sungWord.containsMatchIn(text)
 
-        private val sungWord = Regex("\\p{L}{2}")
+        /** Two letters, each with the marks it carries: the vowels of Hindi and Thai are marks. */
+        private val sungWord = Regex("\\p{L}\\p{M}*\\p{L}")
     }
 }
