@@ -23,6 +23,8 @@ final class GestureTests: XCTestCase {
         (ticket: "CMP-11358", exception: "IllegalArgumentException", place: "beginFloatingCursor"),
         // The keyboard changing a word by itself while Compose answers a touch: rarely, by timing.
         (ticket: "CMP-10674", exception: "ConcurrentModificationException", place: "FlushCoroutineDispatcher"),
+        // The same, where Compose runs a finished task again before it notices.
+        (ticket: "CMP-10674", exception: "CoroutinesInternalError", place: "TextInputConnection.edit"),
     ]
     /// Begins every failure of the app's, which run_ios_gestures.sh looks for too.
     private static let verdict = "The release build "

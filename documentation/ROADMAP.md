@@ -53,7 +53,8 @@ details and the steps to reproduce are in the tickets.
   The ticket is about UIKit's menus: check on that bump that the share sheet is covered too.
 - **Fixed in 1.14.0-alpha01** ([CMP-10674]): an iOS crash where the keyboard changes the text by itself as a finger lifts
   off the app. Met on the Visual pane by typing, turning the device, and at once pressing the line's buttons and turning
-  back: about one time in ten.
+  back: about one time in ten. Also met there, once, by tapping elsewhere in the words right after typing one that the
+  keyboard then corrects.
 - **In review, targeted at 1.13.1** ([CMP-11242]): an iOS crash where a text field loses focus while text is still being
   composed (Japanese and Chinese keyboards).
 - **In review, targeted at 1.14.0** ([CMP-11241]): an iOS crash on returning to the app.
