@@ -17,7 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.ic_settings
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.PillIconButton
@@ -53,7 +53,7 @@ fun PreferencesPill(
         tooltip = label,
         onClick = onClick,
     ) {
-        Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = label)
+        Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = label)
     }
 }
 

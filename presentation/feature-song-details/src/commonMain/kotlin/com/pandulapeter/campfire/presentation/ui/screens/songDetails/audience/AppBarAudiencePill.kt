@@ -48,7 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.ic_clear
-import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.ic_settings
 import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
@@ -106,7 +106,7 @@ internal fun AppBarAudiencePill(
                 }
                 CampfireMenuItem(
                     text = stringResource(Res.string.settings),
-                    leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = null) },
+                    leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null) },
                     onClick = { select(onPreferencesClicked) },
                 )
                 CampfireMenuItem(

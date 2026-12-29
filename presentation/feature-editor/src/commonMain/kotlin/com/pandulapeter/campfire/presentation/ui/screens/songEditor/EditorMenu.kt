@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.resources.ic_open_in_new
 import com.pandulapeter.campfire.presentation.resources.ic_prettify
 import com.pandulapeter.campfire.presentation.resources.ic_search
-import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.ic_settings
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
@@ -94,7 +94,7 @@ internal fun EditorMenu(
         ),
         ActionsMenuItem(
             title = stringResource(Res.string.settings),
-            icon = painterResource(Res.drawable.ic_tune),
+            icon = painterResource(Res.drawable.ic_settings),
             isAlwaysInMenu = true,
             onClick = onOpenPreferences,
         ),

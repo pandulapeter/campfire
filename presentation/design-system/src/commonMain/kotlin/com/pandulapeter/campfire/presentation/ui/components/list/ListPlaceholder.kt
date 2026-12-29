@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_archive
 import com.pandulapeter.campfire.presentation.resources.ic_error
 import com.pandulapeter.campfire.presentation.resources.ic_search
 import com.pandulapeter.campfire.presentation.resources.ic_songs
-import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.ic_filter
 import com.pandulapeter.campfire.presentation.resources.ic_setlists
 import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.setlists_all_hidden
@@ -136,7 +136,7 @@ fun ListPlaceholder(
         )
 
         Placeholder.ALL_SONGS_HIDDEN -> EmptyState(
-            icon = painterResource(Res.drawable.ic_tune),
+            icon = painterResource(Res.drawable.ic_filter),
             title = stringResource(Res.string.songs_all_hidden),
             hint = stringResource(Res.string.songs_all_hidden_hint),
         )

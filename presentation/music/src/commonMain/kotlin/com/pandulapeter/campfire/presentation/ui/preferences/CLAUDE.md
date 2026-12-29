@@ -18,6 +18,8 @@ Backing page `ui/backing`'s `BackingSection`).
 
 **What the user reads is "Settings" everywhere** (the owner's), the sheet's title and the ways into it too, in every
 language: "Preferences" is the code's name for these pages alone, never a second word beside Settings in a string.
+**The gear is Settings' alone**: every control named Settings has it, whether it opens the screen or the sheet, and no page
+inside them does (General, mostly the looks, has the palette).
 
 ## Layout
 
