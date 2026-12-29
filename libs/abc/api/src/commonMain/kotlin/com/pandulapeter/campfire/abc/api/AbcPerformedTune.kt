@@ -14,12 +14,14 @@ package com.pandulapeter.campfire.abc.api
  * in [UNITS_PER_WHOLE_NOTE]ths of a whole note, never in seconds: the tune's own tempo changes move nothing, so the
  * caller plays it at whatever tempo it chooses.
  *
+ * @param tempo Its first `Q:` in quarter notes a minute, or null where it names none in numbers.
  * @param bars Every bar heard, in order and without gaps, the first starting at 0: a pickup or a last bar shorter than
  *   the meter is short, and one longer than it (an unmarked bar line) is as written.
  * @param chords Its chord symbols as heard, in order, an annotation (`"^Fine"`) never among them.
  * @param notes Every note heard on a voice that is not percussion, a tie heard as one note, in the order heard.
  */
 public data class AbcPerformedTune(
+    val tempo: Float?,
     val bars: List<AbcHeardBar>,
     val chords: List<AbcHeardChord>,
     val notes: List<AbcHeardNote>,

@@ -101,6 +101,7 @@ private class PerformedTuneBuilder(private val headerLength: Int) {
     }
 
     fun build() = AbcPerformedTune(
+        tempo = tempos.firstOrNull()?.second,
         bars = heardBarsOf(barLines, symbols).map { bar ->
             AbcHeardBar(start = bar.heard, length = bar.length, meter = meters.inForceAt(bar.written), tempo = tempoOf(bar))
         },

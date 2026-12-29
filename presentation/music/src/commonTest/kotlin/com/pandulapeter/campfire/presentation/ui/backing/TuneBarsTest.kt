@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.abc.api.AbcMeter
 import com.pandulapeter.campfire.abc.api.AbcPerformedTune
 import com.pandulapeter.campfire.chordpro.grid.GridBarTiming
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -120,6 +121,14 @@ class TuneBarsTest {
     }
 
     @Test
+    fun `a first bar changing its tempo inside leaves the others at theirs`() {
+        // Written at 120, its first bar slows down on the way and lasts as long as at 80.
+        val played = assertNotNullTune(changing(COMMON to 80f, COMMON to 60f, COMMON to 120f).copy(tempo = 120f))
+        assertEquals("120", played.tempo)
+        assertEquals(listOf(80, 60, 120), played.bars.map { bar -> (120 * (bar.timing?.tempoRatio ?: 1.0)).roundToInt() })
+    }
+
+    @Test
     fun `a second tune of fewer beats opens with a whole bar and not with a pickup`() {
         val played = assertNotNullTune(tune(meter = COMMON, bars = listOf(4 * BEAT)), tune(meter = WALTZ, bars = listOf(3 * BEAT, 3 * BEAT)))
         assertEquals(listOf(null, 3, 3), played.bars.map { it.beats })
@@ -128,13 +137,14 @@ class TuneBarsTest {
 
     /** A tune of one whole bar in each of [bars], a meter and a tempo. */
     private fun changing(vararg bars: Pair<AbcMeter, Float?>) = tune(meter = COMMON, bars = bars.map { it.first.barLength }).let { tune ->
-        tune.copy(bars = tune.bars.zip(bars) { bar, (meter, tempo) -> bar.copy(meter = meter, tempo = tempo) })
+        tune.copy(tempo = bars.firstNotNullOfOrNull { it.second }, bars = tune.bars.zip(bars) { bar, (meter, tempo) -> bar.copy(meter = meter, tempo = tempo) })
     }
 
     private fun assertNotNullTune(vararg tunes: AbcPerformedTune) = playableTuneOf(environment = 0, tunes = tunes.toList()) ?: error("No tune played")
 
     private fun tune(meter: AbcMeter?, bars: List<Int>, chords: List<AbcHeardChord> = emptyList(), notes: List<AbcHeardNote> = emptyList(), tempo: Float? = null) =
         AbcPerformedTune(
+            tempo = tempo,
             bars = bars.runningFold(0) { start, length -> start + length }.zip(bars) { start, length -> AbcHeardBar(start, length, meter, tempo) },
             chords = chords,
             notes = notes,

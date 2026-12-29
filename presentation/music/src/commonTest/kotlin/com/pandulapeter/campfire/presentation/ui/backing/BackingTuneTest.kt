@@ -161,6 +161,7 @@ class BackingTuneTest {
         val CHANGING = listOf(AbcMeter(4, 4) to 100f, AbcMeter(2, 4) to 100f, AbcMeter(4, 4) to 50f, AbcMeter(6, 8) to 50f).let { bars ->
             val starts = bars.runningFold(0) { start, (meter, _) -> start + meter.barLength }
             AbcPerformedTune(
+                tempo = 100f,
                 bars = bars.mapIndexed { index, (meter, tempo) -> AbcHeardBar(starts[index], meter.barLength, meter, tempo) },
                 chords = listOf(AbcHeardChord(0, "G", 0, 0)),
                 notes = bars.indices.map { AbcHeardNote(starts[it], BEAT, 60 + it, 0, 0) },
@@ -169,6 +170,7 @@ class BackingTuneTest {
 
         /** A pickup of one beat, a whole bar, and a last bar of two, as abc2svg hears `D | "G"G2 B | "D"d2 |]`. */
         val AMAZING_GRACE = AbcPerformedTune(
+            tempo = 90f,
             bars = listOf(0 to BEAT, BEAT to 3 * BEAT, 4 * BEAT to 2 * BEAT).map { (start, length) -> AbcHeardBar(start, length, AbcMeter(3, 4), 90f) },
             chords = listOf(AbcHeardChord(BEAT, "G", 0, 0), AbcHeardChord(4 * BEAT, "D", 0, 0)),
             notes = listOf(

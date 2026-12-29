@@ -42,7 +42,7 @@ fun playableTuneOf(environment: Int, tunes: List<AbcPerformedTune>): PlayableTun
     if (heard.any { bar -> bar.meter == null || timeSignatureOf(bar.meter?.time) == null }) return null
     val opening = TuneOpening(
         meter = heard.firstOrNull()?.meter ?: return null,
-        tempo = heard.firstNotNullOfOrNull { it.tempo },
+        tempo = tunes.first().tempo,
     )
     val bars = mutableListOf<GridPlayedBar>()
     val notes = mutableListOf<TuneNote>()
@@ -56,7 +56,7 @@ fun playableTuneOf(environment: Int, tunes: List<AbcPerformedTune>): PlayableTun
     )
 }
 
-/** The [meter] a tune opens in, and the first [tempo] it names, in quarter notes a minute. */
+/** The [meter] a tune opens in, and the first [tempo] it writes, in quarter notes a minute, which its first bar may play apart from. */
 private class TuneOpening(val meter: AbcMeter, val tempo: Float?) {
 
     /** The meter a bar of [own] is played in: this one where the bar is only shorter than its bars. */
