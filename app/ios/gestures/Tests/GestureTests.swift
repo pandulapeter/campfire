@@ -105,9 +105,20 @@ final class GestureTests: XCTestCase {
             return try isFine()
         } catch let notReady as Campfire.NotReady {
             campfire.isInDoubt = true
-            if try isFine() { print("::warning::No gestures in \(done[0]): \(notReady.reason).") }
+            if try isFine() {
+                print("::warning::No gestures in \(done[0]): \(notReady.reason).")
+                keepWhatShows()
+            }
             return false
         }
+    }
+
+    /// What was on the screen instead of the control looked for, in the log and as a picture kept though the test passes.
+    private func keepWhatShows() {
+        print("Shown instead: \(campfire.app.debugDescription)")
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 
     /// Records a crash or a hang and ends the test; false after a known crash, which leaves no app to go on with.

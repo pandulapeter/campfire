@@ -35,6 +35,10 @@ SONGS="$DATA/Documents/library/songs"
 
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1
 rm -f "$DATA/Library/Caches/campfire.crash"
+# The last flow leaves a share nobody answered, whose preview would cover the editor at every start.
+SHARED=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE_ID" groups | cut -f 2 | head -n 1)
+[ -d "$SHARED" ] || { echo "::error::The app has no App Group." >&2; exit 2; }
+rm -rf "$SHARED/ShareInbox"
 # A new simulator's keyboard covers its keys with a tip on sliding over them until the tip is dismissed.
 xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 HEADER='{title: Gestures}\n{artist: Campfire Gestures}\n\n'
