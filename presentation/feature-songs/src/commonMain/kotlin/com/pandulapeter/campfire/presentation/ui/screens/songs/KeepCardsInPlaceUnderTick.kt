@@ -66,11 +66,15 @@ internal fun KeepCardsInPlaceUnderTick(
         // first card whose top is in sight is what is held. A card the change took away (a copy) is not in the new
         // groups, and the next one stands in for it.
         val visibleItems = listState.layoutInfo.visibleItemsInfo
-        val cards = visibleItems.filter { it.contentType == SONG_CONTENT_TYPE }
+        // Select all leaves nothing after the random picks but the end of the list, where holding one would take the reader:
+        // the next card is held instead, and with none in sight the list stays at the place it is scrolled to.
+        val lastPicks = groups.lastOrNull()?.takeIf { it.isRandomPicks }
+        val cards = visibleItems.filter { it.contentType == SONG_CONTENT_TYPE && (lastPicks == null || lastPicks.indexOfItem(it.key) < 0) }
             .sortedWith(compareBy({ it.key in lastSelectionKeys }, { it.offset.y < 0 }))
-        cards.firstNotNullOfOrNull { card ->
+        val held = cards.firstNotNullOfOrNull { card ->
             groups.itemIndexOf(card.key, hasPlaceholder = hasPlaceholder)?.let { index -> index to card.offset.y }
-        }?.let { (index, offset) ->
+        } ?: lastPicks?.let { listState.firstVisibleItemIndex to -listState.firstVisibleItemScrollOffset }
+        held?.let { (index, offset) ->
             val isJump = index != listState.firstVisibleItemIndex || -offset != listState.firstVisibleItemScrollOffset
             listState.requestScrollToItem(index = index, scrollOffset = -offset)
             if (isJump) {
