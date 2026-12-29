@@ -296,10 +296,10 @@ interface FileStorage {
 
     /**
      * Whether a file called [name] can exist in this storage at all. No storage takes a path or nothing for a name
-     * ([isValidFileName]: a `/` or `\` anywhere in it, `.`, `..`), and Windows also refuses `? : * " < > |`, which are
-     * legal on iOS, macOS, Linux, Android and OPFS. Asked rather than attempted because the attempt is an
-     * `IllegalArgumentException` from [requireValidFileName] or an `InvalidPathException` from deep inside the JVM,
-     * neither of which is a storage failure the caller could tell from any other.
+     * ([isValidFileName]: a `/` or `\` anywhere in it, `.`, `..`), nor a NUL or half an emoji, and Windows also refuses
+     * `? : * " < > |`, which are legal on iOS, macOS, Linux, Android and OPFS. Asked rather than attempted because the
+     * attempt is an `IllegalArgumentException` from [requireValidFileName] or an `InvalidPathException` from deep inside
+     * the JVM, neither of which is a storage failure the caller could tell from any other.
      */
     fun canHoldFileName(name: String): Boolean = isValidFileName(name)
 }
@@ -320,9 +320,13 @@ internal val StorageDirectory.pathSegments: List<String>
         StorageDirectory.DELETED -> listOf("deleted")
     }
 
-/** Whether [name] is a name rather than a path or nothing: what every storage can be asked about at all. */
+/**
+ * Whether [name] is a name rather than a path or nothing, and one every file system can be given: a NUL ends a name on iOS
+ * and throws on the JVM, as half a surrogate pair does, which has no UTF-8 form. What every storage can be asked about at all.
+ */
 internal fun isValidFileName(name: String) =
-    name.isNotEmpty() && name != "." && name != ".." && !name.contains('/') && !name.contains('\\')
+    name.isNotEmpty() && name != "." && name != ".." && name.none { it == '/' || it == '\\' || it == '\u0000' } &&
+        name.encodeToByteArray().decodeToString() == name
 
 internal fun requireValidFileName(name: String) = require(isValidFileName(name)) { "Invalid file name: \"$name\"." }
 

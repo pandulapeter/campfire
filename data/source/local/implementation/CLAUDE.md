@@ -58,8 +58,8 @@ Skipped or unreadable files are logged to the injected `Logger`.
   `JvmFileStorageTest`. `LargeFileMemoryTest` runs in a JVM capped at 128 MB.
 - A move is a rename (every directory on one volume); a copy goes into a temporary name renamed over the target, so it
   is never held whole but on the web.
-- **Names**: `canHoldFileName` refuses a path or nothing everywhere, and on Windows its reserved characters, a trailing
-  space or dot, or a control character. **Refused, never mapped**: a mapping that failed to reverse would send a second
+- **Names**: `canHoldFileName` refuses a path, nothing, a NUL, or half an emoji everywhere, and on Windows its reserved
+  characters, a trailing space or dot, or a control character. **Refused, never mapped**: a mapping that failed to reverse would send a second
   copy of the song to every device. Windows device names (`con.cho`) are stored with a leading underscore and reported
   back unchanged.
 - **One Unicode form on iOS**: Foundation writes names decomposed, so the storage answers every name composed

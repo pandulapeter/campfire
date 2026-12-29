@@ -142,6 +142,15 @@ abstract class FileStorageContractTest {
     }
 
     @Test
+    fun `refuses to hold a name no file system can store`() = runTest {
+        listOf("a\u0000b.cho", "one\uD83Dtwo.cho", "\uDD25.cho", "\uDD25\uD83D.cho").forEach { name ->
+            assertFalse(fileStorage.canHoldFileName(name), name.map { it.code }.toString())
+            assertFailsWith<IllegalArgumentException> { fileStorage.writeText(StorageDirectory.SONGS, name, "content") }
+        }
+        assertTrue(fileStorage.listNames(StorageDirectory.SONGS).isEmpty())
+    }
+
+    @Test
     fun `keeps the directories apart`() = runTest {
         fileStorage.writeText(StorageDirectory.SONGS, "shared.txt", "song")
         fileStorage.writeText(StorageDirectory.SETLISTS, "shared.txt", "setlist")
