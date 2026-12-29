@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
  * taken for a tap, by where it landed rather than by the way it slid, since the slide is the accident: the step is counted
  * from where the song was when the finger came down ([stepOrigin]), and replaces whatever the release flung it into a
  * frame later, once the fling has started and can be cancelled rather than cancelling the step. A slide that was mostly
- * sideways is the pager's, which may turn the page on it, so that one only steps once the pager has settled back on the
+ * sideways may turn to another song, so one that is on its way there only steps once the pager has settled back on the
  * song it started on.
  */
 @Composable
@@ -140,7 +140,7 @@ internal fun Modifier.stepOnTap(
                 launch {
                     withFrameNanos { }
                     if (isSideways) {
-                        snapshotFlow { pagerState.isScrollInProgress }.first { !it }
+                        snapshotFlow { pagerState.isBetweenSongs }.first { !it }
                         if (pagerState.currentPage != page) return@launch logDroppedTap("the slide turned the page")
                     }
                     currentOnStep(direction, origin)

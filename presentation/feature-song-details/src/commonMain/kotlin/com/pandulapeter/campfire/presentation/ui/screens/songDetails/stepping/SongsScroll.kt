@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.ScrollState
@@ -21,8 +21,6 @@ import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
-import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberOverscrollEffect
@@ -65,18 +63,10 @@ internal fun Modifier.songsScroll(
     val isRtl = layoutDirection == LayoutDirection.Rtl
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val decay = rememberSplineBasedDecay<Float>()
     val effect = rememberOverscrollEffect()
     val currentIsHeldToSong by rememberUpdatedState(isHeldToSong)
     val state = remember(pagerState, steppers, scrollStates, isRtl) { SongsScrollState(pagerState, steppers, scrollStates, isRtl, isHeldToSong = { currentIsHeldToSong }) }
-    val flingBehavior = remember(state, decay, density) {
-        val snapping = snapFlingBehavior(
-            snapLayoutInfoProvider = NextStop(state, flingVelocity = with(density) { FLING_VELOCITY.toPx() }),
-            decayAnimationSpec = decay,
-            snapAnimationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        )
-        RestingOnStop(state, snapping)
-    }
+    val flingBehavior = remember(state, density) { RestingOnStop(state, flingVelocity = with(density) { FLING_VELOCITY.toPx() }) }
     fun turn(delta: Int): Boolean {
         state.columnStep(delta)?.let { step ->
             coroutineScope.launch { step() }
@@ -123,7 +113,7 @@ internal class SongsScrollState(
     override val canScrollBackward get() = pagerState.canScrollBackward || strip?.canScroll(-1) == true
 
     /** The strip of the song at rest, null between two songs, and in a song that is no strip. */
-    private val strip get() = if (pagerState.currentPageOffsetFraction == 0f) stripOf(pagerState.currentPage) else null
+    private val strip get() = if (pagerState.isBetweenSongs) null else stripOf(pagerState.currentPage)
 
     /** The scroll of the strip this one began on, which it has to itself, null while it does not run. */
     private var ownStripScroll: ScrollState? = null
@@ -146,6 +136,11 @@ internal class SongsScrollState(
             heldStrips.forEach { it.release(isPassed = it !== strip?.flingBehavior) }
             heldStrips.clear()
         }
+    }
+
+    /** The pager alone, for a move that ends at a song, of which nothing is left for that song's columns. */
+    private val pagerScope = object : ScrollScope {
+        override fun scrollBy(pixels: Float) = pagerState.dispatchRawDelta(pixels)
     }
 
     override fun dispatchRawDelta(delta: Float): Float {
@@ -171,7 +166,7 @@ internal class SongsScrollState(
     /** Turns the pager by [delta], as far as the next song at rest, from where that song's strip goes on. */
     private fun turnBy(delta: Float): Float {
         val position = pagerState.position
-        val isAtRest = pagerState.currentPageOffsetFraction == 0f
+        val isAtRest = !pagerState.isBetweenSongs
         val direction = if (delta > 0) 1 else -1
         val next = if (isAtRest) pagerState.currentPage + direction else (if (delta > 0) ceil(position) else floor(position)).toInt()
         if (next !in 0..<pagerState.pageCount) return 0f
@@ -182,13 +177,31 @@ internal class SongsScrollState(
             if (delta < 0 && steppers[next]?.flingBehavior?.isLaidOut != true) return 0f
             steppers[next]?.takeIf { it.isAcross }?.flingBehavior?.enter(isAtEnd = delta < 0)
         }
-        val distance = pagerState.distanceTo(next)
+        val distance = pagerState.distanceTo(next.toFloat())
         return pagerState.dispatchRawDelta(if (delta > 0) minOf(delta, distance) else maxOf(delta, distance))
     }
 
-    val isOnStop get() = distanceToNearestStop() == 0f
+    /** Whether the songs rest on a column, or on a song that has none, or are left to the step taking one to its column. */
+    val isOnStop get() = if (pagerState.isBetweenSongs) false else strip?.let { isStepped(it) || it.isOnStop } != false
 
-    fun distanceToNearestStop() = distancesToStops().let { (before, after) -> if (-before < after) before else after }
+    /**
+     * Takes the songs from where they were let go of at [velocity] to the stop on that side, or to the nearest one where that is
+     * under [flingVelocity]: a column within a song, a song between two.
+     */
+    suspend fun rest(velocity: Float, flingVelocity: Float) {
+        val strip = strip
+        when {
+            strip == null -> {
+                val position = pagerState.position
+                val page = stopFlungTo(before = floor(position), after = ceil(position), position = position, velocity = velocity, flingVelocity = flingVelocity)
+                pagerScope.glideTo(pagerState, page.toInt(), stiffness = FLING_STIFFNESS, velocity = velocity)
+            }
+            !isStepped(strip) -> {
+                hold(strip)
+                strip.rest(velocity, flingVelocity, isStepped = { isStepped(strip) })
+            }
+        }
+    }
 
     /**
      * Whether a step, which has its scroll to itself, took over the song this scroll had only just brought in: the song is on
@@ -196,20 +209,13 @@ internal class SongsScrollState(
      */
     private fun isStepped(strip: Strip) = strip.scroll.isScrollInProgress && strip.scroll !== ownStripScroll
 
-    /** How far the stops on either side are, both zero on one, or where a step takes the song to one: columns within a song, songs between two. */
-    fun distancesToStops(): Pair<Float, Float> {
-        strip?.let { return if (isStepped(it)) 0f to 0f else it.distancesToStops() }
-        val position = pagerState.position
-        return pagerState.distanceTo(floor(position).toInt()) to pagerState.distanceTo(ceil(position).toInt())
-    }
-
     private fun stripOf(page: Int): Strip? {
         val stepper = steppers[page]?.takeIf { it.isAcross } ?: return null
         return Strip(scroll = scrollStates[page] ?: return null, stepper = stepper, isReversed = stepper.readsLeftwards != isRtl)
     }
 
     /** The columns of one song, scrolled the way the songs are. */
-    private class Strip(val scroll: ScrollState, private val stepper: SongStepper, private val isReversed: Boolean) {
+    private class Strip(val scroll: ScrollState, private val stepper: SongStepper, isReversed: Boolean) {
         private val sign = if (isReversed) -1 else 1
 
         fun canScroll(direction: Int) = if (direction * sign > 0) scroll.canScrollForward else scroll.canScrollBackward
@@ -222,11 +228,37 @@ internal class SongsScrollState(
 
         fun noteReaderMoved() = flingBehavior.noteReaderMoved()
 
-        fun distancesToStops(): Pair<Float, Float> {
-            val stops = reachableStops(stepper.flingBehavior.rows, scroll.maxValue) + 0 + scroll.maxValue
-            val before = (stops.filter { it <= scroll.value }.maxOrNull() ?: 0) - scroll.value.toFloat()
-            val after = (stops.filter { it >= scroll.value }.minOrNull() ?: scroll.maxValue) - scroll.value.toFloat()
-            return if (isReversed) -after to -before else before to after
+        val isOnStop get() = scroll.value in stops
+
+        private val stops get() = reachableStops(flingBehavior.rows, scroll.maxValue) + 0 + scroll.maxValue
+
+        /** [SongsScrollState.rest] within the song, until a step takes it over ([isStepped]). */
+        suspend fun rest(velocity: Float, flingVelocity: Float, isStepped: () -> Boolean) {
+            val value = scroll.value
+            val stops = stops
+            val target = stopFlungTo(
+                before = stops.filter { it <= value }.max().toFloat(),
+                after = stops.filter { it >= value }.min().toFloat(),
+                position = value.toFloat(),
+                velocity = velocity * sign,
+                flingVelocity = flingVelocity,
+            )
+            val distance = target - value
+            if (distance == 0f) return
+            flingBehavior.flungTo(target.toInt()) {
+                var scrolled = 0f
+                animate(
+                    initialValue = 0f,
+                    targetValue = distance,
+                    initialVelocity = velocity * sign,
+                    animationSpec = spring(stiffness = FLING_STIFFNESS, visibilityThreshold = 0.5f),
+                ) { moved, _ ->
+                    val delta = moved.coerceIn(minOf(0f, distance), maxOf(0f, distance)) - scrolled
+                    if (!isStepped()) scrolled += scroll.dispatchRawDelta(delta)
+                }
+                // The scroll keeps the fraction of a pixel a drag left it at, which can leave it one short.
+                if (!isStepped()) scroll.dispatchRawDelta(target - scroll.value)
+            }
         }
     }
 
@@ -235,35 +267,25 @@ internal class SongsScrollState(
     }
 }
 
-/** Snaps to the stop the songs are flung towards, or to the nearest where they are only let go of. */
-private class NextStop(private val state: SongsScrollState, private val flingVelocity: Float) : SnapLayoutInfoProvider {
-
-    override fun calculateApproachOffset(velocity: Float, decayOffset: Float) = 0f
-
-    override fun calculateSnapOffset(velocity: Float): Float {
-        val (before, after) = state.distancesToStops()
-        return when {
-            velocity >= flingVelocity -> after
-            velocity <= -flingVelocity -> before
-            else -> state.distanceToNearestStop()
-        }
-    }
+/** Which of the stops on either side of [position] a scroll let go of at [velocity] rests on: the one ahead, or the nearest where that is under [flingVelocity]. */
+private fun stopFlungTo(before: Float, after: Float, position: Float, velocity: Float, flingVelocity: Float) = when {
+    velocity >= flingVelocity -> after
+    velocity <= -flingVelocity -> before
+    position - before < after - position -> before
+    else -> after
 }
 
-/**
- * Rests the songs exactly on a stop. The [snapping] goes the distance it counts as it sets off, and the next song's dock can
- * take a panel's width from the pages meanwhile, so what is then missing is gone after it.
- */
-private class RestingOnStop(private val state: SongsScrollState, private val snapping: FlingBehavior) : FlingBehavior {
+/** Rests the songs exactly on a stop, one beside the place a new layout or the end of a song left them at included. */
+private class RestingOnStop(private val state: SongsScrollState, private val flingVelocity: Float) : FlingBehavior {
 
     override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-        val left = with(snapping) { performFling(initialVelocity) }
-        if (!state.isOnStop) with(snapping) { performFling(0f) }
-        // The pager rounds what an animation moves it by to whole pixels, which can leave it one short.
-        scrollBy(state.distanceToNearestStop())
-        return left
+        state.rest(initialVelocity, flingVelocity)
+        if (!state.isOnStop) state.rest(velocity = 0f, flingVelocity)
+        return 0f
     }
 }
+
+private const val FLING_STIFFNESS = Spring.StiffnessMediumLow
 
 /** How fast the songs have to be let go of to go on to the next stop from less than halfway there, in dp a second: as for Foundation's pager. */
 private val FLING_VELOCITY = 400.dp

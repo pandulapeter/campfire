@@ -246,9 +246,14 @@ internal class RowSnapFlingBehavior(
             window = readingWindow,
             maxValue = scrollState.maxValue,
         )
-        flingTarget = target.roundToInt()
+        return flungTo(target.roundToInt()) { performFlingTo(start, target, decayTarget, initialVelocity) }
+    }
+
+    /** Has [move] take the song to [target], known to everything that follows the reader ([flingTarget]) from the start. */
+    suspend fun <T> flungTo(target: Int, move: suspend () -> T): T {
+        flingTarget = target
         try {
-            return performFlingTo(start, target, decayTarget, initialVelocity)
+            return move()
         } finally {
             flingTarget = null
         }

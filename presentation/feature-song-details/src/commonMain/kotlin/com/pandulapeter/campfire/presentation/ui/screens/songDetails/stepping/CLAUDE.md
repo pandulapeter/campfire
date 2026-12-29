@@ -57,7 +57,10 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
 - **A fling goes no further than one step**; a drag goes anywhere. Not in a column scrolling by itself (`autoScroll/`).
 - **Sideways, the songs and their columns are one scroll** (`SongsScroll`), never a strip scrolling inside a pager that
   scrolls: Foundation hands a swipe that reached the pager to it alone, and the next songs' columns go by unseen. **No
-  column is ever passed without having been on the screen** (`SetlistSwipeTest`); how far a swipe goes is the reader's.
+  column is passed without having been on the screen** (`SetlistSwipeTest`), save in a song read against the interface's
+  direction, whose columns lie the other way round from the songs: it is entered at its first column and left for the
+  next song from there. How far a swipe goes is the reader's. The pager's scroll runs while a song's own columns move, so
+  what waits for another song asks `isBetweenSongs`, never `isScrollInProgress`.
 - **Input is Foundation's** (the owner's ruling): the songs follow the fingers, and a trackpad's momentum, throughout. No
   gesture is recognized to play an animation in its place, no momentum is filtered, and no wheel event swallowed.
 - **A song is turned to with `turnTo`**, never `animateScrollToPage`: that goes by the pixels counted as it sets off, and the
@@ -69,10 +72,9 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
 
 ## Keeping the reader in place
 
-- The scroll keeps pixels across a resize, pinch, fold, or transposition, so at rest a `ReadingAnchor` (the stop's first
-  section, with its first item where the stop goes on with a cut section, and the offset past it) is recorded and,
-  inside a tall stop, a `LineAnchor`. **A new layout is placed with the reader already there**, snapped
-  (`placeReflowed`), its sections gliding from where they were seen (`SectionGlideCarry`): one move, or the line read or
+- The scroll keeps pixels across a resize, pinch, fold, or transposition, so at rest a `ReadingAnchor` is recorded: the line
+  read, which is the stop's first or, inside a tall stop, the one under the fade. **A new layout is placed with the
+  reader already there**, snapped (`placeReflowed`), its sections gliding from where they were seen (`SectionGlideCarry`): one move, or the line read or
   played leaves the screen and comes back (tested). Where a followed backing would be off the screen there, the layout
   opens at what plays. Only a pinch, and what that pass cannot do, waits until the layout has held still for 250 ms and
   scrolls, and **nothing scrolls while the bars still move** (`awaitViewportRest`): that layout stands only until their

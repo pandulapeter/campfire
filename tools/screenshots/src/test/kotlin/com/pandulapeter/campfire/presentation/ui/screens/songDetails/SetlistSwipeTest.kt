@@ -19,8 +19,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseInjectionScope
 import androidx.compose.ui.test.ScrollWheel
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -34,6 +37,7 @@ import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.song_details_previous_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -121,11 +125,7 @@ internal class SetlistSwipeTest {
         for (reach in listOf(0.8f, 0.94f, 1f)) runSetlistTest(first = shortSong("A")) {
             mainClock.autoAdvance = false
             val swiped = SWIPE.map { distance ->
-                onRoot().performMouseInput {
-                    moveTo(center)
-                    scroll(reach * distance.dp.toPx() / notchDistance(), ScrollWheel.Horizontal)
-                    advanceEventTime(STEP_MILLIS)
-                }
+                wheelOn(listOf(reach * distance))
                 songPlaces()
             }
             mainClock.autoAdvance = true
@@ -139,6 +139,47 @@ internal class SetlistSwipeTest {
             }
             assertAtRest()
             assertTrue("Opening A" !in linesInView() && "Opening B" !in linesInView(), "The swipe of $reach did not run on into the second song.")
+        }
+    }
+
+    @Test
+    fun `a swipe begun while the songs still glide to rest is followed onto the next song`() = assertFollowedOutOfGlide(isFinger = false)
+
+    @Test
+    fun `a finger put down while the songs still glide to rest is followed onto the next song`() = assertFollowedOutOfGlide(isFinger = true)
+
+    private fun assertFollowedOutOfGlide(isFinger: Boolean) = runSetlistTest(first = shortSong("A")) {
+        fun place() = songPlaces().getValue("A")
+        val home = place()
+        mainClock.autoAdvance = false
+        if (isFinger) pull(-0.1f) else wheelOn(List(6) { 5f })
+        if (isFinger) onRoot().performTouchInput { up() }
+        // How long the wheel has to be still for its gesture to be over is told by the machine's clock, not the test's.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            val before = place()
+            mainClock.advanceTimeByFrame()
+            place() > before
+        }
+        assertTrue(place() < home, "The songs do not glide back to rest.")
+        if (isFinger) pull(-0.55f) else wheelOn(SWIPE.take(20))
+        // The gesture is not over yet: only what is asked for the song on the screen tells which one that is taken for.
+        onAllNodes(hasContentDescription(string(Res.string.song_details_previous_song))).onFirst().assertIsEnabled()
+    }
+
+    /** A finger that goes [way], in parts of the window, and stays down. */
+    private fun AppTestScope.pull(way: Float) = onRoot().performTouchInput {
+        down(Offset(width * 0.6f, height * 0.5f))
+        repeat(MOVES) { moveBy(Offset(way * width / MOVES, 0f)) }
+        advanceEventTime(PAUSE_MILLIS)
+        move()
+    }
+
+    /** Turns the wheel by each of [distances], in dp, waiting for no rest. */
+    private fun AppTestScope.wheelOn(distances: List<Float>) = distances.forEach { distance ->
+        onRoot().performMouseInput {
+            moveTo(center)
+            scroll(distance.dp.toPx() / notchDistance(), ScrollWheel.Horizontal)
+            advanceEventTime(STEP_MILLIS)
         }
     }
 
@@ -162,6 +203,44 @@ internal class SetlistSwipeTest {
                 assertEquals("B1 has", linesInView().first(), "A step pressed $delay ms after the finger left did not turn one column.")
                 flicksTo("Opening A", direction = -1)
             }
+        }
+    }
+
+    @Test
+    fun `a song whose chords take a panel from the page as it is flicked in is never past its place`() {
+        for (first in listOf(shortSong("A"), shortSong("A") + "[C]words\n")) runSetlistTest(first = first) {
+            mainClock.autoAdvance = false
+            flickWithoutRest()
+            val starts = List(SETTLE_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                nodesOf("Opening B").singleOrNull()?.positionInRoot?.x
+            }.filterNotNull()
+            assertEquals(starts.sortedDescending(), starts, "The song came in past its place and slid back: $starts.")
+        }
+    }
+
+    @Test
+    fun `a tap that slides steps a song turned by column from where it was at once`() = runSetlistTest(first = cutSong("A")) {
+        flick(reach = SHORT_REACH)
+        val column = linesInView().first()
+        for (slide in listOf(-0.06f, 0.06f)) {
+            mainClock.autoAdvance = false
+            onRoot().performTouchInput {
+                val start = Offset(width * 0.75f, height * 0.5f)
+                swipe(start = start, end = start + Offset(slide * width, 0f), durationMillis = 60)
+            }
+            val seen = List(SETTLE_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                nodesOf(column).singleOrNull()?.positionInRoot?.x ?: Float.MIN_VALUE
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertEquals(seen.sortedDescending(), seen, "The song went back before the tap stepped it on.")
+            assertTrue(column !in linesInView(), "The tap did not step the song.")
+            assertAtRest()
+            onRoot().performKeyInput { pressKey(Key.PageUp) }
+            waitForIdle()
+            assertEquals(column, linesInView().first(), "The tap stepped the song by more than a column.")
         }
     }
 

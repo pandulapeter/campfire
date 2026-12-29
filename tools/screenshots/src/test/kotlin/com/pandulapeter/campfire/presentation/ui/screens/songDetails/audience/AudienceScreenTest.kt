@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
@@ -427,6 +430,29 @@ internal class AudienceScreenTest {
             val shown = framesUntilSettled()
             assertTrue(shown.size <= 2, "The audience saw ${shown.size - 1} pages: $shown")
         }
+
+    @Test
+    fun `a column flicked in is on the audience's screen before it has come to rest`() =
+        runAppTest(window = TestWindow.DESKTOP, songs = listOf("campfire_tests-the_long_road_north.cho"), pageTurn = PageTurn.COLUMN) {
+            tap(hasText("The Long Road North") and hasClickAction())
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value != null }
+            val first = audienceController.frame.value
+            mainClock.autoAdvance = false
+            onRoot().performTouchInput { swipe(start = Offset(width * 0.7f, centerY), end = Offset(width * 0.4f, centerY), durationMillis = 80) }
+            val shown = List(FRAMES_TO_SETTLE) {
+                mainClock.advanceTimeByFrame()
+                Thread.sleep(2)
+                audienceController.frame.value to columnScroll()
+            }
+            assertNotEquals(first, shown.last().first, "The audience's page did not turn.")
+            assertTrue(shown.any { (frame, scroll) -> frame != first && scroll != shown.last().second }, "The audience's page waited for the column to come to rest.")
+        }
+
+    /** How far the song turned by column is scrolled. */
+    private fun AppTestScope.columnScroll() = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)).fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.HorizontalScrollAxisRange].value() }
 
     /** The page shown now and every other one there is until the performer's page has settled, the clock driven by hand. */
     private fun AppTestScope.framesUntilSettled(): List<AudienceFrame?> {
