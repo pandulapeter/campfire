@@ -279,8 +279,7 @@ private class KnownSongRows(
 @Composable
 internal fun animateDockDp(target: Dp, snaps: Boolean): State<Dp> {
     val dp = remember { DockDp(Animatable(target, Dp.VectorConverter)) }
-    // Only a new target: the same one launches no effect that would clear the snap, which would then hold the value
-    // still through every later animation.
+    // A value at its target already has nothing to snap to; one still gliding there is taken the rest of the way.
     if (snaps && target != dp.animatable.value) dp.snapped = target
     LaunchedEffect(target, snaps) {
         if (snaps) dp.animatable.snapTo(target) else dp.animatable.animateTo(target)

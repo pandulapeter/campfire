@@ -197,31 +197,41 @@ internal class SongFullscreenTest {
     fun `a song whose window the system animates to the full screen waits for it and then makes for one place`() = runAppTest(window = TALL_WINDOW, platform = ImpersonatedPlatform.WINDOWS) {
         openSong()
         val narrow = windowSize
-        assertOneMove(width = 1_500.dp, height = 950.dp)
+        assertOneMove(width = 1_500.dp, height = 1_100.dp)
         assertFullscreen()
-        assertOneMove(width = narrow.width.dp, height = narrow.height.dp)
+        assertOneMove(width = narrow.width.dp, height = narrow.height.dp, hasDock = true)
         assertNotFullscreen()
     }
 
     @Test
-    fun `the step buttons are gone and back at once as the window lands`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+    fun `the step buttons and the dots are gone and back at once as the window lands`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
         openSong()
         assertEquals(1, count(stepButton()))
-        mainClock.autoAdvance = false
-        listOf(0, 1).forEach { expected ->
+        repeat(2) {
+            mainClock.autoAdvance = false
             windowPhase = WindowPhase.LANDING
             onRoot().performKeyInput { pressKey(Key.F) }
             repeat(3) { mainClock.advanceTimeByFrame() }
-            assertEquals(expected, runWithoutImplicitWait { count(stepButton()) })
+            val landed = runWithoutImplicitWait { stepControls() }
             windowPhase = WindowPhase.AT_REST
-            repeat(3) { mainClock.advanceTimeByFrame() }
-            assertEquals(expected, runWithoutImplicitWait { count(stepButton()) })
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertEquals(stepControls(), landed, "The controls were still on their way.")
         }
-        mainClock.autoAdvance = true
+        assertEquals(1, count(stepButton()))
     }
 
-    /** Toggles the mode as macOS does the window with it, and follows the first line of the song to where it comes to rest. */
-    private fun AppTestScope.assertOneMove(width: Dp, height: Dp) {
+    /** Where the step buttons and the dots are, and how large: a button grows as it arrives, and the strip's dots widen. */
+    private fun AppTestScope.stepControls() =
+        listOf(stepButton(), hasProgressBar()).map { matcher -> onAllNodes(matcher).fetchSemanticsNodes().map { it.boundsInRoot } }
+
+    private fun hasProgressBar() = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
+
+    /**
+     * Toggles the mode as macOS does the window with it, and follows the first line of the song to where it comes to rest, and
+     * the dock, where it is on its way back by then ([hasDock]), as the window's edge moves.
+     */
+    private fun AppTestScope.assertOneMove(width: Dp, height: Dp, hasDock: Boolean = false) {
         val start = firstLine()
         mainClock.autoAdvance = false
         windowPhase = WindowPhase.ANIMATING
@@ -230,11 +240,10 @@ internal class SongFullscreenTest {
             mainClock.advanceTimeByFrame()
             assertEquals(start.x, runWithoutImplicitWait { firstLine() }.x, "The song was rearranged while the system animated the window.")
         }
+        val dockRoom = if (hasDock) dockRoom() else null
         resizeWindow(width = width, height = height)
         mainClock.advanceTimeByFrame()
-        runWithoutImplicitWait { onAllNodes(opensTempoSheet()).fetchSemanticsNodes().firstOrNull() }?.let { dock ->
-            assertTrue(height.value - dock.boundsInRoot.bottom < DOCK_REACH, "The dock let go of the window's edge: ${dock.boundsInRoot} in $height.")
-        }
+        if (hasDock) assertEquals(dockRoom, dockRoom(), "The dock let go of the window's edge.")
         windowPhase = WindowPhase.LANDING
         val places = List(LANDING_FRAMES) { frame ->
             mainClock.advanceTimeByFrame()
@@ -249,6 +258,9 @@ internal class SongFullscreenTest {
         assertTrue(distances.zipWithNext().all { (before, after) -> after <= before + 2f }, "The song changed its mind on the way to $end: $places")
         assertTrue(distances.last() <= 2f, "The song was still on its way to $end: $places")
     }
+
+    /** How far above the window's bottom edge the dock's tempo ends. */
+    private fun AppTestScope.dockRoom() = windowSize.height - runWithoutImplicitWait { onAllNodes(opensTempoSheet()).fetchSemanticsNodes().single() }.boundsInRoot.bottom
 
     private fun AppTestScope.firstLine() = onAllNodes(SemanticsMatcher("is the first line") { node ->
         val config = node.config
@@ -311,6 +323,5 @@ private val TALL_WINDOW = TestWindow(width = 700.dp, height = 950.dp)
 /** Longer than the bars take to follow the mode by themselves. */
 private const val ANIMATION_FRAMES = 45
 private const val LANDING_FRAMES = 60
-private const val DOCK_REACH = 160f
 private const val STRIP_HEIGHT = 28f
 private const val TIMEOUT_MILLIS = 5_000L

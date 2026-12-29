@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.unclippedBounds
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
@@ -216,9 +217,20 @@ private class SongPageWalk(private val app: AppTestScope, private val random: Ra
         reading = null
     }
 
+    /** The mode with the window taken along by the system, as macOS does: announced, resized a frame later, and landed. */
+    private fun toggleFullscreenWithWindow() {
+        press(Key.F)
+        app.windowPhase = WindowPhase.ANIMATING
+        app.mainClock.advanceTimeByFrame()
+        app.resizeWindow(random.nextInt(360, 1_300).dp, random.nextInt(420, 900).dp)
+        app.windowPhase = WindowPhase.LANDING
+        repeat(2) { app.mainClock.advanceTimeByFrame() }
+        app.windowPhase = WindowPhase.AT_REST
+    }
+
     private fun change() {
         val preferences = app.viewModel.preferencesController
-        val what = random.nextInt(5)
+        val what = random.nextInt(6)
         app.runOnIdle {
             when (what) {
                 0 -> app.resizeWindow(random.nextInt(360, 1_300).dp, random.nextInt(420, 900).dp)
@@ -229,6 +241,7 @@ private class SongPageWalk(private val app: AppTestScope, private val random: Ra
             }
         }
         if (what == 4) press(Key.F)
+        if (what == 5) toggleFullscreenWithWindow()
         trail += "change $what (${app.windowSize}, ${app.viewModel.fontScaleController.fontScale})"
     }
 
