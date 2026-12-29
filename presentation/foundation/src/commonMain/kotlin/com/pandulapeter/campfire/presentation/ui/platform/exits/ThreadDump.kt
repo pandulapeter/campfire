@@ -1,0 +1,32 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.platform.exits
+
+/**
+ * What says why the app did not respond, of the dump of every thread Android takes then: the main thread, and the ones that
+ * held what it, or the one before, was waiting for. Empty where [dump] has no main thread.
+ */
+internal fun blockedThreadsOf(dump: String): String {
+    val threads = dump.split(blankLines).map { it.trim('\n', '\r') }.filter { it.startsWith('"') }
+    val chain = mutableListOf(threads.firstOrNull { it.startsWith("\"main\" ") } ?: return "")
+    while (chain.size < MAX_THREADS) {
+        val holder = heldBy.find(chain.last())?.groupValues?.get(1) ?: break
+        chain += threads.firstOrNull { it !in chain && Regex("\\btid=$holder\\b") in it.lineSequence().first() } ?: break
+    }
+    // The lines starting with | are the scheduler's figures, and three times as long as they are useful.
+    return chain.joinToString("\n") { thread ->
+        thread.lineSequence().filterNot { it.trimStart().startsWith("| ") }.take(MAX_LINES).joinToString("\n")
+    }
+}
+
+private val blankLines = Regex("\\r?\\n\\s*\\n")
+private val heldBy = Regex("held by thread (\\d+)")
+private const val MAX_THREADS = 4
+private const val MAX_LINES = 50
