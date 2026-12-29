@@ -143,10 +143,14 @@ object LibraryFiles {
      * mark included: none of its first [ImportLimits.SNIFF_LENGTH] bytes is a NUL, after decoding (no text holds one, and
      * every binary format of a library's neighbourhood does, a PNG, a database, and a zip within their headers), nor is it
      * a PDF, whose first page may be all text, and at most one in fifty of those characters is a control character no text
-     * needs (tab, line and page breaks aside). One such character is always allowed in bytes holding no NUL: a DOS end of
-     * file or a stray vertical tab in a song of a few words. The NULs ending a file that [isNamedAsSong] are an old tool's
-     * padding, not counted; under any other name they are the start of a binary file's. An empty file holds none to object
-     * to.
+     * needs (tab, line and page breaks aside, the vertical tab included, which a slide or a document puts on the clipboard
+     * for every line broken within a paragraph). One such character is always allowed in bytes holding no NUL: a DOS end of
+     * file in a song of a few words. The NULs ending a file that [isNamedAsSong] are an old tool's padding, not counted;
+     * under any other name they are the start of a binary file's. An empty file holds none to object to.
+     *
+     * A file that [isNamedAsSong] and is well-formed UTF-8 with a word in it is a text whatever else is in it: every song the
+     * library writes is, so what it exported is never refused for what somebody once pasted into it, and the bytes
+     * of a picture or a compressed file are not UTF-8.
      */
     fun holdsText(bytes: ByteArray, isNamedAsSong: Boolean = false): Boolean {
         val prefix = if (bytes.size > ImportLimits.SNIFF_LENGTH) bytes.copyOf(ImportLimits.SNIFF_LENGTH) else bytes
@@ -155,9 +159,10 @@ object LibraryFiles {
         val decoded = prefix.decodeLibraryText()
         val text = if (isNamedAsSong) decoded.trimEnd('\u0000') else decoded
         if (text.isEmpty()) return decoded.isEmpty()
+        if (isNamedAsSong && text.any(Char::isLetterOrDigit) && bytes.isUtf8()) return true
         for (character in text) {
             if (character == '\u0000') return false
-            if (character < ' ' && character != '\t' && character != '\n' && character != '\r' && character != '\u000C') controls++
+            if (character < ' ' && character != '\t' && character != '\n' && character != '\r' && character != '\u000B' && character != '\u000C') controls++
         }
         // Allowed one only where no byte is a NUL: bytes taken for UTF-16 by their NULs, a binary header, are held to the share.
         return (controls <= 1 && prefix.none { it == ZERO }) || controls * 50 <= text.length

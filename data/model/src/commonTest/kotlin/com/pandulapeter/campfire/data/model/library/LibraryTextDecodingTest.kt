@@ -232,14 +232,14 @@ internal class LibraryTextDecodingTest {
     @Test
     fun `a short song keeps one stray control character but a few NUL bytes are no song`() {
         assertTrue(LibraryFiles.holdsText("{title: A}\n[G]La\u001A".encodeToByteArray()))
-        assertTrue(LibraryFiles.holdsText("La\u000Bla".encodeToByteArray()))
-        assertFalse(LibraryFiles.holdsText("La\u000Bla\u001A".encodeToByteArray()))
+        assertTrue(LibraryFiles.holdsText("La\u000Bla\u000Bla\u000Bla\u001A".encodeToByteArray()))
+        assertFalse(LibraryFiles.holdsText("La\u0007la\u001A".encodeToByteArray()))
         assertFalse(LibraryFiles.holdsText(ByteArray(3)))
         assertFalse(LibraryFiles.holdsText(ByteArray(1)))
     }
 
     @Test
-    fun `NUL bytes ending a file are padding under the name of a song alone and never inside its text`() {
+    fun `NUL bytes ending a file are padding under the name of a song alone`() {
         val song = "{title: A}\n[G]La la\n"
         val padded = song.encodeToByteArray() + ByteArray(2_048)
         assertTrue(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1), isNamedAsSong = true))
@@ -247,7 +247,14 @@ internal class LibraryTextDecodingTest {
         assertTrue(LibraryFiles.holdsText(utf16(song, isBigEndian = false, hasMark = true) + ByteArray(2), isNamedAsSong = true))
         assertFalse(LibraryFiles.holdsText(padded))
         assertFalse(LibraryFiles.holdsText(ByteArray(3), isNamedAsSong = true))
-        assertFalse(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1) + song.encodeToByteArray(), isNamedAsSong = true))
+    }
+
+    @Test
+    fun `whatever a song of the library holds is text under the name of a song and other bytes are not`() {
+        val song = "{title: A}\n[G]La la\n"
+        listOf(song + "\u0000" + song, song + "\u0007\u0008\u001B").forEach { assertTrue(LibraryFiles.holdsText(it.encodeToByteArray(), isNamedAsSong = true)) }
+        val picture = bytes(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52)
+        listOf(picture, song.encodeToByteArray() + picture, "%PDF-1.7".encodeToByteArray()).forEach { assertFalse(LibraryFiles.holdsText(it, isNamedAsSong = true)) }
     }
 
     private fun utf16(text: String, isBigEndian: Boolean, hasMark: Boolean): ByteArray {

@@ -63,6 +63,13 @@ private fun ByteArray.decodeUtf8OrCodePage(): String {
     }
 }
 
+/** Whether every byte is a part of well-formed UTF-8, as all of a text the app wrote are. */
+internal fun ByteArray.isUtf8(): Boolean {
+    var index = 0
+    while (index < size) index += utf8SequenceLength(index).also { if (it == 0) return false }
+    return true
+}
+
 /** The length of the well-formed UTF-8 sequence that starts at [index], or 0 where none does (Unicode, Table 3-7). */
 private fun ByteArray.utf8SequenceLength(index: Int): Int {
     fun byteAt(offset: Int) = if (index + offset < size) this[index + offset].toInt() and 0xFF else -1
