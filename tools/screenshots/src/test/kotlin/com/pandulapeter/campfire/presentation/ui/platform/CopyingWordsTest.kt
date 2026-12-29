@@ -29,7 +29,6 @@ import androidx.compose.ui.text.TextRange
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** What is copied and cut from a field that draws more than it holds, on a clipboard of the test's own rather than the machine's. */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalTestApi::class)
@@ -53,10 +52,10 @@ internal class CopyingWordsTest {
             clipboard.nativeClipboard.setContents(StringSelection(""), null)
             field.performTextInputSelection(TextRange(2, 5))
             field.performSemanticsAction(action)
-            waitForIdle()
-            assertEquals("e s", clipboard.nativeClipboard.getData(DataFlavor.stringFlavor))
+            // Written on another thread, which being idle says nothing of.
+            waitUntil("the words are copied", timeoutMillis = 10_000) { clipboard.nativeClipboard.getData(DataFlavor.stringFlavor) == "e s" }
         }
-        assertEquals("thea", state.text.toString())
+        waitUntil("the words are cut", timeoutMillis = 10_000) { state.text.toString() == "thea" }
     }
 
     private class OwnClipboard : Clipboard {
