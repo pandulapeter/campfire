@@ -111,8 +111,8 @@ private fun exitIntakeOf(directory: File, marker: File, processId: Long): ExitIn
             isCrashPending = true
         },
     ).also { if (exception != null) marker.writeText("") }
-} catch (exception: Exception) {
-    println("Could not read the notes of the system's records: ${exception.message}")
+} catch (failure: Throwable) {
+    println("Could not read the notes of the system's records: $failure")
     null
 }
 

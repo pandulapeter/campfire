@@ -69,15 +69,17 @@ internal data class ExitNotes(
 }
 
 /**
- * @property texts What goes into the log, oldest first.
+ * @property written The records that go into the log, oldest first.
+ * @property detailed Those of [written] whose details go with them.
  * @property isCrash Whether sending the log is to be offered.
  */
-internal class TakenExits(val notes: ExitNotes, val texts: List<String>, val isCrash: Boolean)
+internal class TakenExits(val notes: ExitNotes, val written: List<ExitRecord>, val detailed: List<ExitRecord>, val isCrash: Boolean)
 
 /**
  * Takes the records of [records] that are new. Whatever is new is written down, but at most [MAX_WRITTEN] of them, the last
  * ones, and only the last [MAX_DETAILED] with their details, cut to [MAX_DETAILS_LENGTH], so that a start never pushes the
- * lines before a crash out of the log. An exception's own record is written, and asks nothing: the marker did.
+ * lines before a crash out of the log. An exception's own record is written, and asks nothing: the marker did. Reads no
+ * details, so that the notes can be stored before anything that may fail.
  */
 internal fun ExitNotes.take(records: List<ExitRecord>): TakenExits {
     val seen = seenIds.toMutableSet()
@@ -92,15 +94,10 @@ internal fun ExitNotes.take(records: List<ExitRecord>): TakenExits {
             record.processId == null -> waiting -= exception
         }
     }
-    val detailed = new.takeLast(MAX_DETAILED)
     return TakenExits(
         notes = copy(seenIds = (seenIds + new.map { it.id }).takeLast(MAX_SEEN), exceptions = waiting),
-        texts = new.takeLast(MAX_WRITTEN).map { record ->
-            val details = if (record in detailed) record.details().trim() else ""
-            listOf(record.headline.replace('\n', ' ').cutTo(MAX_HEADLINE_LENGTH), details.cutTo(MAX_DETAILS_LENGTH))
-                .filter { it.isNotEmpty() }
-                .joinToString("\n")
-        },
+        written = new.takeLast(MAX_WRITTEN),
+        detailed = new.takeLast(MAX_DETAILED),
         isCrash = isCrash,
     )
 }
@@ -113,12 +110,8 @@ private fun ExitRecord.isOf(exception: NotedException) = mayBeException &&
     (processId == null || processId == exception.processId) &&
     exception.time in time - DAY_IN_MILLISECONDS..time + HOUR_IN_MILLISECONDS
 
-private fun String.cutTo(length: Int) = if (this.length <= length) this else take(length) + " (cut)"
-
-internal const val MAX_WRITTEN = 16
-internal const val MAX_DETAILED = 4
-internal const val MAX_DETAILS_LENGTH = 6_000
-internal const val MAX_HEADLINE_LENGTH = 500
+private const val MAX_WRITTEN = 16
+private const val MAX_DETAILED = 4
 
 /** More than either system hands over at once, or one forgotten here would be new at every start. */
 private const val MAX_SEEN = 256

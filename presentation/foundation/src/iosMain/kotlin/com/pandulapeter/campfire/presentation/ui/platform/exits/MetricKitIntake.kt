@@ -62,9 +62,7 @@ private class MetricKitSubscriber(private val intake: ExitIntake) : NSObject(), 
     fun take(payloads: List<*>) {
         lock.lock()
         try {
-            intake.take(payloads.filterIsInstance<MXDiagnosticPayload>().flatMap { it.toRecords(NSBundle.mainBundle.bundleIdentifier) })
-        } catch (exception: Exception) {
-            println("Could not read the system's records: ${exception.message}")
+            intake.take { payloads.filterIsInstance<MXDiagnosticPayload>().flatMap { it.toRecords(NSBundle.mainBundle.bundleIdentifier) } }
         } finally {
             lock.unlock()
         }
@@ -114,6 +112,7 @@ private fun MXDiagnostic.toRecord(
     signal = signal,
     hangSeconds = hangSeconds,
     reasons = reasons,
+    stackSize = stackTree.JSONRepresentation().length.toLong(),
     stackTree = { NSString.create(data = stackTree.JSONRepresentation(), encoding = NSUTF8StringEncoding)?.toString().orEmpty() },
 )
 

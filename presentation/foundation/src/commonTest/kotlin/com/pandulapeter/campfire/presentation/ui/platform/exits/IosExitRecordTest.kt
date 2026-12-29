@@ -38,6 +38,7 @@ class IosExitRecordTest {
         signal = signal,
         hangSeconds = hangSeconds,
         reasons = listOf("Signal 11", ""),
+        stackSize = tree.length.toLong(),
         stackTree = { tree },
     )
 
@@ -61,7 +62,7 @@ class IosExitRecordTest {
 
     @Test
     fun `two crashes of one minute are told apart by their stacks where the system names no process`() =
-        assertEquals(2, listOf(tree, tree.replace("8192", "9000")).map { record(signal = 11, tree = it).id }.toSet().size)
+        assertEquals(2, listOf(tree, tree.replace("8192", "19000")).map { record(signal = 11, tree = it).id }.toSet().size)
 
     @Test
     fun `only an abort can be an exception nobody caught`() {

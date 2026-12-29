@@ -27,18 +27,17 @@ import kotlin.concurrent.thread
 fun takeExitRecordsOfAndroid(context: Context) {
     val intake = exitIntake ?: return
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-    thread(name = "ExitRecords", priority = Thread.MIN_PRIORITY) {
-        try {
-            val activityManager = context.getSystemService(ActivityManager::class.java)
-            // The renderer of a web view is recorded as a process of the app's too, which outlives it and any page it was reading.
-            intake.take(
-                activityManager.getHistoricalProcessExitReasons(context.packageName, 0, 0)
+    try {
+        thread(name = "ExitRecords", priority = Thread.MIN_PRIORITY) {
+            intake.take {
+                // The renderer of a web view is recorded as a process of the app's too, which outlives it and any page it was reading.
+                context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(context.packageName, 0, 0)
                     .filter { it.processName == Application.getProcessName() }
-                    .map { it.toRecord() },
-            )
-        } catch (exception: Exception) {
-            println("Could not read the system's records: ${exception.message}")
+                    .map { it.toRecord() }
+            }
         }
+    } catch (error: OutOfMemoryError) {
+        println("Could not start reading the system's records: ${error.message}")
     }
 }
 
@@ -52,13 +51,9 @@ private fun ApplicationExitInfo.toRecord() = androidExitRecord(
     time = timestamp,
     words = toString(),
     details = {
-        try {
-            traceInputStream?.use { it.readAtMost(MAX_TRACE_BYTES) }
-                ?.let { if (reason == REASON_CRASH_NATIVE) crashOf(it) else blockedThreadsOf(it.decodeToString()) }
-                .orEmpty()
-        } catch (exception: Exception) {
-            "Could not read the trace: ${exception.message}"
-        }
+        traceInputStream?.use { it.readAtMost(MAX_TRACE_BYTES) }
+            ?.let { if (reason == REASON_CRASH_NATIVE) crashOf(it) else blockedThreadsOf(it.decodeToString()) }
+            .orEmpty()
     },
 )
 
@@ -74,4 +69,4 @@ private fun InputStream.readAtMost(limit: Int): ByteArray {
 }
 
 /** The main thread is near the start of a dump, and a tombstone's threads come before the system's log it ends in. */
-private const val MAX_TRACE_BYTES = 2 * 1024 * 1024
+private const val MAX_TRACE_BYTES = 1024 * 1024

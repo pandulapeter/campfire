@@ -14,8 +14,8 @@ import kotlin.time.Instant
 
 /**
  * A crash or a hang of MetricKit's (`MXCrashDiagnostic`, `MXHangDiagnostic`), which has no id and no time of its own: it is
- * told from the others by the payload it came in, its place there, and its process, or before iOS 17 its stack, whose
- * addresses are other ones in every process. A hang is one the app survived, so it is never offered: one the system ended the
+ * told from the others by the payload it came in, its place there, and its process, or before iOS 17 the size
+ * of its stack, which is not read for it: ids are needed before the notes are stored. A hang is one the app survived, so it is never offered: one the system ended the
  * app for is a crash.
  *
  * @param from The start of the time the payload covers, and [until] its end, in milliseconds since the epoch.
@@ -24,7 +24,7 @@ import kotlin.time.Instant
  * @param signal Null for a hang.
  * @param hangSeconds Null for a crash.
  * @param reasons What else the system says of it, each a line.
- * @param stackTree `MXCallStackTree`'s JSON.
+ * @param stackSize The bytes of [stackTree], `MXCallStackTree`'s JSON.
  */
 @OptIn(ExperimentalTime::class)
 internal fun iosExitRecord(
@@ -36,22 +36,20 @@ internal fun iosExitRecord(
     signal: Int?,
     hangSeconds: Double?,
     reasons: List<String>,
+    stackSize: Long,
     stackTree: () -> String,
-): ExitRecord {
-    val stack by lazy { stackOf(stackTree()) }
-    return ExitRecord(
-        id = "${if (hangSeconds == null) "crash" else "hang"}/$from/$until/$index/${processId ?: stack.hashCode()}",
-        isCrash = hangSeconds == null,
-        processId = processId,
-        time = until,
-        mayBeException = hangSeconds == null && signal == SIGABRT,
-        headline = listOf(
-            "by ${Instant.fromEpochMilliseconds(until)}",
-            if (hangSeconds == null) "crashed" else "did not respond for $hangSeconds seconds",
-            build,
-        ).joinToString(", "),
-        details = { (reasons.filter { it.isNotBlank() } + stack).joinToString("\n") },
-    )
-}
+) = ExitRecord(
+    id = "${if (hangSeconds == null) "crash" else "hang"}/$from/$until/$index/${processId ?: stackSize}",
+    isCrash = hangSeconds == null,
+    processId = processId,
+    time = until,
+    mayBeException = hangSeconds == null && signal == SIGABRT,
+    headline = listOf(
+        "by ${Instant.fromEpochMilliseconds(until)}",
+        if (hangSeconds == null) "crashed" else "did not respond for $hangSeconds seconds",
+        build,
+    ).joinToString(", "),
+    details = { (reasons.filter { it.isNotBlank() } + stackOf(stackTree())).joinToString("\n") },
+)
 
 private const val SIGABRT = 6

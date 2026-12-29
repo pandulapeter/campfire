@@ -22,13 +22,34 @@ class ExitIntakeTest {
     private var offers = 0
     private var canSave = true
 
+    /** The step that throws an error, as each does where there is no memory left. */
+    private var failing: String? = null
+
+    private fun failAt(step: String) {
+        if (step == failing) throw Error("no memory for $step")
+    }
+
+    private fun ExitIntake.take(records: List<ExitRecord>) = take {
+        failAt("records")
+        records
+    }
+
     private fun start(exception: NotedException? = null, processId: Long = 1) = ExitIntake(
         storedNotes = stored,
         exception = exception,
         processId = processId,
-        save = { text -> canSave.also { if (it) stored = text } },
-        write = written::add,
-        onCrash = { offers++ },
+        save = { text ->
+            failAt("save")
+            canSave.also { if (it) stored = text }
+        },
+        write = { text ->
+            failAt("write")
+            written += text
+        },
+        onCrash = {
+            failAt("offer")
+            offers++
+        },
     )
 
     private fun record(
@@ -119,6 +140,41 @@ class ExitIntakeTest {
             start().take(listOf(record("a")))
         }
         assertEquals(1, offers)
+    }
+
+    @Test
+    fun `an error at any step ends no start and is met by one start at most`() {
+        listOf("records", "save", "details", "write", "offer").forEach { step ->
+            stored = ExitNotes(processId = 0).encoded()
+            offers = 0
+            var detailsRead = 0
+            val records = listOf("a", "b").map {
+                record(
+                    it,
+                    details = {
+                        detailsRead++
+                        failAt("details")
+                        "details of $it"
+                    },
+                )
+            }
+            failing = step
+            start().take(records)
+            val readWhileFailing = detailsRead
+            failing = null
+            start().take(records)
+            start().take(records)
+            assertEquals(if (step == "offer") 0 else 1, offers, step)
+            assertEquals(if (step == "save") 4 else 2, detailsRead, step)
+            assertEquals(if (step == "records") 0 else 2, readWhileFailing, step)
+        }
+    }
+
+    @Test
+    fun `the notes are stored before any details are read`() {
+        var isNoted = false
+        start().take(listOf(record("a", details = { "".also { isNoted = "seen a" in stored.orEmpty() } })))
+        assertTrue(isNoted)
     }
 
     @Test

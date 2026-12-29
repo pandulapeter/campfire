@@ -378,17 +378,17 @@ class FirstRunController(
 
     /**
      * Asks whether to send the log of a session that ended in a crash ([hasPendingCrashReport]), once the app is on
-     * screen with nothing in front of it, as What's new waits, and never over a song, which may be being played. A question
-     * another dialog took the place of is asked at the next launch, since only an answer forgets the crash; so is one of a
-     * crash the system tells of only later in this run.
+     * screen with nothing in front of it, as What's new waits, and only over a main screen: a song may be being
+     * played, and an editor written in. A question another dialog took the place of is asked at the next launch, since only
+     * an answer forgets the crash; so is one of a crash the system tells of only later in this run.
      */
     private suspend fun offerCrashReport() {
         awaitAppOnScreen()
         if (!hasPendingCrashReport()) return
         do {
-            snapshotFlow { isSongOnTop }.first { !it }
+            snapshotFlow { isMainScreenOnTop }.first { it }
             awaitNothingInFront()
-        } while (isSongOnTop)
+        } while (!isMainScreenOnTop)
         dialogHost.showIfNoneIsShown(DialogType.SendProcessLog(isAfterCrash = true))
     }
 
@@ -405,7 +405,7 @@ class FirstRunController(
         }
     }
 
-    private val isSongOnTop get() = backStack.lastOrNull() is CampfireDestination.SongDetails
+    private val isMainScreenOnTop get() = backStack.lastOrNull() is CampfireDestination.TopLevel
 
     private val hasEditor get() = backStack.any { it is CampfireDestination.SongEditor }
 

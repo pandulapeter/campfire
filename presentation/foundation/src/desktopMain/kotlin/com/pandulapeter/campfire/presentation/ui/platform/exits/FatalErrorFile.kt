@@ -20,12 +20,14 @@ import java.io.File
 fun takeFatalErrorOfTheJvm() {
     val intake = exitIntake ?: return
     val processId = intake.previousProcessId
-    val file = listOf("user.dir", "java.io.tmpdir")
-        .mapNotNull(System::getProperty)
-        .map { File(it, "hs_err_pid$processId.log") }
-        .firstOrNull { it.isFile }
     // Asked with nothing to take as well, which is what ends the first run.
-    intake.take(listOfNotNull(file?.let { fatalErrorRecord(processId = processId, time = it.lastModified(), readText = it::readText) }))
+    intake.take {
+        val file = listOf("user.dir", "java.io.tmpdir")
+            .mapNotNull(System::getProperty)
+            .map { File(it, "hs_err_pid$processId.log") }
+            .firstOrNull { it.isFile }
+        listOfNotNull(file?.let { fatalErrorRecord(processId = processId, time = it.lastModified(), readText = it::readText) })
+    }
 }
 
 internal fun fatalErrorRecord(processId: Long?, time: Long, readText: () -> String) = ExitRecord(
@@ -35,13 +37,7 @@ internal fun fatalErrorRecord(processId: Long?, time: Long, readText: () -> Stri
     time = time,
     mayBeException = false,
     headline = "${java.time.Instant.ofEpochMilli(time)}, the JVM crashed",
-    details = {
-        try {
-            fatalErrorOf(readText())
-        } catch (exception: Exception) {
-            "Could not read its fatal error file: ${exception.message}"
-        }
-    },
+    details = { fatalErrorOf(readText()) },
 )
 
 /**
