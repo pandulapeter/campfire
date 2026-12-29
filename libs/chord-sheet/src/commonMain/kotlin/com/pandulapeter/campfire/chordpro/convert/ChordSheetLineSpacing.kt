@@ -34,28 +34,31 @@ internal object ChordSheetLineSpacing {
 
     /**
      * [lines] without the blank lines that only space them out, [candidates] being the rows that may be chords. A sheet
-     * with no row of several chords keeps every one, and so does the header above the first row or heading, unless no two
-     * lines of the sheet touch. What stays between two lines of a sheet spaced out so is one blank line, a stanza's break.
+     * with neither a row of several chords nor chords in brackets among its words keeps every one, and so does the header
+     * above the first row, heading, or line with such chords, unless it has rows and no two lines of the sheet touch. What
+     * stays between two lines of a sheet spaced out so is one blank line, a stanza's break.
      */
     fun singleSpaced(lines: List<Rendered>, candidates: List<List<Token>?>): List<Rendered> {
         val printed = lines.indices.filter { lines[it].text.isNotBlank() }
-        if (printed.size < FEWEST_LINES || candidates.none(::isRowOfSeveral)) return lines
+        val hasRows = candidates.any(::isRowOfSeveral)
+        if (printed.size < FEWEST_LINES || !hasRows && lines.none(ChordSheetConverter::showsInlineChords)) return lines
         val kinds = printed.mapIndexed { at, index ->
             val text = lines[index].text.trim()
             when {
                 candidates[index] != null -> Kind.ROW
                 STAFF_DASHES in text -> Kind.STAFF
-                isHeading(lines[index], isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text, isRowNext = printed.getOrNull(at + 1)?.let(candidates::get) != null) }) || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
+                isHeading(lines[index], isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text, isRowNext = printed.getOrNull(at + 1)?.let(candidates::get) != null) }) || text.startsWith('[') && text.endsWith(']') && !ChordSheetConverter.showsInlineChords(lines[index]) -> Kind.HEADING
                 else -> Kind.LYRIC
             }
         }
         val gaps = IntArray(printed.size - 1) { printed[it + 1] - printed[it] - 1 }
         val before = gaps.sum()
-        val isApart = isEveryLineApart(kinds, gaps)
-        val start = if (isApart) 0 else kinds.indexOfFirst { it == Kind.ROW || it == Kind.HEADING }
+        // Chords in brackets are on their lyrics already, so there lines alike apart say nothing.
+        val isApart = hasRows && isEveryLineApart(kinds, gaps)
+        val start = if (isApart) 0 else printed.indices.first { kinds[it] == Kind.ROW || kinds[it] == Kind.HEADING || ChordSheetConverter.showsInlineChords(lines[printed[it]]) }
         joinRows(kinds, gaps, start)
-        joinLines(kinds, gaps, start, isApart)
-        joinPairs(kinds, gaps, start)
+        joinLines(kinds, gaps, start, isApart, hasInlineChords = lines.any(ChordSheetConverter::showsInlineChords))
+        joinPairs(kinds, gaps, start, hasRows)
         if (gaps.sum() == before) return lines
         for (at in start until gaps.size) gaps[at] = minOf(gaps[at], 1)
         return lines.subList(0, printed.first()) + printed.flatMapIndexed { at, index ->
@@ -93,14 +96,15 @@ internal object ChordSheetLineSpacing {
     /**
      * Closes the [gaps] of a sheet whose every line stands alone: no two of its lines but a staff's strings touch
      * ([isApart]), or its chord rows stand apart from the one lyric under each. A gap beside a line that touches another is
-     * a stanza's, and a staff's strings are closed up among themselves alone.
+     * a stanza's, and a staff's strings are closed up among themselves alone. Where lyrics have their chords in
+     * brackets ([hasInlineChords]), a row or two over them are an intro's, whose distance from them is no line's.
      */
-    private fun joinLines(kinds: List<Kind>, gaps: IntArray, start: Int, isApart: Boolean) {
+    private fun joinLines(kinds: List<Kind>, gaps: IntArray, start: Int, isApart: Boolean, hasInlineChords: Boolean) {
         val rowsOverLyrics = (start until gaps.size).filter { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC }
         val apart = rowsOverLyrics.filter { gaps[it] > 0 && gaps.getOrNull(it + 1) != 0 }.map { gaps[it] }
         val isTouching = rowsOverLyrics.count { gaps[it] == 0 } * TOUCHING_SHARE > apart.size
         if (!isApart && (apart.size < FEWEST_ROWS || isTouching)) return
-        val usual = usualOf(apart) ?: gaps.min()
+        val usual = usualOf(apart).takeUnless { hasInlineChords && apart.size < FEWEST_ROWS } ?: gaps.min()
         val isAlone = kinds.indices.map { gaps.getOrNull(it - 1) != 0 && gaps.getOrNull(it) != 0 }
         for (at in start until gaps.size) {
             if (gaps[at] <= usual && isAlone[at] && isAlone[at + 1] && (kinds[at] == Kind.STAFF) == (kinds[at + 1] == Kind.STAFF)) gaps[at] = 0
@@ -110,9 +114,10 @@ internal object ChordSheetLineSpacing {
     /**
      * Closes the [gaps] of a sheet whose every lyric stands alone with its chord row: four fifths of its sung paragraphs
      * hold one lyric. Only where larger gaps or headings part the song's stanzas, since otherwise nothing on the page says
-     * where one ends, and never between two paragraphs of several lyrics each.
+     * where one ends, and never between two paragraphs of several lyrics each. A page with its chords in brackets
+     * (not [hasRows]) may as well have stanzas of one line under its headings, so there only larger gaps tell.
      */
-    private fun joinPairs(kinds: List<Kind>, gaps: IntArray, start: Int) {
+    private fun joinPairs(kinds: List<Kind>, gaps: IntArray, start: Int, hasRows: Boolean) {
         val paragraphs = mutableListOf<Paragraph>()
         var from = start
         for (at in start..gaps.size) {
@@ -125,9 +130,12 @@ internal object ChordSheetLineSpacing {
         val usual = usualOf(paragraphs.zipWithNext().filter { (a, b) -> a.isUnit && b.isUnit }.map { (a, _) -> gaps[a.until - 1] }) ?: return
         val neighbours = paragraphs.zipWithNext().filter { (a, b) -> a.isSung && b.isSung && a.last == Kind.LYRIC && b.first != Kind.HEADING }
         val spacing = neighbours.filter { (a, b) -> gaps[a.until - 1] <= usual && (a.isOneLyric || b.isOneLyric) }
-        val breaks = neighbours.count { (a, _) -> gaps[a.until - 1] > usual }
-        val hasHeading = (start until kinds.size).any { kinds[it] == Kind.HEADING }
-        if (spacing.size < FEWEST_GAPS || breaks < FEWEST_BREAKS && !hasHeading) return
+        val isParted = if (hasRows) {
+            neighbours.count { (a, _) -> gaps[a.until - 1] > usual } >= FEWEST_BREAKS || (start until kinds.size).any { kinds[it] == Kind.HEADING }
+        } else {
+            (start until gaps.size).count { gaps[it] > usual } >= FEWEST_BREAKS
+        }
+        if (spacing.size < FEWEST_GAPS || !isParted) return
         spacing.forEach { (a, _) -> gaps[a.until - 1] = 0 }
     }
 

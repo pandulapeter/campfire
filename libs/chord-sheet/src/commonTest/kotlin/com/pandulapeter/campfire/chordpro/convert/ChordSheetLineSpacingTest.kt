@@ -30,6 +30,34 @@ class ChordSheetLineSpacingTest {
     }
 
     @Test
+    fun `a page’s lines with their chords in brackets are one stanza where they stand a blank line apart`() {
+        val song = "[Chorus]\n[G]Hello [D]world\n\nSing a[C]long\n\n[Em]all day long [D]\n\n\n" +
+            "[Verse]\n[G]Second verse\n\nof the [C]song\n\n[D]all night long\n\n\n[Outro]\n[G]Hello"
+        assertEquals(
+            "{start_of_chorus: Chorus}\n[G]Hello [D]world\nSing a[C]long\n[Em]all day long [D]\n\n{end_of_chorus}\n" +
+                "{start_of_verse: Verse}\n[G]Second verse\nof the [C]song\n[D]all night long\n\n{end_of_verse}\n\n{comment: Outro}\n[G]Hello\n",
+            ChordSheetConverter.convert(ChordSheet.ofPlainText(song), isPage = true).single(),
+        )
+    }
+
+    @Test
+    fun `an intro’s distance from the first line with chords in brackets is no line’s`() {
+        val chorus = "[Chorus]\n\n[G]Hello [D]world\n\nSing a[C]long"
+        val text = listOf("[Intro]\n\n[G] [Am] [C]", "[G]Over the hill and far a[D]way\n\nHello [Am]there", chorus, "[C]Second verse\n\nof the [G]song", chorus).joinToString("\n\n\n\n")
+        val song = ChordSheetConverter.convert(ChordSheet.ofPlainText(text), isPage = true).single()
+
+        assertTrue("[G]Hello [D]world\nSing a[C]long\n{end_of_chorus}\n" in song && "[C]Second verse\nof the [G]song\n" in song, song)
+    }
+
+    @Test
+    fun `a page’s stanzas of one line with their chords in brackets stay apart under a heading`() {
+        val verses = List(5) { "${it + 1}. [G]Hello [D]world" }
+        val song = ChordSheetConverter.convert(ChordSheet.ofPlainText((verses + "[Chorus]\n[C]Sing a[G]long" + "Last updated on May 3").joinToString("\n\n")), isPage = true).single()
+
+        assertTrue(verses.joinToString("\n\n") in song && "[C]Sing a[G]long\n{end_of_chorus}\n\nLast updated" in song, song)
+    }
+
+    @Test
     fun `lyrics a blank line apart stay so where nothing on the page says where a stanza ends`() {
         val song = List(6) { "G     D\nHello world" }.joinToString("\n\n")
         assertEquals(List(6) { "[G]Hello [D]world" }.joinToString("\n\n", postfix = "\n"), convert(song))

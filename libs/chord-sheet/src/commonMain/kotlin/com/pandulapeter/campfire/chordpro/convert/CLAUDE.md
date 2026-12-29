@@ -26,7 +26,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   converter (a single-token row, a Markdown link, a lone `(a)` never count): the import's rule for text under an
   unknown name, where a README or a licence must stay skipped rather than become prose.
 - A blank line that only spaces a page's lines out is dropped (`ChordSheetLineSpacing`) only where the page also shows
-  where its stanzas end (larger gaps, headings); every gap alike keeps every one.
+  where its stanzas end (larger gaps, headings); every gap alike keeps every one. With its chords in brackets only larger
+  gaps show it, since its stanzas may be of one line each.
 - A heading is made of heading words (`ChordSheetHeadingWords`, one table for every app language), numbers, and counts,
   and of a remark only where brackets, a colon, or a number mark the line. One of words also sung (`Hook`, `Coro`, `R`,
   "Final chorus") is a heading only in brackets, with a colon, with a chord row or a blank line after it and no row over
