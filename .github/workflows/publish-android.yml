@@ -209,6 +209,7 @@ jobs:
       # What a crash in a user's log is read with (app/android/CLAUDE.md): Play gets the mapping, but gives it back for its own
       # reports alone. Kept for as long as GitHub keeps an artifact of a public repository.
       - name: Keep the mapping and the native symbols
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: android-symbols-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}

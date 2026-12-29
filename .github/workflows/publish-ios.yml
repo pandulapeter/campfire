@@ -288,6 +288,7 @@ jobs:
       # an artifact of a public repository.
       - name: Keep the symbols
         if: steps.existing.outputs.uploaded == 'false'
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: ios-symbols-${{ steps.version.outputs.name }}-${{ steps.version.outputs.build }}
