@@ -40,10 +40,11 @@ internal data class ExitNotes(
     val processId: Long? = null,
 ) {
 
+    /** The process comes last, so that notes only a part of which was written, on a full disk, name none. */
     fun encoded() = buildString {
-        processId?.let { appendLine("$PROCESS$it") }
         exceptions.forEach { appendLine("$EXCEPTION${it.encoded()}") }
         seenIds.forEach { appendLine("$SEEN$it") }
+        processId?.let { appendLine("$PROCESS$it") }
     }
 
     /** The notes with [exception] waiting for its record. */

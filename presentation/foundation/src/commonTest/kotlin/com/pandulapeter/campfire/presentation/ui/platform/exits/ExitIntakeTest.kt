@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 
 /** Starts of the app over what the system recorded of the ones before. */
 class ExitIntakeTest {
-    private var stored: String? = ExitNotes().encoded()
+    private var stored: String? = ExitNotes(processId = 0).encoded()
     private val written = mutableListOf<String>()
     private var offers = 0
     private var canSave = true
@@ -111,6 +111,17 @@ class ExitIntakeTest {
     }
 
     @Test
+    fun `notes cut short anywhere ask about nothing answered before`() {
+        start().take(listOf(record("a")))
+        val whole = stored.orEmpty()
+        listOf(0, 3, whole.indexOf('\n') + 1).forEach { length ->
+            stored = whole.take(length)
+            start().take(listOf(record("a")))
+        }
+        assertEquals(1, offers)
+    }
+
+    @Test
     fun `nothing is offered where that it was cannot be remembered`() {
         canSave = false
         start().take(listOf(record("a")))
@@ -145,7 +156,7 @@ class ExitIntakeTest {
     fun `every crash is written once and offered once in whatever order the system tells of it`() {
         repeat(300) { seed ->
             val random = Random(seed)
-            stored = ExitNotes().encoded()
+            stored = ExitNotes(processId = 0).encoded()
             written.clear()
             offers = 0
             val known = mutableListOf<ExitRecord>()

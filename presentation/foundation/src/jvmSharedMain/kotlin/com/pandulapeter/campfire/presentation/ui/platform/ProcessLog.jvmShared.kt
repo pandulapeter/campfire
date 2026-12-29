@@ -103,7 +103,11 @@ private fun exitIntakeOf(directory: File, marker: File, processId: Long): ExitIn
         },
         write = ::println,
         onCrash = {
-            marker.createNewFile()
+            try {
+                marker.createNewFile()
+            } catch (failure: IOException) {
+                println("Could not note a crash for the next start: ${failure.message}")
+            }
             isCrashPending = true
         },
     ).also { if (exception != null) marker.writeText("") }

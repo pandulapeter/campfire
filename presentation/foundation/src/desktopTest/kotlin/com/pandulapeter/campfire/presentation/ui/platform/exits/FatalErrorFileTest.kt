@@ -23,6 +23,8 @@ class FatalErrorFileTest {
         Current thread (0x1):  JavaThread "AWT-EventQueue-0" [_thread_in_native, id=5]
         Native frames: (J=compiled Java code)
         C  [libskiko.dylib+0x1f00]  draw+0x10
+        Java frames: (J=compiled Java code)
+        j  org.jetbrains.skia.Canvas.draw()V+4
         """.trimIndent(),
         fatalErrorOf(
             """
@@ -43,6 +45,8 @@ class FatalErrorFileTest {
 
             Native frames: (J=compiled Java code)
             C  [libskiko.dylib+0x1f00]  draw+0x10
+            Java frames: (J=compiled Java code)
+            j  org.jetbrains.skia.Canvas.draw()V+4
 
             Environment Variables:
             PATH=/Users/somebody/bin

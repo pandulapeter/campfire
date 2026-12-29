@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.presentation.ui.platform.exits
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
+import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
 import platform.Foundation.NSLock
 import platform.Foundation.NSProcessInfo
@@ -61,7 +62,7 @@ private class MetricKitSubscriber(private val intake: ExitIntake) : NSObject(), 
     fun take(payloads: List<*>) {
         lock.lock()
         try {
-            intake.take(payloads.filterIsInstance<MXDiagnosticPayload>().flatMap { it.toRecords() })
+            intake.take(payloads.filterIsInstance<MXDiagnosticPayload>().flatMap { it.toRecords(NSBundle.mainBundle.bundleIdentifier) })
         } catch (exception: Exception) {
             println("Could not read the system's records: ${exception.message}")
         } finally {
@@ -70,8 +71,9 @@ private class MetricKitSubscriber(private val intake: ExitIntake) : NSObject(), 
     }
 }
 
-internal fun MXDiagnosticPayload.toRecords() =
-    crashDiagnostics.orEmpty().filterIsInstance<MXCrashDiagnostic>().mapIndexed { index, crash ->
+/** @param applicationId Whose records are taken. */
+internal fun MXDiagnosticPayload.toRecords(applicationId: String?) =
+    crashDiagnostics.orEmpty().filterIsInstance<MXCrashDiagnostic>().filter { it.isOf(applicationId) }.mapIndexed { index, crash ->
         crash.toRecord(
             payload = this,
             index = index,
@@ -80,11 +82,11 @@ internal fun MXDiagnosticPayload.toRecords() =
             reasons = listOfNotNull(
                 "Signal ${crash.signal}, exception type ${crash.exceptionType}, code ${crash.exceptionCode}",
                 crash.terminationReason,
-                if (isIos17) crash.exceptionReason?.let { "${it.exceptionName}: ${it.composedMessage}" } else null,
+                if (isIos(17)) crash.exceptionReason?.let { "${it.exceptionName}: ${it.composedMessage}" } else null,
             ),
             stackTree = crash.callStackTree,
         )
-    } + hangDiagnostics.orEmpty().filterIsInstance<MXHangDiagnostic>().mapIndexed { index, hang ->
+    } + hangDiagnostics.orEmpty().filterIsInstance<MXHangDiagnostic>().filter { it.isOf(applicationId) }.mapIndexed { index, hang ->
         hang.toRecord(
             payload = this,
             index = index,
@@ -106,7 +108,7 @@ private fun MXDiagnostic.toRecord(
     from = payload.timeStampBegin.inMilliseconds,
     until = payload.timeStampEnd.inMilliseconds,
     index = index,
-    processId = if (isIos17) metaData.pid.toLong() else null,
+    processId = if (isIos(17)) metaData.pid.toLong().takeIf { it > 0 } else null,
     build = "Campfire $applicationVersion (${metaData.applicationBuildVersion}), ${metaData.osVersion}, " +
         "${metaData.deviceType}, ${metaData.platformArchitecture}",
     signal = signal,
@@ -117,4 +119,7 @@ private fun MXDiagnostic.toRecord(
 
 private val NSDate.inMilliseconds get() = (timeIntervalSince1970 * 1000).toLong()
 
-private val isIos17 = NSProcessInfo.processInfo.operatingSystemVersion.useContents { majorVersion >= 17 }
+/** Not the widgets' or the share extension's, which end by themselves. Before iOS 26 the system does not say whose one is. */
+private fun MXDiagnostic.isOf(applicationId: String?) = !isIos(26) || metaData.bundleIdentifier == applicationId
+
+private fun isIos(version: Long) = NSProcessInfo.processInfo.operatingSystemVersion.useContents { majorVersion >= version }

@@ -52,7 +52,9 @@ internal fun fatalErrorOf(file: String): String {
     val lines = file.lines()
     val summary = lines.takeWhile { it.startsWith("#") || it.isBlank() }.map { it.trim('#', ' ') }.filter { it.isNotEmpty() }
     val stacks = STACK_TITLES.flatMap { title ->
-        lines.dropWhile { !it.startsWith(title) }.takeWhile { it.isNotBlank() }.take(MAX_LINES)
+        // The Java frames follow the native ones with no blank line between.
+        val section = lines.dropWhile { !it.startsWith(title) }
+        section.take(1) + section.drop(1).takeWhile { line -> line.isNotBlank() && STACK_TITLES.none(line::startsWith) }.take(MAX_LINES)
     }
     return (summary + stacks).joinToString("\n")
 }

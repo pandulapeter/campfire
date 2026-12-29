@@ -33,7 +33,8 @@ import kotlin.test.assertEquals
 /** Payloads of MetricKit's own types, which the simulator never hands over. */
 class MetricKitIntakeTest {
 
-    private class MetaData : MXMetaData() {
+    private class MetaData(private val bundle: String) : MXMetaData() {
+        override fun bundleIdentifier() = bundle
         override fun applicationBuildVersion() = "630"
         override fun osVersion() = "iPhone OS 27.3 (24C64)"
         override fun deviceType() = "iPhone18,3"
@@ -48,8 +49,8 @@ class MetricKitIntakeTest {
         ).dataUsingEncoding(NSUTF8StringEncoding)!!
     }
 
-    private class Crash : MXCrashDiagnostic() {
-        override fun metaData() = MetaData()
+    private class Crash(private val bundle: String) : MXCrashDiagnostic() {
+        override fun metaData() = MetaData(bundle)
         override fun applicationVersion() = "6.3.0"
         override fun callStackTree() = Tree()
         override fun signal() = NSNumber(int = 11)
@@ -59,23 +60,23 @@ class MetricKitIntakeTest {
         override fun exceptionReason() = null
     }
 
-    private class Hang : MXHangDiagnostic() {
-        override fun metaData() = MetaData()
+    private class Hang(private val bundle: String) : MXHangDiagnostic() {
+        override fun metaData() = MetaData(bundle)
         override fun applicationVersion() = "6.3.0"
         override fun callStackTree() = Tree()
         override fun hangDuration() = NSMeasurement(doubleValue = 6_000.0, unit = NSUnitDuration.milliseconds)
     }
 
-    private class Payload : MXDiagnosticPayload() {
+    private class Payload(private val bundle: String) : MXDiagnosticPayload() {
         override fun timeStampBegin() = NSDate.dateWithTimeIntervalSince1970(0.0)
         override fun timeStampEnd() = NSDate.dateWithTimeIntervalSince1970(60.0)
-        override fun crashDiagnostics() = listOf(Crash())
-        override fun hangDiagnostics() = listOf(Hang())
+        override fun crashDiagnostics() = listOf(Crash(bundle))
+        override fun hangDiagnostics() = listOf(Hang(bundle))
     }
 
     @Test
     fun `a payload’s crash and hang are records with their stack and build`() {
-        val (crash, hang) = Payload().toRecords()
+        val (crash, hang) = Payload(bundle = "com.pandulapeter.campfire").toRecords("com.pandulapeter.campfire")
         val build = "Campfire 6.3.0 (630), iPhone OS 27.3 (24C64), iPhone18,3, arm64e"
         val stack = "  #0 Campfire 0x1000 +16\nCampfire 70B8 loaded at 0xff0"
         assertEquals("by 1970-01-01T00:01:00Z, crashed, $build", crash.headline)
@@ -85,4 +86,8 @@ class MetricKitIntakeTest {
         assertEquals(stack, hang.details())
         assertEquals(listOf(true, false), listOf(crash.isCrash, hang.isCrash))
     }
+
+    @Test
+    fun `what a widget or the share extension recorded is not the app’s`() =
+        assertEquals(emptyList(), Payload(bundle = "com.pandulapeter.campfire.widgets").toRecords("com.pandulapeter.campfire"))
 }
