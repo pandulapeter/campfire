@@ -66,7 +66,7 @@ What the Tuner tab and song details' tuner sheet share.
   first under its header, its choices put over it: never none over a song, never two. Chromatic dims the pill without
   changing the instrument, which the diagrams and scales share. The toggle is hidden for the keyboard and Other (pill
   never dimmed); on the tab it only fades, keeping its line, so the display never moves. It is never disabled without
-  microphone permission: Chromatic has no strings, whose tones are all there is to play then. The refusal notice points
+  microphone permission: Chromatic has no strings, whose tones can still be played then. The refusal notice points
   to the strings' tones only where there are strings.
 - **A tuning's note follows the chord notation, not the language** (tested): names hold a MIDI note, so Drop B is Drop H
   in German and Drop Si in Latin; notes too, with a spoken form for screen readers.

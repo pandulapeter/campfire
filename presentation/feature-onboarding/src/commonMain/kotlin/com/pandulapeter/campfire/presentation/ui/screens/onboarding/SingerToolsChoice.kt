@@ -85,7 +85,7 @@ internal fun rememberOnlySingingChange(
     var playerTools by rememberSaveable(stateSaver = SingerToolsSaver) { mutableStateOf<SingerTools?>(null) }
     return { isOnlySinging ->
         onChanged(isOnlySinging, playerTools.takeUnless { isOnlySinging })
-        playerTools = tools.takeIf { isOnlySinging }
+        if (isOnlySinging) playerTools = tools
     }
 }
 
