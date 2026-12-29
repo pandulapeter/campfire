@@ -227,6 +227,7 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   a line in a script without case, in capitals only, or of one word stays in the song. So does one opening with "by"
   and no name ("By the rivers of Babylon"), and, a blank line below the title, "By" with a capital unless metadata
   follows ("By Galway Bay"): there only "by John Smith" over lines that start with capitals is the credit.
+- A title far above the song, over many details or a wide gap, is not guessed: the file's name or a label is right more often.
 
 ## Entry points
 

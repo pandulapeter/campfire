@@ -179,6 +179,24 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
+    fun `an interlude a blank line over a verse leaves the chords behind its words where they are`() {
+        val verses = convert("Bieszczady\n\ne D C G\n\nKiedy rano wstaje slonce nad gora      a F\nIde sciezka przez las      d E\n\ne D C G\n\nDrugi raz wstaje slonce nad gora       a F\nIde dalej przez las\n\ne D C G\n\nKoniec drogi\n")
+        val lines = convert("Bieszczady\n\n" + listOf("Kiedy rano wstaje slonce      a F", "Ide sciezka przez las         d E", "Drugi raz wstaje slonce       a F").joinToString("\n\n") { "e D C G\n\n$it" })
+
+        assertTrue("[e] [D] [C] [G]\n\nKiedy rano wstaje slonce nad gora [a] [F]\nIde sciezka przez las [d] [E]\n" in verses && "Drugi raz wstaje slonce nad gora [a] [F]\n" in verses, verses)
+        for (line in listOf("Kiedy rano wstaje slonce [a] [F]", "Ide sciezka przez las [d] [E]", "Drugi raz wstaje slonce [a] [F]")) assertTrue(line in lines, lines)
+    }
+
+    @Test
+    fun `a name no word is spelled as stays a chord right under one of its row`() {
+        for (name in listOf("F#m7", "G")) {
+            val song = convert("The Mill\n\nAm        C\nThe river runs by\nG                   Bm7\nand carries leaves  $name\n${name.padEnd(10)}C\nof every autumn\n")
+
+            assertTrue("[Bm7]" in song && "[$name]\n" in song && "]$name\n" !in song, song)
+        }
+    }
+
+    @Test
     fun `a row of names run together is not cut into words and a chord`() {
         val song = convert("The Mill\n\nLAm      RE\nThe river runs along\nRE       SOL\nAnd nobody is home\n\nsim7LA DOSOL    RE\nBeside the old mill")
 

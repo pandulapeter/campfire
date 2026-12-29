@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ChordSheetTitlesTest {
 
@@ -74,6 +75,23 @@ class ChordSheetTitlesTest {
         assertEquals("Three Chords and the River" to "The Millers", ChordSheetTitles.split("The Millers - Three Chords and the River"))
         assertEquals("Psalm 23: The Lord" to null, ChordSheetTitles.split("Psalm 23: The Lord"))
         assertEquals("Riverlight" to "The Invented Band", ChordSheetTitles.split("The Invented Band - Riverlight Chords"))
+    }
+
+    @Test
+    fun `a line far above the song is not guessed to be its title`() {
+        fun convert(under: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("Songs Artists Tabs\n$under\nCapo: 2\nTempo: 96\n\n\n\nAm      C\nThe river runs by")).single()
+
+        assertTrue("{title" !in convert("Key: Am") && "Songs Artists Tabs\n" in convert("Key: Am"), convert("Key: Am"))
+        assertTrue("{title: Riverlight}" in convert("Title: Riverlight") && "{title: Songs" !in convert("Title: Riverlight"), convert("Title: Riverlight"))
+    }
+
+    @Test
+    fun `a name under the title is kept beside a labelled one`() {
+        val lines = mapOf("The Invented Band\nSinger: Dana Levi" to listOf("The Invented Band", "Dana Levi"), "by John Newton\nArtist: Dana Levi" to listOf("John Newton", "Dana Levi"), "Künstler: Dana Levi" to listOf("Dana Levi"))
+        for ((under, names) in lines) {
+            val song = ChordSheetConverter.convert(ChordSheet.ofPlainText("Riverlight on the Hill\n$under\n\nAm      C\nThe river runs by")).single()
+            assertTrue(names.all { "{artist: $it}" in song }, song)
+        }
     }
 
     @Test
