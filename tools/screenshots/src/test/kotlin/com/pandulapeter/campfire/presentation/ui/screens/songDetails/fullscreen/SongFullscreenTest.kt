@@ -203,6 +203,23 @@ internal class SongFullscreenTest {
         assertNotFullscreen()
     }
 
+    @Test
+    fun `the step buttons are gone and back at once as the window lands`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        assertEquals(1, count(stepButton()))
+        mainClock.autoAdvance = false
+        listOf(0, 1).forEach { expected ->
+            windowPhase = WindowPhase.LANDING
+            onRoot().performKeyInput { pressKey(Key.F) }
+            repeat(3) { mainClock.advanceTimeByFrame() }
+            assertEquals(expected, runWithoutImplicitWait { count(stepButton()) })
+            windowPhase = WindowPhase.AT_REST
+            repeat(3) { mainClock.advanceTimeByFrame() }
+            assertEquals(expected, runWithoutImplicitWait { count(stepButton()) })
+        }
+        mainClock.autoAdvance = true
+    }
+
     /** Toggles the mode as macOS does the window with it, and follows the first line of the song to where it comes to rest. */
     private fun AppTestScope.assertOneMove(width: Dp, height: Dp) {
         val start = firstLine()

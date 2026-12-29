@@ -30,6 +30,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 
 /**
  * A control floating over the screen with a shadow (a floating action button, the export screen's page pill), faded and
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
  *
  * Where [isFirstShownAtOnce], its first appearance is not animated: a control the screen opened with is part of the
  * screen, and what it waits for (the export's pages, a song's layout) is data arriving, not something the user did.
+ * Nor is a change as the window gets another size from the system, where the bars are at their rest at once ([LocalWindowPhase]).
  * Hidden, [content] leaves the composition once it has shrunk away, so a control arriving again is composed afresh.
  *
  * [onShownChange] hears whether the control stands whole on the screen: true once its arrival has ended (in the first
@@ -67,20 +70,20 @@ fun FloatingControlVisibility(
     val currentOnShownChange by rememberUpdatedState(onShownChange)
     DisposableEffect(Unit) { onDispose { currentOnShownChange(false) } }
     var hasBeenShown by remember { mutableStateOf(false) }
-    // Read in the composition as well as by the effect, so that a control shown at once is drawn whole in its first frame
+    // Read in the composition as well as by the effect, so that a control changed at once is drawn so in its first frame
     // rather than in the frame after the effect snaps it there.
-    val isShownAtOnce = isVisible && !hasBeenShown && isFirstShownAtOnce
-    LaunchedEffect(isVisible) {
+    val isChangedAtOnce = LocalWindowPhase.current == WindowPhase.LANDING || isVisible && !hasBeenShown && isFirstShownAtOnce
+    LaunchedEffect(isVisible, isChangedAtOnce) {
         if (!isVisible) currentOnShownChange(false)
         // Snapped before the control counts as shown, which ends the composition's own reading of it.
-        if (isShownAtOnce) progress.snapTo(1f)
+        if (isChangedAtOnce) progress.snapTo(if (isVisible) 1f else 0f)
         if (isVisible) hasBeenShown = true
-        if (!isShownAtOnce) progress.animateTo(if (isVisible) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow))
+        if (!isChangedAtOnce) progress.animateTo(if (isVisible) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow))
         if (isVisible) currentOnShownChange(true)
     }
-    val shown = { if (isShownAtOnce) 1f else progress.value }
+    val shown = { if (isChangedAtOnce && isVisible) 1f else progress.value }
     Box(modifier) {
-        if (isVisible || progress.value > 0f) {
+        if (isVisible || !isChangedAtOnce && progress.value > 0f) {
             Box(
                 Modifier
                     .layout { measurable, constraints ->

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
@@ -33,6 +34,8 @@ import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_page
 import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_section
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -66,14 +69,18 @@ internal fun StepProgressIndicator(
 ) {
     val stopCount = stepper?.stopCount ?: 0
     val isShown = stopCount >= MIN_STOP_COUNT
-    val visibility by animateFloatAsState(
-        targetValue = if (isShown) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
-    val count = remember { Animatable(stopCount.toFloat()) }
+    // Both begin anew, at rest, as the bars are to be at theirs at once.
+    val snaps = LocalWindowPhase.current == WindowPhase.LANDING
+    val visibility by key(snaps) {
+        animateFloatAsState(
+            targetValue = if (isShown) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        )
+    }
+    val count = remember(snaps) { Animatable(stopCount.toFloat()) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     // A column fading in shows the song it arrives with as it is, rather than growing out of the one it faded out on.
-    LaunchedEffect(stopCount, isShown) {
+    LaunchedEffect(count, stopCount, isShown) {
         if (!isShown) return@LaunchedEffect
         if (visibility == 0f) count.snapTo(stopCount.toFloat()) else count.animateTo(stopCount.toFloat(), spatialSpec)
     }

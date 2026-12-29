@@ -39,6 +39,8 @@ import com.pandulapeter.campfire.presentation.resources.song_details_previous_pa
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsSteps
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.rememberBackingButtonState
@@ -70,7 +72,7 @@ internal fun RowScope.SongFullscreenControls(
                     CustomAccessibilityAction(nextLabel) { steps.stepForward(null).let { true } },
                 )
             }
-            .animateContentSize()
+            .then(if (LocalWindowPhase.current == WindowPhase.LANDING) Modifier else Modifier.animateContentSize())
             .padding(horizontal = 8.dp)
             .width((DOT_ROOM * (stepper?.stopCount ?: 0)).coerceAtMost(MAX_DOTS_WIDTH))
             .fillMaxHeight(),

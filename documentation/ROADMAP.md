@@ -69,9 +69,15 @@ details and the steps to reproduce are in the tickets.
   closes the iPhone app. The cause is fixed in 1.14.0-alpha01 ([CMP-10073]), read in its source, not run.
 - **Submitted, no target** ([CMP-11359]): typing a long song's title or artist in the editor fills the memory with copies
   of the song (iOS, desktop, and the web).
+- **In review, no target** ([skiko#1400]): on macOS the dock stands still in the growing window as a song goes fullscreen,
+  since macOS animates a picture of the frame before it. `skiko.rendering.macos.metalSynchronousLiveResize` draws the new
+  size in time for the picture, but makes dragging the window's edge stutter. Once the fix is in, measure an edge drag
+  with it on and off; if it is as smooth, switch it on, and on macOS have the bars and the song at their rest at once from
+  `windowEnteringFullScreen` to `windowEnteredFullScreen` (and on the way out) instead of gliding (`ProvideWindowPhase`).
 - **Assigned, no target** ([Google 600040408]): the date calendar's two-digit days lose their second digit at the largest
   text size.
 
+[skiko#1400]: https://github.com/JetBrains/skiko/pull/1400
 [CMP-8621]: https://youtrack.jetbrains.com/issue/CMP-8621
 [CMP-10073]: https://youtrack.jetbrains.com/issue/CMP-10073
 [CMP-11034]: https://youtrack.jetbrains.com/issue/CMP-11034

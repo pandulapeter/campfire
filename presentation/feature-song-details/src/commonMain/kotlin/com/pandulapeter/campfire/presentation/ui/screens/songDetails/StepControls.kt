@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -72,6 +73,8 @@ import com.pandulapeter.campfire.presentation.resources.song_details_scroll_up
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.StepProgressIndicator
 import org.jetbrains.compose.resources.painterResource
@@ -132,7 +135,7 @@ internal fun BoxScope.StepControls(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val backingRoom by animateDpAsState(if (hasBackingRoom) BACKING_BUTTON_ROOM else 0.dp)
-    val stopRoom by animateDpAsState(if (hasStopButton) BACKING_STOP_ROOM else 0.dp)
+    val stopRoom by key(LocalWindowPhase.current == WindowPhase.LANDING) { animateDpAsState(if (hasStopButton) BACKING_STOP_ROOM else 0.dp) }
     val isSteppedByRow = stepper?.isSteppedByRow == true
     // A quarter turn one way makes the arrow pointing down point to where the next song is, and the arrow pointing up to
     // where the previous one is, whichever way the layout reads.
