@@ -59,6 +59,17 @@ class OpenSongSongTest {
     }
 
     @Test
+    fun `lines parted by a line break of another kind are lines of their own`() {
+        listOf("\u000B", "\u0085", "\u2028", "\u2029").forEach { lineBreak ->
+            val lyrics = listOf("[V1]", ".G           D", " Down by the river", ".C             G", " We sang until morning").joinToString(lineBreak)
+
+            val text = OpenSongSong.read(song(lyrics), "x")!!
+
+            assertTrue("{start_of_verse: Verse 1}\n[G]Down by the [D]river\n[C]We sang until [G]morning\n{end_of_verse}" in text, text)
+        }
+    }
+
+    @Test
     fun `comments and line breaks are kept`() {
         val text = OpenSongSong.read(song("[V1]\n;Slowly\n Down by the river||we sang\n---\n Until morning"), "x")!!
 

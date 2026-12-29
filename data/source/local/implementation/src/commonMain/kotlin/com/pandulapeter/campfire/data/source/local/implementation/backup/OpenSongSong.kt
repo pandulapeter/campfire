@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.formats.document.parseXml
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.pageSong.textLinesOf
 
 /**
  * Reads one song of OpenSong, the XML file (usually without an extension) that OpenSong and OpenSongApp keep each song
@@ -57,7 +58,7 @@ internal object OpenSongSong {
 
     private fun body(lyrics: String): String {
         val sections = mutableListOf<Section>()
-        for (line in lyrics.lines()) {
+        for (line in textLinesOf(lyrics)) {
             val tag = SECTION_TAG.matchEntire(line.trim())?.groupValues?.get(1)
             if (tag != null) sections += Section(tag) else (sections.lastOrNull() ?: Section(null).also(sections::add)).lines += line
         }
