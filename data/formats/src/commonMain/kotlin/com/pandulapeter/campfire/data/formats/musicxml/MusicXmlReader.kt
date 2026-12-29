@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.data.formats.musicxml
 
 import com.pandulapeter.campfire.data.formats.document.XmlElement
 import com.pandulapeter.campfire.data.formats.document.parseXml
-import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Companion.TICKS_PER_QUARTER
 
 /**
  * Reads a MusicXML document, partwise or timewise, into a [MusicXmlScore]. Written from the specification and lenient: it
@@ -29,7 +28,6 @@ object MusicXmlReader {
     private const val MAX_PART_MEASURES = 300_000
 
     private val ROOT = Regex("^<(?:[A-Za-z][\\w.-]*:)?(score-partwise|score-timewise)[\\s>]")
-    private val DIGITS = Regex("\\d+(?:\\.\\d+)?")
 
     /** What notation programs write where nobody typed a title or a composer. */
     private val PLACEHOLDERS = setOf("title", "untitled", "untitled score", "composer", "composer / arranger", "music21", "music21 fragment")
@@ -79,7 +77,7 @@ object MusicXmlReader {
             title = title(root),
             composer = creator("composer") ?: creators.firstOrNull { it.attribute("type") == null }?.text?.oneLine()?.takeUnless(::isPlaceholder),
             lyricist = creator("lyricist") ?: creator("poet"),
-            tempo = tempo(measuresByPart.mapNotNull { it.second.firstOrNull() }),
+            tempo = MusicXmlTempos.opening(measuresByPart.mapNotNull { it.second.firstOrNull() }),
             bars = bars.read(),
             parts = parts,
         )
@@ -115,18 +113,4 @@ object MusicXmlReader {
     }
 
     private fun isPlaceholder(text: String) = text.lowercase() in PLACEHOLDERS
-
-    /** The first tempo of the opening [measures], as its metronome mark counts it, else as the quarter notes the score plays at. */
-    private fun tempo(measures: List<XmlElement>): MusicXmlScore.Tempo? {
-        val directions = measures.flatMap { it.childrenNamed("direction") }
-        val metronomes = directions.flatMap { it.childrenNamed("direction-type") }.flatMap { it.childrenNamed("metronome") }
-        metronomes.forEach { metronome ->
-            val perMinute = metronome.child("per-minute")?.text?.let(DIGITS::find)?.value ?: return@forEach
-            val beat = metronome.value("beat-unit")?.let(MusicXmlNoteReader.TYPES::get) ?: return@forEach
-            return MusicXmlScore.Tempo(beat = MusicXmlNoteReader.dotted(beat, dots = metronome.childrenNamed("beat-unit-dot").size), perMinute = perMinute)
-        }
-        val sounds = directions.mapNotNull { it.child("sound") } + measures.flatMap { it.childrenNamed("sound") }
-        return sounds.firstNotNullOfOrNull { it.attribute("tempo")?.trim()?.takeIf { tempo -> DIGITS.matches(tempo) && tempo.toDouble() > 0 } }
-            ?.let { MusicXmlScore.Tempo(beat = TICKS_PER_QUARTER, perMinute = it.removeSuffix(".0")) }
-    }
 }

@@ -18,8 +18,9 @@ A MusicXML score read into `MusicXmlScore`, and that written as one ABC tune.
 - **Notes keep their written pitch, chord symbols and the key are what sounds**, over a transposing part too, so the
   verses, `{key}`, and the backing agree. abc2svg's `transpose=` moves only the sound.
 - **Dropped, never approximated**: dynamics, page layout, cue notes, ottava lines (their pitches are read as heard),
-  slurs between voices, tablature staves repeating the staff above, tempo changes, nested tuplets' inner ratio, and
+  slurs between voices, tablature staves repeating the staff above, nested tuplets' inner ratio, and
   microtones. A hidden note is an unseen rest.
+- Tempo changes are the first part's, in numbers alone: a "rit." the score gives no tempo for stays words.
 - A tie or slur is written only where both ends are in one voice, and an accidental wherever the key and the measure
   before it would give another pitch: ABC has no half of either, and a wrong accidental still looks like music.
 - A note whose length no one shape (up to two dots, in whole 128ths) has is written as several tied; abc2svg refuses

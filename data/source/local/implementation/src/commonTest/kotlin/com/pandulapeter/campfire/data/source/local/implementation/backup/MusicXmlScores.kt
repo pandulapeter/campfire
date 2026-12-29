@@ -115,6 +115,20 @@ internal object MusicXmlScores {
         names = listOf("Clarinet", "Tenor", "Drums"),
     )
 
+    /** A bar of 2/4 at another tempo in a song of 4/4, a tempo only played from inside a bar, and one stated twice. */
+    val TEMPOS = score(
+        listOf(
+            attributes() + metronome("quarter", 96) + note("C5", 16),
+            "<attributes><time><beats>2</beats><beat-type>4</beat-type></time></attributes>" + metronome("half", 60) + note("D5", 8),
+            "<attributes><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" + note("E5", 8) + "<sound tempo=\"72.5\"/>" + note("F5", 8),
+            metronome("quarter", 72.5) + note("G5", 16),
+        ),
+        listOf(attributes() + note("C4", 16), note("D4", 8), note("E4", 16), note("F4", 16)),
+    )
+
+    private fun metronome(beat: String, perMinute: Number) =
+        "<direction><direction-type><metronome><beat-unit>$beat</beat-unit><per-minute>$perMinute</per-minute></metronome></direction-type></direction>"
+
     /** A pickup, a repeated strain with two endings, and a change of key and meter. */
     val REPEATS = score(
         listOf(

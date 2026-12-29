@@ -33,7 +33,10 @@ internal object AbcLengths {
     }
 
     /** [ticks] of a whole note as the fraction a `Q:` field counts in. */
-    fun fraction(ticks: Int): String = gcd(ticks, TICKS_PER_WHOLE_NOTE).let { "${ticks / it}/${TICKS_PER_WHOLE_NOTE / it}" }
+    private fun fraction(ticks: Int): String = gcd(ticks, TICKS_PER_WHOLE_NOTE).let { "${ticks / it}/${TICKS_PER_WHOLE_NOTE / it}" }
+
+    /** [tempo] as a `Q:` field writes it. */
+    fun tempo(tempo: MusicXmlScore.Tempo): String = "${fraction(tempo.beat)}=${tempo.perMinute}"
 
     /** Whether one note's shape lasts [ticks]. */
     fun isShape(ticks: Int) = ticks in SHAPES

@@ -116,7 +116,10 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
                     }
                 }
                 "direction" -> marks += MusicXmlMarks.of(element, position)
-                "sound" -> MusicXmlMarks.jumpOf(element, "")?.let { marks += MusicXmlScore.Mark(position, text = null, decoration = it) }
+                "sound" -> {
+                    MusicXmlMarks.jumpOf(element, "")?.let { marks += MusicXmlScore.Mark(position, decoration = it) }
+                    MusicXmlTempos.played(element)?.let { marks += MusicXmlScore.Mark(position, tempo = it) }
+                }
                 "barline" -> bars.barline(index, element)
                 "print" -> if (element.attribute("new-system") == "yes" || element.attribute("new-page") == "yes") bars.systemStartsAt(index)
             }

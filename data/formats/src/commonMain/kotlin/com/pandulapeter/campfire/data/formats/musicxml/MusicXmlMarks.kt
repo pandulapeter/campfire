@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.data.formats.musicxml
 
 import com.pandulapeter.campfire.data.formats.document.XmlElement
 
-/** The rehearsal marks, words, and jumps of a `<direction>`; a tempo is the header's, and dynamics are left out. */
+/** The rehearsal marks, words, jumps, and tempo of a `<direction>`; dynamics are left out. */
 internal object MusicXmlMarks {
 
     /** Past any mark a score prints over its staff: a paragraph of performance notes would run over the page. */
@@ -25,9 +25,10 @@ internal object MusicXmlMarks {
         val jump = sound?.let { jumpOf(it, words.orEmpty()) }
         val isTempo = sound?.attribute("tempo") != null || types.any { it.localName == "metronome" }
         return listOfNotNull(
-            words?.takeIf { jump == null && !isTempo && it.length <= MAX_TEXT_LENGTH }?.let { MusicXmlScore.Mark(onset, text = it, decoration = null) },
-            jump?.let { MusicXmlScore.Mark(onset, text = null, decoration = it) },
-        ) + types.mapNotNull { type -> type.localName.takeIf { it == "segno" || it == "coda" } }.map { MusicXmlScore.Mark(onset, text = null, decoration = it) }
+            words?.takeIf { jump == null && !isTempo && it.length <= MAX_TEXT_LENGTH }?.let { MusicXmlScore.Mark(onset, text = it) },
+            jump?.let { MusicXmlScore.Mark(onset, decoration = it) },
+            MusicXmlTempos.of(direction)?.let { MusicXmlScore.Mark(onset, tempo = it) },
+        ) + types.mapNotNull { type -> type.localName.takeIf { it == "segno" || it == "coda" } }.map { MusicXmlScore.Mark(onset, decoration = it) }
     }
 
     /** The decoration abc2svg draws and plays for the jump [sound] makes, whose [words] say where it ends. */

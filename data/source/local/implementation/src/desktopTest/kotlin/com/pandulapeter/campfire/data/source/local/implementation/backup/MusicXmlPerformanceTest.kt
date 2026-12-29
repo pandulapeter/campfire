@@ -52,6 +52,14 @@ class MusicXmlPerformanceTest {
     }
 
     @Test
+    fun `a change of tempo or meter is written once and heard from its bar on`() {
+        assertEquals(listOf("Q:1/4=96", "Q:1/2=60", "Q:1/4=72.5"), Regex("Q:[^]\\n]+").findAll(abcOf(MusicXmlScores.TEMPOS)).map { it.value }.toList())
+        val bars = performed(MusicXmlScores.TEMPOS).bars
+        assertEquals(listOf<Int?>(4, 2, 4, 4), bars.map { it.meter?.beats })
+        assertEquals(listOf<Float?>(96f, 120f, 120f, 72.5f), bars.map { it.tempo })
+    }
+
+    @Test
     fun `chord symbols are heard at concert pitch where the score has them`() {
         val chords = performed(MusicXmlScores.TRANSPOSED).chords
         assertEquals(listOf(0 to "C", 768 to "G7"), chords.map { it.start to it.name })
@@ -111,6 +119,7 @@ class MusicXmlPerformanceTest {
             "rhythms" to MusicXmlScores.RHYTHMS,
             "transposed" to MusicXmlScores.TRANSPOSED,
             "repeats" to MusicXmlScores.REPEATS,
+            "tempos" to MusicXmlScores.TEMPOS,
         )
     }
 }

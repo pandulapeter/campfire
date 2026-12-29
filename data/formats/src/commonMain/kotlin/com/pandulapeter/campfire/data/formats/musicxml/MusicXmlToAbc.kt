@@ -136,6 +136,7 @@ object MusicXmlToAbc {
                         part = built.part,
                         chords = if (built.chordVoice == null) index == 0 else voice === built.chordVoice,
                         marks = score.parts.first().takeIf { id == 1 },
+                        openingTempo = score.tempo,
                     ),
                 )
             }
@@ -162,7 +163,7 @@ object MusicXmlToAbc {
         score.composer?.let { "C:${AbcText.field(it)}" },
         "M:${score.meter ?: "none"}",
         "L:1/8",
-        score.tempo?.let { "Q:${AbcLengths.fraction(it.beat)}=${it.perMinute}" },
+        score.tempo?.let { "Q:${AbcLengths.tempo(it)}" },
         staves(voices).takeIf { voices.size > 1 },
     ) + voices.map { voice ->
         listOfNotNull(

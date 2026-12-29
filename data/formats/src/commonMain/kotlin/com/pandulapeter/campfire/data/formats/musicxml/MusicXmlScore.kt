@@ -32,7 +32,11 @@ class MusicXmlScore(
     val meter: String? get() = bars.firstOrNull()?.meter
 
     /** [perMinute] beats of [beat] (a length) a minute, the number as the score writes it. */
-    class Tempo(val beat: Int, val perMinute: String)
+    data class Tempo(val beat: Int, val perMinute: String) {
+
+        /** In ticks a minute, by which two tempos counted in different beats are one. */
+        val speed get() = beat * perMinute.toDouble()
+    }
 
     /**
      * @param meter The meter that starts here as ABC writes it (`3/4`, `C|`, `none`), or null where the last one goes on.
@@ -81,8 +85,8 @@ class MusicXmlScore(
         fun at(onset: Int) = ChordSymbol(onset, staff, name)
     }
 
-    /** A rehearsal mark or a direction in words ([text]), or a jump abc2svg has a decoration for ([decoration]). */
-    data class Mark(val onset: Int, val text: String?, val decoration: String?)
+    /** A rehearsal mark or a direction in words ([text]), a jump abc2svg has a decoration for ([decoration]), or a [tempo]. */
+    data class Mark(val onset: Int, val text: String? = null, val decoration: String? = null, val tempo: Tempo? = null)
 
     /**
      * A note, a chord of them ([pitches]), or a rest (no pitches).

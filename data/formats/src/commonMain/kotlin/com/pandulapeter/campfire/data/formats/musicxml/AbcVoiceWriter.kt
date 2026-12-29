@@ -17,15 +17,18 @@ import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Note
  *
  * @param chords Whether it carries its part's chord symbols.
  * @param marks The part whose marks it carries, which are the score's, or null where another voice does.
+ * @param openingTempo The tempo the tune's header names, which a mark repeating it does not write again.
  */
 internal class AbcVoiceWriter(
     private val voice: AbcVoice,
     private val part: MusicXmlScore.Part,
     private val chords: Boolean,
     private val marks: MusicXmlScore.Part?,
+    openingTempo: MusicXmlScore.Tempo?,
 ) {
 
     private val pitches = AbcPitches()
+    private var tempo = openingTempo
 
     /** Each sounding note written since the last [takeLyrics], a note tied out of several shapes once with its syllables and then without. */
     private val sung = mutableListOf<List<MusicXmlScore.Lyric>>()
@@ -36,16 +39,20 @@ internal class AbcVoiceWriter(
         val measure = part.measures[index]
         val events = voice.measures[index]
         pitches.startMeasure(measure.key)
+        val measureMarks = marks?.measures?.get(index)?.marks.orEmpty()
         val waiting = Waiting(
             clefs = measure.clefs.filter { voice.isFirstOnStaff && it.staff == voice.staff },
             chords = if (chords) measure.chords else emptyList(),
-            marks = marks?.measures?.get(index)?.marks.orEmpty(),
+            marks = measureMarks.filter { it.tempo == null },
+            // The opening one is the header's, whichever of the first measure's it was read from.
+            tempos = measureMarks.filter { it.tempo != null && (index > 0 || it.onset >= AbcLengths.TOLERANCE) },
         )
         val tuplets = AbcTuplets.startsIn(events)
         return buildString {
             var isBeamed = false
             events.forEachIndexed { position, event ->
                 append(waiting.clefsUpTo(event.onset))
+                append(temposOf(waiting.temposUpTo(event.onset)))
                 tuplets[position]?.let(::append)
                 if (event.graceNotes.isNotEmpty()) append(graceNotes(event.graceNotes))
                 append(waiting.symbolsUpTo(event.onset))
@@ -62,8 +69,16 @@ internal class AbcVoiceWriter(
                 if (!isBeamed && position < events.lastIndex) append(' ')
             }
             append(waiting.clefsUpTo(Int.MAX_VALUE))
+            append(temposOf(waiting.temposUpTo(Int.MAX_VALUE)))
             append(waiting.decorationsLeft())
         }
+    }
+
+    /** The last of the [marks] at one place as a field, unless the tune plays at that tempo already. */
+    private fun temposOf(marks: List<MusicXmlScore.Mark>): String {
+        val next = marks.lastOrNull()?.tempo?.takeIf { it.speed != tempo?.speed } ?: return ""
+        tempo = next
+        return "[Q:${AbcLengths.tempo(next)}]"
     }
 
     /** A measure's rest is centered in it; abc2svg refuses one that is the whole tune. */
@@ -105,12 +120,16 @@ internal class AbcVoiceWriter(
         clefs: List<MusicXmlScore.ClefChange>,
         chords: List<MusicXmlScore.ChordSymbol>,
         marks: List<MusicXmlScore.Mark>,
+        tempos: List<MusicXmlScore.Mark>,
     ) {
         private val clefs = ArrayDeque(clefs)
         private val chords = ArrayDeque(chords)
         private val marks = ArrayDeque(marks.sortedBy { it.onset })
+        private val tempos = ArrayDeque(tempos.sortedBy { it.onset })
 
         fun clefsUpTo(position: Int) = takeUpTo(clefs, position) { it.onset }.lastOrNull()?.let { "[K:clef=${it.clef}]" }.orEmpty()
+
+        fun temposUpTo(position: Int) = takeUpTo(tempos, position) { it.onset }
 
         fun symbolsUpTo(position: Int) = takeUpTo(marks, position) { it.onset }.joinToString("") { mark ->
             mark.text?.let { "\"^${AbcText.quoted(it)}\"" } ?: "!${mark.decoration}!"
