@@ -71,6 +71,8 @@ class SetlistSharedLinksTest {
                     onBeforeDeletion(testSetlist(fileName))
                     throw IllegalStateException("The file could not be deleted.")
                 }
+
+                override suspend fun loadSetlistFileSizes() = mapOf("gig.setlist.json" to 1L)
             },
             sharedLinksRepository = sharedLinks,
         )

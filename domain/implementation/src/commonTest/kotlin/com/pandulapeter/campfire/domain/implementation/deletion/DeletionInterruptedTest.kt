@@ -29,6 +29,11 @@ import com.pandulapeter.campfire.domain.implementation.songs.DeleteSongUseCaseIm
 import com.pandulapeter.campfire.domain.implementation.songs.RestoreSongUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.domain.implementation.testSong
+import kotlin.test.assertFailsWith
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,6 +90,36 @@ class DeletionInterruptedTest {
         }
     }
 
+    @Test
+    fun `a deletion cancelled at any of its writes is undone whole by a restore`() = runTest {
+        val deletions = listOf<Pair<suspend (Disk) -> Unit, suspend (Disk) -> Unit>>(::deleteSong to ::restoreSongs, ::deleteSetlist to ::restoreSetlists)
+        deletions.forEach { (delete, restore) ->
+            val writeCount = Disk(writesLeft = Int.MAX_VALUE).also { delete(it) }.writes
+            (1..writeCount).forEach { write ->
+                val disk = Disk(writesLeft = Int.MAX_VALUE)
+                launch {
+                    disk.onWrite = { if (disk.writes == write) cancel() }
+                    delete(disk)
+                }.join()
+                disk.onWrite = {}
+                restore(disk)
+                assertWhole(disk, "Cancelled at write $write of $writeCount.")
+            }
+        }
+    }
+
+    @Test
+    fun `a deletion that failed once the file was gone or where nothing can tell keeps its record`() = runTest {
+        listOf(false, true).forEach { isFolderReadable ->
+            val disk = Disk(writesLeft = Int.MAX_VALUE)
+            disk.isFolderReadable = isFolderReadable
+            disk.onWrite = { if (disk.songs.isEmpty()) error("The list could not follow.") }
+            assertFailsWith<IllegalStateException> { deleteSong(disk) }
+            disk.onWrite = {}
+            assertEquals(1, disk.deleted.size)
+        }
+    }
+
     private suspend fun everyKill(delete: suspend (Disk) -> Unit, restore: suspend (Disk) -> Unit) {
         val writeCount = Disk(writesLeft = Int.MAX_VALUE).also { delete(it) }.writes
         assertTrue(writeCount > 1)
@@ -126,7 +161,11 @@ class DeletionInterruptedTest {
                 override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) {
                     onBeforeDeletion("Words")
                     disk.write { disk.songs -= fileName }
+                    // As the repository's own step does, which finishes whatever happens and then says it was cancelled.
+                    currentCoroutineContext().ensureActive()
                 }
+
+                override suspend fun loadSongFileSizes() = if (disk.isFolderReadable) disk.songs.associateWith { 1L } else error("Not readable now.")
             },
             recentlyDeletedRepository = disk.recentlyDeleted,
             setlistRepository = DiskSetlistRepository(disk),
@@ -184,6 +223,8 @@ class DeletionInterruptedTest {
         var writes = 0
             private set
         private var isDead = false
+        var onWrite: () -> Unit = {}
+        var isFolderReadable = true
 
         fun relaunch(writesLeft: Int = Int.MAX_VALUE) {
             isDead = false
@@ -198,6 +239,7 @@ class DeletionInterruptedTest {
             writesLeft--
             writes++
             change()
+            onWrite()
         }
     }
 
@@ -205,6 +247,8 @@ class DeletionInterruptedTest {
 
         override suspend fun loadSetlistsNaming(songFileName: String) =
             disk.setlists.values.filter { setlist -> setlist.entries.any { it.songFileName == songFileName } }
+
+        override suspend fun loadSetlistFileSizes() = disk.setlists.mapValues { 1L }
 
         override suspend fun loadSetlistDocument(fileName: String) = fileName.takeIf { it in disk.setlists }
 
@@ -228,6 +272,7 @@ class DeletionInterruptedTest {
         override suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit) {
             onBeforeDeletion(disk.setlists.getValue(fileName))
             disk.write { disk.setlists -= fileName }
+            currentCoroutineContext().ensureActive()
         }
     }
 

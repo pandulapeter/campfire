@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
+import com.pandulapeter.campfire.domain.implementation.deletion.withdrawFailed
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Factory
@@ -28,19 +29,18 @@ internal class DeleteSetlistUseCaseImpl(
 
     /**
      * A setlist shared as a link stops being shared, once the file is gone, whatever happens to the screen meanwhile. What
-     * brings it back is kept before the file goes and tried again after, for `DeleteSongUseCaseImpl`'s reasons.
+     * brings it back is kept before the file goes and tried again after, and none of it is cancellable, for
+     * `DeleteSongUseCaseImpl`'s reasons.
      */
-    override suspend operator fun invoke(fileName: String): RecentlyDeleted.Setlist? {
+    override suspend operator fun invoke(fileName: String): RecentlyDeleted.Setlist? = withContext(NonCancellable) {
         var kept: RecentlyDeleted.Setlist? = null
         try {
             setlistRepository.deleteSetlist(fileName) { kept = recentlyDeletedRepository.addSetlist(it) }
         } catch (exception: Exception) {
-            kept?.let { recentlyDeletedRepository.withdraw(it.id) }
+            recentlyDeletedRepository.withdrawFailed(kept, fileName) { setlistRepository.loadSetlistFileSizes().keys }
             throw exception
         }
-        return withContext(NonCancellable) {
-            sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName)
-            kept?.let { recentlyDeletedRepository.keepAgain(it) }
-        }
+        sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName)
+        kept?.let { recentlyDeletedRepository.keepAgain(it) }
     }
 }

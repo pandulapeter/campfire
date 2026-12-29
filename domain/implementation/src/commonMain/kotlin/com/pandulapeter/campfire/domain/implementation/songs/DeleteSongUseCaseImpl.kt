@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.SongDeletion
+import com.pandulapeter.campfire.domain.implementation.deletion.withdrawFailed
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Factory
@@ -39,9 +40,12 @@ internal class DeleteSongUseCaseImpl(
 
     /**
      * A deleted song must not stay behind as a dangling entry: every setlist that held it and its saved transposition
-     * are cleaned up too, so that nothing refers to a file that is no longer there. Once the file is gone that walk is
-     * not cancellable, so a screen going away half way through cannot leave the rest of it undone, and it is the
-     * rename's walk (`followSongReferences`), so one reference that cannot be removed does not stop the others.
+     * are cleaned up too, so that nothing refers to a file that is no longer there. The walk is the
+     * rename's (`followSongReferences`), so one reference that cannot be removed does not stop the others.
+     *
+     * None of it is cancellable, nor the wait for an import to let go of the library: a screen going away right after the
+     * file went would have the repository answer with a cancellation, which reads as a deletion that failed, and would leave
+     * the rest of the walk undone.
      *
      * A song shared as a link stops being shared: only here is the deletion known as one, since sync sees a rename the
      * same way.
@@ -50,7 +54,7 @@ internal class DeleteSongUseCaseImpl(
      * is written, so that a process killed at any moment leaves the library whole, or a record a restore makes it whole
      * with. A full device is tried again once the deletion has made room.
      */
-    override suspend operator fun invoke(fileName: String): SongDeletion {
+    override suspend operator fun invoke(fileName: String): SongDeletion = withContext(NonCancellable) {
         val setlists = attempt { setlistRepository.loadSetlistsNaming(fileName) }.orEmpty().map { DeletedSong.Place(setlistFileName = it.fileName, entries = it.entries) }
         val overrides = attempt { userPreferencesRepository.loadUserPreferencesIfNeeded() }?.songOverridesOf(fileName) ?: SongOverrides()
         var kept: RecentlyDeleted.Song? = null
@@ -59,17 +63,15 @@ internal class DeleteSongUseCaseImpl(
                 kept = recentlyDeletedRepository.addSong(DeletedSong(fileName = fileName, text = text, setlists = setlists, overrides = overrides))
             }
         } catch (exception: Exception) {
-            kept?.let { recentlyDeletedRepository.withdraw(it.id) }
+            recentlyDeletedRepository.withdrawFailed(kept, fileName) { songRepository.loadSongFileSizes().keys }
             throw exception
         }
-        return withContext(NonCancellable) {
-            sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SONG, fileName)
-            val haveReferencesBeenRemoved = followSongReferences(setlistRepository, userPreferencesRepository, logger, fileName = fileName, newFileName = null)
-            SongDeletion(
-                haveReferencesBeenRemoved = haveReferencesBeenRemoved,
-                deleted = kept?.let { recentlyDeletedRepository.keepAgain(it) },
-            )
-        }
+        sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SONG, fileName)
+        val haveReferencesBeenRemoved = followSongReferences(setlistRepository, userPreferencesRepository, logger, fileName = fileName, newFileName = null)
+        SongDeletion(
+            haveReferencesBeenRemoved = haveReferencesBeenRemoved,
+            deleted = kept?.let { recentlyDeletedRepository.keepAgain(it) },
+        )
     }
 
     /** What cannot be read stops no deletion: the song comes back without it. */

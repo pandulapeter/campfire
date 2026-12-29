@@ -284,6 +284,8 @@ class SongReferencesTest {
             deleted += fileName
         }
 
+        override suspend fun loadSongFileSizes() = mapOf("a.cho" to 1L) - deleted.toSet()
+
         /** Every [finishSongRename], as the old name and whether its file was kept. */
         val finished = mutableListOf<Pair<String, Boolean>>()
 
