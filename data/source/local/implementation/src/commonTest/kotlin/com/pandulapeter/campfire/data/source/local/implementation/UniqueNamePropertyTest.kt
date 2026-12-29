@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import com.pandulapeter.campfire.testing.HardName
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -54,7 +55,7 @@ internal class UniqueNamePropertyTest {
     }
 
     private fun Random.nextName(): String {
-        val base = FAMILIES[nextInt(FAMILIES.size)] + if (nextInt(4) == 0) "_${nextInt(2, 5)}" else ""
+        val base = (if (nextInt(3) == 0) HARD_FAMILIES.random(this) else FAMILIES[nextInt(FAMILIES.size)]) + if (nextInt(4) == 0) "_${nextInt(2, 5)}" else ""
         val spelled = when (nextInt(4)) {
             0 -> base.uppercase()
             1 -> base.replace("é", "é")
@@ -67,6 +68,9 @@ internal class UniqueNamePropertyTest {
         val SEEDS = 1..40
         const val NAMES_PER_SEED = 40
         val FAMILIES = listOf("song", "song_2", "route_66", "café", "a", "a_b", "x (2)", "кино", "a".repeat(249), "가".repeat(83))
+
+        /** Names a file can have; the rest are no names a storage is asked about. */
+        val HARD_FAMILIES = HardName.entries.map { it.text }.filter { HardName.fits(it) && HardName.fits(it.uppercase() + "_5.cho") }
         val EXTENSIONS = listOf(".cho", ".cho", ".CHO", ".crd")
     }
 }

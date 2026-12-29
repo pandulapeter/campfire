@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFu
 import com.pandulapeter.campfire.data.sync.implementation.SimulatedPutBacks.Companion.mayGiveWay
 import com.pandulapeter.campfire.data.sync.implementation.run.DeletionGuard
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
+import com.pandulapeter.campfire.testing.HardName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -1058,7 +1059,7 @@ internal class SyncSimulation(
 
         // Escaped, so that no editor or formatter folds the composed and the decomposed spelling into one.
         val SONG_NAMES = listOf(
-            "song_1.cho", "song_2.cho", "song_3.cho", "song_4.cho", "song_5.cho", "song_6.cho", "song_1 (2).cho",
+            "song_1.cho", *listOf(HardName.CYRILLIC, HardName.HINDI, HardName.CASE_CHANGES_LENGTH, HardName.EMOJI_JOINED, HardName.LONG_WORD).map { it.text + ".cho" }.toTypedArray(), "song_1 (2).cho",
             "hallelujah.cho", "Hallelujah.cho", "HALLELUJAH.cho", "café.cho", "café.cho", "Café.cho", "CAFE\u0301.cho",
             // As long as a file system takes, so that its copies are numbered within that.
             "a".repeat(251) + ".cho",

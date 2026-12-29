@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.data.source.local.implementation.model
 
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -42,6 +44,13 @@ internal class SetlistDocumentFormatTest {
         assertEquals(JsonPrimitive("capo 2"), songs[1]["note"])
         assertNull(songs[0]["note"])
     }
+
+    @Test
+    fun `a setlist of any title and description naming any song is read as it was written`() =
+        (HardName.entries.map { it.text } + HardText.entries.map { it.text }).forEach { text ->
+            val document = SetlistDocument(title = text, description = text, songs = listOf(SetlistSongDocument(file = "$text.cho", transposition = 2)))
+            assertEquals(document, SetlistDocumentFormat.decode(SetlistDocumentFormat.encode(document)))
+        }
 
     @Test
     fun `a document with nothing unknown is written as before`() {

@@ -20,6 +20,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -158,7 +160,7 @@ internal class GeneratedSongPropertyTest {
         }
         9 -> listOf(listOf("{key: ${nextKey()}}", "{tempo: ${nextInt(40, 220)}}", "{time: 3/4}", "{transpose: ${nextInt(-3, 4)}}", "{np}")[nextInt(5)])
         10 -> listOf("")
-        11 -> if (isWellFormed) listOf("") else listOf(ODD_LINES[nextInt(ODD_LINES.size)])
+        11 -> if (isWellFormed) listOf("") else listOf(if (nextInt(3) == 0) HARD_LINES.random(this) else ODD_LINES[nextInt(ODD_LINES.size)])
         12 -> nextLibraryFileLines()
         else -> List(nextInt(1, 4)) { nextLyrics() }
     }
@@ -268,6 +270,10 @@ internal class GeneratedSongPropertyTest {
         )
         val PICTURES = listOf("0a1b2c.png", "photo.jpg", "\"two words.webp\"", "art/cover.gif")
         val ATTACHMENTS = listOf("3d4e5f.pdf", "take.mp3", "score.musicxml")
-        val WORDS = listOf("la", "love", "Bad", "Eb", "and", "the", "fire", "árvíz", "שלום", "кино", "x2", "A", "!", "dog's", "<intro>", "a{b}", "x]y", "\u00A0", "am", "|", "%")
+        val WORDS = listOf("la", "love", "Bad", "Eb", "and", "the", "fire", "árvíz", "שלום", "кино", "x2", "A", "!", "dog's", "<intro>", "a{b}", "x]y", "\u00A0", "am", "|", "%") +
+            HardName.entries.map { it.text }.filter { name -> name.isNotBlank() && name == name.trim() && name.none { it in "[]{}\\" } }
+
+        /** Any text at all, a line of its own or many. */
+        val HARD_LINES = HardName.entries.map { it.text } + HardText.entries.map { it.text }
     }
 }

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.text
 
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
+import com.pandulapeter.campfire.testing.HardName
 import kotlin.math.sign
 import kotlin.random.Random
 import kotlin.test.Test
@@ -58,7 +59,7 @@ class NaturalOrderTest {
 
     @Test
     fun `the order has no cycle across scripts`() {
-        val texts = listOf("10", "９", "a", "9", "１０", "۲", "۱۰", "b2", "b10", "007", "7", "", "ك", "ک", "گ", "ه", "و", "і", "и", "й")
+        val texts = listOf("10", "９", "a", "9", "１０", "۲", "۱۰", "b2", "b10", "007", "7", "", "ك", "ک", "گ", "ه", "و", "і", "и", "й") + HardName.entries.map { it.text.lowercase() }
         texts.forEach { x ->
             texts.forEach { y ->
                 assertEquals(-NaturalOrder.compare(y, x).sign, NaturalOrder.compare(x, y).sign, "\"$x\" against \"$y\"")

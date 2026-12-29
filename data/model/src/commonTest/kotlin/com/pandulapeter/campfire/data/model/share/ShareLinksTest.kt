@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.model.share
 
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -227,29 +229,29 @@ class ShareLinksTest {
     }
 
     @Test
-    fun `a title with every kind of character survives the round trip`() {
-        listOf(
-            "Árvíztűrő tükörfúrógép",
-            "Don't stop me now (Live)",
-            "A.B.C. 1.2.3",
-            "100% sure & 50/50? #1 \"quoted\" <b>bold</b>",
-            "Ünnep — 🔥 campfire 🎸",
-            "夜に駆ける",
-            "Песня о друге",
-            "مرحبا",
-            "",
-        ).forEach { title ->
-            val created = assertNotNull(ShareLinks.create(
-                provider = SyncProviderId.DROPBOX,
-                kind = SharedLinkKind.SONG,
-                shareId = "k3jq7abcdz2m5x6y",
-                parts = listOf("f", "r"),
-                title = title,
-            ))
-            assertEquals(title, (ShareLinks.parse(created.landingUrl) as SharedLink.Readable).title, title)
-            assertEquals(6, created.payload.split('.').size, title)
-        }
+    fun `a title with every kind of character survives the round trip`() = HardName.entries.map { it.text }.plus("A.B.C. 1.2.3").forEach { title ->
+        val created = assertNotNull(songLink(title), title)
+        // A zero width space is no part of a title, and a long title is cut.
+        val shown = title.replace("\u200B", "")
+        if (title.encodeToByteArray().size <= ShareLinks.MAX_TITLE_BYTES) assertEquals(shown, created.title) else assertTrue(shown.startsWith(created.title), title)
+        assertEquals(created, ShareLinks.parse(created.landingUrl), title)
+        assertEquals(6, created.payload.split('.').size, title)
     }
+
+    @Test
+    fun `a title holding what no title should is still a link that reads back as it was made`() = HardText.entries.forEach { title ->
+        val created = assertNotNull(songLink(title.text), title.name)
+        assertEquals(created, ShareLinks.parse(created.landingUrl), title.name)
+        assertTrue(created.title.none { it < ' ' }, title.name)
+    }
+
+    private fun songLink(title: String) = ShareLinks.create(
+        provider = SyncProviderId.DROPBOX,
+        kind = SharedLinkKind.SONG,
+        shareId = "k3jq7abcdz2m5x6y",
+        parts = listOf("f", "r"),
+        title = title,
+    )
 
     @Test
     fun `a long title is cut on a character boundary`() {

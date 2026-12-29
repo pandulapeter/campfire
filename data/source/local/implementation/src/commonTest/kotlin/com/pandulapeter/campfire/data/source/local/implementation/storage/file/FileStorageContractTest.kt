@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.arrivingCollisionSuffix
 import com.pandulapeter.campfire.data.source.local.implementation.moveFile
 import com.pandulapeter.campfire.data.source.local.implementation.uniqueName
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -109,6 +111,34 @@ abstract class FileStorageContractTest {
         assertEquals(names.sorted(), fileStorage.list(StorageDirectory.SONGS).map { it.name })
         names.forEach { fileStorage.delete(StorageDirectory.SONGS, it) }
         assertTrue(fileStorage.listNames(StorageDirectory.SONGS).isEmpty())
+    }
+
+    @Test
+    fun `keeps a file of any name and any text`() = runTest {
+        HardName.entries.filter { it.canNameFile(".cho") }.forEach { hard ->
+            val name = hard.text + ".cho"
+            // Windows alone has names it cannot hold, which the app asks about first.
+            if (!fileStorage.canHoldFileName(name)) return@forEach assertTrue(name.any { it in "?*:\"<>|" }, "$hard cannot be held")
+            fileStorage.writeText(StorageDirectory.SONGS, name, name)
+            assertEquals(listOf(fileStorage.listedNameOf(name)), fileStorage.listNames(StorageDirectory.SONGS).map(fileStorage::listedNameOf), hard.name)
+            fileStorage.list(StorageDirectory.SONGS).single().let { listed ->
+                assertEquals(name, fileStorage.readText(StorageDirectory.SONGS, listed.name), hard.name)
+                assertEquals(listed.size, name.encodeToByteArray().size.toLong(), hard.name)
+            }
+            fileStorage.moveInto(from = StorageDirectory.SONGS, fromName = name, to = StorageDirectory.IMPORTS, toName = name)
+            fileStorage.copyInto(from = StorageDirectory.IMPORTS, fromName = name, to = StorageDirectory.SONGS, toName = name)
+            StorageDirectory.entries.filter { it == StorageDirectory.SONGS || it == StorageDirectory.IMPORTS }.forEach { directory ->
+                assertEquals(name, fileStorage.readText(directory, name), hard.name)
+                fileStorage.delete(directory, name)
+                assertTrue(fileStorage.listNames(directory).isEmpty(), "$hard is still there")
+            }
+        }
+        HardText.entries.forEach { hard ->
+            val text = "{title: Any}\n[Am]Words that make it a song\n${hard.text}\n"
+            fileStorage.writeText(StorageDirectory.SONGS, "a.cho", text)
+            // A lone surrogate has no UTF-8 form, and a mark in its place is all that can be read back.
+            assertEquals(text.encodeToByteArray().decodeToString(), fileStorage.readText(StorageDirectory.SONGS, "a.cho"), hard.name)
+        }
     }
 
     @Test

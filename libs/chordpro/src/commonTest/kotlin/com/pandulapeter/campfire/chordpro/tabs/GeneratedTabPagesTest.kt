@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.tabs
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.testing.HardName
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -131,7 +132,8 @@ class GeneratedTabPagesTest {
         const val RUNS = 100
         const val STRIKE_WIDTH = 6
         val CHORDS = listOf("Am", "G", "C", "D7", "F#m")
-        val UNREADABLE = listOf("  N.C.", "  Am let ring", "  C5   slide", "  |Am       |G", "  Am, G", "  B")
+        val UNREADABLE = listOf("  N.C.", "  Am let ring", "  C5   slide", "  |Am       |G", "  Am, G", "  B") +
+            listOf(HardName.HEBREW, HardName.THAI, HardName.EMOJI_JOINED, HardName.CASE_CHANGES_LENGTH, HardName.LONG_WORD).map { "  " + it.text }
 
         /** A chord restated before another in its bar is one. */
         fun List<String>.withoutRepeats() = filterIndexed { index, name -> index == 0 || this[index - 1] != name }

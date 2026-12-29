@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.sync.implementation.synchronize
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDocument
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
+import com.pandulapeter.campfire.testing.HardName
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -70,6 +71,14 @@ class SyncedPreferencesTest {
             remote = """{"a.cho":{"transposition":1},"b.cho":{"capo":2}}""",
         ),
     )
+
+    @Test
+    fun `two devices that changed songs of any name both keep their changes`() {
+        fun songs(vararg songs: Pair<String, Int>) = songs.joinToString(prefix = "{", postfix = "}") { (name, capo) -> "${JsonPrimitive(name)}:{\"capo\":$capo}" }
+        HardName.entries.map { "${it.text}.cho" }.zipWithNext().forEach { (mine, theirs) ->
+            assertEquals(document(songs(mine to 2, theirs to 3)), merge(base = songs(mine to 1, theirs to 1), local = songs(mine to 2, theirs to 1), remote = songs(mine to 1, theirs to 3)), "$mine and $theirs")
+        }
+    }
 
     @Test
     fun `two devices that changed different fields of one song both keep their change`() = assertEquals(

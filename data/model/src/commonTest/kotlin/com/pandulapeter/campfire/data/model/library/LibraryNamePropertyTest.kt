@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.model.library
 
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +20,8 @@ import kotlin.test.fail
 /**
  * The promises of [LibraryFiles.normalizedName] and [LibraryFiles.identityKey] held against generated names: titles
  * mixing Latin with accents and loose marks, apostrophes, `&` and `+`, credits, other scripts, emoji, surrogate pairs,
- * and runs long enough to reach the byte cap. Each seed is fixed, so a failure names the input that broke the rule.
+ * and runs long enough to reach the byte cap; and against every [HardName] and [HardText], alone and as the title of
+ * every other name's artist. Each seed is fixed, so a failure names the input that broke the rule.
  */
 internal class LibraryNamePropertyTest {
 
@@ -65,17 +68,31 @@ internal class LibraryNamePropertyTest {
         assertTrue(LibraryFiles.isSameLibraryName(base, variant), "${base.escaped()} and ${variant.escaped()} are two names")
     }
 
-    /** Runs [check] on every generated name, reporting the seed and the input of the first one that fails. */
-    private fun forEachGenerated(check: (String) -> Unit) = SEEDS.forEach { seed ->
-        val random = Random(seed)
-        repeat(ITERATIONS) { iteration ->
-            val base = random.nextName()
-            if (!base.passes(check)) {
-                val shrunk = base.shrunk(check)
-                val failure = runCatching { check(shrunk) }.exceptionOrNull()
-                fail("Seed $seed, iteration $iteration, shrunk to ${shrunk.escaped()}: $failure", failure)
-            }
+    @Test
+    fun `a song of any title and artist is filed under a name every file system takes`() = HardName.entries.forEach { title ->
+        HardName.entries.forEach { artist ->
+            val name = LibraryFiles.songBaseName(title = title.text, artist = artist.text) + LibraryFiles.SONG_EXTENSION
+            val context = "$title by $artist: ${name.escaped()}"
+            assertTrue(name.encodeToByteArray().size <= MAX_FILE_NAME_BYTES, context)
+            assertTrue(name.none { it < ' ' || it in "/\\?:*\"<>|" }, context)
+            assertTrue(!LibraryFiles.isHiddenFileName(name) && LibraryFiles.isSongFileName(name), context)
         }
+    }
+
+    /** Runs [check] on every hard and generated name, reporting the seed and the input of the first one that fails. */
+    private fun forEachGenerated(check: (String) -> Unit) {
+        (HardName.entries.map { it.name to it.text } + HardText.entries.map { it.name to it.text }).forEach { (name, text) -> assertPasses(text, check) { name } }
+        SEEDS.forEach { seed ->
+            val random = Random(seed)
+            repeat(ITERATIONS) { iteration -> assertPasses(random.nextName(), check) { "Seed $seed, iteration $iteration" } }
+        }
+    }
+
+    private fun assertPasses(base: String, check: (String) -> Unit, describe: () -> String) {
+        if (base.passes(check)) return
+        val shrunk = base.shrunk(check)
+        val failure = runCatching { check(shrunk) }.exceptionOrNull()
+        fail("${describe()}, shrunk to ${shrunk.escaped()}: $failure", failure)
     }
 
     private fun String.passes(check: (String) -> Unit) = runCatching { check(this) }.isSuccess
@@ -147,6 +164,7 @@ internal class LibraryNamePropertyTest {
         val SEEDS = 1..8
         val MARK_CATEGORIES = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
         const val ITERATIONS = 500
+        const val MAX_FILE_NAME_BYTES = 255
         const val LATIN_ACCENTED = "áéíóöőúüűÁÉÍÓÖŐÚÜŰçÇñÑåÅøØăâîșțĂÂÎȘȚşţĳǅǈǋİıẞßæœþðđłŁəɛɔŋ"
         const val COMBINING_MARKS = "̧̨̀́̂̃̆̇̈̊̋̌"
         const val FOREIGN = "שלוםאבגדהкиноЖЁёЙйΩΑΒΓΔσςΣ日本語漢字한국어가ㄱㅏاليةअकि"

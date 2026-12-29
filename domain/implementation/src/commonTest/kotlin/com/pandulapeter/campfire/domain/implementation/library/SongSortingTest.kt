@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.domain.implementation.testSong
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.domain.api.library.SongSection
+import com.pandulapeter.campfire.testing.HardName
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -92,6 +94,17 @@ class SongSortingTest {
         val sections = sections(SortingMode.BY_ARTIST, song("Loud", artist = "Band 10"), song("Quiet", artist = "Band 9"))
 
         assertEquals(listOf("Band 9", "Band 10"), sections.map { (it.header as SongSection.Header.Artist).name })
+    }
+
+    @Test
+    fun `songs of any name are each listed once under headers of their own and in one order whatever order they are read in`() {
+        val songs = HardName.entries.flatMap { title -> listOf(song(title.text, artist = title.text, fileName = "${title.name}.cho"), song(title.text, fileName = "${title.name}_2.cho")) }
+        SortingMode.entries.forEach { sortingMode ->
+            val sections = sections(sortingMode, *songs.toTypedArray())
+            assertEquals(songs.map { it.fileName }.sorted(), sections.flatMap { it.songs }.map { it.fileName }.sorted())
+            assertEquals(sections.size, sections.map { it.header }.distinct().size, "$sortingMode: ${sections.map { it.header }}")
+            repeat(5) { assertEquals(sections, sections(sortingMode, *songs.shuffled(Random(it)).toTypedArray())) }
+        }
     }
 
     private fun sections(sortingMode: SortingMode, vararg songs: Song): List<SongSection> {

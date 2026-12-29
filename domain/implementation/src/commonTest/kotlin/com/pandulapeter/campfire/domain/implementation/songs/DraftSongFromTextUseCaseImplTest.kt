@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class DraftSongFromTextUseCaseImplTest {
 
@@ -39,6 +42,14 @@ class DraftSongFromTextUseCaseImplTest {
             draft(text = "{title: Real title}\n{capo: 3}\n\n[G]Lyrics\n"),
         )
     }
+
+    /** The lines of a paste are what it was copied for: whatever is in it, none of them is lost under the header. */
+    @Test
+    fun `a paste of any text under any suggested name keeps the lines around it`() =
+        (HardName.entries.map { it.text } + HardText.entries.map { it.text }).forEach { text ->
+            val lines = draft(text = "[G]One line\n$text\n[D]Another line\n", suggestedTitle = text, suggestedArtist = text).lines()
+            assertTrue(lines.indexOf("[G]One line") in 0 until lines.indexOf("[D]Another line"), text.take(200))
+        }
 
     @Test
     fun `a blank title or artist is given its placeholder`() {

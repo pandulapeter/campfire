@@ -12,8 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -242,17 +245,20 @@ class TypedSongTest {
 
     @Test
     fun `whatever is typed pasted and taken the field and the text hold the same line`() {
+        var changes = 0
         repeat(SONGS) { seed ->
             val random = Random(seed)
             val history = mutableListOf<String>()
             val song = TypedSong(LINES.random(random) + "\n", line = 0, caret = 0)
             repeat(CHANGES) {
                 if (!song.isTyping) return@repeat
-                val length = song.words.length
+                changes++
+                // No caret stands within a letter and its marks.
+                val places = (0..song.words.length).filter { it == song.words.length || Graphemes.clusterStart(song.words, it) == it }
                 when (random.nextInt(10)) {
-                    0, 1 -> random.nextInt(length + 1).let { start -> song.select(start, if (random.nextBoolean()) start else random.nextInt(start, length + 1)) }
-                    2, 3 -> if (length > 0) {
-                        if (song.caret == 0) song.select(length)
+                    0, 1 -> places.random(random).let { start -> song.select(start, if (random.nextBoolean()) start else places.filter { it >= start }.random(random)) }
+                    2, 3 -> if (places.size > 1) {
+                        if (song.caret == 0) song.select(places.last())
                         history += "<"
                         song.backspace()
                     }
@@ -271,6 +277,7 @@ class TypedSongTest {
                 assertMatches(song, about)
             }
         }
+        assertTrue(changes > SONGS * CHANGES / 2, "Only $changes changes are typed before the field is gone")
     }
 
     /** Asserts that the field holds the words and chords of its line as the text writes it. */
@@ -280,7 +287,7 @@ class TypedSongTest {
         val written = song.written ?: ChordProLine.Lyrics(text = "", chords = emptyList())
         if (song.written == null && song.words.isBlank()) return
         assertEquals(written.text, song.words, about)
-        assertEquals(written.chords.map { it.position to it.name }, song.lyrics.chords.map { it.position to it.name }, about)
+        assertEquals(written.chords.map { it.position to it.name }, song.lyrics.chords.map { it.position to it.name }, "$about in ${song.text}")
     }
 
     @Test
@@ -294,8 +301,15 @@ class TypedSongTest {
     private companion object {
         const val SONGS = 300
         const val CHANGES = 30
+
+        /**
+         * Of one line, as a line's field takes them, and starting with a letter: a mark typed after a chord joins the letter
+         * before the chord, which the text then writes the chord before and the field only once it is read again.
+         */
+        val HARD = (HardName.entries.map { it.text } + HardText.entries.map { it.text })
+            .filter { text -> text.isNotEmpty() && text.length < 50 && text.none { it in "\r\n\u0085\u2028\u2029" } && Graphemes.clusterStart("a$text", 1) == 1 }
         val LINES = listOf("[G]Paper boat", "Oh boat", "Oh [C][G]my <b>pa[D]per</b> boat & sea", "[Am]", "a")
-        val TYPED = listOf("[Am]", "[C]my ", "o", " ", "[softly]", "[", "]", "Am]", "[G", "&amp;", "<b>", "- ", "word")
-        val PASTES = listOf("[Am]Blue [C]sea ", "[G]", "x[y]z", "[C]a[G", "F]b", "one [Dm7] two", "#")
+        val TYPED = listOf("[Am]", "[C]my ", "o", " ", "[softly]", "[", "]", "Am]", "[G", "&amp;", "<b>", "- ", "word") + HARD
+        val PASTES = listOf("[Am]Blue [C]sea ", "[G]", "x[y]z", "[C]a[G", "F]b", "one [Dm7] two", "#") + HARD
     }
 }

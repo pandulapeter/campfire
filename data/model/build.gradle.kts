@@ -17,5 +17,8 @@ kotlin {
             api(libs.kotlin.datetime)
             implementation(libs.kotlin.coroutines)
         }
+        commonTest.dependencies {
+            implementation(project(":libs:testing"))
+        }
     }
 }

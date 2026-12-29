@@ -45,12 +45,15 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * Every song of :libs:chordpro's corpus printed as the export prints it in one column at the default size, and its PDF read
@@ -158,6 +161,22 @@ class PdfRoundTripTest {
             if (titleOf(original) == titleOf(imported) && isInOrder(expected, actual)) null else "$name:\n  expected ${titleOf(original)} $expected\n  actual   ${titleOf(imported)} $actual"
         }
         assertEquals(emptyList(), failures, failures.joinToString("\n\n"))
+    }
+
+    /** Whatever its letters come out as where no font has them, the lines around them are printed whole and nothing ends the export. */
+    @Test
+    fun `a song of any title and words is printed with every line around them`() = runBlocking {
+        (HardName.entries.map { it.name to it.text } + HardText.entries.map { it.name to it.text }).forEach { (name, text) ->
+            // Pages long, a text is printed once, as the words of a song, which are where a song has so many.
+            val isLong = text.length > 1_000
+            val header = if (isLong) "{title: River}\n\n{start_of_verse}" else "{title: River $text}\n{artist: $text}\n\n{start_of_verse: $text}"
+            val written = "$header\n[Am]Hello river\n[G]$text\n[C]Goodbye river\n{end_of_verse}\n" + if (isLong) "" else "{comment: $text}\n"
+            val song = songRenderer.transposedSong(written, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+            listOf(PrintSettings(), PrintSettings(showChordsInline = true, showLyricsBold = true)).take(if (isLong) 1 else 2).forEach { settings ->
+                val printed = extracted(song, settings).pages.flatMap { it.lines }.joinToString("\n") { line -> line.spans.joinToString("") { it.text } }.filterNot(Char::isWhitespace)
+                assertTrue("Hello" in printed && "Goodbye" in printed && printed.indexOf("Hello") < printed.indexOf("Goodbye"), "$name:\n${printed.take(500)}")
+            }
+        }
     }
 
     @Test

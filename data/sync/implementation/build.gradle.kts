@@ -56,6 +56,7 @@ kotlin {
         commonTest.dependencies {
             implementation(project(":data:source:remote:implementation"))
             implementation(project(":data:source:remote:testing"))
+            implementation(project(":libs:testing"))
         }
     }
 }

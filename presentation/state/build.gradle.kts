@@ -36,6 +36,9 @@ kotlin {
             // The back stack, written into the view model's saved state so that it survives the process being killed.
             implementation(libs.kotlin.serialization.json)
         }
+        commonTest.dependencies {
+            implementation(project(":libs:testing"))
+        }
         desktopTest {
             // The round-trip tests read the song corpus :libs:chordpro's own round trips run over.
             resources.srcDir(rootProject.file("libs/chordpro/src/desktopTest/resources"))

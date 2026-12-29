@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.model.library
 
+import com.pandulapeter.campfire.testing.HardName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -28,5 +29,14 @@ class ConflictCopyNameTest {
     fun `a name as long as a file system takes is cut to make room for the number`() {
         assertEquals("a".repeat(247) + " (2).cho", conflictCopyName("a".repeat(251) + ".cho", 2))
         assertEquals("a" + "🔥".repeat(61) + " (2).cho", conflictCopyName("a" + "🔥".repeat(62) + ".cho", 2))
+    }
+
+    @Test
+    fun `every copy of any name is a file of its own of the same kind`() = HardName.entries.filter { it.canNameFile() }.forEach { hard ->
+        listOf("", ".cho", ".SETLIST.json").map { hard.text + it }.forEach { name ->
+            val copies = (2..3).map { conflictCopyName(name, it) }
+            assertEquals(3, (copies + name).map(LibraryFiles::identityKey).toSet().size, name)
+            copies.forEach { assertEquals(numberedNameExtension(name), numberedNameExtension(it), name) }
+        }
     }
 }

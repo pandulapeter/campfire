@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import com.pandulapeter.campfire.testing.HardText
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
@@ -48,6 +49,16 @@ class EditorDraftLocalSourceTest {
         localSource.saveEditorDraft(draft)
 
         assertEquals(draft, localSource.loadEditorDraft())
+    }
+
+    /** But half a character, which no file can hold. */
+    @Test
+    fun `a draft of any text is read back as it was written`() = runBlocking {
+        HardText.entries.forEach { hard ->
+            val draft = EditorDraft(fileName = "a.cho", text = "[Am]One\n${hard.text}\ntwo")
+            localSource.saveEditorDraft(draft)
+            assertEquals(draft.copy(text = draft.text.encodeToByteArray().decodeToString()), localSource.loadEditorDraft(), hard.name)
+        }
     }
 
     @Test

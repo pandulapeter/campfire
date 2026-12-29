@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import com.pandulapeter.campfire.testing.HardName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The expected values are what a browser's `encodeURIComponent` and `decodeURIComponent` answer. */
 class PercentEncodingTest {
@@ -42,4 +44,11 @@ class PercentEncodingTest {
 
     @Test
     fun `lowercase escapes decode`() = assertEquals("é", decodePathSegment("%c3%a9"))
+
+    @Test
+    fun `any name decodes back from its encoding of plain characters`() = HardName.entries.map { it.text }.forEach { name ->
+        val encoded = encodePathSegment(name)
+        assertEquals(name, decodePathSegment(encoded))
+        assertTrue(encoded.all { it.isLetterOrDigit() && it.code < 0x80 || it in "%-_.!*'()" }, encoded)
+    }
 }

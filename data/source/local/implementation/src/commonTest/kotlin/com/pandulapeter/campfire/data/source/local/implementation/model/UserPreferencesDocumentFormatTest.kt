@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
+import com.pandulapeter.campfire.testing.HardName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -53,6 +54,21 @@ internal class UserPreferencesDocumentFormatTest {
             languageSortingMode = "alphabetical",
             seenWhatsNewVersions = setOf("4.5.1", "4.6.0"),
             tunings = mapOf("guitar" to "guitar_drop_d", "ukulele" to "ukulele_baritone"),
+        )
+
+        val decoded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(document))
+
+        assertEquals(document, decoded.document)
+        assertTrue(decoded.isIntact)
+    }
+
+    @Test
+    fun `reads what it wrote of songs and labels of any name`() {
+        val names = HardName.entries.map { it.text }
+        val document = UserPreferencesDocument(
+            transpositions = names.associateWith { 2 },
+            foldedSections = names.associateWith { listOf("$it#1") },
+            tunings = names.associateWith { it },
         )
 
         val decoded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(document))

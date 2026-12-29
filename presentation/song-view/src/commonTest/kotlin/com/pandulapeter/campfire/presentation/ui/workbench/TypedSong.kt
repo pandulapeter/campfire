@@ -125,9 +125,14 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
     }
 
     /** Types [text] a letter at a time, the pane drawn after each where [isDrawn]. */
-    fun type(text: String, isDrawn: Boolean = true) = text.forEach {
-        insert(it.toString())
-        if (isDrawn) draw()
+    fun type(text: String, isDrawn: Boolean = true) {
+        var start = 0
+        while (start < text.length) {
+            val end = if (isWithinPair(text, start + 1)) start + 2 else start + 1
+            insert(text.substring(start, end))
+            if (isDrawn) draw()
+            start = end
+        }
     }
 
     /** Puts [text] at the caret, over what is selected, in one change. */
@@ -138,7 +143,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         selection = TextRange(start + text.length)
     }
 
-    fun backspace() = change { if (selection.collapsed) delete(selection.start - 1, selection.start) else delete(selection.min, selection.max) }
+    fun backspace() = change { if (selection.collapsed) delete(selection.start - if (isWithinPair(asCharSequence(), selection.start - 1)) 2 else 1, selection.start) else delete(selection.min, selection.max) }
 
     fun select(start: Int, end: Int = start) = field.text.edit { selection = TextRange(start + 1, end + 1) }
 
@@ -160,6 +165,9 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
     private fun TextFieldBuffer.delete(start: Int, end: Int) = replace(start, end, "")
 
     private companion object {
+        /** Whether [index] is between the two halves of one character of [text], where no caret stands. */
+        fun isWithinPair(text: CharSequence, index: Int) = index in 1 until text.length && text[index - 1].isHighSurrogate() && text[index].isLowSurrogate()
+
         val NO_WORDS = ChordProLine.Lyrics(text = "", chords = emptyList())
     }
 }
