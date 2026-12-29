@@ -154,6 +154,6 @@ skiko's, and the Kotlin runtime's calls are the app's to declare. After updating
   the automatic `iosApp` scheme `publish-ios.yml` archives with. So commands name the target: `xcodebuild -project
   app/ios/iosApp/iosApp.xcodeproj -target iosApp -sdk iphonesimulator -arch arm64 SYMROOT=<dir> OBJROOT=<dir> build`.
 - **A crash in a user's log** (`ui/platform/exits`) is addresses: match the UUID after `Campfire` with `dwarfdump --uuid`
-  on the archive's dSYM of that version and build, then `atos -arch arm64 -o
+  on the dSYM of that version and build (`publish-ios.yml` keeps it 90 days, the `ios-symbols-…` artifact), then `atos -arch arm64 -o
   Campfire.app.dSYM/Contents/Resources/DWARF/Campfire -l <loaded at> <address> …`.
 - Simulator builds exclude `x86_64`: there is no Intel simulator target.

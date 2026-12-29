@@ -206,6 +206,17 @@ jobs:
             campfire.android.keystoreFile=:release.keystore \
             campfire.android.keystorePassword=ANDROID_KEYSTORE_PASSWORD
           bash .github/scripts/gradlew_retrying.sh :app:android:assembleRelease
+      # What a crash in a user's log is read with (app/android/CLAUDE.md): Play gets the mapping, but gives it back for its own
+      # reports alone. Kept for as long as GitHub keeps an artifact of a public repository.
+      - name: Keep the mapping and the native symbols
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-symbols-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}
+          path: |
+            app/android/build/outputs/mapping/release/mapping.txt
+            app/android/build/intermediates/merged_native_libs/release/**/*.so
+          overwrite: true
+          retention-days: 90
       # The release's images (publish-all.yml, after screenshots.yml rendered them), or a run's named by hand.
       - name: Download the screenshots
         if: inputs.screenshots || inputs.screenshots_run != ''

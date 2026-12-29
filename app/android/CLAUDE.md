@@ -200,6 +200,9 @@ shows their placeholders until sync or an import brings them back.
 
 ## Build and resources
 
+- **A crash in a user's log**: strip the log's time stamps, then `$ANDROID_HOME/cmdline-tools/latest/bin/retrace
+  mapping.txt log.txt`, and `llvm-addr2line -Cfe libquickjs.so <address>` for a frame of ours in native code, both files
+  from that version's `android-symbols-…` artifact (`publish-android.yml`, 90 days).
 - The release packages the committed `src/main/generated/baselineProfiles` and never generates them
   (`automaticGenerationDuringBuild = false`); `profileinstaller` installs the profile for non-Play installs.
   `generateBaselineProfile` marks every method rule hot (`H`), which is all ART compiles ahead of time: the recording

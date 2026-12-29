@@ -284,6 +284,16 @@ jobs:
               exit 1
             fi
           done
+      # What the addresses of a crash in a user's log are looked up with (app/ios/CLAUDE.md), kept for as long as GitHub keeps
+      # an artifact of a public repository.
+      - name: Keep the symbols
+        if: steps.existing.outputs.uploaded == 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-symbols-${{ steps.version.outputs.name }}-${{ steps.version.outputs.build }}
+          path: ${{ runner.temp }}/Campfire.xcarchive/dSYMs
+          overwrite: true
+          retention-days: 90
       - name: Export the .ipa
         if: steps.existing.outputs.uploaded == 'false'
         run: |
