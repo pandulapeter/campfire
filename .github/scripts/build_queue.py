@@ -11,7 +11,7 @@
 
 `build_queue.py build <command>`: one of SLOTS slots, since builds of several worktrees at once each take a Gradle daemon of
 their own (6 GB, gradle.properties). While a branch lands, the last slot is the landing's alone, so that it waits for one
-build at most, whoever else is in line.
+build at most, whoever else is in line. All others go in the order they came.
 `build_queue.py landing <command>`: the one landing under way (.githooks/land), so that no branch is checked against a main
 that another is about to move. The command and all it starts have CAMPFIRE_LANDING set.
 
@@ -52,6 +52,31 @@ def is_landing(folder):
     return not file
 
 
+def ticket(line, folder):
+    """A place in [line]: a file named by when it came, which its owner holds locked for as long as it waits."""
+    path = os.path.join(folder, f"{line}-{time.time_ns():020}-{os.getpid()}")
+    return path, taken(path)
+
+
+def is_first(line, folder, path):
+    """Whether nobody who came before [path] still waits. What a killed one left behind is removed."""
+    earlier = sorted(name for name in os.listdir(folder) if name.startswith(f"{line}-") and name < os.path.basename(path))
+    for name in earlier:
+        file = taken(os.path.join(folder, name))
+        if not file:
+            return False
+        file.close()
+        leave(os.path.join(folder, name))
+    return True
+
+
+def leave(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
 def turn(kind, folder):
     """The lock of [kind], or None while it is not its turn."""
     if kind == "landing":
@@ -68,13 +93,19 @@ def main(kind, command):
     common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], check=True, capture_output=True, text=True)
     folder = os.path.join(common.stdout.strip(), "build-queue")
     os.makedirs(folder, exist_ok=True)
-    lock = turn(kind, folder)
+    # What a landing builds has a line, as it has a slot, of its own.
+    line = "landed" if os.environ.get("CAMPFIRE_LANDING") else kind
+    path, waiting = ticket(line, folder)
+    lock = turn(kind, folder) if is_first(line, folder, path) else None
     if not lock:
         print("Waiting for another branch to land." if kind == "landing" else
               f"Waiting for a Gradle slot: {SLOTS} builds of this clone are running, or one and a landing.", file=sys.stderr, flush=True)
     while not lock:
         time.sleep(POLL)
-        lock = turn(kind, folder)
+        lock = turn(kind, folder) if is_first(line, folder, path) else None
+    leave(path)
+    if waiting:
+        waiting.close()
     if kind == "landing":
         os.environ["CAMPFIRE_LANDING"] = "1"
     # The lock is not inherited (PEP 446): the daemon Gradle leaves behind would hold it for as long as it lives.

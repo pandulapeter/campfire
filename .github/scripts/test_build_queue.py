@@ -118,6 +118,25 @@ class BuildQueueTest(unittest.TestCase):
         self.assertEqual(0, landing.wait(20))
         self.let_go("three")
 
+    def test_builds_go_in_the_order_they_came(self):
+        for name in ("one", "two"):
+            self.held(name)
+            self.start(self.main, ".githooks/gradle", name)
+            self.wait_for(f"start {name}")
+        killed = self.start(self.main, sys.executable, ".github/scripts/build_queue.py", "build", "./gradlew", "killed")
+        time.sleep(0.4)
+        later = [str(number) for number in range(8)]
+        for name in later:
+            self.start(self.main, ".githooks/gradle", name)
+            time.sleep(0.4)
+        killed.kill()
+        killed.wait()
+        self.let_go("two")
+        self.wait_for("end 7")
+        self.assertEqual([f"start {name}" for name in later], [line for line in self.lines()[3:] if line.startswith("start")])
+        self.let_go("one")
+        self.assertEqual([], [name for name in os.listdir(os.path.join(self.main, ".git", "build-queue")) if name.startswith("build-")])
+
     def test_branches_land_one_after_the_other_each_checked_once(self):
         folders = {name: self.branch(name) for name in ("first", "second")}
         self.held("first")
