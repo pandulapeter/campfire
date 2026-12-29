@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.library.LibraryFile
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlin.time.Clock
@@ -148,9 +149,7 @@ internal class FakeLibraryFileLocalSource(
     ): String {
         val taken = files.keys.filter { it.kind == kind }.mapTo(mutableSetOf()) { LibraryFiles.identityKey(it.name) }
         fun isFree(candidate: String) = LibraryFiles.identityKey(candidate) !in taken && !isTaken(candidate) && held(kind, candidate) == null
-        val extension = desiredName.extension()
-        val base = desiredName.removeSuffix(extension)
-        val name = (sequenceOf(desiredName) + generateSequence(2) { it + 1 }.map { "$base ($it)$extension" }).first(::isFree)
+        val name = (sequenceOf(desiredName) + generateSequence(2) { it + 1 }.map { conflictCopyName(desiredName, it) }).first(::isFree)
         val key = SyncKey(kind = kind, name = name)
         onWrite(key)
         refuseIfFull(bytes)
@@ -161,15 +160,12 @@ internal class FakeLibraryFileLocalSource(
 
     /** The variants [writeLibraryFileToFreeName] names, under any case or Unicode form, as the real storage finds them. */
     override suspend fun numberedVariantHolding(kind: SyncCollection, name: String, bytes: ByteArray): String? {
-        val extension = LibraryFiles.identityKey(name.extension())
-        val base = LibraryFiles.identityKey(name.removeSuffix(name.extension()))
-        val variant = Regex("""${Regex.escape(base)} \((\d+)\)${Regex.escape(extension)}""")
         return files.entries
             .filter { (key, _) -> key.kind == kind }
             .mapNotNull { (key, held) ->
-                variant.matchEntire(LibraryFiles.identityKey(key.name))?.let { it.groupValues[1].toInt() to (key.name to held) }
+                val number = VARIANT_NUMBER.find(key.name)?.let { it.groupValues[1].toInt() }?.takeIf { it >= 2 } ?: return@mapNotNull null
+                (number to (key.name to held)).takeIf { LibraryFiles.isSameLibraryName(key.name, conflictCopyName(name, number)) }
             }
-            .filter { (number, _) -> number >= 2 }
             .sortedBy { (number, _) -> number }
             .firstOrNull { (_, file) -> file.second.contentEquals(bytes) }
             ?.second
@@ -188,10 +184,7 @@ internal class FakeLibraryFileLocalSource(
         if (maxWrittenSize?.let { bytes.size > it } == true) throw LibraryStorageException("Could not write.", OutOfSpaceException())
     }
 
-    /** ".setlist.json" before the part after the last dot, as the real storage reads an extension. */
-    private fun String.extension() = when {
-        endsWith(".setlist.json", ignoreCase = true) -> takeLast(".setlist.json".length)
-        contains('.') -> substring(lastIndexOf('.'))
-        else -> ""
+    private companion object {
+        val VARIANT_NUMBER = Regex("""\((\d{1,9})\)(?:\.[^()]*)?$""")
     }
 }

@@ -31,8 +31,9 @@ internal class UniqueNamePropertyTest {
             val storage = InMemoryFileStorage(foldsNames = random.nextBoolean())
             val written = mutableListOf<String>()
             repeat(NAMES_PER_SEED) {
-                val isArriving = random.nextInt(4) == 0
                 val desired = random.nextName()
+                // A name the app gives a file itself is never as long as a file system takes.
+                val isArriving = random.nextInt(4) == 0 || desired.encodeToByteArray().size > LibraryFiles.MAX_NAME_BYTES + 10
                 val name = storage.uniqueName(
                     directory = StorageDirectory.SONGS,
                     desired = desired,
@@ -65,7 +66,7 @@ internal class UniqueNamePropertyTest {
     private companion object {
         val SEEDS = 1..40
         const val NAMES_PER_SEED = 40
-        val FAMILIES = listOf("song", "song_2", "route_66", "café", "a", "a_b", "x (2)", "кино")
+        val FAMILIES = listOf("song", "song_2", "route_66", "café", "a", "a_b", "x (2)", "кино", "a".repeat(249), "가".repeat(83))
         val EXTENSIONS = listOf(".cho", ".cho", ".CHO", ".crd")
     }
 }

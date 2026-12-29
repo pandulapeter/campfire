@@ -1060,6 +1060,8 @@ internal class SyncSimulation(
         val SONG_NAMES = listOf(
             "song_1.cho", "song_2.cho", "song_3.cho", "song_4.cho", "song_5.cho", "song_6.cho", "song_1 (2).cho",
             "hallelujah.cho", "Hallelujah.cho", "HALLELUJAH.cho", "café.cho", "café.cho", "Café.cho", "CAFE\u0301.cho",
+            // As long as a file system takes, so that its copies are numbered within that.
+            "a".repeat(251) + ".cho",
         )
         /**
          * The file systems a library lives on, a Mac's twice: as APFS keeps the name it was given, and as an HFS+ volume
