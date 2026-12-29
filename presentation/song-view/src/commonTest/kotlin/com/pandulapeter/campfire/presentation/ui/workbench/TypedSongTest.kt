@@ -302,14 +302,11 @@ class TypedSongTest {
         const val SONGS = 300
         const val CHANGES = 30
 
-        /**
-         * Of one line, as a line's field takes them, and starting with a letter: a mark typed after a chord joins the letter
-         * before the chord, which the text then writes the chord before and the field only once it is read again.
-         */
+        /** Of one line, as a line's field takes them. */
         val HARD = (HardName.entries.map { it.text } + HardText.entries.map { it.text })
-            .filter { text -> text.isNotEmpty() && text.length < 50 && text.none { it in "\r\n\u0085\u2028\u2029" } && Graphemes.clusterStart("a$text", 1) == 1 }
+            .filter { text -> text.isNotEmpty() && text.length < 50 && text.none { it in "\r\n\u0085\u2028\u2029" } }
         val LINES = listOf("[G]Paper boat", "Oh boat", "Oh [C][G]my <b>pa[D]per</b> boat & sea", "[Am]", "a")
-        val TYPED = listOf("[Am]", "[C]my ", "o", " ", "[softly]", "[", "]", "Am]", "[G", "&amp;", "<b>", "- ", "word") + HARD
+        val TYPED = listOf("[Am]", "[C]my ", "o", " ", "[softly]", "[", "]", "Am]", "[G", "&amp;", "<b>", "- ", "word", "\u0301") + HARD
         val PASTES = listOf("[Am]Blue [C]sea ", "[G]", "x[y]z", "[C]a[G", "F]b", "one [Dm7] two", "#") + HARD
     }
 }

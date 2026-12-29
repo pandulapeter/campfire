@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * The words of a lyric line typed where the line is written, as the editor's Visual pane types them: a range of the
@@ -51,12 +52,15 @@ public object ChordProLyricWords {
         val moved = { position: Int -> positionAfterEdit(position, from, to, edit.words.length) }
         val before = edit.chordsBefore ?: lyrics.chords.count { it.position < to }
         val movedChord = { index: Int -> lyrics.chords[index].position.let { if (index < before) minOf(it, from) else moved(it) } }
+        val text = lyrics.text.replaceRange(from, to, edit.words)
+        val chords = lyrics.chords.take(before).mapIndexed { index, chord -> chord.copy(position = movedChord(index)) } +
+            edit.chords.map { ChordProLine.Lyrics.Chord(position = from + it.position, name = it.name, isAnnotation = false) } +
+            lyrics.chords.drop(before).mapIndexed { index, chord -> chord.copy(position = movedChord(before + index)) }
         return lyrics.copy(
             marks = lyrics.marks.map { with(LyricMarkLines) { it.placed(moved) } },
-            text = lyrics.text.replaceRange(from, to, edit.words),
-            chords = lyrics.chords.take(before).mapIndexed { index, chord -> chord.copy(position = movedChord(index)) } +
-                edit.chords.map { ChordProLine.Lyrics.Chord(position = from + it.position, name = it.name, isAnnotation = false) } +
-                lyrics.chords.drop(before).mapIndexed { index, chord -> chord.copy(position = movedChord(before + index)) },
+            text = text,
+            // A mark typed after a chord joins the letter before it, which the chord then stands over, as the parser reads it.
+            chords = chords.map { it.copy(position = Graphemes.clusterStart(text, it.position)) },
             formatting = lyrics.formatting.map { it.copy(start = moved(it.start), end = moved(it.end)) }.filter { it.end > it.start },
             pictures = lyrics.pictures.map { picture ->
                 val chordsAfter = lyrics.chords.indices.filter { index ->

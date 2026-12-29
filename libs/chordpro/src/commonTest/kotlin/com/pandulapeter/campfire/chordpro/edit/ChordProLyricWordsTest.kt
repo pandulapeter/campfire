@@ -46,6 +46,14 @@ class ChordProLyricWordsTest {
     }
 
     @Test
+    fun `a chord a mark is typed after stands before the letter the mark joins as it is read back`() {
+        val edit = ChordProLyricEdit(start = 2, end = 2, words = "\u0301", chordsBefore = 1)
+        val edited = ChordProLyricWords.lyricsEdited(ChordProParser.parseLyrics("Oh[G] my"), edit)
+        assertEquals(ChordProParser.parseLyrics(ChordProLyricWords.withWordsEdited("Oh[G] my", line = 0, edit)), edited)
+        assertEquals(1, edited.chords.single().position)
+    }
+
+    @Test
     fun `a chord whose letters are taken stays where they were`() {
         assertEquals(2, ChordProLyricWords.positionAfterEdit(3, start = 2, end = 5, inserted = 0))
         assertEquals(2, ChordProLyricWords.positionAfterEdit(2, start = 2, end = 5, inserted = 4))
