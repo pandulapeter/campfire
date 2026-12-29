@@ -60,6 +60,8 @@ details and the steps to reproduce are in the tickets.
 - **Submitted, no target** ([CMP-11291]): a letter typed as the Visual pane moves to another line can be lost in Chrome.
 - **Submitted, no target** ([CMP-11299]): autocorrection stays on in web fields that switch it off. Once CMP-11034's fix
   is in, check that iOS does not rewrite chords and directives in the editor.
+- **Submitted, no target** ([CMP-11324]): on the web, a word still being composed (phone keyboards, Korean) is written twice
+  in the editor's Text pane when a button is pressed, Save among them.
 - **Submitted, no target** ([CMP-11331]): the iPhone's keyboard drops on every Enter in the Visual pane, losing letters.
 - **Submitted, no target** ([CMP-11349]): the date calendar's heading puts the month before the year on the desktop in
   every language.
@@ -81,6 +83,7 @@ details and the steps to reproduce are in the tickets.
 [CMP-11268]: https://youtrack.jetbrains.com/issue/CMP-11268
 [CMP-11291]: https://youtrack.jetbrains.com/issue/CMP-11291
 [CMP-11299]: https://youtrack.jetbrains.com/issue/CMP-11299
+[CMP-11324]: https://youtrack.jetbrains.com/issue/CMP-11324
 [CMP-11331]: https://youtrack.jetbrains.com/issue/CMP-11331
 [CMP-11349]: https://youtrack.jetbrains.com/issue/CMP-11349
 [CMP-11358]: https://youtrack.jetbrains.com/issue/CMP-11358
