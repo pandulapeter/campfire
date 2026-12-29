@@ -43,14 +43,15 @@ internal fun abcPerformanceOf(output: String, headerLength: Int): AbcPerformance
  * heard and where it is written, so a jump (a repeat, an ending, a part) starts a stretch, and within one the written
  * bar lines are heard at that distance. Each stretch ends where the next starts, the last where its last sound does.
  */
-internal fun heardBarsOf(barLines: List<Int>, symbols: List<HeardSymbol>): List<AbcHeardBar> {
+internal fun heardBarsOf(barLines: List<Int>, symbols: List<HeardSymbol>): List<HeardBar> {
     val heard = symbols.sortedBy { it.heard }
     val stretches = mutableListOf<MutableList<HeardSymbol>>()
     heard.forEach { symbol ->
         val current = stretches.lastOrNull()
         if (current != null && current.first().heard - current.first().written == symbol.heard - symbol.written) current += symbol else stretches += mutableListOf(symbol)
     }
-    val lines = mutableSetOf<Int>()
+    // Where each bar line is written, by when it is heard.
+    val lines = mutableMapOf<Int, Int>()
     // Each stretch reads only the written bar lines inside it, found by a search: a tune of many short repeats has as many
     // stretches as bar lines.
     val written = barLines.sorted()
@@ -58,21 +59,24 @@ internal fun heardBarsOf(barLines: List<Int>, symbols: List<HeardSymbol>): List<
         val start = stretch.first().heard
         val distance = start - stretch.first().written
         val end = stretches.getOrNull(index + 1)?.first()?.heard ?: stretch.maxOf { it.heard + it.length }
-        lines += start
-        lines += end
+        lines[start] = stretch.first().written
+        lines[end] = end - distance
         var at = written.binarySearch(start + 1 - distance).let { if (it < 0) -it - 1 else it }
-        while (at < written.size && written[at] + distance < end) lines += written[at++] + distance
+        while (at < written.size && written[at] + distance < end) lines[written[at] + distance] = written[at++]
     }
-    return lines.sorted().zipWithNext { start, end -> AbcHeardBar(start = start, length = end - start) }
+    return lines.keys.sorted().zipWithNext { start, end -> HeardBar(heard = start, written = lines.getValue(start), length = end - start) }
 }
+
+/** A bar heard from [heard], written from [written] in the tune, [length] long. */
+internal data class HeardBar(val heard: Int, val written: Int, val length: Int)
 
 /** A note or a rest heard at [heard], written at [written] in the tune, [length] long. */
 internal data class HeardSymbol(val heard: Int, val written: Int, val length: Int)
 
 private class PerformedTuneBuilder(private val headerLength: Int) {
-    private var meter: AbcMeter? = null
-    private var isMeterChanging = false
-    private var tempo: Float? = null
+    /** The meters and the tempos of the tune, each with where it is written, in order. */
+    private val meters = mutableListOf<Pair<Int, AbcMeter?>>()
+    private val tempos = mutableListOf<Pair<Int, Float>>()
     private val barLines = mutableListOf<Int>()
     private val symbols = mutableListOf<HeardSymbol>()
     private val chords = mutableListOf<AbcHeardChord>()
@@ -81,9 +85,8 @@ private class PerformedTuneBuilder(private val headerLength: Int) {
     fun read(fields: List<String>) {
         if (fields[0] in NUMBERED_FIELDS && fields.size < 6) return
         when (fields[0]) {
-            "M" -> meter = meterOf(top = fields[1], bottom = fields[2], barLength = fields[3].toIntOrNull())
-            "MC" -> isMeterChanging = true
-            "Q" -> tempo = fields[1].toFloatOrNull()?.takeIf { it > 0 }
+            "M" -> meters += (fields[1].toIntOrNull() ?: return) to meterOf(top = fields[2], bottom = fields[3], barLength = fields[4].toIntOrNull())
+            "Q" -> tempos += (fields[1].toIntOrNull() ?: return) to (fields[2].toFloatOrNull()?.takeIf { it > 0 } ?: return)
             "L" -> fields[1].toIntOrNull()?.let { barLines += it }
             "E" -> {
                 val (heard, written, length, voice, offset) = fields.subList(1, 6).map { it.toIntOrNull() ?: return }
@@ -98,12 +101,18 @@ private class PerformedTuneBuilder(private val headerLength: Int) {
     }
 
     fun build() = AbcPerformedTune(
-        meter = meter.takeUnless { isMeterChanging },
-        tempo = tempo,
-        bars = heardBarsOf(barLines, symbols),
+        bars = heardBarsOf(barLines, symbols).map { bar ->
+            AbcHeardBar(start = bar.heard, length = bar.length, meter = meters.inForceAt(bar.written), tempo = tempos.inForceAt(bar.written))
+        },
         chords = chords,
         notes = notes,
     )
+
+    /** The last of these written by [position], a repeated bar being heard as it is written, whatever was heard before it. */
+    private fun <T> List<Pair<Int, T>>.inForceAt(position: Int): T? {
+        val after = binarySearch { (written, _) -> if (written <= position) -1 else 1 }.let { -it - 1 }
+        return getOrNull(after - 1)?.second
+    }
 }
 
 /**

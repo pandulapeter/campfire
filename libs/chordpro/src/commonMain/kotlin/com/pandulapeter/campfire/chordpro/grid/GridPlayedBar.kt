@@ -43,6 +43,8 @@ public data class GridPlayedBar(
     val beats: Int? = null,
     /** Whether it is a pickup: its beats are the end of a bar, not its start ([beats]). */
     val isPickup: Boolean = false,
+    /** Its own meter and tempo where a tune changes either inside it, null where it is heard in its play's. */
+    val timing: GridBarTiming? = null,
 ) {
 
     /** Where each of [chords] starts and how long it lasts, as fractions of the bar, in the same order. */

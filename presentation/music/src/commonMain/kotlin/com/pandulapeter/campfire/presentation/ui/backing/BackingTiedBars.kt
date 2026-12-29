@@ -27,7 +27,7 @@ internal fun tiedOverBarLines(
     read: (loopBar: Int, tie: BackingSound?) -> List<BackingSound>,
     opensOnHold: (loopBar: Int) -> Boolean,
     lengthOf: (loopBar: Int) -> Double,
-    timings: List<BackingSectionTiming>,
+    timings: List<BackingBarTiming>,
     isHeld: Boolean,
     barMillisOf: (loopBar: Int) -> Int,
 ): List<List<BackingSound>> {
@@ -46,7 +46,7 @@ private class TieFold(
     private val read: (loopBar: Int, tie: BackingSound?) -> List<BackingSound>,
     private val opensOnHold: (loopBar: Int) -> Boolean,
     private val lengthOf: (loopBar: Int) -> Double,
-    private val timings: List<BackingSectionTiming>,
+    private val timings: List<BackingBarTiming>,
     private val isHeld: Boolean,
     private val barMillisOf: (loopBar: Int) -> Int,
 ) {

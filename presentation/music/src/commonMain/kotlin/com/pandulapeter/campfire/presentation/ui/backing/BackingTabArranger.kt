@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
  * The notes of the tabs a loop plays as one engine track, the track [track] of the accompaniment: [sections] being the
  * loop's plays' bars in playing order (as `arrangeBacking` takes them, its first [MAX_LOOP_BARS] heard), [tabs] the tab
  * each of them plays (null for a grid's), [swings] the swing of the style heard under it (null where none is, a tab with
- * no style playing straight), and [timingOfSection] each one's meter and tempo.
+ * no style playing straight), and [timingOfBar] the meter and tempo of each of their bars.
  *
  * Each bar is heard as [tabSoundsOf] reads it, on its own system's instrument ([tabVoiceOf]; a mandolin's notes each
  * on its unison pair), every note [pitchShift] semitones above its pitch as written (`BackingPitch`: the shapes'
@@ -32,14 +32,14 @@ internal fun arrangeTabs(
     sections: List<List<GridPlayedBar>>,
     tabs: List<PlayableTab?>,
     swings: List<BackingSwing?>,
-    timingOfSection: List<BackingSectionTiming>,
+    timingOfBar: List<BackingBarTiming>,
     pitchShift: Int,
     track: Int,
 ): AccompanimentTrack {
     val loopBars = minOf(sections.sumOf { it.size }, MAX_LOOP_BARS)
     val sectionOfBar = sectionOfBarOf(sections, loopBars)
     val barsIntoSection = barsIntoSectionOf(sections, loopBars)
-    val timing = BackingTiming(sectionOfBar.map(timingOfSection::get))
+    val timing = BackingTiming(timingOfBar.take(loopBars))
     val hits = (0 until loopBars).flatMap { loopBar ->
         val section = sectionOfBar[loopBar]
         // A section sung over a tab goes through it as many times as its chords take, round its bars.

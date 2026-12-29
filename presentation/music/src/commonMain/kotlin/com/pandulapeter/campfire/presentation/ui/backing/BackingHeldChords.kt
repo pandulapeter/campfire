@@ -25,7 +25,7 @@ internal val InstrumentVoice.isHeld get() = this == InstrumentVoice.PAD || this 
  */
 internal fun heldOverBarLines(
     bars: List<List<BackingSound>>,
-    timings: List<BackingSectionTiming>,
+    timings: List<BackingBarTiming>,
     barMillisOf: (loopBar: Int) -> Int,
 ): List<List<BackingSound>> {
     val held = bars.map { it.toMutableList() }

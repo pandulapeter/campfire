@@ -14,13 +14,13 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 /**
  * What a backing is played at, besides its grid and its style.
  *
- * @param timeSignature The signature of a section [sectionTimings] names none for: a bar of the grid lasts one bar of it.
- * @param bpm The clicks a minute of such a section, which the hits' durations in milliseconds are set for.
+ * @param timeSignature The signature of a bar [barTimings] names none for.
+ * @param bpm The clicks a minute of such a bar, which the hits' durations in milliseconds are set for.
  * @param capo The semitones every shape the grid names sounds above, see [BackingPitch].
  * @param referencePitch A4 in Hz.
  * @param countInBars Bars of clicks before the loop, passed on to the engine (`Accompaniment.countInBars`).
- * @param sectionTimings What each section is played at, in playing order: its own tempo and meter, which reach the
- *   engine at its first bar (`Accompaniment.spans`).
+ * @param barTimings What each of the loop's bars is played at, in playing order: its own tempo and meter, which reach the
+ *   engine where either changes (`Accompaniment.spans`).
  */
 data class BackingSetting(
     val timeSignature: TimeSignature,
@@ -28,8 +28,8 @@ data class BackingSetting(
     val capo: Int = 0,
     val referencePitch: Int = 440,
     val countInBars: Int = 0,
-    val sectionTimings: List<BackingSectionTiming> = emptyList(),
+    val barTimings: List<BackingBarTiming> = emptyList(),
 )
 
-/** The [timeSignature] and the [bpm] (clicks a minute) one section of a backing plays in. */
-data class BackingSectionTiming(val timeSignature: TimeSignature, val bpm: Int)
+/** The [timeSignature] and the [bpm] (clicks a minute) one bar of a backing plays in. */
+data class BackingBarTiming(val timeSignature: TimeSignature, val bpm: Int)

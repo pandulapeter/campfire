@@ -27,7 +27,7 @@ import kotlin.random.Random
  * (`AccompanimentHit`). It is moved at most a quarter of its own length, so hits keep their order, and never past the
  * loop's end, where it would wrap to the start.
  */
-internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
+internal class BackingTiming(private val bars: List<BackingBarTiming>) {
     private val barStarts = bars.runningFold(0) { start, bar -> start + ticksOfBar(bar) }
     private val loopTicks = barStarts.last()
 
@@ -72,7 +72,7 @@ internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
 
     private fun bpmOf(loopBar: Int) = bars[loopBar].bpm.coerceAtLeast(1)
 
-    private fun ticksOfBar(bar: BackingSectionTiming) = bar.timeSignature.beats * Accompaniment.TICKS_PER_BEAT
+    private fun ticksOfBar(bar: BackingBarTiming) = bar.timeSignature.beats * Accompaniment.TICKS_PER_BEAT
 
     private fun millisOf(ticks: Int, bpm: Int) = (ticks.toLong() * MILLIS_PER_MINUTE / (bpm.toLong() * Accompaniment.TICKS_PER_BEAT)).toInt()
 

@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 /**
  * The melodies of the tunes a loop plays as one engine track, the track [track] of the accompaniment, as [arrangeTabs]
  * places the tabs' notes: [sections] the loop's plays' bars, [tunes] the tune each plays (null for any other play), and
- * [timingOfSection] each one's meter and tempo.
+ * [timingOfBar] the meter and tempo of each of their bars.
  *
  * Every note is on its tune's voice ([voices], by section), [pitchShift] semitones above its pitch as written, as a tab's
  * notes are moved, ringing for its whole length, a tie and all. Two voices of a tune on one pitch at once sound one note,
@@ -27,19 +27,19 @@ internal fun arrangeTunes(
     sections: List<List<GridPlayedBar>>,
     tunes: List<PlayableTune?>,
     voices: List<InstrumentVoice>,
-    timingOfSection: List<BackingSectionTiming>,
+    timingOfBar: List<BackingBarTiming>,
     pitchShift: Int,
     track: Int,
 ): AccompanimentTrack {
     val loopBars = minOf(sections.sumOf { it.size }, MAX_LOOP_BARS)
     val sectionOfBar = sectionOfBarOf(sections, loopBars)
     val barsIntoSection = barsIntoSectionOf(sections, loopBars)
-    val timing = BackingTiming(sectionOfBar.map(timingOfSection::get))
+    val timing = BackingTiming(timingOfBar.take(loopBars))
     val notesOfBar = tunes.map { tune -> tune?.notes?.distinctBy { Triple(it.bar, it.beat, it.midiNote) }?.groupBy { it.bar }.orEmpty() }
     val hits = (0 until loopBars).flatMap { loopBar ->
         val section = sectionOfBar[loopBar]
         val tune = tunes[section]?.takeIf { it.bars.isNotEmpty() } ?: return@flatMap emptyList()
-        val beats = timingOfSection[section].timeSignature.beats.toDouble()
+        val beats = timingOfBar[loopBar].timeSignature.beats.toDouble()
         notesOfBar[section][barsIntoSection[loopBar] % tune.bars.size].orEmpty().map { note ->
             timing.hitOf(
                 track = track,

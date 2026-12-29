@@ -38,7 +38,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   page's moved tabs**: the loop and the page are handed the same reader. A tab alone loops, lighting nothing of the
   song, heard at the Tabs row's volume even with that row off, since its own play was asked for (tested).
 - **An ABC tune played at its place** is a play like a grid's in its own meter, its pickup and short last bar named, its
-  melody one track after the tabs'. A tune plays its own style as a grid does; a lyric section sung over a tune plays
+  melody one track after the tabs'. A tempo inside it keeps its ratio to the opening one. A bar of fewer of the same beats
+  is a short bar of the opening meter, so one bar of 2/4 does not change the band; any other meter plays a style of its
+  own, as a section would. A change written inside a bar waits for the next. A tune plays its own style as a grid does; a lyric section sung over a tune plays
   its bars and melody again in the section's style, else the tune's. What plays the melody is the tune's
   (`ChordProTunes.instrumentsOf`), never a preference: it belongs to the song. The default is struck, not held: a held
   voice is lost under a band's own held chords.

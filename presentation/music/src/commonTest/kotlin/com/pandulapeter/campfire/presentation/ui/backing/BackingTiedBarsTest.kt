@@ -46,7 +46,7 @@ class BackingTiedBarsTest {
         setting = BackingSetting(
             timeSignature = TimeSignature.COMMON_TIME,
             bpm = 120,
-            sectionTimings = timings.map { BackingSectionTiming(TimeSignature.COMMON_TIME, it) },
+            barTimings = timings.zip(sections).flatMap { (bpm, bars) -> bars.map { BackingBarTiming(TimeSignature.COMMON_TIME, bpm) } },
         ),
         guitarVoicingOf = { null },
     )!!

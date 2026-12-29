@@ -28,7 +28,7 @@ data class BackingLoopStyle(
 )
 
 /**
- * The heard bars of one play of a [BackingLoop]: the grid [environment] (as `PlayableGrid.environment` numbers it), at its
+ * The heard bars of one play of a [BackingLoop], or of one stretch of a tune changing its time signature: the grid [environment] (as `PlayableGrid.environment` numbers it), at its
  * own place or, where [sung] is not null, at the place of the lyric section whose directive has that ordinal (`SongPlay`),
  * from the loop's bar [firstBar], [bars] of them, played in the loop's style at [styleIndex] ([BackingLoop.styles]).
  *

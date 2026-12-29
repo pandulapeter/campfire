@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.abc.implementation
 
-import com.pandulapeter.campfire.abc.api.AbcHeardBar
 import com.pandulapeter.campfire.abc.api.AbcMeter
 import com.pandulapeter.campfire.abc.api.AbcPerformance
 import com.pandulapeter.campfire.abc.api.AbcPerformedTune
@@ -31,8 +30,8 @@ class AbcPerformanceTest {
     @Test
     fun `amazing grace is heard with its pickup and its tie into a short last bar`() = runTest {
         val tune = performed(AMAZING_GRACE)
-        assertEquals(AbcMeter(beats = 3, beatUnit = 4), tune.meter)
-        assertEquals(90f, tune.tempo)
+        assertEquals(setOf<AbcMeter?>(AbcMeter(beats = 3, beatUnit = 4)), tune.bars.map { it.meter }.toSet())
+        assertEquals(setOf<Float?>(90f), tune.bars.map { it.tempo }.toSet())
         assertEquals(listOf(BEAT) + List(7) { BAR } + listOf(2 * BEAT), tune.bars.map { it.length })
         assertEquals(listOf(62, 67, 71, 67, 71, 69, 67, 64, 62, 62, 67, 71, 67, 71, 69, 74), tune.notes.map { it.midiNote })
         val last = tune.notes.last()
@@ -60,14 +59,34 @@ class AbcPerformanceTest {
     fun `a triplet and a change of unit length keep their lengths`() = runTest {
         val tune = performed("X:1\nM:2/4\nL:1/8\nK:C\n(3CDE C2 | [L:1/4] C D |")
         assertEquals(listOf(BEAT / 3, BEAT / 3, BEAT / 3, BEAT, BEAT, BEAT), tune.notes.map { it.length })
-        assertEquals(listOf(AbcHeardBar(0, 2 * BEAT), AbcHeardBar(2 * BEAT, 2 * BEAT)), tune.bars)
+        assertEquals(listOf(0 to 2 * BEAT, 2 * BEAT to 2 * BEAT), tune.bars.map { it.start to it.length })
     }
 
     @Test
     fun `a tempo change inside the tune moves nothing heard`() = runTest {
         val tune = performed("X:1\nM:2/4\nL:1/4\nQ:1/4=60\nK:C\nC D | [Q:1/4=200] E F |")
         assertEquals(listOf(0, BEAT, 2 * BEAT, 3 * BEAT), tune.notes.map { it.start })
-        assertEquals(60f, tune.tempo)
+        assertEquals(listOf<Float?>(60f, 200f), tune.bars.map { it.tempo })
+    }
+
+    @Test
+    fun `a bar heard again is heard at the tempo and in the meter it is written in`() = runTest {
+        val tune = performed("X:1\nM:2/4\nL:1/4\nQ:1/4=60\nK:C\n|: C D | [M:3/4][Q:1/8=240] E F G :| A B c |")
+        assertEquals(listOf(2, 3, 2, 3, 3), tune.bars.map { it.meter?.beats })
+        assertEquals(listOf(2, 3, 2, 3, 3), tune.bars.map { it.length / BEAT })
+        assertEquals(listOf<Float?>(60f, 120f, 60f, 120f, 120f), tune.bars.map { it.tempo })
+    }
+
+    @Test
+    fun `a tempo written inside a bar is the next one’s`() = runTest {
+        val tune = performed("X:1\nM:2/4\nL:1/4\nK:C\nC D | E [Q:1/4=90] F | G A |")
+        assertEquals(listOf(null, null, 90f), tune.bars.map { it.tempo })
+    }
+
+    @Test
+    fun `a change of meter in every voice is heard once`() = runTest {
+        val tune = performed("X:1\nM:2/4\nL:1/4\nK:C\nV:1\nV:2\n[V:1] c d | [M:3/8] c/d/e/ |\n[V:2] C D | [M:3/8] C/D/E/ |")
+        assertEquals(listOf<AbcMeter?>(AbcMeter(2, 4), AbcMeter(3, 8)), tune.bars.map { it.meter })
     }
 
     @Test
@@ -93,15 +112,14 @@ class AbcPerformanceTest {
     @Test
     fun `several tunes are heard one after the other`() = runTest {
         val performance = assertIs<AbcPerformance.Tunes>(renderer.perform("X:1\nL:1/4\nK:C\nC|\n\nX:2\nM:6/8\nL:1/8\nK:C\nD3 E3|", 0))
-        assertEquals(AbcMeter(beats = 6, beatUnit = 8), performance.tunes.last().meter)
+        assertEquals(AbcMeter(beats = 6, beatUnit = 8), performance.tunes.last().bars.first().meter)
         assertEquals(2, performance.tunes.size)
     }
 
     @Test
-    fun `a tune without a meter or changing it has none`() = runTest {
-        assertNull(performed("X:1\nM:none\nL:1/4\nK:C\nC D E|").meter)
-        assertNull(performed("X:1\nM:2/4\nL:1/4\nK:C\nC D | [M:3/4] C D E |").meter)
-        assertEquals(AbcMeter(beats = 4, beatUnit = 4), performed("X:1\nM:C\nL:1/4\nK:C\nC D E F|").meter)
+    fun `a tune without a meter has none`() = runTest {
+        assertNull(performed("X:1\nM:none\nL:1/4\nK:C\nC D E|").bars.first().meter)
+        assertEquals(AbcMeter(beats = 4, beatUnit = 4), performed("X:1\nM:C\nL:1/4\nK:C\nC D E F|").bars.first().meter)
     }
 
     @Test

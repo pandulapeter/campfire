@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.abc.api.AbcHeardChord
 import com.pandulapeter.campfire.abc.api.AbcHeardNote
 import com.pandulapeter.campfire.abc.api.AbcMeter
 import com.pandulapeter.campfire.abc.api.AbcPerformedTune
+import com.pandulapeter.campfire.chordpro.grid.GridBarTiming
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -83,9 +84,9 @@ class TuneBarsTest {
     }
 
     @Test
-    fun `a tune without a meter or tunes of two meters play nothing`() {
+    fun `a tune without a meter or in one the metronome does not count plays nothing`() {
         assertNull(playableTuneOf(0, listOf(tune(meter = null, bars = listOf(4 * BEAT)))))
-        assertNull(playableTuneOf(0, listOf(tune(meter = COMMON, bars = listOf(4 * BEAT)), tune(meter = WALTZ, bars = listOf(3 * BEAT)))))
+        assertNull(playableTuneOf(0, listOf(tune(meter = AbcMeter(99, 4), bars = listOf(99 * BEAT)))))
     }
 
     @Test
@@ -95,13 +96,46 @@ class TuneBarsTest {
         assertEquals(1, played.notes.single().bar)
     }
 
+    @Test
+    fun `a bar of fewer beats is a short bar of the opening meter`() {
+        val played = assertNotNullTune(changing(COMMON to 100f, AbcMeter(2, 4) to 100f, COMMON to 100f))
+        assertEquals(listOf(null, 2, null), played.bars.map { it.beats })
+        assertTrue(played.bars.all { it.timing == null })
+    }
+
+    @Test
+    fun `a bar of another meter names its own and keeps the length of a note`() {
+        val played = assertNotNullTune(changing(COMMON to 100f, AbcMeter(6, 8) to 100f, AbcMeter(5, 4) to 100f, COMMON to 100f))
+        assertEquals("4/4", played.time)
+        assertEquals(listOf(null, GridBarTiming("6/8", 2.0), GridBarTiming("5/4", 1.0), null), played.bars.map { it.timing })
+        assertEquals(listOf(4, 6, 5, 4), played.bars.map { it.cells })
+        assertTrue(played.bars.all { it.beats == null })
+    }
+
+    @Test
+    fun `a later tempo is a ratio to the first one named`() {
+        val played = assertNotNullTune(changing(COMMON to null, COMMON to 100f, COMMON to 50f))
+        assertEquals("100", played.tempo)
+        assertEquals(listOf(null, null, GridBarTiming("4/4", 0.5)), played.bars.map { it.timing })
+    }
+
+    @Test
+    fun `a second tune of fewer beats opens with a whole bar and not with a pickup`() {
+        val played = assertNotNullTune(tune(meter = COMMON, bars = listOf(4 * BEAT)), tune(meter = WALTZ, bars = listOf(3 * BEAT, 3 * BEAT)))
+        assertEquals(listOf(null, 3, 3), played.bars.map { it.beats })
+        assertTrue(played.bars.none { it.isPickup })
+    }
+
+    /** A tune of one whole bar in each of [bars], a meter and a tempo. */
+    private fun changing(vararg bars: Pair<AbcMeter, Float?>) = tune(meter = COMMON, bars = bars.map { it.first.barLength }).let { tune ->
+        tune.copy(bars = tune.bars.zip(bars) { bar, (meter, tempo) -> bar.copy(meter = meter, tempo = tempo) })
+    }
+
     private fun assertNotNullTune(vararg tunes: AbcPerformedTune) = playableTuneOf(environment = 0, tunes = tunes.toList()) ?: error("No tune played")
 
     private fun tune(meter: AbcMeter?, bars: List<Int>, chords: List<AbcHeardChord> = emptyList(), notes: List<AbcHeardNote> = emptyList(), tempo: Float? = null) =
         AbcPerformedTune(
-            meter = meter,
-            tempo = tempo,
-            bars = bars.runningFold(0) { start, length -> start + length }.zip(bars) { start, length -> AbcHeardBar(start, length) },
+            bars = bars.runningFold(0) { start, length -> start + length }.zip(bars) { start, length -> AbcHeardBar(start, length, meter, tempo) },
             chords = chords,
             notes = notes,
         )

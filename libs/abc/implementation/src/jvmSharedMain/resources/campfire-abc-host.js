@@ -201,7 +201,7 @@ var CAMPFIRE_MAX_EVENTS = 50000
 // has no img_out) and nothing sounds: the walk is run at once, every time it reports taken down. The tempo symbols are
 // emptied, so every time is a position in the tune (768 units of 1,536 a whole note heard per second). Each tune
 // is a "X" line followed by its meter ("M", top, bottom, and a measure's units; "MC" where it changes inside the tune),
-// its first tempo in quarter notes a minute ("Q"), its bar lines ("L", a time each), every note and rest heard ("E":
+// its tempos in quarter notes a minute, each from a time ("Q"), its bar lines ("L", a time each), every note and rest heard ("E":
 // when heard, its time in the tune, its length, its voice, its offset in the source, and its chord symbol, if any), and
 // every pitch heard ("N": when, how long, the voice, the offset, and the MIDI note), a percussion voice's left out.
 function campfirePerform(source) {
@@ -229,24 +229,25 @@ function campfirePerform(source) {
 // One tune's lines, false where it heard more than CAMPFIRE_MAX_EVENTS. setTimeout is the walk's only way of reporting a
 // note or a rest heard, so it is replaced while the walk runs, which is synchronous, and put back after it.
 function campfirePerformTune(first, voices, lines) {
-	var C = abc2svg.C, s, meter = voices[0].meter, top = meter.a_meter && meter.a_meter[0], tempo = null, events = 0
+	var C = abc2svg.C, s, meter = voices[0].meter, top = meter.a_meter && meter.a_meter[0], events = 0
 	var unitsPerSecond = C.BLEN / 2, start = 0.3, symbols = {}
 	function units(seconds) { return Math.round(seconds * unitsPerSecond) }
 	lines.push("X")
-	lines.push("M " + (top ? top.top : "") + " " + (top && top.bot ? top.bot : "") + " " + meter.wmeasure)
+	lines.push("M 0 " + (top ? top.top : "") + " " + (top && top.bot ? top.bot : "") + " " + meter.wmeasure)
 	for (s = first; s; s = s.ts_next) {
 		if (s.type == C.TEMPO) {
-			if (tempo == null && s.tempo && s.tempo_notes) tempo = s.tempo_notes.reduce(function (sum, d) { return sum + d }, 0) / (C.BLEN / 4) * s.tempo
+			if (s.tempo && s.tempo_notes) lines.push("Q " + s.time + " " + s.tempo_notes.reduce(function (sum, d) { return sum + d }, 0) / (C.BLEN / 4) * s.tempo)
 			// Taken out rather than marked unplayed, which would leave the walk's first time unset.
 			s.tempo = s.new_beat = s.tempo_str1 = s.tempo_str2 = undefined
-		} else if (s.type == C.METER && s.time > 0) {
-			lines.push("MC")
+		} else if (s.type == C.METER && s.time > 0 && s.v == 0) {
+			// Every voice has its own, and the bars heard are the first one's.
+			top = s.a_meter && s.a_meter[0]
+			lines.push("M " + s.time + " " + (top ? top.top : "") + " " + (top && top.bot ? top.bot : "") + " " + s.wmeasure)
 		} else if (s.type == C.BAR) {
 			lines.push("L " + s.time)
 		}
 		if (s.istart) symbols[s.istart] = s
 	}
-	if (tempo != null) lines.push("Q " + tempo)
 	var transpositions = voices.map(function (voice) { return abc2svg.b40m((voice.tr_sco | 0) + 122) - 36 })
 	function isHeard(v) { return !(voices[v].clef && voices[v].clef.clef_type == "p") && !voices[v].perc }
 	var po = {

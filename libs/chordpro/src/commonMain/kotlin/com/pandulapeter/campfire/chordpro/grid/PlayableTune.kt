@@ -15,9 +15,11 @@ package com.pandulapeter.campfire.chordpro.grid
  * renderer heard and hands it to [ChordProPlays.playsOf] by [environment].
  *
  * @property environment Which `{start_of_abc}` of the song this is, counted from 0 ([ChordProTunes.tunesOf]).
- * @property time The tune's own meter, as `{time}` writes it (`3/4`), which it plays in wherever it stands.
- * @property tempo The tune's own tempo, as `{tempo}` writes it, or null: heard only where no `{tempo}` is in force.
- * @property bars Its bars in the order heard, the band's chords; a pickup or a short last bar names its [GridPlayedBar.beats].
+ * @property time The meter the tune opens in, as `{time}` writes it (`3/4`), which it plays in wherever it stands; a bar in another
+ *   one names it ([GridPlayedBar.timing]).
+ * @property tempo The tempo the tune opens at, as `{tempo}` writes it, or null: heard only where no `{tempo}` is in force, its later
+ *   ones keeping their ratio to it either way ([GridPlayedBar.timing]).
+ * @property bars Its bars in the order heard, the band's chords; a pickup, a short last bar, and one of fewer beats than the opening meter name their [GridPlayedBar.beats].
  * @property notes Every note heard, in order, on the melody beside the band.
  */
 public data class PlayableTune(

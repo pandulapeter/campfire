@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.abc.api.AbcMeter
 import com.pandulapeter.campfire.abc.api.AbcPerformedTune
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.test.runTest
@@ -89,7 +90,7 @@ class BackingTuneTest {
 
     @Test
     fun `a song with no tune heard plays no melody`() = runTest {
-        assertNull(loopOf(TUNE_ALONE, tune = AMAZING_GRACE.copy(meter = null)))
+        assertNull(loopOf(TUNE_ALONE, tune = AMAZING_GRACE.copy(bars = AMAZING_GRACE.bars.map { it.copy(meter = null) })))
     }
 
     @Test
@@ -108,6 +109,40 @@ class BackingTuneTest {
         assertEquals(listOf("Waltz"), loop.styles.map { it.name })
     }
 
+    @Test
+    fun `a tune changing its meter and tempo is counted in each from its bar on`() = runTest {
+        val loop = loopOf(TUNE_ALONE, tune = CHANGING) ?: error("Nothing played")
+        assertEquals(
+            listOf(Triple(0, TimeSignature(4, 4), 100), Triple(2, TimeSignature(4, 4), 50), Triple(3, TimeSignature(6, 8), 100)),
+            loop.accompaniment.spans.map { Triple(it.firstBar, it.timeSignature, it.bpm) },
+        )
+        assertEquals(mapOf(1 to 2), loop.accompaniment.shortBars)
+        // A note on the first beat of each bar: a bar takes the ticks of its meter, a short one's with it.
+        val barStarts = listOf(0, 4, 8, 12).map { it * Accompaniment.TICKS_PER_BEAT }
+        val hits = loop.accompaniment.tracks[loop.melodyTrack!!].hits
+        assertEquals(4, hits.size)
+        hits.zip(barStarts).forEach { (hit, start) -> assertTrue(hit.tick - start in 0..Accompaniment.TICKS_PER_BEAT / 4, "${hit.tick} is not $start") }
+    }
+
+    @Test
+    fun `a tempo the reader picks moves every later one of the tune with it`() = runTest {
+        val source = BackingSource(
+            text = "{tempo: 100}\n$TUNE_ALONE",
+            tempo = 200,
+            tunes = mapOf(0 to playableTuneOf(0, listOf(CHANGING))!!),
+        )
+        assertEquals(listOf(200, 100, 200), backingLoopOf(source, emptyMap(), referencePitch = 440)!!.accompaniment.spans.map { it.bpm })
+    }
+
+    @Test
+    fun `a style goes on through a short bar and a change of tempo and gives way to another meter`() = runTest {
+        val styled = "${style("Four", "4/4")}${style("Jig", "6/8")}{x_campfire_style: Four}\n$ABC_BLOCK"
+        val loop = loopOf(styled, tune = CHANGING) ?: error("Nothing played")
+        assertEquals(listOf("Four", "Four", "Four"), (0..2).map { loop.styleAt(it)?.name })
+        assertEquals(BackingStyleKind.AUTOMATIC, loop.styleAt(3)?.kind)
+        assertEquals(listOf(0, 1, 2, 0), loop.barsIntoSection)
+    }
+
     private fun style(name: String, time: String) = "{x_campfire_start_of_style: label=\"$name\" time=\"$time\"}\n" +
         "{x_campfire_track: kick: ${List(time.substringBefore('/').toInt()) { "x" }.joinToString(" ")}}\n{x_campfire_end_of_style}\n"
 
@@ -116,11 +151,19 @@ class BackingTuneTest {
         const val ABC_BLOCK = "{start_of_abc}\nX:1\nM:3/4\nK:G\nD|G3|d2|]\n{end_of_abc}"
         const val TUNE_ALONE = "{title: Tune}\n$ABC_BLOCK"
 
+        /** A bar of 4/4, one of 2/4, one of 4/4 at half the tempo, and one of 6/8 at that tempo, a note on the first beat of each. */
+        val CHANGING = listOf(AbcMeter(4, 4) to 100f, AbcMeter(2, 4) to 100f, AbcMeter(4, 4) to 50f, AbcMeter(6, 8) to 50f).let { bars ->
+            val starts = bars.runningFold(0) { start, (meter, _) -> start + meter.barLength }
+            AbcPerformedTune(
+                bars = bars.mapIndexed { index, (meter, tempo) -> AbcHeardBar(starts[index], meter.barLength, meter, tempo) },
+                chords = listOf(AbcHeardChord(0, "G", 0, 0)),
+                notes = bars.indices.map { AbcHeardNote(starts[it], BEAT, 60 + it, 0, 0) },
+            )
+        }
+
         /** A pickup of one beat, a whole bar, and a last bar of two, as abc2svg hears `D | "G"G2 B | "D"d2 |]`. */
         val AMAZING_GRACE = AbcPerformedTune(
-            meter = AbcMeter(3, 4),
-            tempo = 90f,
-            bars = listOf(AbcHeardBar(0, BEAT), AbcHeardBar(BEAT, 3 * BEAT), AbcHeardBar(4 * BEAT, 2 * BEAT)),
+            bars = listOf(0 to BEAT, BEAT to 3 * BEAT, 4 * BEAT to 2 * BEAT).map { (start, length) -> AbcHeardBar(start, length, AbcMeter(3, 4), 90f) },
             chords = listOf(AbcHeardChord(BEAT, "G", 0, 0), AbcHeardChord(4 * BEAT, "D", 0, 0)),
             notes = listOf(
                 AbcHeardNote(0, BEAT, 62, 0, 0),
