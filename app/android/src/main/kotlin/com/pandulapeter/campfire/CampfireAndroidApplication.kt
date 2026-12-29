@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire
 
 import android.app.Application
+import android.os.Process
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.importing.CampfireImportService
 import com.pandulapeter.campfire.metronome.CampfireMetronomeService
+import com.pandulapeter.campfire.presentation.ui.platform.exits.takeExitRecordsOfAndroid
 import com.pandulapeter.campfire.presentation.ui.platform.installProcessLog
 import com.pandulapeter.campfire.sync.CampfireSyncService
 import org.koin.android.ext.koin.androidContext
@@ -23,7 +25,8 @@ class CampfireAndroidApplication : Application() {
         super.onCreate()
         // Never backed up, unlike filesDir, and before anything else of the app's, so that the log has the start of the
         // process too.
-        installProcessLog(noBackupFilesDir)
+        installProcessLog(noBackupFilesDir, processId = Process.myPid().toLong())
+        takeExitRecordsOfAndroid(this)
         startCampfireDependencyGraph(syncRedirectScheme = BuildConfig.SYNC_REDIRECT_SCHEME) {
             androidContext(this@CampfireAndroidApplication)
         }

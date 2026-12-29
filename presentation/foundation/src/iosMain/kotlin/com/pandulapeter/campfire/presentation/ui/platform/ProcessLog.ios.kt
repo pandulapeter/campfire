@@ -11,6 +11,9 @@
 
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import com.pandulapeter.campfire.presentation.ui.platform.exits.ExitIntake
+import com.pandulapeter.campfire.presentation.ui.platform.exits.NotedException
+import com.pandulapeter.campfire.presentation.ui.platform.exits.takeDiagnosticsOfMetricKit
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.IntVar
@@ -30,6 +33,7 @@ import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSThread
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.dateWithTimeIntervalSinceNow
+import platform.Foundation.timeIntervalSince1970
 import platform.posix.ENOENT
 import platform.posix.F_OK
 import platform.posix.FILE
@@ -53,6 +57,7 @@ import platform.posix.fread
 import platform.posix.fseek
 import platform.posix.ftell
 import platform.posix.fwrite
+import platform.posix.getpid
 import platform.posix.pipe
 import platform.posix.read
 import platform.posix.remove
@@ -69,7 +74,7 @@ import kotlin.experimental.ExperimentalNativeApi
  * reads, passing everything on to the console they went to before (Xcode's) and into the log. Its write end does not
  * block: should the reader ever fall behind, what the app prints is lost rather than the app stopped in the middle of a
  * `println`. An exception nobody caught is written into the log by the thread it ended, at once, since the process ends
- * before the reader would get to it, and leaves `campfire.crash` beside the log, see [hasPendingCrashReport].
+ * before the reader would get to it, and leaves `campfire.crash` beside the log, see [isCrashReportPending].
  *
  * Called once, by the app's view controller, and never by the share extension, which is a process of its own.
  */
@@ -99,7 +104,7 @@ fun installProcessLog() {
     }
     installedWriter = writer
     crashMarkerPath = "$directory/campfire.crash"
-    isCrashPending = access("$directory/campfire.crash", F_OK) == 0
+    pendingCrashReport.value = access("$directory/campfire.crash", F_OK) == 0
     errorNotePath = "$directory/campfire.editor-error"
     NSThread {
         forward(readEnd = readEnd, console = console, writer = writer)
@@ -114,9 +119,13 @@ fun installProcessLog() {
         val text = "Uncaught exception: ${throwable.stackTraceToString()}\n"
         console.writeText(text)
         withLock { writer.append(text.encodeToByteArray()) }
-        crashMarkerPath?.let { path -> fopen(path, "w")?.let(::fclose) }
+        crashMarkerPath?.let { path ->
+            fopen(path, "w")?.let(::fclose)
+            writeTextFile(path, NotedException(getpid().toLong(), (NSDate().timeIntervalSince1970 * 1000).toLong()).encoded())
+        }
         previousHook?.invoke(throwable)
     }
+    takeDiagnosticsOfMetricKit(exitIntakeOf(directory = directory, console = console, writer = writer))
 }
 
 /**
@@ -153,12 +162,40 @@ private var installedWriter: ProcessLogWriter? = null
 
 private var crashMarkerPath: String? = null
 
-private var isCrashPending = false
+/**
+ * The marker is emptied once its exception is in the notes, or an unanswered offer would note it again at every start. What
+ * the intake writes goes straight into the log: a record is longer than the pipe has room for, and would lose its end.
+ */
+private fun exitIntakeOf(directory: String, console: Int, writer: ProcessLogWriter): ExitIntake {
+    val marker = "$directory/campfire.crash"
+    val notes = "$directory/campfire.exits"
+    val exception = readTextFile(marker)?.let(NotedException::decoded)
+    return ExitIntake(
+        storedNotes = readTextFile(notes),
+        exception = exception,
+        processId = getpid().toLong(),
+        save = { text -> writeTextFile(notes, text) },
+        write = { text ->
+            console.writeText("$text\n")
+            withLock { writer.append("$text\n".encodeToByteArray()) }
+        },
+        onCrash = {
+            fopen(marker, "a")?.let(::fclose)
+            pendingCrashReport.value = true
+        },
+    ).also { if (exception != null) writeTextFile(marker, "") }
+}
 
-actual fun hasPendingCrashReport() = isCrashPending
+private fun readTextFile(path: String) = if (access(path, F_OK) == 0) readFile(path).decodeToString() else null
 
-actual fun forgetPendingCrashReport() {
-    isCrashPending = false
+private fun writeTextFile(path: String, text: String): Boolean {
+    val file = fopen(path, "w") ?: return false
+    val bytes = text.encodeToByteArray()
+    val written = if (bytes.isEmpty()) 0 else bytes.usePinned { fwrite(it.addressOf(0), 1u, bytes.size.convert(), file) }.toInt()
+    return fclose(file) == 0 && written == bytes.size
+}
+
+internal actual fun forgetCrashMarker() {
     crashMarkerPath?.let { remove(it) }
 }
 
@@ -238,23 +275,23 @@ private class PosixProcessLogStore(private val path: String) : ProcessLogStore {
 
     override fun read(): ByteArray {
         fflush(file)
-        return readBytes(previousPath) + readBytes(path)
+        return readFile(previousPath) + readFile(path)
     }
 
     private fun open(path: String, mode: String): CPointer<FILE> = fopen(path, mode) ?: error("Could not open $path (errno $errno)")
+}
 
-    private fun readBytes(path: String): ByteArray {
-        val file = fopen(path, "r") ?: return ByteArray(0)
-        try {
-            fseek(file, 0, SEEK_END)
-            val size = ftell(file).toInt()
-            fseek(file, 0, SEEK_SET)
-            if (size <= 0) return ByteArray(0)
-            val bytes = ByteArray(size)
-            val count = bytes.usePinned { fread(it.addressOf(0), 1u, size.convert(), file) }
-            return bytes.copyOf(count.toInt())
-        } finally {
-            fclose(file)
-        }
+private fun readFile(path: String): ByteArray {
+    val file = fopen(path, "r") ?: return ByteArray(0)
+    try {
+        fseek(file, 0, SEEK_END)
+        val size = ftell(file).toInt()
+        fseek(file, 0, SEEK_SET)
+        if (size <= 0) return ByteArray(0)
+        val bytes = ByteArray(size)
+        val count = bytes.usePinned { fread(it.addressOf(0), 1u, size.convert(), file) }
+        return bytes.copyOf(count.toInt())
+    } finally {
+        fclose(file)
     }
 }

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import com.pandulapeter.campfire.presentation.ui.platform.exits.ExitIntake
+import com.pandulapeter.campfire.presentation.ui.platform.exits.NotedException
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -22,13 +24,15 @@ import java.io.PrintStream
  * to the default handler too, and an exception a coroutine lets through (viewModelScope has no handler of its own) ends up
  * there as well. The handler that was there before is still called after the exception is written down, which on
  * Android is what ends the process and reports the crash. Such an exception also leaves `campfire.crash` beside the log,
- * see [hasPendingCrashReport].
+ * see [isCrashReportPending].
  *
  * Called once, as early as the shell can: the desktop's process that owns the data directory only, after the
  * single-instance check, since a second process that hands its files over and exits would otherwise rotate the running
  * one's log from under it.
+ *
+ * @param processId This process's own, which tells the system's record of a crash from another's, see [exitIntake].
  */
-fun installProcessLog(directory: File) {
+fun installProcessLog(directory: File, processId: Long) {
     val originalOut = System.out
     val originalErr = System.err
     try {
@@ -49,13 +53,15 @@ fun installProcessLog(directory: File) {
     }
     val marker = File(directory, CRASH_MARKER_NAME)
     crashMarker = marker
-    isCrashPending = marker.exists()
+    pendingCrashReport.value = marker.exists()
+    exitIntake = exitIntakeOf(directory = directory, marker = marker, processId = processId)
     errorNote = File(directory, ERROR_NOTE_NAME)
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
         ProcessErrorWatch.onUncaughtError()
         try {
             marker.createNewFile()
+            marker.writeText(NotedException(processId = processId, time = System.currentTimeMillis()).encoded())
             System.err.println("Uncaught exception on ${thread.name}")
             throwable.printStackTrace(System.err)
         } catch (_: Throwable) {
@@ -73,13 +79,40 @@ private var installedWriter: ProcessLogWriter? = null
 
 private var crashMarker: File? = null
 
+/** Null until the log is installed, and where the notes could not be read. */
 @Volatile
-private var isCrashPending = false
+internal var exitIntake: ExitIntake? = null
+    private set
 
-actual fun hasPendingCrashReport() = isCrashPending
+/** The marker is emptied once its exception is in the notes, or an unanswered offer would note it again at every start. */
+private fun exitIntakeOf(directory: File, marker: File, processId: Long): ExitIntake? = try {
+    val notes = File(directory, EXIT_NOTES_NAME)
+    val exception = if (marker.exists()) NotedException.decoded(marker.readText()) else null
+    ExitIntake(
+        storedNotes = if (notes.exists()) notes.readText() else null,
+        exception = exception,
+        processId = processId,
+        save = { text ->
+            try {
+                notes.writeText(text)
+                true
+            } catch (failure: IOException) {
+                println("Could not write the notes of the system's records: ${failure.message}")
+                false
+            }
+        },
+        write = ::println,
+        onCrash = {
+            marker.createNewFile()
+            pendingCrashReport.value = true
+        },
+    ).also { if (exception != null) marker.writeText("") }
+} catch (exception: Exception) {
+    println("Could not read the notes of the system's records: ${exception.message}")
+    null
+}
 
-actual fun forgetPendingCrashReport() {
-    isCrashPending = false
+internal actual fun forgetCrashMarker() {
     try {
         crashMarker?.delete()
     } catch (exception: Exception) {
@@ -88,6 +121,8 @@ actual fun forgetPendingCrashReport() {
 }
 
 private const val CRASH_MARKER_NAME = "campfire.crash"
+
+private const val EXIT_NOTES_NAME = "campfire.exits"
 
 private var errorNote: File? = null
 

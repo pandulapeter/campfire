@@ -110,3 +110,8 @@ reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes 
   whose uncaught errors are mostly not the app's and do not end it. One seen while the editor is open on a reopened draft
   leaves `campfire.editor-error` too (`ProcessErrorWatch`; on the web a `localStorage` key, an extension's error counted
   for the app's, which only makes the next start ask).
+- **The system's own records** (`exits`) of ends that were no exception are read on the device at a start and written into
+  the log, never sent: Android's exit reasons, iOS's MetricKit, the desktop JVM's fatal error file. Only a crash, a
+  freeze (on iOS a hang of 5 seconds), or a kill for memory in front of the user is offered as `campfire.crash` is; an
+  exception's own record never asks again, however late it comes. What a record holds of the system's log, the
+  environment, or the user's region is left out. iOS says nothing of a kill for memory.

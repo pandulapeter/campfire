@@ -39,9 +39,7 @@ private var installedWriter: ProcessLogWriter? = null
 
 actual fun readProcessLog(): String? = installedWriter?.read()?.decodeToString()
 
-actual fun hasPendingCrashReport() = false
-
-actual fun forgetPendingCrashReport() = Unit
+internal actual fun forgetCrashMarker() = Unit
 
 internal actual fun writeErrorNote() {
     store(ERROR_NOTE_KEY, "1")

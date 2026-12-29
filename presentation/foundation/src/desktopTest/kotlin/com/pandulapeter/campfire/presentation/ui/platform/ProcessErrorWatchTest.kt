@@ -25,7 +25,7 @@ class ProcessErrorWatchTest {
         try {
             // In place of the handler the test runner may have, which would report the error as its own.
             Thread.setDefaultUncaughtExceptionHandler { _, _ -> }
-            installProcessLog(Files.createTempDirectory("campfire-log").toFile())
+            installProcessLog(Files.createTempDirectory("campfire-log").toFile(), processId = 1)
             val seen = listOf(false, true).map { isOn ->
                 ProcessErrorWatch.isOn = isOn
                 thread { error("Nothing catches this.") }.join()

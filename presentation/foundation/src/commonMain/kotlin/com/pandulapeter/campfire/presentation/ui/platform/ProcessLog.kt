@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.platform
 
 import com.pandulapeter.campfire.data.model.library.ExportedFile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Everything the process printed lately, oldest line first, each one stamped with the time it was written at: the
@@ -23,15 +26,24 @@ import com.pandulapeter.campfire.data.model.library.ExportedFile
 expect fun readProcessLog(): String?
 
 /**
- * Whether the session before this one ended in an exception nobody caught, as the shell found it when it installed the
- * log: a crash on a phone ends the process, so the user can only be asked about it the next time. Never on the web, whose
- * uncaught errors come as often from a browser extension or a request nobody waited for as from the app, and where the
- * page goes on running after them.
+ * Whether a session before this one ended in a crash or a freeze the user has not been asked about: an exception nobody
+ * caught, which leaves a marker the shell finds when it installs the log, or a record the system kept (the `exits` package),
+ * which can come at any time after the start. A crash on a phone ends the process, so the user can only be asked about it the
+ * next time. Never on the web, whose uncaught errors come as often from a browser extension or a request nobody waited for as
+ * from the app, and where the page goes on running after them.
  */
-expect fun hasPendingCrashReport(): Boolean
+val isCrashReportPending: StateFlow<Boolean> get() = pendingCrashReport.asStateFlow()
 
-/** Forgets the crash [hasPendingCrashReport] reported, once the user has answered about it either way. */
-expect fun forgetPendingCrashReport()
+internal val pendingCrashReport = MutableStateFlow(false)
+
+/** Forgets the crash [isCrashReportPending] reported, once the user has answered about it either way. */
+fun forgetPendingCrashReport() {
+    pendingCrashReport.value = false
+    forgetCrashMarker()
+}
+
+/** Deletes the file that has a crash not answered about asked about at the next start as well. */
+internal expect fun forgetCrashMarker()
 
 /** What the log goes out as: a plain `.txt`, which is also a kind of file every browser that shares files shares. */
 const val PROCESS_LOG_FILE_NAME = "campfire-log.txt"
