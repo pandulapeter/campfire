@@ -9,10 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.search
 
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SearchHighlightTest {
 
@@ -61,5 +65,24 @@ class SearchHighlightTest {
     @Test
     fun `a query with nothing to search for marks nothing`() {
         assertNull(SearchHighlight.of(" ...", normalize))
+    }
+
+    @Test
+    fun `a letter spelled as one character is marked where it is spelled as two and the other way around`() {
+        val composing = { text: String -> text.normalizedToNfc().lowercase().filter { it.isLetterOrDigit() } }
+        listOf(HardName.HUNGARIAN to HardName.HUNGARIAN_DECOMPOSED, HardName.CYRILLIC to HardName.CYRILLIC_DECOMPOSED, HardName.KOREAN to HardName.KOREAN_DECOMPOSED).forEach { (composed, decomposed) ->
+            assertEquals(listOf(decomposed.text), assertNotNull(SearchHighlight.of(composed.text, composing)).rangesIn(decomposed.text).map(decomposed.text::substring))
+            assertEquals(listOf(composed.text), assertNotNull(SearchHighlight.of(decomposed.text, composing)).rangesIn(composed.text).map(composed.text::substring))
+        }
+    }
+
+    @Test
+    fun `any name typed is marked where it stands in any text`() = HardName.entries.forEach { typed ->
+        val highlight = SearchHighlight.of(typed.text, normalize) ?: return@forEach
+        assertEquals(typed.text.filter { it.isLetterOrDigit() }, highlight.rangesIn(typed.text).joinToString("") { typed.text.substring(it) }.filter { it.isLetterOrDigit() }, typed.name)
+        (HardName.entries.map { it.text } + HardText.entries.map { it.text }).forEach { text ->
+            val ranges = highlight.rangesIn(text)
+            assertTrue(ranges.all { it.first in text.indices && it.last in text.indices } && ranges.zipWithNext().all { (first, second) -> first.last < second.first }, "$typed in ${text.take(50)}: $ranges")
+        }
     }
 }

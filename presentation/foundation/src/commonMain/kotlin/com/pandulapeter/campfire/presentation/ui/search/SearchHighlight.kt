@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.search
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
+
 /**
  * What a search is for, as the texts it found are marked with it ([rangesIn]): folded the way the search itself
  * compares, so that `acdc` marks `AC/DC` and `ete` marks `Été`.
@@ -43,15 +45,21 @@ class SearchHighlight private constructor(
         return if (found.size == words.size) ranges else emptyList()
     }
 
-    /** A text folded a character at a time, so that every folded one is known by the character it came from. */
-    private inner class FoldedText(private val text: String) {
-        private val origins = mutableListOf<Int>()
+    /**
+     * A text folded a letter at a time, so that every folded one is known by the letter it came from: with its marks, since
+     * й spelled as two characters is folded as the one it is, and what is marked never ends between a letter and its marks.
+     */
+    private inner class FoldedText(text: String) {
+        private val origins = mutableListOf<IntRange>()
         private val folded = buildString {
-            text.forEachIndexed { index, character ->
-                normalize(character.toString()).forEach {
+            var start = 0
+            while (start < text.length) {
+                val end = Graphemes.clusterEnd(text, start)
+                normalize(text.substring(start, end)).forEach {
                     append(it)
-                    origins += index
+                    origins += start until end
                 }
+                start = end
             }
         }
 
@@ -59,18 +67,14 @@ class SearchHighlight private constructor(
             var start = folded.indexOf(part)
             while (start >= 0) {
                 val end = start + part.length
-                var last = origins[end - 1]
-                // The marks written on the last letter, which the folding drops, are a part of it.
-                while (last < text.lastIndex && text[last + 1].category in MARKS) last++
-                add(origins[start]..last)
+                // Two places may be in one letter, a conjunct of the same consonant twice.
+                if (isEmpty() || last().last < origins[start].first) add(origins[start].first..origins[end - 1].last)
                 start = folded.indexOf(part, startIndex = end)
             }
         }
     }
 
     companion object {
-        private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
-
         /**
          * The highlight of what was typed, null where it folds to nothing, which searches nothing.
          *

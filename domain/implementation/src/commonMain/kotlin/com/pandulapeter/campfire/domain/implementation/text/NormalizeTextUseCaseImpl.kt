@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.domain.implementation.text
 
 import com.pandulapeter.campfire.domain.api.text.NormalizeTextUseCase
 import com.pandulapeter.campfire.data.model.library.isCombiningMark
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.library.withoutAccent
 import org.koin.core.annotation.Factory
 
@@ -24,7 +25,10 @@ internal class NormalizeTextUseCaseImpl : NormalizeTextUseCase {
      * scripts are folded from [ScriptFolding]'s table, which file names do not share.
      */
     override fun invoke(text: String): String {
-        val lowercase = text.trim().lowercase()
+        // Composed first, as a file name is (`LibraryFiles.normalizedName`): й typed on a phone and as a Mac's file names
+        // spell it is one letter, and only a composed one can be told from a letter that carries a mark to drop.
+        val composed = if (text.any { it >= FIRST_COMBINING_MARK }) text.normalizedToNfc() else text
+        val lowercase = composed.trim().lowercase()
         var builder: StringBuilder? = null
         for (index in lowercase.indices) {
             val character = lowercase[index]
@@ -42,5 +46,10 @@ internal class NormalizeTextUseCaseImpl : NormalizeTextUseCase {
             }
         }
         return builder?.toString() ?: lowercase
+    }
+
+    private companion object {
+        /** Below it nothing composes with what stands before it, which is every text of the Latin languages. */
+        const val FIRST_COMBINING_MARK = '\u0300'
     }
 }

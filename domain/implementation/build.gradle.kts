@@ -23,6 +23,9 @@ kotlin {
             implementation(project(":libs:chord-sheet"))
             implementation(libs.kotlin.coroutines)
         }
+        commonTest.dependencies {
+            implementation(project(":libs:testing"))
+        }
         // PageCorpusTest reads the page corpus's labelled pages.
         named("desktopTest").dependencies {
             implementation(libs.kotlin.serialization.json)

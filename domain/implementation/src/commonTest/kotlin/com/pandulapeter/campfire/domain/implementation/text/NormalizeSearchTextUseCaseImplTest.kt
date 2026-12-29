@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.text
 
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
+import com.pandulapeter.campfire.testing.HardName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -64,5 +66,21 @@ internal class NormalizeSearchTextUseCaseImplTest {
     @Test
     fun `text with nothing searchable is empty`() {
         assertEquals("", normalizeSearchText(" ... "))
+    }
+
+    @Test
+    fun `a name is found by itself typed in any case and in either Unicode form`() {
+        HardName.entries.forEach { name ->
+            val folded = normalizeSearchText(name.text)
+            // A capital that is two letters (`ﬁ` is `FI`) does not say which one it was.
+            val capitals = name.text.uppercase().takeIf { it.length == name.text.length } ?: name.text
+            listOf(name.text.normalizedToNfc(), capitals, name.text.lowercase()).forEach { typed ->
+                assertEquals(folded, normalizeSearchText(typed), "$name typed as \"$typed\"")
+            }
+            assertEquals(folded, normalizeSearchText(folded), name.name)
+        }
+        listOf(HardName.HUNGARIAN to HardName.HUNGARIAN_DECOMPOSED, HardName.CYRILLIC to HardName.CYRILLIC_DECOMPOSED, HardName.KOREAN to HardName.KOREAN_DECOMPOSED).forEach { (composed, decomposed) ->
+            assertEquals(normalizeSearchText(composed.text), normalizeSearchText(decomposed.text), composed.name)
+        }
     }
 }
