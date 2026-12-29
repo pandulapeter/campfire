@@ -137,7 +137,8 @@ internal fun OnboardingBottomBar(
                 transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
                 contentAlignment = Alignment.CenterStart,
             ) { canGoBack ->
-                if (canGoBack) TextButton(onClick = onBack) { FooterLabel(backLabel) }
+                // A second tap can meet the button fading out on the first page, where a back leaves the onboarding for good.
+                if (canGoBack) TextButton(onClick = { if (previousOnboardingStep(currentStep, steps) != null) onBack() }) { FooterLabel(backLabel) }
             }
         }.single().measure(looseConstraints.copy(maxWidth = startSlotWidth))
         val end = subcompose(FooterSlot.END) {
