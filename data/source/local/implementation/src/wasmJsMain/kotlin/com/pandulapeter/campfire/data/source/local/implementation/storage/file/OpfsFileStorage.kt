@@ -225,6 +225,7 @@ internal class OpfsFileStorage(private val rootSegments: List<String>) : FileSto
      * the directory play it back, rather than the next start of the app.
      */
     private suspend fun write(directory: StorageDirectory, name: String, write: (directoryHandle: JsAny) -> Promise<JsAny?>) {
+        requireValidFileName(name)
         try {
             failingAsStorage(name) { write(directoryHandle(directory)).await() }
         } catch (exception: LibraryStorageException) {

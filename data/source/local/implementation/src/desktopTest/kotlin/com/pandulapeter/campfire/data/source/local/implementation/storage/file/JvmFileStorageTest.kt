@@ -86,6 +86,7 @@ class JvmFileStorageTest {
 
         assertEquals(setOf("_con.cho", "__con.cho"), root.resolve("library/songs").list()?.toSet())
         assertEquals(listOf("_con.cho", "con.cho"), storage.list(StorageDirectory.SONGS).map { it.name })
+        assertEquals(setOf("_con.cho", "con.cho"), storage.listNames(StorageDirectory.SONGS).toSet())
         assertEquals("content", storage.readText(StorageDirectory.SONGS, "con.cho"))
         assertEquals("other", storage.readText(StorageDirectory.SONGS, "_con.cho"))
     }

@@ -159,7 +159,7 @@ internal class JvmFileStorage(
 
     override suspend fun listNames(directory: StorageDirectory) = withContext(Dispatchers.IO) {
         val directoryFile = directoryFile(directory)
-        directoryFile.list()?.toList() ?: if (directoryFile.isDirectory) throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".") else emptyList()
+        directoryFile.list()?.map { it.toLibraryName() } ?: if (directoryFile.isDirectory) throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".") else emptyList()
     }
 
     override suspend fun info(directory: StorageDirectory, name: String) = withContext(Dispatchers.IO) {
