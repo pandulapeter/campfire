@@ -172,10 +172,11 @@ private fun FieldMargins(
         problems = problems,
         layout = { textLayout.getResult() },
     )
+    NameHoveredProblem(hover = problemHover, problems = problems, layout = { textLayout.getResult() })
     Box(
         modifier = Modifier
             .absolutePadding(left = left, right = right, bottom = bottom)
-            .problemHover(hover = problemHover, problems = problems, layout = { textLayout.getResult() })
+            .problemHover(problemHover)
             .heardHighlights(heard = heard, layout = { textLayout.getResult() })
             .then(letters),
         propagateMinConstraints = true,

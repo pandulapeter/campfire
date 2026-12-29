@@ -12,9 +12,12 @@ package com.pandulapeter.campfire.presentation.ui.chordProField
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.geometry.Offset
@@ -36,6 +39,8 @@ import kotlin.math.roundToInt
  * which is a finger's way to the same reason: the mouse's wins while both are there.
  */
 internal class ProblemHover {
+    /** Where a mouse with no button held lies over the text, in the text layout's pixels. */
+    var mouse by mutableStateOf<Offset?>(null)
     var hovered by mutableStateOf<HoveredProblem?>(null)
     var atCaret by mutableStateOf<HoveredProblem?>(null)
 }
@@ -48,25 +53,39 @@ internal data class HoveredProblem(
 
 /**
  * Follows a mouse over the text, on the main pass and never consuming, so that the field still places the caret and
- * selects under it: [hover] names the problem under the pointer while no button is held, nothing once one is pressed or
- * the pointer leaves. Placed where its coordinates are the text layout's, inside the field's margins. A finger never
+ * selects under it: [hover] knows its place while no button is held, and none once one is pressed or the pointer leaves
+ * ([NameHoveredProblem]). Placed where its coordinates are the text layout's, inside the field's margins. A finger never
  * hovers: on a touch screen the reason is shown where the caret is placed instead (`followCaretProblem`).
  */
-internal fun Modifier.problemHover(
-    hover: ProblemHover,
-    problems: () -> List<FieldProblem>,
-    layout: () -> TextLayoutResult?,
-) = pointerInput(hover) {
+internal fun Modifier.problemHover(hover: ProblemHover) = pointerInput(hover) {
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Main)
             val change = event.changes.firstOrNull() ?: continue
             if (change.type != PointerType.Mouse) continue
-            hover.hovered = when (event.type) {
-                PointerEventType.Enter, PointerEventType.Move ->
-                    if (event.buttons.areAnyPressed) null else layout()?.let { problemAt(change.position, it, problems()) }
+            hover.mouse = when (event.type) {
+                PointerEventType.Enter, PointerEventType.Move -> change.position.takeUnless { event.buttons.areAnyPressed }
                 else -> null
             }
+        }
+    }
+}
+
+/**
+ * Names the problem under the mouse in [hover] (its `hovered`), as the mouse moves and as the [problems] change under one
+ * lying still: they are found a moment after the text is opened or typed in.
+ */
+@Composable
+internal fun NameHoveredProblem(
+    hover: ProblemHover,
+    problems: () -> List<FieldProblem>,
+    layout: () -> TextLayoutResult?,
+) {
+    val currentProblems by rememberUpdatedState(problems)
+    val currentLayout by rememberUpdatedState(layout)
+    LaunchedEffect(hover) {
+        snapshotFlow { hover.mouse?.let { it to currentProblems() } }.collect { resting ->
+            hover.hovered = resting?.let { (position, found) -> currentLayout()?.let { problemAt(position, it, found) } }
         }
     }
 }
