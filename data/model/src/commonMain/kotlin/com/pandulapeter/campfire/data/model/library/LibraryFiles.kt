@@ -301,7 +301,7 @@ object LibraryFiles {
 
     /**
      * [base] reduced to what every file system, shell and cloud service agrees about: lowercase unaccented words
-     * joined with underscores, capped at [MAX_NAME_LENGTH] and never empty. The extension is the caller's to add.
+     * joined with underscores, capped at [MAX_NAME_BYTES] and never empty. The extension is the caller's to add.
      *
      * Every name the app writes is built this way, which is why the rule is vocabulary rather than any one caller's
      * own business. It is the name a file leaves the app under, where whatever is on the other side reads it instead
