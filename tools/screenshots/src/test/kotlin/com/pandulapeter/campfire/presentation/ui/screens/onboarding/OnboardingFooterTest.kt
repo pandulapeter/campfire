@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_progress
 import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
+import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
 import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.openOnboardingLastPage
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,13 +44,27 @@ internal class OnboardingFooterTest {
             listOf(1f, 1.3f, 2f).forEach { textScale ->
                 runAppTest(isFirstRun = true, appearance = TestAppearance(language = language, textScale = textScale)) {
                     val case = "${language.id} at $textScale"
-                    assertFooter(case, string(Res.string.onboarding_skip), string(Res.string.onboarding_next))
+                    assertSkip(case)
+                    tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
+                    assertFooter(case, string(Res.string.back), string(Res.string.onboarding_next))
                     openOnboardingLastPage()
                     val startPlaying = assertFooter(case, string(Res.string.back), string(Res.string.onboarding_start_playing))
                     assertTrue(startPlaying.right <= TestWindow.PHONE.width.value, "$case: Start playing ($startPlaying) runs off the window.")
                 }
             }
         }
+    }
+
+    /** Checks the way out in the corner: its label whole, inside the window, and clear of the page's title. */
+    private fun AppTestScope.assertSkip(case: String) {
+        val skip = string(Res.string.onboarding_skip)
+        val layout = textLayout(hasText(skip) and hasAnyAncestor(hasClickAction()))
+        assertEquals(1, layout.lineCount, "$case: \"$skip\" is broken onto ${layout.lineCount} lines.")
+        assertTrue(layout.isWhole, "$case: \"$skip\" is cut short.")
+        val button = onNode(hasText(skip) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(button.left >= 0f && button.right <= TestWindow.PHONE.width.value, "$case: \"$skip\" ($button) runs off the window.")
+        val title = onNode(hasText(string(Res.string.onboarding_welcome_title))).fetchSemanticsNode().boundsInRoot
+        assertTrue(button.bottom <= title.top, "$case: \"$skip\" ($button) is over the title ($title).")
     }
 
     /** Checks the footer's two buttons, labelled [startLabel] and [endLabel], and the dots between them; returns the end button's bounds. */

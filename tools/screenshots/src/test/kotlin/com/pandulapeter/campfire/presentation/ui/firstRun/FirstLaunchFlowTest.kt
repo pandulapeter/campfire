@@ -9,11 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.firstRun
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -28,11 +25,11 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chord_names_title
 import com.pandulapeter.campfire.presentation.resources.confirm
 import com.pandulapeter.campfire.presentation.resources.delete
-import com.pandulapeter.campfire.presentation.resources.metronome
+import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
-import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.song_layout_title
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song
@@ -55,11 +52,11 @@ internal class FirstLaunchFlowTest {
     @Test
     fun `a first launch finished with its answers keeps them, and a demo song deleted, across every start`() = runAppTest(isFirstRun = true) {
         waitForLibrary { libraryFiles() == DEMO_LIBRARY }
-        // Welcome, Look, and Instrument always show; the pager builds the next page ahead, so the Features page's title
-        // exists before it is on screen and cannot tell when to stop.
-        repeat(3) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
-        tap(hasText(string(Res.string.metronome)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
-        waitForLibrary { preferencesOrNull()?.get("isMetronomeEnabled")?.jsonPrimitive?.boolean == false }
+        // Welcome and Instrument always show; the pager builds the next page ahead, so the Chords page's title exists
+        // before it is on screen and cannot tell when to stop.
+        repeat(2) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
+        tap(hasText(string(Res.string.settings_chord_backgrounds)) and isToggleable())
+        waitForLibrary { preferencesOrNull()?.get("areChordBackgroundsShown")?.jsonPrimitive?.boolean == true }
 
         restart()
         onNodeWithText(string(Res.string.onboarding_welcome_title)).assertExists()
@@ -81,8 +78,8 @@ internal class FirstLaunchFlowTest {
         onNodeWithText(string(Res.string.whats_new_title, System.getProperty("campfire.screenshots.versionName"))).assertDoesNotExist()
         onNodeWithText(HOME_TITLE, substring = true).assertDoesNotExist()
         assertTrue("songs/$HOME_ON_THE_RANGE" !in libraryFiles())
-        openSettingsCategory(string(Res.string.settings_features))
-        onNode(hasText(string(Res.string.metronome)) and isToggleable()).performScrollTo().assertIsOff()
+        openSettingsCategory(string(Res.string.preferences_page_song))
+        onNode(hasText(string(Res.string.settings_chord_backgrounds)) and isToggleable()).performScrollTo().assertIsOn()
     }
 
     private fun AppTestScope.awaitSongs(title: String) {

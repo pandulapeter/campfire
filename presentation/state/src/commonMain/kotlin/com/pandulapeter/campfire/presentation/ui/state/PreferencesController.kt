@@ -145,8 +145,8 @@ class PreferencesController(
     fun setChordLibraryEnabled(value: Boolean) = changeUserPreferences { copy(isChordLibraryEnabled = value) }
 
     /**
-     * The onboarding's chords card, which stands for the chord diagrams and the Chords tab too; one write, so no change
-     * is lost.
+     * The onboarding's "I only sing", which stands for the chord diagrams and the Chords tab too; one write, so no
+     * change is lost.
      */
     fun setChordsWithDiagramsEnabled(value: Boolean) = changeUserPreferences {
         copy(areChordsEnabled = value, areChordDiagramsEnabled = value, isChordLibraryEnabled = value)
@@ -212,8 +212,6 @@ class PreferencesController(
     fun setDockTunerEnabled(value: Boolean) = changeUserPreferences { copy(isDockTunerEnabled = value) }
 
     /** The onboarding's scales card, which stands for the scale suggestions too; one write, so neither change is lost. */
-    fun setScalesWithSuggestionsEnabled(value: Boolean) = changeUserPreferences { copy(areScalesEnabled = value, areScaleSuggestionsEnabled = value) }
-
     /**
      * Folds or unfolds one section of a song (or one tab or grid inside it, or its Chords or Scales section), [key] being the name the song details
      * screen gives it. One set per song, wherever it is opened from, and kept in the preferences rather than in a

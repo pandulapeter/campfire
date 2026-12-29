@@ -23,10 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_campfire
 import com.pandulapeter.campfire.presentation.resources.ic_cloud
-import com.pandulapeter.campfire.presentation.resources.ic_palette
 import com.pandulapeter.campfire.presentation.resources.ic_scale_notes
 import com.pandulapeter.campfire.presentation.resources.ic_songs
-import com.pandulapeter.campfire.presentation.resources.ic_toggle_on
 import com.pandulapeter.campfire.presentation.resources.ic_tuner
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import org.jetbrains.compose.resources.DrawableResource
@@ -119,9 +117,7 @@ private fun lerp(start: Float, stop: Float, fraction: Float) = start + (stop - s
 private val OnboardingStep.markIcon
     get() = when (this) {
         OnboardingStep.WELCOME -> Res.drawable.ic_campfire
-        OnboardingStep.LOOK -> Res.drawable.ic_palette
         OnboardingStep.INSTRUMENT -> Res.drawable.ic_tuner
-        OnboardingStep.FEATURES -> Res.drawable.ic_toggle_on
         OnboardingStep.CHORDS -> Res.drawable.ic_songs
         OnboardingStep.NOTATION -> Res.drawable.ic_scale_notes
         OnboardingStep.SYNC -> Res.drawable.ic_cloud

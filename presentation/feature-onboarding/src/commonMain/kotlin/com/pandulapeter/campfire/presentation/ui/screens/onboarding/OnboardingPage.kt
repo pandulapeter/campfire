@@ -57,7 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
  * and the answers move as two layers ([onboardingHeaderMotion], [onboardingAnswersMotion]).
  *
  * @param markModifier Goes on the empty place kept for the mark, which is how the screen learns where to draw it.
- * @param isCompact Collapses the mark's place away, in a window too short to give a decoration the room the answers need
+ * @param isCompact Collapses the mark's place away and tightens the gaps, in a window too short to give a decoration the room the answers need
  *   ([ONBOARDING_MARK_MIN_HEIGHT]).
  * @param preview What the answers change, between the question and them. It turns with the question, whose layer is never
  *   scaled, since what is drawn over its place in a turn follows where that is ([OnboardingPreviewLayer]).
@@ -78,8 +78,8 @@ internal fun OnboardingPage(
     ) {
         val isRoomy = maxHeight >= ONBOARDING_ROOMY_MIN_HEIGHT
         val sideMargin = onboardingSideMargin(maxWidth)
-        val gap by animateDpAsState(if (isRoomy) ROOMY_GAP else GAP, tween(ONBOARDING_MARK_RESIZE_MILLIS))
-        val headerGap by animateDpAsState(if (isRoomy) ROOMY_HEADER_GAP else HEADER_GAP, tween(ONBOARDING_MARK_RESIZE_MILLIS))
+        val gap by animateDpAsState(if (isCompact) COMPACT_GAP else if (isRoomy) ROOMY_GAP else GAP, tween(ONBOARDING_MARK_RESIZE_MILLIS))
+        val headerGap by animateDpAsState(if (isCompact) COMPACT_HEADER_GAP else if (isRoomy) ROOMY_HEADER_GAP else HEADER_GAP, tween(ONBOARDING_MARK_RESIZE_MILLIS))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -172,7 +172,9 @@ internal val LocalOnboardingPageFooter = compositionLocalOf<@Composable () -> Un
  */
 internal val LocalOnboardingPageScrollState = staticCompositionLocalOf<ScrollState?> { null }
 
+private val COMPACT_GAP = 12.dp
 private val GAP = 16.dp
 private val ROOMY_GAP = 24.dp
+private val COMPACT_HEADER_GAP = 8.dp
 private val HEADER_GAP = 12.dp
 private val ROOMY_HEADER_GAP = 16.dp

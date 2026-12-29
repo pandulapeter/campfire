@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -65,7 +64,6 @@ internal fun FormatChoice(
                 title = formatTitle(option, kind),
                 description = formatDescription(option, kind),
                 isSelected = option == format,
-                role = Role.RadioButton,
                 onClick = { onSelected(option) },
             )
         }

@@ -19,8 +19,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_chords_title
-import com.pandulapeter.campfire.presentation.resources.onboarding_features_title
-import com.pandulapeter.campfire.presentation.resources.onboarding_look_title
+import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_notation_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
@@ -43,17 +42,17 @@ internal class OnboardingArrowKeysFlowTest {
         press(Key.DirectionLeft)
         waitForPage(Res.string.onboarding_welcome_title)
         press(Key.DirectionRight)
-        waitForPage(Res.string.onboarding_look_title)
+        waitForPage(Res.string.onboarding_instrument_title)
         press(Key.DirectionLeft)
         waitForPage(Res.string.onboarding_welcome_title)
         // An answer picked holds the focus, on a page the arrows then turn away from.
-        repeat(4) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
+        repeat(2) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
         waitForPage(Res.string.onboarding_chords_title)
         tap(hasText(string(Res.string.settings_show_chords_inline)) and isToggleable())
         press(Key.DirectionRight)
         waitForPage(Res.string.onboarding_notation_title)
         repeat(2) { press(Key.DirectionLeft) }
-        waitForPage(Res.string.onboarding_features_title)
+        waitForPage(Res.string.onboarding_instrument_title)
         repeat(9) { press(Key.DirectionRight) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.onboarding_start_playing)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     }

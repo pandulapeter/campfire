@@ -24,7 +24,7 @@ class OnboardingStepTest {
     )
 
     @Test
-    fun `every step is shown with every feature on and Dropbox available`() {
+    fun `every step is shown with the chords on and Dropbox available`() {
         assertEquals(OnboardingStep.entries, steps())
     }
 
@@ -34,13 +34,11 @@ class OnboardingStepTest {
     }
 
     @Test
-    fun `the instrument is asked before the features and without the chords neither their look nor their notation is asked`() {
+    fun `without the chords neither their look nor their notation is asked`() {
         assertEquals(
             listOf(
                 OnboardingStep.WELCOME,
-                OnboardingStep.LOOK,
                 OnboardingStep.INSTRUMENT,
-                OnboardingStep.FEATURES,
                 OnboardingStep.SYNC,
             ),
             steps(areChordsEnabled = false),
@@ -50,8 +48,8 @@ class OnboardingStepTest {
     @Test
     fun `the next and the previous step skip the ones that are not shown`() {
         val steps = steps(areChordsEnabled = false)
-        assertEquals(OnboardingStep.SYNC, nextOnboardingStep(OnboardingStep.FEATURES, steps))
-        assertEquals(OnboardingStep.FEATURES, previousOnboardingStep(OnboardingStep.SYNC, steps))
+        assertEquals(OnboardingStep.SYNC, nextOnboardingStep(OnboardingStep.INSTRUMENT, steps))
+        assertEquals(OnboardingStep.INSTRUMENT, previousOnboardingStep(OnboardingStep.SYNC, steps))
         assertNull(nextOnboardingStep(OnboardingStep.SYNC, steps))
         assertNull(previousOnboardingStep(OnboardingStep.WELCOME, steps))
     }
@@ -60,6 +58,6 @@ class OnboardingStepTest {
     fun `a step that is no longer shown still leads on and back`() {
         val steps = steps(areChordsEnabled = false)
         assertEquals(OnboardingStep.SYNC, nextOnboardingStep(OnboardingStep.NOTATION, steps))
-        assertEquals(OnboardingStep.FEATURES, previousOnboardingStep(OnboardingStep.NOTATION, steps))
+        assertEquals(OnboardingStep.INSTRUMENT, previousOnboardingStep(OnboardingStep.NOTATION, steps))
     }
 }

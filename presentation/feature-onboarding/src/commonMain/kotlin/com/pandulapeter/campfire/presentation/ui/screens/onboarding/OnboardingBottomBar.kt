@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,10 +41,8 @@ import androidx.compose.ui.util.lerp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
-import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
-import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
@@ -60,18 +57,14 @@ import kotlinx.coroutines.launch
  * what every page is finished with, and as wide as it is, so that the buttons stay near the content on a wide window;
  * [sideMargin] is the pages' own ([onboardingSideMargin]), so its edges line up with theirs.
  *
- * On the first page, which has nothing to go back to, Back's place holds the way out of the whole onboarding instead
- * ([onClose]): Skip on a first run, Close where it was opened from Settings. It is a tonal pill rather than a text
- * button, so that it reads as a choice of its own rather than as a step of the pages, and the two crossfade into each
- * other as the first page is left or come back to, in one slot, so that the dots and Next never move.
- *
- * Each slot is as wide as the widest of the buttons it can hold on any page, measured from all of them rather than from
- * the one on screen, so that the dots do not move as one label crossfades into another. The dots are centered between
- * the slots where both fit, and moved toward the narrower one where they do not ([onboardingDotsStart]). Where the slots
- * and the widest the dots can be cannot share the line at all (large text, a longer language), the dots go to a line of
- * their own above the buttons ([onboardingFooterIsStacked]), so that no label is ever broken, and travel between the
- * two when the window or the text size changes across the threshold. Slots that do not fit beside each other either share the
- * line ([onboardingSlotWidths]), their labels made smaller.
+ * Back's place stays empty on the first page, so that the dots and Next never move. Each slot is as wide as the widest
+ * of the buttons it can hold on any page, measured from all of them rather than from the one on screen, so that the
+ * dots do not move as one label crossfades into another. The dots are centered between the slots where both fit, and
+ * moved toward the narrower one where they do not ([onboardingDotsStart]). Where the slots and the widest the dots can
+ * be cannot share the line at all (large text, a longer language), the dots go to a line of their own above the buttons
+ * ([onboardingFooterIsStacked]), so that no label is ever broken, and travel between the two when the window or the
+ * text size changes across the threshold. Slots that do not fit beside each other either share the line
+ * ([onboardingSlotWidths]), their labels made smaller.
  */
 @Composable
 internal fun OnboardingBottomBar(
@@ -84,11 +77,9 @@ internal fun OnboardingBottomBar(
     isImportWaiting: Boolean,
     sideMargin: Dp,
     onBack: () -> Unit,
-    onClose: () -> Unit,
     onNext: () -> Unit,
 ) {
     val backLabel = stringResource(Res.string.back)
-    val closeLabel = stringResource(if (isOpenedFromSettings) Res.string.close else Res.string.onboarding_skip)
     val nextLabel = stringResource(Res.string.onboarding_next)
     val lastLabel = stringResource(
         when {
@@ -111,8 +102,7 @@ internal fun OnboardingBottomBar(
         // Measured and never placed, so they are neither drawn nor touched; their semantics are cleared all the same.
         val startAskedWidth = subcompose(FooterSlot.START_CANDIDATES) {
             TextButton(onClick = {}, modifier = Modifier.clearAndSetSemantics {}) { Text(backLabel) }
-            FilledTonalButton(onClick = {}, modifier = Modifier.clearAndSetSemantics {}, contentPadding = FOOTER_BUTTON_PADDING) { Text(closeLabel) }
-        }.maxOf { it.measure(looseConstraints).width }
+        }.single().measure(looseConstraints).width
         val endAskedWidth = subcompose(FooterSlot.END_CANDIDATES) {
             Button(onClick = {}, modifier = Modifier.clearAndSetSemantics {}, contentPadding = FOOTER_BUTTON_PADDING) { Text(nextLabel) }
             Button(onClick = {}, modifier = Modifier.clearAndSetSemantics {}, contentPadding = FOOTER_BUTTON_PADDING) { Text(lastLabel) }
@@ -147,11 +137,7 @@ internal fun OnboardingBottomBar(
                 transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
                 contentAlignment = Alignment.CenterStart,
             ) { canGoBack ->
-                if (canGoBack) {
-                    TextButton(onClick = onBack) { FooterLabel(backLabel) }
-                } else {
-                    FilledTonalButton(onClick = onClose, contentPadding = FOOTER_BUTTON_PADDING) { FooterLabel(closeLabel) }
-                }
+                if (canGoBack) TextButton(onClick = onBack) { FooterLabel(backLabel) }
             }
         }.single().measure(looseConstraints.copy(maxWidth = startSlotWidth))
         val end = subcompose(FooterSlot.END) {

@@ -13,26 +13,22 @@ import kotlinx.serialization.Serializable
 
 /**
  * The pages of the onboarding, in the order they are shown. Each asks one thing, and the answers to the earlier ones
- * decide whether the later ones are asked at all ([onboardingSteps]). The features come before everything that depends
- * on them. The welcome and the look are two pages rather than one, so that neither is a page too long for a window
- * while the next is a page with almost nothing on it. Serializable because the page is saved with the back stack, see
- * `Navigator.onboardingStep`.
+ * decide whether the later ones are asked at all ([onboardingSteps]). Serializable because the page is saved with the
+ * back stack, see `Navigator.onboardingStep`.
  */
 @Serializable
 enum class OnboardingStep {
     WELCOME,
-    LOOK,
     INSTRUMENT,
-    FEATURES,
     CHORDS,
     NOTATION,
     SYNC,
 }
 
 /**
- * The steps worth showing, given the features switched on: the chords' two pages only with the chords on, and the cloud folder only
- * where the build can connect one, since a page offering a button that does nothing is worse than no page. The
- * instrument is always asked, being asked before the features it is for. What a song card shows under its artist is
+ * The steps worth showing: the chords' two pages only with the chords on, which the instrument's page switches off for
+ * whoever only sings, and the cloud folder only where the build can connect one, since a page offering a button that does
+ * nothing is worse than no page. What a song card shows under its artist is
  * not asked: the defaults follow the features, and Settings changes it.
  */
 fun onboardingSteps(
@@ -40,7 +36,7 @@ fun onboardingSteps(
     areChordsEnabled: Boolean,
 ) = OnboardingStep.entries.filter { step ->
     when (step) {
-        OnboardingStep.WELCOME, OnboardingStep.LOOK, OnboardingStep.INSTRUMENT, OnboardingStep.FEATURES -> true
+        OnboardingStep.WELCOME, OnboardingStep.INSTRUMENT -> true
         OnboardingStep.CHORDS, OnboardingStep.NOTATION -> areChordsEnabled
         OnboardingStep.SYNC -> canConnectSync
     }

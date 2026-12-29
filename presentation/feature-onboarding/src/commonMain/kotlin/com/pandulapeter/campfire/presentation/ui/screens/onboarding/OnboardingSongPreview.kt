@@ -53,7 +53,7 @@ internal fun UserPreferences?.onboardingChordLook() = if (this == null) {
 }
 
 /**
- * The first [lineCount] lines of a song with its chords, drawn as a song page draws them, which is what the notation and
+ * Two lines of a song with its chords, drawn as a song page draws them, which is what the notation and
  * the chords' [look], and the accent color they are drawn in, are shown on as they are picked. A picture rather than
  * content, so it is left out of the semantics tree; the choices beside it say what it shows.
  */
@@ -61,10 +61,9 @@ internal fun UserPreferences?.onboardingChordLook() = if (this == null) {
 internal fun OnboardingSongPreview(
     modifier: Modifier = Modifier,
     look: OnboardingChordLook,
-    lineCount: Int = PREVIEW_LINE_COUNT,
 ) {
-    val lines = remember(look.notation, look.accidentals, lineCount) {
-        onboardingPreviewLines(look.notation.toChordNotation(), look.accidentals).take(lineCount)
+    val lines = remember(look.notation, look.accidentals) {
+        onboardingPreviewLines(look.notation.toChordNotation(), look.accidentals)
     }
     // As wide as the lines rather than the page, and centered under the question, its size animated as the chords of
     // another look make the lines longer or shorter. Its margin is half the answers' own, without which the first line
@@ -123,5 +122,3 @@ internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPr
 private const val PREVIEW_SONG = """{key: E}
 [E]Amazing [E7]grace, how [A]sweet the [E]sound
 That [E]saved a [C#m]wretch like [B]me"""
-
-private const val PREVIEW_LINE_COUNT = 2

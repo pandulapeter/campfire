@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -62,7 +61,6 @@ fun SongLayoutChoices(
             title = stringResource(if (layout == SongLayout.PAGES) Res.string.song_layout_pages else Res.string.song_layout_continuous),
             description = stringResource(if (layout == SongLayout.PAGES) Res.string.song_layout_pages_description else Res.string.song_layout_continuous_description),
             isSelected = layout == selected,
-            role = Role.RadioButton,
             onClick = { onSelected(layout) },
         )
     }

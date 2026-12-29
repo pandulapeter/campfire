@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.data.model.preferences.UiMode
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_chords_message
@@ -21,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_chord_backgroun
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline_description
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
+import com.pandulapeter.campfire.presentation.ui.components.preferences.AccentColorSetting
 
 /**
  * "How should chords look?": the two switches of Settings that decide it, under a few lines of a song redrawn with each
@@ -33,9 +36,13 @@ internal fun ChordsStep(
     markModifier: Modifier,
     previewModifier: Modifier,
     look: OnboardingChordLook,
+    uiMode: UiMode?,
+    themeColor: UserPreferences.ThemeColor?,
+    accentColor: UserPreferences.ThemeColor?,
     isCompact: Boolean,
     onChordsInlineChanged: (Boolean) -> Unit,
     onChordBackgroundsChanged: (Boolean) -> Unit,
+    onAccentColorSelected: (UserPreferences.ThemeColor) -> Unit,
 ) = OnboardingPage(
     modifier = modifier,
     markModifier = markModifier,
@@ -56,6 +63,13 @@ internal fun ChordsStep(
             description = stringResource(Res.string.settings_chord_backgrounds_description),
             isChecked = look.areChordBackgroundsShown,
             onCheckedChange = onChordBackgroundsChanged,
+        )
+        AccentColorSetting(
+            uiMode = uiMode,
+            themeColor = themeColor,
+            accentColor = accentColor,
+            shouldApplyPadding = false,
+            onSelected = onAccentColorSelected,
         )
     }
 }

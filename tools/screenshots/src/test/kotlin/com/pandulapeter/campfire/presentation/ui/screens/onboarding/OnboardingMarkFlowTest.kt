@@ -18,7 +18,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_title
+import com.pandulapeter.campfire.presentation.resources.onboarding_chords_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -51,7 +51,7 @@ internal class OnboardingMarkFlowTest {
             onRoot().performTouchInput { swipeLeft() }
             waitForIdle()
             tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
-            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onScreen(string(Res.string.onboarding_instrument_title)) }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onScreen(string(Res.string.onboarding_chords_title)) }
         }
 
     /** Whether [text] is laid out within the window, rather than on a page the pager keeps beside the one shown. */

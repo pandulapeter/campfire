@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -60,7 +59,6 @@ internal fun NotationStep(
                 modifier = itemModifier,
                 title = stringResource(title),
                 isSelected = notation == look.notation,
-                role = Role.RadioButton,
                 onClick = { onNotationSelected(notation) },
             )
         }

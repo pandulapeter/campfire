@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,14 +41,11 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * One answer of a question asked as a list of cards big enough to be hit without aiming, each saying what it is for: an
- * instrument or a sharing format of a group of which one is picked ([Role.RadioButton]), or a feature of a list of which
- * any are kept ([Role.Checkbox]). The selection is said
- * three ways at once, the container, the border and the mark at the end, so that it reads in either theme, in every one
+ * notation or a sharing format of a group of which one is picked. The selection is said three ways at once, the container, the border and the mark at the end, so that it reads in either theme, in every one
  * of the colors, and to somebody who cannot tell the container colors apart.
  *
  * @param detail A line under the [description] showing what the answer means in the case at hand (a song's own chords
  *   named that way), in the content color, since it is read as part of the answer.
- * @param icon Drawn in the content color at the start, decoration only: the title says what the card is.
  */
 @Composable
 fun ChoiceCard(
@@ -57,9 +53,7 @@ fun ChoiceCard(
     title: String,
     description: String? = null,
     detail: String? = null,
-    icon: (@Composable () -> Unit)? = null,
     isSelected: Boolean,
-    role: Role,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -70,14 +64,9 @@ fun ChoiceCard(
     // Clipped before it is made clickable, so that the ripple stays inside the rounded card rather than filling the
     // rectangle around it.
     Surface(
-        modifier = modifier.clip(MaterialTheme.shapes.large).then(
-            // A checkbox says its state as a toggle, since the web reads one that is only selected as unchecked.
-            if (role == Role.Checkbox) {
-                Modifier.toggleable(value = isSelected, role = role, onValueChange = { onClick() })
-            } else {
-                Modifier.selectable(selected = isSelected, role = role, onClick = onClick)
-            },
-        ),
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         color = containerColor,
         contentColor = contentColor,
@@ -88,7 +77,6 @@ fun ChoiceCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            icon?.invoke()
             Column(modifier = Modifier.weight(1f)) {
                 WholeWordText(
                     text = title,

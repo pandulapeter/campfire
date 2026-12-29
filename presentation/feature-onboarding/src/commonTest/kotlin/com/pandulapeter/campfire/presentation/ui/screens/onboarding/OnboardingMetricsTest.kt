@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OnboardingMetricsTest {
@@ -57,5 +58,12 @@ class OnboardingMetricsTest {
         assertTrue(margins.zipWithNext().all { (narrower, wider) -> wider >= narrower })
         assertTrue(margins[2] > 0.dp)
         assertTrue(margins[2] < margins.last())
+    }
+
+    @Test
+    fun `the way out stands beside the pages only in a window with room for both`() {
+        assertTrue(isOnboardingSkipBesidePages(1280.dp))
+        assertFalse(isOnboardingSkipBesidePages(360.dp))
+        assertFalse(isOnboardingSkipBesidePages(ONBOARDING_CONTENT_WIDTH))
     }
 }

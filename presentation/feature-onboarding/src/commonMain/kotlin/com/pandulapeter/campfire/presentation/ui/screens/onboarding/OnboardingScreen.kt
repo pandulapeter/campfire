@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.presentation.ui.navigation.nextOnboardingStep
@@ -68,9 +70,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 
 /**
- * The onboarding: a pager of the steps worth asking ([onboardingSteps], worked out from the features as they are now, so
- * the features page's answers take the page they make pointless off at once), one [OnboardingBottomBar] under all of
- * them, which also holds the way out on the first page. The page shown is
+ * The onboarding: a pager of the steps worth asking ([onboardingSteps], worked out from the preferences as they are now,
+ * so an answer takes the pages it makes pointless off at once), one [OnboardingBottomBar] under all of them, and the way
+ * out in the window's corner over them ([OnboardingSkipButton]). The page shown is
  * `Navigator.onboardingStep`, which the bar's buttons and every way back move - a back steps through the pages
  * before it leaves the screen, see `Navigator.navigateBack` - and the pager follows it. It also takes swipes, a mouse
  * drag, and a trackpad's sideways scroll, and the page they settle on becomes the step, so that the pages turn under the
@@ -87,42 +89,24 @@ fun OnboardingScreen(
     val currentStep = holders.navigator.onboardingStep
     val currentSteps by rememberUpdatedState(steps)
     val pagerState = rememberPagerState(initialPage = steps.indexOf(currentStep).coerceAtLeast(0)) { currentSteps.size }
-    val backProgress = rememberBackGestureProgress(holders.navigator)
-    // The pager follows the step, and a back gesture moves it with the finger towards the page before, inside one scroll
-    // that lasts the gesture (as the settings screen's pages do); letting go animates on from wherever it left the pages,
-    // to the page before, which the handler has just made the step, or back where it was for a cancelled gesture.
-    val pagerFollowingStep = remember { PagerFollowingStep() }
-    LaunchedEffect(pagerState) {
-        snapshotFlow { holders.navigator.onboardingStep to (backProgress() != null) }.collectLatest { (step, isGestureInProgress) ->
-            pagerFollowingStep.isMoving = true
-            try {
-                pagerState.followStep(page = currentSteps.indexOf(step).coerceAtLeast(0), isGestureInProgress = isGestureInProgress, backProgress = backProgress)
-            } finally {
-                pagerFollowingStep.isMoving = false
-            }
-        }
-    }
-    // A page settled on by a swipe becomes the step. Not one settled on while the pager is following the step, which can
-    // pass through a page on its way when a second Next or Back takes over from the first.
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { page ->
-            val step = currentSteps.getOrNull(page)
-            if (!pagerFollowingStep.isMoving && step != null && step != holders.navigator.onboardingStep) holders.navigator.showOnboardingStepIfOpen(step)
-        }
-    }
+    PagerFollowingSteps(navigator = holders.navigator, pagerState = pagerState, steps = steps)
     BoxWithConstraints(
         modifier = Modifier
             .onboardingKeyboardShortcuts(navigator = holders.navigator, dialogHost = holders.dialogHost, steps = steps)
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.contentEdges.withMinTopEdge),
     ) {
-        val isCompact = maxHeight < ONBOARDING_MARK_MIN_HEIGHT
+        // The way out stands beside the pages where the window has the room, and on a strip of its own above them elsewhere.
+        val isSkipBesidePages = isOnboardingSkipBesidePages(maxWidth)
+        val skipRoom = if (isSkipBesidePages) 0.dp else onboardingSkipRoom()
+        val topMargin by animateDpAsState(skipRoom, tween(ONBOARDING_MARK_RESIZE_MILLIS))
+        val isCompact = maxHeight - skipRoom < ONBOARDING_MARK_MIN_HEIGHT
         val sideMargin = onboardingSideMargin(maxWidth)
         val bottomMargin = onboardingBottomMargin(width = maxWidth, height = maxHeight)
         val isLast = nextOnboardingStep(currentStep, steps) == null
         val lastPageFooter = rememberOnboardingClipboardLinkFooter(holders.firstRunController)
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(top = topMargin),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Where each page keeps the mark's place, in the window's coordinates, and where the pager itself is in them,
@@ -189,9 +173,48 @@ fun OnboardingScreen(
                 isImportWaiting = importReport != null,
                 sideMargin = sideMargin,
                 onBack = holders.navigator::navigateBack,
-                onClose = holders.navigator::closeOnboarding,
                 onNext = { holders.navigator.showNextOnboardingStep(screenAfter = holders.importReportState.screenAfterOnboarding()) },
             )
+        }
+        OnboardingSkipButton(
+            modifier = Modifier.align(Alignment.TopEnd),
+            isVisible = !isLast,
+            isOpenedFromSettings = destination.isOpenedFromSettings,
+            isBesidePages = isSkipBesidePages,
+            onClose = holders.navigator::closeOnboarding,
+        )
+    }
+}
+
+/** Keeps the pager on `Navigator.onboardingStep` and the step on the page a swipe settles on, among [steps]. */
+@Composable
+private fun PagerFollowingSteps(
+    navigator: Navigator,
+    pagerState: PagerState,
+    steps: List<OnboardingStep>,
+) {
+    val currentSteps by rememberUpdatedState(steps)
+    val backProgress = rememberBackGestureProgress(navigator)
+    // The pager follows the step, and a back gesture moves it with the finger towards the page before, inside one scroll
+    // that lasts the gesture (as the settings screen's pages do); letting go animates on from wherever it left the pages,
+    // to the page before, which the handler has just made the step, or back where it was for a cancelled gesture.
+    val pagerFollowingStep = remember { PagerFollowingStep() }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { navigator.onboardingStep to (backProgress() != null) }.collectLatest { (step, isGestureInProgress) ->
+            pagerFollowingStep.isMoving = true
+            try {
+                pagerState.followStep(page = currentSteps.indexOf(step).coerceAtLeast(0), isGestureInProgress = isGestureInProgress, backProgress = backProgress)
+            } finally {
+                pagerFollowingStep.isMoving = false
+            }
+        }
+    }
+    // A page settled on by a swipe becomes the step. Not one settled on while the pager is following the step, which can
+    // pass through a page on its way when a second Next or Back takes over from the first.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            val step = currentSteps.getOrNull(page)
+            if (!pagerFollowingStep.isMoving && step != null && step != navigator.onboardingStep) navigator.showOnboardingStepIfOpen(step)
         }
     }
 }
@@ -341,12 +364,6 @@ private fun OnboardingStepPage(
     isCompact: Boolean,
 ) {
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
-    val features = OnboardingFeatures(
-        areChordsEnabled = userPreferences?.areChordsEnabled != false,
-        isMetronomeEnabled = userPreferences?.isMetronomeEnabled != false,
-        isTunerEnabled = userPreferences?.isTunerEnabled != false,
-        areScalesEnabled = userPreferences?.areScalesEnabled != false,
-    )
     val notation = userPreferences?.chordSpelling?.notation
     when (step) {
         OnboardingStep.WELCOME -> WelcomeStep(
@@ -354,21 +371,11 @@ private fun OnboardingStepPage(
             language = userPreferences?.language,
             waitingImportName = waitingImportName,
             isCompact = isCompact,
-            onLanguageClicked = { holders.dialogHost.showDialog(DialogType.AppLanguage) },
-        )
-
-        OnboardingStep.LOOK -> LookStep(
-            markModifier = markModifier,
             uiMode = userPreferences?.uiMode,
             themeColor = userPreferences?.themeColor,
-            accentColor = userPreferences?.accentColor,
-            backgroundWarmth = userPreferences?.backgroundWarmth ?: 0,
-            chordLook = userPreferences.onboardingChordLook(),
-            isCompact = isCompact,
+            onLanguageClicked = { holders.dialogHost.showDialog(DialogType.AppLanguage) },
             onUiModeSelected = holders.preferencesController::setUiMode,
             onThemeColorSelected = holders.preferencesController::setThemeColor,
-            onAccentColorSelected = holders.preferencesController::setAccentColor,
-            onBackgroundWarmthChanged = holders.preferencesController::setBackgroundWarmth,
         )
 
         OnboardingStep.INSTRUMENT -> InstrumentStep(
@@ -377,19 +384,11 @@ private fun OnboardingStepPage(
             tuning = userPreferences?.instrumentTuning,
             chordTuning = userPreferences?.chordTuning(),
             notation = (notation ?: UserPreferences.Notation.STANDARD).toChordNotation(),
+            isOnlySinging = userPreferences?.areChordsEnabled == false,
             isCompact = isCompact,
             onInstrumentClicked = { holders.dialogHost.showDialog(DialogType.Instrument) },
             onTuningClicked = { holders.dialogHost.showDialog(DialogType.Tuning) },
-        )
-
-        OnboardingStep.FEATURES -> FeaturesStep(
-            markModifier = markModifier,
-            features = features,
-            isCompact = isCompact,
-            onChordsEnabledChange = holders.preferencesController::setChordsWithDiagramsEnabled,
-            onMetronomeEnabledChange = holders.preferencesController::setMetronomeEnabled,
-            onTunerEnabledChange = holders.preferencesController::setTunerEnabled,
-            onScalesEnabledChange = holders.preferencesController::setScalesWithSuggestionsEnabled,
+            onOnlySingingChanged = { holders.preferencesController.setChordsWithDiagramsEnabled(!it) },
         )
 
         OnboardingStep.CHORDS -> ChordsStep(
@@ -399,6 +398,10 @@ private fun OnboardingStepPage(
             isCompact = isCompact,
             onChordsInlineChanged = holders.preferencesController::setChordsShownInline,
             onChordBackgroundsChanged = holders.preferencesController::setChordBackgroundsShown,
+            uiMode = userPreferences?.uiMode,
+            themeColor = userPreferences?.themeColor,
+            accentColor = userPreferences?.accentColor,
+            onAccentColorSelected = holders.preferencesController::setAccentColor,
         )
 
         OnboardingStep.NOTATION -> NotationStep(

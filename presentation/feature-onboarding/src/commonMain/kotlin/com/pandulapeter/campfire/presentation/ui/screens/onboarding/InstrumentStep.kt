@@ -10,9 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +37,9 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_message
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_strings
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_title
+import com.pandulapeter.campfire.presentation.resources.onboarding_only_sing
+import com.pandulapeter.campfire.presentation.resources.onboarding_only_sing_description
+import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.instrument.InstrumentPill
 import com.pandulapeter.campfire.presentation.ui.instrument.model.tuningStringsLabel
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
@@ -46,6 +52,9 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  *
  * Under them the answer is shown on what it changes: a few chords drawn for it in [chordTuning], where it has diagrams,
  * and the open strings the tuner will listen for, where it has a tuning, crossfading as either is picked again.
+ *
+ * Whoever only sings says so under them ([isOnlySinging]): that is the chords switched off, no preference of its own and
+ * no instrument of the list, which the tools pick from too. The instrument folds away meanwhile and is kept.
  */
 @Composable
 internal fun InstrumentStep(
@@ -55,9 +64,11 @@ internal fun InstrumentStep(
     tuning: InstrumentTuning?,
     chordTuning: ChordTuning?,
     notation: ChordNotation,
+    isOnlySinging: Boolean,
     isCompact: Boolean,
     onInstrumentClicked: () -> Unit,
     onTuningClicked: () -> Unit,
+    onOnlySingingChanged: (Boolean) -> Unit,
 ) = OnboardingPage(
     modifier = modifier,
     markModifier = markModifier,
@@ -65,23 +76,43 @@ internal fun InstrumentStep(
     message = stringResource(Res.string.onboarding_instrument_message),
     isCompact = isCompact,
 ) {
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        InstrumentPill(
-            instrument = instrument,
-            tuning = tuning,
-            notation = notation,
-            onInstrumentClicked = onInstrumentClicked,
-            onTuningClicked = onTuningClicked,
+    // One answer to the page, so that the gap under the instrument folds away with it rather than leaving in one frame.
+    Column {
+        AnimatedVisibility(
+            visible = !isOnlySinging,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column(
+                modifier = Modifier.padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    InstrumentPill(
+                        instrument = instrument,
+                        tuning = tuning,
+                        notation = notation,
+                        onInstrumentClicked = onInstrumentClicked,
+                        onTuningClicked = onTuningClicked,
+                    )
+                }
+                InstrumentPreview(
+                    chordTuning = chordTuning,
+                    tuning = tuning,
+                    notation = notation,
+                )
+            }
+        }
+        SwitchListItem(
+            title = stringResource(Res.string.onboarding_only_sing),
+            description = stringResource(Res.string.onboarding_only_sing_description),
+            isChecked = isOnlySinging,
+            onCheckedChange = onOnlySingingChanged,
         )
     }
-    InstrumentPreview(
-        chordTuning = chordTuning,
-        tuning = tuning,
-        notation = notation,
-    )
 }
 
 /**

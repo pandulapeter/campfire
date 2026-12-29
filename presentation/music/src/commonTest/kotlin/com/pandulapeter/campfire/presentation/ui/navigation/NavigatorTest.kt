@@ -45,7 +45,7 @@ class NavigatorTest {
     private var isReordering = false
     private var isSelecting = false
     private var topLevelDestinations = CampfireDestination.TopLevel.entries
-    private var onboardingSteps = listOf(OnboardingStep.WELCOME, OnboardingStep.FEATURES, OnboardingStep.SYNC)
+    private var onboardingSteps = listOf(OnboardingStep.WELCOME, OnboardingStep.INSTRUMENT, OnboardingStep.SYNC)
     private val savedStateHandle = SavedStateHandle()
     private val songsSearch = SearchState()
     private val setlistsSearch = SearchState()
@@ -281,7 +281,7 @@ class NavigatorTest {
         navigator.showNextOnboardingStep(screenAfter = null)
         assertEquals(OnboardingStep.SYNC, navigator.onboardingStep)
         navigator.navigateBack()
-        assertEquals(OnboardingStep.FEATURES, navigator.onboardingStep)
+        assertEquals(OnboardingStep.INSTRUMENT, navigator.onboardingStep)
         navigator.navigateBack()
         assertEquals(OnboardingStep.WELCOME, navigator.onboardingStep)
         navigator.navigateBack()
@@ -329,7 +329,7 @@ class NavigatorTest {
         navigator.showNextOnboardingStep(screenAfter = null)
         navigator.openOnboarding(isOpenedFromSettings = false)
         assertEquals(2, navigator.backStack.size)
-        assertEquals(OnboardingStep.FEATURES, navigator.onboardingStep)
+        assertEquals(OnboardingStep.INSTRUMENT, navigator.onboardingStep)
         navigator.closeOnboarding()
         assertEquals(listOf<CampfireDestination>(CampfireDestination.Songs), navigator.backStack.toList())
     }
