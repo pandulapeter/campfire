@@ -110,11 +110,14 @@ class BackingStyles(
     private var takenChart: String? = null
 
     /**
-     * Whether the draft's chart is the player's own work: neither as it was last taken nor the starting one, whatever style
-     * plays it. One taken in an earlier run counts as theirs, since nothing kept says where it came from.
+     * Whether taking another chart loses the player's own work: a chart neither as it was last taken nor the starting one
+     * (one taken in an earlier run counts as theirs, since nothing kept says where it came from), or a style only its
+     * sections play, which goes with them ([isStyleOnlyInDraft]).
      */
     fun isChartEdited(): Boolean {
         val chart = chartCopy()
+        val reading = draft.current?.let(draft::readingOf)
+        if (reading != null && reading.styles.any { it.name != reading.style?.name && isStyleOnlyInDraft(it, choices.value) }) return true
         return chart != takenChart && chart != chartCopyOf(BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = null))
     }
 

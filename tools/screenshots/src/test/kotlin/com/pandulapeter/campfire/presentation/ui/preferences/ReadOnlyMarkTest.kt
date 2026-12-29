@@ -15,14 +15,13 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.isPopup
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_actions
-import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.read_only_mark
 import com.pandulapeter.campfire.presentation.resources.setlists
-import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_read_only_mode
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.flashesSeenAt
 import com.pandulapeter.campfire.screenshots.openBacking
@@ -57,11 +56,8 @@ internal class ReadOnlyMarkTest {
     fun `a song’s mark opens the switch and goes once it is switched off`() = assertMarkLeadsToTheSwitch { openSong() }
 
     @Test
-    fun `the sheet opened from a menu points nothing out`() = runReadOnlyTest {
-        openBacking()
-        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
-        tap(hasText(string(Res.string.settings)) and hasClickAction() and hasAnyAncestor(isPopup()))
-        tap(hasContentDescription(string(Res.string.settings_general)) and hasClickAction() and inSheet)
+    fun `the sheet opened on General any other way points nothing out`() = runReadOnlyTest {
+        runOnIdle { viewModel.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.LISTS, PreferencesPage.GENERAL)) }
         waitForIdle()
         assertEquals(listOf(false), flashesSeenAt(switch()))
     }

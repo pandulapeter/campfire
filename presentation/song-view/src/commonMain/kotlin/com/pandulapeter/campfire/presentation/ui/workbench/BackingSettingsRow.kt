@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_name_edited
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
+import com.pandulapeter.campfire.presentation.ui.backing.isStyleOnlyInDraft
 import com.pandulapeter.campfire.presentation.ui.backing.StyleChoice
 import com.pandulapeter.campfire.presentation.ui.backing.StyleChoices
 import com.pandulapeter.campfire.presentation.ui.backing.StylePickerTab
@@ -74,7 +75,8 @@ internal fun BackingSettingsRow(
     // The load asked for over a style changed since it was picked or saved, held until the loss is confirmed.
     var pendingLoad by remember { mutableStateOf<(() -> Unit)?>(null) }
     fun loadOrAsk(load: () -> Unit) {
-        if (isEdited) pendingLoad = load else load()
+        // Read only mode hides Undo, which otherwise brings back a style never saved.
+        if (isEdited || (isLocked && isStyleOnlyInDraft(style, choices))) pendingLoad = load else load()
     }
     if (isPickerOpen) {
         StylePickerSheet(

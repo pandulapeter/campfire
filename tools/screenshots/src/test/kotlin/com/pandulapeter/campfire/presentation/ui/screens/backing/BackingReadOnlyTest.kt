@@ -38,6 +38,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_start_over
+import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -49,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -128,6 +131,32 @@ internal class BackingReadOnlyTest {
         pick(MINOR_BLUES)
         waitForLibrary { storedBackingDraft() != taken }
         assertShown(question, isShown = false)
+    }
+
+    @Test
+    fun `a style held nowhere but in the draft is replaced only once its loss is confirmed`() = runReadOnlyTest {
+        val question = hasText(string(Res.string.backing_discard_changes_title))
+        pickStyle("Folk")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.cancel)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertEquals(DRAFT, storedBackingDraft())
+
+        pickStyle("Folk")
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and inSheet)
+        waitForLibrary { storedBackingDraft()?.contains("Mine") == false }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val taken = storedBackingDraft()
+
+        pickStyle("Boom-chuck")
+        waitForLibrary { storedBackingDraft() != taken }
+        assertShown(question, isShown = false)
+    }
+
+    private fun AppTestScope.pickStyle(name: String) {
+        tap(hasClickLabel(string(Res.string.backing_style)))
+        tap(hasText(string(Res.string.backing_style_built_in)) and hasClickAction() and inSheet)
+        tap(hasText(name) and hasClickAction() and inSheet)
     }
 
     private fun runReadOnlyTest(test: suspend AppTestScope.() -> Unit) = runAppTest(

@@ -76,7 +76,7 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
   editor), the Playing and Tempo sheets the dock's chips open, the Backing screen's three saves, New style, Start over, Undo,
   and Redo (and their keys), and the style picker's Rename and Delete. Search, sorting, filters, text size, and the chords switch stay.
 - The Backing screen's draft is locked too, though it is the device's: it is played, mixed, and given another style or
-  chart to play, its values standing as plain text. What a pick would discard is asked about, there being no Undo.
+  chart to play, its key, tempo, and time signature standing as plain text. What a pick would discard is asked about, there being no Undo.
 - Folds nothing in a song: every section is shown whole and no fold toggle is offered, so nothing goes missing on
   stage; the saved folds are kept, and come back once the mode is off. Setlists fold as ever.
 - Settings keeps every row; its two library actions are disabled, not hidden.

@@ -98,6 +98,16 @@ class StyleChoicesTest {
     }
 
     @Test
+    fun `a style is only in the draft unless a built-in or the library or a song is the same or it has no track to lose`() {
+        val mine = style("Mine", BackingStep.Hold, BackingStep.Rest)
+        val reggae = style("Reggae", BackingStep.Rest, BackingStep.Hit(isAccent = true))
+        val choices = styleChoicesOf(builtIns = builtIns, styles = listOf(libraryStyle("Mine.cho", mine)), songs = listOf(song("a.cho", "Apple", reggae)))
+        listOf(folk, mine, reggae, null, rock.copy(tracks = emptyList())).forEach { assertFalse(isStyleOnlyInDraft(it, choices), it?.name) }
+        listOf(rock, folk.copy(name = "Folk 2"), rock.copy(name = "Reggae")).forEach { assertTrue(isStyleOnlyInDraft(it, choices), it.name) }
+        assertTrue(isStyleOnlyInDraft(folk, choices = null))
+    }
+
+    @Test
     fun `a style is edited once it differs from its saved version and never without an origin`() {
         val saved = libraryStyle("Folk.cho", folk)
         val library = StyleOrigin.Library(saved.fileName, saved.text)

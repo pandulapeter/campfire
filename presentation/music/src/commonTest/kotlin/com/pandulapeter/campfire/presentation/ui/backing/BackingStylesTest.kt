@@ -121,6 +121,26 @@ class BackingStylesTest {
         assertTrue(styles.isLibraryNameFree("Disco", exceptFileName = funkFile))
     }
 
+    @Test
+    fun `a chart is the player’s own until another is taken and again once that is changed`() = runTest(UnconfinedTestDispatcher()) {
+        val (styles, session) = stylesOf(draftOf(songStyle = "Funk", funkText), origin = null)
+        assertTrue(styles.isChartEdited())
+        val song = chartSongOf(fileName = "song.cho", title = "Song", artist = "", chart = "{tempo: 90}\n{start_of_grid: Riff}\n| E . . . |\n{end_of_grid}")
+        styles.takeChart(song, sections = setOf(0), isProgression = false)
+        assertFalse(styles.isChartEdited())
+        session.draft.update { it.replace("| E . . . |", "| A . . . |") }
+        assertTrue(styles.isChartEdited())
+    }
+
+    @Test
+    fun `a chart just taken is the player’s own once a section plays a style of its own`() = runTest(UnconfinedTestDispatcher()) {
+        val (styles, session) = stylesOf(draftOf(songStyle = "Funk", funkText), origin = null)
+        val song = chartSongOf(fileName = "song.cho", title = "Song", artist = "", chart = "{start_of_grid: Riff}\n| E . . . |\n{end_of_grid}")
+        styles.takeChart(song, sections = setOf(0), isProgression = false)
+        session.draft.update { "$rockText\n" + it.replace("| E . . . |", "{x_campfire_style: Rock}\n| E . . . |") }
+        assertTrue(styles.isChartEdited())
+    }
+
     private fun styleBlock(name: String, track: String) =
         "{x_campfire_start_of_style: label=\"$name\" time=\"4/4\"}\n{x_campfire_track: $track}\n{x_campfire_end_of_style}"
 

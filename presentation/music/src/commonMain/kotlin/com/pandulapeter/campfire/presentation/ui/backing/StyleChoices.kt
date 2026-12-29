@@ -128,6 +128,17 @@ fun isStyleEdited(style: BackingStyle?, origin: StyleOrigin?, builtIns: List<Pai
 }
 
 /**
+ * Whether [style] is held nowhere but in the draft, so that putting another in its place loses it: none of [choices] is it
+ * (null until they are read, when it is taken to be the player's), and it has a track to lose. Unlike [isStyleEdited] this
+ * tells a style of no origin made by the player from one taken from a song.
+ */
+fun isStyleOnlyInDraft(style: BackingStyle?, choices: StyleChoices?): Boolean {
+    if (style == null || style.tracks.isEmpty()) return false
+    val normalized = style.normalized()
+    return choices == null || listOf(choices.builtIns, choices.yours, choices.fromSongs).none { tab -> tab.any { it.style == normalized } }
+}
+
+/**
  * The library style Save writes over, or null where Save is Save as new: a built-in's, none, or a library style that
  * sync deleted or renamed since ([styles] null until the library is read, the file then taken as there).
  */
