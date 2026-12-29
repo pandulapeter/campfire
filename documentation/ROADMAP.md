@@ -74,6 +74,9 @@ details and the steps to reproduce are in the tickets.
   size in time for the picture, but makes dragging the window's edge stutter. Once the fix is in, measure an edge drag
   with it on and off; if it is as smooth, switch it on, and on macOS have the bars and the song at their rest at once from
   `windowEnteringFullScreen` to `windowEnteredFullScreen` (and on the way out) instead of gliding (`ProvideWindowPhase`).
+- **Not reported yet**: on a Mac, Ctrl+K in a text field with the caret after trailing spaces closes the app
+  (`IllegalArgumentException`, "Expected lengthBeforeCursor and lengthAfterCursor to be non-negative"). Only a field that
+  holds its text as a value does it, one with a `TextFieldState` does not.
 - **Assigned, no target** ([Google 600040408]): the date calendar's two-digit days lose their second digit at the largest
   text size.
 
