@@ -123,7 +123,7 @@ def main(arguments):
                    stale_names(text, corpus, paths, lines)]
     print("\n".join(report)) if report else None
     if staged and report:
-        print("Fix or drop the names above before committing (see the codebase-review skill, section 5).",
+        print("Fix or drop the names above before committing (see the code-style skill).",
               file=sys.stderr)
         return 1
     return 0

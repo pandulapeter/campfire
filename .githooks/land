@@ -57,7 +57,7 @@ while :; do
     fi
     if [ "$(git rev-parse HEAD)" = "$head" ] && git merge-base --is-ancestor main "$head"; then
         if git -C "$main" merge --ff-only "$head"; then
-            # Read by codebase-review: the day, minutes from asking to landed, rounds of checks (1 unless main moved), branch.
+            # Read by the quality skill: the day, minutes from asking to landed, rounds of checks (1 unless main moved), branch.
             echo "$(date +%F) $((($(date +%s) - CAMPFIRE_LANDING_SINCE) / 60)) $rounds $branch" >> "$(git rev-parse --path-format=absolute --git-common-dir)/landing-log"
             # What only CI can see (iOS, Android, Windows, the web) comes up at the next landing rather than the next morning.
             echo "Landed. Commits on main not pushed: $(git rev-list --count origin/main..main 2>/dev/null || echo unknown)." \

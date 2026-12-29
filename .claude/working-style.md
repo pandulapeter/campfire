@@ -19,7 +19,7 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
   that needs longer takes longer, or is reported as not done. The bar is that a review with fresh eyes finds nothing
   serious in what landed, so a next feature waits until the last one has been read, mended, and landed. Last measured
-  (`codebase-review`, Finish): not yet since the landings are read, from 2026-12-29 on.
+  (`quality`, Finish): not yet since the landings are read, from 2026-12-29 on.
 - **A crash weighs as much as lost work**, and ways to cause one are hunted, never waited for: the privacy policy rules
   out crash reporting, so what no test or run of ours meets is known only from the few users who write.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
@@ -176,6 +176,6 @@ The rules are in `presentation/CLAUDE.md` and the packages named; these decide w
 ## Kept in Claude's memory, not here
 
 Account identities, signing details, store status, usage figures, the usage dashboard's setup, CI budget figures,
-and the review sweeps' notes (`<ordinal>-review.md`, which `codebase-review` and `app-review` read) stay in Claude's
+and the review sweeps' notes (`<ordinal>-review.md`, which `quality` reads) stay in Claude's
 memory on the owner's machine. Without them, ask the owner before a live sync test, a store or signing task, or a
 review sweep.

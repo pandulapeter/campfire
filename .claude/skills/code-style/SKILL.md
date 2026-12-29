@@ -245,6 +245,9 @@ wrong or undo it".
 - **Rename when scope changes.** If `loadFile` starts saving too, or a `…Toggles` Composable gains a
   slider, the name now lies. Rename it and every call site, with no stragglers.
 - Stay within the spirit of the change: leave touched code cleaner, don't start unrelated rewrites.
+- **A refactor changes nothing a user can see**; a bug found on the way is a commit of its own. A move carries its tests,
+  annotations, script flags, and every mention in docs and skills; compare the declarations before and after
+  (`git diff --color-moved=dimmed-zebra`).
 
 ## Tests
 
@@ -281,6 +284,8 @@ wrong or undo it".
   its `## Product rules` index; the release pipeline and the workflows are `.github/CLAUDE.md`'s.
 - **No paragraph runs past ~1,500 characters**, and lines are hard-wrapped at ~120 columns, so `grep -n` and a diff
   still point at something readable. Match their prose voice and keep it terse.
+- After a sweep, `python3 .github/scripts/check_doc_names.py [paths…]` lists the names in these files that no longer exist:
+  each is put right or dropped, nothing else is trimmed.
 
 ## Committing
 
