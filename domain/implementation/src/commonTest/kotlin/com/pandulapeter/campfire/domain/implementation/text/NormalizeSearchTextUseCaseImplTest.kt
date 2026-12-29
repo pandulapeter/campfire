@@ -64,6 +64,12 @@ internal class NormalizeSearchTextUseCaseImplTest {
     }
 
     @Test
+    fun `letters printed as one are found by the letters typed`() {
+        assertEquals("fire office flow difficult ruffle".replace(" ", ""), normalizeSearchText("\uFB01re o\uFB03ce \uFB02ow di\uFB03cult ru\uFB04e"))
+        assertEquals("offstst", normalizeSearchText("o\uFB00 \uFB05 \uFB06"))
+    }
+
+    @Test
     fun `text with nothing searchable is empty`() {
         assertEquals("", normalizeSearchText(" ... "))
     }

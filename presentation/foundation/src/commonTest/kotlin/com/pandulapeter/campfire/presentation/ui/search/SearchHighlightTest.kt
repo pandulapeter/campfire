@@ -37,6 +37,14 @@ class SearchHighlightTest {
     }
 
     @Test
+    fun `letters printed as one are marked whole wherever the search ends in them`() {
+        val spellingOut = { text: String -> normalize(text).replace("\uFB01", "fi") }
+        fun marked(query: String) = assertNotNull(SearchHighlight.of(query, spellingOut)).rangesIn("a \uFB01re").map("a \uFB01re"::substring)
+        assertEquals(listOf("\uFB01"), marked("fi"))
+        assertEquals(listOf("\uFB01re"), marked("ire"))
+    }
+
+    @Test
     fun `an accent written after its letter is marked with it`() {
         assertEquals(listOf("e\u0301"), marked("e", "e\u0301a"))
     }
