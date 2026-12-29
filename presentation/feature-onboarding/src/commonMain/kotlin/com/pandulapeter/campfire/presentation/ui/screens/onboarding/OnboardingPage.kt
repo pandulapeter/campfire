@@ -57,8 +57,8 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
  * and the answers move as two layers ([onboardingHeaderMotion], [onboardingAnswersMotion]).
  *
  * @param markModifier Goes on the empty place kept for the mark, which is how the screen learns where to draw it.
- * @param isCompact Collapses the mark's place away and tightens the gaps, in a window too short to give a decoration the room the answers need
- *   ([ONBOARDING_MARK_MIN_HEIGHT]).
+ * @param isCompact Collapses the mark's place away and tightens the gaps, in a window too short to give a decoration
+ *   the room the answers need ([ONBOARDING_MARK_MIN_HEIGHT]).
  * @param preview What the answers change, between the question and them. It turns with the question, whose layer is never
  *   scaled, since what is drawn over its place in a turn follows where that is ([OnboardingPreviewLayer]).
  */

@@ -85,8 +85,8 @@ internal class ChordBackgroundDisplayTest {
 
     @Test
     fun `the onboarding asks for the look of the chords with the switches of Settings`() = runAppTest(isFirstRun = true) {
-        // Look, Instrument, Features, and Chords: the page about how chords look is the fourth after the welcome.
-        repeat(4) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
+        // The page about how chords look follows the welcome and the instrument's.
+        repeat(2) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
         listOf(Res.string.settings_show_chords_inline, Res.string.settings_chord_backgrounds).forEach { title ->
             val switch = hasText(string(title)) and isToggleable()
             onNode(switch).assertIsOff()

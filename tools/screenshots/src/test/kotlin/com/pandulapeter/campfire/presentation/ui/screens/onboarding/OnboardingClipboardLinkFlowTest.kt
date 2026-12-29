@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.clipboard_not_campfire_link
 import com.pandulapeter.campfire.presentation.resources.onboarding_clipboard_link_open
 import com.pandulapeter.campfire.presentation.resources.onboarding_clipboard_link_question
+import com.pandulapeter.campfire.presentation.resources.onboarding_next
+import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.ui.platform.ClipboardLinkReader
 import com.pandulapeter.campfire.presentation.ui.platform.ClipboardText
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -47,6 +49,16 @@ internal class OnboardingClipboardLinkFlowTest {
                 onAllNodes(hasText(string(Res.string.onboarding_clipboard_link_question))).fetchSemanticsNodes().isEmpty()
             }
         }
+
+    @Test
+    fun `skipping from a page before the last offers the link once more`() = runAppTest(isFirstRun = true) {
+        runOnIdle { viewModel.firstRunController.offerClipboardLink(OtherLinkClipboard) }
+        tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
+        tap(hasText(string(Res.string.onboarding_skip)) and hasClickAction())
+        awaitText(string(Res.string.onboarding_clipboard_link_question))
+        tap(hasText(string(Res.string.onboarding_clipboard_link_open)) and hasClickAction())
+        awaitText(string(Res.string.clipboard_not_campfire_link))
+    }
 
     private fun AppTestScope.awaitText(text: String) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }

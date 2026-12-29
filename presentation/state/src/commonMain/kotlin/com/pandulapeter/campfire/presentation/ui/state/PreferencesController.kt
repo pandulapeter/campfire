@@ -211,7 +211,6 @@ class PreferencesController(
 
     fun setDockTunerEnabled(value: Boolean) = changeUserPreferences { copy(isDockTunerEnabled = value) }
 
-    /** The onboarding's scales card, which stands for the scale suggestions too; one write, so neither change is lost. */
     /**
      * Folds or unfolds one section of a song (or one tab or grid inside it, or its Chords or Scales section), [key] being the name the song details
      * screen gives it. One set per song, wherever it is opened from, and kept in the preferences rather than in a

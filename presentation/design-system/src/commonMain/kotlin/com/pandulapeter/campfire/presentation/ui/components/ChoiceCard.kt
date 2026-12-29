@@ -40,9 +40,10 @@ import com.pandulapeter.campfire.presentation.resources.ic_check
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * One answer of a question asked as a list of cards big enough to be hit without aiming, each saying what it is for: an
- * notation or a sharing format of a group of which one is picked. The selection is said three ways at once, the container, the border and the mark at the end, so that it reads in either theme, in every one
- * of the colors, and to somebody who cannot tell the container colors apart.
+ * One answer of a question asked as a list of cards big enough to be hit without aiming, each saying what it is for: a
+ * notation or a sharing format of a group of which one is picked. The selection is said three ways at once, the
+ * container, the border and the mark at the end, so that it reads in either theme, in every one of the colors, and to
+ * somebody who cannot tell the container colors apart.
  *
  * @param detail A line under the [description] showing what the answer means in the case at hand (a song's own chords
  *   named that way), in the content color, since it is read as part of the answer.

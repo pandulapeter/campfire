@@ -80,10 +80,10 @@ internal class AccentColorFlowTest {
 
     @Test
     fun `the onboarding offers the accent once a plain color is picked`() = runAppTest(isFirstRun = true) {
-        tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
-        assertNoAccents()
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
+        // The accent is asked with the look of the chords, after the welcome and the instrument's page.
+        repeat(2) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
         pick(accent(Res.string.settings_user_interface_theme_color_teal))
         waitForLibrary { stored("accentColor") == "teal" }
         accent(Res.string.settings_user_interface_theme_color_teal).assertIsSelected()
