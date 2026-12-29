@@ -246,7 +246,11 @@ class RecentlyDeletedRepositoryImplTest {
 
         assertEquals(entries("restored.cho"), repository.setlist("before").entries)
         assertEquals(entries("library.cho"), repository.setlist("after").entries)
-        assertEquals(entries("a.cho"), repository.song("song").setlists.single().entries)
+        // Restored again after a restore cut short, it is found under the name that one gave it.
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach {
+            assertEquals("restored.cho", it.song("song").fileName)
+            assertEquals(entries("restored.cho"), it.song("song").setlists.single().entries)
+        }
     }
 
     @Test

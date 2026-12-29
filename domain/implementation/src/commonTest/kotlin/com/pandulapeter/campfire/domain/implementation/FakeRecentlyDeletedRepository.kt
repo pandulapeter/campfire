@@ -46,11 +46,16 @@ internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {
         return restore(latest).also { delete(deleted.id) }
     }
 
-    /** Only the setlists, and whichever song had the name: the repository's own tests are about the rest. */
+    /** Only the setlists and the song coming back, and whichever song had the name: the repository's own tests are about the rest. */
     override suspend fun followRename(fileName: String, newFileName: String, restoredId: String?) {
         entries.value = entries.value.orEmpty().map { entry ->
-            if (entry !is RecentlyDeleted.Setlist) return@map entry
-            entry.copy(setlist = entry.setlist.copy(entries = entry.setlist.entries.map { if (it.songFileName == fileName) it.copy(songFileName = newFileName) else it }))
+            fun List<Setlist.Entry>.renamed() = map { if (it.songFileName == fileName) it.copy(songFileName = newFileName) else it }
+            when {
+                entry is RecentlyDeleted.Setlist -> entry.copy(setlist = entry.setlist.copy(entries = entry.setlist.entries.renamed()))
+                entry is RecentlyDeleted.Song && entry.id == restoredId ->
+                    entry.copy(song = entry.song.copy(fileName = newFileName, setlists = entry.song.setlists.map { it.copy(entries = it.entries.renamed()) }))
+                else -> entry
+            }
         }
     }
 

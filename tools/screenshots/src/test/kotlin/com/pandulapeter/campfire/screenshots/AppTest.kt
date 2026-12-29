@@ -265,7 +265,7 @@ private fun runApp(
                 test = this,
                 dataDirectory = dataDirectory,
                 currentViewModel = { checkNotNull(viewModel) { "The app was ready before its view model was made." } },
-                restartApp = {
+                restartApp = { beforeStart ->
                     // The app's composition leaves before its graph does, as a window closes before its process ends.
                     isAppShown = false
                     waitForIdle()
@@ -273,6 +273,7 @@ private fun runApp(
                     // number typed halfway) would be written while the next start reads the files.
                     runBlocking { viewModel?.settleSynchronizationBeforeExit() }
                     host.stop()
+                    beforeStart()
                     isAppReady = false
                     viewModel = null
                     host = start()

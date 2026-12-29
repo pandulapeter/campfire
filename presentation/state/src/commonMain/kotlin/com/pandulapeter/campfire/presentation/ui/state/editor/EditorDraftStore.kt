@@ -53,26 +53,26 @@ internal class EditorDraftStore(
     suspend fun adopt(draft: EditorDraft?) = mutex.withLock { stored = draft }
 
     /**
-     * Writes or removes the copy where it is not what is unsaved, answering whether the device now holds it. Not cancellable once
-     * started: a pause is often the last thing the process does. A write that fails is only a copy lost, and is tried again with
-     * the next one.
+     * Writes or removes the copy where it is not what is unsaved, answering why the device does not hold it now, null
+     * where it does. Not cancellable once started: a pause is often the last thing the process does. A write that fails is
+     * only a copy lost, and is tried again with the next one.
      */
     @IgnorableReturnValue
     suspend fun store() = withContext(NonCancellable + computation) {
         mutex.withLock {
             val draft = unsavedDraft()
-            if (draft == stored) return@withLock true
+            if (draft == stored) return@withLock null
             try {
                 saveEditorDraft(draft)
                 stored = draft
                 hasFailed = false
-                true
+                null
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 if (!hasFailed) println("Could not store the editor's draft: ${exception::class.simpleName}")
                 hasFailed = true
-                false
+                exception
             }
         }
     }

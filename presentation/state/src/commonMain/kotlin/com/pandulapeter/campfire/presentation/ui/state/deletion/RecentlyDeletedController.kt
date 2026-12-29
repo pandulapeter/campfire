@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.deletion
 
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.domain.api.deletion.RecentlyDeletedItems
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
@@ -20,11 +21,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
-/** The songs and setlists deleted on this device, each brought back or deleted for good from Settings. */
+/**
+ * The songs and setlists deleted on this device, each brought back or deleted for good from Settings.
+ *
+ * @param takeBackUnsavedTexts Keeps what was typed in a song that is back and never saved, see `RestoreSongUseCase`.
+ */
 class RecentlyDeletedController(
     scope: CoroutineScope,
     private val messageSink: MessageSink,
     private val useCases: RecentlyDeletedUseCases,
+    private val takeBackUnsavedTexts: suspend (List<EditorDraft>) -> Unit,
 ) {
 
     val items = useCases.getRecentlyDeleted().stateIn(scope, SharingStarted.Eagerly, RecentlyDeletedItems())
@@ -38,7 +44,7 @@ class RecentlyDeletedController(
         _restoringIds.update { it + entry.id }
         try {
             val isWhole = when (entry) {
-                is RecentlyDeleted.Song -> useCases.restoreSong(entry)
+                is RecentlyDeleted.Song -> useCases.restoreSong(entry, takeBackUnsavedTexts)
                 is RecentlyDeleted.Setlist -> true.also { useCases.restoreSetlist(entry) }
             }
             println("Library: the deleted ${entry.kind} is back" + if (isWhole) "" else ", but not everything that named it")

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
+import com.pandulapeter.campfire.presentation.ui.state.editor.unsavedTextsOf
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionUseCases
 
@@ -18,6 +19,8 @@ internal fun CampfireViewModel.songDeletionController(useCases: SongDeletionUseC
     messageSink = messageSink,
     songTextStore = songTextStore,
     closeScreensShowing = { editorSession.clearEditorDraft(it); editorSession.reopening.onSongDeleted(it); navigator.closeScreensShowing(it) },
+    unsavedTextsOf = editorSession::unsavedTextsOf,
+    takeBackUnsavedTexts = editorSession.reopening::takeBack,
     followReportedFileNames = importReportState::followReportedFileNames,
     useCases = useCases,
 )

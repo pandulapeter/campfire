@@ -50,6 +50,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyNames
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
 import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
+import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -72,7 +73,7 @@ internal class AppTestScope(
     private val test: SkikoComposeUiTest,
     val dataDirectory: File,
     private val currentViewModel: () -> CampfireViewModel,
-    private val restartApp: () -> Unit,
+    private val restartApp: (beforeStart: () -> Unit) -> Unit,
     private val picks: TestPicks,
     locale: AppLocale,
     keyboardHeight: MutableState<Dp>,
@@ -115,7 +116,22 @@ internal class AppTestScope(
         runBlocking { viewModel.settleSynchronizationBeforeExit() }
         // A new start has no field focused, so the keyboard is down.
         keyboardHeight = 0.dp
-        restartApp()
+        restartApp {}
+    }
+
+    /**
+     * The app gone at once and started again, as a crash or a system ending it without a word leaves it: the next start finds the
+     * data directory as it is now, whatever this one still writes as it is taken down.
+     */
+    fun kill() {
+        val found = createTempDirectory("campfire-killed").toFile()
+        dataDirectory.copyRecursively(found, overwrite = true)
+        keyboardHeight = 0.dp
+        restartApp {
+            dataDirectory.listFiles().orEmpty().forEach { it.deleteRecursively() }
+            found.copyRecursively(dataDirectory, overwrite = true)
+            found.deleteRecursively()
+        }
     }
 
     val library get() = File(dataDirectory, "library")

@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
+import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.withSongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
@@ -38,13 +40,13 @@ internal class RestoreSongUseCaseImpl(
 ) : RestoreSongUseCase {
 
     /** Not cancellable, as the deletion's walk is not; the setlists only once the song they name is there. */
-    override suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean = withContext(NonCancellable) {
-        val isWhole = recentlyDeletedRepository.restoring(deleted) { restore(it) } ?: return@withContext true
+    override suspend operator fun invoke(deleted: RecentlyDeleted.Song, takeUnsavedTexts: suspend (List<EditorDraft>) -> Unit): Boolean = withContext(NonCancellable) {
+        val isWhole = recentlyDeletedRepository.restoring(deleted) { restore(it, takeUnsavedTexts) } ?: return@withContext true
         imageRepository.releaseDeletedFiles()
         isWhole
     }
 
-    private suspend fun restore(deleted: RecentlyDeleted.Song): Boolean {
+    private suspend fun restore(deleted: RecentlyDeleted.Song, takeUnsavedTexts: suspend (List<EditorDraft>) -> Unit): Boolean {
         val song = deleted.song
         val fileName = saveWithDraftImages(song.text) { write(song, it) }
         if (fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, fileName, restoredId = deleted.id)
@@ -71,6 +73,11 @@ internal class RestoreSongUseCaseImpl(
         val haveOverridesReturned = attempt {
             userPreferencesRepository.updateUserPreferences { it.withSongOverrides(fileName, song.overrides) }
             true
+        }
+        // Last, so that what cannot be kept on a full device leaves nothing else undone; thrown, the deletion still holds it.
+        if (song.unsavedTexts.isNotEmpty()) {
+            takeUnsavedTexts(song.unsavedTexts.map { it.copy(fileName = fileName) })
+            imageRepository.holdTakenBackFiles(song.unsavedTexts.flatMapTo(mutableSetOf()) { libraryFilesNamedBy(it.text) })
         }
         return haveOverridesReturned && setlistsRestored.all { it }
     }

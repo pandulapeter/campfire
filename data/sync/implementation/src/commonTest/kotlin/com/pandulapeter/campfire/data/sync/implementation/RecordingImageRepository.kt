@@ -60,6 +60,8 @@ internal class RecordingImageRepository : ImageRepository {
     override suspend fun clearDraftImages() = throw UnsupportedOperationException()
     override suspend fun releaseDeletedFiles() = throw UnsupportedOperationException()
 
+    override suspend fun holdTakenBackFiles(names: Set<String>) = throw UnsupportedOperationException()
+
     override suspend fun <T> withImagesKept(block: suspend (LibraryImageWriter) -> T): T = block(
         object : LibraryImageWriter {
             override val heldNames: Set<String> = emptySet()

@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.state.songs
 
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.song.EditorDraft
+import com.pandulapeter.campfire.domain.api.songs.RestoreSongUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
@@ -20,18 +22,22 @@ import kotlinx.coroutines.CancellationException
  *
  * @param closeScreensShowing Lets go of the editor's draft of the file first, since nobody is asked to save a file that
  *   has just been deleted.
+ * @param unsavedTextsOf What was typed in a song and never saved, kept with its deletion.
+ * @param takeBackUnsavedTexts Keeps those of a song that is back on the device again, see [RestoreSongUseCase].
  */
 class SongDeletionController(
     private val messageSink: MessageSink,
     private val songTextStore: SongTextStore,
     private val closeScreensShowing: (fileName: String) -> Unit,
+    private val unsavedTextsOf: (fileName: String) -> List<EditorDraft>,
+    private val takeBackUnsavedTexts: suspend (List<EditorDraft>) -> Unit,
     private val followReportedFileNames: ((String) -> String?) -> Unit,
     private val useCases: SongDeletionUseCases,
 ) {
 
     /** @param title What the message calls the song, several of which may be waiting to be read. */
     fun deleteSong(fileName: String, title: String) = messageSink.launchLibraryChange("delete a song") {
-        val deletion = useCases.delete(fileName)
+        val deletion = useCases.delete(fileName) { unsavedTextsOf(fileName) }
         // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
         closeScreensShowing(fileName)
         songTextStore.updateSongTexts { it - fileName }
@@ -52,7 +58,7 @@ class SongDeletionController(
     private fun restore(song: RecentlyDeleted.Song, title: String) {
         messageSink.launchLibraryChange("undo the deletion of a song") {
             val isWhole = try {
-                useCases.restore(song)
+                useCases.restore(song, takeBackUnsavedTexts)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

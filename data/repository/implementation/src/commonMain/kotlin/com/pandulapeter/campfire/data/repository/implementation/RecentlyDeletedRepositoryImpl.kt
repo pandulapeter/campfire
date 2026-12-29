@@ -86,7 +86,7 @@ internal class RecentlyDeletedRepositoryImpl(
             artist = "",
             size = 0,
             song = song,
-            libraryFileNames = libraryFilesNamedBy(song.text),
+            libraryFileNames = libraryFilesNamedBy(song.text) + song.unsavedTexts.flatMap { libraryFilesNamedBy(it.text) },
             isKept = false,
         )
     }

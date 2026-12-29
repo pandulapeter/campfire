@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.test.runTest
@@ -49,6 +50,7 @@ class RecentlyDeletedLocalSourceImplTest {
                 beatLevels = mapOf("4/4" to listOf("ACCENT", "NORMAL")),
                 foldedSections = setOf("chorus#1"),
             ),
+            unsavedTexts = listOf(EditorDraft(fileName = "катюша.cho", text = "{title: Катюша}\n[Am]Typed", startingTextHash = "1")),
         )
 
         val saved = localSource.saveSong(id = "1", deletedAt = 5, song = song)
@@ -70,9 +72,9 @@ class RecentlyDeletedLocalSourceImplTest {
 
     @Test
     fun `a deleted song says which pictures and attachments it names`() = runTest {
-        val song = SONG.copy(text = "{image: src=0123456789abcdef.png}\n{meta: attachment fedcba9876543210.m4a Take.m4a}")
+        val song = SONG.copy(text = "{image: src=0123456789abcdef.png}\n{meta: attachment fedcba9876543210.m4a Take.m4a}", unsavedTexts = listOf(EditorDraft(fileName = "some_song.cho", text = "{image: src=00000000000000aa.png}")))
 
-        assertEquals(setOf("0123456789abcdef.png", "fedcba9876543210.m4a"), localSource.saveSong(id = "1", deletedAt = 5, song = song).libraryFileNames)
+        assertEquals(setOf("0123456789abcdef.png", "fedcba9876543210.m4a", "00000000000000aa.png"), localSource.saveSong(id = "1", deletedAt = 5, song = song).libraryFileNames)
         assertEquals(localSource.loadRecords().readable, listOf(localSource.saveSong(id = "1", deletedAt = 5, song = song)))
     }
 

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
@@ -33,12 +34,12 @@ internal fun DeletedSong.toRecentlyDeleted(id: String, deletedAt: Long, size: Lo
         artist = summary.metadata.artist.orEmpty(),
         size = size,
         song = this,
-        libraryFileNames = summary.librarySources,
+        libraryFileNames = summary.librarySources + unsavedTexts.flatMap { libraryFilesNamedBy(it.text) },
     )
 }
 
-internal fun DeletedSongDocument.toModel() = DeletedSong(
-    fileName = fileName,
+internal fun DeletedSongDocument.toModel(listedNameOf: (String) -> String) = DeletedSong(
+    fileName = listedNameOf(fileName),
     text = text,
     setlists = setlists.map { (setlistFileName, text) -> DeletedSong.Place(setlistFileName = setlistFileName, entries = text.toEntries()) } +
         movedSetlists.map { DeletedSong.Place(setlistFileName = it.fileName, entries = it.text.toEntries(), since = it.since) },
@@ -50,6 +51,7 @@ internal fun DeletedSongDocument.toModel() = DeletedSong(
         beatLevels = beatLevels,
         foldedSections = foldedSections,
     ),
+    unsavedTexts = unsavedTexts.map { it.toModel(listedNameOf) },
 )
 
 internal fun DeletedSong.toDocument() = DeletedSongDocument(
@@ -65,6 +67,7 @@ internal fun DeletedSong.toDocument() = DeletedSongDocument(
     autoScrollSpeed = overrides.autoScrollSpeed,
     beatLevels = overrides.beatLevels,
     foldedSections = overrides.foldedSections,
+    unsavedTexts = unsavedTexts.map { it.toEditorDraftDocument() },
 )
 
 private fun String.toEntries() = SetlistDocumentFormat.decode(this).songs.map { it.toModel() }

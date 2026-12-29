@@ -26,12 +26,12 @@ import kotlinx.coroutines.launch
  * went on after it or not, the next start leaves the draft [setAside], and only the user opens or deletes it. An ending
  * without such an error says nothing against the text, so it is reopened again however soon the app ended.
  *
- * @param store Brings the draft on the device in line, answering whether it is, see [EditorDraftStore.store].
+ * @param store Brings the draft on the device in line, answering why it is not, null where it is, see [EditorDraftStore.store].
  */
 class EditorReopening internal constructor(
     private val scope: CoroutineScope,
     private val errors: UncaughtErrorWatch,
-    private val store: suspend () -> Boolean,
+    private val store: suspend () -> Exception?,
 ) {
     private val _setAside = MutableStateFlow<EditorDraft?>(null)
 
@@ -54,7 +54,7 @@ class EditorReopening internal constructor(
         if (!draft.isSetAside && !errors.hasSeenError) return true
         println("Editor: the unsaved text is set aside, not reopened")
         hold(draft)
-        if (store()) errors.forget()
+        if (store() == null) errors.forget()
         return false
     }
 
@@ -105,10 +105,20 @@ class EditorReopening internal constructor(
         scope.launch { val _ = store() }
     }
 
-    /** The texts [setAside] of a song just deleted go with it, as the open editor's does. */
+    /** The texts [setAside] of a song just deleted go with it, as the open editor's does: its deletion keeps them ([unsavedTextsOf]). */
     fun onSongDeleted(fileName: String) {
         changeHeld { held -> held.filter { it.fileName != fileName } }
         scope.launch { val _ = store() }
+    }
+
+    /**
+     * The unsaved [texts] of a deleted song that is back wait beside what is [setAside], throwing where the device cannot keep them. One
+     * that is there already is not taken twice.
+     */
+    suspend fun takeBack(texts: List<EditorDraft>) {
+        println("Editor: the unsaved text of a restored song is back, set aside")
+        changeHeld { held -> held + texts.filter { text -> held.none { it.fileName == text.fileName && it.text == text.text } }.map { it.copy(isSetAside = true) } }
+        store()?.let { throw it }
     }
 
     private fun changeHeld(change: (List<EditorDraft>) -> List<EditorDraft>) = _setAside.update { setAside ->
@@ -136,3 +146,7 @@ class EditorReopening internal constructor(
         val _ = store()
     }
 }
+
+/** What was typed in the song [fileName] and never saved, in its editor or set aside, each text alone: what its deletion is to keep. */
+fun EditorSession.unsavedTextsOf(fileName: String): List<EditorDraft> =
+    unsavedDraft()?.all.orEmpty().filter { it.fileName == fileName }.map { it.copy(setAside = null) }.toList()

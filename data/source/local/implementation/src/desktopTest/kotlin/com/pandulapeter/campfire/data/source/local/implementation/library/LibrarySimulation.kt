@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.song.songTextHash
@@ -591,7 +592,7 @@ internal class LibrarySimulation(private val seed: Int) {
     private fun deleteSong(name: String): Operation {
         val before = expected
         return Operation(name = "delete $name", songs = mapOf(name to { it == null }), song = name, deletedSong = name) {
-            val deletion = use<DeleteSongUseCase>()(name)
+            val deletion = use<DeleteSongUseCase>()(name) { listOf(EditorDraft(fileName = name, text = "Typed in $name")) }
             deletions += songDeletion(answered(deletion.deleted) { "Nothing brings $name back" }, before, name)
             Answer(isWhole = deletion.haveReferencesBeenRemoved) {
                 expected.copy(
@@ -649,12 +650,14 @@ internal class LibrarySimulation(private val seed: Int) {
             doesChangeIdentities = true,
             canThrowHalfway = true,
         ) {
-            val isWhole = use<RestoreSongUseCase>()(record)
+            val unsaved = mutableListOf<EditorDraft>()
+            val isWhole = use<RestoreSongUseCase>()(record) { unsaved += it }
             val entries = device.recentlyDeleted.entries.value.orEmpty().associateBy { it.id }
             // Said to be whole or not, the song is there: only its places and settings may be missing.
             Answer(isWhole = isWhole) { actual ->
                 val restored = (actual.songs - expected.songs.keys).keys.singleOrNull() ?: name
                 assertEquals(deletion.text, actual.songs[restored], "What came back as $restored")
+                assertEquals(record.song.unsavedTexts.single().copy(fileName = restored), unsaved.singleOrNull(), "What was typed in $restored and never saved")
                 requireFree(restored, expected.songs.keys - setOfNotNull(name.takeIf { expected.songs[it] == deletion.text }))
                 deletion.songId?.let { id -> songIds.entries.removeAll { it.value == id }.also { songIds[restored] = id } }
                 val places = deletion.places

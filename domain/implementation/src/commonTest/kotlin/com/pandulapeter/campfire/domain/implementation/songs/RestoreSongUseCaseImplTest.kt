@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
@@ -44,6 +45,9 @@ class RestoreSongUseCaseImplTest {
     private var preferences = TEST_PREFERENCES
     private var isStorageFull = false
     private var releases = 0
+    private val heldFiles = mutableSetOf<String>()
+    private var isDraftWritable = true
+    private val unsavedTexts = mutableListOf<EditorDraft>()
     private val confirmed = mutableListOf<String>()
     private val recentlyDeleted = FakeRecentlyDeletedRepository()
     private val deleted = DeletedSong(
@@ -68,6 +72,30 @@ class RestoreSongUseCaseImplTest {
         assertEquals(mapOf("a.cho" to "Another song", "a_(2).cho" to "Words"), files)
         assertEquals(listOf("a_(2).cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
         assertEquals(mapOf("a_(2).cho" to 2), preferences.transpositions)
+    }
+
+    @Test
+    fun `what was typed and never saved is handed back under the name the song has and its pictures are held first`() = runTest {
+        files["a.cho"] = "Another song"
+        assertTrue(restore(recentlyDeleted.addSong(deleted.copy(unsavedTexts = listOf(EditorDraft(fileName = "a.cho", text = TYPED, startingTextHash = "1"))))))
+        assertEquals(listOf(EditorDraft(fileName = "a_(2).cho", text = TYPED, startingTextHash = "1")), unsavedTexts)
+        assertEquals(setOf("0123456789abcdef.png"), heldFiles)
+        assertEquals(1, releases)
+    }
+
+    @Test
+    fun `a text the device has no room for stays with the deletion - which brings the rest back once however often it is restored`() = runTest {
+        val song = recentlyDeleted.addSong(deleted.copy(unsavedTexts = listOf(EditorDraft(fileName = "a.cho", text = "Typed"))))
+        files["a.cho"] = "Another song"
+        isDraftWritable = false
+        repeat(3) { assertFailsWith<IllegalStateException> { restore(song) } }
+        assertEquals(1, recentlyDeleted.entries.value?.size)
+        isDraftWritable = true
+        assertTrue(restore(song))
+        assertEquals(listOf(EditorDraft(fileName = "a_(2).cho", text = "Typed")), unsavedTexts)
+        assertEquals(mapOf("a.cho" to "Another song", "a_(2).cho" to "Words"), files.toMap())
+        assertEquals(listOf("a_(2).cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
+        assertEquals(0, recentlyDeleted.entries.value?.size)
     }
 
     @Test
@@ -288,11 +316,22 @@ class RestoreSongUseCaseImplTest {
 
     private val restoreSetlist = RestoreSetlistUseCaseImpl(recentlyDeleted, setlistRepository)
 
-    private val restore = RestoreSongUseCaseImpl(
+    private suspend fun restore(song: RecentlyDeleted.Song) = restoreSong(song) {
+        assertEquals(1, recentlyDeleted.entries.value?.size, "The deletion was forgotten before what it kept was taken.")
+        check(isDraftWritable) { "No room." }
+        unsavedTexts += it
+    }
+
+    private val restoreSong = RestoreSongUseCaseImpl(
         recentlyDeletedRepository = recentlyDeleted,
         imageRepository = object : ImageRepositoryStub() {
             override suspend fun releaseDeletedFiles() {
                 releases++
+            }
+
+            override suspend fun holdTakenBackFiles(names: Set<String>) {
+                assertEquals(1, recentlyDeleted.entries.value?.size, "The deletion was forgotten before the files its text names were held.")
+                heldFiles += names
             }
         },
         songRepository = object : SongRepositoryStub() {
@@ -318,4 +357,8 @@ class RestoreSongUseCaseImplTest {
         },
         logger = Logger.Standard,
     )
+
+    private companion object {
+        const val TYPED = "Typed\n{image: src=0123456789abcdef.png}"
+    }
 }

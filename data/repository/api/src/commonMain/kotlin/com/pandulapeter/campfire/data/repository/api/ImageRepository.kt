@@ -143,6 +143,12 @@ interface ImageRepository {
     suspend fun clearDraftImages()
 
     /**
+     * Holds [names], which a text brought back into the editor's keeping names, as if an editor had them open: for the deletion
+     * that held them until then to be let go of, before the editor says what it holds ([holdEditorImages]).
+     */
+    suspend fun holdTakenBackFiles(names: Set<String>)
+
+    /**
      * Deletes the files that waited outside the library for a deleted song alone, once it can no longer be brought back or
      * is back. What another deleted song, the editor, its draft, or an Attachments sheet names stays, and so does
      * everything while any of them cannot say.

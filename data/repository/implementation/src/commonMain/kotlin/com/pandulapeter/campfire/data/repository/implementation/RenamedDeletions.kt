@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
  * then on, since of two by one name nothing would tell which plays how: a song's own deletion keeps how that song was
  * played, and any other the song that has the name now.
  *
- * @param restoredId The deletion of the song, where it is one coming back, null for the library's own.
+ * @param restoredId The deletion of the song, where it is one coming back, null for the library's own. It takes the name itself, so
+ *   that a restore cut short after the file was written finds that file again instead of writing another beside it.
  */
 internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName: String, restoredId: String?): List<RecentlyDeleted> {
     val namesakes = filterIsInstance<RecentlyDeleted.Song>().filter { LibraryFiles.isSameLibraryName(it.song.fileName, fileName) }
@@ -36,8 +37,10 @@ internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName
     return mapNotNull { entry ->
         val named = namesakes.filter { it.deletedAt >= entry.deletedAt }.minByOrNull { it.deletedAt }
         val renamed = when {
-            // Its own entries say where it stood, under the name it was deleted with.
-            entry.id == restoredId || named?.id != restoredId -> entry
+            entry.id == restoredId && entry is RecentlyDeleted.Song -> entry.copy(
+                song = entry.song.copy(fileName = newFileName, setlists = entry.song.setlists.map { it.copy(entries = it.entries.renamed()) }),
+            )
+            named?.id != restoredId -> entry
             entry is RecentlyDeleted.Setlist -> entry.copy(setlist = entry.setlist.copy(entries = entry.setlist.entries.renamed()))
             entry is RecentlyDeleted.Song -> {
                 val isItsName = LibraryFiles.isSameLibraryName(entry.song.fileName, newFileName)

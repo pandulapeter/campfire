@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -21,8 +22,12 @@ import com.pandulapeter.campfire.presentation.resources.delete
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_set_aside_open
 import com.pandulapeter.campfire.presentation.resources.song_editor_set_aside_text
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_delete_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.jetbrains.compose.resources.StringResource
@@ -49,6 +54,24 @@ internal class SetAsideDraftTest {
         waitForQuestion()
         answer(Res.string.delete)
         waitForLibrary { !draft().exists() }
+    }
+
+    @Test
+    fun `the text of a song deleted and brought back is asked about again`() = runSetAsideTest {
+        answer(Res.string.crash_report_not_now)
+        openSong()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_delete_song)) and hasClickAction())
+        answer(Res.string.delete)
+        waitForLibrary { !draft().exists() }
+        val undo = hasText(string(Res.string.song_editor_undo)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(undo).fetchSemanticsNodes().isNotEmpty() }
+        tap(undo)
+        waitForLibrary { draft().exists() && TYPED in draft().readText() }
+        kill()
+        waitForQuestion()
+        answer(Res.string.song_editor_set_aside_open)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasText(TYPED, substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

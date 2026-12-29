@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.songs
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.RestoreSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.SongDeletion
@@ -43,6 +44,8 @@ class SongDeletionControllerTest {
     )
     private var deletion = SongDeletion(haveReferencesBeenRemoved = true, deleted = deleted)
     private var restore: () -> Boolean = { true }
+    private var typed = "Typed"
+    private var kept = emptyList<EditorDraft>()
     private val calls = mutableListOf<String>()
     private lateinit var songTextStore: SongTextStore
     private lateinit var messageSink: MessageSink
@@ -54,13 +57,20 @@ class SongDeletionControllerTest {
             messageSink = messageSink,
             songTextStore = songTextStore,
             closeScreensShowing = { calls += "close" },
+            unsavedTextsOf = { listOf(EditorDraft(fileName = it, text = typed)) },
+            takeBackUnsavedTexts = { texts -> calls += "take back ${texts.map { it.text }}" },
             followReportedFileNames = { calls += "reported" },
             useCases = SongDeletionUseCases(
                 delete = object : DeleteSongUseCase {
-                    override suspend fun invoke(fileName: String) = deletion
+                    override suspend fun invoke(fileName: String, unsavedTexts: () -> List<EditorDraft>) = deletion.also {
+                        // An import may keep the deletion waiting while the editor is still typed into.
+                        typed = "Typed since"
+                        kept = unsavedTexts()
+                    }
                 },
                 restore = object : RestoreSongUseCase {
-                    override suspend fun invoke(deleted: RecentlyDeleted.Song): Boolean {
+                    override suspend fun invoke(deleted: RecentlyDeleted.Song, takeUnsavedTexts: suspend (List<EditorDraft>) -> Unit): Boolean {
+                        takeUnsavedTexts(kept)
                         calls += "restore ${deleted.song.fileName}"
                         return restore()
                     }
@@ -85,7 +95,7 @@ class SongDeletionControllerTest {
         assertTrue(message.isKept)
         assertNotNull(message.undo).invoke()
         runCurrent()
-        assertEquals("restore gone.cho", calls.last())
+        assertEquals(listOf("take back [Typed since]", "restore gone.cho"), calls.takeLast(2))
         assertEquals(1, messages().size)
     }
 

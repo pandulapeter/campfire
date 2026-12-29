@@ -771,6 +771,22 @@ class ImageRepositoryImplTest {
     }
 
     @Test
+    fun `what a text brought back names outlives its deletion and the next one let go of before the editor says so`() = runTest {
+        val repository = repository()
+        val id = deleteSongNaming(repository, NAME)
+        repository.holdPickedAttachments(emptySet())
+        runCurrent()
+
+        repository.holdTakenBackFiles(setOf(NAME))
+        recentlyDeleted.delete(id)
+        repeat(2) { repository.releaseDeletedFiles() }
+        assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.DRAFT).keys)
+
+        repository.clearDraftImages()
+        assertTrue(local.shelves.getValue(ImageShelf.DRAFT).isEmpty())
+    }
+
+    @Test
     fun `nothing is deleted from either shelf while a deletion cannot be read`() = runTest {
         deletions.unreadable["damaged"] = TEST_NOW.toEpochMilliseconds()
         val other = Sha256.hashToHex(OTHER).take(16) + ".png"

@@ -224,7 +224,7 @@ class EditorSession(
      * The unsaved text, else what is set aside ([reopening]). Stored as the file would hold it rather than as the field
      * shows it, so that it means the same chords whatever the notation is by the time it is reopened.
      */
-    private fun unsavedDraft(): EditorDraft? {
+    internal fun unsavedDraft(): EditorDraft? {
         val draft = _editorDraft.value?.takeIf(::isUnsaved) ?: return reopening.draftToStore(unsaved = null)
         val startingTextHash = songWriter.startingTextHash(editorKeyOf(draft.fileName))
         return reopening.draftToStore(EditorDraft(fileName = draft.fileName, text = fileTextOf(draft.text), startingTextHash = startingTextHash))

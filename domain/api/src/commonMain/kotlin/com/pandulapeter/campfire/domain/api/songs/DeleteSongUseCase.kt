@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.api.songs
 
+import com.pandulapeter.campfire.data.model.song.EditorDraft
+
 interface DeleteSongUseCase {
 
     /**
@@ -17,6 +19,9 @@ interface DeleteSongUseCase {
      * could not be deleted, and nothing else has been touched then. Once it is gone the rest is attempted whatever
      * fails, and what was deleted is kept on the device for `RecentlyDeletedRepository.KEPT_DAYS`, unless `RecentlyDeleted.isKept`
      * says that it could not be. [RestoreSongUseCase] undoes it.
+     *
+     * @param unsavedTexts Asked for what was typed in the song and never saved, kept with it for [RestoreSongUseCase] to hand back:
+     *   right before the file goes, as an import may have kept the deletion waiting while more was typed.
      */
-    suspend operator fun invoke(fileName: String): SongDeletion
+    suspend operator fun invoke(fileName: String, unsavedTexts: () -> List<EditorDraft> = { emptyList() }): SongDeletion
 }

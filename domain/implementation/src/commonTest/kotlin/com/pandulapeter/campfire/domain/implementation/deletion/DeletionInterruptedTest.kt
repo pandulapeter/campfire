@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
 import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
@@ -141,6 +142,7 @@ class DeletionInterruptedTest {
         val original = Disk(writesLeft = 0)
         assertEquals(original.songs, disk.songs, killedBefore)
         assertEquals(original.setlists, disk.setlists, killedBefore)
+        assertEquals(original.unsavedTexts, disk.unsavedTexts, killedBefore)
         assertEquals(original.preferences, disk.preferences, killedBefore)
         assertEquals(emptyList(), disk.deleted, killedBefore)
     }
@@ -172,7 +174,8 @@ class DeletionInterruptedTest {
             userPreferencesRepository = DiskUserPreferencesRepository(disk),
             sharedLinksRepository = RecordingSharedLinksRepository(),
             logger = Logger.Standard,
-        ).invoke("a.cho")
+        ).invoke("a.cho") { disk.unsavedTexts.toList() }
+        disk.write { disk.unsavedTexts.clear() }
     }
 
     private suspend fun restoreSong(disk: Disk, deleted: RecentlyDeleted.Song) {
@@ -180,6 +183,8 @@ class DeletionInterruptedTest {
             recentlyDeletedRepository = disk.recentlyDeleted,
             imageRepository = object : ImageRepositoryStub() {
                 override suspend fun releaseDeletedFiles() = Unit
+
+                override suspend fun holdTakenBackFiles(names: Set<String>) = Unit
             },
             songRepository = object : SongRepositoryStub() {
                 override suspend fun confirmRestored(fileName: String, text: String) = fileName in disk.songs
@@ -197,7 +202,7 @@ class DeletionInterruptedTest {
                 override suspend fun <T> invoke(text: String, save: suspend (text: String) -> T) = save(text)
             },
             logger = Logger.Standard,
-        ).invoke(deleted)
+        ).invoke(deleted, takeUnsavedTexts = { texts -> disk.write { disk.unsavedTexts += texts } })
         assertTrue(isWhole)
     }
 
@@ -217,6 +222,7 @@ class DeletionInterruptedTest {
         val songs = mutableSetOf("a.cho")
         val setlists = listOf("gig.setlist.json", "other.setlist.json")
             .associateWithTo(mutableMapOf()) { testSetlist(it, entries = listOf("a.cho", "b.cho")) }
+        val unsavedTexts = mutableSetOf(EditorDraft(fileName = "a.cho", text = "Typed"))
         var preferences = TEST_PREFERENCES.copy(transpositions = mapOf("a.cho" to 2))
         val recentlyDeleted = FakeRecentlyDeletedRepository(onWrite = { write {} })
         val deleted get() = recentlyDeleted.entries.value.orEmpty()

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.domain.api.deletion.ForgetDeletedUseCase
 import com.pandulapeter.campfire.domain.api.deletion.GetRecentlyDeletedUseCase
 import com.pandulapeter.campfire.domain.api.deletion.RecentlyDeletedItems
@@ -61,7 +62,7 @@ class RecentlyDeletedControllerTest {
                     override fun invoke() = items
                 },
                 restoreSong = object : RestoreSongUseCase {
-                    override suspend fun invoke(deleted: RecentlyDeleted.Song) = restoreSong().also { calls += "song ${deleted.id}" }
+                    override suspend fun invoke(deleted: RecentlyDeleted.Song, takeUnsavedTexts: suspend (List<EditorDraft>) -> Unit) = restoreSong().also { calls += "song ${deleted.id}" }
                 },
                 restoreSetlist = object : RestoreSetlistUseCase {
                     override suspend fun invoke(deleted: RecentlyDeleted.Setlist) {
@@ -74,6 +75,7 @@ class RecentlyDeletedControllerTest {
                     }
                 },
             ),
+            takeBackUnsavedTexts = {},
         )
     }
 

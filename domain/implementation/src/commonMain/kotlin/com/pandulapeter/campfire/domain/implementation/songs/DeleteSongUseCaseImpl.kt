@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.preferences.songOverridesOf
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
@@ -54,13 +55,13 @@ internal class DeleteSongUseCaseImpl(
      * is written, so that a process killed at any moment leaves the library whole, or a record a restore makes it whole
      * with. A full device is tried again once the deletion has made room.
      */
-    override suspend operator fun invoke(fileName: String): SongDeletion = withContext(NonCancellable) {
+    override suspend operator fun invoke(fileName: String, unsavedTexts: () -> List<EditorDraft>): SongDeletion = withContext(NonCancellable) {
         val setlists = attempt { setlistRepository.loadSetlistsNaming(fileName) }.orEmpty().map { DeletedSong.Place(setlistFileName = it.fileName, entries = it.entries) }
         val overrides = attempt { userPreferencesRepository.loadUserPreferencesIfNeeded() }?.songOverridesOf(fileName) ?: SongOverrides()
         var kept: RecentlyDeleted.Song? = null
         try {
             songRepository.deleteSong(fileName) { text ->
-                kept = recentlyDeletedRepository.addSong(DeletedSong(fileName = fileName, text = text, setlists = setlists, overrides = overrides))
+                kept = recentlyDeletedRepository.addSong(DeletedSong(fileName = fileName, text = text, setlists = setlists, overrides = overrides, unsavedTexts = unsavedTexts()))
             }
         } catch (exception: Exception) {
             recentlyDeletedRepository.withdrawFailed(kept, fileName) { songRepository.loadSongFileSizes().keys }

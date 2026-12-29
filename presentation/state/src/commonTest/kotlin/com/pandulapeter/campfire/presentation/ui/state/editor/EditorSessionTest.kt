@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.domain.api.images.ExamineImageUseCase
 import com.pandulapeter.campfire.domain.api.images.ClearDraftImagesUseCase
 import com.pandulapeter.campfire.domain.api.images.HoldEditorImagesUseCase
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
+import kotlin.test.assertFailsWith
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -1396,7 +1397,7 @@ class EditorSessionTest {
     @Test
     fun `an error in reading the text keeps it as one set aside`() = runTest {
         val draft = EditorDraft(fileName = "a.cho", text = "[C]Two")
-        val reopening = EditorReopening(scope = backgroundScope, errors = errors, store = { true })
+        val reopening = EditorReopening(scope = backgroundScope, errors = errors, store = { null })
         assertTrue(reopening.mayReopen(draft))
         reopening.onReopening(draft)
         errors.onError()
@@ -1528,6 +1529,30 @@ class EditorSessionTest {
             runCurrent()
         }
         assertEquals(listOf("b.cho"), storedDraft?.all?.map { it.fileName }?.toList())
+    }
+
+    @Test
+    fun `the texts typed in a deleted song come back set aside with it - once however often they are handed back`() = runTest {
+        storedDraft = EditorDraft(fileName = "b.cho", text = "[G]Two", isSetAside = true, setAside = EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true))
+        start {
+            val texts = session.unsavedTextsOf("a.cho")
+            assertEquals(listOf("[C]Two"), texts.map { it.text })
+            session.reopening.onSongDeleted("a.cho")
+            isDraftWriteFailing = true
+            assertFailsWith<IllegalStateException> { session.reopening.takeBack(texts.map { it.copy(fileName = "a_(2).cho") }) }
+            isDraftWriteFailing = false
+            repeat(2) { session.reopening.takeBack(texts.map { it.copy(fileName = "a_(2).cho") }) }
+            assertEquals(listOf("b.cho", "a_(2).cho"), storedDraft?.all?.map { it.fileName }?.toList())
+            session.openEditor("a_(2).cho")
+            assertFalse(isEditorOpen)
+            assertEquals(DialogType.SetAsideDraft, dialogHost.visibleDialog.value)
+        }
+    }
+
+    @Test
+    fun `what is typed in the open editor is kept with the deletion of its song`() = runTest {
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two")
+        start { assertEquals(listOf("[C]Two"), session.unsavedTextsOf("a.cho").map { it.text }) }
     }
 
     @Test

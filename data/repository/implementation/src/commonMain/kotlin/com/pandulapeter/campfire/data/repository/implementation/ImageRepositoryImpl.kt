@@ -242,6 +242,10 @@ internal class ImageRepositoryImpl(
         }
     }
 
+    override suspend fun holdTakenBackFiles(names: Set<String>) = withContext(NonCancellable) {
+        keeping.withLock { editorSessionImages += names }
+    }
+
     override suspend fun holdPickedAttachments(names: Set<String>) = withContext(NonCancellable) {
         keeping.withLock { pickedAttachments = names }
         havePicksBeenReported.value = true

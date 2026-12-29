@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.model.deletion
 
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 
 /**
  * A song deleted from the library, with everything bringing it back takes.
@@ -18,12 +19,14 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
  * @param text What its file held.
  * @param setlists Its place in each setlist that held it.
  * @param overrides What the preferences kept for it.
+ * @param unsavedTexts What was typed in it and never saved, each alone, so that it is gone for good only with the song.
  */
 data class DeletedSong(
     val fileName: String,
     val text: String,
     val setlists: List<Place>,
     val overrides: SongOverrides,
+    val unsavedTexts: List<EditorDraft> = emptyList(),
 ) {
 
     /**

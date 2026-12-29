@@ -476,7 +476,7 @@ class CampfireViewModel(
         renameSongFile = renameSongFile,
     )
     internal val songDeletionController: SongDeletionController = songDeletionController(deletionUseCases.songs)
-    internal val recentlyDeletedController = RecentlyDeletedController(viewModelScope, messageSink, deletionUseCases.recentlyDeleted)
+    internal val recentlyDeletedController = RecentlyDeletedController(viewModelScope, messageSink, deletionUseCases.recentlyDeleted, editorSession.reopening::takeBack)
 
     internal val savedDialogRestorer: SavedDialogRestorer = SavedDialogRestorer(
         scope = viewModelScope,

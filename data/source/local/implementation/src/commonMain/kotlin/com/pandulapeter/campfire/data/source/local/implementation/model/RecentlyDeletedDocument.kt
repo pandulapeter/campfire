@@ -47,6 +47,7 @@ internal data class DeletedSongDocument(
     val autoScrollSpeed: Int? = null,
     val beatLevels: Map<String, List<String>>? = null,
     val foldedSections: Set<String>? = null,
+    val unsavedTexts: List<EditorDraftDocument> = emptyList(),
 )
 
 @Serializable
