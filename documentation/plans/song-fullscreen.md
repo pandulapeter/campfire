@@ -39,6 +39,11 @@ hooks, and the input's listeners.
 `WindowFullscreen.listen` has no event of the system's to go by here: it judges the window's bounds against its screen's
 on the window's component and state events, as `X11WindowFullscreen` does from its resizes.
 
+A song filling the screen is laid out once, for the window's new size and the bars' rest together, and glides there in
+one move (`ResizedAsWindowLands`). That needs nothing for Windows but its `WindowFullscreen`, provided that `listen`
+answers in the event that brings the new bounds, never a timer's while later: until it has, the bars are staged as the
+window is resized, and the song sets off for one place and then another.
+
 ## What has to hold
 
 The song, the page, the scroll, and a playing backing or click are kept. The window's saved place is left alone

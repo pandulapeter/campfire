@@ -28,6 +28,8 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -49,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.SilentMetronome
@@ -190,6 +193,47 @@ internal class SongFullscreenTest {
         assertNotFullscreen()
     }
 
+    @Test
+    fun `a song whose window the system animates to the full screen waits for it and then makes for one place`() = runAppTest(window = TALL_WINDOW, platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        val narrow = windowSize
+        assertOneMove(width = 1_500.dp, height = 950.dp)
+        assertFullscreen()
+        assertOneMove(width = narrow.width.dp, height = narrow.height.dp)
+        assertNotFullscreen()
+    }
+
+    /** Toggles the mode as macOS does the window with it, and follows the first line of the song to where it comes to rest. */
+    private fun AppTestScope.assertOneMove(width: Dp, height: Dp) {
+        val start = firstLine()
+        mainClock.autoAdvance = false
+        windowPhase = WindowPhase.ANIMATING
+        onRoot().performKeyInput { pressKey(Key.F) }
+        repeat(ANIMATION_FRAMES) {
+            mainClock.advanceTimeByFrame()
+            assertEquals(start.x, runWithoutImplicitWait { firstLine() }.x, "The song was rearranged while the system animated the window.")
+        }
+        windowPhase = WindowPhase.LANDING
+        resizeWindow(width = width, height = height)
+        val places = List(LANDING_FRAMES) { frame ->
+            mainClock.advanceTimeByFrame()
+            if (frame == 1) windowPhase = WindowPhase.AT_REST
+            runWithoutImplicitWait { firstLine() }
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        val end = firstLine()
+        val distances = places.map { (it - end).getDistance() }
+        assertTrue(distances.first() > 100f, "The song has nowhere to go: $places.")
+        assertTrue(distances.zipWithNext().all { (before, after) -> after <= before + 2f }, "The song changed its mind on the way to $end: $places")
+        assertTrue(distances.last() <= 2f, "The song was still on its way to $end: $places")
+    }
+
+    private fun AppTestScope.firstLine() = onAllNodes(SemanticsMatcher("is the first line") { node ->
+        val config = node.config
+        "house in" in (config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + config.getOrNull(SemanticsProperties.Text).orEmpty()).joinToString()
+    }, useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot.topLeft
+
     private fun AppTestScope.assertFullscreen() {
         assertEquals(1, count(hasContentDescription(string(Res.string.song_details_fullscreen_leave))), "The strip is not there.")
         assertEquals(0, count(hasContentDescription(string(Res.string.back))), "The app bar is still there.")
@@ -240,5 +284,11 @@ internal class SongFullscreenTest {
 private const val FIRST_SONG_TITLE = "Home on the Range"
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val MAX_STEPS = 20
+/** Tall enough for the first line to be on the first page of the song in it, as it is in the full screen. */
+private val TALL_WINDOW = TestWindow(width = 700.dp, height = 950.dp)
+
+/** Longer than the bars take to follow the mode by themselves. */
+private const val ANIMATION_FRAMES = 45
+private const val LANDING_FRAMES = 60
 private const val STRIP_HEIGHT = 28f
 private const val TIMEOUT_MILLIS = 5_000L

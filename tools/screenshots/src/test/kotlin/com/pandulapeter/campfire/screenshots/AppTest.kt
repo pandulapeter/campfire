@@ -51,6 +51,8 @@ import com.pandulapeter.campfire.presentation.ui.ScreenTourResult
 import com.pandulapeter.campfire.presentation.ui.components.LocalIsPlayInvitationShown
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.archiveReceiver
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonElement
@@ -206,6 +208,7 @@ private fun runApp(
     val picks = TestPicks(files = pickedFiles)
     try {
         val keyboardHeight = mutableStateOf(0.dp)
+        val windowPhase = mutableStateOf(WindowPhase.AT_REST)
         val windowSize = mutableStateOf(IntSize(window.width.value.roundToInt(), window.height.value.roundToInt()))
         // The scene is given the keyboard as well as the app's composition: a dialog, every bottom sheet among them, is a
         // layer of the scene with a root of its own, and Modifier.imePadding reads the insets of that root, which the
@@ -233,7 +236,10 @@ private fun runApp(
                 }
                 // The test's own window info holds the size it was made with, so a resize reaches the app through this one.
                 val windowInfo = LocalWindowInfo.current
-                CompositionLocalProvider(LocalWindowInfo provides remember(windowInfo) { ResizableWindowInfo(windowInfo, windowSize) }) {
+                CompositionLocalProvider(
+                    LocalWindowInfo provides remember(windowInfo) { ResizableWindowInfo(windowInfo, windowSize) },
+                    LocalWindowPhase provides windowPhase.value,
+                ) {
                     // A new host is a new composition of the app, so the last start's effects are disposed with it.
                     if (isAppShown) {
                         key(host) {
@@ -284,6 +290,7 @@ private fun runApp(
                 locale = AppLocale.findByCode(appearance.language.id),
                 keyboardHeight = keyboardHeight,
                 windowSizeState = windowSize,
+                windowPhase = windowPhase,
                 backInput = backInput,
             ).test()
         }

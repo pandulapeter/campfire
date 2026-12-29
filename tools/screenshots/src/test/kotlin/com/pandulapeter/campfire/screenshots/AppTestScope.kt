@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyNames
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
 import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.runBlocking
@@ -78,6 +79,7 @@ internal class AppTestScope(
     locale: AppLocale,
     keyboardHeight: MutableState<Dp>,
     private val windowSizeState: MutableState<IntSize>,
+    windowPhase: MutableState<WindowPhase>,
     private val backInput: DirectNavigationEventInput,
 ) : ComposeUiTest by test {
 
@@ -85,6 +87,9 @@ internal class AppTestScope(
 
     /** The language [string] and its like read the resources in: the test's own, unless it has the app speak another. */
     var locale = locale
+
+    /** Where the window is in an animation of the system's own, which a test has it be in: it is always at rest otherwise. */
+    var windowPhase by windowPhase
 
     /** The window's size as the app reads it, in dp (the scene's density is one), which [resizeWindow] changes. */
     val windowSize: IntSize get() = windowSizeState.value

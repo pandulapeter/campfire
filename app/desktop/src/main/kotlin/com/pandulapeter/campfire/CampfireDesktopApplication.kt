@@ -173,7 +173,7 @@ fun main(args: Array<String>) {
                 if (isScreenTour) {
                     ScreenTour(viewModel = currentViewModel, onFinished = { exitProcess(if (it.failure == null) 0 else 1) }, app = app)
                 } else {
-                    app()
+                    ResizedAsWindowLands(window = window, content = app)
                 }
             }
         }

@@ -17,29 +17,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 
 /**
  * The song's fullscreen mode as the bars around the song follow it, staged as the dock's own changes are
  * (`rememberDockStage`): what leaves fades out, the heights then glide, and what arrives fades in once they have.
  *
  * @param transition To whether the mode is on.
+ * @param isWindowAnimated Whether the system is still taking the window to the size the mode gives it.
+ * @param isStepControlsRoomTaken Whether the song has the room of its step controls: from when the bars have come to rest in the
+ *   mode until they have come to rest outside it, so that the room changes hands as the song is laid out for that rest, and
+ *   never a time of its own.
  */
-internal class SongFullscreenStage(val transition: Transition<Boolean>, pagerBarShare: State<Float>) {
+internal class SongFullscreenStage(
+    val transition: Transition<Boolean>,
+    pagerBarShare: State<Float>,
+    private val isWindowAnimated: Boolean,
+    val isStepControlsRoomTaken: Boolean,
+) {
 
     /** Whether the mode is on, or on its way to be. */
     val isFullscreen get() = transition.targetState
-
-    /**
-     * Whether the song has the room of its step controls: from when the bars have come to rest in the mode until they have come
-     * to rest outside it, so that the room changes hands as the song is laid out for that rest, and never a time of its own.
-     */
-    val isStepControlsRoomTaken get() = transition.currentState
 
     /** Whether the step controls are gone from beside the song: from the way into the mode until the room is theirs again. */
     val areStepControlsInStrip get() = transition.currentState || transition.targetState
@@ -48,7 +54,7 @@ internal class SongFullscreenStage(val transition: Transition<Boolean>, pagerBar
     val pagerBarShare by pagerBarShare
 
     /** Whether the bars have come to rest, which the pages' grid waits for. */
-    val isSettled get() = !transition.isRunning && transition.currentState == transition.targetState
+    val isSettled get() = !isWindowAnimated && !transition.isRunning && transition.currentState == transition.targetState
 }
 
 /**
@@ -69,10 +75,22 @@ internal fun rememberSongFullscreenStage(fullscreen: SongFullscreen, destination
         fullscreen.isRefused = isDrawing
         onDispose { fullscreen.isRefused = false }
     }
-    val transition = updateTransition(isFullscreen)
+    val windowPhase = LocalWindowPhase.current
+    // A transition starts at rest, so a new one has the bars at their places as the window lands: still on their way there, they
+    // would have the song laid out in the new window for them as they are, and then again for their rest.
+    val transition = key(windowPhase == WindowPhase.LANDING) { updateTransition(isFullscreen) }
+    val rest = remember { SongFullscreenRest(isFullscreen) }
+    if (windowPhase != WindowPhase.ANIMATING) rest.isStepControlsRoomTaken = transition.currentState
     val pagerBarShare = transition.animateFloat(transitionSpec = { barGlide(isFullscreen = targetState) }) { if (it) 0f else 1f }
-    return remember(transition, pagerBarShare) { SongFullscreenStage(transition, pagerBarShare) }
+    val isWindowAnimated = windowPhase == WindowPhase.ANIMATING
+    val isStepControlsRoomTaken = rest.isStepControlsRoomTaken
+    return remember(transition, pagerBarShare, isWindowAnimated, isStepControlsRoomTaken) {
+        SongFullscreenStage(transition, pagerBarShare, isWindowAnimated, isStepControlsRoomTaken)
+    }
 }
+
+/** Who had the step controls' room when the window was last not animated. Not state: written while composing, which then reads it. */
+private class SongFullscreenRest(var isStepControlsRoomTaken: Boolean)
 
 /** How the bars' heights move into the mode, once what stood in them has faded out, and back out of it. */
 internal fun <T> barGlide(isFullscreen: Boolean) = tween<T>(durationMillis = GLIDE_MILLIS, delayMillis = if (isFullscreen) LEAVING_MILLIS else 0)

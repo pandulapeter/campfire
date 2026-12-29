@@ -34,6 +34,8 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.PAGE_HORIZONTAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongDockFacts
@@ -179,10 +181,11 @@ internal fun rememberSongDock(
         )?.copy(areControlsCompact = areControlsCompact)
     }
     val panelLayout = remember(rows, rowHeight, glossGrowth, isSidePanel, isHidden) { if (isSidePanel && !isHidden) dockPanelLayoutOf(rows, rowHeight, glossGrowth) else null }
+    val snaps = songRows.isDataArriving || LocalWindowPhase.current == WindowPhase.LANDING
     val staged = rememberDockStage(
         rows = rowsUnder,
         layout = layout,
-        snaps = songRows.isDataArriving,
+        snaps = snaps,
     )
     // A setlist's pager bar, under both the rows and the side panel, covers the bottom inset for them.
     val target = staged.layout?.let { it.height + if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding() } ?: 0.dp
@@ -192,9 +195,9 @@ internal fun rememberSongDock(
         staged = staged,
         panelLayout = panelLayout,
         target = target,
-        animatedHeight = animateDockDp(target, snaps = songRows.isDataArriving),
+        animatedHeight = animateDockDp(target, snaps = snaps),
         panelTarget = panelTarget,
-        animatedPanelWidth = animateDockDp(panelTarget, snaps = songRows.isDataArriving),
+        animatedPanelWidth = animateDockDp(panelTarget, snaps = snaps),
         pages = pages,
         tuner = tuner,
         songKey = songKey,
@@ -278,8 +281,8 @@ internal fun animateDockDp(target: Dp, snaps: Boolean): State<Dp> {
     val dp = remember { DockDp(Animatable(target, Dp.VectorConverter)) }
     // Only a new target: the same one launches no effect that would clear the snap, which would then hold the value
     // still through every later animation.
-    if (snaps && target != dp.animatable.targetValue) dp.snapped = target
-    LaunchedEffect(target) {
+    if (snaps && target != dp.animatable.value) dp.snapped = target
+    LaunchedEffect(target, snaps) {
         if (snaps) dp.animatable.snapTo(target) else dp.animatable.animateTo(target)
         dp.snapped = null
     }

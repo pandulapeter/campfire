@@ -9,13 +9,19 @@
  */
 package com.pandulapeter.campfire
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -23,10 +29,14 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.Rectangle
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
+import kotlin.math.roundToInt
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,6 +55,8 @@ class SongFullscreenWindowTest {
     private val mode = SongFullscreen(backStack)
     private var window: ComposeWindow? = null
     private var isScreenFilled by mutableStateOf(false)
+    private val contentSizes = CopyOnWriteArrayList<IntSize>()
+    private val contentPhases = CopyOnWriteArrayList<WindowPhase>()
     private var isOver by mutableStateOf(false)
     private val app = thread {
         application(exitProcessOnExit = false) {
@@ -58,6 +70,15 @@ class SongFullscreenWindowTest {
                     val audienceController = remember { AudienceController(scope, flowOf(true), MessageSink(scope)) }
                     SongFullscreenEffect(window, mode, audienceController) { isScreenFilled = it }
                     LaunchedEffect(window) { this@SongFullscreenWindowTest.window = window }
+                    ResizedAsWindowLands(window) {
+                        val phase by rememberUpdatedState(LocalWindowPhase.current)
+                        Box(
+                            modifier = Modifier.fillMaxSize().onSizeChanged {
+                                contentSizes += it
+                                contentPhases += phase
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -79,6 +100,26 @@ class SongFullscreenWindowTest {
             onEventThread { mode.toggle() }
             waitUntil("the window is back") { !isScreenFilled && window!!.bounds == before }
         }
+    }
+
+    @Test
+    fun `the content is given the size of the full screen once and its own back once as the window lands`() = withFullscreen {
+        settledBounds()
+        val before = contentSizes.last()
+        contentSizes.clear()
+        contentPhases.clear()
+        onEventThread { mode.toggle() }
+        waitUntil("the content fills the screen") { isFillingScreen() && contentSizes.lastOrNull()?.width == contentWidth() }
+        settledBounds()
+        assertEquals(1, contentSizes.size, "The sizes on the way in: $contentSizes")
+        assertEquals(listOf(WindowPhase.LANDING), contentPhases.toList())
+        contentSizes.clear()
+        contentPhases.clear()
+        onEventThread { mode.toggle() }
+        waitUntil("the content is back") { contentSizes.lastOrNull() == before }
+        settledBounds()
+        assertEquals(listOf(before), contentSizes.toList())
+        assertEquals(listOf(WindowPhase.LANDING), contentPhases.toList())
     }
 
     @Test
@@ -111,6 +152,7 @@ class SongFullscreenWindowTest {
         onEventThread { mode.toggle() }
         Thread.sleep(3_000)
         assertEquals(false to before, onEventThread { isScreenFilled to window!!.bounds })
+        waitUntil("the content has the size of the window") { contentSizes.last().width == contentWidth() }
     }
 
     @Test
@@ -145,6 +187,8 @@ class SongFullscreenWindowTest {
 
     /** Of its width: a laptop's screen is not filled beside its camera. */
     private fun isFillingScreen() = window!!.let { it.contentPane.width == it.graphicsConfiguration.bounds.width && it.height > it.graphicsConfiguration.bounds.height * 9 / 10 }
+
+    private fun contentWidth() = window!!.let { (it.contentPane.width * it.graphicsConfiguration.defaultTransform.scaleX).roundToInt() }
 
     private fun <T> onEventThread(action: () -> T): T {
         var result: Result<T>? = null
