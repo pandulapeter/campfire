@@ -114,10 +114,13 @@ class TuneBarsTest {
     }
 
     @Test
-    fun `a later tempo is a ratio to the first one named`() {
-        val played = assertNotNullTune(changing(COMMON to null, COMMON to 100f, COMMON to 50f))
-        assertEquals("100", played.tempo)
-        assertEquals(listOf(null, null, GridBarTiming("4/4", 0.5)), played.bars.map { it.timing })
+    fun `a later tempo is a ratio to the opening one and nothing where the tune names none`() {
+        val named = assertNotNullTune(changing(COMMON to 100f, COMMON to 50f, COMMON to 100f))
+        assertEquals("100", named.tempo)
+        assertEquals(listOf(null, GridBarTiming("4/4", 0.5), null), named.bars.map { it.timing })
+        // A song's {tempo} may be this tune's opening one, which it then slows down from and returns to.
+        val unnamed = assertNotNullTune(changing(COMMON to null, COMMON to 48f, COMMON to 96f))
+        assertTrue(unnamed.bars.all { it.timing == null })
     }
 
     @Test

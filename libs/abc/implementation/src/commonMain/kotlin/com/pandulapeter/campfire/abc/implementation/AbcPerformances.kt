@@ -111,16 +111,16 @@ private class PerformedTuneBuilder(private val headerLength: Int) {
 
     /**
      * The one tempo at which [bar] lasts as long as at every tempo written in it: a note held by slowing down under it alone
-     * takes its time and no more.
+     * takes its time and no more. Null where none is written by its start.
      */
     private fun tempoOf(bar: HeardBar): Float? {
         val end = bar.written + bar.length
         val first = tempos.inForceIndexAt(bar.written)
         val after = tempos.inForceIndexAt(end - 1)
-        if (first == after) return tempos.getOrNull(first)?.second
+        if (first < 0 || first == after) return tempos.getOrNull(first)?.second
         var length = 0
         var time = 0.0
-        for (index in maxOf(first, 0)..after) {
+        for (index in first..after) {
             val lasts = (if (index == after) end else tempos[index + 1].first) - maxOf(tempos[index].first, bar.written)
             length += lasts
             time += lasts.toDouble() / tempos[index].second

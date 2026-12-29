@@ -43,6 +43,7 @@ fun playableTuneOf(environment: Int, tunes: List<AbcPerformedTune>): PlayableTun
     val opening = TuneOpening(
         meter = heard.firstOrNull()?.meter ?: return null,
         tempo = tunes.first().tempo,
+        isTempoNamed = heard.first().tempo != null,
     )
     val bars = mutableListOf<GridPlayedBar>()
     val notes = mutableListOf<TuneNote>()
@@ -56,15 +57,20 @@ fun playableTuneOf(environment: Int, tunes: List<AbcPerformedTune>): PlayableTun
     )
 }
 
-/** The [meter] a tune opens in, and the first [tempo] it writes, in quarter notes a minute, which its first bar may play apart from. */
-private class TuneOpening(val meter: AbcMeter, val tempo: Float?) {
+/**
+ * The [meter] a tune opens in, and the first [tempo] it writes, in quarter notes a minute, which its first bar may play apart from.
+ *
+ * @param isTempoNamed Whether that one is the opening's. Where the tune only names later ones they have nothing to be
+ *   counted from, the song playing it at a `{tempo}` the tune does not know of, so it keeps to one tempo.
+ */
+private class TuneOpening(val meter: AbcMeter, val tempo: Float?, private val isTempoNamed: Boolean) {
 
     /** The meter a bar of [own] is played in: this one where the bar is only shorter than its bars. */
     fun meterPlayedFor(own: AbcMeter) = if (own.beatUnit == meter.beatUnit && own.beats <= meter.beats) meter else own
 
     /** The timing of a bar played in [played] at [quarters], null where it is the opening's. A tempo is the note's, so it goes on over a change of beat. */
     fun timingOf(played: AbcMeter, quarters: Float?): GridBarTiming? {
-        val quarterRatio = if (quarters == null || tempo == null) 1.0 else quarters.toDouble() / tempo
+        val quarterRatio = if (quarters == null || tempo == null || !isTempoNamed) 1.0 else quarters.toDouble() / tempo
         return GridBarTiming(time = played.time, tempoRatio = quarterRatio * played.beatUnit / meter.beatUnit).takeIf { played != meter || quarterRatio != 1.0 }
     }
 }

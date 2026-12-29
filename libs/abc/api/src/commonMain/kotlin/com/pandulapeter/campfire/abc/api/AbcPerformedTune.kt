@@ -42,7 +42,7 @@ public data class AbcMeter(val beats: Int, val beatUnit: Int) {
  *
  * @param meter The meter in force where it is written, or null where there is none to play on (`M:none`, one that cannot
  *   be read).
- * @param tempo The `Q:` it is heard at in quarter notes a minute, or null where none is written by its end in numbers: where it
+ * @param tempo The `Q:` it is heard at in quarter notes a minute, or null where none is written by its start in numbers: where it
  *   changes inside the bar, the one at which the bar lasts as long.
  */
 public data class AbcHeardBar(val start: Int, val length: Int, val meter: AbcMeter?, val tempo: Float?)

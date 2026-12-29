@@ -83,7 +83,7 @@ class AbcPerformanceTest {
         val tune = performed("X:1\nM:4/4\nL:1/4\nQ:1/4=90\nK:C\nC4 | [Q:1/4=30] C [Q:1/4=90] D E F | C4 |")
         assertEquals(listOf<Float?>(90f, 60f, 90f), tune.bars.map { it.tempo })
         assertEquals(90f, tune.tempo)
-        assertEquals(listOf(null, 90f, 90f), performed("X:1\nM:2/4\nL:1/4\nK:C\nC D | E [Q:1/4=90] F | G A |").bars.map { it.tempo })
+        assertEquals(listOf(null, null, 90f), performed("X:1\nM:2/4\nL:1/4\nK:C\nC D | E [Q:1/4=90] F | G A |").bars.map { it.tempo })
         assertEquals(listOf<Float?>(null), performed("X:1\nM:2/4\nL:1/4\nQ:1/4=${"9".repeat(40)}\nK:C\nC D |").bars.map { it.tempo })
     }
 
