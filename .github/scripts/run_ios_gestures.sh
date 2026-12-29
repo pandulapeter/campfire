@@ -1,0 +1,57 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Drives the iOS release build by the system's keyboard and text gestures (app/ios/gestures), for tests.yml: every one
+# of them in both panes of the editor, then a minute of them drawn by lot in every text field, whose seed the test
+# prints. The app is the one run_ios_flows.sh left on the simulator, past its onboarding. Maestro cannot make these
+# gestures (a finger held, then moved; three fingers), so they are an XCUITest, in an Xcode project of its own.
+#
+#     bash .github/scripts/run_ios_gestures.sh [DEVICE] [RESULTS]
+#
+# DEVICE is a simulator's UDID (the booted iPhone when left out); RESULTS gets the build and, as gestures.xcresult, what
+# the test saw. The test reads CAMPFIRE_SEED and CAMPFIRE_SECONDS (the lot's), and CAMPFIRE_KNOWN_CRASHES=YES, which makes
+# the gestures known to crash Compose too: the way to see that a crash is caught, and that an update of Compose fixed one.
+
+DEVICE="$1"
+RESULTS="${2:-$(mktemp -d)}"
+BUNDLE_ID=com.pandulapeter.campfire
+PROJECT="$(dirname "$0")/../../app/ios/gestures/Gestures.xcodeproj"
+if [ -z "$DEVICE" ]; then
+  DEVICE=$(xcrun simctl list devices booted | grep -v "iPhone Duo" | sed -n 's/^ *iPhone[^(]* (\([0-9A-F-]*\)).*/\1/p' | head -n 1)
+  [ -n "$DEVICE" ] || { echo "::error::No iPhone simulator is booted." >&2; exit 2; }
+fi
+DATA=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE_ID" data) || exit 2
+SONGS="$DATA/Documents/library/songs"
+[ -d "$SONGS" ] || { echo "::error::The app has no library yet: run_ios_flows.sh runs first." >&2; exit 2; }
+
+xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1
+# A new simulator's keyboard covers its keys with a tip on sliding over them until the tip is dismissed.
+xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+HEADER='{title: Gestures}\n{artist: Campfire Gestures}\n\n'
+LINES='plain words with no chord at all\n[Am]There is a house in [C]New Orleans, they call the [D]rising sun\n\nand it is [E]ruin of many a poor boy'
+printf "$HEADER$LINES" > "$SONGS/campfire_gestures-words.cho"
+printf "$HEADER$LINES\n\n" > "$SONGS/campfire_gestures-break.cho"
+: > "$SONGS/campfire_gestures-empty.cho"
+printf "$HEADER"'[Am]שלום עולם [C]יש בית\nשם קוראים לו השמש 👨‍👩‍👧‍👦\n\n[D]סוף\n' > "$SONGS/campfire_gestures-hebrew.cho"
+
+mkdir -p "$RESULTS"
+MARKER=$(mktemp)
+rm -rf "$RESULTS/gestures.xcresult"
+TEST_RUNNER_CAMPFIRE_DATA="$DATA" TEST_RUNNER_CAMPFIRE_SEED="$CAMPFIRE_SEED" TEST_RUNNER_CAMPFIRE_SECONDS="$CAMPFIRE_SECONDS" \
+  TEST_RUNNER_CAMPFIRE_KNOWN_CRASHES="$CAMPFIRE_KNOWN_CRASHES" \
+  xcodebuild -project "$PROJECT" -scheme Gestures -destination "id=$DEVICE" -derivedDataPath "$RESULTS/build" \
+  -resultBundlePath "$RESULTS/gestures.xcresult" -collect-test-diagnostics never test > "$RESULTS/gestures.log" 2>&1
+VERDICT=$?
+grep -E "^Gestures by lot|^::warning::|^Test Case .*(passed|failed)" "$RESULTS/gestures.log"
+if [ "$VERDICT" != 0 ]; then
+  echo "::error::A gesture ended the iOS release build, or could not be made."
+  grep -A 45 "error:" "$RESULTS/gestures.log" | cut -c 1-300
+  find "$HOME/Library/Logs/DiagnosticReports" -name 'Campfire*' -newer "$MARKER" -exec cat {} \; 2> /dev/null | head -n 200
+  exit 1
+fi
+echo "The iOS release build outlived every gesture."

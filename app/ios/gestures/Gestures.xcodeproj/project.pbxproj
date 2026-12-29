@@ -1,0 +1,47 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		C4F5000A2E80000000000001 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		C4F5000A2E80000000000002 /* Gestures.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Gestures.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4F5000A2E80000000000003 = {isa = PBXGroup; children = (C4F5000A2E80000000000001, C4F5000A2E80000000000004); sourceTree = "<group>"; };
+		C4F5000A2E80000000000004 /* Products */ = {isa = PBXGroup; children = (C4F5000A2E80000000000002); name = Products; sourceTree = "<group>"; };
+		C4F5000A2E80000000000005 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C4F5000A2E80000000000006 /* Gestures */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4F5000A2E80000000000009;
+			buildPhases = (C4F5000A2E80000000000005);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (C4F5000A2E80000000000001);
+			name = Gestures;
+			productName = Gestures;
+			productReference = C4F5000A2E80000000000002;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C4F5000A2E80000000000007 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; };
+			buildConfigurationList = C4F5000A2E80000000000008;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = C4F5000A2E80000000000003;
+			productRefGroup = C4F5000A2E80000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (C4F5000A2E80000000000006);
+		};
+		C4F5000A2E80000000000008 = {isa = XCConfigurationList; buildConfigurations = (C4F5000A2E8000000000000A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		C4F5000A2E80000000000009 = {isa = XCConfigurationList; buildConfigurations = (C4F5000A2E8000000000000B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		C4F5000A2E8000000000000A /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; ONLY_ACTIVE_ARCH = YES; }; name = Debug; };
+		C4F5000A2E8000000000000B /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+			CLANG_ENABLE_MODULES = YES; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; GENERATE_INFOPLIST_FILE = YES;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.pandulapeter.campfire.gestures"; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_OBJC_BRIDGING_HEADER = "Tests/Fingers.h";
+			SWIFT_OPTIMIZATION_LEVEL = "-Onone"; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+	};
+	rootObject = C4F5000A2E80000000000007 /* Project object */;
+}

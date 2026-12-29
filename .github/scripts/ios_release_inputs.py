@@ -51,6 +51,7 @@ GITHUB_INPUTS = (
     ".github/scripts/install_maestro.sh",
     ".github/scripts/ios_release_inputs.py",
     ".github/scripts/run_ios_flows.sh",
+    ".github/scripts/run_ios_gestures.sh",
     ".github/scripts/start_ios_release_build.sh",
     ".github/scripts/with_memory_samples.sh",
 )

@@ -37,6 +37,7 @@ class IosReleaseInputsTest(unittest.TestCase):
         self.assertTrue(is_input(".github/scripts/start_ios_release_build.sh"))
         self.assertTrue(is_input(".github/scripts/ios_release_inputs.py"))
         self.assertTrue(is_input(".github/scripts/run_ios_flows.sh"))
+        self.assertTrue(is_input(".github/scripts/run_ios_gestures.sh"))
         self.assertTrue(is_input(".github/flows/editor.yaml"))
         self.assertFalse(is_input(".github/scripts/run_android_flows.sh"))
         self.assertFalse(is_input(".github/workflows/publish-ios.yml"))

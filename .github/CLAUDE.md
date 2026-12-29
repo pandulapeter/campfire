@@ -135,7 +135,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   too.
 - **The random use of the Android release build** (`random_android_run.py`) goes red only for the app: a fault of the
   emulator's own is a warning (`excuse`), since a run red for nothing teaches people to rerun. A crash known to be
-  Compose's gets an excuse naming its ticket, never a workaround.
+  Compose's gets an excuse naming its ticket, never a workaround. So it is with the text gestures on the iOS one
+  (`run_ios_gestures.sh`), an XCUITest in a project of its own: a scheme in the app's would replace its automatic one.
 - `check_regexes.py` stays beside the device tests: it reads every expression in seconds, a device only those a test
   builds. Test tasks run unqualified, so a new module's tests run with no workflow change.
 - **iOS tests run debug test binaries**, split over two runners; only runs from scratch (a release no push run tested)
