@@ -194,32 +194,43 @@ class ImportReportState(
         return true
     }
 
-    /** Whether the editor of an import's own new song holds the batches behind it, see [awaitNewSongEditorLeft]. */
-    private var isHeldByNewSongEditor = false
+    /** How many waits for the editor hold the batches behind them, see [holdingBatches]. */
+    private var editorWaitCount = 0
 
-    /** Suspends until no editor is left on the back stack, telling of every batch that arrives meanwhile ([onBatchQueued]). */
-    suspend fun awaitNewSongEditorLeft() {
-        isHeldByNewSongEditor = true
+    /** Runs [wait], a wait for the editor, telling of every batch that arrives meanwhile ([onBatchQueued]). */
+    private suspend fun holdingBatches(wait: suspend () -> Unit) {
+        editorWaitCount++
         try {
-            snapshotFlow { backStack.none { it is CampfireDestination.SongEditor } }.first { it }
+            wait()
         } finally {
-            isHeldByNewSongEditor = false
+            editorWaitCount--
         }
+    }
+
+    /** Suspends until no editor is left on the back stack, the one of an import's own new song holding the batches behind it. */
+    suspend fun awaitNewSongEditorLeft() = holdingBatches {
+        snapshotFlow { backStack.none { it is CampfireDestination.SongEditor } }.first { it }
     }
 
     /** Says that a batch just queued waits for the editor, where it is not even read before that is left. */
     fun onBatchQueued() {
-        if (isHeldByNewSongEditor) onWaitingForEditor()
+        if (editorWaitCount > 0) onWaitingForEditor()
     }
 
     /**
      * Suspends until nothing [show] waits for is in the way: no dialog, no editor holding unsaved text on the back stack,
      * and no onboarding. Also what the New song form of a pasted or shared text waits for, see `ImportController.startQueue`.
      *
-     * @param isWaitSaid Whether the user is told of a wait for the editor, once something is certain to open after it.
+     * @param isWaitSaid Whether the user is told of a wait for the editor, once something is certain to open after it, and
+     *   again of every batch that arrives during it.
      */
     suspend fun awaitNothingInTheWay(isWaitSaid: Boolean = false) {
-        if (isWaitSaid && isUnsavedEditorOpen(backStack, hasUnsavedEditorText)) onWaitingForEditor()
+        if (!isWaitSaid || !isUnsavedEditorOpen(backStack, hasUnsavedEditorText)) return awaitWayClear()
+        onWaitingForEditor()
+        holdingBatches(::awaitWayClear)
+    }
+
+    private suspend fun awaitWayClear() {
         // The stack as it is now: the flow only tells that it changed, which it does after a dialog that closed with the change.
         combine(dialogHost.visibleDialog, editorDraft, songTexts, snapshotFlow { backStack.toList() }) { dialog, _, _, _ ->
             dialog == null && !isUnsavedEditorOpen(backStack, hasUnsavedEditorText) &&

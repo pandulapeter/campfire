@@ -99,6 +99,25 @@ class ImportReportStateTest {
     }
 
     @Test
+    fun `a batch arriving while another waits for unsaved editor text is told of the wait too`() = runTest {
+        startState()
+        backStack += CampfireDestination.SongEditor(fileName = "artist-title.cho")
+        hasUnsavedEditorText = true
+        state.onBatchQueued()
+        assertEquals(0, waitsSaid)
+        state.show(songPreview)
+        settle()
+        assertEquals(1, waitsSaid)
+        state.onBatchQueued()
+        assertEquals(2, waitsSaid)
+        hasUnsavedEditorText = false
+        editorDraft.value = null
+        settle()
+        state.onBatchQueued()
+        assertEquals(2, waitsSaid)
+    }
+
+    @Test
     fun `a batch over an editor with nothing unsaved says nothing`() = runTest {
         startState()
         backStack += CampfireDestination.SongEditor(fileName = "artist-title.cho")
