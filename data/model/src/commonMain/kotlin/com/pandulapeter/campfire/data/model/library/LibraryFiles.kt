@@ -462,25 +462,6 @@ object LibraryFiles {
 
     private fun Char.isMark() = category == CharCategory.NON_SPACING_MARK || category == CharCategory.COMBINING_SPACING_MARK
 
-    /** The first [limit] UTF-8 bytes of this string, never cutting a surrogate pair in two. */
-    private fun String.takeBytes(limit: Int): String {
-        var bytes = 0
-        var end = 0
-        while (end < length) {
-            val isPair = this[end].isHighSurrogate() && getOrNull(end + 1)?.isLowSurrogate() == true
-            val added = when {
-                isPair -> 4
-                this[end].code < 0x80 -> 1
-                this[end].code < 0x800 -> 2
-                else -> 3
-            }
-            if (bytes + added > limit) break
-            bytes += added
-            end += if (isPair) 2 else 1
-        }
-        return substring(0, end)
-    }
-
     private const val SUPPLEMENTARY_START = 0x10000
     private const val HIGH_SURROGATE_START = 0xD800
     private const val LOW_SURROGATE_START = 0xDC00

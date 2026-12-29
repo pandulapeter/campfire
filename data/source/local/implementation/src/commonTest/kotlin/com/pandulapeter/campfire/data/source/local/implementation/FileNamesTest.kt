@@ -125,6 +125,23 @@ internal class FileNamesTest {
     }
 
     @Test
+    fun `a name as long as a file system takes is numbered and changes its case within what it takes`() = runTest {
+        val storage = InMemoryFileStorage(foldsNames = true)
+        val name = "b".repeat(251) + ".cho"
+        storage.writeText(StorageDirectory.SONGS, name, "text")
+
+        val second = storage.uniqueName(StorageDirectory.SONGS, name)
+        storage.writeText(StorageDirectory.SONGS, second, "second")
+        assertEquals("b".repeat(249) + "_2.cho", second)
+        val copy = storage.uniqueName(StorageDirectory.SONGS, name, ::arrivingCollisionSuffix)
+        assertEquals(2, copy.arrivingVariantNumberOf(name))
+
+        val capital = name.replaceFirstChar(Char::uppercaseChar)
+        storage.moveFile(StorageDirectory.SONGS, currentName = name, newName = capital) { storage.writeText(StorageDirectory.SONGS, it, "text") }
+        assertEquals(setOf(capital, second), storage.listNames(StorageDirectory.SONGS).toSet())
+    }
+
+    @Test
     fun `a family numbered far is listed once rather than probed number by number`() = runTest {
         val storage = InMemoryFileStorage(foldsNames = false)
         storage.writeText(StorageDirectory.SONGS, "a.cho", "")

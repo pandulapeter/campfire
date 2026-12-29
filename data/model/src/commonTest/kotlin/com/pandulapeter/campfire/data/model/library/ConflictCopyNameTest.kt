@@ -23,4 +23,10 @@ class ConflictCopyNameTest {
 
     @Test
     fun `a name without an extension ends in the number`() = assertEquals(expected = "notes (2)", actual = conflictCopyName("notes", 2))
+
+    @Test
+    fun `a name as long as a file system takes is cut to make room for the number`() {
+        assertEquals("a".repeat(247) + " (2).cho", conflictCopyName("a".repeat(251) + ".cho", 2))
+        assertEquals("a" + "🔥".repeat(61) + " (2).cho", conflictCopyName("a" + "🔥".repeat(62) + ".cho", 2))
+    }
 }

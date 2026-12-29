@@ -53,8 +53,14 @@ internal class InMemoryFileStorage(private val foldsNames: Boolean = false, priv
     override suspend fun writeText(directory: StorageDirectory, name: String, text: String) = writeBytes(directory, name, text.encodeToByteArray())
 
     override suspend fun writeBytes(directory: StorageDirectory, name: String, bytes: ByteArray) {
+        ensureCanBeCreated(name)
         val key = key(directory, name)
         files[key] = StoredFile(name = files[key]?.name ?: name, bytes = bytes)
+    }
+
+    /** Every file system the app runs on but Windows' refuses a longer name. */
+    private fun ensureCanBeCreated(name: String) {
+        if (name.encodeToByteArray().size > MAX_NAME_BYTES) throw LibraryStorageException("The name of $name is too long.")
     }
 
     override suspend fun openSink(directory: StorageDirectory, name: String): FileSink {
@@ -90,6 +96,7 @@ internal class InMemoryFileStorage(private val foldsNames: Boolean = false, priv
     }
 
     override suspend fun moveInto(from: StorageDirectory, fromName: String, to: StorageDirectory, toName: String) {
+        ensureCanBeCreated(toName)
         val file = files.remove(key(from, fromName)) ?: throw LibraryStorageException("$fromName is not there to be moved.")
         files[key(to, toName)] = StoredFile(name = toName, bytes = file.bytes)
     }
@@ -103,5 +110,9 @@ internal class InMemoryFileStorage(private val foldsNames: Boolean = false, priv
 
     override suspend fun delete(directory: StorageDirectory, name: String) {
         files -= key(directory, name)
+    }
+
+    private companion object {
+        const val MAX_NAME_BYTES = 255
     }
 }

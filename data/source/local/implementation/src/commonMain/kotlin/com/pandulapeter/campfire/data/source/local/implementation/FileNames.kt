@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.conflictCopyName
+import com.pandulapeter.campfire.data.model.library.nameWithSuffix
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.library.numberedNameExtension
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
@@ -84,7 +85,7 @@ internal suspend fun FileStorage.uniqueName(
     val base = desired.removeSuffix(extension)
     var index = 2
     while (true) {
-        val candidate = base + collisionSuffix(index) + extension
+        val candidate = nameWithSuffix(base = base, suffix = collisionSuffix(index) + extension)
         if (isFree(candidate)) return candidate
         index++
     }
@@ -121,7 +122,7 @@ internal suspend fun FileStorage.copyForMove(
 ): Boolean {
     if (newName.isSameFileNameAs(currentName)) {
         val extension = newName.knownExtension()
-        val temporaryName = uniqueName(directory, newName.removeSuffix(extension) + TEMPORARY_MOVE_SUFFIX + extension)
+        val temporaryName = uniqueName(directory, nameWithSuffix(base = newName.removeSuffix(extension), suffix = TEMPORARY_MOVE_SUFFIX + extension))
         write(temporaryName)
         delete(directory, currentName)
         write(newName)

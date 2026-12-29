@@ -19,7 +19,7 @@ package com.pandulapeter.campfire.data.model.library
  */
 fun conflictCopyName(name: String, number: Int): String {
     val extension = numberedNameExtension(name)
-    return name.removeSuffix(extension) + " ($number)" + extension
+    return nameWithSuffix(base = name.removeSuffix(extension), suffix = " ($number)$extension")
 }
 
 /** What a number is put in front of: a setlist's two-part extension whole, else everything from the last dot. */
