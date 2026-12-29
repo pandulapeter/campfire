@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetLimits
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetStructure
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
@@ -30,14 +31,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * The songs of a JSON document written by an app this has no reader of its own for: any object, at any depth, that holds both a
- * title and a chord sheet. A chord sheet is a multi-line text with the structure of one ([ChordSheetStructure]), or one of at
- * least four lines under a key named `lyrics`: a notes app writes every note as a `title` and a `content`, and none of them is a
- * song. JustChords' export, known by its name, holds nothing but songs, so there whatever a song's own key ([JUST_CHORDS_KEY])
- * holds is its text, and one with none is reported. What else such an object holds that a header can carry - the artist, the key,
- * the capo, the tempo, the time signature, the copyright, the tags - is written into it. The content's first lines are never
- * taken for a title or an artist the object names differently, and stay in the song then; the object's spelling of its title is
- * the one written.
+ * The songs of a JSON document written by an app this has no reader of its own for: any object, at any depth, that holds both
+ * a title and a chord sheet, or a chord sheet alone in a list of such songs. A chord sheet is a multi-line text with the
+ * structure of one ([ChordSheetStructure]), or one of at least four lines under a key named `lyrics`: a notes app writes every
+ * note as a `title` and a `content`, and none of them is a song. JustChords' export, known by its name, holds nothing but
+ * songs, so there whatever a song's own key ([JUST_CHORDS_KEY]) holds is its text, and one with none is reported. What else
+ * such an object holds that a header can carry - the artist, the key, the capo, the tempo, the time signature, the copyright,
+ * the tags - is written into it. The content's first lines are never taken for a title or an artist the object names
+ * differently, and stay in the song then; the object's spelling of its title is the one written.
  *
  * Bounded twice: the document is at most [ImportLimits.MAX_TEXT_FILE_SIZE], and the walk stops after [MAX_NODES] values
  * or [MAX_DEPTH] levels with what it has found, JSON inside a string included; past the values, the document is reported as
@@ -61,13 +62,16 @@ internal object JsonSongs {
         private var nodes = 0
         val isCutShort get() = nodes > MAX_NODES
 
-        suspend fun visit(element: JsonElement, depth: Int, nesting: Int) {
+        suspend fun visit(element: JsonElement, depth: Int, nesting: Int, isAmongSongs: Boolean = false) {
             if (++nodes > MAX_NODES || depth > MAX_DEPTH) return
             when (element) {
-                is JsonArray -> element.forEach { visit(it, depth + 1, nesting) }
+                is JsonArray -> {
+                    val isOfSongs = element.any { it is JsonObject && it.title() != null && it.content() != null }
+                    element.forEach { visit(it, depth + 1, nesting, isAmongSongs = isOfSongs) }
+                }
                 // An object that is a song is not looked inside: its versions or its history would be read twice.
                 is JsonObject -> {
-                    val song = song(element)
+                    val song = song(element, isAmongSongs)
                     if (song == null) {
                         element.values.forEach { visit(it, depth + 1, nesting) }
                     } else {
@@ -86,18 +90,20 @@ internal object JsonSongs {
             }
         }
 
-        private fun song(song: JsonObject): ImportedFile? {
-            val title = song.firstText(TITLE_KEYS)?.takeIf { '\n' !in it && it.length <= MAX_TITLE_LENGTH } ?: return null
+        private fun song(song: JsonObject, isAmongSongs: Boolean): ImportedFile? {
+            val title = song.title()
+            // With no title, only its place says that it is a song: it may be a section of one, or hold the songs itself.
+            if (title == null && !isAmongSongs && !(isJustChords && JUST_CHORDS_KEY in song)) return null
             val content = song.content()?.let(::withSections) ?: return if (isJustChords && JUST_CHORDS_KEY in song) unread(title) else null
             if (ChordSheetLimits.isTooLong(content)) return unread(title, ImportedFile.UnreadReason.TOO_LARGE)
-            val sheet = ChordSheet.ofPlainText(content)
-            val guessed = ChordSheetConverter.convert(sheet, String::normalizedToNfc).firstOrNull() ?: return unread(title)
+            val read = ChordSheet.ofPlainText(content)
+            val guessed = ChordSheetConverter.convert(read, String::normalizedToNfc).firstOrNull() ?: return unread(title)
             val guessedHeader = ChordProParser.parseMetadata(guessed)
             val guessedTitle = guessedHeader.title
-            val ownTitle = ForeignSongHeader.headerValue(title.normalizedToNfc())
+            val ownTitle = title?.let { ForeignSongHeader.headerValue(it.normalizedToNfc()) }
             val ownArtist = song.firstText(ARTIST_KEYS)?.let { ForeignSongHeader.headerValue(it.normalizedToNfc()) }
             val converted = when {
-                guessedTitle == null || ChordProParser.parseMetadata(content).title != null -> guessed
+                ownTitle == null || guessedTitle == null || ChordProParser.parseMetadata(content).title != null -> guessed
                 // The guess only took the title line the content repeats, and perhaps its credit; its `{title}` is
                 // always the first line, dropped so that the object's own spelling of the title is the one written, and so
                 // is the credit where the object names the same artist.
@@ -108,7 +114,7 @@ internal object JsonSongs {
                         else -> withoutTitleLine(content) ?: credited
                     }
                 }
-                else -> ChordSheetConverter.convert(sheet, String::normalizedToNfc, guessesTitle = false).firstOrNull() ?: return unread(title)
+                else -> ChordSheetConverter.convert(read, String::normalizedToNfc, guessesTitle = false).firstOrNull() ?: return unread(title)
             }
             val text = ForeignSongHeader.songText(converted) {
                 directive("title", title, "t")
@@ -120,12 +126,21 @@ internal object JsonSongs {
                 directive("copyright", song.text("copyright"))
                 tags(listOf("tags", "folders").flatMap { song.textList(it) })
             }
-            return ImportedFile(name = nameOf(title), bytes = text.encodeToByteArray())
+            return ImportedFile(name = nameOf(title ?: guessedTitle), bytes = text.encodeToByteArray())
         }
 
-        private fun unread(title: String, reason: ImportedFile.UnreadReason = ImportedFile.UnreadReason.COULD_NOT_READ) = ImportedFile.unread(nameOf(title), reason)
+        /** The one line the object calls itself by, cut where it is longer than a title can be: no song is left out for that. */
+        private fun JsonObject.title(): String? {
+            val title = firstText(TITLE_KEYS)?.takeIf { '\n' !in it } ?: return null
+            if (title.length <= MAX_TITLE_LENGTH) return title
+            var end = Graphemes.clusterEnd(title, 0)
+            while (Graphemes.clusterEnd(title, end) <= MAX_TITLE_LENGTH) end = Graphemes.clusterEnd(title, end)
+            return title.take(end).trim()
+        }
 
-        private fun nameOf(title: String) = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames)
+        private fun unread(title: String?, reason: ImportedFile.UnreadReason = ImportedFile.UnreadReason.COULD_NOT_READ) = ImportedFile.unread(nameOf(title), reason)
+
+        private fun nameOf(title: String?) = ForeignSongHeader.uniqueName(base = title.orEmpty(), extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames)
 
         /**
          * [content] converted without its first line, the title it repeats, and with no credit guessed from the line under

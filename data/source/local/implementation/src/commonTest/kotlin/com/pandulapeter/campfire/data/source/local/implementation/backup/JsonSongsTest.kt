@@ -34,6 +34,35 @@ class JsonSongsTest {
     }
 
     @Test
+    fun `a title too long for one is cut at the end of a letter`() = runTest {
+        val titles = listOf("a".repeat(199) + "🔥" + "b".repeat(300), "a".repeat(199) + "e\u0301" + "b".repeat(300), "Long ".repeat(60))
+            .map { ChordProParser.parseMetadata(texts(song(it)).single()).title }
+
+        assertEquals(listOf("a".repeat(199), "a".repeat(199), "Long ".repeat(40).trim()), titles)
+    }
+
+    @Test
+    fun `a song without a title is read from a list of songs and from JustChords’ own`() = runTest {
+        val untitled = listOf("""{"content": "$SHEET"}""", song(""), song("One\\nTwo"))
+        val files = read("[${song("One")}, ${untitled.joinToString()}]")
+        val ownOnly = JsonSongs.read("""{"songs": [{"rawData": "$SHEET"}]}""", fileName = "backup.justchords")
+
+        assertEquals(4, files.map { it.name }.distinct().size)
+        (files + ownOnly.single()).forEach { assertTrue("river" in it.bytes.decodeToString()) }
+    }
+
+    @Test
+    fun `an untitled object anywhere else is looked into for songs rather than taken for one`() = runTest {
+        val songs = """[${song("One")}, ${song("Two")}]"""
+        val asText = songs.replace("\\", "\\\\").replace("\"", "\\\"").replace("}, {", "},\\n{")
+
+        assertEquals(listOf("One.cho", "Two.cho"), read("""{"draft": "$SHEET", "songs": $songs}""").map { it.name })
+        assertEquals(listOf("One.cho", "Two.cho"), read("""{"songs": "$asText"}""").map { it.name })
+        assertEquals(listOf("One.cho", "Two.cho"), JsonSongs.read("""{"songs": "$asText"}""", fileName = "backup.justchords").map { it.name })
+        assertEquals(emptyList(), read("""{"title": "One", "verses": [{"content": "$SHEET"}, {"content": "$SHEET"}]}"""))
+    }
+
+    @Test
     fun `other work goes on between the songs of a backup`() = runTest {
         var turns = 0
         val other = launch {
