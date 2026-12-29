@@ -39,8 +39,9 @@ import kotlinx.coroutines.sync.withPermit
  * Carries out what [SyncPlanner] worked out.
  *
  * Everything here is written so that a run which is interrupted - the network drops, the app is killed, the user
- * stops it - leaves the library usable and the next run able to pick up: the index is only told about a file once
- * that file has actually moved, so anything half done simply looks unsynced next time rather than done. The index is
+ * stops it - leaves the library usable and the next run able to pick up: the index has a file as moved only once it
+ * has, and names what is about to be sent before it goes ([SyncIndexEntry.sent]), so anything half done simply looks
+ * unsynced next time rather than done. The index is
  * handed out as it grows rather than only when a pass completes, because a run that is stopped after four hundred
  * downloads has to keep those four hundred: forgotten, every one of them would come back as a file present on both
  * sides with nothing to say which is newer, and any the user edited in between would end up as a conflict copy.
@@ -331,7 +332,8 @@ internal class SyncEngine(
      * [SyncRun.onIndexChanged] is called under the same lock the results are merged under, so the snapshots arrive in
      * the order they were taken and the last one handed out is always the most complete. What is handed out is a way to
      * take the snapshot rather than the snapshot, since building one costs as much as the index is long and most of
-     * them are never written. It reads the pass's own map, so it may be called in exactly two places: inside
+     * them are never written. It reads the pass's own map, so it may be called in exactly three places:
+     * inside [synchronize]'s `onTransfersStarting`, ahead of the pass's first operation, inside
      * [SyncRun.onIndexChanged], which runs under the lock, and after [synchronize] has returned or thrown, when nothing
      * writes to that map any more. Never from a coroutine launched out of [SyncRun.onIndexChanged].
      */
