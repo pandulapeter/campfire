@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -141,7 +142,14 @@ class BackingStylesTest {
         val (styles, session) = stylesOf(draftOf(songStyle = "Funk", funkText), origin = null)
         val song = chartSongOf(fileName = "song.cho", title = "Song", artist = "", chart = "{start_of_grid: Riff}\n| E . . . |\n{end_of_grid}")
         styles.takeChart(song, sections = setOf(0), isProgression = false)
-        session.draft.update { "$rockText\n" + it.replace("| E . . . |", "{x_campfire_style: Rock}\n| E . . . |") }
+        val taken = session.draft.current.orEmpty()
+        fun playInSection(styleName: String, block: String) =
+            session.draft.update { "$block\n" + taken.replace("| E . . . |", "{x_campfire_style: $styleName}\n| E . . . |") }
+        // Read on another thread, and until then any style may be the player’s own.
+        styles.choices.first { !it?.yours.isNullOrEmpty() }
+        playInSection("Rock", rockText)
+        assertFalse(styles.isChartEdited())
+        playInSection("Disco", styleBlock("Disco", "kick: x x . x"))
         assertTrue(styles.isChartEdited())
     }
 
