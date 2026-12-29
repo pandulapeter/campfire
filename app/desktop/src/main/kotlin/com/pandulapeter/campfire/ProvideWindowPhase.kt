@@ -13,12 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import java.awt.event.ComponentAdapter
@@ -29,15 +32,40 @@ import kotlinx.coroutines.delay
 /** Tells the [content] of the [window]'s changes of size that its full screen brings ([LocalWindowPhase]). */
 @Composable
 internal fun ProvideWindowPhase(window: ComposeWindow, content: @Composable () -> Unit) =
-    CompositionLocalProvider(LocalWindowPhase provides rememberWindowPhase(window), content = content)
+    ProvideWindowPhase(phase = rememberWindowPhase(window), content = content)
+
+/**
+ * Gives the [content] a new size only once it is composed with the [phase] that came with it. A frame composes before it lays
+ * out, but Compose lays out for a mouse event too, without composing: one between the window's resize and the next frame would
+ * have the song set off for its place among the bars as they were. Until that frame the content keeps the size it is drawn at.
+ */
+@Composable
+internal fun ProvideWindowPhase(phase: State<WindowPhase>, content: @Composable () -> Unit) {
+    val composedPhase = phase.value
+    val given = remember { GivenConstraints() }
+    CompositionLocalProvider(LocalWindowPhase provides composedPhase) {
+        Layout(content = content) { measurables, constraints ->
+            val current = given.constraints?.takeIf { phase.value != composedPhase } ?: constraints
+            given.constraints = current
+            val placeables = measurables.map { it.measure(current) }
+            layout(width = placeables.maxOfOrNull { it.width } ?: 0, height = placeables.maxOfOrNull { it.height } ?: 0) {
+                placeables.forEach { it.place(0, 0) }
+            }
+        }
+    }
+}
+
+/** What the content was last measured with. */
+private class GivenConstraints(var constraints: Constraints? = null)
 
 /**
  * The [WindowPhase] of the [window]: macOS tells that its animation begins, and resizes the window once, right after, for all
  * of it. An X11 window manager tells only that it has filled the screen or given it back, which is a landing alone.
  */
 @Composable
-private fun rememberWindowPhase(window: ComposeWindow): WindowPhase {
-    var phase by remember(window) { mutableStateOf(WindowPhase.AT_REST) }
+private fun rememberWindowPhase(window: ComposeWindow): State<WindowPhase> {
+    val state = remember(window) { mutableStateOf(WindowPhase.AT_REST) }
+    var phase by state
     DisposableEffect(window) {
         val stopListening = if (isMacOs) {
             window.listenForMacResize(
@@ -66,7 +94,7 @@ private fun rememberWindowPhase(window: ComposeWindow): WindowPhase {
         }
         phase = WindowPhase.AT_REST
     }
-    return phase
+    return state
 }
 
 /** Well past the second or so the animation takes. */
