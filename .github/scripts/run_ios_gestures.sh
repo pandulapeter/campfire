@@ -16,12 +16,12 @@
 # DEVICE is a simulator's UDID (the booted iPhone when left out); RESULTS gets the build and, as gestures.xcresult, what
 # the test saw. The test reads CAMPFIRE_SEED and CAMPFIRE_SECONDS (the lot's), and CAMPFIRE_KNOWN_CRASHES=YES, which makes
 # the gestures known to crash Compose too: the way to see that a crash is caught, and that an update of Compose fixed one.
-# It fails only where the app crashed or stopped answering (or the test does not compile); a slow start, or a gesture the
-# menu did not offer, is a warning.
+# It fails where the app crashed or stopped answering, or where the test found nothing to press in a pane of the editor
+# twice over (or does not compile); a slow start, or a gesture the menu did not offer, is a warning.
 
 DEVICE="$1"
 RESULTS="${2:-$(mktemp -d)}"
-# In seconds, about four times what the gestures take on a laptop, and well inside the step's own bound.
+# In seconds, a try: about four times what the gestures take on a laptop, and two of them well inside the step's own bound.
 LIMIT=720
 BUNDLE_ID=com.pandulapeter.campfire
 PROJECT="$(dirname "$0")/../../app/ios/gestures/Gestures.xcodeproj"
@@ -46,36 +46,52 @@ printf "$HEADER"'[Am]שלום עולם [C]יש בית\nשם קוראים לו ה
 
 mkdir -p "$RESULTS"
 MARKER=$(mktemp)
-rm -rf "$RESULTS/gestures.xcresult"
 xcodebuild -project "$PROJECT" -scheme Gestures -destination "id=$DEVICE" -derivedDataPath "$RESULTS/build" \
   build-for-testing > "$RESULTS/build.log" 2>&1 || { grep "error:" "$RESULTS/build.log"; echo "::error::The gestures' test does not build."; exit 1; }
-TEST_RUNNER_CAMPFIRE_DATA="$DATA" TEST_RUNNER_CAMPFIRE_SEED="$CAMPFIRE_SEED" TEST_RUNNER_CAMPFIRE_SECONDS="$CAMPFIRE_SECONDS" \
-  TEST_RUNNER_CAMPFIRE_KNOWN_CRASHES="$CAMPFIRE_KNOWN_CRASHES" \
-  xcodebuild -project "$PROJECT" -scheme Gestures -destination "id=$DEVICE" -derivedDataPath "$RESULTS/build" \
-  -resultBundlePath "$RESULTS/gestures.xcresult" -collect-test-diagnostics never test-without-building \
-  > "$RESULTS/gestures.log" 2>&1 &
-TEST=$!
-for _ in $(seq "$LIMIT"); do
-  kill -0 "$TEST" 2> /dev/null || break
-  sleep 1
-done
-if kill "$TEST" 2> /dev/null; then
-  echo "::warning::The gestures were stopped after $LIMIT seconds, the app neither gone nor seen to hang."
-fi
-wait "$TEST" 2> /dev/null
-VERDICT=$?
-grep -aE "^Gestures by lot|^::warning::|^Test Case .*(passed|failed)" "$RESULTS/gestures.log"
-# Red for the app alone. The marker is the app's own, of an exception the test had no time to read.
-if grep -aq "failed - The release build " "$RESULTS/gestures.log" || [ -e "$DATA/Library/Caches/campfire.crash" ]; then
-  echo "::error::A gesture crashed or hung the iOS release build."
-  grep -aA 45 "failed - The release build " "$RESULTS/gestures.log" | cut -c 1-300
-  tail -n 60 "$DATA/Library/Caches/campfire.log"
-  find "$HOME/Library/Logs/DiagnosticReports" -name 'Campfire*' -newer "$MARKER" -exec cat {} \; 2> /dev/null | head -n 200
-  exit 1
-fi
-if [ "$VERDICT" != 0 ]; then
-  echo "::warning::XCTest did not finish the gestures (exit $VERDICT), with no crash or hang of the app."
+
+# The app's crashes on this simulator that the test may not have seen, since coming back to the app starts it anew: those
+# that are no exception of Kotlin's, which the test reads from the app's own log and knows Compose's among.
+native_crashes() {
+  find "$HOME/Library/Logs/DiagnosticReports" -name 'Campfire*' -newer "$MARKER" -exec grep -l "$DEVICE" {} + 2> /dev/null |
+    while read -r report; do grep -q terminateWithUnhandledException "$report" || echo "$report"; done
+}
+
+# Tried once more where a pane of the editor got no gesture, which a slow start may be the reason of.
+for ATTEMPT in 1 2; do
+  rm -rf "$RESULTS/gestures.xcresult"
+  TEST_RUNNER_CAMPFIRE_DATA="$DATA" TEST_RUNNER_CAMPFIRE_SEED="$CAMPFIRE_SEED" TEST_RUNNER_CAMPFIRE_SECONDS="$CAMPFIRE_SECONDS" \
+    TEST_RUNNER_CAMPFIRE_KNOWN_CRASHES="$CAMPFIRE_KNOWN_CRASHES" \
+    xcodebuild -project "$PROJECT" -scheme Gestures -destination "id=$DEVICE" -derivedDataPath "$RESULTS/build" \
+    -resultBundlePath "$RESULTS/gestures.xcresult" -collect-test-diagnostics never test-without-building \
+    > "$RESULTS/gestures.log" 2>&1 &
+  TEST=$!
+  for _ in $(seq "$LIMIT"); do
+    kill -0 "$TEST" 2> /dev/null || break
+    sleep 1
+  done
+  if kill "$TEST" 2> /dev/null; then
+    echo "::warning::The gestures were stopped after $LIMIT seconds, the app neither gone nor seen to hang."
+  fi
+  wait "$TEST" 2> /dev/null
+  VERDICT=$?
+  grep -aE "^Gestures |^::warning::|^Test Case .*(passed|failed)" "$RESULTS/gestures.log"
+  # The system takes a few seconds to write a report.
+  sleep 10
+  NATIVE=$(native_crashes)
+  # The marker is the app's own, of an exception the test had no time to read.
+  if grep -aq "failed - The release build " "$RESULTS/gestures.log" || [ -e "$DATA/Library/Caches/campfire.crash" ] || [ -n "$NATIVE" ]; then
+    echo "::error::A gesture crashed or hung the iOS release build."
+    grep -aA 45 "failed - The release build " "$RESULTS/gestures.log" | cut -c 1-300
+    tail -n 60 "$DATA/Library/Caches/campfire.log"
+    echo "$NATIVE" | while read -r report; do [ -n "$report" ] && head -n 200 "$report"; done
+    exit 1
+  fi
+  if grep -aq "^Gestures made in Text" "$RESULTS/gestures.log" && grep -aq "^Gestures made in Visual" "$RESULTS/gestures.log"; then
+    [ "$VERDICT" = 0 ] || echo "::warning::XCTest did not finish the gestures (exit $VERDICT), with no crash or hang of the app."
+    echo "The iOS release build outlived every gesture that could be made."
+    exit 0
+  fi
   tail -n 20 "$RESULTS/gestures.log"
-  exit 0
-fi
-echo "The iOS release build outlived every gesture that could be made."
+done
+echo "::error::The test found nothing to press in a pane of the editor, twice, the app alive: a label it looks for may be renamed."
+exit 1

@@ -68,6 +68,10 @@ final class Campfire {
         XCUIDevice.shared.orientation = .portrait
         isOnItsSide = false
         app.launch()
+        // A launch that never began is the simulator's; one that failed again is the app's, as [crash] then says.
+        if app.state == .notRunning, !FileManager.default.fileExists(atPath: crashMarker.path) {
+            app.launch()
+        }
         switch place {
         case .textPane, .visualPane:
             try find(app.buttons.matching(identifier: place.rawValue)).tap()
@@ -132,6 +136,11 @@ final class Campfire {
             return exception.split(separator: "\n").prefix(40).joined(separator: "\n")
         }
         return app.state == .notRunning ? "The process ended with no exception of its own." : nil
+    }
+
+    /// So that nothing after the test takes a crash it knows for a new one.
+    func forgetCrash() {
+        try? FileManager.default.removeItem(at: crashMarker)
     }
 
     /// Whether the app still answers, which its main thread has to: asked for two minutes, more than a slow machine takes.

@@ -47,10 +47,9 @@ final class GestureTests: XCTestCase {
 
     func testEveryGesture() {
         var dice = Dice(seed: 1)
-        let end = Date(timeIntervalSinceNow: 240)
         // One ends in a line break, and cutting all of a text leaves an empty one; the lot plays the other songs and fields.
         for (song, place) in [("break", Campfire.Place.textPane), ("words", .visualPane)] {
-            try? play(song, at: place, gestures(at: place), until: end, with: &dice)
+            try? play(song, at: place, gestures(at: place), until: Date(timeIntervalSinceNow: 180), with: &dice)
         }
     }
 
@@ -67,14 +66,19 @@ final class GestureTests: XCTestCase {
         }
     }
 
-    /// Makes the gestures one after the other in a song newly opened, for as long as there is time.
+    /// Makes the gestures one after the other in a song newly opened, for as long as there is time, and one at least, which it
+    /// says: run_ios_gestures.sh fails where a pane of the editor had none.
     private func play(_ song: String, at place: Campfire.Place, _ gestures: [Gesture], until end: Date, with dice: inout Dice) throws {
         guard try open(song, at: place) else { return }
         let before = campfire.typedText
         campfire.type("zq")
-        campfire.rest()
-        if campfire.typedText == before { print("::warning::The keys do not reach the field of \(place.rawValue).") }
-        for gesture in gestures where Date() < end {
+        for _ in 0..<20 where campfire.typedText == before { campfire.rest() }
+        guard campfire.typedText != before else {
+            _ = try isFine()
+            print("::warning::No gestures in \(done[0]): the keys do not reach its field.")
+            return
+        }
+        for (index, gesture) in gestures.enumerated() where index == 0 || Date() < end {
             // A gesture before may have pressed something that takes the keyboard away. An app that hangs shows none either, and
             // opening it anew would hide that.
             if !campfire.app.keyboards.firstMatch.exists {
@@ -84,6 +88,7 @@ final class GestureTests: XCTestCase {
             done.append(gesture.name)
             gesture.act(campfire, &dice)
             campfire.rest(0.2)
+            if index == 0 { print("Gestures made in \(place.rawValue).") }
             if try !isFine(), try !open(song, at: place) { return }
         }
     }
@@ -111,6 +116,7 @@ final class GestureTests: XCTestCase {
         if let crash = campfire.crash {
             if environment["CAMPFIRE_KNOWN_CRASHES"] != "YES", let ticket = Self.ticket(of: crash) {
                 print("::warning::Known crash \(ticket) after: \(sequence)")
+                campfire.forgetCrash()
                 return false
             }
             XCTFail("\(Self.verdict)crashed after: \(sequence)\n\(crash)")

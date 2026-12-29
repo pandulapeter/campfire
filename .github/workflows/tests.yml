@@ -831,7 +831,7 @@ jobs:
       # The system's own text gestures, on the app the flows left: the space bar dragged, the loupe, the selection's menu,
       # a turn while a word is typed (run_ios_gestures.sh). A crash there comes from inside UIKit, and no other test makes one.
       - name: Make every text gesture on the release build
-        timeout-minutes: 20
+        timeout-minutes: 35
         run: bash .github/scripts/run_ios_gestures.sh "" "$RUNNER_TEMP/ios-gestures"
       - name: Upload what the simulator showed
         if: ${{ failure() }}
