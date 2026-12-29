@@ -21,10 +21,12 @@ import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen_leave
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
 import com.pandulapeter.campfire.presentation.resources.song_details_song_position
 import com.pandulapeter.campfire.presentation.resources.song_details_step_again
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -71,6 +73,21 @@ internal class DockPagerRowTest {
             nextSong.top >= tempoChip.bottom && nextSong.right > tempoChip.left,
             "The pager row's end at $nextSong is not under the side panel's tempo chip at $tempoChip.",
         )
+    }
+
+    @Test
+    fun `a screen reader finds no stop at the dot beside the setlist's name, in fullscreen either`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        setlists = listOf(TWO_SONGS_SETLIST),
+    ) {
+        openSetlistSong()
+        waitForIdle()
+        onAllNodes(hasText("·"), useUnmergedTree = true).assertCountEquals(0)
+        onRoot().performKeyInput { pressKey(Key.F) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_fullscreen_leave))).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        onAllNodes(hasText("·"), useUnmergedTree = true).assertCountEquals(0)
     }
 
     private fun AppTestScope.openSetlistSong() {

@@ -50,6 +50,8 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -150,7 +152,10 @@ fun InstrumentPill(
         modifier = modifier
             .sharedTabChrome(chrome = chrome, zIndex = TOOL_LINE_Z_INDEX, isContainerDrawnOutsideSwaps = true)
             .height(height)
-            .alpha(alpha),
+            .alpha(alpha)
+            // Read whole before what stands beside it: a stacked pill's tuning is otherwise a row of its own to a screen
+            // reader, after everything in the instrument's row.
+            .semantics { isTraversalGroup = true },
         shape = shape,
         color = chrome.drawnContainerColor(containerColor),
         border = border,

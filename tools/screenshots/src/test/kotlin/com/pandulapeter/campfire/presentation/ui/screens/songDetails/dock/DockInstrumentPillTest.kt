@@ -10,8 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -27,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
@@ -67,6 +71,14 @@ internal class DockInstrumentPillTest {
         assertTrue(tuning.top >= instrument.bottom - 1f, "The tuning half at $tuning is not under the instrument's at $instrument.")
         tap(tuningHalfNode())
         waitUntil { viewModel.dialogHost.visibleDialog.value is DialogType.Tuning }
+    }
+
+    @Test
+    fun `a screen reader reads the pill's two halves together, apart from the tempo chip`() = runAppTest {
+        openSong()
+        waitForIdle()
+        val isGroup = SemanticsMatcher.expectValue(SemanticsProperties.IsTraversalGroup, true)
+        onNode(isGroup and hasAnyDescendant(instrumentPillNode()) and hasAnyDescendant(tuningHalfNode()) and !hasAnyDescendant(opensTempoSheet())).assertExists()
     }
 
     @Test

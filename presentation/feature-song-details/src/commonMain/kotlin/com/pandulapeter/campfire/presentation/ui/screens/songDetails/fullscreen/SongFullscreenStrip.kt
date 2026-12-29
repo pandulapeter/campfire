@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -139,7 +140,7 @@ internal fun fullscreenSongOf(title: String, position: String?, key: String?, ca
 private fun SongLine(modifier: Modifier = Modifier, song: FullscreenSong) = NameBeforeNote(
     modifier = modifier.fillMaxHeight().wrapContentHeight(),
     name = { StripText(modifier = Modifier.semantics { heading() }, text = song.name) },
-    separator = { if (song.note != null) StripText(text = SEPARATOR, isQuiet = true) },
+    separator = { if (song.note != null) StripText(modifier = Modifier.clearAndSetSemantics {}, text = SEPARATOR, isQuiet = true) },
     note = { isNameLeftOut ->
         if (song.note != null) {
             val spokenSeparator = listSeparator()

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
@@ -305,9 +306,10 @@ private fun StepAgainHint(
     autoSize = style.fontSize.shrinkToFit(),
 )
 
+/** The dot between the setlist's name and the place in it, which a screen reader would stop at on its own. */
 @Composable
 private fun Separator(color: Color) = Text(
-    modifier = Modifier.padding(horizontal = 8.dp),
+    modifier = Modifier.padding(horizontal = 8.dp).clearAndSetSemantics {},
     text = LABEL_SEPARATOR,
     style = MaterialTheme.typography.labelLarge,
     color = color,
