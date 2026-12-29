@@ -1909,10 +1909,14 @@
     <string name="onboarding_chord_diagram_description">Como tocar %1$s</string>
     <string name="onboarding_progress">Etapa %1$d de %2$d</string>
     <string name="onboarding_instrument_title">O que você toca?</string>
-    <string name="onboarding_instrument_message">Os diagramas de acorde e o afinador seguem o que você escolher.</string>
+    <string name="onboarding_instrument_message">O Campfire se adapta à sua resposta.</string>
     <string name="onboarding_instrument_strings">O afinador vai ouvir %1$s</string>
     <string name="onboarding_only_sing">Eu só canto</string>
     <string name="onboarding_only_sing_description">Mostra a letra sem acordes</string>
+    <string name="onboarding_singer_tools_title">Quais destes você usaria?</string>
+    <string name="onboarding_singer_tools_metronome">Um clique para praticar e o andamento de cada música</string>
+    <string name="onboarding_singer_tools_tuner">Toca uma nota para começar</string>
+    <string name="onboarding_singer_tools_scales">Toca qualquer escala para aquecer a voz</string>
     <string name="onboarding_chords_title">Como você quer ver os acordes?</string>
     <string name="onboarding_chords_message">Escolha o que você lê com mais facilidade enquanto toca.</string>
     <string name="onboarding_notation_title">Como você escreve os acordes?</string>

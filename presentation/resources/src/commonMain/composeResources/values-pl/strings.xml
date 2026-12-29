@@ -1969,10 +1969,14 @@
     <string name="onboarding_chord_diagram_description">Jak zagrać %1$s</string>
     <string name="onboarding_progress">Krok %1$d z %2$d</string>
     <string name="onboarding_instrument_title">Na czym grasz?</string>
-    <string name="onboarding_instrument_message">Diagramy akordów i tuner dopasują się do twojego wyboru.</string>
+    <string name="onboarding_instrument_message">Campfire dopasuje się do twojej odpowiedzi.</string>
     <string name="onboarding_instrument_strings">Tuner będzie nasłuchiwać strun: %1$s</string>
     <string name="onboarding_only_sing">Tylko śpiewam</string>
     <string name="onboarding_only_sing_description">Pokazuje tekst bez akordów</string>
+    <string name="onboarding_singer_tools_title">Z czego będziesz korzystać?</string>
+    <string name="onboarding_singer_tools_metronome">Klik do ćwiczeń i tempo każdej piosenki</string>
+    <string name="onboarding_singer_tools_tuner">Gra dźwięk, od którego zaczniesz</string>
+    <string name="onboarding_singer_tools_scales">Gra dowolną skalę na rozśpiewanie</string>
     <string name="onboarding_chords_title">Jak mają wyglądać akordy?</string>
     <string name="onboarding_chords_message">Wybierz to, co najłatwiej czyta ci się podczas grania.</string>
     <string name="onboarding_notation_title">Jak zapisujesz akordy?</string>

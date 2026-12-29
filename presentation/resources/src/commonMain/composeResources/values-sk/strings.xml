@@ -1978,10 +1978,14 @@
     <string name="onboarding_chord_diagram_description">Ako zahrať %1$s</string>
     <string name="onboarding_progress">Krok %1$d z %2$d</string>
     <string name="onboarding_instrument_title">Na čo hráš?</string>
-    <string name="onboarding_instrument_message">Diagramy akordov a ladička sa riadia tým, čo vyberieš.</string>
+    <string name="onboarding_instrument_message">Campfire sa prispôsobí tvojej odpovedi.</string>
     <string name="onboarding_instrument_strings">Ladička bude počúvať struny: %1$s</string>
     <string name="onboarding_only_sing">Len spievam</string>
     <string name="onboarding_only_sing_description">Zobrazí text bez akordov</string>
+    <string name="onboarding_singer_tools_title">Čo z toho využiješ?</string>
+    <string name="onboarding_singer_tools_metronome">Klikanie na cvičenie a tempo každej piesne</string>
+    <string name="onboarding_singer_tools_tuner">Zahrá tón, od ktorého začneš</string>
+    <string name="onboarding_singer_tools_scales">Zahrá ľubovoľnú stupnicu na rozospievanie</string>
     <string name="onboarding_chords_title">Ako majú akordy vyzerať?</string>
     <string name="onboarding_chords_message">Vyber to, čo sa ti pri hraní číta najľahšie.</string>
     <string name="onboarding_notation_title">Ako zapisuješ akordy?</string>

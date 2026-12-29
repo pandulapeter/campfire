@@ -1907,10 +1907,14 @@
     <string name="onboarding_chord_diagram_description">%1$s lefogása</string>
     <string name="onboarding_progress">Lépés: %1$d / %2$d</string>
     <string name="onboarding_instrument_title">Min játszol?</string>
-    <string name="onboarding_instrument_message">Az akkordábrák és a hangoló ahhoz igazodnak, amit itt választasz.</string>
+    <string name="onboarding_instrument_message">A Campfire a válaszodhoz igazodik.</string>
     <string name="onboarding_instrument_strings">A hangoló ezekre a húrokra figyel: %1$s</string>
     <string name="onboarding_only_sing">Csak énekelek</string>
     <string name="onboarding_only_sing_description">A dalszöveg akkordok nélkül jelenik meg</string>
+    <string name="onboarding_singer_tools_title">Melyiket használnád ezek közül?</string>
+    <string name="onboarding_singer_tools_metronome">Metronómszó a gyakorláshoz, és minden dal tempója</string>
+    <string name="onboarding_singer_tools_tuner">Megszólaltat egy kezdőhangot</string>
+    <string name="onboarding_singer_tools_scales">Bármelyik skálát lejátssza bemelegítéshez</string>
     <string name="onboarding_chords_title">Hogyan nézzenek ki az akkordok?</string>
     <string name="onboarding_chords_message">Válaszd azt, amit játék közben a legkönnyebb olvasnod.</string>
     <string name="onboarding_notation_title">Hogyan írod az akkordokat?</string>

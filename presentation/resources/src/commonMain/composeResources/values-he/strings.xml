@@ -1978,10 +1978,14 @@
     <string name="onboarding_chord_diagram_description">איך מנגנים %1$s</string>
     <string name="onboarding_progress">שלב %1$d מתוך %2$d</string>
     <string name="onboarding_instrument_title">על מה מנגנים?</string>
-    <string name="onboarding_instrument_message">דיאגרמות האקורדים והטיונר מותאמים לבחירה.</string>
+    <string name="onboarding_instrument_message">Campfire מתאימה את עצמה לתשובה.</string>
     <string name="onboarding_instrument_strings">הטיונר יקשיב למיתרים %1$s</string>
     <string name="onboarding_only_sing">רק שירה</string>
     <string name="onboarding_only_sing_description">מציג את המילים בלי אקורדים</string>
+    <string name="onboarding_singer_tools_title">במה מאלה תרצו להשתמש?</string>
+    <string name="onboarding_singer_tools_metronome">קליק לתרגול, והטמפו של כל שיר</string>
+    <string name="onboarding_singer_tools_tuner">השמעת צליל להתחיל ממנו</string>
+    <string name="onboarding_singer_tools_scales">השמעת כל סולם לחימום הקול</string>
     <string name="onboarding_chords_title">איך להציג את האקורדים?</string>
     <string name="onboarding_chords_message">בחרו במה שהכי קל לקרוא בזמן הנגינה.</string>
     <string name="onboarding_notation_title">איך כותבים אקורדים?</string>

@@ -144,13 +144,8 @@ class PreferencesController(
 
     fun setChordLibraryEnabled(value: Boolean) = changeUserPreferences { copy(isChordLibraryEnabled = value) }
 
-    /**
-     * The onboarding's "I only sing", which stands for the chord diagrams and the Chords tab too; one write, so no
-     * change is lost.
-     */
-    fun setChordsWithDiagramsEnabled(value: Boolean) = changeUserPreferences {
-        copy(areChordsEnabled = value, areChordDiagramsEnabled = value, isChordLibraryEnabled = value)
-    }
+    /** See [withOnlySinging]; one write, so no change is lost. */
+    fun setOnlySinging(value: Boolean, playerTools: SingerTools?) = changeUserPreferences { withOnlySinging(value, playerTools) }
 
     fun setInstrument(value: UserPreferences.Instrument) = changeUserPreferences { withInstrument(value) }
 

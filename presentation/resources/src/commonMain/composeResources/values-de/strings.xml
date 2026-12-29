@@ -1908,10 +1908,14 @@
     <string name="onboarding_chord_diagram_description">So spielst du %1$s</string>
     <string name="onboarding_progress">Schritt %1$d von %2$d</string>
     <string name="onboarding_instrument_title">Was spielst du?</string>
-    <string name="onboarding_instrument_message">Die Akkorddiagramme und das Stimmgerät richten sich nach deiner Wahl.</string>
+    <string name="onboarding_instrument_message">Campfire richtet sich nach deiner Antwort ein.</string>
     <string name="onboarding_instrument_strings">Das Stimmgerät achtet auf %1$s</string>
     <string name="onboarding_only_sing">Ich singe nur</string>
     <string name="onboarding_only_sing_description">Zeigt den Liedtext ohne Akkorde</string>
+    <string name="onboarding_singer_tools_title">Was davon würdest du benutzen?</string>
+    <string name="onboarding_singer_tools_metronome">Ein Klick zum Üben und das Tempo jedes Songs</string>
+    <string name="onboarding_singer_tools_tuner">Spielt dir einen Ton zum Einstieg vor</string>
+    <string name="onboarding_singer_tools_scales">Spielt jede Tonleiter zum Einsingen vor</string>
     <string name="onboarding_chords_title">Wie sollen Akkorde aussehen?</string>
     <string name="onboarding_chords_message">Wähle, was du beim Spielen am leichtesten liest.</string>
     <string name="onboarding_notation_title">Wie schreibst du Akkorde?</string>

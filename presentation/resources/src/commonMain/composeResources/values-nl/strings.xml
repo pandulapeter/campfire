@@ -1908,10 +1908,14 @@
     <string name="onboarding_chord_diagram_description">Zo speel je %1$s</string>
     <string name="onboarding_progress">Stap %1$d van %2$d</string>
     <string name="onboarding_instrument_title">Wat speel je?</string>
-    <string name="onboarding_instrument_message">De akkoorddiagrammen en de tuner volgen wat je kiest.</string>
+    <string name="onboarding_instrument_message">Campfire past zich aan je antwoord aan.</string>
     <string name="onboarding_instrument_strings">De tuner luistert naar %1$s</string>
     <string name="onboarding_only_sing">Ik zing alleen maar</string>
     <string name="onboarding_only_sing_description">Toont de songtekst zonder akkoorden</string>
+    <string name="onboarding_singer_tools_title">Welke hiervan zou je gebruiken?</string>
+    <string name="onboarding_singer_tools_metronome">Een klik om mee te oefenen, en het tempo van elk nummer</string>
+    <string name="onboarding_singer_tools_tuner">Speelt een noot om mee te beginnen</string>
+    <string name="onboarding_singer_tools_scales">Speelt elke toonladder om mee in te zingen</string>
     <string name="onboarding_chords_title">Hoe wil je akkoorden zien?</string>
     <string name="onboarding_chords_message">Kies wat je tijdens het spelen het makkelijkst leest.</string>
     <string name="onboarding_notation_title">Hoe schrijf je akkoorden?</string>

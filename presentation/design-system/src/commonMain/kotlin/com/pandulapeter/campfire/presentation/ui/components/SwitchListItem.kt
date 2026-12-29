@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components
 
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -23,6 +24,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,6 +49,7 @@ fun SwitchListItem(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
+    val alpha by animateFloatAsState(if (isEnabled) 1f else 0.5f)
     Row(
         modifier = modifier
             .padding(horizontal = ROW_SHAPE_INSET)
@@ -55,7 +58,7 @@ fun SwitchListItem(
                 hapticFeedback.performHapticFeedback(if (value) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
                 onCheckedChange(value)
             }
-            .alpha(if (isEnabled) 1f else 0.5f)
+            .alpha(alpha)
             .defaultMinSize(minHeight = if (description == null) 56.dp else 72.dp)
             .padding(horizontal = LIST_ITEM_KEYLINE - ROW_SHAPE_INSET, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

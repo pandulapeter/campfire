@@ -1981,10 +1981,14 @@
     <string name="onboarding_chord_diagram_description">Як грати %1$s</string>
     <string name="onboarding_progress">Крок %1$d з %2$d</string>
     <string name="onboarding_instrument_title">На чому ти граєш?</string>
-    <string name="onboarding_instrument_message">Діаграми акордів і тюнер підлаштуються під твій вибір.</string>
+    <string name="onboarding_instrument_message">Campfire підлаштується під твою відповідь.</string>
     <string name="onboarding_instrument_strings">Тюнер слухатиме струни %1$s</string>
     <string name="onboarding_only_sing">Я лише співаю</string>
     <string name="onboarding_only_sing_description">Показує текст без акордів</string>
+    <string name="onboarding_singer_tools_title">Чим із цього ти користуватимешся?</string>
+    <string name="onboarding_singer_tools_metronome">Клік для занять і темп кожної пісні</string>
+    <string name="onboarding_singer_tools_tuner">Грає ноту, з якої почати</string>
+    <string name="onboarding_singer_tools_scales">Грає будь-яку гаму для розспівки</string>
     <string name="onboarding_chords_title">Який вигляд мають мати акорди?</string>
     <string name="onboarding_chords_message">Вибери те, що найлегше читати під час гри.</string>
     <string name="onboarding_notation_title">Як ти записуєш акорди?</string>

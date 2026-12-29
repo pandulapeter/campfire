@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -24,16 +25,22 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_chords_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_only_sing
+import com.pandulapeter.campfire.presentation.resources.onboarding_singer_tools_scales
+import com.pandulapeter.campfire.presentation.resources.onboarding_singer_tools_tuner
 import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
 import com.pandulapeter.campfire.presentation.resources.settings_accent_color
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_blue
+import com.pandulapeter.campfire.presentation.resources.tuner_tuning_standard
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openOnboardingLastPage
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -62,6 +69,64 @@ internal class OnboardingAnswersFlowTest {
         waitForLibrary { storedPreferences()["isLyricsOnlyModeEnabled"]?.jsonPrimitive?.content != "true" }
         next()
         waitForPage(Res.string.onboarding_chords_title)
+    }
+
+    @Test
+    fun `a singer picks the tools to keep, and playing after all brings back the ones dropped`() = runAppTest(isFirstRun = true) {
+        next()
+        waitForPage(Res.string.onboarding_instrument_title)
+        val onlySing = hasText(string(Res.string.onboarding_only_sing)) and isToggleable()
+        val tuner = hasText(string(Res.string.onboarding_singer_tools_tuner), substring = true) and isToggleable()
+        assertEquals(0, count(tuner), "A player is asked about a singer's tools.")
+        tap(onlySing)
+        waitForLibrary { storedPreferences()["isLyricsOnlyModeEnabled"]?.jsonPrimitive?.content == "true" }
+        waitForIdle()
+        tap(tuner)
+        waitForLibrary { storedPreferences()["isTunerEnabled"]?.jsonPrimitive?.content == "false" }
+        next()
+        waitForPage(Res.string.onboarding_sync_title)
+        pressBack()
+        waitForPage(Res.string.onboarding_instrument_title)
+        tap(onlySing)
+        waitForLibrary { storedPreferences()["isTunerEnabled"]?.jsonPrimitive?.content != "false" }
+    }
+
+    @Test
+    fun `the whole height of the instrument and its tuning answers a tap, after the singing was tried too`() = runAppTest(isFirstRun = true) {
+        next()
+        waitForPage(Res.string.onboarding_instrument_title)
+        val onlySing = hasText(string(Res.string.onboarding_only_sing)) and isToggleable()
+        repeat(2) {
+            listOf(Res.string.instrument_guitar to DialogType.Instrument, Res.string.tuner_tuning_standard to DialogType.Tuning).forEach { (half, dialog) ->
+                val node = onNode(hasText(string(half), substring = true) and hasClickAction())
+                listOf(0.1f, 0.5f, 0.95f).forEach { height ->
+                    node.performTouchInput { click(percentOffset(0.5f, height)) }
+                    waitForIdle()
+                    assertEquals<Any?>(dialog, runOnIdle { viewModel.dialogHost.visibleDialog.value }, "A tap at $height of the height opened nothing.")
+                    pressBack()
+                    waitForIdle()
+                }
+            }
+            repeat(2) {
+                tap(onlySing)
+                waitForIdle()
+            }
+        }
+    }
+
+    @Test
+    fun `playing after all leaves a tool off that was off before the singing`() = runAppTest(extraPreferences = mapOf("areScalesEnabled" to JsonPrimitive(false))) {
+        runOnIdle { viewModel.navigator.openOnboarding(isOpenedFromSettings = true, step = OnboardingStep.INSTRUMENT) }
+        waitForPage(Res.string.onboarding_instrument_title)
+        val onlySing = hasText(string(Res.string.onboarding_only_sing)) and isToggleable()
+        tap(onlySing)
+        waitForLibrary { storedPreferences()["isLyricsOnlyModeEnabled"]?.jsonPrimitive?.content == "true" }
+        waitForIdle()
+        tap(hasText(string(Res.string.onboarding_singer_tools_scales), substring = true) and isToggleable())
+        waitForLibrary { storedPreferences()["areScalesEnabled"]?.jsonPrimitive?.content != "false" }
+        waitForIdle()
+        tap(onlySing)
+        waitForLibrary { storedPreferences()["areScalesEnabled"]?.jsonPrimitive?.content == "false" }
     }
 
     @Test

@@ -23,10 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_only_sing_des
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.instrument.InstrumentPill
 import com.pandulapeter.campfire.presentation.ui.instrument.model.tuningStringsLabel
+import com.pandulapeter.campfire.presentation.ui.state.SingerTools
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**
@@ -55,8 +55,9 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  * and the open strings the tuner will listen for, where it has a tuning, crossfading as either is picked again.
  *
  * Whoever only sings says so above them ([isOnlySinging]): that is the chords switched off, no preference of its own and
- * no instrument of the list, which the tools pick from too. The instrument fades out meanwhile but keeps its place: the
- * page is centered by its height, so the switch would otherwise move from under the finger that flips it.
+ * no instrument of the list, which the tools pick from too. The instrument then makes way for the tools a singer may not
+ * need ([SingerToolsChoice]). Both are always laid out, one over the other: the page is centered by its height, so the
+ * switch would otherwise move from under the finger that flips it.
  */
 @Composable
 internal fun InstrumentStep(
@@ -67,10 +68,14 @@ internal fun InstrumentStep(
     chordTuning: ChordTuning?,
     notation: ChordNotation,
     isOnlySinging: Boolean,
+    singerTools: SingerTools,
     isCompact: Boolean,
     onInstrumentClicked: () -> Unit,
     onTuningClicked: () -> Unit,
     onOnlySingingChanged: (Boolean) -> Unit,
+    onMetronomeChanged: (Boolean) -> Unit,
+    onTunerChanged: (Boolean) -> Unit,
+    onScalesChanged: (Boolean) -> Unit,
 ) = OnboardingPage(
     modifier = modifier,
     markModifier = markModifier,
@@ -78,39 +83,60 @@ internal fun InstrumentStep(
     message = stringResource(Res.string.onboarding_instrument_message),
     isCompact = isCompact,
 ) {
-    val instrumentAlpha by animateFloatAsState(if (isOnlySinging) 0f else 1f)
     SwitchListItem(
         title = stringResource(Res.string.onboarding_only_sing),
         description = stringResource(Res.string.onboarding_only_sing_description),
         isChecked = isOnlySinging,
         onCheckedChange = onOnlySingingChanged,
     )
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(instrumentAlpha)
-            .then(if (isOnlySinging) Modifier.clearAndSetSemantics {} else Modifier),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            contentAlignment = Alignment.TopCenter,
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().shownWhen(!isOnlySinging),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            InstrumentPill(
-                instrument = instrument,
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                InstrumentPill(
+                    instrument = instrument,
+                    tuning = tuning,
+                    notation = notation,
+                    isEnabled = !isOnlySinging,
+                    onInstrumentClicked = onInstrumentClicked,
+                    onTuningClicked = onTuningClicked,
+                )
+            }
+            InstrumentPreview(
+                chordTuning = chordTuning,
                 tuning = tuning,
                 notation = notation,
-                isEnabled = !isOnlySinging,
-                onInstrumentClicked = onInstrumentClicked,
-                onTuningClicked = onTuningClicked,
             )
         }
-        InstrumentPreview(
-            chordTuning = chordTuning,
-            tuning = tuning,
-            notation = notation,
+        SingerToolsChoice(
+            modifier = Modifier.shownWhen(isOnlySinging),
+            tools = singerTools,
+            isEnabled = isOnlySinging,
+            onMetronomeChanged = onMetronomeChanged,
+            onTunerChanged = onTunerChanged,
+            onScalesChanged = onScalesChanged,
         )
     }
+}
+
+/**
+ * Fades what it is on in and out, over whatever else is in its place, whose height it keeps while it is out. Once out it is
+ * measured but not placed: a control that is invisible and even disabled still takes the touches meant for what is under it.
+ */
+@Composable
+private fun Modifier.shownWhen(isShown: Boolean): Modifier {
+    val alpha = animateFloatAsState(if (isShown) 1f else 0f)
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {
+            if (isShown || alpha.value > 0f) placeable.placeWithLayer(x = 0, y = 0, zIndex = if (isShown) 1f else 0f) { this.alpha = alpha.value }
+        }
+    }.then(if (isShown) Modifier else Modifier.clearAndSetSemantics {})
 }
 
 /**

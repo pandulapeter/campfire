@@ -64,6 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.components.contentEdges
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.importing.waitingName
+import com.pandulapeter.campfire.presentation.ui.state.singerTools
 import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import kotlinx.coroutines.flow.collectLatest
@@ -385,10 +386,14 @@ private fun OnboardingStepPage(
             chordTuning = userPreferences?.chordTuning(),
             notation = (notation ?: UserPreferences.Notation.STANDARD).toChordNotation(),
             isOnlySinging = userPreferences?.areChordsEnabled == false,
+            singerTools = userPreferences.singerTools,
             isCompact = isCompact,
             onInstrumentClicked = { holders.dialogHost.showDialog(DialogType.Instrument) },
             onTuningClicked = { holders.dialogHost.showDialog(DialogType.Tuning) },
-            onOnlySingingChanged = { holders.preferencesController.setChordsWithDiagramsEnabled(!it) },
+            onOnlySingingChanged = rememberOnlySingingChange(userPreferences.singerTools, holders.preferencesController::setOnlySinging),
+            onMetronomeChanged = holders.preferencesController::setMetronomeEnabled,
+            onTunerChanged = holders.preferencesController::setTunerEnabled,
+            onScalesChanged = holders.preferencesController::setScalesEnabled,
         )
 
         OnboardingStep.CHORDS -> ChordsStep(

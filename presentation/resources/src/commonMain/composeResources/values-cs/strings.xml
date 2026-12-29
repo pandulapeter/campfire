@@ -1974,10 +1974,14 @@
     <string name="onboarding_chord_diagram_description">Jak zahrát %1$s</string>
     <string name="onboarding_progress">Krok %1$d z %2$d</string>
     <string name="onboarding_instrument_title">Na co hraješ?</string>
-    <string name="onboarding_instrument_message">Diagramy akordů a ladička se řídí tím, co vybereš.</string>
+    <string name="onboarding_instrument_message">Campfire se přizpůsobí tvé odpovědi.</string>
     <string name="onboarding_instrument_strings">Ladička bude poslouchat struny: %1$s</string>
     <string name="onboarding_only_sing">Jen zpívám</string>
     <string name="onboarding_only_sing_description">Zobrazí text bez akordů</string>
+    <string name="onboarding_singer_tools_title">Co z toho využiješ?</string>
+    <string name="onboarding_singer_tools_metronome">Klikání ke cvičení a tempo každé písně</string>
+    <string name="onboarding_singer_tools_tuner">Zahraje tón, od kterého začneš</string>
+    <string name="onboarding_singer_tools_scales">Zahraje jakoukoli stupnici na rozezpívání</string>
     <string name="onboarding_chords_title">Jak mají akordy vypadat?</string>
     <string name="onboarding_chords_message">Vyber to, co se ti při hraní čte nejlépe.</string>
     <string name="onboarding_notation_title">Jak zapisuješ akordy?</string>

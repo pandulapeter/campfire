@@ -1908,10 +1908,14 @@
     <string name="onboarding_chord_diagram_description">Πώς παίζεται η συγχορδία %1$s</string>
     <string name="onboarding_progress">Βήμα %1$d από %2$d</string>
     <string name="onboarding_instrument_title">Τι παίζεις;</string>
-    <string name="onboarding_instrument_message">Τα διαγράμματα συγχορδιών και το κουρδιστήρι ακολουθούν την επιλογή σου.</string>
+    <string name="onboarding_instrument_message">Το Campfire προσαρμόζεται στην απάντησή σου.</string>
     <string name="onboarding_instrument_strings">Το κουρδιστήρι θα ακούει τις χορδές %1$s</string>
     <string name="onboarding_only_sing">Μόνο τραγουδάω</string>
     <string name="onboarding_only_sing_description">Δείχνει τους στίχους χωρίς συγχορδίες</string>
+    <string name="onboarding_singer_tools_title">Ποια από αυτά θα χρησιμοποιούσες;</string>
+    <string name="onboarding_singer_tools_metronome">Ένας ρυθμός για εξάσκηση και το τέμπο κάθε τραγουδιού</string>
+    <string name="onboarding_singer_tools_tuner">Παίζει μια νότα για να ξεκινήσεις</string>
+    <string name="onboarding_singer_tools_scales">Παίζει όποια κλίμακα θέλεις για ζέσταμα</string>
     <string name="onboarding_chords_title">Πώς θέλεις να φαίνονται οι συγχορδίες;</string>
     <string name="onboarding_chords_message">Διάλεξε αυτό που διαβάζεις πιο εύκολα όταν παίζεις.</string>
     <string name="onboarding_notation_title">Πώς γράφεις τις συγχορδίες;</string>
