@@ -128,6 +128,9 @@ class BackingStylesTest {
         val song = chartSongOf(fileName = "song.cho", title = "Song", artist = "", chart = "{tempo: 90}\n{start_of_grid: Riff}\n| E . . . |\n{end_of_grid}")
         styles.takeChart(song, sections = setOf(0), isProgression = false)
         assertFalse(styles.isChartEdited())
+        // As the next run reads it back.
+        val (restarted, _) = stylesOf(session.draft.current.orEmpty(), origin = null, takenChart = session.draft.takenChart)
+        assertFalse(restarted.isChartEdited())
         session.draft.update { it.replace("| E . . . |", "| A . . . |") }
         assertTrue(styles.isChartEdited())
     }
@@ -152,11 +155,11 @@ class BackingStylesTest {
             listOfNotNull("{start_of_grid: label=\"Chorus\"}", sectionStyle?.let { "{x_campfire_style: $it}" }, "| G . . . |", "{end_of_grid}")
         ).joinToString("\n")
 
-    private fun TestScope.stylesOf(opened: String, origin: StyleOrigin?): Pair<BackingStyles, BackingSession> {
+    private fun TestScope.stylesOf(opened: String, origin: StyleOrigin?, takenChart: String? = null): Pair<BackingStyles, BackingSession> {
         val session = BackingSession(
             draft = BackingDraft(
                 scope = backgroundScope,
-                loadStored = { StoredBackingDraft(text = opened, origin = origin) },
+                loadStored = { StoredBackingDraft(text = opened, origin = origin, takenChart = takenChart) },
                 storedWrite = {},
                 readBuiltInStyle = { null },
                 namesKey = false,

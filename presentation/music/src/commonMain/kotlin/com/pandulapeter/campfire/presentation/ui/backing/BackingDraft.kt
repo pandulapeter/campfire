@@ -25,8 +25,8 @@ import kotlinx.coroutines.launch
  * The Backing screen's draft ([BackingDraftText]), kept on the device in a file of its own (`SaveBackingDraftUseCase`)
  * so that it survives a restart, written once it holds still ([storedWrite]), and never synced or written into the
  * library. Before anything is changed on the screen it is the first built-in style of 4/4 over the starting grid,
- * written nowhere. Where its style came from ([origin]) and how loud its tracks play ([keepTrackVolumes]) are kept with it,
- * since the text cannot say.
+ * written nowhere. Where its style came from ([origin]), how loud its tracks play ([keepTrackVolumes]), and the chart it
+ * was last given ([keepTakenChart]) are kept with it, since the text cannot say.
  *
  * Its edits can be undone and redone ([undo], [redo]): the last [MAX_UNDO_STEPS] texts before them are kept in memory
  * only, so that they survive switching tabs and leaving the screen, not a restart, after which the stored draft is the
@@ -205,8 +205,20 @@ class BackingDraft(
         store(current)
     }
 
+    /** The draft's chart as it was last taken from a song or a progression, in this run or an earlier one, or null before one was. */
+    var takenChart: String? = null
+        private set
+
+    /** Keeps [chart] with the draft as its [takenChart]: no edit of the text, so no undo step. */
+    fun keepTakenChart(chart: String?) {
+        val current = current ?: return
+        if (chart == takenChart) return
+        takenChart = chart
+        store(current)
+    }
+
     private fun store(text: String) {
-        if (!isStoredUnread) storedWrite(StoredBackingDraft(text, _origin.value, _styleOrigins.value, trackVolumes))
+        if (!isStoredUnread) storedWrite(StoredBackingDraft(text, _origin.value, _styleOrigins.value, trackVolumes, takenChart))
     }
 
     /** What the draft starts as with none stored, which Start over goes back to, and where its style came from. */
@@ -284,6 +296,7 @@ class BackingDraft(
             _origin.value = start.origin
             _styleOrigins.value = start.styleOrigins
             trackVolumes = start.trackVolumes
+            takenChart = start.takenChart
             _text.value = start.text
         }
     }

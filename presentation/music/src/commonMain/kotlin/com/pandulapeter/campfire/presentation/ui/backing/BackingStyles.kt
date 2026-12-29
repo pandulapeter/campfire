@@ -95,7 +95,7 @@ class BackingStyles(
     fun takeChart(song: ChartSong, sections: Set<Int>, isProgression: Boolean) {
         val chart = chartWithSectionsOf(song.chart, sections)
         val written = draft.update { BackingDraftText.withChart(it, chart) }
-        takenChart = chartCopy()
+        draft.keepTakenChart(chartCopy())
         if (written == null) return
         if (isProgression) {
             println("Backing chart taken from a progression: ${song.fileName}")
@@ -106,19 +106,15 @@ class BackingStyles(
         session.editedStyleName.value?.let { edited -> if (edited !in draft.readingOf(written).referencedStyles) session.edit(null) }
     }
 
-    /** The draft's chart as it was last taken ([takeChart]) in this run, or null before one was. */
-    private var takenChart: String? = null
-
     /**
-     * Whether taking another chart loses the player's own work: a chart neither as it was last taken nor the starting one
-     * (one taken in an earlier run counts as theirs, since nothing kept says where it came from), or a style only its
-     * sections play, which goes with them ([isStyleOnlyInDraft]).
+     * Whether taking another chart loses the player's own work: a chart neither as it was last taken nor the starting one,
+     * or a style only its sections play, which goes with them ([isStyleOnlyInDraft]).
      */
     fun isChartEdited(): Boolean {
         val chart = chartCopy()
         val reading = draft.current?.let(draft::readingOf)
         if (reading != null && reading.styles.any { it.name != reading.style?.name && isStyleOnlyInDraft(it, choices.value) }) return true
-        return chart != takenChart && chart != chartCopyOf(BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = null))
+        return chart != draft.takenChart && chart != chartCopyOf(BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = null))
     }
 
     private fun chartCopy() = draft.current?.let(::chartCopyOf)

@@ -94,6 +94,13 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
+    fun `the chart last taken is read back with no origin kept beside it`() = runBlocking {
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = null, takenChart = "{tempo: 96}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")
+        localSource.saveBackingDraft(draft)
+        assertEquals(draft, localSource.loadBackingDraft())
+    }
+
+    @Test
     fun `an unreadable origin costs only the origin`() = runBlocking {
         localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = StyleOrigin.BuiltIn("rock")))
         val originName = fileStorage.listNames(StorageDirectory.PREFERENCES).single { it.endsWith(".json") }

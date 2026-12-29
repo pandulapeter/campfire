@@ -22,7 +22,7 @@ import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Single
 
 /**
- * The draft as the plain ChordPro text it is, so that the file reads as a song does, and its origin and its tracks' volumes as a small
+ * The draft as the plain ChordPro text it is, so that the file reads as a song does, and what the text cannot say (`BackingDraftOriginDocument`) as a small
  * document beside it. Both stay out of the device backup, as the editor's draft does (`isInDeviceBackup`): they are one device's
  * work in progress, not the library.
  */
@@ -50,6 +50,7 @@ internal class BackingDraftLocalSourceImpl(
             origin = origins?.toModel(fileStorage::listedNameOf),
             styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel(fileStorage::listedNameOf)?.let { name to it } }.toMap(),
             trackVolumes = origins?.trackVolumes.orEmpty(),
+            takenChart = origins?.takenChart,
         )
     }
 
@@ -91,12 +92,13 @@ internal class BackingDraftLocalSourceImpl(
         val origin = draft?.origin
         val styleOrigins = draft?.styleOrigins.orEmpty()
         val trackVolumes = draft?.trackVolumes.orEmpty()
-        if (origin == null && styleOrigins.isEmpty() && trackVolumes.isEmpty()) {
+        if (origin == null && styleOrigins.isEmpty() && trackVolumes.isEmpty() && draft?.takenChart == null) {
             fileStorage.delete(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME)
         } else {
             val document = (origin?.toDocument() ?: BackingDraftOriginDocument()).copy(
                 styles = styleOrigins.mapValues { it.value.toDocument() },
                 trackVolumes = trackVolumes,
+                takenChart = draft?.takenChart,
             )
             fileStorage.writeText(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME, json.encodeToString(document))
         }

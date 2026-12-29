@@ -39,7 +39,8 @@ preferences/editor-draft.json          the editor's unsaved text, survives proce
 preferences/backing-draft.cho          the Backing screen's draft, plain ChordPro, written once an edit holds still
                                        (.bad keeps the last one that could not be read)
 preferences/backing-draft-origin.json  where that draft's styles came from (a built-in's id, or a library style's file
-                                       name and the text it held; the song's and each section's), written with the draft
+                                       name and the text it held; the song's and each section's), its tracks' volumes, and its chart as last taken,
+                                       written with the draft
 editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
 deleted/<id>.json                      a song or setlist deleted on this device, whole, restorable for 30 days; never
                                        exported, synced, or backed up; the pictures and attachments it names wait on

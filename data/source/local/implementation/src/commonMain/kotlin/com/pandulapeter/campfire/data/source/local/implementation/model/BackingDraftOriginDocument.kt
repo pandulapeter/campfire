@@ -14,8 +14,8 @@ import kotlinx.serialization.Serializable
 /**
  * The on-disk shape of `backing-draft-origin.json`: a built-in's id, or a library style's file name with the text its
  * file held, the song's style's; and the same of each style a section plays, by its name ([styles]). Beside them, as
- * the one other thing the draft's text has no word for, the volumes its styles' tracks play at, by the style's name
- * ([trackVolumes]). Only gains fields; one with neither name is no origin.
+ * what else the draft's text has no word for, the volumes its styles' tracks play at, by the style's name
+ * ([trackVolumes]), and its chart as it was last taken ([takenChart]). Only gains fields; one with neither name is no origin.
  */
 @Serializable
 internal data class BackingDraftOriginDocument(
@@ -24,4 +24,5 @@ internal data class BackingDraftOriginDocument(
     val styleText: String? = null,
     val styles: Map<String, BackingDraftOriginDocument> = emptyMap(),
     val trackVolumes: Map<String, List<Float>> = emptyMap(),
+    val takenChart: String? = null,
 )
