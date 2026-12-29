@@ -77,10 +77,18 @@ class ExitIntakeTest {
     }
 
     @Test
-    fun `an exception answers for one record alone`() {
+    fun `an exception answers for one record alone where the records name no process`() {
         start(exception = NotedException(processId = 7, time = DAY - 50))
-            .take(listOf(record("a", mayBeException = true), record("b", mayBeException = true)))
+            .take(listOf("a", "b").map { record(it, processId = null, mayBeException = true) })
         assertEquals(1, offers)
+    }
+
+    /** Android records an exception as it is thrown, and once more as the process ends, after its dialog is answered. */
+    @Test
+    fun `an exception answers for every record of the process it ended`() {
+        val records = listOf(record("a", mayBeException = true), record("b", time = DAY + 60_000, mayBeException = true))
+        start(exception = NotedException(processId = 7, time = DAY - 50)).take(records)
+        assertEquals(0, offers)
     }
 
     @Test

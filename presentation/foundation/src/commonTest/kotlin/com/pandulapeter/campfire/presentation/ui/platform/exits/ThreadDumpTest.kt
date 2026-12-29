@@ -19,15 +19,15 @@ class ThreadDumpTest {
         Cmd line: com.pandulapeter.campfire
 
         DALVIK THREADS (3):
-        "Signal Catcher" daemon prio=10 tid=6 Runnable
-          | group="system" sCount=0
-          native: #00 pc 0053a6e0  /apex/libart.so
-
         "main" prio=5 tid=1 Blocked
           | group="main" sCount=1
           at a.b.c(Unknown Source:3)
           - waiting to lock <0x0a> (a java.lang.Object) held by thread 12
           at android.os.Looper.loop(Looper.java:288)
+
+        "Signal Catcher" daemon prio=10 tid=6 Runnable
+          | group="system" sCount=0
+          native: #00 pc 0053a6e0  /apex/libart.so
 
         "worker" prio=5 tid=12 Waiting
           at d.e.f(Unknown Source:9)

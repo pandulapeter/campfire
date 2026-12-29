@@ -30,8 +30,8 @@ internal data class NotedException(val processId: Long, val time: Long) {
  * What is remembered between starts of the system's records, as a few lines of text beside the log.
  *
  * @property seenIds The records written into the log already.
- * @property exceptions The exceptions the crash marker told of whose own record of the system's has not come yet. iOS hands it
- *   over some time after the next start, when the offer the marker made may have been answered already.
+ * @property exceptions The last exceptions the crash marker told of. The system's own record of one can come some time after
+ *   the next start (iOS), when the offer the marker made may have been answered already.
  * @property processId The process that wrote the notes last.
  */
 internal data class ExitNotes(
@@ -85,7 +85,11 @@ internal fun ExitNotes.take(records: List<ExitRecord>): TakenExits {
     var isCrash = false
     new.forEach { record ->
         val exception = waiting.firstOrNull(record::isOf)
-        if (exception != null) waiting -= exception else if (record.isCrash) isCrash = true
+        when {
+            exception == null -> if (record.isCrash) isCrash = true
+            // Android records an exception as it is thrown and again as the process ends, so one that names its process stays.
+            record.processId == null -> waiting -= exception
+        }
     }
     val detailed = new.takeLast(MAX_DETAILED)
     return TakenExits(

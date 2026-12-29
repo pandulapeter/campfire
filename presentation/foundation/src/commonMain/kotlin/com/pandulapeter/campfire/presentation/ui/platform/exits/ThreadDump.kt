@@ -14,7 +14,7 @@ package com.pandulapeter.campfire.presentation.ui.platform.exits
  * held what it, or the one before, was waiting for. Empty where [dump] has no main thread.
  */
 internal fun blockedThreadsOf(dump: String): String {
-    val threads = dump.split(blankLines).map { it.trim('\n', '\r') }.filter { it.startsWith('"') }
+    val threads = threadStart.split(dump).drop(1).map { it.substringBefore("\n\n").trimEnd() }
     val chain = mutableListOf(threads.firstOrNull { it.startsWith("\"main\" ") } ?: return "")
     while (chain.size < MAX_THREADS) {
         val holder = heldBy.find(chain.last())?.groupValues?.get(1) ?: break
@@ -26,7 +26,8 @@ internal fun blockedThreadsOf(dump: String): String {
     }
 }
 
-private val blankLines = Regex("\\r?\\n\\s*\\n")
+/** A thread ends with an empty line, but the first one, the main thread, has none before it. */
+private val threadStart = Regex("^(?=\")", RegexOption.MULTILINE)
 private val heldBy = Regex("held by thread (\\d+)")
 private const val MAX_THREADS = 4
 private const val MAX_LINES = 50
