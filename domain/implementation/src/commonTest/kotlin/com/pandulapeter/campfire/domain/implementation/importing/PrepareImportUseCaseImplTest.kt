@@ -498,6 +498,22 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `an unchanged setlist that spells a song unlike its file is no question`() = runTest {
+        // Escaped, so that no editor or formatter folds the two forms into one.
+        listOf("m\u00f3j" to "mo\u0301j", "mo\u0301j" to "m\u00f3j", "song" to "Song").forEach { (onFile, inSetlist) ->
+            val staging = FakeStaging()
+            val setlist = testSetlist(fileName = "gig.setlist.json", entries = listOf("$inSetlist.cho"))
+            val plan = prepare(
+                archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("$onFile.cho"), ImportedFile("gig.setlist.json", "{}".encodeToByteArray())) },
+                parseSetlist = { ParsedSetlist(setlist, isDated = true) },
+                librarySetlists = listOf(setlist),
+            )(listOf(staging.received(ImportedFile("gig.zip", byteArrayOf(1)))))
+
+            assertEquals(ImportPlan.Status.IDENTICAL, plan.setlists.single().status)
+        }
+    }
+
+    @Test
     fun `a setlist is still read as one`() = runTest {
         val plan = prepare(parseSetlist = { ParsedSetlist(testSetlist(fileName = "gig.setlist.json"), isDated = true) })(
             listOf(ImportedFile("gig.setlist.json", "{}".encodeToByteArray())),
@@ -825,6 +841,7 @@ class PrepareImportUseCaseImplTest {
     private fun prepare(
         archive: ArchiveRepository = FakeArchiveRepository(),
         parseSetlist: (String) -> ParsedSetlist? = { null },
+        librarySetlists: List<Setlist> = emptyList(),
         pageCropper: PageCropper = FakePageCropper(),
         extract: () -> ChordSheet? = { null },
     ) = PrepareImportUseCaseImpl(
@@ -837,7 +854,7 @@ class PrepareImportUseCaseImplTest {
             override suspend fun loadSongContent(fileName: String, useCache: Boolean): SongContent? = null
         },
         setlistRepository = object : SetlistRepositoryStub() {
-            override suspend fun loadSetlistsIfNeeded() = emptyList<Setlist>()
+            override suspend fun loadSetlistsIfNeeded() = librarySetlists
             override suspend fun parseSetlist(document: String) = parseSetlist.invoke(document)
         },
         styleRepository = FakeStyleRepository(),

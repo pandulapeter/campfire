@@ -370,11 +370,14 @@ internal object ImportPlanner {
      * that named none ([isOtherDated] false), and with it the countdown, which no file older than the date can say
      * either: the day [other] carries is then only the one it is imported on, which a copy of it already in the library
      * can never match - the bundled demo setlist is one, and asking for it again would otherwise always be a question.
+     * The entries are compared as they are found, whatever case and Unicode form each setlist spells its songs in.
      */
     private fun Setlist.holdsTheSameAs(other: Setlist, isOtherDated: Boolean) =
         title == other.title && description == other.description &&
             (!isOtherDated || (date == other.date && isCountdownShown == other.isCountdownShown)) &&
-            isArchived == other.isArchived && entries == other.entries && unknownFields == other.unknownFields
+            isArchived == other.isArchived && entries.byIdentity() == other.entries.byIdentity() && unknownFields == other.unknownFields
+
+    private fun List<Setlist.Entry>.byIdentity() = map { it.copy(songFileName = LibraryFiles.identityKey(it.songFileName)) }
 
     private fun IncomingSong.toEntry(
         status: ImportPlan.Status,
