@@ -133,6 +133,9 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   Maestro is a pinned release checked against its SHA-256, its analytics off. **A wait is for a condition, bounded,
   never a time**, and a failure prints the screen. The flows find English texts, so a string they press is renamed there
   too.
+- **The random use of the Android release build** (`random_android_run.py`) goes red only for the app: a fault of the
+  emulator's own is a warning (`excuse`), since a run red for nothing teaches people to rerun. A crash known to be
+  Compose's gets an excuse naming its ticket, never a workaround.
 - `check_regexes.py` stays beside the device tests: it reads every expression in seconds, a device only those a test
   builds. Test tasks run unqualified, so a new module's tests run with no workflow change.
 - **iOS tests run debug test binaries**, split over two runners; only runs from scratch (a release no push run tested)

@@ -23,7 +23,7 @@
 #   - The release builds, started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded
 #     app image on every system it ships for (Linux on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and
 #     the Microsoft Store's on Windows), and the web's in headless Chrome; Android's, iOS's, and the web's are then
-#     driven through the flows a user takes in the first minutes.
+#     driven through the flows a user takes in the first minutes, and Android's is used at random.
 #
 # When it runs
 #   - On every pull request, and on every push to main (a merged pull request or a direct push) that changes more than
@@ -393,7 +393,7 @@ jobs:
     name: Start the Android release build
     if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Android release build') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -427,7 +427,9 @@ jobs:
             sleep 30
           done
           exit 1
-      - name: Start the release build on an emulator
+      # Started as it ships, then used at random from a seed for four minutes (random_android_run.py), since no crash of
+      # the app is ever reported by it.
+      - name: Start the release build on an emulator, and use it at random
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -435,7 +437,9 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash .github/scripts/start_android_release_build.sh app/android/build/outputs/apk/release/android-release.apk
+          script: |
+            bash .github/scripts/start_android_release_build.sh app/android/build/outputs/apk/release/android-release.apk
+            python3 .github/scripts/random_android_run.py --seed "$GITHUB_RUN_NUMBER" --minutes 4 --library tools/screenshots/src/test/resources --mapping app/android/build/outputs/mapping/release/mapping.txt --retrace "$ANDROID_HOME/cmdline-tools/latest/bin/retrace"
       - name: Install Maestro
         run: bash .github/scripts/install_maestro.sh
       # What a user does in the first minutes, and what only the platform's clipboard, keyboard, rotation, and pictures
