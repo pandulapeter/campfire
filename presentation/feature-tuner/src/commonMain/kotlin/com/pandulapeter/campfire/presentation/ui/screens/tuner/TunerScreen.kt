@@ -144,7 +144,6 @@ fun TunerScreen(
                 preferences = preferences,
                 notation = notation,
                 mode = mode,
-                isModeEnabled = notice?.isMissingPermission != true,
                 referencePitch = config.referencePitch,
                 isReferenceTonePlaying = tone == REFERENCE_NOTE,
                 onInstrumentClicked = { holders.dialogHost.showDialog(DialogType.Instrument) },
@@ -157,7 +156,6 @@ fun TunerScreen(
             modifier = Modifier.padding(contentPadding.only(start = true, end = true)),
             mode = mode,
             isShown = userPreferences?.instrumentTuning != null,
-            isEnabled = notice?.isMissingPermission != true,
             onModeSelected = { value -> holders.tunerController.updateTunerSettings { copy(mode = value) } },
         )
         CenteredTunerDisplay(
@@ -242,7 +240,6 @@ private fun TunerInstrumentRow(
     preferences: UserPreferences,
     notation: ChordNotation,
     mode: TunerSettings.Mode,
-    isModeEnabled: Boolean,
     referencePitch: Int,
     isReferenceTonePlaying: Boolean,
     onInstrumentClicked: () -> Unit,
@@ -254,7 +251,7 @@ private fun TunerInstrumentRow(
     instrument = preferences.instrument,
     tuning = preferences.instrumentTuning,
     notation = notation,
-    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = preferences.instrumentTuning, isModeEnabled = isModeEnabled),
+    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = preferences.instrumentTuning),
     onInstrumentClicked = onInstrumentClicked,
     onTuningClicked = onTuningClicked,
 ) {
@@ -277,7 +274,6 @@ private fun TunerModeLine(
     modifier: Modifier,
     mode: TunerSettings.Mode,
     isShown: Boolean,
-    isEnabled: Boolean,
     onModeSelected: (TunerSettings.Mode) -> Unit,
 ) = Box(
     modifier = modifier
@@ -294,7 +290,6 @@ private fun TunerModeLine(
     ) {
         TunerModeToggle(
             mode = mode,
-            isEnabled = isEnabled,
             onModeSelected = onModeSelected,
         )
     }

@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**
  * Whether the instrument picked changes what the tuner shows, and so whether its pill is enabled: Chromatic reads every
- * note whatever is picked. An instrument without strings hides the choice of [mode], and a microphone not allowed disables
- * it ([isModeEnabled]), so neither ever leaves the pill dimmed with no way back.
+ * note whatever is picked. An instrument without strings hides the choice of [mode], so it never leaves the pill dimmed
+ * with no way back.
  */
-fun isInstrumentHeard(mode: TunerSettings.Mode, instrumentTuning: InstrumentTuning?, isModeEnabled: Boolean) =
-    mode == TunerSettings.Mode.STRINGS || instrumentTuning == null || !isModeEnabled
+fun isInstrumentHeard(mode: TunerSettings.Mode, instrumentTuning: InstrumentTuning?) =
+    mode == TunerSettings.Mode.STRINGS || instrumentTuning == null

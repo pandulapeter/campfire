@@ -127,7 +127,6 @@ fun TunerSheet(
             ) {
                 HeaderModeToggle(
                     mode = mode,
-                    isEnabled = notice?.isMissingPermission != true,
                     onModeSelected = { value -> tunerController.updateTunerSettings { copy(mode = value) } },
                 )
             }
@@ -148,7 +147,7 @@ fun TunerSheet(
                 SheetInstrumentPill(
                     preferences = it,
                     notation = notation,
-                    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = it.instrumentTuning, isModeEnabled = notice?.isMissingPermission != true),
+                    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = it.instrumentTuning),
                     showDialog = showDialog,
                 )
             }
@@ -202,13 +201,12 @@ fun TunerSheet(
  * toggle would take all of the title's room.
  */
 @Composable
-private fun HeaderModeToggle(mode: TunerSettings.Mode, isEnabled: Boolean, onModeSelected: (TunerSettings.Mode) -> Unit) =
+private fun HeaderModeToggle(mode: TunerSettings.Mode, onModeSelected: (TunerSettings.Mode) -> Unit) =
     CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
         TunerModeToggle(
             // As far from the edge as the close button's icon is from the other one.
             modifier = Modifier.padding(start = 8.dp, end = 12.dp),
             mode = mode,
-            isEnabled = isEnabled,
             onModeSelected = onModeSelected,
         )
     }

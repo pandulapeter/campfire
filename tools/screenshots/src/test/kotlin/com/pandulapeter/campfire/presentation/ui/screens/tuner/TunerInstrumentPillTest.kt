@@ -34,12 +34,18 @@ import com.pandulapeter.campfire.presentation.resources.tuner
 import com.pandulapeter.campfire.presentation.resources.tuner_mode_chromatic
 import com.pandulapeter.campfire.presentation.resources.tuner_play_reference
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch_increase
+import com.pandulapeter.campfire.presentation.resources.tuner_strings
+import com.pandulapeter.campfire.presentation.resources.tuner_strings_description
+import com.pandulapeter.campfire.presentation.resources.tuner_use_microphone
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openTuner
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.math.abs
@@ -102,6 +108,20 @@ internal class TunerInstrumentPillTest {
         val instrument = bounds(hasText(string(Res.string.instrument_guitar)) and hasClickAction())
         val increase = bounds(hasContentDescription(string(Res.string.tuner_reference_pitch_increase)))
         assertTrue(increase.center.y in instrument.top..instrument.bottom, "The stepper at $increase left the instrument's line at $instrument.")
+    }
+
+    @Test
+    fun `without the microphone a chromatic tuner can still be given strings to play`() = runAppTest(
+        extraPreferences = mapOf("tunerSettings" to JsonObject(mapOf("mode" to JsonPrimitive("chromatic")))),
+    ) {
+        // Opened without a tap, which would ask for the microphone at once.
+        runOnIdle { viewModel.navigator.selectTopLevelDestination(CampfireDestination.Tuner) }
+        waitForIdle()
+        onNodeWithText(string(Res.string.tuner_use_microphone)).assertIsDisplayed()
+        onNodeWithText(string(Res.string.tuner_strings_description)).assertDoesNotExist()
+        tap(hasText(string(Res.string.tuner_strings)) and hasClickAction())
+        waitForIdle()
+        onNodeWithText(string(Res.string.tuner_strings_description)).assertExists()
     }
 
     @Test

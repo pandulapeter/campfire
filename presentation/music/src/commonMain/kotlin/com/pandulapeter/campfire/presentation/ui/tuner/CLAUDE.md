@@ -63,10 +63,11 @@ What the Tuner tab and song details' tuner sheet share.
 - Both offer the reference pitch (`ReferencePitchControls`; its stepper alone, `ReferencePitchStepper`, is also the
   Preferences' Backing page's, the backing being played at it) and the Strings / Chromatic toggle, stored as `mode`.
   The sheet has the instrument pill only where the song's dock has no instrument card (`isDockInstrumentCardShown`),
-  first under its header, its choices put over it: never none over a song, never two. Chromatic dims the pill without changing the instrument, which the diagrams and scales share. The
-  toggle is hidden for the keyboard and Other (pill never dimmed); on the tab it only fades, keeping its line, so the
-  display never moves. Without microphone permission it fades to disabled and the pill is not dimmed, since the mode
-  only changes what is heard. The refusal notice points to the strings' tones only where there are strings.
+  first under its header, its choices put over it: never none over a song, never two. Chromatic dims the pill without
+  changing the instrument, which the diagrams and scales share. The toggle is hidden for the keyboard and Other (pill
+  never dimmed); on the tab it only fades, keeping its line, so the display never moves. It is never disabled without
+  microphone permission: Chromatic has no strings, whose tones are all there is to play then. The refusal notice points
+  to the strings' tones only where there are strings.
 - **A tuning's note follows the chord notation, not the language** (tested): names hold a MIDI note, so Drop B is Drop H
   in German and Drop Si in Latin; notes too, with a spoken form for screen readers.
 
