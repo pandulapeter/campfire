@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.data.source.local.implementation.library
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.library.ExportedContent
-import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.songOverridesOf
@@ -121,11 +120,10 @@ internal class SimulatedDevice(disk: InMemoryFileStorage) : AutoCloseable {
     }
 
     /**
-     * Without the size of the setlist's file, which is no part of its record, a song it names twice, which it holds once,
-     * and the order of a song's setlists, which means nothing.
+     * Without the size of the setlist's file, which is no part of its record, and the order of a song's setlists, which means nothing.
      */
     private fun RecentlyDeleted.comparable() = when (this) {
-        is RecentlyDeleted.Setlist -> copy(setlist = setlist.copy(size = 0, entries = setlist.entries.distinctBy { LibraryFiles.identityKey(it.songFileName) }))
+        is RecentlyDeleted.Setlist -> copy(setlist = setlist.copy(size = 0))
         is RecentlyDeleted.Song -> copy(song = song.copy(setlists = song.setlists.sortedBy { it.toString() }))
     }
 

@@ -203,6 +203,25 @@ class RecentlyDeletedRepositoryImplTest {
     }
 
     @Test
+    fun `a song renamed to the name of a deleted one leaves how that one was played to its own deletion alone`() = runTest {
+        val repository = repository()
+        val played = Setlist.Entry("b.cho", transposition = 3)
+        val deletedPlayed = Setlist.Entry("a.cho", transposition = 2, tempo = 140)
+        val places = listOf(DeletedSong.Place("gig.setlist.json", listOf(played, deletedPlayed) + entries("c.cho")))
+        val gig = repository.addSetlist(testSetlist("other.setlist.json").copy(entries = listOf(played, deletedPlayed)))
+        val beside = repository.addSong(DeletedSong("c.cho", "", setlists = places, overrides = SongOverrides()))
+        val deleted = repository.addSong(DeletedSong("a.cho", "", setlists = places, overrides = SongOverrides()))
+
+        repository.followRename("b.cho", "A.cho")
+
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach { read ->
+            assertEquals(listOf(deletedPlayed) + entries("c.cho"), read.song(deleted.id).setlists.single().entries)
+            assertEquals(listOf(played.copy(songFileName = "A.cho")) + entries("c.cho"), read.song(beside.id).setlists.single().entries)
+            assertEquals(listOf(played.copy(songFileName = "A.cho")), read.setlist(gig.id).entries)
+        }
+    }
+
+    @Test
     fun `a record that cannot be written again fails no rename and is right until the process ends`() = runTest {
         val repository = repository()
         val gig = repository.addSetlist(testSetlist("gig.setlist.json", "a.cho"))

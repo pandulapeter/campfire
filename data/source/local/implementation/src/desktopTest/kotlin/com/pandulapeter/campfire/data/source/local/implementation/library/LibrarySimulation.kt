@@ -22,9 +22,11 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.repository.api.SongRepository
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.library.GeneratedLibrary.Companion.versionOf
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
@@ -192,7 +194,7 @@ internal class LibrarySimulation(private val seed: Int) {
                 use<LoadScreenDataUseCase>()(isRescan = true)
             }
             2 -> deleteAndRestoreEverything()
-            3 -> deleteAndRestoreInOneSetlist()
+            3 -> if (random.nextBoolean()) deleteAndRestoreInOneSetlist() else takeTheNameOfADeletedSong()
             else -> perform(operation(), fault = if (random.nextInt(4) == 0) Fault.entries.random(random) else null)
         }
         check()
@@ -250,6 +252,11 @@ internal class LibrarySimulation(private val seed: Int) {
         assertEquals(expected.overrides, actual.overrides, "What the songs are played by")
     }
 
+    /** What an operation that cannot do what it was asked says with a null, which only a fault may bring about. */
+    private class NoAnswer(message: String) : IllegalStateException(message)
+
+    private fun <T : Any> answered(answer: T?, message: () -> String): T = answer ?: throw NoAnswer(message())
+
     private suspend fun perform(operation: Operation, fault: Fault?) {
         val before = expected
         if (fault != null) device.storage.arm(fault, writesBefore = random.nextInt(MAX_WRITES_BEFORE_FAULT))
@@ -263,6 +270,10 @@ internal class LibrarySimulation(private val seed: Int) {
             return
         }
         trail += "  cut short by $fault: ${outcome.exceptionOrNull() ?: "answered"}"
+        // Only what the fault can come to: anything else is the app crashing on it, or an answer that is wrong whatever failed.
+        outcome.exceptionOrNull()?.let { failure ->
+            if (generateSequence(failure) { it.cause }.none { it is LibraryStorageException || it is ProcessDeath || it is NoAnswer }) throw failure
+        }
         val answer = outcome.getOrNull()
         if (fault == Fault.DEATH) {
             device.close()
@@ -359,8 +370,30 @@ internal class LibrarySimulation(private val seed: Int) {
      * now and has that name from here on: both are entries of that one name.
      */
     private fun forgetWhoIsWho(name: String, renamed: String) {
-        val isNameOfDeleted = deletions.any { it is SongDeletion && LibraryFiles.isSameLibraryName((latest(it) as RecentlyDeleted.Song).song.fileName, renamed) }
-        forgetWhoIsWho(listOfNotNull(renamed, name.takeIf { isNameOfDeleted }))
+        fun isNameOfDeleted(name: String) = deletions.any { it is SongDeletion && LibraryFiles.isSameLibraryName((latest(it) as RecentlyDeleted.Song).song.fileName, name) }
+        if (songIds[renamed] != null && !isNameOfDeleted(name) && !LibraryFiles.isSameLibraryName(name, renamed)) return followRename(renamed)
+        forgetWhoIsWho(listOfNotNull(renamed, name.takeIf { isNameOfDeleted(renamed) }))
+    }
+
+    /**
+     * A deletion that names a deleted song by the name [renamed] another song took names one of the two from then on, played
+     * as it was: a song's own deletion that song, and any other the one that has the name now.
+     */
+    private fun followRename(renamed: String) {
+        val id = songIds.getValue(renamed)
+        fun List<NamedEntry>.following(ownId: Int?): List<NamedEntry>? {
+            val namesakes = filter { it.songId != id && LibraryFiles.isSameLibraryName(it.entry.songFileName, renamed) }
+            if (namesakes.any { it.songId == null || it.songId in songIds.values }) return null
+            val isOwn = namesakes.any { it.songId == ownId }
+            if (isOwn && namesakes.size > 1) return null
+            return if (isOwn) filterNot { it.songId == id } else map { if (it.songId == id) it.copy(entry = it.entry.copy(songFileName = renamed)) else it }.let { if (any { it.songId == id }) it - namesakes.toSet() else it }
+        }
+        deletions.forEach { deletion ->
+            when (deletion) {
+                is SongDeletion -> deletion.places = deletion.places?.mapValues { (_, place) -> place.following(ownId = deletion.songId) ?: return@forEach deletion.forgetWhoIsWho() }
+                is SetlistDeletion -> deletion.entries = deletion.entries?.following(ownId = null)
+            }
+        }
     }
 
     private fun forgetWhoIsWho(names: List<String>) = deletions.forEach { deletion ->
@@ -449,10 +482,7 @@ internal class LibrarySimulation(private val seed: Int) {
         val opened = if (isStale) generated.edited(held) else held
         val content = SongContent(fileName = name, text = text)
         return if (random.nextBoolean()) {
-            Operation(name = "save $name${if (isStale) " changed meanwhile" else ""}", songs = mapOf(name to { it == text })) {
-                assertEquals(!isStale, use<SaveSongContentUseCase>()(content = content, expectedText = opened), "Whether $name was saved")
-                Answer { if (isStale) expected else expected.copy(songs = expected.songs + (name to text)) }
-            }
+            saveSong(content, opened)
         } else {
             Operation(
                 name = "save $name in the editor${if (isStale) " changed meanwhile" else ""}",
@@ -466,6 +496,15 @@ internal class LibrarySimulation(private val seed: Int) {
                     expected.copy(songs = expected.songs + (name to text) + listOfNotNull(copyName?.let { it to held }))
                 }
             }
+        }
+    }
+
+    private fun saveSong(content: SongContent, opened: String): Operation {
+        val name = content.fileName
+        val isStale = opened != expected.songs[name]
+        return Operation(name = "save $name${if (isStale) " changed meanwhile" else ""}", songs = mapOf(name to { it == content.text })) {
+            assertEquals(!isStale, use<SaveSongContentUseCase>()(content = content, expectedText = opened), "Whether $name was saved")
+            Answer { if (isStale) expected else expected.copy(songs = expected.songs + (name to content.text)) }
         }
     }
 
@@ -488,7 +527,7 @@ internal class LibrarySimulation(private val seed: Int) {
         val title = generated.title()
         fun isCopy(copy: String) = copy.lines().filterNot { it.startsWith("{title") } == text.lines().filterNot { it.startsWith("{title") } && "{title: $title}" in copy
         return Operation(name = "duplicate $name as $title", newSong = ::isCopy) {
-            val copy = checkNotNull(use<DuplicateSongUseCase>()(name, mapOf(Field.TITLE to title))) { "$name was not duplicated" }.fileName
+            val copy = answered(use<DuplicateSongUseCase>()(name, mapOf(Field.TITLE to title))) { "$name was not duplicated" }.fileName
             Answer { actual ->
                 requireFree(copy, expected.songs.keys)
                 val copied = actual.songs[copy].orEmpty()
@@ -500,6 +539,10 @@ internal class LibrarySimulation(private val seed: Int) {
 
     private suspend fun renameSong(): Operation? {
         val song = use<SongRepository>().songs.first().data.orEmpty().sortedBy { it.fileName }.filter { it.canUpdateFileName }.randomOrNull(random) ?: return null
+        return renameSong(song)
+    }
+
+    private fun renameSong(song: Song): Operation {
         val name = song.fileName
         val text = expected.songs.getValue(name)
         return Operation(
@@ -510,7 +553,7 @@ internal class LibrarySimulation(private val seed: Int) {
             doesChangeIdentities = true,
             canThrowHalfway = true,
         ) {
-            val rename = checkNotNull(use<RenameSongFileUseCase>()(song)) { "$name was not renamed" }
+            val rename = answered(use<RenameSongFileUseCase>()(song)) { "$name was not renamed" }
             val renamed = rename.fileName
             Answer(isWhole = rename.haveReferencesFollowed) {
                 requireFree(renamed, expected.songs.keys - name)
@@ -549,7 +592,7 @@ internal class LibrarySimulation(private val seed: Int) {
         val before = expected
         return Operation(name = "delete $name", songs = mapOf(name to { it == null }), song = name, deletedSong = name) {
             val deletion = use<DeleteSongUseCase>()(name)
-            deletions += songDeletion(checkNotNull(deletion.deleted) { "Nothing brings $name back" }, before, name)
+            deletions += songDeletion(answered(deletion.deleted) { "Nothing brings $name back" }, before, name)
             Answer(isWhole = deletion.haveReferencesBeenRemoved) {
                 expected.copy(
                     songs = expected.songs - name,
@@ -563,10 +606,13 @@ internal class LibrarySimulation(private val seed: Int) {
     }
 
     private suspend fun deleteSetlist(): Operation? {
-        val name = expected.setlists.keys.randomOrNull(random) ?: return null
+        return deleteSetlist(expected.setlists.keys.randomOrNull(random) ?: return null)
+    }
+
+    private fun deleteSetlist(name: String): Operation {
         val before = expected
         return Operation(name = "delete $name", setlists = mapOf(name to { it == null }), deletedSetlist = name) {
-            deletions += setlistDeletion(checkNotNull(use<DeleteSetlistUseCase>()(name)) { "Nothing brings $name back" }, before, name)
+            deletions += setlistDeletion(answered(use<DeleteSetlistUseCase>()(name)) { "Nothing brings $name back" }, before, name)
             Answer { expected.copy(setlists = expected.setlists - name) }
         }
     }
@@ -631,7 +677,9 @@ internal class LibrarySimulation(private val seed: Int) {
                     val now = (entries[deleted.handle.id] as RecentlyDeleted.Setlist?)?.setlist?.copy(size = 0)
                     // One with no record is in no list, so whether it took the song is seen only once it is back, as it is
                     // where nobody knows what the song was in.
-                    if (now == null || places == null) {
+                    // So is one that names another song by the name this one was deleted under, which now has a name of its own.
+                    val isNamesake = restored != name && deleted.entries.orEmpty().any { it.songId != deletion.songId && LibraryFiles.isSameLibraryName(it.entry.songFileName, name) }
+                    if (now == null || places == null || isNamesake) {
                         deleted.entries = null
                         return@forEach
                     }
@@ -783,6 +831,31 @@ internal class LibrarySimulation(private val seed: Int) {
         }
     }
 
+    /** A song renamed to the name of one deleted from a setlist that played both, which may wait to be restored itself. */
+    private suspend fun takeTheNameOfADeletedSong() {
+        val setlist = expected.setlists.keys.randomOrNull(random) ?: return
+        val title = generated.title()
+        fun newest() = songIds.maxBy { it.value }.key
+        perform(createSong(generated.songText(title = title, artist = "Ann")), fault = null)
+        val deleted = newest()
+        perform(createSong(generated.songText(title = "Another", artist = "Ann")), fault = null)
+        val renamed = newest()
+        val songs = (listOf(deleted, renamed) + expected.songs.keys.shuffled(random).take(random.nextInt(2))).distinct().shuffled(random)
+        perform(updateSetlist(setlist, expected.setlists.getValue(setlist).copy(entries = songs.map(generated::entry))), fault = null)
+        val text = expected.songs.getValue(renamed)
+        perform(saveSong(SongContent(fileName = renamed, text = text.replace("{title: Another}", "{title: $title}")), opened = text), fault = null)
+        val earlier = deletions.toSet()
+        val deletesSetlist = random.nextBoolean()
+        if (deletesSetlist) perform(deleteSetlist(setlist), fault = null)
+        delay(2)
+        perform(deleteSong(deleted), fault = null)
+        use<SongRepository>().songs.first().data.orEmpty().single { it.fileName == renamed }.let { if (it.canUpdateFileName) perform(renameSong(it), fault = null) }
+        (deletions - earlier).shuffled(random).forEach { deletion ->
+            delay(2)
+            perform(if (deletion is SongDeletion) restoreSong(deletion) else restoreSetlist(deletion as SetlistDeletion), fault = null)
+        }
+    }
+
     /**
      * One spelling for every entry, since a song comes back into a setlist under the name of its file, and one order for a
      * setlist that is [reordered].
@@ -822,7 +895,7 @@ internal class LibrarySimulation(private val seed: Int) {
             doesChangeIdentities = true,
             canThrowHalfway = true,
         ) {
-            val renamed = checkNotNull(use<EditSetlistUseCase>()(name, edited.title, edited.description, edited.date, edited.isCountdownShown)) { "$name was not edited" }.fileName
+            val renamed = answered(use<EditSetlistUseCase>()(name, edited.title, edited.description, edited.date, edited.isCountdownShown)) { "$name was not edited" }.fileName
             Answer {
                 requireFree(renamed, expected.setlists.keys - name + UNTOUCHED.keys)
                 setlistIds.remove(name)?.let { setlistIds[renamed] = it }
@@ -894,7 +967,7 @@ internal class LibrarySimulation(private val seed: Int) {
             newStyle = { it == renamedText },
             canThrowHalfway = true,
         ) {
-            val renamed = checkNotNull(use<RenameStyleUseCase>()(name, newName)) { "$name was not renamed" }.fileName
+            val renamed = answered(use<RenameStyleUseCase>()(name, newName)) { "$name was not renamed" }.fileName
             Answer {
                 requireFree(renamed, expected.styles.keys - name)
                 expected.copy(styles = expected.styles - name + (renamed to renamedText))

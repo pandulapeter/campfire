@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import com.pandulapeter.campfire.data.source.local.implementation.source.TestPictures
+import com.pandulapeter.campfire.testing.HardName
 import kotlinx.datetime.LocalDate
 import kotlin.random.Random
 
@@ -33,7 +34,7 @@ internal class GeneratedLibrary(private val random: Random) {
 
     private var version = 0
 
-    fun songText(title: String = title(), artist: String = ARTISTS.random(random), picture: String? = null) = buildString {
+    fun songText(title: String = title(), artist: String = (if (random.nextInt(8) == 0) HARD_NAMES else ARTISTS).random(random), picture: String? = null) = buildString {
         append("{title: $title}\n")
         if (random.nextInt(4) == 0) append("{subtitle: ${SUBTITLES.random(random)}}\n")
         if (artist.isNotEmpty()) append("{artist: $artist}\n")
@@ -43,7 +44,7 @@ internal class GeneratedLibrary(private val random: Random) {
         append(nextVersion())
     }
 
-    fun title() = TITLES.random(random)
+    fun title() = (if (random.nextInt(4) == 0) HARD_NAMES else TITLES).random(random)
 
     /** [text] as somebody left it after an edit: the header, the words, or the picture changed, and a line of its own. */
     fun edited(text: String): String {
@@ -61,12 +62,12 @@ internal class GeneratedLibrary(private val random: Random) {
 
     fun setlist(songNames: List<String>) = Setlist(
         fileName = "",
-        title = SETLIST_TITLES.random(random),
+        title = (if (random.nextInt(6) == 0) HARD_NAMES else SETLIST_TITLES).random(random),
         description = listOf("", "By the fire").random(random),
         date = date(),
         isCountdownShown = random.nextBoolean(),
         isArchived = random.nextInt(5) == 0,
-        entries = List(if (songNames.isEmpty()) 0 else random.nextInt(5)) { entry(songNames.random(random)) }.distinctBy { it.songFileName },
+        entries = List(if (songNames.isEmpty()) 0 else random.nextInt(5)) { entry(songNames.random(random)) }.distinctBy { LibraryFiles.identityKey(it.songFileName) },
         size = 0,
     )
 
@@ -132,6 +133,9 @@ internal class GeneratedLibrary(private val random: Random) {
     }
 
     companion object {
+        /** Every name that can be a header's value and a file's, as a song sent under its title is named. */
+        private val HARD_NAMES = HardName.entries.filter { it.canNameFile(LibraryFiles.SONG_EXTENSION) }.map { it.text }.filter { name -> name.isNotBlank() && name == name.trim() && name.none { it in "{}" } && !LibraryFiles.isHiddenFileName(name) }
+
         private val TITLES = listOf("River", "River!", "River 2", "Route 66", "Árvíztűrő", "arvizturo", "שיר", "Con", "Long ".repeat(40).trim())
         private val SUBTITLES = listOf("Live", "2")
         private val ARTISTS = listOf("", "", "Ann", "The Bobs & Co")

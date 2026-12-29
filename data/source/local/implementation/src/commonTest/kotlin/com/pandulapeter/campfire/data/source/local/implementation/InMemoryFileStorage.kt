@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation
 
+import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileSink
@@ -46,7 +47,7 @@ internal class InMemoryFileStorage(private val foldsNames: Boolean = false, priv
 
     override suspend fun exists(directory: StorageDirectory, name: String) = (key(directory, name) in files).also { existsCalls++ }
 
-    override suspend fun readText(directory: StorageDirectory, name: String) = readBytes(directory, name)?.decodeToString()
+    override suspend fun readText(directory: StorageDirectory, name: String) = readBytes(directory, name)?.decodeLibraryText()
 
     override suspend fun readBytes(directory: StorageDirectory, name: String) = files[key(directory, name)]?.bytes
 

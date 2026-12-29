@@ -14,6 +14,8 @@ package com.pandulapeter.campfire.testing
  * entry for each thing that goes wrong on its own, named for it. Each is something a keyboard types or a page is copied
  * from; what only a file's bytes hold is [HardText]'s. A name or a script that once broke something is added here, where
  * every test drawing from this list meets it.
+ *
+ * Not every one can be the name of a file: [canNameFile] says which.
  */
 enum class HardName(val text: String) {
     /** Letters whose accents fold away, and ő, which Latin-1 lacks. */
@@ -115,4 +117,16 @@ enum class HardName(val text: String) {
     /** As many characters as [LONG_WORD] in three times the bytes. */
     LONG_WORD_OF_WIDE_LETTERS("가".repeat(251)),
     LONG_WORDS("Long ".repeat(60).trim()),
+    ;
+
+    /** Whether a file can have this name on every system but Windows, with [extension] behind it. */
+    fun canNameFile(extension: String = ""): Boolean = fits(text + extension)
+
+    companion object {
+        private const val MAX_FILE_NAME_BYTES = 255
+
+        /** Whether [name] is one on every system but Windows: no path, no nothing, and at most 255 bytes. */
+        fun fits(name: String): Boolean = name.isNotEmpty() && name != "." && name != ".." && '/' !in name && '\\' !in name &&
+            name.encodeToByteArray().size <= MAX_FILE_NAME_BYTES
+    }
 }
