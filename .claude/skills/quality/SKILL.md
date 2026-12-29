@@ -36,9 +36,9 @@ landing gets anyway (`.githooks/land`, the `commit-messages` skill) is not repea
 
 A test that meets a new kind of input finds more than a hunt, and again on every push.
 
-- For each axis of section 3, the report names the generated test that holds it on this ground, or "none" (`HardName`
-  and `HardText` in `:libs:testing`, the random walk, the simulations, `GeneratedSongs`). Every "none" that a test can
-  hold gets one before the hunt.
+- For the first four cells section 3 picks, and for each later one before its round, name the generated test that
+  holds it, or "none" (`HardName` and `HardText` in `:libs:testing`, the random walk, the simulations,
+  `GeneratedSongs`). A "none" that a test can hold gets one before the cell is hunted, and the report lists the rest.
 - **Compare rather than expect**: the same few thousand random sequences or inputs through this code and through the
   last release's (a worktree at its tag), every difference looked at. It has found what no written expectation did, in
   sync, imports, page turning, and restores alike.
@@ -84,8 +84,8 @@ A test that meets a new kind of input finds more than a hunt, and again on every
 ## 5. When to stop
 
 - **Four rounds in a row on new ground, two live and two reading, without a serious find of ours, or no new ground
-  left** (two are quiet by chance almost half the time). Not when time has passed, and not one round more: the owner
-  pays for each.
+  left** (two are quiet by chance almost half the time), and twelve rounds at the most: what is left is the next
+  run's, by the ledger. Not when time has passed, and not one round more: the owner pays for each.
 - What only a real phone or account can show is named once in the report, where a mistake would lose work or crash.
 
 ## 6. The machine
