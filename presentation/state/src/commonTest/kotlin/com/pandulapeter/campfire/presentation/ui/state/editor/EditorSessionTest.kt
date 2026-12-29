@@ -1563,6 +1563,34 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `strokes the disk refused go with the deletion of their song alone or of the library`() = runTest {
+        val refused = EditorDraft(fileName = "a.cho", text = "[C]Drawn", startingTextHash = "0", isSetAside = true, isDrawing = true)
+        listOf("b.cho" to refused, "a.cho" to null, null to null).forEach { (deleted, expected) ->
+            start {
+                session.drawing.end(this, refused)
+                assertEquals(refused, storedDraft)
+                session.drawing.onDeleted(deleted)
+                advanceTimeBy(1.seconds)
+            }
+            assertEquals(expected, storedDraft)
+            storedDraft = null
+        }
+    }
+
+    @Test
+    fun `an editor an ended process is restored on is not given the strokes drawn on its song`() = runTest {
+        files["a.cho"] = "[C]One"
+        val drawn = EditorDraft(fileName = "a.cho", text = "[C]Drawn", startingTextHash = "0", isSetAside = true, isDrawing = true)
+        storedDraft = drawn
+        backStack += CampfireDestination.SongEditor(fileName = "a.cho")
+        start {
+            assertNull(session.editorDraft.value)
+            assertEquals(drawn, session.reopening.setAside.value)
+        }
+        assertEquals(drawn, storedDraft)
+    }
+
+    @Test
     fun `what is typed in another song keeps the text set aside and the pictures of both`() = runTest {
         files["b.cho"] = "[G]Other"
         storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two\n{image: draft-1.png}", isSetAside = true)

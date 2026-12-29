@@ -122,7 +122,7 @@ class EditorReopening internal constructor(
     }
 
     private fun changeHeld(change: (List<EditorDraft>) -> List<EditorDraft>) = _setAside.update { setAside ->
-        change(setAside?.all.orEmpty().toList()).foldRight(null as EditorDraft?) { draft, under -> draft.copy(setAside = under) }
+        change(setAside?.all.orEmpty().toList()).stacked()
     }
 
     /** What the device is to hold: [unsaved], the open editor's text, with what is [setAside] kept beside it. */
@@ -150,3 +150,6 @@ class EditorReopening internal constructor(
 /** What was typed in the song [fileName] and never saved, in its editor or set aside, each text alone: what its deletion is to keep. */
 fun EditorSession.unsavedTextsOf(fileName: String): List<EditorDraft> =
     unsavedDraft()?.all.orEmpty().filter { it.fileName == fileName }.map { it.copy(setAside = null) }.toList()
+
+/** These as one draft, each [EditorDraft.setAside] under the one before it; null for none. */
+internal fun List<EditorDraft>.stacked() = foldRight(null as EditorDraft?) { draft, under -> draft.copy(setAside = under) }

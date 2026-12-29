@@ -441,7 +441,7 @@ class CampfireViewModel(
         launchFileTransfer = { exportController.launchFileTransfer(it) },
         isLeaving = { isLeaving },
         work = importWork,
-        deleteLibrary = { deleteLibrary().also { editorSession.reopening.deleteAll() } },
+        deleteLibrary = { deleteLibrary().also { editorSession.drawing.onDeleted(null); editorSession.reopening.deleteAll() } },
     )
 
     internal val followedLinksController: FollowedLinksController = followedLinksController(followedLinksUseCases)

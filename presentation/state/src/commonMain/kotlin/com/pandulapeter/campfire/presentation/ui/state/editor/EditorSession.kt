@@ -115,8 +115,9 @@ class EditorSession(
     val editorReturn = EditorReturn()
 
     private val songWriter = EditorSongWriter(songTextStore = songTextStore, saveEditedSong = useCases.saveEditedSong, messageSink = messageSink)
-    private val draftStore = EditorDraftStore(saveEditorDraft = useCases.saveEditorDraft, unsavedDraft = ::unsavedDraft, computation = computation)
+    private val draftStore = EditorDraftStore(saveEditorDraft = useCases.saveEditorDraft, unsavedDraft = { drawing.under(unsavedDraft()) }, computation = computation)
     val reopening = EditorReopening(scope = scope, errors = errors, store = draftStore::store)
+    val drawing = DrawingDraft(songText = { songTextStore.songTexts.value[it] }, store = ::storeEditorDraft)
     val fields = EditorFields(isOpen = { fileNameOf(it) != null })
 
     /** True while the editor's text differs from what is on disk, which is what [navigateBack] asks before it leaves. */
@@ -247,10 +248,11 @@ class EditorSession(
      * goes while it is open does too.
      */
     private suspend fun recoverEditorDraft(): Boolean {
-        val draft = useCases.readableEditorDraft()
-        draftStore.adopt(draft)
+        val stored = useCases.readableEditorDraft()
+        draftStore.adopt(stored)
+        val draft = stored?.withDrawingsWritten(songTextStore, messageSink)
         // An editor restored on the draft's file is live with its text, which may be newer: it is never set aside under it.
-        val restored = draft?.let { openEditors.firstOrNull { editor -> editor.fileName == it.fileName } }
+        val restored = draft?.takeUnless { it.isDrawing }?.let { openEditors.firstOrNull { editor -> editor.fileName == it.fileName } }
         if (restored == null && !reopening.mayReopen(draft) || draft == null) return false
         if (openEditors.isEmpty()) return reopen(draft)
         // Its saved state decides what the restored editor's field holds, but the draft is reported as its text before it composes,
@@ -466,8 +468,7 @@ class EditorSession(
     /**
      * The editor's unsaved text as a previous run left it, when the process ended without its way out. Once that
      * is settled, whatever leaves the editor with nothing unsaved takes the stored draft with it - a save, a discard, a revert,
-     * the song deleted - so a crash after a save never brings back text that was saved, and what is typed is kept there while
-     * it is being typed.
+     * the song deleted - so no crash brings back text that was saved, and what is typed is kept there as it is typed.
      */
     fun startRecovery() = scope.launch {
         try {
@@ -477,7 +478,7 @@ class EditorSession(
             _isEditorDraftRecoveryPending.value = false
         }
         images.followEditorText(reopening.withTextsSetAside(_editorDraft.map { it?.text }))
-        launch { draftStore.follow(merge(_editorDraft, songTextStore.songTexts).map {}) }
+        launch { draftStore.follow(merge(_editorDraft, songTextStore.songTexts, drawing.current).map {}) }
         hasUnsavedEditorChanges.collect { if (!it) draftStore.store() }
     }
 

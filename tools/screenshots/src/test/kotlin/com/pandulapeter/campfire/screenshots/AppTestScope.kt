@@ -51,7 +51,6 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
 import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
-import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -72,7 +71,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalTestApi::class)
 internal class AppTestScope(
     private val test: SkikoComposeUiTest,
-    val dataDirectory: File,
+    private val currentDataDirectory: () -> File,
     private val currentViewModel: () -> CampfireViewModel,
     private val restartApp: (beforeStart: () -> Unit) -> Unit,
     private val picks: TestPicks,
@@ -107,6 +106,9 @@ internal class AppTestScope(
     /** The running start's view model: read it again after [restart], never through a copy taken before. */
     val viewModel get() = currentViewModel()
 
+    /** Where the running start keeps everything, another directory after [kill]. */
+    val dataDirectory get() = currentDataDirectory()
+
     /**
      * The app closed and started again on the same data directory, with a new Koin graph and a new view model, as a
      * process killed in the background comes back: what was written is read again, and nothing of the last start's
@@ -125,18 +127,18 @@ internal class AppTestScope(
     }
 
     /**
-     * The app gone at once and started again, as a crash or a system ending it without a word leaves it: the next start finds the
-     * data directory as it is now, whatever this one still writes as it is taken down.
+     * The app gone at once and started again, as a crash or a system ending it without a word leaves it: the next start has a copy
+     * of the data directory as it is now, in a home of its own, where nothing this one still writes as it is taken down reaches it.
      */
     fun kill() {
-        val found = createTempDirectory("campfire-killed").toFile()
-        dataDirectory.copyRecursively(found, overwrite = true)
-        keyboardHeight = 0.dp
-        restartApp {
-            dataDirectory.listFiles().orEmpty().forEach { it.deleteRecursively() }
-            found.copyRecursively(dataDirectory, overwrite = true)
-            found.deleteRecursively()
+        val home = File(System.getProperty("user.home"))
+        val nextHome = File(home, "after-kill")
+        dataDirectory.copyRecursively(File(nextHome, dataDirectory.relativeTo(home).path)) { _, exception ->
+            // A file being written has another name until it is whole.
+            if (exception is NoSuchFileException) OnErrorAction.SKIP else throw exception
         }
+        keyboardHeight = 0.dp
+        restartApp { System.setProperty("user.home", nextHome.absolutePath) }
     }
 
     val library get() = File(dataDirectory, "library")

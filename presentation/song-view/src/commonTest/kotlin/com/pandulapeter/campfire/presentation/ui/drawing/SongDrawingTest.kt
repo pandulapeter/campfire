@@ -175,6 +175,20 @@ class SongDrawingTest {
     }
 
     @Test
+    fun `a copy of the song with the strokes is what would be written and says nothing of them as written`() {
+        val drawing = drawing(ChordProLyricMarks.withMarks(text, mapOf(3 to listOf(highlight))))
+        val current = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle), 3 to listOf(highlight)))
+        drawing.clear()
+        val copy = drawing.drawnOver(current)
+        assertTrue(drawing.isLeftUnwritten)
+        assertEquals(ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle))), copy)
+        assertEquals(copy, drawing.applyTo(current))
+        assertFalse(drawing.isLeftUnwritten)
+        drawing.undo()
+        assertEquals(current, drawing.drawnOver(copy))
+    }
+
+    @Test
     fun `a stroke held still is a straight line whose end alone goes on`() {
         val drawing = drawing()
         drawing.beginStroke(isPen = false, isErasing = false)

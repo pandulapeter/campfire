@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.ExportedContent
 import com.pandulapeter.campfire.data.model.library.ExportedFile
+import com.pandulapeter.campfire.data.model.library.desktopDataDirectory
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -202,8 +203,8 @@ private fun runApp(
     isPlayInvitationShown: Boolean,
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
-) = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
-    fun start() = startCampfireHost(dataDirectory = dataDirectory, chrome = chrome, density = 1f, extraFakes = fakes)
+) = withCampfireHome(platform = platform, writeData = writeData) {
+    fun start() = startCampfireHost(dataDirectory = desktopDataDirectory(), chrome = chrome, density = 1f, extraFakes = fakes)
     var host by mutableStateOf(start())
     val picks = TestPicks(files = pickedFiles)
     try {
@@ -269,7 +270,7 @@ private fun runApp(
             awaitLaunch()
             AppTestScope(
                 test = this,
-                dataDirectory = dataDirectory,
+                currentDataDirectory = { host.dataDirectory },
                 currentViewModel = { checkNotNull(viewModel) { "The app was ready before its view model was made." } },
                 restartApp = { beforeStart ->
                     // The app's composition leaves before its graph does, as a window closes before its process ends.

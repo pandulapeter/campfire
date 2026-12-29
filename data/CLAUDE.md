@@ -35,7 +35,7 @@ preferences/sync-arriving-from-move    the last connection ended in a move: the 
 preferences/sync-left-move-notes       the ids of the moved library notes this device left, withdrawn where it returns
 preferences/shared-links.json          the account's shared links as last read (the mirror)
 preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
-preferences/editor-draft.json          the editor's unsaved text, survives process death
+preferences/editor-draft.json          the editor's unsaved text, and strokes drawn and not saved; survives process death
 preferences/backing-draft.cho          the Backing screen's draft, plain ChordPro, written once an edit holds still
                                        (.bad keeps the last one that could not be read)
 preferences/backing-draft-origin.json  where that draft's styles came from (a built-in's id, or a library style's file

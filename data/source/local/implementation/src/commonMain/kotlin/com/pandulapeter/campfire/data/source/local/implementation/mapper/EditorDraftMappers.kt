@@ -17,6 +17,7 @@ internal fun EditorDraftDocument.toModel(listedNameOf: (String) -> String): Edit
     text = text,
     startingTextHash = startingTextHash,
     isSetAside = isSetAside,
+    isDrawing = isDrawing,
     setAside = setAside?.toModel(listedNameOf),
 )
 
@@ -25,5 +26,6 @@ internal fun EditorDraft.toEditorDraftDocument(): EditorDraftDocument = EditorDr
     text = text,
     startingTextHash = startingTextHash,
     isSetAside = isSetAside,
+    isDrawing = isDrawing,
     setAside = setAside?.toEditorDraftDocument(),
 )

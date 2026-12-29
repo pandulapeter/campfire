@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.concurrent.Volatile
 
 /**
  * The song [text] while the reader draws on it, its lines named by [readerText], the same text as the page shows it (the
@@ -55,10 +56,12 @@ class SongDrawing(private val text: String, readerText: String) {
     private var writtenMarks by mutableStateOf(original)
 
     /** Every line whose strokes were changed here, and every stroke it had here, one taken out since too. */
-    private val known = HashMap<Int, Set<LyricMark>>()
+    @Volatile
+    private var known = emptyMap<Int, Set<LyricMark>>()
 
     /** Every stroke of the file's that was written as taken out, which an undo since has to write back. */
-    private val writtenOut = HashSet<Pair<Int, LyricMark>>()
+    @Volatile
+    private var writtenOut = emptySet<Pair<Int, LyricMark>>()
 
     /** The stroke under the finger, in the coordinates it is drawn in. */
     internal val stroke = mutableStateListOf<Offset>()
@@ -171,7 +174,7 @@ class SongDrawing(private val text: String, readerText: String) {
     internal fun erase(taken: Map<Int, List<LyricMark>>) {
         if (taken.isEmpty()) return
         val left = marks + taken.map { (line, marks) -> line to marksOn(line) - marks.toSet() }
-        taken.keys.forEach { line -> known[line] = known[line].orEmpty() + marksOn(line) }
+        known += taken.keys.associateWith { line -> known[line].orEmpty() + marksOn(line) }
         if (hasErased) marks = left else change(left)
         hasErased = true
     }
@@ -212,17 +215,27 @@ class SongDrawing(private val text: String, readerText: String) {
      * [current], the song's text now, with the strokes as they are left here. Where it is another than the one drawn on, they
      * go on the lines they were drawn on, and what was drawn there meanwhile elsewhere stays beside them.
      */
-    fun applyTo(current: String): String = ChordProLyricMarks.withMarksMoved(text, current, known.keys.toSet()) { line, there, moved ->
-        val here = marksOn(line)
-        val known = known[line].orEmpty()
-        (known - here.toSet()).forEach { writtenOut += line to it }
-        // The notes of a tab edited meanwhile are counted again there, and a program that does not know to leaves its strokes' numbers.
-        val stay = here.flatMapTo(HashSet()) { listOf(it, moved(it)) }
-        val gone = known.flatMapTo(HashSet()) { listOf(it, moved(it)) } - stay
-        there.filter { it !in gone } + here.filter { it !in there && moved(it) !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }.map(moved)
-    }.also {
+    fun applyTo(current: String): String = merged(current) { line, taken -> writtenOut += taken.map { line to it } }.also {
         written = it
         writtenMarks = marks
+    }
+
+    /** What [applyTo] would give, for a copy kept beside the file: nothing here takes it for written. Asked from any thread. */
+    fun drawnOver(current: String): String = merged(current) { _, _ -> }
+
+    private fun merged(current: String, onTakenOut: (line: Int, taken: Set<LyricMark>) -> Unit): String {
+        // Read before what is known of them, which is then never less than they are.
+        val marks = marks
+        val knownByLine = known
+        return ChordProLyricMarks.withMarksMoved(text, current, knownByLine.keys) { line, there, moved ->
+            val here = marks[line].orEmpty()
+            val known = knownByLine[line].orEmpty()
+            onTakenOut(line, known - here.toSet())
+            // The notes of a tab edited meanwhile are counted again there, and a program that does not know to leaves its strokes' numbers.
+            val stay = here.flatMapTo(HashSet()) { listOf(it, moved(it)) }
+            val gone = known.flatMapTo(HashSet()) { listOf(it, moved(it)) } - stay
+            there.filter { it !in gone } + here.filter { it !in there && moved(it) !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }.map(moved)
+        }
     }
 
     /** Whether [current] is what the page shows these strokes over: the text it [showed] last, or what they were last written into. */
@@ -242,7 +255,7 @@ class SongDrawing(private val text: String, readerText: String) {
     private fun change(changed: Map<Int, List<LyricMark>>) {
         before += marks
         undone.clear()
-        changed.forEach { (line, strokes) -> if (strokes != marksOn(line)) known[line] = known[line].orEmpty() + marksOn(line) + strokes }
+        known += changed.filter { (line, strokes) -> strokes != marksOn(line) }.mapValues { (line, strokes) -> known[line].orEmpty() + marksOn(line) + strokes }
         marks = changed
     }
 }

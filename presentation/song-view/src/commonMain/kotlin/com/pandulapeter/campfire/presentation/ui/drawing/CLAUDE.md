@@ -42,7 +42,8 @@ song details'.
 - **Saving merges, never overwrites**: strokes are written into the file as it is then (`SongDrawing.applyTo`), only
   those drawn or erased here changed, so one synced in meanwhile stays, as one a later version drew does, byte for byte.
   The app paused or closed saves too (`PendingWrites.hold`): a closing desktop window never stops, it only
-  ends. A web page is gone before a write started then is done, so it asks before it is left with a stroke unwritten.
+  ends. **As the pen rests the song is never written**, which would set sync against an edit not downloaded yet: a copy with
+  the strokes is kept beside the editor's draft (`DrawingDraft`), for a process that is killed. A web page is gone before a write started then is done, so it asks before it is left with a stroke unwritten.
 - **Save never leaves**, here as in the song editor: it writes and draws on, and a write that failed can
   be saved again. **The reader's own ways out ask about unsaved strokes** (close, back, Escape); one with nobody to answer (the song gone,
   read only mode arriving) saves. What was written meanwhile for a paused app is taken out again by Discard.

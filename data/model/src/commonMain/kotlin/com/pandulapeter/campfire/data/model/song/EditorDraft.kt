@@ -17,6 +17,8 @@ package com.pandulapeter.campfire.data.model.song
  *   that did not keep it.
  * @property isSetAside Whether no start reopens the editor on the text by itself, since the last one that did saw an error: the
  *   user is asked instead.
+ * @property isDrawing Whether [text] is the song with the strokes being drawn on it when the app ended, rather than typed: written
+ *   by the next start where the song is still what it was, else a text set aside like any other.
  * @property setAside The draft nobody has answered for yet, kept beside what was typed since.
  */
 data class EditorDraft(
@@ -24,6 +26,7 @@ data class EditorDraft(
     val text: String,
     val startingTextHash: String? = null,
     val isSetAside: Boolean = false,
+    val isDrawing: Boolean = false,
     val setAside: EditorDraft? = null,
 ) {
     /** This one and every one [setAside] under it. */

@@ -18,5 +18,6 @@ internal data class EditorDraftDocument(
     val text: String,
     val startingTextHash: String? = null,
     val isSetAside: Boolean = false,
+    val isDrawing: Boolean = false,
     val setAside: EditorDraftDocument? = null,
 )
