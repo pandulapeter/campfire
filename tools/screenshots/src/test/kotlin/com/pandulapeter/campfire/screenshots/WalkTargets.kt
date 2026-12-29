@@ -62,8 +62,8 @@ internal fun avoidedLabels(): Set<String> {
  * What the walk may press on the screen as it is, in the semantics tree's order so that a seed picks the same node on
  * the same screen: an enabled control that clicks or takes text, labelled by none of [avoided] and naming none of
  * [avoidedNames] (an attachment is opened by the system's own app), whose centre is in the window and above the keyboard
- * (a pager builds its next page out of sight, and a finger there would press the keyboard). Where a dialog or a popup
- * holds one, only those: a finger elsewhere reaches the scrim. Where none does (a tooltip), the screen's.
+ * (a pager builds its next page out of sight, and a finger there would press the keyboard). Where dialogs or popups
+ * hold some, only the topmost one's: a finger elsewhere reaches its scrim. Where none does (a tooltip), the screen's.
  */
 internal fun AppTestScope.walkTargets(avoided: Set<String>, avoidedNames: Set<String>, extra: SemanticsMatcher? = null): List<SemanticsNode> {
     val pressable = SemanticsMatcher("pressable") { node ->
@@ -73,14 +73,19 @@ internal fun AppTestScope.walkTargets(avoided: Set<String>, avoidedNames: Set<St
             isReachable(node)
     }.let { if (extra == null) it else it and extra }
     val inLayer = onAllNodes(pressable and hasAnyAncestor(isDialog() or isPopup())).fetchSemanticsNodes()
-    return inLayer.ifEmpty { onAllNodes(pressable).fetchSemanticsNodes() }
+    return inLayer.ofTopLayer().ifEmpty { onAllNodes(pressable).fetchSemanticsNodes() }
 }
+
+/** Those of the layer opened last, whose nodes are listed after those of the layers it covers. */
+private fun List<SemanticsNode>.ofTopLayer() = lastOrNull()?.rootId()?.let { top -> filter { it.rootId() == top } }.orEmpty()
+
+private fun SemanticsNode.rootId(): Int = generateSequence(this) { it.parent }.last().id
 
 /** The controls that scroll whose centre is in the window, a dialog's or a popup's first, as [walkTargets] picks. */
 internal fun AppTestScope.scrollTargets(): List<SemanticsNode> {
     val scrolls = SemanticsMatcher("scrolls") { SemanticsActions.ScrollBy in it.config && isReachable(it) }
     val inLayer = onAllNodes(scrolls and hasAnyAncestor(isDialog() or isPopup())).fetchSemanticsNodes()
-    return inLayer.ifEmpty { onAllNodes(scrolls).fetchSemanticsNodes() }
+    return inLayer.ofTopLayer().ifEmpty { onAllNodes(scrolls).fetchSemanticsNodes() }
 }
 
 /** The node whose [SemanticsNode.id] is [id], for pressing what was picked, or finding that it has gone. */
@@ -102,7 +107,10 @@ internal fun SemanticsNode.walkName(): String {
 }
 
 private fun AppTestScope.isReachable(node: SemanticsNode): Boolean {
-    val center = node.boundsInWindow.center
+    // What a list has scrolled out of its view has no bounds left, and would be pressed in the window's corner.
+    val bounds = node.boundsInWindow
+    if (bounds.isEmpty) return false
+    val center = bounds.center
     val bottom = windowSize.height - keyboardHeight.value
     return center.x >= 0 && center.y >= 0 && center.x < windowSize.width && center.y < bottom
 }

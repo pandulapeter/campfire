@@ -69,8 +69,10 @@ and drives it like a user, through Compose's
 - **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
   (`restart()`), five minutes of CI together.
 - **The random walk** (`RandomWalkTest`) acts at random from a seed (on a push to main and in a release's run, one the
-  log names, `longSteps` long), failing on a crash, a dead end, or a library that lost something or is not what the app holds
-  (`WalkedLibrary`); offline (`offlineFakes`), inside the JVM (`WalkTargets.kt`).
+  log names, `longSteps` long), failing on a crash, a dead end, a control that leaves the press on it, or a library that
+  lost something or is not what the app holds (`WalkedLibrary`); offline (`offlineFakes`), inside the JVM
+  (`WalkTargets.kt`), copying and pasting on a clipboard of its own (`OwnClipboard`). An even seed walks at a desktop, an
+  odd one on a phone. What `PressWhileTypingTest` presses comes from the same seed.
 - **The screen tour** (`ScreenTourTest`) runs `:presentation:shell`'s `ScreenTour`, the one every release build's start
   check runs too (`runAppTest`'s `onScreenTourFinished`, through `CampfireAppHost.Content`'s `wrapApp`), and checks
   that it reached every `DialogType` the JVM lists.

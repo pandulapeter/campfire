@@ -59,6 +59,7 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(project(":data:formats"))
     testImplementation(project(":libs:chord-sheet"))
+    testImplementation(project(":libs:testing"))
     testImplementation(project(":data:source:local:api"))
     testImplementation(libs.androidx.navigation3.ui)
     // A test reads the app's own color schemes (a screen's background, which a halo tints).

@@ -9,24 +9,42 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.UiMode
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
+import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.HardText
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlin.random.Random
 
 /**
@@ -64,13 +82,16 @@ internal class WalkProgress(val seed: Long, val steps: Int) {
 internal class WalkFailure(message: String, cause: Throwable?) : AssertionError(message, cause)
 
 /**
- * Walks the app at random for [progress]' steps from its seed, one `Random` deciding everything: taps, long presses,
- * typing, scrolls, backs, resizes, language changes, and restarts, each settled before the next is picked. Fails on any
- * exception, on a crash [crashes] recorded, on a screen with nothing to press, and on what [WalkedLibrary] finds wrong.
+ * Walks the app at random for [progress]' steps from its seed, one `Random` deciding everything: what [WalkAction] names,
+ * with a mouse where [isDesktop] and with a finger elsewhere, each settled before the next is picked. Fails on any
+ * exception, on a crash [crashes] recorded, on a screen with nothing to press, on a control that leaves the pointer
+ * holding it, and on what [WalkedLibrary] finds wrong.
  * [avoidedNames] are texts never pressed (an attachment's file name), beside [avoidedLabels].
  */
-internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<String>, crashes: CrashRecorder) {
+internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<String>, crashes: CrashRecorder, isDesktop: Boolean) {
     val random = Random(progress.seed)
+    OwnClipboard.install()
+    OwnClipboard.text = TYPED_TEXTS.first()
     val avoided = avoidedLabels()
     val library = WalkedLibrary(this)
     val trailHash = Watchdog(progress).use {
@@ -81,7 +102,7 @@ internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<S
                 settle()
                 ensureSomethingToPress(progress, avoided, avoidedNames)
                 val action = pickAction(random)
-                val description = act(action, random, avoided, avoidedNames)
+                val description = act(action, random, avoided, avoidedNames, isDesktop)
                 val language = viewModel.userPreferences.value?.language?.id
                 progress.record("$step: $description at ${windowSize.width}×${windowSize.height}, $language")
                 settle()
@@ -99,14 +120,20 @@ internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<S
 }
 
 private enum class WalkAction(val weight: Int) {
-    TAP(50),
+    TAP(48),
+    DOUBLE_TAP(3),
+
+    /** With a mouse, a right click. */
     LONG_PRESS(5),
-    TYPE(10),
+    TYPE(12),
     SCROLL(10),
-    BACK(12),
-    RESIZE(4),
-    LANGUAGE(4),
-    RESTART(5),
+    BACK(10),
+    SHORTCUT(5),
+    DROP(3),
+    RESIZE(3),
+    APPEARANCE(4),
+    RESTART(3),
+    KILL(2),
 }
 
 private fun pickAction(random: Random): WalkAction {
@@ -115,33 +142,53 @@ private fun pickAction(random: Random): WalkAction {
 }
 
 /** Does [action] and says what it did, as the trail reads it. */
-private fun AppTestScope.act(action: WalkAction, random: Random, avoided: Set<String>, avoidedNames: Set<String>): String = when (action) {
-    WalkAction.TAP, WalkAction.LONG_PRESS, WalkAction.TYPE -> press(action, random, avoided, avoidedNames)
-    WalkAction.SCROLL -> scroll(random)
+private fun AppTestScope.act(action: WalkAction, random: Random, avoided: Set<String>, avoidedNames: Set<String>, isDesktop: Boolean): String = when (action) {
+    WalkAction.TAP, WalkAction.DOUBLE_TAP, WalkAction.LONG_PRESS -> press(action, random, avoided, avoidedNames, isDesktop)
+    WalkAction.TYPE -> type(random) ?: press(action, random, avoided, avoidedNames, isDesktop)
+    WalkAction.SCROLL -> if (isDesktop) wheel(random) else scroll(random)
     WalkAction.BACK -> back(random)
+    WalkAction.SHORTCUT -> shortcut(random, avoided)
+    WalkAction.DROP -> drop(random)
     WalkAction.RESIZE -> WINDOW_SIZES.random(random).let { (width, height) ->
         resizeWindow(width.dp, height.dp)
         waitForIdle()
         "resize to $width×$height"
     }
-    WalkAction.LANGUAGE -> AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.random(random).let { language ->
-        runOnIdle { viewModel.preferencesController.setLanguage(language) }
-        "language ${language.id}"
-    }
+    WalkAction.APPEARANCE -> changeAppearance(random)
     WalkAction.RESTART -> {
         restart()
         "restart"
     }
+    WalkAction.KILL -> {
+        kill()
+        "kill"
+    }
+}
+
+private fun AppTestScope.changeAppearance(random: Random): String = when (random.nextInt(4)) {
+    0 -> TEXT_SCALES.random(random).let { scale ->
+        setTextScale(scale)
+        "text size $scale"
+    }
+    1 -> UiMode.entries.random(random).let { mode ->
+        runOnIdle { viewModel.preferencesController.setUiMode(mode) }
+        "theme ${mode.id}"
+    }
+    else -> AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.random(random).let { language ->
+        runOnIdle { viewModel.preferencesController.setLanguage(language) }
+        "language ${language.id}"
+    }
 }
 
 /**
- * Presses a random target for [action]: a tap, a long press on one that takes it, or typing into a field. Where no
- * target takes a long press or text, a tap. A target gone by the time it is pressed (an answer arrived meanwhile) is
- * picked again with the same `Random`, so a slow runner cannot fail the walk.
+ * Presses a random target for [action], as long as a hand does: a tap, two, a long press (a right click with a mouse) on one
+ * that takes it, or a tap on a field to type into next. Where no target is of the action's kind, a tap. A target gone by
+ * the time it is pressed (an answer arrived meanwhile) is picked again with the same `Random`, so a slow runner cannot
+ * fail the walk.
  */
-private fun AppTestScope.press(action: WalkAction, random: Random, avoided: Set<String>, avoidedNames: Set<String>): String {
+private fun AppTestScope.press(action: WalkAction, random: Random, avoided: Set<String>, avoidedNames: Set<String>, isDesktop: Boolean): String {
     val kind = when (action) {
-        WalkAction.LONG_PRESS -> SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)
+        WalkAction.LONG_PRESS -> SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick).takeUnless { isDesktop }
         WalkAction.TYPE -> hasSetTextAction()
         else -> null
     }
@@ -151,36 +198,168 @@ private fun AppTestScope.press(action: WalkAction, random: Random, avoided: Set<
         val targets = ofKind.ifEmpty { walkTargets(avoided, avoidedNames) }
         if (targets.isEmpty()) return "nothing to press$note"
         val target = targets[random.nextInt(targets.size)]
-        val matcher = nodeWithId(target.id)
-        if (onAllNodes(matcher).fetchSemanticsNodes().isEmpty()) {
+        if (onAllNodes(nodeWithId(target.id)).fetchSemanticsNodes().isEmpty()) {
             note = " (re-picked)"
             return@repeat
         }
-        val isLongPress = action == WalkAction.LONG_PRESS && ofKind.isNotEmpty()
         val isField = SemanticsActions.SetText in target.config
-        onNode(matcher).performTouchInput { if (isLongPress) longClick() else click() }
+        val isRightClick = action == WalkAction.LONG_PRESS && isDesktop
+        val isLongPress = action == WalkAction.LONG_PRESS && ofKind.isNotEmpty()
+        val holds = when {
+            isLongPress -> listOf(LONG_PRESS_MILLIS)
+            action == WalkAction.DOUBLE_TAP -> listOf(HOLDS_MILLIS.first(), HOLDS_MILLIS.first())
+            else -> listOf(HOLDS_MILLIS.random(random))
+        }
+        holds.forEachIndexed { index, hold ->
+            pressTarget(target, hold, random, isDesktop, if (isRightClick) PointerButton.Secondary else PointerButton.Primary, isFirst = index == 0)
+        }
         waitForIdle()
-        if (isField && minOf(windowSize.width, windowSize.height) < PHONE_MAX_WIDTH) keyboardHeight = KEYBOARD_HEIGHT
-        val isTyped = action == WalkAction.TYPE && ofKind.isNotEmpty() && onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+        if (isField && !isDesktop && minOf(windowSize.width, windowSize.height) < PHONE_MAX_WIDTH) keyboardHeight = KEYBOARD_HEIGHT
         val verb = when {
-            isTyped -> "type ${type(matcher, random)} into"
+            isRightClick -> "right click"
             isLongPress -> "long press"
-            else -> "tap"
+            action == WalkAction.DOUBLE_TAP -> "double tap"
+            else -> "tap (${holds.first()} ms)"
         }
         return "$verb ${target.walkName()}$note"
     }
     return "nothing stayed to press after $MAX_PICKS picks"
 }
 
-/** Types one of [TYPED_TEXTS] into the field [matcher] finds, or now and then clears it, and says which. */
-private fun AppTestScope.type(matcher: SemanticsMatcher, random: Random): String {
-    if (random.nextInt(CLEAR_ONE_IN) == 0) {
-        onNode(matcher).performTextClearance()
-        return "nothing (cleared)"
+/**
+ * Presses [target] for [millis], frames drawn meanwhile and the pointer moving a pixel or two, as every hand's does, and lets
+ * go. A target that has moved from under the pointer by then, since the press ended the typing in a field, hears no click,
+ * which the user takes for a button that does not work. Only the first press of a double tap is held to it: the second comes
+ * as what the first did still moves the screen.
+ */
+private fun AppTestScope.pressTarget(target: SemanticsNode, millis: Long, random: Random, isDesktop: Boolean, button: PointerButton, isFirst: Boolean) {
+    // Read as the press starts: a node says where it is now.
+    val start = target.boundsInWindow
+    val scrolled = scrollPositions()
+    var end: Rect? = null
+    val wasTyping = isTyping()
+    var hasEndedTyping = false
+    var hasScrolled = false
+    hold(
+        position = start.center,
+        millis = millis,
+        type = if (isDesktop) PointerType.Mouse else PointerType.Touch,
+        drift = Offset(random.nextInt(-2, 3).toFloat(), random.nextInt(-2, 3).toFloat()),
+        button = button,
+    ) {
+        end = onAllNodes(nodeWithId(target.id)).fetchSemanticsNodes().firstOrNull()?.pressedArea(isDesktop)
+        hasEndedTyping = wasTyping && !isTyping()
+        hasScrolled = scrollPositions() != scrolled
     }
-    val index = random.nextInt(TYPED_TEXTS.size)
-    onNode(matcher).performTextInput(TYPED_TEXTS[index])
-    return "text $index"
+    // Only where the press ended the typing, which is the press's own doing: what arrives from the disk moves things too. And
+    // only where nothing scrolled: Compose scrolls a control cut off, or under a pinned title, into view as it takes the focus.
+    // Of a control mostly cut off, the few pixels a sheet settles by as the typing ends take the rest.
+    val isMostlyShown = start.height >= target.size.height / 2f && start.width >= target.size.width / 2f
+    if (isFirst && hasEndedTyping && !hasScrolled && isMostlyShown && end?.contains(start.center) == false) error("${target.walkName()} moved from $start to $end as the press on it ended the typing, so it heard no click")
+}
+
+/** Where Compose still takes a press on this node for one: all of it, cut off or not, and for a finger the touch target around it. */
+private fun SemanticsNode.pressedArea(isDesktop: Boolean): Rect {
+    val reach = if (isDesktop) Offset.Zero else Offset((TOUCH_TARGET - size.width).coerceAtLeast(0f) / 2, (TOUCH_TARGET - size.height).coerceAtLeast(0f) / 2)
+    return Rect(positionInWindow - reach, positionInWindow + Offset(size.width.toFloat(), size.height.toFloat()) + reach)
+}
+
+private fun AppTestScope.scrollPositions() = onAllNodes(hasScrollAction()).fetchSemanticsNodes().map { node ->
+    node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke()
+}
+
+private fun AppTestScope.isTyping() = onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty()
+
+/**
+ * Types at the caret of the field that has the focus, or selects, cuts, copies, pastes, undoes, or redoes there, and says
+ * which; null where no field has it.
+ */
+private fun AppTestScope.type(random: Random): String? {
+    val focused = hasSetTextAction() and isFocused()
+    val field = onAllNodes(focused).fetchSemanticsNodes().firstOrNull() ?: return null
+    val node = onNode(nodeWithId(field.id))
+    val name = field.walkName()
+    fun text() = onAllNodes(nodeWithId(field.id)).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.EditableText)?.text
+    fun select() {
+        val length = text().orEmpty().length
+        val ends = listOf(random.nextInt(length + 1), random.nextInt(length + 1))
+        node.performTextInputSelection(if (random.nextInt(3) == 0) TextRange(0, length) else TextRange(ends.min(), ends.max()))
+    }
+    // Copying and pasting happen on other threads, which being idle says nothing of, and end with the field where it goes first.
+    // The next step waits for them, and the trail says where they never came: that alone fails no walk.
+    fun awaitClipboard(isDone: () -> Boolean) = try {
+        waitUntil(timeoutMillis = CLIPBOARD_TIMEOUT_MILLIS) { isDone() || onAllNodes(nodeWithId(field.id)).fetchSemanticsNodes().isEmpty() }
+        ""
+    } catch (_: ComposeTimeoutException) {
+        " (the clipboard never heard of it)"
+    }
+    fun isOffered(action: SemanticsPropertyKey<*>) = onAllNodes(nodeWithId(field.id)).fetchSemanticsNodes().firstOrNull()?.config?.contains(action) == true
+    return when (random.nextInt(8)) {
+        0 -> {
+            select()
+            "select in $name"
+        }
+        1 -> {
+            select()
+            val action = if (random.nextBoolean()) SemanticsActions.CutText else SemanticsActions.CopyText
+            if (!isOffered(action)) return "nothing to cut or copy in $name"
+            OwnClipboard.text = null
+            node.performSemanticsAction(action)
+            val note = awaitClipboard { OwnClipboard.text != null }
+            "${if (action == SemanticsActions.CutText) "cut" else "copy"} in $name$note"
+        }
+        2 -> {
+            if (!isOffered(SemanticsActions.PasteText)) return "nothing to paste in $name"
+            val index = random.nextInt(TYPED_TEXTS.size + 1)
+            // Else what was last cut or copied, or pasted.
+            TYPED_TEXTS.getOrNull(index)?.let { OwnClipboard.text = it }
+            val readCount = OwnClipboard.readCount
+            node.performSemanticsAction(SemanticsActions.PasteText)
+            val note = awaitClipboard { OwnClipboard.readCount > readCount }
+            "paste text $index into $name$note"
+        }
+        3 -> listOf(KeyShortcut.UNDO, KeyShortcut.REDO).random(random).let { shortcut ->
+            pressShortcut(shortcut)
+            "$shortcut in $name"
+        }
+        else -> {
+            val index = random.nextInt(TYPED_TEXTS.size)
+            node.performTextInput(TYPED_TEXTS[index])
+            "type text $index into $name"
+        }
+    }
+}
+
+/** Presses the keys of one of the app's shortcuts, but for those that read the clipboard, or that scroll the song by themselves. */
+private fun AppTestScope.shortcut(random: Random, avoided: Set<String>): String {
+    val shortcuts = KeyShortcut.entries.filter { it.isAvailable && it !in UNPRESSED_SHORTCUTS }
+    val shortcut = shortcuts.random(random)
+    if (shortcut == KeyShortcut.PLAY && onAllNodes(SemanticsMatcher("avoided") { node -> node.labels().any { it in avoided } }).fetchSemanticsNodes().isNotEmpty()) return "no play"
+    pressShortcut(shortcut)
+    return "keys of $shortcut"
+}
+
+/**
+ * Drops one to three files on the window, or opens them with the app, which it takes in the same way ([readAsImportedFiles]):
+ * [walkedFiles] and what the app itself saved, each whole, cut off in the middle, empty, or under another kind's name.
+ */
+private fun AppTestScope.drop(random: Random): String {
+    val files = walkedFiles + savedFiles.toSortedMap().toList()
+    val folder = File(dataDirectory.parentFile, "dropped").apply { deleteRecursively() }
+    val names = List(random.nextInt(1, 4)) { index ->
+        val (name, bytes) = files.random(random)
+        val (note, dropped) = when (random.nextInt(6)) {
+            0 -> "cut off" to (name to bytes.copyOf(random.nextInt(bytes.size + 1)))
+            1 -> "empty" to (name to ByteArray(0))
+            2 -> "misnamed" to ("${name.substringBeforeLast('.')}.${FILE_KINDS.random(random)}" to bytes)
+            else -> "whole" to (name to bytes)
+        }
+        // A folder each, since two may have one name.
+        File(folder, "$index/${dropped.first}").apply { parentFile.mkdirs() }.also { it.writeBytes(dropped.second) } to note
+    }
+    val imported = names.map { it.first.absolutePath }.readAsImportedFiles()
+    runOnIdle { viewModel.importController.importFiles(imported) }
+    return "drop ${names.map { (file, note) -> "${file.name} ($note)" }}"
 }
 
 private fun AppTestScope.scroll(random: Random): String {
@@ -198,6 +377,17 @@ private fun AppTestScope.scroll(random: Random): String {
     }
     waitForIdle()
     return "swipe ${listOf("up", "down", "left", "right")[direction]} on ${target.walkName()}"
+}
+
+/** Rests the mouse on what scrolls and turns its wheel, now and then with Shift, which turns it sideways. */
+private fun AppTestScope.wheel(random: Random): String {
+    val target = scrollTargets().ifEmpty { return "nothing to scroll" }.random(random)
+    val at = target.boundsInWindow.center
+    val delta = listOf(Offset(0f, 3f), Offset(0f, -3f), Offset(3f, 0f), Offset(-3f, 0f), Offset(0f, 30f)).random(random)
+    sendPointer(PointerEventType.Move, at, PointerType.Mouse, isPressed = false)
+    sendPointer(PointerEventType.Scroll, at, PointerType.Mouse, isPressed = false, scrollDelta = delta)
+    waitForIdle()
+    return "wheel by $delta on ${target.walkName()}"
 }
 
 /** Back as Android sends it: with the keyboard up, it lowers the keyboard first. */
@@ -301,26 +491,62 @@ private class Watchdog(private val progress: WalkProgress) : AutoCloseable {
 
 private val WINDOW_SIZES = listOf(360 to 640, 640 to 360, 800 to 1280, 1024 to 720)
 
+private val TEXT_SCALES = listOf(0.85f, 1f, 1.3f, 2f)
+
+/** How long a finger or a button stays down for a tap, short of what a long press takes. */
+private val HOLDS_MILLIS = listOf(50L, 100L, 200L, 390L)
+
 /**
- * What the walk types: the kinds of text the importer and the editor have tripped over (a chord, a directive, Hebrew,
- * accents, a tab block, a long line, a blank), and never an address, which the app could act on.
+ * What the walk types and pastes: a chord, a directive, a tab block, a line, and every [HardName] and [HardText]; never an
+ * address, which the app could act on.
  */
+/** Whole characters alone, as a keyboard types: a file holds something else than half of one, which the app then has not saved as typed. */
 private val TYPED_TEXTS = listOf(
     "[Am]la la [C]la",
     "{title: Walked}",
-    "שיר ארוך",
-    "Árvíztűrő tükörfúrógép, ça été",
     "e|-0-2-3-|\nB|-1-3-0-|\nG|-2-2-0-|",
     "la ".repeat(100),
-    " ",
-)
+) + (HardName.entries.map { it.text } + HardText.entries.map { it.text }).filter { it.encodeToByteArray().decodeToString() == it }
+
+/** Read the clipboard off the test's clock, are the window's to hear, or are another act's. */
+private val UNPRESSED_SHORTCUTS = setOf(KeyShortcut.PASTE, KeyShortcut.BACK, KeyShortcut.AUDIENCE_WINDOW)
+
+private val FILE_KINDS = listOf("cho", "txt", "pdf", "docx", "zip", "musicxml", "mxl", "abc", "json", "html", "png")
+
+/** The files the walk drops: songs, a setlist, plain text, a score, a tune, and an archive, by name. */
+private val walkedFiles: List<Pair<String, ByteArray>> by lazy {
+    val songs = listOf("campfire_tests-a_change_of_time.cho", "campfire_tests-a_song_with_a_backing.cho", "campfire_tests-shir_hamusika.cho")
+        .map { it to resourceText("songs/$it").encodeToByteArray() }
+    val setlist = DATED_SETLIST to resourceText("setlists/$DATED_SETLIST").encodeToByteArray()
+    val texts = HardText.entries.map { "walked-${it.name.lowercase()}.txt" to "Walked song\n\nAm      C\n${it.text}\n".encodeToByteArray() }
+    val named = HardName.entries.map { "walked-${it.name.lowercase()}.cho" to "{title: ${it.text}}\n{artist: ${it.text}}\n[Am]${it.text}\n".encodeToByteArray() }
+    val archive = ByteArrayOutputStream().also { output ->
+        ZipOutputStream(output).use { zip ->
+            (songs.map { (name, bytes) -> "songs/$name" to bytes } + ("setlists/${setlist.first}" to setlist.second)).forEach { (name, bytes) ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(bytes)
+            }
+        }
+    }.toByteArray()
+    val tune = "walked.abc" to "X:1\nT:Walked tune\nM:4/4\nK:G\nGABc dedB|\n".encodeToByteArray()
+    songs + setlist + tune + ("walked.musicxml" to SCORE.encodeToByteArray()) + ("walked.zip" to archive) + (texts + named)
+}
+
+private const val SCORE = """<?xml version="1.0"?>
+<score-partwise version="4.0"><work><work-title>Walked score</work-title></work>
+<part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type><lyric><text>la</text></lyric></note>
+</measure></part></score-partwise>"""
 
 private const val TEST_NAME = "com.pandulapeter.campfire.presentation.ui.RandomWalkTest"
 private const val TRAIL_LENGTH = 30
 private const val MAX_PICKS = 5
-private const val CLEAR_ONE_IN = 8
+private const val LONG_PRESS_MILLIS = 700L
 private const val SWIPE_BACK_ONE_IN = 4
 private const val PHONE_MAX_WIDTH = 600
+private const val TOUCH_TARGET = 48f
+private const val CLIPBOARD_TIMEOUT_MILLIS = 5_000L
 private const val MAX_SHOWN_LABELS = 20
 private const val WATCHDOG_PERIOD_MILLIS = 5_000L
 private const val STUCK_STEP_MILLIS = 60_000L

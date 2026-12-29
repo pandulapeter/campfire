@@ -12,8 +12,10 @@ package com.pandulapeter.campfire.presentation.ui
 import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.ApplicationScope
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.CrashRecorder
 import com.pandulapeter.campfire.screenshots.DATED_SETLIST
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.WRITE_TIMEOUT_MILLIS
 import com.pandulapeter.campfire.screenshots.WalkFailure
 import com.pandulapeter.campfire.screenshots.WalkProgress
@@ -38,8 +40,10 @@ import kotlin.test.assertTrue
 class RandomWalkTest {
 
     @Test
-    fun `random taps, typing, backs, resizes, language changes, and restarts never crash the app or strand the user`() {
+    fun `random presses, typing, keys, drops, backs, resizes, and restarts never crash the app, strand the user, or lose a song`() {
         val progress = WalkProgress(seed = systemProperty("campfire.randomWalk.seed").toLong(), steps = systemProperty("campfire.randomWalk.steps").toInt())
+        // A seed is walked with a finger on a phone or with a mouse and a keyboard at a desktop, half of them each.
+        val isDesktop = progress.seed % 2 == 0L
         val systemLocale = Locale.getDefault()
         val systemTimeZone = TimeZone.getDefault()
         // A seed takes the same path on any machine as far as the app decides it: System default speaks the pinned locale.
@@ -48,6 +52,8 @@ class RandomWalkTest {
         try {
             CrashRecorder().use { crashes ->
                 runAppTest(
+                    window = if (isDesktop) TestWindow.DESKTOP else TestWindow.PHONE,
+                    platform = if (isDesktop) ImpersonatedPlatform.WINDOWS else ImpersonatedPlatform.ANDROID,
                     songs = WALK_SONGS,
                     setlists = listOf(DATED_SETLIST),
                     pickedFiles = listOf(ImportedFile(name = PICKED_FILE, bytes = resourceText("songs/$PICKED_FILE").encodeToByteArray())),
@@ -55,7 +61,7 @@ class RandomWalkTest {
                     extraPreferences = mapOf("isRandomPicksEnabled" to JsonPrimitive(false), "isRandomPicksQuestionAnswered" to JsonPrimitive(true)),
                     extraFakes = listOf(offlineFakes),
                 ) {
-                    randomWalk(progress = progress, avoidedNames = setOf(PICKED_FILE.substringBeforeLast('.')), crashes = crashes)
+                    randomWalk(progress = progress, avoidedNames = setOf(PICKED_FILE.substringBeforeLast('.')), crashes = crashes, isDesktop = isDesktop)
                 }
             }
         } catch (failure: WalkFailure) {

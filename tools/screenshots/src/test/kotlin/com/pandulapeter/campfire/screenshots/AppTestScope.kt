@@ -13,10 +13,15 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
@@ -46,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.key_scroll
 import com.pandulapeter.campfire.presentation.resources.key_shift
 import com.pandulapeter.campfire.presentation.resources.key_space
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyChord
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyNames
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
@@ -123,19 +129,32 @@ internal class AppTestScope(
         kill()
     }
 
+    /** The test's own home, which holds every one made after it, so that all go with it. */
+    private val firstHome = File(System.getProperty("user.home"))
+    private var copyCount = 0
+
+    /** A copy of [data] as it is on disk at this moment, at the same place in a home of its own, for [kill] to go back to. */
+    fun copyData(data: File = dataDirectory): File {
+        val copy = File(firstHome, "copy-${++copyCount}/${dataDirectory.relativeTo(File(System.getProperty("user.home"))).path}")
+        fun files() = data.walk().filter(File::isFile).associate { it.path to (it.lastModified() to it.length()) }
+        // The app goes on writing while its files are copied: a copy is of one moment only where nothing changed meanwhile.
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) {
+            copy.deleteRecursively()
+            val before = files()
+            data.copyRecursively(copy, onError = { _, _ -> OnErrorAction.SKIP }) && files() == before
+        }
+        return copy
+    }
+
     /**
      * The app gone at once and started again, as a crash or a system ending it without a word leaves it: the next start has a copy
-     * of the data directory as it is now, in a home of its own, where nothing this one still writes as it is taken down reaches it.
+     * of [data], the data directory as it is now unless a test goes back to an earlier one, in a home of its own, where nothing
+     * this one still writes as it is taken down reaches it.
      */
-    fun kill() {
-        val home = File(System.getProperty("user.home"))
-        val nextHome = File(home, "after-kill")
-        dataDirectory.copyRecursively(File(nextHome, dataDirectory.relativeTo(home).path)) { _, exception ->
-            // A file being written has another name until it is whole.
-            if (exception is NoSuchFileException) OnErrorAction.SKIP else throw exception
-        }
+    fun kill(data: File = dataDirectory) {
+        copyData(data)
         keyboardHeight = 0.dp
-        restartApp { System.setProperty("user.home", nextHome.absolutePath) }
+        restartApp { System.setProperty("user.home", File(firstHome, "copy-$copyCount").absolutePath) }
     }
 
     val library get() = File(dataDirectory, "library")
@@ -227,6 +246,55 @@ internal class AppTestScope(
     @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
     fun sendPointers(type: PointerEventType, vararg pointers: ComposeScenePointer) {
         runOnIdle { test.scene.sendPointerEvent(eventType = type, pointers = pointers.toList()) }
+        waitForIdle()
+    }
+
+    /**
+     * One mouse or finger ([type]) at [position] on the window, sent as a device sends it: to whatever lies there on top, a
+     * dialog or a menu included, with [isPressed] and [button] saying what is held. The caller moves the clock on.
+     */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun sendPointer(event: PointerEventType, position: Offset, type: PointerType, isPressed: Boolean, button: PointerButton? = null, scrollDelta: Offset = Offset.Zero) {
+        runOnUiThread {
+            test.scene.sendPointerEvent(
+                eventType = event,
+                pointers = listOf(ComposeScenePointer(id = PointerId(0), position = position, pressed = isPressed, type = type)),
+                buttons = PointerButtons(
+                    isPrimaryPressed = isPressed && button != PointerButton.Secondary,
+                    isSecondaryPressed = isPressed && button == PointerButton.Secondary,
+                ),
+                scrollDelta = scrollDelta,
+                timeMillis = mainClock.currentTime,
+                button = button.takeIf { event == PointerEventType.Press || event == PointerEventType.Release },
+            )
+        }
+    }
+
+    /**
+     * A press at [position] held for [millis] as a hand holds one: frames are drawn meanwhile, and the pointer lets go [drift]
+     * away. [beforeRelease] sees the app as the pointer is about to be let go of, the clock held still: waiting for the app to
+     * be idle would hold a stepper that repeats while it is held until it reached its limit.
+     */
+    fun hold(position: Offset, millis: Long, type: PointerType, drift: Offset, button: PointerButton = PointerButton.Primary, beforeRelease: () -> Unit = {}) {
+        if (type == PointerType.Mouse) sendPointer(PointerEventType.Move, position, type, isPressed = false)
+        sendPointer(PointerEventType.Press, position, type, isPressed = true, button = button)
+        mainClock.advanceTimeBy(millis)
+        sendPointer(PointerEventType.Move, position + drift, type, isPressed = true, button = button)
+        mainClock.autoAdvance = false
+        beforeRelease()
+        mainClock.autoAdvance = true
+        sendPointer(PointerEventType.Release, position + drift, type, isPressed = false, button = button)
+    }
+
+    /** The keys of [shortcut] pressed and let go of, sent to the window that has the focus as [typeSpace] sends its own. */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun pressShortcut(shortcut: KeyShortcut) {
+        val isShiftPressed = shortcut.chord.shift.let { it == KeyChord.Shift.REQUIRED || it == KeyChord.Shift.IN_LABEL }
+        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { type ->
+            runOnIdle {
+                test.scene.sendKeyEvent(KeyEvent(key = shortcut.chord.key, type = type, isCtrlPressed = shortcut.chord.isCommand, isShiftPressed = isShiftPressed))
+            }
+        }
         waitForIdle()
     }
 
