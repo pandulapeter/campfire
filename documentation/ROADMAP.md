@@ -51,6 +51,9 @@ details and the steps to reproduce are in the tickets.
 - **Fixed in 1.14.0-alpha01** ([CMP-11034]): an iPhone's suggestions and autocorrection do nothing on the web.
 - **Fixed in 1.14.0-alpha01** ([CMP-11116]): a tap that closes the share sheet on an iPad also presses what is under it.
   The ticket is about UIKit's menus: check on that bump that the share sheet is covered too.
+- **Fixed in 1.14.0-alpha01** ([CMP-10674]): an iOS crash where the keyboard changes the text by itself as a finger lifts
+  off the app. Met on the Visual pane by typing, turning the device, and at once pressing the line's buttons and turning
+  back: about one time in ten.
 - **In review, targeted at 1.13.1** ([CMP-11242]): an iOS crash where a text field loses focus while text is still being
   composed (Japanese and Chinese keyboards).
 - **In review, targeted at 1.14.0** ([CMP-11241]): an iOS crash on returning to the app.
@@ -83,6 +86,7 @@ details and the steps to reproduce are in the tickets.
 [skiko#1400]: https://github.com/JetBrains/skiko/pull/1400
 [CMP-8621]: https://youtrack.jetbrains.com/issue/CMP-8621
 [CMP-10073]: https://youtrack.jetbrains.com/issue/CMP-10073
+[CMP-10674]: https://youtrack.jetbrains.com/issue/CMP-10674
 [CMP-11034]: https://youtrack.jetbrains.com/issue/CMP-11034
 [CMP-11116]: https://youtrack.jetbrains.com/issue/CMP-11116
 [CMP-11238]: https://youtrack.jetbrains.com/issue/CMP-11238
