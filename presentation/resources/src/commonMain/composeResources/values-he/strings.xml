@@ -1984,7 +1984,7 @@
     <string name="onboarding_only_sing_description">מציג את המילים בלי אקורדים</string>
     <string name="onboarding_singer_tools_title">במה מאלה תרצו להשתמש?</string>
     <string name="onboarding_singer_tools_metronome">קליק לתרגול, והטמפו של כל שיר</string>
-    <string name="onboarding_singer_tools_tuner">השמעת צליל להתחיל ממנו</string>
+    <string name="onboarding_singer_tools_tuner">הצגת הצליל ששרים, והשמעת צליל להתחיל ממנו</string>
     <string name="onboarding_singer_tools_scales">השמעת כל סולם לחימום הקול</string>
     <string name="onboarding_chords_title">איך להציג את האקורדים?</string>
     <string name="onboarding_chords_message">בחרו במה שהכי קל לקרוא בזמן הנגינה.</string>

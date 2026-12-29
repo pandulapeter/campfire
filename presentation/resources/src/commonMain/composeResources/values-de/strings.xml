@@ -1914,7 +1914,7 @@
     <string name="onboarding_only_sing_description">Zeigt den Liedtext ohne Akkorde</string>
     <string name="onboarding_singer_tools_title">Was davon würdest du benutzen?</string>
     <string name="onboarding_singer_tools_metronome">Ein Klick zum Üben und das Tempo jedes Songs</string>
-    <string name="onboarding_singer_tools_tuner">Spielt dir einen Ton zum Einstieg vor</string>
+    <string name="onboarding_singer_tools_tuner">Zeigt den Ton, den du singst, und spielt einen zum Einstieg vor</string>
     <string name="onboarding_singer_tools_scales">Spielt jede Tonleiter zum Einsingen vor</string>
     <string name="onboarding_chords_title">Wie sollen Akkorde aussehen?</string>
     <string name="onboarding_chords_message">Wähle, was du beim Spielen am leichtesten liest.</string>

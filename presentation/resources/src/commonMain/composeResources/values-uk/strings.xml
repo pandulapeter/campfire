@@ -1987,7 +1987,7 @@
     <string name="onboarding_only_sing_description">Показує текст без акордів</string>
     <string name="onboarding_singer_tools_title">Чим із цього ти користуватимешся?</string>
     <string name="onboarding_singer_tools_metronome">Клік для занять і темп кожної пісні</string>
-    <string name="onboarding_singer_tools_tuner">Грає ноту, з якої почати</string>
+    <string name="onboarding_singer_tools_tuner">Показує ноту, яку ти співаєш, і грає ту, з якої почати</string>
     <string name="onboarding_singer_tools_scales">Грає будь-яку гаму для розспівки</string>
     <string name="onboarding_chords_title">Який вигляд мають мати акорди?</string>
     <string name="onboarding_chords_message">Вибери те, що найлегше читати під час гри.</string>

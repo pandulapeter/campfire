@@ -22,7 +22,8 @@ opens it again.
   preference of its own nor an entry of the instruments, which the tools pick from too. It takes the two chord pages;
   the metronome, the tuner, and the scales stay, each a switch in the place of the instrument, which goes entirely, never
   dimmed (the owner's). Both are always laid out, so that the switch above them does not move from under the finger, and
-  the message is one that is true of either answer. Playing after all restores the tools as they were before the switch, since a player is not asked.
+  the message is one that is true of either answer. It has the tuner read every note, unasked, a voice having no strings.
+  Playing after all restores the tools and that mode as they were before the switch, since a player is not asked.
 - **Chords** and **Notation**, only with chords on, are two pages, never one: a page asks one question with one answer.
   Chords comes first, since every reader has a taste in how they look and few need another notation: its answers are
   Settings' own two switches under one preview, never a card per look with a preview in each. The preview stays put as

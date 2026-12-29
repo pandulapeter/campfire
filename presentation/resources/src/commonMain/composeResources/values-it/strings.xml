@@ -1914,7 +1914,7 @@
     <string name="onboarding_only_sing_description">Mostra il testo senza accordi</string>
     <string name="onboarding_singer_tools_title">Quali di questi useresti?</string>
     <string name="onboarding_singer_tools_metronome">Un clic per esercitarti e il tempo di ogni canzone</string>
-    <string name="onboarding_singer_tools_tuner">Suona una nota da cui partire</string>
+    <string name="onboarding_singer_tools_tuner">Mostra la nota che canti e ne suona una da cui partire</string>
     <string name="onboarding_singer_tools_scales">Suona qualsiasi scala per scaldare la voce</string>
     <string name="onboarding_chords_title">Come vuoi vedere gli accordi?</string>
     <string name="onboarding_chords_message">Scegli quello che leggi più facilmente mentre suoni.</string>

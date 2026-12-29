@@ -1913,7 +1913,7 @@
     <string name="onboarding_only_sing_description">A dalszöveg akkordok nélkül jelenik meg</string>
     <string name="onboarding_singer_tools_title">Melyiket használnád ezek közül?</string>
     <string name="onboarding_singer_tools_metronome">Metronómszó a gyakorláshoz, és minden dal tempója</string>
-    <string name="onboarding_singer_tools_tuner">Megszólaltat egy kezdőhangot</string>
+    <string name="onboarding_singer_tools_tuner">Megmutatja az énekelt hangot, és ad egy kezdőhangot</string>
     <string name="onboarding_singer_tools_scales">Bármelyik skálát lejátssza bemelegítéshez</string>
     <string name="onboarding_chords_title">Hogyan nézzenek ki az akkordok?</string>
     <string name="onboarding_chords_message">Válaszd azt, amit játék közben a legkönnyebb olvasnod.</string>

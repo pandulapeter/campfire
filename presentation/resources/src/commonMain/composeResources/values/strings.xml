@@ -1924,7 +1924,7 @@
     <string name="onboarding_only_sing_description">Shows the lyrics without chords</string>
     <string name="onboarding_singer_tools_title">Which of these would you use?</string>
     <string name="onboarding_singer_tools_metronome">A click to practice with, and every song\'s tempo</string>
-    <string name="onboarding_singer_tools_tuner">Plays a note to start from</string>
+    <string name="onboarding_singer_tools_tuner">Shows the note you sing, and plays one to start from</string>
     <string name="onboarding_singer_tools_scales">Plays any scale to warm up with</string>
     <string name="onboarding_chords_title">How should chords look?</string>
     <string name="onboarding_chords_message">Pick what you read most easily while you play.</string>

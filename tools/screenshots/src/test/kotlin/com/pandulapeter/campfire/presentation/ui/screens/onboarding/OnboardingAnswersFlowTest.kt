@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.screenshots.openOnboardingLastPage
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -81,6 +82,7 @@ internal class OnboardingAnswersFlowTest {
         tap(onlySing)
         waitForLibrary { storedPreferences()["isLyricsOnlyModeEnabled"]?.jsonPrimitive?.content == "true" }
         waitForIdle()
+        assertEquals("chromatic", storedTunerMode(), "The tuner listens for the strings of somebody who only sings.")
         tap(tuner)
         waitForLibrary { storedPreferences()["isTunerEnabled"]?.jsonPrimitive?.content == "false" }
         next()
@@ -89,6 +91,7 @@ internal class OnboardingAnswersFlowTest {
         waitForPage(Res.string.onboarding_instrument_title)
         tap(onlySing)
         waitForLibrary { storedPreferences()["isTunerEnabled"]?.jsonPrimitive?.content != "false" }
+        assertEquals(true, storedTunerMode().let { it == null || it == "strings" }, "The tuner does not listen for the player's strings again.")
     }
 
     @Test
@@ -173,6 +176,8 @@ internal class OnboardingAnswersFlowTest {
         waitForIdle()
         assertEquals(true, isOnPage(Res.string.onboarding_welcome_title), "A second tap on Back left the onboarding.")
     }
+
+    private fun AppTestScope.storedTunerMode() = storedPreferences()["tunerSettings"]?.jsonObject?.get("mode")?.jsonPrimitive?.content
 
     private fun AppTestScope.next() = tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
 

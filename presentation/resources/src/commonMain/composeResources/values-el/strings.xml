@@ -1914,7 +1914,7 @@
     <string name="onboarding_only_sing_description">Δείχνει τους στίχους χωρίς συγχορδίες</string>
     <string name="onboarding_singer_tools_title">Ποια από αυτά θα χρησιμοποιούσες;</string>
     <string name="onboarding_singer_tools_metronome">Ένας ρυθμός για εξάσκηση και το τέμπο κάθε τραγουδιού</string>
-    <string name="onboarding_singer_tools_tuner">Παίζει μια νότα για να ξεκινήσεις</string>
+    <string name="onboarding_singer_tools_tuner">Δείχνει τη νότα που τραγουδάς και παίζει μια για να ξεκινήσεις</string>
     <string name="onboarding_singer_tools_scales">Παίζει όποια κλίμακα θέλεις για ζέσταμα</string>
     <string name="onboarding_chords_title">Πώς θέλεις να φαίνονται οι συγχορδίες;</string>
     <string name="onboarding_chords_message">Διάλεξε αυτό που διαβάζεις πιο εύκολα όταν παίζεις.</string>

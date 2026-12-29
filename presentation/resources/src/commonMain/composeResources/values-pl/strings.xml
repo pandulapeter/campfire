@@ -1975,7 +1975,7 @@
     <string name="onboarding_only_sing_description">Pokazuje tekst bez akordów</string>
     <string name="onboarding_singer_tools_title">Z czego będziesz korzystać?</string>
     <string name="onboarding_singer_tools_metronome">Klik do ćwiczeń i tempo każdej piosenki</string>
-    <string name="onboarding_singer_tools_tuner">Gra dźwięk, od którego zaczniesz</string>
+    <string name="onboarding_singer_tools_tuner">Pokazuje śpiewany dźwięk i gra taki, od którego zaczniesz</string>
     <string name="onboarding_singer_tools_scales">Gra dowolną skalę na rozśpiewanie</string>
     <string name="onboarding_chords_title">Jak mają wyglądać akordy?</string>
     <string name="onboarding_chords_message">Wybierz to, co najłatwiej czyta ci się podczas grania.</string>

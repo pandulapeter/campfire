@@ -1984,7 +1984,7 @@
     <string name="onboarding_only_sing_description">Zobrazí text bez akordov</string>
     <string name="onboarding_singer_tools_title">Čo z toho využiješ?</string>
     <string name="onboarding_singer_tools_metronome">Klikanie na cvičenie a tempo každej piesne</string>
-    <string name="onboarding_singer_tools_tuner">Zahrá tón, od ktorého začneš</string>
+    <string name="onboarding_singer_tools_tuner">Ukáže tón, ktorý spievaš, a zahrá ten, od ktorého začneš</string>
     <string name="onboarding_singer_tools_scales">Zahrá ľubovoľnú stupnicu na rozospievanie</string>
     <string name="onboarding_chords_title">Ako majú akordy vyzerať?</string>
     <string name="onboarding_chords_message">Vyber to, čo sa ti pri hraní číta najľahšie.</string>

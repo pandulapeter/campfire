@@ -12,11 +12,12 @@ package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome
@@ -74,7 +75,7 @@ internal fun SingerToolsChoice(
 /**
  * Wraps [onChanged], "I only sing" being flipped, with the [tools] as they were when it was switched on, which switching
  * it off again brings back. Somebody who was only singing when the onboarding opened has none to bring back, and keeps
- * the tools they have.
+ * the switches they have.
  */
 @Composable
 internal fun rememberOnlySingingChange(
@@ -88,7 +89,23 @@ internal fun rememberOnlySingingChange(
     }
 }
 
-private val SingerToolsSaver = listSaver<SingerTools?, Boolean>(
-    save = { tools -> tools?.let { listOf(it.isMetronomeEnabled, it.isTunerEnabled, it.areScalesEnabled) }.orEmpty() },
-    restore = { (isMetronomeEnabled, isTunerEnabled, areScalesEnabled) -> SingerTools(isMetronomeEnabled, isTunerEnabled, areScalesEnabled) },
+private val SingerToolsSaver = mapSaver<SingerTools?>(
+    save = { tools ->
+        tools?.let {
+            mapOf(
+                "isMetronomeEnabled" to it.isMetronomeEnabled,
+                "isTunerEnabled" to it.isTunerEnabled,
+                "tunerMode" to it.tunerMode.name,
+                "areScalesEnabled" to it.areScalesEnabled,
+            )
+        }.orEmpty()
+    },
+    restore = { saved ->
+        SingerTools(
+            isMetronomeEnabled = saved["isMetronomeEnabled"] as Boolean,
+            isTunerEnabled = saved["isTunerEnabled"] as Boolean,
+            tunerMode = TunerSettings.Mode.valueOf(saved["tunerMode"] as String),
+            areScalesEnabled = saved["areScalesEnabled"] as Boolean,
+        )
+    },
 )

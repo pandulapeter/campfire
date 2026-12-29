@@ -1924,7 +1924,7 @@
     <string name="onboarding_only_sing_description">متن را بدون آکورد نشان می‌دهد</string>
     <string name="onboarding_singer_tools_title">از کدام‌یک از این‌ها استفاده می‌کنید؟</string>
     <string name="onboarding_singer_tools_metronome">کلیکی برای تمرین، و تمپوی هر آهنگ</string>
-    <string name="onboarding_singer_tools_tuner">نتی را برای شروع پخش می‌کند</string>
+    <string name="onboarding_singer_tools_tuner">نتی را که می‌خوانید نشان می‌دهد و نتی برای شروع پخش می‌کند</string>
     <string name="onboarding_singer_tools_scales">هر گامی را برای گرم کردن صدا پخش می‌کند</string>
     <string name="onboarding_chords_title">آکوردها چگونه دیده شوند؟</string>
     <string name="onboarding_chords_message">چیزی را انتخاب کنید که هنگام نواختن راحت‌تر می‌خوانید.</string>

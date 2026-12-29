@@ -1987,7 +1987,7 @@
     <string name="onboarding_only_sing_description">Afișează versurile fără acorduri</string>
     <string name="onboarding_singer_tools_title">Pe care dintre acestea le-ai folosi?</string>
     <string name="onboarding_singer_tools_metronome">Un clic pentru exersat și tempoul fiecărui cântec</string>
-    <string name="onboarding_singer_tools_tuner">Redă o notă de la care să pornești</string>
+    <string name="onboarding_singer_tools_tuner">Arată nota pe care o cânți și redă una de la care să pornești</string>
     <string name="onboarding_singer_tools_scales">Redă orice gamă pentru încălzire</string>
     <string name="onboarding_chords_title">Cum să arate acordurile?</string>
     <string name="onboarding_chords_message">Alege ce citești cel mai ușor în timp ce cânți.</string>

@@ -1918,7 +1918,7 @@
     <string name="onboarding_only_sing_description">Affiche les paroles sans les accords</string>
     <string name="onboarding_singer_tools_title">Lesquels de ces outils utiliserais-tu ?</string>
     <string name="onboarding_singer_tools_metronome">Un clic pour t\'exercer, et le tempo de chaque chanson</string>
-    <string name="onboarding_singer_tools_tuner">Joue une note de départ</string>
+    <string name="onboarding_singer_tools_tuner">Affiche la note que tu chantes et en joue une pour commencer</string>
     <string name="onboarding_singer_tools_scales">Joue n\'importe quelle gamme pour t\'échauffer</string>
     <string name="onboarding_chords_title">Comment veux-tu voir les accords ?</string>
     <string name="onboarding_chords_message">Choisis ce que tu lis le plus facilement en jouant.</string>
