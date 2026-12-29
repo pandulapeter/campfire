@@ -115,13 +115,18 @@ internal object MusicXmlScores {
         names = listOf("Clarinet", "Tenor", "Drums"),
     )
 
-    /** A bar of 2/4 at another tempo in a song of 4/4, a tempo only played from inside a bar, and one stated twice. */
+    /**
+     * A score naming no tempo at first: a bar of 2/4 at another one in a song of 4/4, words played at one from inside a bar,
+     * that one stated again, and tempos that are only played.
+     */
     val TEMPOS = score(
         listOf(
-            attributes() + metronome("quarter", 96) + note("C5", 16),
-            "<attributes><time><beats>2</beats><beat-type>4</beat-type></time></attributes>" + metronome("half", 60) + note("D5", 8),
-            "<attributes><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" + note("E5", 8) + "<sound tempo=\"72.5\"/>" + note("F5", 8),
-            metronome("quarter", 72.5) + note("G5", 16),
+            attributes() + note("C5", 16),
+            "<attributes><time><beats>2</beats><beat-type>4</beat-type></time></attributes>" + metronome("half", 70) + note("D5", 8),
+            "<attributes><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" + note("E5", 8) + "<direction><direction-type><words>Slower</words></direction-type><sound tempo=\"40\"/></direction>" + note("F5", 8),
+            metronome("quarter", 40) + note("G5", 8) + "<sound tempo=\"33.3333\"/>" + note("G5", 4) +
+                metronome("quarter", 20).replace("<metronome>", "<metronome print-object=\"no\">") +
+                "<direction><direction-type><words/></direction-type><sound tempo=\"25\"/></direction>" + note("G5", 4),
         ),
         listOf(attributes() + note("C4", 16), note("D4", 8), note("E4", 16), note("F4", 16)),
     )

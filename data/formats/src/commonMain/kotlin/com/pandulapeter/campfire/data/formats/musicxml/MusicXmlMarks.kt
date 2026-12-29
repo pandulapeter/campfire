@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.data.formats.musicxml
 
 import com.pandulapeter.campfire.data.formats.document.XmlElement
 
-/** The rehearsal marks, words, jumps, and tempo of a `<direction>`; dynamics are left out. */
+/** The rehearsal marks, words, jumps, and shown tempo of a `<direction>`; dynamics are left out. */
 internal object MusicXmlMarks {
 
     /** Past any mark a score prints over its staff: a paragraph of performance notes would run over the page. */
@@ -27,7 +27,7 @@ internal object MusicXmlMarks {
         return listOfNotNull(
             words?.takeIf { jump == null && !isTempo && it.length <= MAX_TEXT_LENGTH }?.let { MusicXmlScore.Mark(onset, text = it) },
             jump?.let { MusicXmlScore.Mark(onset, decoration = it) },
-            MusicXmlTempos.of(direction)?.let { MusicXmlScore.Mark(onset, tempo = it) },
+            MusicXmlTempos.shown(direction)?.let { MusicXmlScore.Mark(onset, tempo = it) },
         ) + types.mapNotNull { type -> type.localName.takeIf { it == "segno" || it == "coda" } }.map { MusicXmlScore.Mark(onset, decoration = it) }
     }
 

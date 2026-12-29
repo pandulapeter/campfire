@@ -13,7 +13,7 @@ package com.pandulapeter.campfire.data.formats.musicxml
  * A score as [MusicXmlReader] read it. Every length and position is in [TICKS_PER_WHOLE_NOTE]ths of a whole note, and a
  * position is counted from the start of its measure.
  *
- * @param tempo The opening tempo, or null where the score names none in numbers.
+ * @param tempo The opening tempo, the usual one where the score names only a later one, or null where it names none in numbers.
  * @param bars What every part shares of each measure; each part has as many measures.
  */
 class MusicXmlScore(

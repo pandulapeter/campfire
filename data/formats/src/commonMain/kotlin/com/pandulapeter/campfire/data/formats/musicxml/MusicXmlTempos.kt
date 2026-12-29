@@ -11,9 +11,13 @@ package com.pandulapeter.campfire.data.formats.musicxml
 
 import com.pandulapeter.campfire.data.formats.document.XmlElement
 import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Companion.TICKS_PER_QUARTER
+import kotlin.math.roundToLong
 
 /** The tempos a score names in numbers: as a metronome mark counts one, else as the quarter notes the score plays at. */
 internal object MusicXmlTempos {
+
+    /** What a score naming no tempo is played at before the first it does name. */
+    val UNNAMED = MusicXmlScore.Tempo(beat = TICKS_PER_QUARTER, perMinute = "120")
 
     private val DIGITS = Regex("\\d+(?:\\.\\d+)?")
 
@@ -24,12 +28,19 @@ internal object MusicXmlTempos {
             ?: (directions.mapNotNull { it.child("sound") } + measures.flatMap { it.childrenNamed("sound") }).firstNotNullOfOrNull(::played)
     }
 
-    /** The tempo a `<direction>` sets, if any. */
-    fun of(direction: XmlElement): MusicXmlScore.Tempo? = marked(direction) ?: direction.child("sound")?.let(::played)
+    /**
+     * The tempo a `<direction>` of the score shows, by a metronome mark or by words it plays at one, or null. One only
+     * played (a "rit." written out beat by beat, a fermata's) is left out: ABC would print every one over the staff.
+     */
+    fun shown(direction: XmlElement): MusicXmlScore.Tempo? {
+        val types = direction.childrenNamed("direction-type").flatMap { it.children }.filter { it.attribute("print-object") != "no" }
+        return marked(direction).takeIf { types.any { it.localName == "metronome" } }
+            ?: direction.child("sound")?.takeIf { types.any { it.localName == "words" && it.text.isNotBlank() } }?.let(::played)
+    }
 
-    /** The tempo a `<sound>` sets, if any. */
-    fun played(sound: XmlElement): MusicXmlScore.Tempo? = sound.attribute("tempo")?.trim()?.takeIf { DIGITS.matches(it) && it.toDouble() > 0 }
-        ?.let { MusicXmlScore.Tempo(beat = TICKS_PER_QUARTER, perMinute = it.removeSuffix(".0")) }
+    private fun played(sound: XmlElement): MusicXmlScore.Tempo? = sound.attribute("tempo")?.trim()?.takeIf { DIGITS.matches(it) }
+        ?.let { (it.toDouble() * 100).roundToLong() / 100.0 }?.takeIf { it > 0 }
+        ?.let { MusicXmlScore.Tempo(beat = TICKS_PER_QUARTER, perMinute = if (it % 1 == 0.0) "${it.toLong()}" else "$it") }
 
     private fun marked(direction: XmlElement) = direction.childrenNamed("direction-type").flatMap { it.childrenNamed("metronome") }.firstNotNullOfOrNull { metronome ->
         val perMinute = metronome.child("per-minute")?.text?.let(DIGITS::find)?.value?.takeIf { it.toDouble() > 0 } ?: return@firstNotNullOfOrNull null

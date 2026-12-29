@@ -77,7 +77,8 @@ object MusicXmlReader {
             title = title(root),
             composer = creator("composer") ?: creators.firstOrNull { it.attribute("type") == null }?.text?.oneLine()?.takeUnless(::isPlaceholder),
             lyricist = creator("lyricist") ?: creator("poet"),
-            tempo = MusicXmlTempos.opening(measuresByPart.mapNotNull { it.second.firstOrNull() }),
+            tempo = MusicXmlTempos.opening(measuresByPart.mapNotNull { it.second.firstOrNull() })
+                ?: MusicXmlTempos.UNNAMED.takeIf { parts.first().measures.any { measure -> measure.marks.any { it.tempo != null } } },
             bars = bars.read(),
             parts = parts,
         )

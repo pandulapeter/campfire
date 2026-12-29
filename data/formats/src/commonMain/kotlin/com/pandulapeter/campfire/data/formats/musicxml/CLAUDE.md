@@ -20,7 +20,8 @@ A MusicXML score read into `MusicXmlScore`, and that written as one ABC tune.
 - **Dropped, never approximated**: dynamics, page layout, cue notes, ottava lines (their pitches are read as heard),
   slurs between voices, tablature staves repeating the staff above, nested tuplets' inner ratio, and
   microtones. A hidden note is an unseen rest.
-- Tempo changes are the first part's, in numbers alone: a "rit." the score gives no tempo for stays words.
+- Tempo changes are the first part's, and only those the score shows: ABC prints every one, so a "rit." played beat by
+  beat would cover the staff in numbers.
 - A tie or slur is written only where both ends are in one voice, and an accidental wherever the key and the measure
   before it would give another pitch: ABC has no half of either, and a wrong accidental still looks like music.
 - A note whose length no one shape (up to two dots, in whole 128ths) has is written as several tied; abc2svg refuses

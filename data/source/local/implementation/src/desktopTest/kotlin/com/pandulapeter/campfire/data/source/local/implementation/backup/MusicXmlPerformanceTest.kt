@@ -52,11 +52,11 @@ class MusicXmlPerformanceTest {
     }
 
     @Test
-    fun `a change of tempo or meter is written once and heard from its bar on`() {
-        assertEquals(listOf("Q:1/4=96", "Q:1/2=60", "Q:1/4=72.5"), Regex("Q:[^]\\n]+").findAll(abcOf(MusicXmlScores.TEMPOS)).map { it.value }.toList())
+    fun `a change of tempo the score shows is written once and heard and one only played is not`() {
+        assertEquals(listOf("Q:1/4=120", "Q:1/2=70", "Q:1/4=40"), Regex("Q:[^]\\n]+").findAll(abcOf(MusicXmlScores.TEMPOS)).map { it.value }.toList())
         val bars = performed(MusicXmlScores.TEMPOS).bars
         assertEquals(listOf<Int?>(4, 2, 4, 4), bars.map { it.meter?.beats })
-        assertEquals(listOf<Float?>(96f, 120f, 120f, 72.5f), bars.map { it.tempo })
+        assertEquals(listOf<Float?>(120f, 140f, 62.222f, 40f), bars.map { bar -> bar.tempo?.let { (it * 1000).toInt() / 1000f } })
     }
 
     @Test
