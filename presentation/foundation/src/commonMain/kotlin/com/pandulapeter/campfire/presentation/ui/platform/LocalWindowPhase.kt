@@ -11,20 +11,17 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.runtime.compositionLocalOf
 
-/**
- * Where the app's window is on its way to another size the system gives it, as into its full screen and out of it. macOS
- * animates pictures of the window meanwhile, so nothing the app moves then is seen.
- */
+/** Where the app's window is on its way to another size the system gives it, as into its full screen and out of it. */
 enum class WindowPhase {
 
     /** The window has the size it is staying at: always, but on the desktop. */
     AT_REST,
 
-    /** The system animates the window, and the app keeps the size it had: what the new one rearranges waits for [LANDING]. */
+    /** The window is about to get its new size, which a song waits for ([LANDING]) with the layout it has. The bars follow the window. */
     ANIMATING,
 
     /**
-     * The app has just got its new size. The bars and docks are to be at their rest at once rather than staged, so that the
+     * The window has just got its new size. The bars and docks are to be at their rest at once rather than staged, so that the
      * content between them is laid out once, for that rest, and travels there in one move.
      */
     LANDING,

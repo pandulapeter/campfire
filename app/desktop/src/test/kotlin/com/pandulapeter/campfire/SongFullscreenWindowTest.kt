@@ -70,7 +70,7 @@ class SongFullscreenWindowTest {
                     val audienceController = remember { AudienceController(scope, flowOf(true), MessageSink(scope)) }
                     SongFullscreenEffect(window, mode, audienceController) { isScreenFilled = it }
                     LaunchedEffect(window) { this@SongFullscreenWindowTest.window = window }
-                    ResizedAsWindowLands(window) {
+                    ProvideWindowPhase(window) {
                         val phase by rememberUpdatedState(LocalWindowPhase.current)
                         Box(
                             modifier = Modifier.fillMaxSize().onSizeChanged {

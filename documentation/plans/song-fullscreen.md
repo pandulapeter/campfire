@@ -40,7 +40,7 @@ hooks, and the input's listeners.
 on the window's component and state events, as `X11WindowFullscreen` does from its resizes.
 
 A song filling the screen is laid out once, for the window's new size and the bars' rest together, and glides there in
-one move (`ResizedAsWindowLands`). That needs nothing for Windows but its `WindowFullscreen`, provided that `listen`
+one move (`ProvideWindowPhase`). That needs nothing for Windows but its `WindowFullscreen`, provided that `listen`
 answers in the event that brings the new bounds, never a timer's while later: until it has, the bars are staged as the
 window is resized, and the song sets off for one place and then another.
 

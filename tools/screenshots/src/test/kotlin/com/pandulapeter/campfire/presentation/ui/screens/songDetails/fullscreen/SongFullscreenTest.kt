@@ -213,8 +213,12 @@ internal class SongFullscreenTest {
             mainClock.advanceTimeByFrame()
             assertEquals(start.x, runWithoutImplicitWait { firstLine() }.x, "The song was rearranged while the system animated the window.")
         }
-        windowPhase = WindowPhase.LANDING
         resizeWindow(width = width, height = height)
+        mainClock.advanceTimeByFrame()
+        runWithoutImplicitWait { onAllNodes(opensTempoSheet()).fetchSemanticsNodes().firstOrNull() }?.let { dock ->
+            assertTrue(height.value - dock.boundsInRoot.bottom < DOCK_REACH, "The dock let go of the window's edge: ${dock.boundsInRoot} in $height.")
+        }
+        windowPhase = WindowPhase.LANDING
         val places = List(LANDING_FRAMES) { frame ->
             mainClock.advanceTimeByFrame()
             if (frame == 1) windowPhase = WindowPhase.AT_REST
@@ -290,5 +294,6 @@ private val TALL_WINDOW = TestWindow(width = 700.dp, height = 950.dp)
 /** Longer than the bars take to follow the mode by themselves. */
 private const val ANIMATION_FRAMES = 45
 private const val LANDING_FRAMES = 60
+private const val DOCK_REACH = 160f
 private const val STRIP_HEIGHT = 28f
 private const val TIMEOUT_MILLIS = 5_000L
