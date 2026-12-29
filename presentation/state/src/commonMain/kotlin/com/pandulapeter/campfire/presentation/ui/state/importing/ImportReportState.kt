@@ -225,15 +225,18 @@ class ImportReportState(
      *   again of every batch that arrives during it.
      */
     suspend fun awaitNothingInTheWay(isWaitSaid: Boolean = false) {
-        if (!isWaitSaid || !isUnsavedEditorOpen(backStack, hasUnsavedEditorText)) return awaitWayClear()
+        fun isEditorInTheWay() = isUnsavedEditorOpen(backStack, hasUnsavedEditorText)
+        // A dialog in the way may be the question whose answer opens the editor on an unsaved text.
+        awaitWayClear(orUntil = { isWaitSaid && isEditorInTheWay() })
+        if (!isWaitSaid || !isEditorInTheWay()) return
         onWaitingForEditor()
-        holdingBatches(::awaitWayClear)
+        holdingBatches { awaitWayClear() }
     }
 
-    private suspend fun awaitWayClear() {
+    private suspend fun awaitWayClear(orUntil: () -> Boolean = { false }) {
         // The stack as it is now: the flow only tells that it changed, which it does after a dialog that closed with the change.
         combine(dialogHost.visibleDialog, editorDraft, songTexts, snapshotFlow { backStack.toList() }) { dialog, _, _, _ ->
-            dialog == null && !isUnsavedEditorOpen(backStack, hasUnsavedEditorText) &&
+            orUntil() || dialog == null && !isUnsavedEditorOpen(backStack, hasUnsavedEditorText) &&
                 backStack.none { it is CampfireDestination.Onboarding }
         }.first { it }
     }

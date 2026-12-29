@@ -118,6 +118,27 @@ class ImportReportStateTest {
     }
 
     @Test
+    fun `a wait for a question whose answer opens the editor on unsaved text is told of from then on`() = runTest {
+        startState()
+        dialogHost.showDialog(DialogType.WhatsNew)
+        state.show(songPreview)
+        settle()
+        assertEquals(0, waitsSaid)
+        hasUnsavedEditorText = true
+        backStack += CampfireDestination.SongEditor(fileName = "artist-title.cho")
+        dialogHost.dismissDialog()
+        settle()
+        assertEquals(1, waitsSaid)
+        state.onBatchQueued()
+        assertEquals(2, waitsSaid)
+        assertEquals(2, backStack.size)
+        hasUnsavedEditorText = false
+        editorDraft.value = null
+        settle()
+        assertEquals(3, backStack.size)
+    }
+
+    @Test
     fun `a batch over an editor with nothing unsaved says nothing`() = runTest {
         startState()
         backStack += CampfireDestination.SongEditor(fileName = "artist-title.cho")
