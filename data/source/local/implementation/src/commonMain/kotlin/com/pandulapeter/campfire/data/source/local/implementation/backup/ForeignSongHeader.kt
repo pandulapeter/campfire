@@ -83,8 +83,8 @@ internal object ForeignSongHeader {
         return name
     }
 
-    /** The name of every directive the text declares, `{title: …}` and `{t:…}` alike. */
-    private val DIRECTIVE = Regex("""\{\s*([A-Za-z_]+)\s*[:}\s]""")
+    /** The name of every directive the text declares, `{title: …}` and `{t:…}` alike: on a line of its own, since one among words is words. */
+    private val DIRECTIVE = Regex("""^[ \t]*\{[ \t]*([A-Za-z_]+)(?:[: \t][^{}\r\n]*)?\}[ \t]*\r?$""", RegexOption.MULTILINE)
 
     private val LINE_BREAK = Regex("[\\r\\n\\u2028\\u2029]+")
 

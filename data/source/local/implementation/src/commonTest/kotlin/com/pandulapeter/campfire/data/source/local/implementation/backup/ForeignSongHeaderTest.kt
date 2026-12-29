@@ -15,6 +15,14 @@ import kotlin.test.assertEquals
 class ForeignSongHeaderTest {
 
     @Test
+    fun `a title is written unless the text declares one on a line of its own`() {
+        fun titled(content: String) = ForeignSongHeader.songText(content) { directive("title", "River", "t") }
+
+        listOf("words {title: x} words", "{title: x} words", "words {t", "{t", "{title", "[Am]la {t:x}").forEach { assertEquals("{title: River}\n$it\n", titled(it)) }
+        listOf("{title: x}", "la\n  { T : x } \nla", "{t:x}\r\nla", "{title x}").forEach { assertEquals("$it\n", titled(it)) }
+    }
+
+    @Test
     fun `names of one batch are numbered past every name already taken in any case`() {
         val usedNames = BatchNames()
         val names = listOf("Song", "Song", "song 2", "SONG", "Other").map { ForeignSongHeader.uniqueName(it, ".cho", usedNames) }
