@@ -116,23 +116,30 @@ internal class SetlistSwipeTest {
     }
 
     @Test
-    fun `a swipe running on into a song whose chords take a panel from the page never takes it back`() = runSetlistTest(first = shortSong("A")) {
-        mainClock.autoAdvance = false
-        val seen = mutableListOf<Int>()
-        SWIPE.forEach { distance ->
-            onRoot().performMouseInput {
-                moveTo(center)
-                scroll(distance.dp.toPx() / notchDistance(), ScrollWheel.Horizontal)
-                advanceEventTime(STEP_MILLIS)
+    fun `a swipe running on into a song whose chords take a panel from the page never takes it back`() {
+        // Each system's wheel turns a little further or less far, which has the panel come in at another place of the swipe.
+        for (reach in listOf(0.8f, 0.94f, 1f)) runSetlistTest(first = shortSong("A")) {
+            mainClock.autoAdvance = false
+            val swiped = SWIPE.map { distance ->
+                onRoot().performMouseInput {
+                    moveTo(center)
+                    scroll(reach * distance.dp.toPx() / notchDistance(), ScrollWheel.Horizontal)
+                    advanceEventTime(STEP_MILLIS)
+                }
+                songPlaces()
             }
-            linesInView().firstOrNull()?.let { seen += LINES.indexOf(it) }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val rested = songPlaces()
+            for (song in swiped.last().keys) {
+                val places = swiped.mapNotNull { it[song] }
+                assertEquals(places.sortedDescending(), places, "Song $song went back under the swipe of $reach.")
+                val back = rested.getValue(song) - places.last()
+                assertTrue(back < HALF_COLUMN, "Song $song went back to rest by $back, past the column nearest to where the swipe of $reach ended.")
+            }
+            assertAtRest()
+            assertTrue("Opening A" !in linesInView() && "Opening B" !in linesInView(), "The swipe of $reach did not run on into the second song.")
         }
-        repeat(SETTLE_FRAMES) {
-            mainClock.advanceTimeByFrame()
-            linesInView().firstOrNull()?.let { seen += LINES.indexOf(it) }
-        }
-        assertTrue(seen.last() > LINES.indexOf("Opening B"), "The swipe did not run on into the second song.")
-        assertEquals(seen.sorted(), seen, "The song went back under the swipe.")
     }
 
     @Test
@@ -322,6 +329,14 @@ internal class SetlistSwipeTest {
         SemanticsProperties.Text in it.config && !it.boundsInRoot.isEmpty && it.positionInRoot.x >= window.left && it.positionInRoot.x + it.size.width <= window.right
     }
 
+    /**
+     * How far each of the songs still placed is scrolled, by its opening line, on the screen or not: that one stays in the first
+     * column, where a new layout glides the others to another, one of them then being the first in view for a while.
+     */
+    private fun AppTestScope.songPlaces() = listOf("A", "B", "C").mapNotNull { song ->
+        onAllNodes(hasText("Opening $song"), useUnmergedTree = true).fetchSemanticsNodes().singleOrNull { it.layoutInfo.isPlaced }?.let { song to it.positionInRoot.x }
+    }.toMap()
+
     /** Which of the songs' lines are wholly in the window, in their order. */
     private fun AppTestScope.linesInView() = LINES.filter { nodesOf(it).isNotEmpty() }
 
@@ -334,6 +349,9 @@ internal class SetlistSwipeTest {
 
         /** Where the lines of the first column in view start in the desktop window, below a song with chords. */
         const val COLUMN_START = 20f
+
+        /** Half the way from one of its columns to the next there. */
+        const val HALF_COLUMN = 211f
         const val STEP = 120f
         const val STEP_MILLIS = 16L
         const val SETTLE_FRAMES = 90
