@@ -53,23 +53,23 @@ internal fun ChordsStep(
 ) {
     Column {
         SwitchListItem(
-            title = stringResource(Res.string.settings_show_chords_inline),
-            description = stringResource(Res.string.settings_show_chords_inline_description),
-            isChecked = look.areChordsInline,
-            onCheckedChange = onChordsInlineChanged,
-        )
-        SwitchListItem(
             title = stringResource(Res.string.settings_chord_backgrounds),
             description = stringResource(Res.string.settings_chord_backgrounds_description),
             isChecked = look.areChordBackgroundsShown,
             onCheckedChange = onChordBackgroundsChanged,
         )
-        AccentColorSetting(
-            uiMode = uiMode,
-            themeColor = themeColor,
-            accentColor = accentColor,
-            shouldApplyPadding = false,
-            onSelected = onAccentColorSelected,
+        SwitchListItem(
+            title = stringResource(Res.string.settings_show_chords_inline),
+            description = stringResource(Res.string.settings_show_chords_inline_description),
+            isChecked = look.areChordsInline,
+            onCheckedChange = onChordsInlineChanged,
         )
     }
+    AccentColorSetting(
+        uiMode = uiMode,
+        themeColor = themeColor,
+        accentColor = accentColor,
+        shouldApplyPadding = false,
+        onSelected = onAccentColorSelected,
+    )
 }

@@ -195,14 +195,6 @@ private fun ChordsSection(
         isChecked = userPreferences?.areChordsEnabled != false,
         onCheckedChange = preferencesController::setChordsEnabled,
     )
-    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
-        SwitchListItem(
-            title = stringResource(Res.string.settings_show_chords_inline),
-            description = stringResource(Res.string.settings_show_chords_inline_description),
-            isChecked = userPreferences?.areChordsShownInline == true,
-            onCheckedChange = preferencesController::setChordsShownInline,
-        )
-    }
     // Drawn wherever the chords are, so gone with them alone.
     AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
         SwitchListItem(
@@ -210,6 +202,14 @@ private fun ChordsSection(
             description = stringResource(Res.string.settings_chord_backgrounds_description),
             isChecked = userPreferences?.areChordBackgroundsShown == true,
             onCheckedChange = preferencesController::setChordBackgroundsShown,
+        )
+    }
+    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_show_chords_inline),
+            description = stringResource(Res.string.settings_show_chords_inline_description),
+            isChecked = userPreferences?.areChordsShownInline == true,
+            onCheckedChange = preferencesController::setChordsShownInline,
         )
     }
     // Gone with either of Show chords and Show chords inline.

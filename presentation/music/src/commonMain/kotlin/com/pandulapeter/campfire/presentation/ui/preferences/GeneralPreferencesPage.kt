@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.settingsPage.COLOR_SUBSECTION_CONTROL_GAP
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.preferences.ThemeColorChoice
@@ -96,7 +97,10 @@ private fun AppearanceSection(
             onSelected = preferencesController::setUiMode,
         )
     }
-    SettingsSubsection(title = stringResource(Res.string.settings_user_interface_theme_color)) {
+    SettingsSubsection(
+        title = stringResource(Res.string.settings_user_interface_theme_color),
+        controlGap = COLOR_SUBSECTION_CONTROL_GAP,
+    ) {
         ThemeColorChoice(
             uiMode = userPreferences?.uiMode,
             selected = userPreferences?.themeColor,

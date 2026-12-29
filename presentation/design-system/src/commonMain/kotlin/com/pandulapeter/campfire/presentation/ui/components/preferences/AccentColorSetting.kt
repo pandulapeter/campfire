@@ -14,12 +14,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.takesAccent
@@ -29,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_accent_color
 import com.pandulapeter.campfire.presentation.ui.components.controls.ColorChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.ColorChoiceOption
+import com.pandulapeter.campfire.presentation.ui.settingsPage.COLOR_SUBSECTION_CONTROL_GAP
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 import com.pandulapeter.campfire.presentation.ui.theme.accent
 import com.pandulapeter.campfire.presentation.ui.theme.isDarkTheme
@@ -40,8 +38,6 @@ import com.pandulapeter.campfire.presentation.ui.theme.isDarkTheme
  *
  * @param uiMode The mode the app is drawn in, which decides the half of each accent the discs are filled with.
  * @param accentColor The stored choice, null while the accent is [themeColor] itself.
- * @param topGap Room above it that comes and goes with it, for a place that spaces its settings itself: spacing between
- *   the two would leave in one frame at the end.
  */
 @Composable
 fun AccentColorSetting(
@@ -51,7 +47,6 @@ fun AccentColorSetting(
     accentColor: UserPreferences.ThemeColor?,
     description: String? = null,
     shouldApplyPadding: Boolean = true,
-    topGap: Dp = 0.dp,
     onSelected: (UserPreferences.ThemeColor) -> Unit,
 ) = AnimatedVisibility(
     modifier = modifier,
@@ -60,10 +55,10 @@ fun AccentColorSetting(
     exit = fadeOut() + shrinkVertically(),
 ) {
     SettingsSubsection(
-        modifier = Modifier.padding(top = topGap),
         title = stringResource(Res.string.settings_accent_color),
         description = description,
         shouldApplyPadding = shouldApplyPadding,
+        controlGap = COLOR_SUBSECTION_CONTROL_GAP,
     ) {
         // The opposite half of each, as the theme colors' discs are.
         val isDarkTheme = uiMode.isDarkTheme()

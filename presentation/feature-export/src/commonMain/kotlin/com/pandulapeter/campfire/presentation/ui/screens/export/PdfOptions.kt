@@ -330,7 +330,7 @@ private fun SongSheetOptions(
 }
 
 /**
- * How the chords are drawn, folding out while they are printed: among the words or over them, on backgrounds, and, only over
+ * How the chords are drawn, folding out while they are printed: on backgrounds, among the words or over them, and, only over
  * the words, how far from them and with the lines at their changes, in the order of the Preferences' Song page.
  */
 @Composable
@@ -340,14 +340,14 @@ private fun PrintedChordsOptions(
 ) {
     FoldingOption(modifier = Modifier, isVisible = settings.showChords) {
         CheckboxListItem(
-            title = stringResource(Res.string.settings_show_chords_inline),
-            isChecked = settings.showChordsInline,
-            onCheckedChange = { onSettings(settings.copy(showChordsInline = it)) },
-        )
-        CheckboxListItem(
             title = stringResource(Res.string.settings_chord_backgrounds),
             isChecked = settings.showChordBackgrounds,
             onCheckedChange = { onSettings(settings.copy(showChordBackgrounds = it)) },
+        )
+        CheckboxListItem(
+            title = stringResource(Res.string.settings_show_chords_inline),
+            isChecked = settings.showChordsInline,
+            onCheckedChange = { onSettings(settings.copy(showChordsInline = it)) },
         )
     }
     FoldingOption(modifier = Modifier, isVisible = settings.showChords && !settings.showChordsInline) {

@@ -138,7 +138,7 @@ New in 6.3.0:
 • Follow, in the review a shared Dropbox or Google Drive link opens: the song or setlist stays read only and gets its sender's later changes. It needs a link somebody else shared.
 • Delete song, in a song's menu on the Songs screen: the message that follows offers Undo, and Settings → Library → Recently deleted restores it for 30 days.
 • Import files, in the New button's menu on the Songs screen, reads MusicXML scores too.
-• Settings → Song: Show chords inline, Background behind chords, and Chord distance.
+• Settings → Song: Background behind chords, Show chords inline, and Chord distance.
 
 The microphone is used only by the Tuner tab (and the tuner sheet opened from a song), and is asked for only when the user taps the button on that page. It is listened to only while that page is on screen; nothing it hears is recorded, kept, or sent anywhere.
 

@@ -108,7 +108,7 @@ New in 6.3.0:
 • Follow, in the review a shared Dropbox or Google Drive link opens: the song or setlist stays read only and gets its sender's later changes. It needs a link somebody else shared.
 • Delete song, in a song's menu on the Songs screen: the message that follows offers Undo, and Settings → Library → Recently deleted restores it for 30 days.
 • Import files, in the New button's menu on the Songs screen, reads MusicXML scores too.
-• Settings → Song: Show chords inline, Background behind chords, and Chord distance.
+• Settings → Song: Background behind chords, Show chords inline, and Chord distance.
 
 Files are only read and written where the user picks them in the system's open and save panels (Import files in the New button's menu on the Songs screen or in Settings → Library; Share or export in a song's or setlist's menu; Save QR code for a shared link; Files in the song editor's Image menu and Attachment), or dropped onto the window; the library itself stays inside the app's sandbox container.
 

@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_user_interface_
 import com.pandulapeter.campfire.presentation.ui.components.preferences.ThemeColorChoice
 import com.pandulapeter.campfire.presentation.ui.components.preferences.UiModeChoice
 import com.pandulapeter.campfire.presentation.ui.components.preferences.appLanguageName
+import com.pandulapeter.campfire.presentation.ui.settingsPage.COLOR_SUBSECTION_CONTROL_GAP
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 import org.jetbrains.compose.resources.painterResource
 
@@ -102,6 +103,7 @@ internal fun WelcomeStep(
     SettingsSubsection(
         title = stringResource(Res.string.settings_user_interface_theme_color),
         shouldApplyPadding = false,
+        controlGap = COLOR_SUBSECTION_CONTROL_GAP,
     ) {
         ThemeColorChoice(
             uiMode = uiMode,

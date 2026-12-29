@@ -118,7 +118,7 @@ private fun <T> ColorChoiceSwatch(
     val ringAlpha = animateFloatAsState(targetValue = if (isSelected) 1f else 0f)
     Box(
         modifier = modifier
-            .size(SWATCH_SIZE + (SWATCH_RING_GAP + SWATCH_RING_WIDTH) * 2)
+            .size(SWATCH_SIZE + SWATCH_RING_ROOM * 2)
             .drawWithCache {
                 val strokeWidth = SWATCH_RING_WIDTH.toPx()
                 val brush = Brush.linearGradient(listOf(option.color, option.secondColor))
@@ -206,7 +206,7 @@ data class ColorChoiceOption<T>(
  * container has to leave it so that it does not wrap.
  */
 fun colorChoiceWidth(count: Int): Dp =
-    (SWATCH_SIZE + (SWATCH_RING_GAP + SWATCH_RING_WIDTH) * 2) * count + SWATCH_GAP * (count - 1) + COLOR_CHOICE_PADDING * 2
+    (SWATCH_SIZE + SWATCH_RING_ROOM * 2) * count + SWATCH_GAP * (count - 1) + COLOR_CHOICE_PADDING * 2
 
 /** Large enough to be the whole touch target, so the discs need no padding of their own to be tappable. */
 private val SWATCH_SIZE = 48.dp
@@ -215,6 +215,9 @@ private val SWATCH_RING_WIDTH = 2.dp
 
 /** The clear space between a disc and its ring, without which the ring would read as a rim of the disc itself. */
 private val SWATCH_RING_GAP = 2.dp
+
+/** What a disc keeps clear on every side for its ring, selected or not. */
+internal val SWATCH_RING_ROOM = SWATCH_RING_GAP + SWATCH_RING_WIDTH
 
 private val SWATCH_GAP = 8.dp
 
