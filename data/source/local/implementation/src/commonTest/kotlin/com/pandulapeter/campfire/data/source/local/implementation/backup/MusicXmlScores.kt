@@ -115,18 +115,23 @@ internal object MusicXmlScores {
         names = listOf("Clarinet", "Tenor", "Drums"),
     )
 
-    /**
-     * A score naming no tempo at first: a bar of 2/4 at another one in a song of 4/4, words played at one from inside a bar,
-     * that one stated again, and tempos that are only played.
-     */
-    val TEMPOS = score(
+    /** A score playing its opening tempo without showing it: a bar of 2/4 at another one, words played at one from inside a bar, and that one stated again. */
+    val TEMPOS = tempos(metronome("quarter", 40) + note("G5", 16))
+
+    /** That score, and the ways it can play a tempo it does not show. */
+    val HIDDEN_TEMPOS = listOf(
+        "<sound tempo=\"120\"/>",
+        metronome("quarter", 120).replace("<metronome>", "<metronome print-object=\"no\">"),
+        "<direction><direction-type><words/></direction-type><sound tempo=\"120\"/></direction>",
+    ).map { hidden -> tempos(hidden + note("G5", 16)) }
+
+    private fun tempos(lastMeasure: String) = score(
         listOf(
-            attributes() + note("C5", 16),
+            attributes() + "<sound tempo=\"120\"/>" + note("C5", 16),
             "<attributes><time><beats>2</beats><beat-type>4</beat-type></time></attributes>" + metronome("half", 70) + note("D5", 8),
-            "<attributes><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" + note("E5", 8) + "<direction><direction-type><words>Slower</words></direction-type><sound tempo=\"40\"/></direction>" + note("F5", 8),
-            metronome("quarter", 40) + note("G5", 8) + "<sound tempo=\"33.3333\"/>" + note("G5", 4) +
-                metronome("quarter", 20).replace("<metronome>", "<metronome print-object=\"no\">") +
-                "<direction><direction-type><words/></direction-type><sound tempo=\"25\"/></direction>" + note("G5", 4),
+            "<attributes><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" + note("E5", 8) +
+                "<direction><direction-type><words>Slower</words></direction-type><sound tempo=\"40\"/></direction>" + note("F5", 8),
+            lastMeasure,
         ),
         listOf(attributes() + note("C4", 16), note("D4", 8), note("E4", 16), note("F4", 16)),
     )

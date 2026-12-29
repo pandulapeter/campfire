@@ -29,9 +29,22 @@ internal object MusicXmlTempos {
     }
 
     /**
-     * The tempo a `<direction>` of the score shows, by a metronome mark or by words it plays at one, or null. One only
-     * played (a "rit." written out beat by beat, a fermata's) is left out: ABC would print every one over the staff.
+     * Whether a part's [measures] show every tempo they set past its opening. One only played (a "rit." written out beat by
+     * beat, a hidden return after it) can be neither written, since ABC would print it over the staff, nor left out alone,
+     * since the shown one before it would then never end.
      */
+    fun areShown(measures: List<XmlElement>): Boolean = measures.withIndex().all { (index, measure) ->
+        val elements = if (index == 0) measure.children.dropWhile { it.localName != "note" } else measure.children
+        elements.all { element ->
+            when (element.localName) {
+                "sound" -> played(element) == null
+                "direction" -> shown(element) != null || (marked(element) ?: element.child("sound")?.let(::played)) == null
+                else -> true
+            }
+        }
+    }
+
+    /** The tempo a `<direction>` of the score shows, by a metronome mark or by words it plays at one, or null. */
     fun shown(direction: XmlElement): MusicXmlScore.Tempo? {
         val types = direction.childrenNamed("direction-type").flatMap { it.children }.filter { it.attribute("print-object") != "no" }
         return marked(direction).takeIf { types.any { it.localName == "metronome" } }

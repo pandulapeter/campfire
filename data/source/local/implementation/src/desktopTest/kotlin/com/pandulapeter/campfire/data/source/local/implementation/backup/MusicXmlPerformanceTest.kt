@@ -52,11 +52,22 @@ class MusicXmlPerformanceTest {
     }
 
     @Test
-    fun `a change of tempo the score shows is written once and heard and one only played is not`() {
+    fun `the tempo changes a score shows are written once and heard`() {
         assertEquals(listOf("Q:1/4=120", "Q:1/2=70", "Q:1/4=40"), Regex("Q:[^]\\n]+").findAll(abcOf(MusicXmlScores.TEMPOS)).map { it.value }.toList())
         val bars = performed(MusicXmlScores.TEMPOS).bars
         assertEquals(listOf<Int?>(4, 2, 4, 4), bars.map { it.meter?.beats })
         assertEquals(listOf<Float?>(120f, 140f, 62.222f, 40f), bars.map { bar -> bar.tempo?.let { (it * 1000).toInt() / 1000f } })
+    }
+
+    @Test
+    fun `a score playing a tempo it does not show keeps its opening one throughout`() = MusicXmlScores.HIDDEN_TEMPOS.forEach { xml ->
+        assertEquals(setOf<Float?>(120f), performed(xml).bars.map { it.tempo }.toSet())
+    }
+
+    @Test
+    fun `a score naming only a later tempo opens at the usual one`() {
+        val unnamed = MusicXmlScores.TEMPOS.replace("<sound tempo=\"120\"/>", "")
+        assertEquals(abcOf(MusicXmlScores.TEMPOS), abcOf(unnamed))
     }
 
     @Test

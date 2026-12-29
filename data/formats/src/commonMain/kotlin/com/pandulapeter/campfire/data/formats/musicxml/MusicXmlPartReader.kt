@@ -18,6 +18,7 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
     private var divisions = 1
     private var transposition: Int? = null
     private var staffCount = 1
+    private var areTemposShown = false
     private var key: MusicXmlKey? = null
 
     /** A key written after a measure's first note, which is the next measure's: ABC's accidentals are worked out bar by bar. */
@@ -26,6 +27,7 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
     private val currentClefs = mutableMapOf<Int, String>()
 
     fun read(name: String?, measures: List<XmlElement>): MusicXmlScore.Part {
+        areTemposShown = MusicXmlTempos.areShown(measures)
         val read = measures.mapIndexed(::measure)
         val used = read.flatMap { it.notes }.maxOfOrNull { it.staff } ?: 1
         val numbers = (1..maxOf(staffCount, used).coerceAtMost(MAX_STAVES)).toList()
@@ -115,7 +117,7 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
                         chords += chord
                     }
                 }
-                "direction" -> marks += MusicXmlMarks.of(element, position)
+                "direction" -> marks += MusicXmlMarks.of(element, position).filter { areTemposShown || it.tempo == null }
                 "sound" -> MusicXmlMarks.jumpOf(element, "")?.let { marks += MusicXmlScore.Mark(position, decoration = it) }
                 "barline" -> bars.barline(index, element)
                 "print" -> if (element.attribute("new-system") == "yes" || element.attribute("new-page") == "yes") bars.systemStartsAt(index)
