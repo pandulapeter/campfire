@@ -376,6 +376,7 @@ class SyncEnginePlantedDemoTest {
             document = SyncIndexDocument(),
             plantedContentHash = { key -> planted[key]?.let(::localContentHash) },
             onIndexChanged = { snapshot -> latestIndex = snapshot() },
+            onTransfersStarting = { snapshot -> latestIndex = snapshot() },
         )
 
         assertEquals(planted.size, indexesAtUploads.size)

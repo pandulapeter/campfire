@@ -12,6 +12,7 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -30,10 +31,12 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksMirr
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRegistry
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRepositoryImpl
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRunEndingException
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -122,6 +125,31 @@ internal class Device(
     /** This process's provider for [cloud], connecting first where the device never has. */
     private fun providerFor(cloud: TestCloud) = providers.getOrPut(cloud) { connections.getOrPut(cloud) { cloud.connect() }() }
 
+    /** The hashes sent of a document since the index had it as [over], whatever came of them but a refusal. */
+    private class Sent(val over: Pair<String, String>, val hashes: MutableSet<String> = mutableSetOf())
+
+    /** By folded key, noted by this device itself, so that a run that fails to does not go unseen. */
+    private val sent = mutableMapOf<SyncKey, Sent>()
+
+    private val SyncIndexEntry.pair get() = localHash to remoteRevision
+
+    private fun notingSent(provider: SyncProvider): SyncFolder {
+        val before = index.toIndex(LibraryCollections.all).entries.associate { (key, entry) -> key.folded() to entry.pair }
+        return object : SyncFolder by provider {
+            override suspend fun upload(kind: SyncCollection, name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
+                val key = SyncKey(kind, name).folded()
+                val noted = before[key]?.let { pair -> sent[key]?.takeIf { it.over == pair } ?: Sent(pair).also { sent[key] = it } }
+                val isNew = noted?.hashes?.add(localContentHash(bytes)) == true
+                return try {
+                    provider.upload(kind, name, bytes, expectedRevision)
+                } catch (exception: Exception) {
+                    if (isNew && exception !is CancellationException && exception !is SyncNetworkException) noted.hashes.remove(localContentHash(bytes))
+                    throw exception
+                }
+            }
+        }
+    }
+
     /**
      * The sharing actions against [cloud], connected; one repository per device's process, as the app has one, built
      * again over a new process's provider.
@@ -162,11 +190,13 @@ internal class Device(
      * Whether [bytes] under [key] is no change of the user's: what the last run left there, or that setlist given a day,
      * over an index that knows everything it moved.
      */
-    fun isAsLastRunLeft(key: SyncKey, bytes: ByteArray) = !index.isRunInProgress &&
-        index.toIndex(LibraryCollections.all).any { (other, entry) -> other.folded() == key.folded() && entry.localHash in listOf(bytes, DayBlindSetlistComparison.withoutDate(bytes)).map(::localContentHash) }
+    fun isAsLastRunLeft(key: SyncKey, bytes: ByteArray) = !index.isRunInProgress && isAsIndexed(key, bytes)
 
-    /** Whether the last run was cut off with something on its way. */
-    val isCutOff get() = index.isRunInProgress
+    /** Whether [bytes] under [key] are what the index has, with nothing else [sent] from here since. */
+    fun isAsIndexed(key: SyncKey, bytes: ByteArray): Boolean {
+        val hashes = listOf(bytes, DayBlindSetlistComparison.withoutDate(bytes)).map(::localContentHash)
+        return index.toIndex(LibraryCollections.all).any { (other, entry) -> other.folded() == key.folded() && entry.localHash in hashes && sent[key.folded()]?.takeIf { it.over == entry.pair }?.hashes.orEmpty().all { it == hashes.first() } }
+    }
 
     /** The files marked as its user's that the last run did not settle. */
     suspend fun marksLeft() = createdFiles.marks().filter { (key, generation) -> index.settledMarks[key] != generation }.keys
@@ -196,10 +226,12 @@ internal class Device(
         createdFiles.isRecording = true
         createdFiles.forget(index.settledMarks)
         writtenIndexes += index
+        reportedIndexes.clear()
+        reportedIndexes += index
         val result = try {
             synchronize(
                 local = library,
-                provider = providerFor(cloud),
+                provider = notingSent(providerFor(cloud)),
                 document = index,
                 setlistComparison = DayBlindSetlistComparison,
                 lock = lock,
@@ -208,14 +240,14 @@ internal class Device(
                 onIndexChanged = { snapshot ->
                     reported = snapshot
                     writtenIndexes += snapshot()
+                    reportedIndexes += snapshot()
                 },
-                onTransfersStarting = {
-                    if (!isCutOff) {
-                        // Saved before anything moves, whatever else is.
-                        writtenIndexes.clear()
-                        writtenIndexes += reported().markedAsRunning(isAutomatic = true)
-                        isCutOff = true
-                    }
+                onTransfersStarting = { snapshot ->
+                    reported = snapshot
+                    // Saved before anything moves, whatever else is.
+                    writtenIndexes.clear()
+                    writtenIndexes += snapshot().markedAsRunning(isAutomatic = true)
+                    isCutOff = true
                 },
                 deletionPolicy = deletionPolicy,
                 accountId = accountIdOf(cloud),
@@ -238,6 +270,9 @@ internal class Device(
      * and every one it reported since, any of which `SyncRunner`'s throttled writer may have been the last to save.
      */
     private val writtenIndexes = mutableListOf<SyncIndexDocument>()
+
+    /** The index the last [attempt] started from and every one it reported, whether or not one written since replaced it. */
+    private val reportedIndexes = mutableListOf<SyncIndexDocument>()
 
     /**
      * The app killed during or right after the last [attempt], before it wrote the index it ended with: what the next
@@ -328,7 +363,7 @@ internal class Device(
      * The songs and setlists the index knew at any point of the last [attempt]: when it started, and in every index it
      * reported since. What the deletion guard measures a run's deletions against.
      */
-    val documentIndexKeysOfLastAttempt get() = writtenIndexes.flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
+    val documentIndexKeysOfLastAttempt get() = reportedIndexes.flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
 
     /** What the app's rename and deletion of a shared item leave for the next run. */
     suspend fun journal(entry: SharedLinksJournal.Entry) = sharedLinksJournal.append(listOf(entry))

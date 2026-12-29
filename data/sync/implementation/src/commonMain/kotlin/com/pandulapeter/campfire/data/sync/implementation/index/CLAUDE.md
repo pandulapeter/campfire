@@ -9,13 +9,14 @@
 -->
 # data/sync/index
 
-- Told about a file only once it has actually moved, so an interrupted run's half-done work just looks unsynced.
+- Told about a file only once it has actually moved, so an interrupted run's half-done work just looks unsynced, but for
+  the hashes of what it sends (`sent`), stored ahead of each pass's first transfer. 6.3.0 and earlier ignore them.
 - `SyncIndexStore.save` removes the marks of `run/CreatedFiles` the stored index settled, and `clear` all of them, so no
   other code does.
 - Filed under `SyncAccount.indexKey` (the service's account id), never a user-changeable name. An index an earlier
   version filed under the e-mail address is adopted: a run without an index brings back every file deleted since.
 - Periodic snapshots never throw; a stopped run writes the last after waiting for (not cancelling) the periodic writer,
-  since a cancelled write on the web carries on and could land last. Only the write before a run's first transfer and the completing one throw,
+  since a cancelled write on the web carries on and could land last. Only the write before a pass's first transfer and the completing one throw,
   ending it as `STORAGE`.
 - An index that exists and cannot be read ends the run as `STORAGE` before anything is written; only one that reads but
   does not decode is taken for none. **Never rename its fields** (`SyncIndexDocumentTest` reads devices' real files):

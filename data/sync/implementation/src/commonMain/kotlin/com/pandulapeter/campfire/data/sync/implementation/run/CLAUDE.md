@@ -48,7 +48,8 @@
   one another device deleted. A mark counts in two places alone (`preparePass`), and a marked file is any other elsewhere:
   - the folder does not list the file: it goes up instead of being deleted here;
   - the folder lists it after a run cut off (`SyncRun.isAfterCutOff`), whose index may be older than what it sent: it
-    goes up over the revision the index has, the same bytes included, and both are kept where the folder has another.
+    goes up over the revision the index has, the same bytes included, and both are kept where the folder has another,
+    but for one this device sent unanswered (`sent`, below), which the file goes over.
 
   It is dropped with the index that says the file's upload was answered, or once a completed run has the file at the
   revision listed, which Drive is asked about first (`marksInStep`): recorded from a listing still showing a deleted
@@ -56,9 +57,19 @@
   one on a name a download creates as it does (`SyncRun.onCreating`): an import marks its songs ahead, and may stop
   before them or find a run there first. Accepted: a deletion job still going in Dropbox after the same bytes went up
   again takes them once more; Drive's lag can bring back a song deleted up to 30 s before until the next run, whose
-  copy an import then skips unmarked and loses, and gives a setlist put back meanwhile the deleted one's day; nothing is
-  marked before the first run, so a device joining within that lag of another's deletion loses its copy to it; and a
-  text changed back in place, never marked, gives way after a run cut off to the version that run had sent.
+  copy an import then skips unmarked and loses, and gives a setlist put back meanwhile the deleted one's day; and
+  nothing is marked before the first run, so a device joining within that lag of another's deletion loses its copy to it.
+- **What a run sends is in the index before it goes** (`SyncIndexEntry.sent`, each pass's uploads and conflicts), until
+  an outcome is recorded or the service refuses it; a run that ends short of a kill keeps only what went out, and a full
+  account ends one only after the uploads under way have their answers (`SyncRun.accountFull`). A file that differs from
+  any of those hashes counts as changed, since a text changed back in place leaves no mark. The folder's bytes found
+  there are gone over by a text that went on from them, and kept as a copy beside one that is back at what the index
+  knows, since another device's user may have typed the same. All the hashes, not the latest: a run that was to send the
+  text changed back, cut off too, would leave that one alone, and it would read as unchanged. Accepted: a save made
+  while the run goes, on a file it is bringing another device's change or deletion to, is not named if the app is killed
+  there. So is a text a run wrote and was killed before recording, taken for one that went on from what was sent:
+  another device that then undoes its edit back to exactly those bytes has the undo written over. And on a full account,
+  an edit cut off on its way up and then undone is sent, and refused, by every run until there is room.
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a
@@ -114,7 +125,9 @@
   that confirms absences.
   - A listing older than what this device last read or wrote is outside the contract (`SyncFolder.list`): one still
     naming a file deleted since makes a local file of the same bytes look in step, so it is never uploaded, and the
-    next run deletes it here. The simulation's stale listings go back no further than the device's last run.
+    next run deletes it here; and, on Drive right after the app was killed, a text changed back to what a lagging listing
+    still shows looks in step, and gives way to the edit it took back. The simulation's stale listings go back no
+    further than the device's last run.
   - Drive's listings break that for other devices' deletions (one in sixteen still shows a file trashed up to 30 s
     before), and a rename back onto a name another device just renamed away from then lists at both names with the same
     bytes. So a file the index has never seen, the same on both sides, whose bytes the plan deletes remotely under

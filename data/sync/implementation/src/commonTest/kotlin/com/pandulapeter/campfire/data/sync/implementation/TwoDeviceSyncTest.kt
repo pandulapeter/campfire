@@ -26,6 +26,8 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkExceptio
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
@@ -238,6 +240,222 @@ abstract class TwoDeviceSyncTest {
 
         assertTrue("Song 1" in a.contents.values, "The song put back is on device A: ${a.contents}")
         assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a text changed back once its edit landed unanswered is kept`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        // Another device may have typed the same edit, so the one taken back is kept as a copy.
+        assertEverywhere(sharedContents() + ("song_1 (2).cho" to "An edit"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a text changed back is kept though the run to send it again is cut off too`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        a.library.files[song(1)] = content
+        a.syncCutOffBeforeAWriteLands()
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1 (2).cho" to "An edit"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a full account leaves nothing behind of an edit taken back`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.library.files[song(2)] = "Another edit".encodeToByteArray()
+        cloud.onUpload = { key ->
+            // Under way when the other one is refused.
+            if (key == song(1)) delay(1.seconds)
+            throw SyncRemoteStorageFullException("Full")
+        }
+        assertFailsWith<SyncRemoteStorageFullException> { a.attempt(cloud, SyncDeletionPolicy.ASK) }
+        a.library.files[song(1)] = content
+        a.library.files[song(2)] = "Song 2".encodeToByteArray()
+        a.sync(cloud)
+        cloud.onUpload = {}
+        b.library.files[song(1)] = "Corrected".encodeToByteArray()
+        b.library.files -= song(2)
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents() - "song_2.cho" + ("song_1.cho" to "Corrected"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song renamed in a full account keeps its old name everywhere else until there is room`() = cloudTest {
+        val (a, b) = devicesInStep()
+        a.library.files[song(4)] = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.library.files[song(5)] = "Song 5".encodeToByteArray()
+        cloud.onUpload = { key ->
+            // The renamed song would fit, but what does not is refused first.
+            if (key == song(4)) delay(1.seconds) else throw SyncRemoteStorageFullException("Full")
+        }
+        assertFailsWith<SyncRemoteStorageFullException> { a.attempt(cloud, SyncDeletionPolicy.ASK) }
+        b.sync(cloud)
+        assertEquals("Song 1", b.contents["song_1.cho"])
+        cloud.onUpload = {}
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() - "song_1.cho" + ("song_4.cho" to "Song 1") + ("song_5.cho" to "Song 5"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit taken back unsent is kept for the device whose user typed the same`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.syncCutOffBeforeAWriteLands()
+        a.library.files[song(1)] = content
+        b.library.files[song(1)] = "An edit".encodeToByteArray()
+        b.sync(cloud)
+        val c = Device()
+        c.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+        c.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1 (2).cho" to "An edit"), a, b)
+        assertEquals(a.contents, c.contents)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a setlist only given its day by a run cut off takes another device’s edit and keeps no copy`() = cloudTest {
+        val (a, b) = devicesInStep(extra = mapOf(GIG to "songs:song_1".encodeToByteArray()))
+        a.library.files[GIG] = "date:2026-11-01;songs:song_1".encodeToByteArray()
+        a.syncCutOffBeforeAWriteLands()
+        b.library.files[GIG] = "songs:song_3".encodeToByteArray()
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + (GIG.name to "songs:song_3"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit the service refuses leaves nothing behind once it is taken back`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        val refusing: suspend (SyncKey) -> Unit = { key -> if (key == song(1)) throw Exception("Refused") }
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        cloud.onUpload = refusing
+        a.sync(cloud)
+        a.library.files[song(1)] = content
+        cloud.onUpload = {}
+        b.library.files[song(1)] = "Corrected".encodeToByteArray()
+        b.sync(cloud)
+        cloud.onUpload = refusing
+        a.sync(cloud)
+        cloud.onUpload = {}
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Corrected"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit taken back that a run cut off had not come to takes another device’s and keeps no copy`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        b.library.files[song(2)] = "Another edit".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        cloud.onRequest = { request -> if (request.key == song(2)) throw SyncNetworkException("Offline") }
+        assertFailsWith<SyncNetworkException> { a.attempt(cloud, SyncDeletionPolicy.ASK) }
+        cloud.onRequest = {}
+        a.library.files[song(1)] = content
+        b.library.files[song(1)] = "Corrected".encodeToByteArray()
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Corrected") + ("song_2.cho" to "Another edit"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a setlist changed back with another day once its edit was sent is kept beside another device’s edit`() = cloudTest {
+        val (a, b) = devicesInStep(extra = mapOf(GIG to "songs:song_1".encodeToByteArray()))
+        a.library.files[GIG] = "songs:song_2".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        b.sync(cloud)
+        b.library.files[GIG] = "songs:song_3".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files[GIG] = "date:2026-11-01;songs:song_1".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertTrue("date:2026-11-01;songs:song_1" in a.contents.values, "The setlist changed back is on device A: ${a.contents}")
+        assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit carried on once it landed unanswered twice makes no copy of what was sent`() = cloudTest {
+        val (a, b) = devicesInStep()
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        a.library.files[song(1)] = "An edit, carried on".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        a.killed(OLDEST_INDEX)
+        a.library.files[song(1)] = "An edit, carried on, done".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "An edit, carried on, done"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a text changed back once its edit landed unanswered is kept beside what another device made of that edit`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        b.sync(cloud)
+        b.library.files[song(1)] = "An edit of the edit".encodeToByteArray()
+        b.sync(cloud)
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1 (2).cho" to "An edit of the edit"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a text changed back once its edit landed unanswered is kept where another device deleted the song`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.syncCutOffOnceAWriteLands()
+        b.sync(cloud)
+        b.library.files -= song(1)
+        b.sync(cloud)
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
         assertConverges(a, b)
     }
 
@@ -995,6 +1213,13 @@ abstract class TwoDeviceSyncTest {
         assertTrue("Edited on both" in cloud.view().copyOf(SHARED_SETLIST.shareId))
         assertEquals(sharedContents() + ("song_1.cho" to "Edited on both") + (GIG.name to "Gig\nsong_1.cho"), a.contents)
         assertConverges(a, b)
+    }
+
+    /** A run on this device that goes offline with its first change of the folder, which never gets there. */
+    private suspend fun Device.syncCutOffBeforeAWriteLands() {
+        cloud.onRequest = { request -> if (request.isWrite == true) throw SyncNetworkException("Offline") }
+        assertFailsWith<SyncNetworkException> { attempt(cloud, SyncDeletionPolicy.ASK) }
+        cloud.onRequest = {}
     }
 
     /** A run on this device whose first change of the folder lands, the device offline from then on. */

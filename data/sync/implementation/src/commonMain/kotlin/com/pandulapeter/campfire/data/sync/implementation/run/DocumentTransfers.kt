@@ -132,7 +132,7 @@ internal class DocumentTransfers(
         val mark = pass.run.markOf(key)
         // Deleted between the listing and now, which the next run will see as a deletion and handle properly.
         val bytes = libraryFileLocalSource.readLibraryFile(key.kind, key.name) ?: return OperationOutcome()
-        return when (val result = pass.run.provider.upload(key.kind, key.name, bytes, operation.expectedRevision)) {
+        return when (val result = pass.send(key, bytes, operation.expectedRevision)) {
             is RemoteWriteResult.Written -> OperationOutcome(
                 entries = mapOf(key to SyncIndexEntry(localHashOf(key, bytes), result.revision)),
                 summary = SyncSummary(uploaded = 1),
@@ -178,10 +178,14 @@ internal class DocumentTransfers(
         if (pass.mayBeListedAfterDeletion(operation) && remote.bytes.contentEquals(local)) return inStep(pass, operation, local, remote.revision)
         // A new revision of the bytes the last run saw (a service rewriting a file, another device saving it unchanged)
         // changed nothing there, so this device's edit is the only change and goes up over that revision, never as a copy.
-        // Not after a run cut off: what is here may be no edit but a version that run brought down unrecorded, and those bytes
-        // the ones another device's user put back since.
+        // The same over what this device sent, whose answer never came, where the text here went on from it: one changed back
+        // since says nothing of whose those bytes are, as another device's user may have typed the same. But not over the bytes
+        // the last run saw after a run cut off: what is here may be no edit but a version that run brought down unrecorded,
+        // and those bytes the ones another device's user put back since.
         val indexEntry = pass.index[key]
-        if (!pass.run.isAfterCutOff && indexEntry != null && localHashOf(key, remote.bytes) == indexEntry.localHash) {
+        val remoteHash = localHashOf(key, remote.bytes)
+        val isOwn = indexEntry != null && remoteHash in indexEntry.sent && !conflictResolver.isAsIndexed(key, local, indexEntry)
+        if (isOwn || !pass.run.isAfterCutOff && remoteHash == indexEntry?.localHash) {
             return upload(pass, SyncOperation.Upload(key, expectedRevision = remote.revision))
         }
         // Uploaded over the revision it was compared with, so that a version that moved on again since is a conflict.

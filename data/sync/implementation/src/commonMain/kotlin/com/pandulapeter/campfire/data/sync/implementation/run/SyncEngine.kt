@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
@@ -105,8 +106,9 @@ internal class SyncEngine(
     private val remoteDeletions = RemoteDeletions(::failedOutcome)
 
     /**
-     * @param onTransfersStarting Called before the first request that changes anything, on either side: a run cut off after
-     *   it may have moved what no index says, which the next one is told by `SyncIndexDocument.isRunInProgress`.
+     * @param onTransfersStarting Called before each pass's first request that changes anything, on either side, with the index
+     *   to store first: a run cut off after it may have moved what no index says, which the next one is told by
+     *   `SyncIndexDocument.isRunInProgress` and [SyncIndexEntry.sent].
      */
     suspend fun synchronize(
         provider: SyncFolder,
@@ -115,7 +117,7 @@ internal class SyncEngine(
         onProgress: (SyncProgress) -> Unit,
         onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
         onLocalFileChanged: suspend (SyncKey) -> Unit,
-        onTransfersStarting: suspend () -> Unit = {},
+        onTransfersStarting: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
         deletionPolicy: SyncDeletionPolicy,
         answeredQuestion: Result.DeletionsNeedConfirmation? = null,
     ): Result {
@@ -259,15 +261,21 @@ internal class SyncEngine(
                 missingFolders = question?.missingFolders.orEmpty(),
                 plantedFilesGoUp = goUp,
             )
-            // Ahead of the first upload, or a kill after it loses the decision; nothing writes to the map this one reads.
-            if (goUp && !plantedFilesGoUp) onIndexChanged { currentPass.unfinishedIndex(currentPass.index, folderDocument::ownedFieldsIn) }
             plantedFilesGoUp = goUp
-            onTransfersStarting()
-            val outcome = apply(
-                pass = currentPass,
-                // Left out of the finished plan and not before planning, whose rules look at the deletions of both sides.
-                plan = if (question == null) plan else plan.filterNot { it is SyncOperation.DeleteRemote },
-            )
+            val sending = index.withSent(plan, local)
+            val updated = sending.toMutableMap()
+            val outcome = try {
+                onTransfersStarting { currentPass.unfinishedIndex(updated, folderDocument::ownedFieldsIn) }
+                apply(
+                    pass = currentPass,
+                    updated = updated,
+                    // Left out of the finished plan and not before planning, whose rules look at the deletions of both sides.
+                    plan = if (question == null) plan else plan.filterNot { it is SyncOperation.DeleteRemote },
+                )
+            } finally {
+                // What was only about to go is known now, unless the process ended first.
+                currentPass.index.forEach { (key, entry) -> if (updated[key] === sending[key]) updated[key] = currentPass.withGone(key, entry) }
+            }
             if (question != null) return question
             index = outcome.index
             summary = summary.plus(outcome.summary)
@@ -304,6 +312,8 @@ internal class SyncEngine(
     }
 
     /**
+     * Carries out [plan], changing the index stored before it ([updated], see [SyncIndexEntry.sent]) as each operation ends.
+     *
      * Every operation is at least one request of its own, and run one after another, a first sync of a few hundred
      * files would be a few hundred round trips end to end, the slowest thing the app does by a wide margin. Files do not
      * depend on each other, so they go at once, [CONCURRENT_TRANSFERS] at a time ([CONCURRENT_DOWNLOADS] for downloads):
@@ -325,9 +335,8 @@ internal class SyncEngine(
      * [SyncRun.onIndexChanged], which runs under the lock, and after [synchronize] has returned or thrown, when nothing
      * writes to that map any more. Never from a coroutine launched out of [SyncRun.onIndexChanged].
      */
-    private suspend fun apply(pass: SyncPass, plan: List<SyncOperation>): PassOutcome = coroutineScope {
+    private suspend fun apply(pass: SyncPass, updated: MutableMap<SyncKey, SyncIndexEntry>, plan: List<SyncOperation>): PassOutcome = coroutineScope {
         val run = pass.run
-        val updated = pass.index.toMutableMap()
         var summary = SyncSummary()
         val unresolved = mutableSetOf<SyncKey>()
         var completed = 0
@@ -369,8 +378,11 @@ internal class SyncEngine(
                 // A large file takes its own permit first, so that one waiting for it holds none of the others' meanwhile.
                 val gate = if (operation.key in pass.largeFiles) largeFilePermit else null
                 val ofKind = if (operation is SyncOperation.Download) downloadPermits else permits
-                async { record(operation, gate.withOptionalPermit { ofKind.withPermit { runOperation(pass, operation) } }) }
+                async {
+                    record(operation, gate.withOptionalPermit { ofKind.withPermit { if (run.accountFull.value == null) runOperation(pass, operation) else OperationOutcome() } })
+                }
             }.awaitAll()
+            run.accountFull.value?.let { throw it }
         }
         PassOutcome(summary = summary, index = updated, unresolved = unresolved)
     }
@@ -392,6 +404,9 @@ internal class SyncEngine(
 
             is SyncOperation.Forget -> OperationOutcome(removals = setOf(operation.key))
         }
+    } catch (exception: SyncRemoteStorageFullException) {
+        pass.run.accountFull.value = exception
+        OperationOutcome()
     } catch (exception: Exception) {
         if (exception.endsTheRun) throw exception
         failedOutcome(operation.key, exception.message, isLocalStorageFull = pass.noteIfRefusedForSpace(operation, exception))
@@ -402,17 +417,6 @@ internal class SyncEngine(
         logger.log("Could not sync \"${key.path}\": $reason")
         return OperationOutcome(summary = SyncSummary(failed = listOf(key.name), isLocalStorageFull = isLocalStorageFull))
     }
-
-    private val SyncOperation.isImage get() = key.kind.role == SyncCollection.Role.CONTENT_FILE
-    private val SyncOperation.order
-        get() = when (this) {
-            is SyncOperation.Upload -> if (isImage) 0 else 3
-            is SyncOperation.Resolve -> 1
-            is SyncOperation.Download -> 2
-            is SyncOperation.DeleteLocal -> 4
-            is SyncOperation.DeleteRemote -> 5
-            is SyncOperation.Forget -> 6
-        }
 
     sealed interface Result {
 

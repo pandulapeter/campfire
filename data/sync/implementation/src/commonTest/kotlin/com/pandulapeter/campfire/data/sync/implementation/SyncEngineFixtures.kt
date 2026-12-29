@@ -99,7 +99,7 @@ internal suspend fun synchronize(
     accountId: String = ACCOUNT_ID,
     onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
     onLocalFileChanged: suspend (SyncKey) -> Unit = {},
-    onTransfersStarting: suspend () -> Unit = {},
+    onTransfersStarting: suspend (snapshot: () -> SyncIndexDocument) -> Unit = {},
     deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     heldPictures: () -> Set<String> = { emptySet() },
     restorablePictures: () -> Set<String>? = { emptySet() },

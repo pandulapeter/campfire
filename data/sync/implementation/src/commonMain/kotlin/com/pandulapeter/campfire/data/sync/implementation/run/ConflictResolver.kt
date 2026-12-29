@@ -86,8 +86,8 @@ internal class ConflictResolver(
         if (conflictPolicy != null) {
             // Byte for byte as this version encodes the document, which holds for every file the app wrote; one written
             // by hand never matches and keeps its conflict copy, which is the safe direction.
-            val isOnlyVolatileHere = indexEntry != null &&
-                conflictPolicy.withoutVolatileParts(localBytes)?.let(::localContentHash) == indexEntry.localHash
+            val isOnlyVolatileHere = indexEntry != null && isAsIndexed(key, localBytes, indexEntry) &&
+                indexEntry.sent.all { it == localContentHash(localBytes) }
             if (isOnlyVolatileHere || conflictPolicy.isSameApartFromVolatileParts(localBytes, remote)) {
                 return takeRemote(key = key, revision = revision, localBytes = localBytes, remote = remote, onLocalFileChanged = onLocalFileChanged)
             }
@@ -123,7 +123,7 @@ internal class ConflictResolver(
         }
         val copyKey = SyncKey(kind = key.kind, name = copyName)
         val uploaded = try {
-            provider.upload(key.kind, key.name, localBytes, revision)
+            pass.send(key, localBytes, revision)
         } catch (exception: CancellationException) {
             // Nothing says whether the write landed, so the copy stays: see the KDoc.
             throw exception
@@ -159,6 +159,10 @@ internal class ConflictResolver(
             summary = SyncSummary(uploaded = 1, downloaded = 1, conflicts = listOf(copyName)),
         )
     }
+
+    /** Whether [localBytes] are what the last run saw, as [indexEntry] has it, or that with its volatile parts filled in. */
+    fun isAsIndexed(key: SyncKey, localBytes: ByteArray, indexEntry: SyncIndexEntry) =
+        indexEntry.localHash in listOfNotNull(localBytes, conflictPolicies[key.kind]?.withoutVolatileParts(localBytes)).map(::localContentHash)
 
     /**
      * The first time a device meets a file the cloud folder also holds, neither version is newer by anything sync knows,

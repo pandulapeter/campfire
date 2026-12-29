@@ -17,12 +17,12 @@ import kotlin.random.Random
 /**
  * What [SyncSimulation]'s users put where their device held nothing, or put back as it was: any earlier version under its
  * name, whoever deleted it (an import of the same file, a restore), a setlist's with another day, a file deleted and
- * made again with the same bytes, and an import of several songs, announced at once and written in parts or never. Drawn
- * from [random] alone, so that a seed replays the same without them.
+ * made again with the same bytes, a text changed back to one an edit replaced or typed on two devices, a setlist given its day, and an import of several songs, announced
+ * at once and written in parts or never. Drawn from [random] alone, so that a seed replays the same without them.
  */
 internal class SimulatedPutBacks(private val random: Random) {
 
-    /** What each device's user last put another file in place of, and those whose run was cut off since. */
+    /** What each device's user last saved another version over or put another file in place of, and those cut off since. */
     private val replaced = mutableMapOf<Device, PutBack.Replaced>()
 
     private val cutOff = mutableSetOf<Device>()
@@ -32,9 +32,13 @@ internal class SimulatedPutBacks(private val random: Random) {
 
     private val written = mutableListOf<Pair<SyncKey, String>>()
 
-    /** Every version a user saved under [key], which any device may put back later. */
-    fun noteSaved(key: SyncKey, version: String) {
+    /**
+     * Every version a user saved under [key], which any device may put back later, and which the user of [device] may take
+     * back for the one it was saved over ([replacedVersion]).
+     */
+    fun noteSaved(device: Device, key: SyncKey, version: String, replacedVersion: String?) {
         written += key to version
+        if (replacedVersion != null && (replaced[device]?.key != key || random.nextBoolean())) replaced[device] = PutBack.Replaced(key, replacedVersion)
     }
 
     /** What the user of [device] does instead of anything else now, or null for nothing of the kind. */
@@ -45,13 +49,17 @@ internal class SimulatedPutBacks(private val random: Random) {
         announced.remove(device)?.takeIf { random.nextBoolean() }?.let { files -> import(device, files.filter { (key, _) -> device.isFree(key) }) }?.let { return it }
         if (random.nextInt(ODDS) != 0) return null
         val held = device.library.files.filterKeys { it.kind.isDocument }.toList().sortedBy { it.first.path }.randomOrNull(random)
-        return when (random.nextInt(10)) {
+        return when (random.nextInt(12)) {
             0 -> held?.let { (key, bytes) -> PutBack.Again(key, bytes.decodeToString()) }
             1 -> held?.let { (key, _) -> PutBack.FoundThere(key) }
             // A song deleted and another saved in its place, whose own deletion and the first one's restore may follow.
             2 -> held?.let { (key, bytes) -> PutBack.Replaced(key, bytes.decodeToString()).also { replaced[device] = it } }
             3 -> takenBack(device)
             4, 5 -> import(device, freeVersions(device).shuffled(random).distinctBy { it.first.folded() }.take(MAX_IMPORTED))
+            // What another device's user typed too, or the same text come back to by typing.
+            6 -> written.takeLast(RECENT).filter { (key, _) -> key in device.library.files }.randomOrNull(random)?.let { (key, version) -> PutBack.Version(key, version, isInPlace = true) }
+            7 -> held?.takeIf { (key, bytes) -> key.kind == LibraryCollections.SETLISTS && !bytes.decodeToString().startsWith("date:") }
+                ?.let { (key, bytes) -> PutBack.DayGiven(key, "date:2026-10-${10 + random.nextInt(20)};" + bytes.decodeToString()) }
             else -> freeVersions(device).randomOrNull(random)?.let { (key, version) -> PutBack.Version(key, version.withAnotherDay(key)) }
         }
     }
@@ -89,6 +97,9 @@ internal class SimulatedPutBacks(private val random: Random) {
     sealed interface PutBack {
         /** An earlier [version], over nothing or in place of a file deleted first, or a file's text changed back to it ([isInPlace]). */
         class Version(val key: SyncKey, val version: String, val isInPlace: Boolean = false) : PutBack
+
+        /** An undated setlist given a day as the app reads it, which makes it [version] by no doing of the user's. */
+        class DayGiven(val key: SyncKey, val version: String) : PutBack
 
         /** The file holding [version] deleted, and a new one saved under its name. */
         class Replaced(val key: SyncKey, val version: String) : PutBack

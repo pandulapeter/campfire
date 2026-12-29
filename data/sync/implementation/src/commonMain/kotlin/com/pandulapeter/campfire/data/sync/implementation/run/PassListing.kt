@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.sync.implementation.LocalFileState
 import com.pandulapeter.campfire.data.sync.implementation.RemoteFileState
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
+import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
@@ -142,4 +143,13 @@ internal fun preparePass(
         unstorable = unstorable.map { it.name },
         syncedPreferences = syncedPreferences,
     )
+}
+
+/**
+ * This index naming in [SyncIndexEntry.sent] what [plan] is about to send of the documents it knows, as [local] lists them. Never
+ * a content file, whose name is its content, so that none is ever changed back.
+ */
+internal fun Map<SyncKey, SyncIndexEntry>.withSent(plan: List<SyncOperation>, local: List<LocalFileState>): Map<SyncKey, SyncIndexEntry> {
+    val sending = plan.filter { it.key.kind.isDocument && (it is SyncOperation.Upload || it is SyncOperation.Resolve) }.mapTo(hashSetOf()) { it.key }
+    return this + local.filter { it.key in sending }.mapNotNull { file -> this[file.key]?.let { file.key to it.copy(sent = it.sent + file.hash) } }
 }

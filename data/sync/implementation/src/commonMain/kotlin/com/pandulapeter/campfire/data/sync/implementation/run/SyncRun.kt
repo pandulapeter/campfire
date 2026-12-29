@@ -16,6 +16,11 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
+import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonObject
@@ -62,6 +67,12 @@ internal class SyncRun(
     }
 
     /**
+     * The first refusal of a full account, which ends the run once the requests under way have their answers: an upload cut
+     * off beside it would stay in [SyncIndexEntry.sent] though refused too, and an edit taken back would go up for ever.
+     */
+    val accountFull = MutableStateFlow<SyncRemoteStorageFullException?>(null)
+
+    /**
      * The smallest file this device refused for space during the run, which only falls: nothing as large is fetched again
      * until the next run, which starts knowing nothing and so finds the space freed meanwhile.
      */
@@ -101,6 +112,26 @@ internal class SyncPass(
 
     /** Whether the file [key], which both sides held as the pass was planned, is one this device meets there for the first time. */
     fun isFirstMeeting(key: SyncKey) = index[key]?.localHash.isNullOrEmpty()
+
+    /** The hashes of the documents that went out and were not refused, whether or not an answer came. */
+    private val gone = MutableStateFlow(emptyMap<SyncKey, String>())
+
+    /**
+     * An upload of a document, noted in [gone] unless the service refuses it. A conflict is no refusal: a write that landed
+     * unanswered, was written over by another device, and was sent again answers one too.
+     */
+    suspend fun send(key: SyncKey, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
+        gone.update { it + (key to localContentHash(bytes)) }
+        return try {
+            run.provider.upload(key.kind, key.name, bytes, expectedRevision)
+        } catch (exception: Exception) {
+            if (exception !is CancellationException && exception !is SyncNetworkException) gone.update { it - key }
+            throw exception
+        }
+    }
+
+    /** [entry] of the [index], naming in [SyncIndexEntry.sent] what went out for [key] in this pass alone. */
+    fun withGone(key: SyncKey, entry: SyncIndexEntry) = gone.value[key]?.let { entry.copy(sent = entry.sent + it) } ?: entry
 
     /** The index a run cut short during this pass leaves, knowing [entries]; [ownedFieldsIn] is the folder document's. */
     fun unfinishedIndex(entries: Map<SyncKey, SyncIndexEntry>, ownedFieldsIn: (base: JsonObject?) -> Set<String>) = SyncIndexDocument.of(

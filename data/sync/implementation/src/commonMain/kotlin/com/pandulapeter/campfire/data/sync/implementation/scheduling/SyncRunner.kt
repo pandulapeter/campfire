@@ -166,12 +166,12 @@ internal class SyncRunner(
                         // Written before anything moves, so that a run the app never comes back from is still recognisable
                         // as interrupted next time - iOS suspending the app mid sync looks exactly like being killed - and
                         // not before the listing, which moves nothing.
-                        onTransfersStarting = {
-                            if (!isCutOff) {
-                                indexWriteJob?.join()
-                                indexStore.save(checkNotNull(latestIndex)().markedAsRunning(isAutomatic))
-                                isCutOff = true
-                            }
+                        onTransfersStarting = { snapshot ->
+                            val marked = { document.keptIn(snapshot()).markedAsRunning(isAutomatic) }
+                            latestIndex = marked
+                            indexWriteJob?.join()
+                            indexStore.save(marked())
+                            isCutOff = true
                         },
                         deletionPolicy = deletionPolicy,
                         answeredQuestion = answeredQuestion,

@@ -129,7 +129,7 @@ class SyncIndexDocumentTest {
             lastSyncedAt = 42,
             isRunInProgress = true,
             isAutomaticRunInProgress = true,
-            entries = mapOf("songs/song_1.cho" to SyncIndexDocument.Entry(localHash = "hash1", remoteRevision = "r1")),
+            entries = mapOf("songs/song_1.cho" to SyncIndexDocument.Entry(localHash = "hash1", remoteRevision = "r1", sent = setOf("hash2"))),
             syncedPreferences = JsonObject(mapOf("version" to JsonPrimitive(1))),
         )
 

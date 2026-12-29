@@ -54,11 +54,19 @@ internal data class RemoteFileState(
 /**
  * What the last successful run left behind for one file: the pair that was in step at that moment. An empty [localHash] is no
  * file's: the folder's half still stands, but whatever is here now is not what the run saw.
+ *
+ * [sent] are the hashes the file had each time a run was about to send it since, with no answer recorded: the folder may hold
+ * any of them. A file that differs from one of them was changed since it was sent, back to [localHash] where it holds that.
  */
 internal data class SyncIndexEntry(
     val localHash: String,
     val remoteRevision: String,
-)
+    val sent: Set<String> = emptySet(),
+) {
+
+    /** Whether the user changed the file here, which holds [hash] now, since the run that left this. */
+    fun isChangedBy(hash: String) = hash != localHash || sent.any { it != hash }
+}
 
 /**
  * One thing the sync run has to do. Deliberately data rather than behaviour: this is the part of sync that is worth

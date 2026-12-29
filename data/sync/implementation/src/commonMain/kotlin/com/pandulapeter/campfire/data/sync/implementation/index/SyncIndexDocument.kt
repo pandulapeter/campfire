@@ -93,11 +93,12 @@ internal data class SyncIndexDocument(
     data class Entry(
         val localHash: String = "",
         val remoteRevision: String = "",
+        val sent: Set<String> = emptySet(),
     )
 
     fun toIndex(collections: SyncCollections): Map<SyncKey, SyncIndexEntry> = entries.mapNotNull { (path, entry) ->
         SyncKey.fromPath(path, collections)?.let {
-            it to SyncIndexEntry(localHash = entry.localHash, remoteRevision = entry.remoteRevision)
+            it to SyncIndexEntry(localHash = entry.localHash, remoteRevision = entry.remoteRevision, sent = entry.sent)
         }
     }.toMap()
 
@@ -144,7 +145,7 @@ internal data class SyncIndexDocument(
             isRunInProgress = false,
             isAutomaticRunInProgress = false,
             entries = index.entries.associate { (key, entry) ->
-                key.path to Entry(localHash = entry.localHash, remoteRevision = entry.remoteRevision)
+                key.path to Entry(localHash = entry.localHash, remoteRevision = entry.remoteRevision, sent = entry.sent)
             },
         )
     }

@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.testing.HardName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.yield
@@ -170,7 +171,11 @@ internal class SyncSimulation(
             if (request.key != null && random.nextInt(3) == 0) yield()
         }
         cloud.onUpload = { key ->
-            if (isAccountFull && actor === runningDevice) throw SyncRemoteStorageFullException("Full")
+            if (isAccountFull && actor === runningDevice) {
+                // Some answers take longer, so that a refusal finds other uploads under way.
+                if (random.nextBoolean()) delay(1)
+                throw SyncRemoteStorageFullException("Full")
+            }
             dueFault(canRunElsewhere = false)?.let { strike(it, key) }
         }
         cloud.onDelete = {
@@ -347,11 +352,11 @@ internal class SyncSimulation(
         val songs = if (key.kind == LibraryCollections.SETLISTS) SONG_NAMES.shuffled(random).take(random.nextInt(4)) else emptyList()
         val version = "v${++versions} by ${device.label}" + shown.joinToString("") { "\n{image: src=${it.key.name}}" } +
             attached.joinToString("") { "\n{meta: attachment ${it.key.name} Rehearsal take.pdf}" } + songs.joinToString("") { "\n$it" }
-        device.library.put(key, version.encodeToByteArray())?.let { end(replacedOn, device, it.decodeToString()) }
+        val replacedVersion = device.library.put(key, version.encodeToByteArray())?.decodeToString()?.also { end(replacedOn, device, it) }
         // A save during the device's own run may come before the run lists the library, which then lists something.
         deletedByRun[device]?.listsAnything = true
         saved += version
-        putBacks?.noteSaved(key, version)
+        putBacks?.noteSaved(device, key, version, replacedVersion)
         log += "${device.label} saves ${key.name} = $version"
     }
 
@@ -525,9 +530,9 @@ internal class SyncSimulation(
                 val held = device.library.files.keys.firstOrNull { it.isSameFileAs(key) }
                 if (putBack.isInPlace) end(replacedOn, device, device.library.files.getValue(key).decodeToString()) else held?.let { delete(device, it) }
                 store(device, key, putBack.version)
-                // Text changed back in place is no change to a run, nor to one that takes up a run cut off once it had sent
-                // what is taken back: another version in the folder is then taken over it.
-                if (putBack.isInPlace && (putBack.version in undone || device.isCutOff)) saved -= putBack.version
+                // Text changed back in place to what the index has is no change to a run, unless one had set out to send what is
+                // taken back: another version in the folder is then taken over it.
+                if (putBack.isInPlace && (putBack.version in undone || device.isAsIndexed(key, putBack.version.encodeToByteArray()))) saved -= putBack.version
                 log += "${device.label} puts back ${key.name} = ${putBack.version}"
             }
 
@@ -542,6 +547,13 @@ internal class SyncSimulation(
                 // A run under way takes it for the file it listed, which may give way to another device's edit.
                 if (device in syncing) saved -= putBack.version
                 log += "${device.label} puts it back at once"
+            }
+
+            is SimulatedPutBacks.PutBack.DayGiven -> {
+                val undated = device.library.put(putBack.key, putBack.version.encodeToByteArray())!!.decodeToString()
+                // Its day alone is no change: another device's edit of a setlist the last run left takes its place.
+                if (saved.remove(undated) && !device.isAsIndexed(putBack.key, putBack.version.encodeToByteArray())) saved += putBack.version
+                log += "${device.label} reads ${putBack.key.name}, now ${putBack.version}"
             }
 
             is SimulatedPutBacks.PutBack.FoundThere -> {
