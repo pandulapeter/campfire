@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.preferences
 
+import com.pandulapeter.campfire.presentation.ui.components.ArrivalFlash
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
@@ -50,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
  * @param selectedPage Shown only while it is one of [pages]; a page whose feature has just been switched off gives way
  *   to the first one (see [shownPreferencesPage]).
  * @param areSongPartsShown Whether the Backing page mixes the parts a song writes out (`PreferencesContext.playsSongParts`).
+ * @param readOnlyFlash What points the read only switch out where a read only mark opened the sheet.
  */
 @Composable
 fun PreferencesContent(
@@ -64,6 +66,7 @@ fun PreferencesContent(
     pages: List<PreferencesPage>,
     selectedPage: PreferencesPage,
     areSongPartsShown: Boolean,
+    readOnlyFlash: ArrivalFlash?,
     showDialog: (DialogType) -> Unit,
 ) {
     val shownPage = shownPreferencesPage(pages, selectedPage)
@@ -97,6 +100,7 @@ fun PreferencesContent(
                         userPreferences = userPreferences,
                         preferencesController = preferencesController,
                         isPerformanceModeEnabled = isPerformanceModeEnabled,
+                        readOnlyFlash = readOnlyFlash,
                         showDialog = showDialog,
                     )
                     PreferencesPage.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = preferencesController)

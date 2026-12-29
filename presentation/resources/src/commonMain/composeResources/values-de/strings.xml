@@ -2255,6 +2255,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Änderungen verwerfen?</string>
     <string name="backing_discard_changes_text">Deine Änderungen an „%1$s“ gehen verloren.</string>
+    <string name="backing_discard_chart_text">Deine Änderungen an den Akkorden gehen verloren.</string>
     <string name="backing_style_automatic">Automatisch</string>
     <string name="backing_tab_played">Im Song gespielt</string>
     <string name="backing_tab_not_played">Nicht im Song gespielt</string>

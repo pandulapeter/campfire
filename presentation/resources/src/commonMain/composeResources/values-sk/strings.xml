@@ -2330,6 +2330,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Zahodiť zmeny?</string>
     <string name="backing_discard_changes_text">Tvoje zmeny v štýle „%1$s“ sa stratia.</string>
+    <string name="backing_discard_chart_text">Tvoje zmeny v akordoch sa stratia.</string>
     <string name="backing_style_automatic">Automatický</string>
     <string name="backing_tab_played">Hrá sa v piesni</string>
     <string name="backing_tab_not_played">Nehrá sa v piesni</string>

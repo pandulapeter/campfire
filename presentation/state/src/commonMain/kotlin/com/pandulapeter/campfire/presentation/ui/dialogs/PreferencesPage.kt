@@ -33,6 +33,7 @@ enum class PreferencesPage {
  * The song editor has the Song page, whose line spacing and chord change lines its Visual pane draws by, but never the
  * Chords page: its field is typed in the reader's notation and read back in it at Save, so the notation is held
  * while an editor is open (see `EditorNotation`), and a choice made there would seem to do nothing.
+ * The song and setlist lists, whose sheet only their read only mark opens, have the Chords page for the keys on their rows.
  * The Metronome tab opens no sheet, the Metronome page being on the tab itself; the Backing screen sounds the click too,
  * so it has the Metronome page, and opens its sheet on the Backing page, as its count-in and mix are there and nowhere on
  * the screen. The Audience page is song details' alone, the only screen whose song an audience is shown; the pill of the
@@ -47,6 +48,7 @@ enum class PreferencesContext(
 ) {
     SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING, PreferencesPage.AUDIENCE)),
     SONG_EDITOR(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
+    LISTS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
     CHORD_TOOLS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
     BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING), playsSongParts = false),
 }

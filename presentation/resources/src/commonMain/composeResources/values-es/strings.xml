@@ -2255,6 +2255,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">¿Descartar los cambios?</string>
     <string name="backing_discard_changes_text">Se perderán tus cambios en «%1$s».</string>
+    <string name="backing_discard_chart_text">Se perderán tus cambios en los acordes.</string>
     <string name="backing_style_automatic">Automático</string>
     <string name="backing_tab_played">Se toca en la canción</string>
     <string name="backing_tab_not_played">No se toca en la canción</string>

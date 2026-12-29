@@ -128,6 +128,10 @@ class ShortcutListingTest {
         val hidden = listOf(KeyShortcut.EDIT, KeyShortcut.NEW, KeyShortcut.PASTE, KeyShortcut.TRANSPOSE_UP, KeyShortcut.TRANSPOSE_DOWN, KeyShortcut.SELECT_ALL)
         assertTrue(readOnlyShortcuts.none { it in hidden })
         assertTrue(KeyShortcut.SONG_DOWN in readOnlyShortcuts)
+        val backingShortcuts = readOnly.single { it.scope == ShortcutScope.BACKING }.rows.flatMap { it.shortcuts }
+        assertTrue(KeyShortcut.PLAY in backingShortcuts)
+        val locked = listOf(KeyShortcut.SAVE, KeyShortcut.SAVE_AS_NEW, KeyShortcut.UNDO, KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE)
+        assertTrue(backingShortcuts.none { it in locked })
     }
 
     @Test

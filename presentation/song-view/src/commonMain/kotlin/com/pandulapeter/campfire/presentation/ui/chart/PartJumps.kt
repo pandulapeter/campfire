@@ -9,30 +9,21 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.snap
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import com.pandulapeter.campfire.presentation.ui.components.ArrivalFlash
+import com.pandulapeter.campfire.presentation.ui.components.arrivalFlash
+import com.pandulapeter.campfire.presentation.ui.components.rememberArrivalFlash
 import kotlin.math.abs
 
 /** A part of the Visual pane's song a head's note links to ([HeadNote]). */
@@ -95,13 +86,13 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
             viewportTop = viewport.top,
             viewportBottom = viewport.bottom - scroll.bottomInset,
         )
-        if (isInView) placed.flash() else stepAndFlash(target, coordinates)
+        if (isInView) placed.flash.flash() else stepAndFlash(target, coordinates)
     }
 
     private suspend fun stepAndFlash(target: PartJump, coordinates: LayoutCoordinates) {
         scroll.stepTo(coordinates.positionInWindow().y)
         settleAt(target)
-        parts[target]?.flash()
+        parts[target]?.flash?.flash()
     }
 
     /**
@@ -179,60 +170,20 @@ internal val LocalPartJumps = staticCompositionLocalOf<PartJumps?> { null }
 @Composable
 internal fun Modifier.jumpTarget(target: PartJump): Modifier {
     val jumps = LocalPartJumps.current ?: return this
-    val placed = remember { PlacedPart() }
+    val flash = rememberArrivalFlash()
+    val placed = remember(flash) { PlacedPart(flash) }
     DisposableEffect(jumps, target, placed) {
         jumps.register(target, placed)
         onDispose { jumps.forget(target, placed) }
     }
-    val motion = MaterialTheme.motionScheme
-    val fadeIn = motion.fastEffectsSpec<Float>()
-    val fadeOut = motion.slowEffectsSpec<Float>()
-    SideEffect {
-        placed.fadeIn = fadeIn
-        placed.fadeOut = fadeOut
-    }
-    val tint = MaterialTheme.colorScheme.primary
-    return onPlaced { placed.coordinates = it }.drawBehind {
-        val strength = placed.flash.value
-        if (strength > 0f) {
-            val outsetX = FLASH_OUTSET_HORIZONTAL.toPx()
-            val outsetY = FLASH_OUTSET_VERTICAL.toPx()
-            drawRoundRect(
-                color = tint,
-                topLeft = Offset(-outsetX, -outsetY),
-                size = Size(size.width + outsetX * 2, size.height + outsetY * 2),
-                cornerRadius = CornerRadius(FLASH_CORNER_RADIUS.toPx()),
-                alpha = strength * FLASH_ALPHA,
-            )
-        }
-    }
+    return onPlaced { placed.coordinates = it }
+        .arrivalFlash(flash, horizontalOutset = FLASH_OUTSET_HORIZONTAL, verticalOutset = FLASH_OUTSET_VERTICAL)
 }
 
 /** Where a part a jump may go to was last laid out, and its arrival flash; read only by a jump and its drawing. */
-internal class PlacedPart {
+internal class PlacedPart(val flash: ArrivalFlash) {
     var coordinates: LayoutCoordinates? = null
-
-    /** How strongly the arrival flash shows, from none (0) to its full tint (1). */
-    val flash = Animatable(0f)
-    var fadeIn: AnimationSpec<Float> = snap()
-    var fadeOut: AnimationSpec<Float> = snap()
-
-    /**
-     * Fades the tint in, holds it, and fades it out: about 700 ms with the motion scheme's effects springs. A jump cut short
-     * (its note leaving the page) takes the tint away at once, so that it is never left standing.
-     */
-    suspend fun flash() {
-        try {
-            flash.animateTo(1f, fadeIn)
-            delay(FLASH_HOLD_MILLIS)
-            flash.animateTo(0f, fadeOut)
-        } finally {
-            if (flash.value > 0f && !flash.isRunning) withContext(NonCancellable) { flash.snapTo(0f) }
-        }
-    }
 }
-
-private const val FLASH_HOLD_MILLIS = 250L
 
 /** How far below the viewport's top a part's top may stand and still be the part at the top, its jump's rounding. */
 private const val TOP_TOLERANCE = 1f
@@ -241,7 +192,5 @@ private const val SETTLING_FRAMES = 60
 private const val SETTLING_STILL_FRAMES = 2
 private const val HOLD_MILLIS = 700L
 private const val NANOS_PER_MILLI = 1_000_000L
-private const val FLASH_ALPHA = 0.16f
 private val FLASH_OUTSET_HORIZONTAL = 8.dp
 private val FLASH_OUTSET_VERTICAL = 4.dp
-private val FLASH_CORNER_RADIUS = 12.dp

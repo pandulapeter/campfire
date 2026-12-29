@@ -2320,6 +2320,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Odrzucić zmiany?</string>
     <string name="backing_discard_changes_text">Twoje zmiany w stylu „%1$s” zostaną utracone.</string>
+    <string name="backing_discard_chart_text">Twoje zmiany w akordach zostaną utracone.</string>
     <string name="backing_style_automatic">Automatyczny</string>
     <string name="backing_tab_played">Grana w piosence</string>
     <string name="backing_tab_not_played">Niegrana w piosence</string>

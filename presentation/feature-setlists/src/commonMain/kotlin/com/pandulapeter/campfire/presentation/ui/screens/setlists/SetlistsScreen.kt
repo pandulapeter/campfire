@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.components.appBar.ReadOnlyPillMark
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -163,6 +165,7 @@ fun SetlistsScreen(
                         onSortingModeChanged = { holders.setlistsController.reorderingSetlistFileName = null },
                         isEnabled = !isReordering,
                     )
+                    ReadOnlyPillMark(isShown = isPerformanceModeEnabled) { holders.dialogHost.showDialog(DialogType.Preferences.forReadOnly(PreferencesContext.LISTS)) }
                 },
             )
         }

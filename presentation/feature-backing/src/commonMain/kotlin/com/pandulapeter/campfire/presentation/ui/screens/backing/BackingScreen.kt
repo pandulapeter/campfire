@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo
+import com.pandulapeter.campfire.presentation.ui.workbench.LockableValue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -74,6 +76,8 @@ fun BackingScreen(
     StyleSavingHost(styles = styles)
     val isPlaying by session.player.isPlaying.collectAsStateWithLifecycle()
     val preferences by holders.userPreferences.collectAsStateWithLifecycle()
+    // Everything that changes the draft or the library goes; a style or a chart is still picked to play.
+    val isReadOnly by styles.isReadOnly.collectAsStateWithLifecycle()
     BackingWorkbench(
         modifier = modifier.playInvitation(
             isInvited = preferences?.isBackingPlayed == false,
@@ -93,35 +97,35 @@ fun BackingScreen(
                 if (!session.draft.continues(TEMPO_EDIT)) println("Backing tempo set")
                 edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) }
             }
-            TempoStepper(
-                bpm = reading.tempo,
-                // The groovebox's tempo is nobody's override, as the Metronome tab's is not.
-                isDefault = true,
-                onStep = { delta -> setTempo(reading.tempo + delta) },
-                onSet = setTempo,
-                onReset = null,
-            )
+            LockableValue(isLocked = isReadOnly, value = stringResource(Res.string.song_details_tempo, reading.tempo.toString())) {
+                TempoStepper(
+                    bpm = reading.tempo,
+                    // The groovebox's tempo is nobody's override, as the Metronome tab's is not.
+                    isDefault = true,
+                    onStep = { delta -> setTempo(reading.tempo + delta) },
+                    onSet = setTempo,
+                    onReset = null,
+                )
+            }
         },
         menu = {
             val isSaveEnabled = rememberStyleSaveEnabled(styles = styles, session = session)
-            // Read only mode hides the library's writes; New style and Start over change only the draft, the device's.
-            val isReadOnly by styles.isLibraryReadOnly.collectAsStateWithLifecycle()
             BackingMenu(
                 onSave = if (isSaveEnabled != null && !isReadOnly) styles::save else null,
                 isSaveEnabled = isSaveEnabled == true,
                 onSaveAsNew = if (isReadOnly) null else ({ styles.saveAsNew() }),
                 onSaveAsSong = if (isReadOnly) null else styles::saveAsSong,
-                onNewStyle = rememberNewStyle(session, styles),
-                onStartOver = styles::startOver,
+                onNewStyle = rememberNewStyle(session, styles).takeUnless { isReadOnly },
+                onStartOver = if (isReadOnly) null else styles::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             )
         },
         contentPadding = contentPadding,
         chartLead = {
             // Nothing is added to a song in read only mode, and there is none with the songs off.
-            val isReadOnly by styles.isLibraryReadOnly.collectAsStateWithLifecycle()
             ApartFromSongsNote(isShown = FeatureSwitches.of(preferences).areSongsEnabled && !isReadOnly)
         },
+        onLockClicked = if (isReadOnly) ({ holders.dialogHost.showDialog(DialogType.Preferences.forReadOnly(PreferencesContext.BACKING)) }) else null,
     )
 }
 

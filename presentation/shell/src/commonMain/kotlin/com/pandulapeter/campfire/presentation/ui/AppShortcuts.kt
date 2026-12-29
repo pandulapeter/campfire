@@ -225,11 +225,13 @@ internal fun CampfireViewModel.playBackingByKey() {
 /**
  * The Backing screen's undo or redo ([isRedo]) of its text, while the screen is on top with nothing over it and no
  * value typed: its tempo is typed into a field, which the root hears only what it leaves of, so Ctrl / Cmd + Z there is
- * the field's own undo whether it takes the key or not. The editor's fields hear their own keys first.
+ * the field's own undo whether it takes the key or not. The editor's fields hear their own keys first. Not in read only
+ * mode, which locks the draft.
  */
 internal fun CampfireViewModel.undoBackingByKey(isRedo: Boolean): Boolean {
     val overlayState = dialogHost.overlayState
-    if (top != CampfireDestination.Backing || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    if (top != CampfireDestination.Backing || preferencesController.isPerformanceModeEnabled.value) return false
+    if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println(if (isRedo) "Keyboard: backing redo" else "Keyboard: backing undo")
     return if (isRedo) metronomeController.redoBacking() else metronomeController.undoBacking()
 }

@@ -159,14 +159,22 @@ sealed interface DialogType {
 
     /**
      * The Preferences (`PreferencesContent`), opened from the screens they affect so that a reader changes them while
-     * looking at what they change: the song details menu and its read only mode mark, the Chords and the Scales tabs,
-     * the song editor, and the Backing screen. The [context] decides which of the pages are there, and [page] is the one it opens on: the one the screen
-     * is about, or General, where read only mode is, for the mark that says the mode is on.
+     * looking at what they change: the song details menu, the Chords and the Scales tabs, the song editor, the Backing
+     * screen, and every read only mark ([forReadOnly]). The [context] decides which of the pages are there, and [page] is
+     * the one it opens on: the one the screen is about, or General, where read only mode is, for a mark.
      */
     data class Preferences(
         val context: PreferencesContext,
         val page: PreferencesPage,
-    ) : DialogType
+        val isReadOnlyHighlighted: Boolean = false,
+    ) : DialogType {
+
+        companion object {
+
+            /** What every read only mark opens: General, its read only switch pointed out for a moment. */
+            fun forReadOnly(context: PreferencesContext) = Preferences(context = context, page = PreferencesPage.GENERAL, isReadOnlyHighlighted = true)
+        }
+    }
 
     /** Pages or one column that scrolls by itself, asked over the first song opened, see `AskForSongLayoutOnce`. */
     data object SongLayout : DialogType

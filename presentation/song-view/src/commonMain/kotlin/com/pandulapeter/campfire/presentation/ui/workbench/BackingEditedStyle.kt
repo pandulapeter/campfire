@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
  * head is selected ([BackingTrackSheetHost]). A song's own styles ([isSongs]: the song editor's, the style sheet's)
  * carry no `*`, having no saved version to differ from. The title's row ends in [titleAction], and [chipsNote] stands
  * under the chips, as [BackingStylePart] places them, the title pinned on the transport's line where a [pinnedTitle] is given.
+ * One [isLocked] by read only mode is shown and heard as it is, only its tracks' mix, never written into it, still set.
  */
 @Composable
 internal fun BackingEditedStyle(
@@ -52,6 +53,7 @@ internal fun BackingEditedStyle(
     areChipsShown: Boolean = true,
     chipsNote: HeadNote? = null,
     pinnedTitle: PinnedPartTitleState? = null,
+    isLocked: Boolean = false,
 ) {
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val stamps = rememberStepStamps(style?.name)
@@ -65,6 +67,7 @@ internal fun BackingEditedStyle(
             styleName = style.name,
             session = session,
             stamps = stamps,
+            isLocked = isLocked,
             onMoved = { openedTrack = it },
             onStyleChanged = { edit -> edits.changeStyle(edit = edit) },
             onDismiss = { openedTrack = null },
@@ -100,5 +103,6 @@ internal fun BackingEditedStyle(
         titleAction = titleAction,
         chipsNote = chipsNote,
         pinnedTitle = pinnedTitle,
+        isLocked = isLocked,
     )
 }

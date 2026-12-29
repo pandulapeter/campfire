@@ -2254,6 +2254,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Elveted a módosításokat?</string>
     <string name="backing_discard_changes_text">A(z) „%1$s” stíluson végzett módosításaid elvesznek.</string>
+    <string name="backing_discard_chart_text">Az akkordokon végzett módosításaid elvesznek.</string>
     <string name="backing_style_automatic">Automatikus</string>
     <string name="backing_tab_played">Szól a dalban</string>
     <string name="backing_tab_not_played">Nem szól a dalban</string>

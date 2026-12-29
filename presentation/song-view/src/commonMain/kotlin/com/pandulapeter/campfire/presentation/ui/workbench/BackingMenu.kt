@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.painterResource
  * as new… (Ctrl / Cmd + Shift + S), Save as
  * song…, New style (a blank style in place of the draft's, the rest of the draft kept, one undo step), Start over (the
  * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
- * the pill has no room for more buttons. Read only mode leaves out the saves (each null).
+ * the pill has no room for more buttons. Read only mode leaves out all but Settings (each null).
  */
 @Composable
 fun BackingMenu(
@@ -46,8 +46,8 @@ fun BackingMenu(
     isSaveEnabled: Boolean,
     onSaveAsNew: (() -> Unit)?,
     onSaveAsSong: (() -> Unit)?,
-    onNewStyle: () -> Unit,
-    onStartOver: () -> Unit,
+    onNewStyle: (() -> Unit)?,
+    onStartOver: (() -> Unit)?,
     onPreferencesClicked: () -> Unit,
 ) = ActionsMenu(
     modifier = modifier,
@@ -83,18 +83,22 @@ fun BackingMenu(
                 onClick = it,
             )
         },
-        ActionsMenuItem(
-            title = stringResource(Res.string.backing_new_style),
-            icon = painterResource(Res.drawable.ic_add),
-            isAlwaysInMenu = true,
-            onClick = onNewStyle,
-        ),
-        ActionsMenuItem(
-            title = stringResource(Res.string.backing_start_over),
-            icon = painterResource(Res.drawable.ic_refresh),
-            isAlwaysInMenu = true,
-            onClick = onStartOver,
-        ),
+        onNewStyle?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.backing_new_style),
+                icon = painterResource(Res.drawable.ic_add),
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
+        onStartOver?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.backing_start_over),
+                icon = painterResource(Res.drawable.ic_refresh),
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
         ActionsMenuItem(
             title = stringResource(Res.string.settings),
             icon = painterResource(Res.drawable.ic_settings),

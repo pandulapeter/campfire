@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.keyChipDescription
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
  * ([isBackingShown]) nothing is lit, nothing playing, and no heading: the page is the song alone, with nothing of a chart
  * beside it to tell apart. The [lead] heads the sections: the song editor's offer of Chart
  * from chords. Only the Backing screen has Replace the chart… ([onReplace], [ChartReplaceButton]), and a title that pins
- * ([pinnedTitle]).
+ * ([pinnedTitle]). While read only mode locks the draft ([isLocked]) a chart is still taken to play, nothing else changed.
  */
 @Composable
 internal fun BackingChartPart(
@@ -70,6 +71,7 @@ internal fun BackingChartPart(
     onReplace: (() -> Unit)?,
     tempo: (@Composable () -> Unit)?,
     pinnedTitle: PinnedPartTitleState? = null,
+    isLocked: Boolean = false,
 ) = BackingPart(
     modifier = modifier,
     title = if (isBackingShown && (!isSong || reading.sectionStyles.isNotEmpty())) stringResource(Res.string.backing_chart) else null,
@@ -85,7 +87,7 @@ internal fun BackingChartPart(
         ),
     ) {
         lead()
-        if (!isSong) BackingKeyAndTempo(reading = reading, edits = edits, onReplace = onReplace, tempo = tempo)
+        if (!isSong) BackingKeyAndTempo(reading = reading, edits = edits, onReplace = onReplace, tempo = tempo, isLocked = isLocked)
         BackingChordLaneHost(
             reading = reading,
             sectionDragScroll = sectionDragScroll,
@@ -106,6 +108,7 @@ internal fun BackingChartPart(
             },
             isSong = isSong,
             isBackingShown = isBackingShown,
+            isLocked = isLocked,
         )
     }
 }
@@ -120,6 +123,7 @@ private fun BackingKeyAndTempo(
     edits: BackingEdits,
     onReplace: (() -> Unit)?,
     tempo: (@Composable () -> Unit)?,
+    isLocked: Boolean,
 ) = FlowRow(
     modifier = Modifier.padding(top = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -128,16 +132,18 @@ private fun BackingKeyAndTempo(
 ) {
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     if (onReplace != null) ChartReplaceButton(modifier = placement, onClick = onReplace)
-    TextTranspositionControls(
-        modifier = placement,
-        text = keyOfTextChip(key = reading.key?.let(SongKeys::nameOf), capo = null, canTranspose = true),
-        isEnabled = true,
-        widestKeys = WIDEST_KEYS,
-        onTransposed = { semitones ->
-            println("Backing key moved")
-            edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
-        },
-    )
+    val key = keyOfTextChip(key = reading.key?.let(SongKeys::nameOf), capo = null, canTranspose = true)
+    LockableValue(modifier = placement, isLocked = isLocked, value = keyChipDescription(key)) {
+        TextTranspositionControls(
+            text = key,
+            isEnabled = true,
+            widestKeys = WIDEST_KEYS,
+            onTransposed = { semitones ->
+                println("Backing key moved")
+                edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
+            },
+        )
+    }
     if (tempo != null) Box(modifier = placement) { tempo() }
 }
 

@@ -399,7 +399,7 @@ class CampfireViewModel(
         messageSink = messageSink,
         openSong = navigator::openSong,
         normalizeForSearch = songRenderer::normalizeForSearch,
-        isLibraryReadOnly = preferencesController.isPerformanceModeEnabled,
+        isReadOnly = preferencesController.isPerformanceModeEnabled,
     )
 
     internal val songPickerState: SongPickerState = SongPickerState(

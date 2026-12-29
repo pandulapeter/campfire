@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.preferences
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.components.ROW_SHAPE_INSET
+import com.pandulapeter.campfire.presentation.ui.components.arrivalFlash
+import com.pandulapeter.campfire.presentation.ui.components.ArrivalFlash
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -27,10 +32,13 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
 @Composable
 internal fun PerformanceSection(
     isPerformanceModeEnabled: Boolean,
+    readOnlyFlash: ArrivalFlash?,
     areSetlistsEnabled: Boolean,
     onPerformanceModeChanged: (Boolean) -> Unit,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_performance)) {
     SwitchListItem(
+        // Over the shape the row is pressed in.
+        modifier = if (readOnlyFlash == null) Modifier else Modifier.arrivalFlash(readOnlyFlash, horizontalOutset = -ROW_SHAPE_INSET, verticalOutset = 0.dp),
         title = stringResource(Res.string.settings_read_only_mode),
         // Reordering is a setlist's, so with the setlists off there is none to lock.
         description = stringResource(

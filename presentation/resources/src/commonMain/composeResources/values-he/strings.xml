@@ -2330,6 +2330,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">לוותר על השינויים?</string>
     <string name="backing_discard_changes_text">השינויים שביצעתם בסגנון “%1$s” יאבדו.</string>
+    <string name="backing_discard_chart_text">השינויים שביצעתם באקורדים יאבדו.</string>
     <string name="backing_style_automatic">אוטומטי</string>
     <string name="backing_tab_played">מנוגן בשיר</string>
     <string name="backing_tab_not_played">לא מנוגן בשיר</string>

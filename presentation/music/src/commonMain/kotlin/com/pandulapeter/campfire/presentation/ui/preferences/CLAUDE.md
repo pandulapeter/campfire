@@ -44,7 +44,7 @@ inside them does (General has the sliders, the owner's pick over the palette).
 
 - A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has every
   page (Backing for its grids' backing, read only mode too), the Chords and Scales
-  tabs General and Chords, the song editor every page but Chords, the Backing
+  tabs, and Songs and Setlists (whose rows write keys), General and Chords, the song editor every page but Chords, the Backing
   screen General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page
   whose feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's
   toolbar metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with
@@ -57,7 +57,7 @@ inside them does (General has the sliders, the owner's pick over the palette).
   a notation changed under an open editor would write other chords into the file (`ui/screens/songEditor`).
 - The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' and the song
   editor's menus, General
-  from the read only mark, Backing from the Backing screen's top row (`ui/screens/backing`), as its count-in and mix
+  from every read only mark, Backing from the Backing screen's top row (`ui/screens/backing`), as its count-in and mix
   are nowhere on that screen, Chords from the Chords
   and Scales tabs, whose way in is a one-button pill floating on the New button's spot (`PreferencesPill`, the list
   screens' `FloatingPill`), staying put while the page scrolls under it; their instrument line keeps its room, and the

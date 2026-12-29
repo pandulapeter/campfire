@@ -282,7 +282,7 @@ private fun StylePickerList(
     var asked by remember { mutableStateOf<LibraryStyleQuestion?>(null) }
     if (libraryStyles != null) asked?.let { question -> LibraryStyleQuestionHost(question = question, styles = libraryStyles, onDone = { asked = null }) }
     // Read only mode hides every write to the library, a library style's Rename and Delete among them.
-    val canChangeLibrary = libraryStyles != null && libraryStyles.isLibraryReadOnly.collectAsStateWithLifecycle().value.not()
+    val canChangeLibrary = libraryStyles != null && libraryStyles.isReadOnly.collectAsStateWithLifecycle().value.not()
     val all = when (tab) {
         StylePickerTab.BUILT_IN -> choices?.builtIns
         StylePickerTab.YOURS -> choices?.yours

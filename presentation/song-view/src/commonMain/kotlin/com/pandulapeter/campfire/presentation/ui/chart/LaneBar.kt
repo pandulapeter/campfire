@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,8 +80,8 @@ internal fun SectionBars(
     progress: GridBarProgress,
     isBarDimmed: (Int) -> Boolean,
     notation: ChordNotation,
-    onBarClicked: (Int) -> Unit,
-    onBarAdded: () -> Unit,
+    onBarClicked: ((Int) -> Unit)?,
+    onBarAdded: (() -> Unit)?,
 ) {
     val appDirection = LocalLayoutDirection.current
     BoxWithConstraints {
@@ -123,17 +126,12 @@ internal fun SectionBars(
                                 closesRepeat = bar.written.closing.closesRepeat,
                                 progress = progress,
                                 index = index,
-                                onClick = { onBarClicked(index) },
+                                onClick = onBarClicked?.let { { it(index) } },
                             )
                         }
                         if (line == lines.lastIndex) {
                             CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
-                                CampfireIconButton(
-                                    modifier = placement,
-                                    icon = painterResource(Res.drawable.ic_add),
-                                    label = stringResource(Res.string.backing_add_bar),
-                                    onClick = onBarAdded,
-                                )
+                                AddBarButton(modifier = placement, onClick = onBarAdded)
                             }
                         }
                     }
@@ -175,6 +173,21 @@ private fun LaneBarRows(bars: List<PlacedLaneBar>, content: @Composable () -> Un
     }
 }
 
+/** The plus after a section's last bar, faded out while there is no [onClick]. */
+@Composable
+private fun AddBarButton(modifier: Modifier, onClick: (() -> Unit)?) {
+    val alpha by animateFloatAsState(if (onClick == null) 0f else 1f, MaterialTheme.motionScheme.defaultEffectsSpec())
+    if (alpha > 0f) {
+        // Not an AnimatedVisibility, which would go on moving after the bars have settled whenever one is added.
+        CampfireIconButton(
+            modifier = modifier.graphicsLayer { this.alpha = alpha },
+            icon = painterResource(Res.drawable.ic_add),
+            label = stringResource(Res.string.backing_add_bar),
+            onClick = { onClick?.invoke() },
+        )
+    }
+}
+
 /**
  * One bar of the lane: while it is heard, lit and filled from its start like a progress bar over a fainter track of the
  * same colour ([drawLitBar]), as song details fills a grid's bar; read only by the drawing, so a frame of the fill
@@ -190,7 +203,7 @@ private fun LaneBar(
     closesRepeat: Boolean,
     progress: GridBarProgress,
     index: Int,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     val padding = with(LocalDensity.current) { (LANE_BAR_PADDING + REPEAT_SIGN_ROOM).toPx() }
@@ -210,7 +223,7 @@ private fun LaneBar(
                 }
             }
             .repeatSigns(opens = opensRepeat, closes = closesRepeat, color = colors.onSurfaceVariant)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .semantics {
                 contentDescription = name
                 stateDescription = chords

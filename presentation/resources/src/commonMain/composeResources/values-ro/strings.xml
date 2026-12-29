@@ -2333,6 +2333,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Renunți la modificări?</string>
     <string name="backing_discard_changes_text">Modificările aduse stilului „%1$s” se vor pierde.</string>
+    <string name="backing_discard_chart_text">Modificările aduse acordurilor se vor pierde.</string>
     <string name="backing_style_automatic">Automat</string>
     <string name="backing_tab_played">Se cântă în cântec</string>
     <string name="backing_tab_not_played">Nu se cântă în cântec</string>

@@ -64,6 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  *   track's instrument and so offers no instrument either, and a track the grid cannot edit.
  * @param stamp The track's current value, the value strip's, or null for a track the grid cannot edit, which has no
  *   Steps section.
+ * @param isLocked Whether read only mode locks the style, which leaves the Volume section alone, the mix being no part of it.
  */
 @Composable
 internal fun BackingTrackSheet(
@@ -76,6 +77,7 @@ internal fun BackingTrackSheet(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     stamp: BackingStep?,
+    isLocked: Boolean,
     canStampEveryBeat: Boolean,
     onTrackMoved: (isUp: Boolean) -> Unit,
     onLevelChanged: (BackingTrackLevel) -> Unit,
@@ -87,7 +89,7 @@ internal fun BackingTrackSheet(
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = title,
-    actions = if (canRemove) {
+    actions = if (canRemove && !isLocked) {
         { close ->
             SheetRemoveButton(onRemove = onRemove, close = close)
         }
@@ -108,7 +110,7 @@ internal fun BackingTrackSheet(
             .padding(contentPadding)
             .padding(bottom = 16.dp),
     ) {
-        if (canMoveUp || canMoveDown) TrackMoveActions(canMoveUp = canMoveUp, canMoveDown = canMoveDown, onMoved = onTrackMoved)
+        if (!isLocked && (canMoveUp || canMoveDown)) TrackMoveActions(canMoveUp = canMoveUp, canMoveDown = canMoveDown, onMoved = onTrackMoved)
         SettingsSectionTitle(text = stringResource(Res.string.metronome_volume))
         SwitchListItem(
             title = stringResource(Res.string.backing_track_mute),
@@ -128,6 +130,8 @@ internal fun BackingTrackSheet(
                 label = levelLabel,
             )
         }
+        // What is left is written into the style.
+        if (isLocked) return@Column
         if (stamp != null) {
             TrackStepActions(
                 stamp = stamp,

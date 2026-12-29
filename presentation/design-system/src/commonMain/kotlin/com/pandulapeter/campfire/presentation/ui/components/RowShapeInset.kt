@@ -15,4 +15,4 @@ import androidx.compose.ui.unit.dp
  * How far a row's rounded hover and press feedback stays from the list's edges on either side. The row takes it off its
  * own padding, so its content stays where it was; a rounded shape reaching the edges would look cut off.
  */
-internal val ROW_SHAPE_INSET = 8.dp
+val ROW_SHAPE_INSET = 8.dp

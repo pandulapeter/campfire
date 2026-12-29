@@ -9,6 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.AnimatedVisibility
+import com.pandulapeter.campfire.presentation.ui.components.appBar.ReadOnlyPillMark
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -70,6 +76,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
  * @param clickBeat Where the click's mark is in the beat: it swings and pulses with the clicks heard, still while they
  *   are silent. Null for no click at all: the song editor sounds none.
+ * @param onLockClicked Given while read only mode locks the draft: the read only mark takes the place of Undo and Redo,
+ *   which would change it.
  * @param reach Where the Backing screen keeps how far in the pill and the button reach, for the title on their line.
  */
 @Composable
@@ -86,6 +94,7 @@ internal fun BackingControls(
     onPlayStop: () -> Unit,
     contentPadding: PaddingValues,
     menu: @Composable () -> Unit,
+    onLockClicked: (() -> Unit)? = null,
     reach: TransportReach? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -114,6 +123,7 @@ internal fun BackingControls(
                 clickBeat = clickBeat,
                 onClickToggled = onClickToggled,
                 menu = menu,
+                onLockClicked = onLockClicked,
             )
             Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
             BackingPlayStopButton(
@@ -139,6 +149,7 @@ private fun BackingPill(
     clickBeat: MetronomeIconBeat?,
     onClickToggled: () -> Unit,
     menu: @Composable () -> Unit,
+    onLockClicked: (() -> Unit)?,
 ) = FloatingPill(
     sharedTabChrome = rememberSharedTabChrome(
         element = TabChromeElement.SEARCH_PILL,
@@ -147,8 +158,14 @@ private fun BackingPill(
     ),
     sharedTabChromeZIndex = SEARCH_PILL_Z_INDEX,
 ) {
-    HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
-    HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
+    ReadOnlyPillMark(isShown = onLockClicked != null) { onLockClicked?.invoke() }
+    AnimatedVisibility(
+        visible = onLockClicked == null,
+        enter = fadeIn() + expandHorizontally(),
+        exit = fadeOut() + shrinkHorizontally(),
+    ) {
+        HistoryButtons(canUndo = canUndo, canRedo = canRedo, onUndo = onUndo, onRedo = onRedo)
+    }
     if (clickBeat != null) {
         ClickToggle(
             isSounding = isClickSounding && !LocalScreenPlayback.current.isStopPreviewed,
@@ -157,6 +174,17 @@ private fun BackingPill(
         )
     }
     menu()
+}
+
+@Composable
+private fun HistoryButtons(
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+) = Row {
+    HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
+    HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
 }
 
 /** Undo or Redo on the pill, with its keys in its tooltip. */

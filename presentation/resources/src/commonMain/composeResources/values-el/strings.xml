@@ -2255,6 +2255,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Απόρριψη των αλλαγών;</string>
     <string name="backing_discard_changes_text">Οι αλλαγές σου στο «%1$s» θα χαθούν.</string>
+    <string name="backing_discard_chart_text">Οι αλλαγές σου στις συγχορδίες θα χαθούν.</string>
     <string name="backing_style_automatic">Αυτόματο</string>
     <string name="backing_tab_played">Παίζεται στο τραγούδι</string>
     <string name="backing_tab_not_played">Δεν παίζεται στο τραγούδι</string>

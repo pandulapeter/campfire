@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.components.appBar.ReadOnlyPillMark
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -222,19 +224,14 @@ fun SongsScreen(
                                 holders.preferencesController.setSortingMode(sortingMode)
                             },
                         )
-                        // The last tag leaving the library takes the filters with it while the list is being looked at,
-                        // but the first one arriving with the library is no change anybody made.
-                        AnimatedVisibility(
-                            modifier = Modifier.overlappingAction(),
-                            visible = hasSongFilters,
-                            enter = if (hasLoadedLibrary) fadeIn() + expandHorizontally() else EnterTransition.None,
-                        ) {
-                            SongFiltersAction(
-                                isSongFilterActive = isSongFilterActive,
-                                badgeRecession = badgeRecession,
-                                onClick = { holders.dialogHost.showDialog(DialogType.SongFilters) },
-                            )
-                        }
+                        SongFiltersAction(
+                            isShown = hasSongFilters,
+                            hasLoadedLibrary = hasLoadedLibrary,
+                            isSongFilterActive = isSongFilterActive,
+                            badgeRecession = badgeRecession,
+                            onClick = { holders.dialogHost.showDialog(DialogType.SongFilters) },
+                        )
+                        ReadOnlyPillMark(isShown = isPerformanceModeEnabled) { holders.dialogHost.showDialog(DialogType.Preferences.forReadOnly(PreferencesContext.LISTS)) }
                     },
                 )
             }
@@ -320,12 +317,28 @@ private fun ClosedSearchActions(
  */
 @Composable
 private fun SongFiltersAction(
-    modifier: Modifier = Modifier,
+    isShown: Boolean,
+    hasLoadedLibrary: Boolean,
+    isSongFilterActive: Boolean,
+    badgeRecession: () -> Float,
+    onClick: () -> Unit,
+) = AnimatedVisibility(
+    // The last tag leaving the library takes the filters with it while the list is being looked at, but the first one
+    // arriving with the library is no change anybody made.
+    modifier = Modifier.overlappingAction(),
+    visible = isShown,
+    enter = if (hasLoadedLibrary) fadeIn() + expandHorizontally() else EnterTransition.None,
+) {
+    SongFiltersButton(isSongFilterActive = isSongFilterActive, badgeRecession = badgeRecession, onClick = onClick)
+}
+
+/** The funnel itself, filled and badged while a filter is on. */
+@Composable
+private fun SongFiltersButton(
     isSongFilterActive: Boolean,
     badgeRecession: () -> Float,
     onClick: () -> Unit,
 ) = PillIconButton(
-    modifier = modifier,
     tooltip = stringResource(Res.string.songs_filter),
     onClick = onClick,
 ) {

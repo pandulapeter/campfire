@@ -58,7 +58,7 @@ internal fun SearchShortcutEffect(viewModel: CampfireViewModel) = DisposableEffe
 private fun CampfireViewModel.isBackingRedoHeard(): Boolean {
     val overlayState = dialogHost.overlayState
     val top = navigator.backStack.lastOrNull()
-    return top == CampfireDestination.Backing && !overlayState.isValueBeingTyped && !overlayState.isTextBeingTyped
+    return top == CampfireDestination.Backing && !preferencesController.isPerformanceModeEnabled.value && !overlayState.isValueBeingTyped && !overlayState.isTextBeingTyped
 }
 
 /**

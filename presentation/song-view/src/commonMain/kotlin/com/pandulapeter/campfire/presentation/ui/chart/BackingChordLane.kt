@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -26,11 +31,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
  * opening its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
  * being heard lit and filling as its beats are heard ([readBeat]; what the loop has played dimmed, [LaneSection]), and
  * Add bar after its last; before every section and after the last the chart's plus on a hairline ([AddHereLine]), adding
- * a section there named from the usual names ([SectionNameMenu], [onSectionAdded] given its place). Its head, the key, is the Backing screen's `BackingChartPart`. A
+ * a section there named from the usual names ([SectionNameMenu], `onSectionAdded` given its place). Its head, the key, is the Backing screen's `BackingChartPart`. A
  * section's bars are as wide as its widest ([laneSectionLayoutOf]), so a name a transposition lengthens widens them all
  * rather than being cut; a bar draws the repeat signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
- * step grid's time does, the names, tooltips, and the title in the app's direction. Sections are dragged only where
- * [onSectionMoved] is given. A song's chart is drawn with its words instead (`ui/visual`'s `VisualSong`).
+ * step grid's time does, the names, tooltips, and the title in the app's direction. With no [edits], under read only mode, it
+ * is only read. A song's chart is drawn with its words instead (`ui/visual`'s `VisualSong`).
  */
 @Composable
 fun BackingChordLane(
@@ -42,16 +47,12 @@ fun BackingChordLane(
     readLitPass: () -> Int?,
     readBeat: () -> MetronomeBeat?,
     notation: ChordNotation,
-    onBarClicked: (Int) -> Unit,
-    onBarAdded: (section: Int) -> Unit,
-    onSectionClicked: (Int) -> Unit,
-    onSectionAdded: (at: Int, label: String?) -> Unit,
-    onSectionMoved: ((section: Int, offset: Int) -> Unit)?,
+    edits: ChordLaneActions?,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     val currentSections by rememberUpdatedState(lane.sections)
     val section = @Composable { index: Int, head: Modifier, handle: Modifier, isReorderable: Boolean ->
         // In the section's own place, so that the line before it moves with it as a part's gap does on the Visual pane.
-        AddSectionHere(at = index, onSectionAdded = onSectionAdded)
+        AddSectionHere(at = index, onSectionAdded = edits?.onSectionAdded)
         LaneSection(
             lane = lane,
             index = index,
@@ -66,26 +67,41 @@ fun BackingChordLane(
             isReorderable = isReorderable,
             isTimingNamed = true,
             notation = notation,
-            onBarClicked = onBarClicked,
-            onBarAdded = onBarAdded,
-            onSectionClicked = onSectionClicked,
+            onBarClicked = edits?.onBarClicked,
+            onBarAdded = edits?.onBarAdded,
+            onSectionClicked = edits?.onSectionClicked,
         )
     }
     ReorderableSections(
         items = { currentSections },
         sectionDragScroll = sectionDragScroll,
-        onMoved = onSectionMoved,
+        onMoved = edits?.onSectionMoved,
         section = { index, _, head, handle, isReorderable -> section(index, head, handle, isReorderable) },
     )
-    AddSectionHere(at = lane.sections.size, onSectionAdded = onSectionAdded)
+    AddSectionHere(at = lane.sections.size, onSectionAdded = edits?.onSectionAdded)
 }
 
 /** The chart's plus on a hairline ([AddHereLine]) at the lane's place [at]: a section named from the usual names lands there. */
 @Composable
-private fun AddSectionHere(at: Int, onSectionAdded: (at: Int, label: String?) -> Unit) = AddHereLine { button ->
-    SectionNameMenu(
-        title = stringResource(Res.string.backing_add_section),
-        button = button,
-        onPicked = { onSectionAdded(at, it) },
-    )
+private fun AddSectionHere(at: Int, onSectionAdded: ((at: Int, label: String?) -> Unit)?) = AnimatedVisibility(
+    visible = onSectionAdded != null,
+    enter = fadeIn() + expandVertically(),
+    exit = fadeOut() + shrinkVertically(),
+) {
+    AddHereLine { button ->
+        SectionNameMenu(
+            title = stringResource(Res.string.backing_add_section),
+            button = button,
+            onPicked = { onSectionAdded?.invoke(at, it) },
+        )
+    }
 }
+
+/** What the Backing screen's chart ([BackingChordLane]) can be changed by. */
+class ChordLaneActions(
+    val onBarClicked: (Int) -> Unit,
+    val onBarAdded: (section: Int) -> Unit,
+    val onSectionClicked: (Int) -> Unit,
+    val onSectionAdded: (at: Int, label: String?) -> Unit,
+    val onSectionMoved: (section: Int, offset: Int) -> Unit,
+)

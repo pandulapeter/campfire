@@ -141,7 +141,7 @@ internal fun SectionHead(
     isHidden: Boolean,
     notes: List<HeadNote>,
     progress: State<Float?>?,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
     place: BackingPlace? = null,
     backingOffer: BackingOffer? = null,
 ) {
@@ -151,7 +151,7 @@ internal fun SectionHead(
     SectionName(
         // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
         // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
-        modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP).onContextClick(onEdit).then(modifier),
+        modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP).then(if (onEdit == null) Modifier else Modifier.onContextClick(onEdit)).then(modifier),
         title = title,
         passes = passes,
         // The style chip names it, and a hidden grid's is named by the chips of the parts played over it.
@@ -184,7 +184,11 @@ internal fun SectionHead(
                 )
             }
         },
-        pencil = { EditPencil(label = textResource(Res.string.backing_section_edit, title), onClick = onEdit) },
+        pencil = {
+            AnimatedVisibility(visible = onEdit != null, enter = fadeIn(), exit = fadeOut()) {
+                EditPencil(label = textResource(Res.string.backing_section_edit, title), onClick = { onEdit?.invoke() })
+            }
+        },
         // On the pencil's own line rather than after the head's widest line (a note, the style, the timing), so that
         // nothing but a chip's gap stands between the two.
         afterPencil = if (hasControls && !isNarrow) {

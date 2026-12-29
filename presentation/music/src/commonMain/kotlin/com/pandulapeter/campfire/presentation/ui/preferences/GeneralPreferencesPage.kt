@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.preferences
 
+import com.pandulapeter.campfire.presentation.ui.components.ArrivalFlash
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -69,6 +70,7 @@ fun GeneralPreferencesPage(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
     isPerformanceModeEnabled: Boolean,
+    readOnlyFlash: ArrivalFlash? = null,
     showDialog: (DialogType) -> Unit,
 ) {
     AnimatedVisibility(
@@ -78,6 +80,7 @@ fun GeneralPreferencesPage(
     ) {
         PerformanceSection(
             isPerformanceModeEnabled = isPerformanceModeEnabled,
+            readOnlyFlash = readOnlyFlash,
             areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
             onPerformanceModeChanged = preferencesController::setPerformanceModeEnabled,
         )

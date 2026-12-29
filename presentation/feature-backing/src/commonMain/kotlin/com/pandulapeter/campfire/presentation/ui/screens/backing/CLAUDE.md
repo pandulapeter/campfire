@@ -26,11 +26,10 @@
   mode (tested). Charts not in the edited style's meter are listed disabled; a song mixing meters never fits. The
   search is kept across the tabs, the caret left out of it.
 - **Taking a chart** replaces the draft's chart with a copy of the sections picked (no lyric or style of the song's),
-  one undo step, never confirmed, heard from the next beat; **a pick never changes the time signature or the style**.
+  one undo step, confirmed only in read only mode over a chart changed by hand, heard from the next beat; **a pick never changes the time signature or the style**.
 - **The menu** keeps every entry in it. Save shows in the menu only for a library style, pressable while its `*` shows
   (the owner's: else it would only repeat Save as new…, which its key still opens). Save as new…'s key is not on the
-  web, whose browsers take it. Read only mode hides the three saves and leaves their keys unconsumed; New style and
-  Start over change only the draft, the device's.
+  web, whose browsers take it. Read only mode leaves Settings alone, the keys of the rest unconsumed.
 - **Saving**: Save writes over the library style the draft came from only where its file still holds the text it was
   taken with, else it asks; a built-in's, a song's style's, or one whose file sync deleted or renamed is Save as new…
   instead. A name a style has asks Replace, Another name, or Cancel. Save as song… leaves the draft as it is.

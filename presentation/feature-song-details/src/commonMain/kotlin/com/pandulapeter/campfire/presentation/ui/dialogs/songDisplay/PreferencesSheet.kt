@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay
 
+import kotlinx.coroutines.delay
+import com.pandulapeter.campfire.presentation.ui.components.rememberArrivalFlash
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,6 +61,16 @@ fun PreferencesSheet(
     val audienceTargets by audienceController.targets.collectAsStateWithLifecycle()
     val pages = preferencesPages(context = dialog.context, userPreferences = userPreferences, isAudienceScreenSupported = audienceTargets != null)
     var selectedPage by rememberSaveable { mutableStateOf(dialog.page) }
+    val readOnlyFlash = rememberArrivalFlash()
+    // Once per opening, a rotation not playing it again.
+    var isFlashOwed by rememberSaveable { mutableStateOf(dialog.isReadOnlyHighlighted) }
+    LaunchedEffect(Unit) {
+        if (isFlashOwed) {
+            delay(SHEET_ARRIVAL_MILLIS)
+            isFlashOwed = false
+            readOnlyFlash.flash(holdMillis = READ_ONLY_FLASH_HOLD_MILLIS)
+        }
+    }
     CampfireBottomSheet(
         title = stringResource(Res.string.settings),
         onDismiss = { dialogHost.dismissSheet(dialog) },
@@ -90,6 +103,7 @@ fun PreferencesSheet(
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 pages = pages,
                 selectedPage = selectedPage,
+                readOnlyFlash = readOnlyFlash,
                 areSongPartsShown = dialog.context.playsSongParts,
                 // Over this sheet rather than in its place, so that picking one comes back here (DialogStack).
                 showDialog = dialogHost::showDialog,
@@ -97,3 +111,9 @@ fun PreferencesSheet(
         }
     }
 }
+
+/** The sheet has slid in by then, so that the flash is not spent on a switch still moving. */
+private const val SHEET_ARRIVAL_MILLIS = 450L
+
+/** Longer than a jump's: the eye has a whole sheet to look over first. */
+private const val READ_ONLY_FLASH_HOLD_MILLIS = 900L

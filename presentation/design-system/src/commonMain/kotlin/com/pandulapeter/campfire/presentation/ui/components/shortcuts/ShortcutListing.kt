@@ -124,8 +124,15 @@ private fun ShortcutFeatures.lists(scope: ShortcutScope) = when (scope) {
     ShortcutScope.EDITOR -> areSongsEnabled && !isReadOnly
 }
 
-/** Whether read only mode takes away what this does in [scope]: a setlist's Share or export goes, a song's stays. */
-private fun KeyShortcut.isHiddenInReadOnly(scope: ShortcutScope) = this in READ_ONLY_HIDDEN || (this == KeyShortcut.SAVE && scope == ShortcutScope.LISTS)
+/**
+ * Whether read only mode takes away what this does in [scope]: a setlist's Share or export goes, a song's stays, and the
+ * Backing screen's draft can neither be changed nor saved.
+ */
+private fun KeyShortcut.isHiddenInReadOnly(scope: ShortcutScope) = this in READ_ONLY_HIDDEN ||
+    (this == KeyShortcut.SAVE && scope == ShortcutScope.LISTS) ||
+    (this in BACKING_READ_ONLY_HIDDEN && scope == ShortcutScope.BACKING)
+
+private val BACKING_READ_ONLY_HIDDEN = setOf(KeyShortcut.SAVE, KeyShortcut.SAVE_AS_NEW, KeyShortcut.UNDO, KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE)
 
 /** What only an audience screen gives something to do. */
 private val AUDIENCE_SCREEN_ONLY = setOf(KeyShortcut.BLACKOUT, KeyShortcut.AUDIENCE_WINDOW)

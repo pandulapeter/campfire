@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.chart.ChordLaneActions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -44,7 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
  * among the keys spelled as they asked, as the Chords tab lists them. A song ([isSong]) is drawn with its words instead
  * ([VisualSongHost]), without its backing where [isBackingShown] is false. The lane hears the draft's tabs for the
  * session's reader, as its loop does, and lights nothing while a tab loops alone (`BackingLoop.onlyTab`), whose bars
- * are none of its own.
+ * are none of its own. While read only mode locks the draft ([isLocked]) the lane is only read.
  */
 @Composable
 internal fun BackingChordLaneHost(
@@ -60,6 +61,7 @@ internal fun BackingChordLaneHost(
     onDraftChanged: (merge: Any?, change: (String) -> String) -> Unit,
     isSong: Boolean,
     isBackingShown: Boolean,
+    isLocked: Boolean = false,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
@@ -107,7 +109,7 @@ internal fun BackingChordLaneHost(
     var openedSection by remember { mutableStateOf<Int?>(null) }
     BarSheetHost(
         lane = lane,
-        opened = openedBar,
+        opened = openedBar.takeUnless { isLocked },
         removedFrom = removedFrom,
         blocksOf = { currentReading.blocks },
         key = reading.key,
@@ -123,7 +125,7 @@ internal fun BackingChordLaneHost(
     SectionSheetHost(
         lane = lane,
         reading = reading,
-        openedSection = openedSection,
+        openedSection = openedSection.takeUnless { isLocked },
         gridTitles = emptyMap(),
         styles = styles,
         change = lanes::changeMerged,
@@ -146,25 +148,29 @@ internal fun BackingChordLaneHost(
         readLitPass = { litPass.value },
         readBeat = { beat.value?.takeIf { isLooping } },
         notation = notation,
-        onBarClicked = { openedBar = it },
-        onBarAdded = { section ->
-            println("Backing bar added")
-            lanes.change { current -> withBarAdded(current, section) }
-        },
-        onSectionClicked = { index ->
-            openedSection = index
-            // The style part edits the style of the section last opened.
-            session.edit(lane.sections.getOrNull(index)?.styleName?.takeUnless { it == currentReading.style?.name })
-        },
-        onSectionAdded = { at, label ->
-            println("Backing section added ${if (at == lane.sections.size) "last" else "at ${at + 1} of ${lane.sections.size + 1}"}")
-            lanes.change { current -> withSectionAdded(current, at, label) }
-        },
-        onSectionMoved = { section, offset ->
-            println("Backing section dragged")
-            lanes.change { current -> withSectionMoved(current, section, offset) }
-        },
+        edits = ChordLaneActions(
+            onBarClicked = { openedBar = it },
+            onBarAdded = { section ->
+                println("Backing bar added")
+                lanes.change { current -> withBarAdded(current, section) }
+            },
+            onSectionClicked = { index ->
+                openedSection = index
+                // The style part edits the style of the section last opened.
+                session.edit(lane.sections.getOrNull(index)?.styleName?.takeUnless { it == currentReading.style?.name })
+            },
+            onSectionAdded = { at, label -> lanes.addSection(at = at, label = label, sectionCount = lane.sections.size) },
+            onSectionMoved = { section, offset ->
+                println("Backing section dragged")
+                lanes.change { current -> withSectionMoved(current, section, offset) }
+            },
+        ).takeUnless { isLocked },
     )
+}
+
+private fun LaneEdits.addSection(at: Int, label: String?, sectionCount: Int) {
+    println("Backing section added ${if (at == sectionCount) "last" else "at ${at + 1} of ${sectionCount + 1}"}")
+    change { current -> withSectionAdded(current, at, label) }
 }
 
 /** The lane of [reading], its tabs heard as [tabs] reads them, the one before while the chart did not change. */

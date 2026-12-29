@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -289,7 +288,7 @@ internal class BackingStylesTest {
     }
 
     @Test
-    fun `read only mode hides the saves and the Yours rows’ menus and leaves the draft editable`() = runAppTest(
+    fun `read only mode hides the saves and the Yours rows’ menus and New style`() = runAppTest(
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
         libraryFiles = mapOf("styles/$SHUFFLE_FILE" to shuffle("x . x . | x . x .").encodeToByteArray()),
@@ -299,9 +298,8 @@ internal class BackingStylesTest {
         openBackingOnDesktop()
         tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
         val inMenu = hasAnyAncestor(isPopup())
-        onNode(hasText(string(Res.string.backing_new_style)) and inMenu).assertExists()
         onNode(hasText(string(Res.string.settings)) and inMenu).assertExists()
-        listOf(Res.string.backing_save_as_new, Res.string.backing_save_as_song).forEach { entry ->
+        listOf(Res.string.backing_save_as_new, Res.string.backing_save_as_song, Res.string.backing_new_style).forEach { entry ->
             assertTrue(onAllNodes(hasText(string(entry)) and inMenu).fetchSemanticsNodes().isEmpty(), "${string(entry)} is offered in read only mode.")
         }
         pressBack()
@@ -312,14 +310,12 @@ internal class BackingStylesTest {
         assertTrue(onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The key asked for a name in read only mode.")
         assertEquals(listOf(SHUFFLE_FILE), styleFiles().map { it.name })
 
-        onNode(step(string(Res.string.backing_bass), 1)).performTouchInput { click() }
-        waitForLibrary { storedBackingDraft()?.lines()?.any { it.replace(" ", "") == "{x_campfire_track:bass:..5.}" } == true }
-
         val rowMenu = hasContentDescription(string(Res.string.backing_actions)) and inSheet
         tap(hasText(KICK) and hasClickAction() and !inSheet)
         tap(hasText(string(Res.string.backing_style_yours)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(rowMenu).fetchSemanticsNodes().isEmpty(), "The style picker's Yours row has a menu in read only mode.")
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_new_style)) and hasClickAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The picker offers New style.")
     }
 
     /** The Backing screen from the desktop's navigation rail, where the tools are buttons of their own. */

@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
+import com.pandulapeter.campfire.presentation.resources.backing_discard_chart_text
+import com.pandulapeter.campfire.presentation.resources.backing_discard_changes_title
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,6 +81,8 @@ import kotlin.math.roundToInt
  * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section, the Backing screen's note that its draft is no song's).
  * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
  * panel ([SongStylePanel]). A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
+ * Read only mode, where [onLockClicked] is given (the Backing screen's), locks the draft: it is played, mixed, and given
+ * another style or chart to play, and nothing of it is edited.
  */
 @Composable
 fun BackingWorkbench(
@@ -93,6 +99,7 @@ fun BackingWorkbench(
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
     takeStartPart: () -> Int? = { null },
+    onLockClicked: (() -> Unit)? = null,
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -143,6 +150,7 @@ fun BackingWorkbench(
             songHead = songHead,
             onChartReplace = onChartReplace,
             pinnedTitles = pinnedTitles,
+            isLocked = onLockClicked != null,
         )
     }
     // On a song one for the song and the side panel, whose note links to the song's parts; on the Backing screen what
@@ -177,6 +185,7 @@ fun BackingWorkbench(
                             clickBeat = clickBeat,
                             contentPadding = contentPadding.only(start = true, end = true),
                             menu = menu,
+                            onLockClicked = onLockClicked,
                             reach = transportReach,
                         )
                     }
@@ -186,17 +195,35 @@ fun BackingWorkbench(
             )
         }
     }
-    if (isChartPickerShown) ChartPickerHost(styles, style, reading, preferences) { isChartPickerShown = false }
+    ChartPickerHost(isShown = isChartPickerShown, isLocked = onLockClicked != null, styles, style, reading, preferences) { isChartPickerShown = false }
 }
 
 @Composable
 private fun ChartPickerHost(
+    isShown: Boolean,
+    isLocked: Boolean,
     styles: BackingStyles,
     style: BackingStyle?,
     reading: BackingDraftReading,
     preferences: UserPreferences?,
     onDismiss: () -> Unit,
 ) {
+    // The chart picked over one changed by hand, held until the loss is confirmed: only in read only mode, which hides Undo.
+    var pendingTake by remember { mutableStateOf<(() -> Unit)?>(null) }
+    pendingTake?.let { take ->
+        ConfirmationDialog(
+            title = stringResource(Res.string.backing_discard_changes_title),
+            text = stringResource(Res.string.backing_discard_chart_text),
+            confirmLabel = stringResource(Res.string.song_editor_discard),
+            onDismiss = { pendingTake = null },
+            onConfirm = {
+                pendingTake = null
+                println("Backing chart changes discarded")
+                take()
+            },
+        )
+    }
+    if (!isShown) return
     val songs by styles.chartSongs.collectAsStateWithLifecycle()
     val presets by styles.chartPresets.collectAsStateWithLifecycle()
     val key = reading.key
@@ -207,7 +234,10 @@ private fun ChartPickerHost(
         timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
         notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
         normalizeForSearch = styles.normalizeForSearch,
-        onPicked = styles::takeChart,
+        onPicked = { song, sections, isProgression ->
+            val take = { styles.takeChart(song, sections, isProgression) }
+            if (isLocked && styles.isChartEdited()) pendingTake = take else take()
+        },
         onDismiss = onDismiss,
     )
 }
@@ -239,6 +269,7 @@ private fun BackingVisualPage(
     songHead: (@Composable () -> Unit)?,
     onChartReplace: (() -> Unit)?,
     pinnedTitles: PinnedPartTitles?,
+    isLocked: Boolean,
 ) {
     Column(
         modifier = Modifier
@@ -275,6 +306,7 @@ private fun BackingVisualPage(
                 edits = edits,
                 contentPadding = contentPadding,
                 pinnedTitle = pinnedTitles?.style,
+                isLocked = isLocked,
             )
         }
         BackingChartPart(
@@ -294,6 +326,7 @@ private fun BackingVisualPage(
             onReplace = onChartReplace,
             tempo = tempo?.let { { it(reading) } },
             pinnedTitle = pinnedTitles?.chart,
+            isLocked = isLocked,
         )
     }
 }
@@ -309,6 +342,7 @@ private fun BackingScreenStyle(
     edits: BackingEdits,
     contentPadding: PaddingValues,
     pinnedTitle: PinnedPartTitleState?,
+    isLocked: Boolean,
 ) = BackingEditedStyle(
     session = session,
     styles = styles,
@@ -327,11 +361,13 @@ private fun BackingScreenStyle(
             styles = styles,
             session = session,
             edits = edits,
+            isLocked = isLocked,
         )
     },
     onNewStyle = null,
     contentPadding = contentPadding.only(start = true, end = true),
     pinnedTitle = pinnedTitle,
+    isLocked = isLocked,
 )
 
 /**

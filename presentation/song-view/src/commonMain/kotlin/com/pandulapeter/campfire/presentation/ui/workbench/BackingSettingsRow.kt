@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +49,8 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
  * ([isEdited]), the one place the style is named, the heading over it saying only Style; the song's time signature
  * ([TimeSignaturePill]); and the style's swing ([StyleSwing]). The row wraps rather than cutting a pill short, the swing
  * first. The picker's library styles are renamed and deleted through [libraryStyles]. The tempo and the key are the
- * draft's own, both heading the chart ([BackingChartPart]).
+ * draft's own, both heading the chart ([BackingChartPart]). While read only mode locks the draft ([isLocked]) a style is
+ * still picked to play, nothing else set.
  */
 @Composable
 internal fun BackingSettingsRow(
@@ -66,6 +68,7 @@ internal fun BackingSettingsRow(
     onNewStyle: () -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
     onSwingChanged: (Int) -> Unit,
+    isLocked: Boolean,
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
     // The load asked for over a style changed since it was picked or saved, held until the loss is confirmed.
@@ -81,7 +84,7 @@ internal fun BackingSettingsRow(
             timeSignature = styleTimeSignature,
             normalizeForSearch = normalizeForSearch,
             onPicked = { choice, tab -> loadOrAsk { onStylePicked(choice, tab) } },
-            onNewStyle = { loadOrAsk(onNewStyle) },
+            onNewStyle = if (isLocked) null else ({ loadOrAsk(onNewStyle) }),
             libraryStyles = libraryStyles,
             onDismiss = { isPickerOpen = false },
         )
@@ -117,7 +120,9 @@ internal fun BackingSettingsRow(
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
-        TimeSignaturePill(modifier = placement, timeSignature = timeSignature, styles = styles, onTimeSignatureChanged = onTimeSignatureChanged)
-        StyleSwing(modifier = placement, style = style, onSwingChanged = onSwingChanged)
+        LockableValue(modifier = placement, isLocked = isLocked, value = timeSignature.toString(), name = stringResource(Res.string.metronome_time_signature)) {
+            TimeSignaturePill(timeSignature = timeSignature, styles = styles, onTimeSignatureChanged = onTimeSignatureChanged)
+        }
+        StyleSwing(modifier = placement, style = style.takeUnless { isLocked }, onSwingChanged = onSwingChanged)
     }
 }

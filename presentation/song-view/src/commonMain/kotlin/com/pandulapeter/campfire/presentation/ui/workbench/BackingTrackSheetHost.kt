@@ -40,6 +40,7 @@ internal fun BackingTrackSheetHost(
     styleName: String,
     session: BackingSession,
     stamps: StepStamps,
+    isLocked: Boolean,
     onMoved: (index: Int) -> Unit,
     onStyleChanged: (edit: (BackingStyle, StepGrid) -> BackingStyle) -> Unit,
     onDismiss: () -> Unit,
@@ -61,6 +62,7 @@ internal fun BackingTrackSheetHost(
         canMoveUp = moves.up != null,
         canMoveDown = moves.down != null,
         stamp = stamp,
+        isLocked = isLocked,
         canStampEveryBeat = canStampEveryBeat(grid),
         onTrackMoved = onTrackMoved@{ isUp ->
             val order = (if (isUp) moves.up else moves.down) ?: return@onTrackMoved

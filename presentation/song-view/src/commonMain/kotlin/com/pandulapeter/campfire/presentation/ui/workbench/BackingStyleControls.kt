@@ -36,6 +36,7 @@ internal fun BackingStyleControls(
     styles: BackingStyles,
     session: BackingSession,
     edits: BackingEdits,
+    isLocked: Boolean,
 ) {
     val timeSignature = reading.timeSignature
     BackingSettingsRow(
@@ -54,5 +55,6 @@ internal fun BackingStyleControls(
         onNewStyle = rememberNewStyle(session, styles),
         onTimeSignatureChanged = { picked, opening -> edits.changeTimeSignature(timeSignature, picked, opening) },
         onSwingChanged = edits::changeSwing,
+        isLocked = isLocked,
     )
 }

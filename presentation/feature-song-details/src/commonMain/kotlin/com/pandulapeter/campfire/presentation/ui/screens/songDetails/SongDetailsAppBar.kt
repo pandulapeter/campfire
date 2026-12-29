@@ -164,7 +164,7 @@ internal fun SongDetailsAppBar(
                 aboutSongAction = openCurrentSongInfo?.let { aboutSongAction(onClick = it.open) },
                 toolActions = toolActions,
                 preferencesAction = preferencesAction(onClick = { openPreferences(PreferencesPage.SONG) }),
-                onReadOnlyMarkClicked = { openPreferences(PreferencesPage.GENERAL) },
+                onReadOnlyMarkClicked = { holders.dialogHost.showDialog(DialogType.Preferences.forReadOnly(PreferencesContext.SONG_DETAILS)) },
             )
         },
     )

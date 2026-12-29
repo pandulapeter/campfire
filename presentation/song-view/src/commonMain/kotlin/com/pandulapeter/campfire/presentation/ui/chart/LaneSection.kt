@@ -69,9 +69,9 @@ internal fun LaneSection(
     isReorderable: Boolean,
     isTimingNamed: Boolean,
     notation: ChordNotation,
-    onBarClicked: (Int) -> Unit,
-    onBarAdded: (section: Int) -> Unit,
-    onSectionClicked: (Int) -> Unit,
+    onBarClicked: ((Int) -> Unit)?,
+    onBarAdded: ((section: Int) -> Unit)?,
+    onSectionClicked: ((Int) -> Unit)?,
 ) {
     val section = lane.sections[index]
     val currentReadLitBar by rememberUpdatedState(readLitBar)
@@ -111,7 +111,7 @@ internal fun LaneSection(
             progress = progress,
             // A hidden grid nothing is played over is heard nowhere, so it has nothing to play.
             place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown && !(section.isHidden && playedUnder.isEmpty()) },
-            onEdit = { onSectionClicked(index) },
+            onEdit = onSectionClicked?.let { { it(index) } },
         )
         SectionBars(
             section = section,
@@ -120,7 +120,7 @@ internal fun LaneSection(
             isBarDimmed = { bar -> loopBar.value?.let { lane.isBarPlayed(bar, it) && !lane.isSectionPlayed(index, it) } == true },
             notation = notation,
             onBarClicked = onBarClicked,
-            onBarAdded = { onBarAdded(index) },
+            onBarAdded = onBarAdded?.let { { it(index) } },
         )
     }
 }

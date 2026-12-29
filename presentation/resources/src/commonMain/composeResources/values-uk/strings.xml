@@ -2333,6 +2333,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Відкинути зміни?</string>
     <string name="backing_discard_changes_text">Твої зміни в стилі «%1$s» буде втрачено.</string>
+    <string name="backing_discard_chart_text">Твої зміни в акордах буде втрачено.</string>
     <string name="backing_style_automatic">Автоматичний</string>
     <string name="backing_tab_played">Звучить у пісні</string>
     <string name="backing_tab_not_played">Не звучить у пісні</string>

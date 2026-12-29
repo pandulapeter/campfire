@@ -50,6 +50,7 @@ internal fun BackingStylePart(
     titleAction: (@Composable () -> Unit)? = null,
     chipsNote: HeadNote? = null,
     pinnedTitle: PinnedPartTitleState? = null,
+    isLocked: Boolean = false,
 ) = BackingPart(
     modifier = modifier,
     title = title,
@@ -88,6 +89,7 @@ internal fun BackingStylePart(
             edits = edits,
             stamps = stamps,
             onTrackHeadClicked = onTrackHeadClicked,
+            isLocked = isLocked,
             contentPadding = contentPadding,
         )
     }
@@ -105,6 +107,7 @@ private fun BackingStyleGrid(
     edits: BackingEdits,
     stamps: StepStamps,
     onTrackHeadClicked: (track: Int) -> Unit,
+    isLocked: Boolean,
     contentPadding: PaddingValues,
 ) {
     val loop by player.loop.collectAsStateWithLifecycle()
@@ -135,6 +138,7 @@ private fun BackingStyleGrid(
             println("Backing pattern made $bars bars long")
             edits.changePatternBars(bars)
         },
+        isLocked = isLocked,
         contentPadding = contentPadding,
     )
 }

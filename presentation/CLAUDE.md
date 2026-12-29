@@ -69,12 +69,14 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
 
 - `UserPreferences.isPerformanceModeEnabled` (first row of the Preferences' General page, `ui/preferences`, shown only
   while the songs are on; with the songs off it is off in effect, `isReadOnlyInEffect`, the preference kept). Song
-  details' bar shows a mark while it is on, opening the Preferences on General.
+  details' bar shows a mark while it is on, as do the pills of Songs, Setlists, and Backing (`ReadOnlyPillMark`, the
+  owner's: wherever the mode hides something), each opening the Preferences on General with the switch pointed out.
 - Hides every way to change the library: both "New" buttons, song menus (and their long press / right click), setlist
   header actions, reorder handles and row menus, "Add to setlist", "Choose songs", Edit song file (every way into the
-  editor), the Playing and Tempo sheets the dock's chips open, the Backing screen's Save, Save as new style…, and Save
-  as song… (and their keys), and the style picker's Rename and Delete; the Backing screen's draft, the device's, stays
-  editable. Search, sorting, filters, text size, and the chords switch stay.
+  editor), the Playing and Tempo sheets the dock's chips open, the Backing screen's three saves, New style, Start over, Undo,
+  and Redo (and their keys), and the style picker's Rename and Delete. Search, sorting, filters, text size, and the chords switch stay.
+- The Backing screen's draft is locked too, though it is the device's: it is played, mixed, and given another style or
+  chart to play, its values standing as plain text. What a pick would discard is asked about, there being no Undo.
 - Folds nothing in a song: every section is shown whole and no fold toggle is offered, so nothing goes missing on
   stage; the saved folds are kept, and come back once the mode is off. Setlists fold as ever.
 - Settings keeps every row; its two library actions are disabled, not hidden.

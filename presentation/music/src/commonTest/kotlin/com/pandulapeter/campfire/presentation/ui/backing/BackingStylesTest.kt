@@ -163,7 +163,7 @@ class BackingStylesTest {
             messageSink = MessageSink(backgroundScope),
             openSong = {},
             normalizeForSearch = { it.lowercase() },
-            isLibraryReadOnly = MutableStateFlow(false),
+            isReadOnly = MutableStateFlow(false),
         )
         backgroundScope.launch { styles.styles.collect {} }
         return styles to session

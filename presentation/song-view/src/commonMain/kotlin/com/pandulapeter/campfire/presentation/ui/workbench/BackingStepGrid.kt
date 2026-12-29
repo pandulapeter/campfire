@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -55,7 +60,8 @@ import kotlinx.coroutines.flow.StateFlow
  * [styleName], worked out per frame from the last beat heard and the tempo, so that nothing per step comes from the audio
  * thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited while another
  * plays. A head selects its track for the value strip, and opens its sheet once selected; Add track, the steps per
- * beat, and the pattern's length follow the rows ([StepGridFooter]), scrolling with them.
+ * beat, and the pattern's length follow the rows ([StepGridFooter]), scrolling with them. One [isLocked] by read only mode
+ * has neither them nor the strip, its cells press nothing, and its heads open their sheets at once.
  */
 @Composable
 internal fun BackingStepGrid(
@@ -71,6 +77,7 @@ internal fun BackingStepGrid(
     onTrackAdded: (BackingInstrument) -> Unit,
     onStepsPerBeatPicked: (Int) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
+    isLocked: Boolean,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -94,7 +101,7 @@ internal fun BackingStepGrid(
                 top = 8.dp,
             ),
         ) {
-            val selected = stamps.selectedIn(grid)
+            val selected = if (isLocked) null else stamps.selectedIn(grid)
             StepValueStripHost(selected = selected, stamps = stamps)
             grid.tracks.forEach { track ->
                 // The callbacks capture the track's index and key rather than the track, new whenever its cells change,
@@ -109,7 +116,7 @@ internal fun BackingStepGrid(
                     stepWidth = stepWidth,
                     stamp = stamps.stampOf(track),
                     isSelected = index == selected?.index,
-                    headSelects = stamps.headSelects(track, grid),
+                    headSelects = !isLocked && stamps.headSelects(track, grid),
                     litStep = litStep,
                     level = trackMix.of(track.index),
                     isHeard = trackMix.isHeard(track.index),
@@ -122,18 +129,28 @@ internal fun BackingStepGrid(
                     onHeadClicked = { onTrackHeadClicked(index) },
                     // A tap, a list's pick, and a screen reader's action alike make the strip the track's, none of them
                     // changing its current value.
-                    onCellChanged = { bar, step, change ->
-                        stamps.touch(key)
-                        onCellChanged(index, bar, step, change)
+                    onCellChanged = if (isLocked) {
+                        null
+                    } else {
+                        { bar, step, change ->
+                            stamps.touch(key)
+                            onCellChanged(index, bar, step, change)
+                        }
                     },
                 )
             }
-            StepGridFooter(
-                grid = grid,
-                onTrackAdded = onTrackAdded,
-                onStepsPerBeatPicked = onStepsPerBeatPicked,
-                onPatternBarsPicked = onPatternBarsPicked,
-            )
+            AnimatedVisibility(
+                visible = !isLocked,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                StepGridFooter(
+                    grid = grid,
+                    onTrackAdded = onTrackAdded,
+                    onStepsPerBeatPicked = onStepsPerBeatPicked,
+                    onPatternBarsPicked = onPatternBarsPicked,
+                )
+            }
         }
     }
 }
@@ -162,7 +179,7 @@ private fun StepGridRow(
     appDirection: LayoutDirection,
     onHeadSelected: () -> Unit,
     onHeadClicked: () -> Unit,
-    onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
+    onCellChanged: ((bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit)?,
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     // How much of the track is heard, which its name, its cells, and the playhead's light on them all follow. Slower than
     // the theme's effects, whose few frames read as a cut on a whole row of cells.

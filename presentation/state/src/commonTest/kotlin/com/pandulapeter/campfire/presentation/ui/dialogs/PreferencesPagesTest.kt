@@ -22,8 +22,8 @@ class PreferencesPagesTest {
     )
 
     @Test
-    fun `the chord tools show the general and the chords pages`() {
-        assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS), preferencesPages(context = PreferencesContext.CHORD_TOOLS, userPreferences = testPreferences(), isAudienceScreenSupported = true))
+    fun `the lists and the chord tools show the general and the chords pages`() = listOf(PreferencesContext.LISTS, PreferencesContext.CHORD_TOOLS).forEach { context ->
+        assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS), preferencesPages(context = context, userPreferences = testPreferences(), isAudienceScreenSupported = true))
     }
 
     @Test

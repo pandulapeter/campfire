@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.chordpro.grid.ChordProChartCopy
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.style.LibraryStyle
@@ -40,8 +42,8 @@ import kotlinx.coroutines.launch
  *
  * @param openSong Opens a song Save as song wrote in song details.
  * @param normalizeForSearch The app's search normalization, which the picker's search compares the choices with.
- * @param isLibraryReadOnly Whether read only mode is in effect, which hides every library write this offers: the saves,
- *   and the picker's Rename and Delete. The draft, the device's, stays editable.
+ * @param isReadOnly Whether read only mode is in effect, which hides every library write this offers (the saves, and the
+ *   picker's Rename and Delete) and locks the Backing screen's draft but for a style or a chart picked to play.
  */
 class BackingStyles(
     private val scope: CoroutineScope,
@@ -51,7 +53,7 @@ class BackingStyles(
     private val messageSink: MessageSink,
     private val openSong: (Song) -> Unit,
     val normalizeForSearch: (String) -> String,
-    val isLibraryReadOnly: StateFlow<Boolean>,
+    val isReadOnly: StateFlow<Boolean>,
 ) {
 
     private val draft = session.draft
@@ -92,7 +94,9 @@ class BackingStyles(
      */
     fun takeChart(song: ChartSong, sections: Set<Int>, isProgression: Boolean) {
         val chart = chartWithSectionsOf(song.chart, sections)
-        val written = draft.update { BackingDraftText.withChart(it, chart) } ?: return
+        val written = draft.update { BackingDraftText.withChart(it, chart) }
+        takenChart = chartCopy()
+        if (written == null) return
         if (isProgression) {
             println("Backing chart taken from a progression: ${song.fileName}")
         } else {
@@ -101,6 +105,23 @@ class BackingStyles(
         session.heard(written)
         session.editedStyleName.value?.let { edited -> if (edited !in draft.readingOf(written).referencedStyles) session.edit(null) }
     }
+
+    /** The draft's chart as it was last taken ([takeChart]) in this run, or null before one was. */
+    private var takenChart: String? = null
+
+    /**
+     * Whether the draft's chart is the player's own work: neither as it was last taken nor the starting one, whatever style
+     * plays it. One taken in an earlier run counts as theirs, since nothing kept says where it came from.
+     */
+    fun isChartEdited(): Boolean {
+        val chart = chartCopy()
+        return chart != takenChart && chart != chartCopyOf(BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = null))
+    }
+
+    private fun chartCopy() = draft.current?.let(::chartCopyOf)
+
+    /** The chart of [text] with no style named, as a song's is copied. */
+    private fun chartCopyOf(text: String) = ChordProChartCopy.chartOf(text, draft.readingOf(text).song.metadata)
 
     private val _saving = MutableStateFlow<StyleSaving?>(null)
 

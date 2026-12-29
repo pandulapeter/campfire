@@ -68,7 +68,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
  * click, or Shift + F10 opens a list of what the cell can hold ([stepChoicesOf]), a pick there writing that step alone,
  * the current value left as it was. The playhead lights a track by as much of it as is heard ([audibility]), a silent one not at all. A screen reader hears what a tap sets and has every choice as an action. A track the grid
  * cannot edit ([bars] null) says so in place of its cells, and plays as written. Laid out left to right by its row, the
- * cells' dropdowns and the locked line take [appDirection] back.
+ * cells' dropdowns and the locked line take [appDirection] back. With no [onCellChanged], under read only mode, a cell only shows and says what it holds.
  */
 @Composable
 internal fun StepTrackCells(
@@ -81,7 +81,7 @@ internal fun StepTrackCells(
     litStep: State<LitStep?>,
     audibility: State<Float>,
     appDirection: LayoutDirection,
-    onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
+    onCellChanged: ((bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit)?,
     lockedColor: Color,
 ) {
     if (bars == null) {
@@ -116,7 +116,7 @@ internal fun StepTrackCells(
                         instrument = track.instrument,
                         stamp = stamp,
                         choices = choices,
-                        onChanged = { change -> onCellChanged(bar, index, change) },
+                        onChanged = onCellChanged?.let { changeCell -> { change -> changeCell(bar, index, change) } },
                     )
                 }
             }
@@ -153,14 +153,42 @@ private fun StepCell(
     instrument: BackingInstrument?,
     stamp: BackingStep,
     choices: List<Pair<BackingStep, String>>,
+    onChanged: ((change: (BackingStep) -> BackingStep) -> Unit)?,
+) {
+    val cell = Modifier.size(width = width, height = CELL_HEIGHT).padding(2.dp)
+    if (onChanged == null) {
+        CellMark(modifier = cell, step = step, name = name, instrument = instrument, isBeatStart = isBeatStart, light = light)
+    } else {
+        EditableStepCell(
+            modifier = cell,
+            step = step,
+            name = name,
+            isBeatStart = isBeatStart,
+            light = light,
+            instrument = instrument,
+            stamp = stamp,
+            choices = choices,
+            onChanged = onChanged,
+        )
+    }
+}
+
+@Composable
+private fun EditableStepCell(
+    modifier: Modifier,
+    step: BackingStep,
+    name: String,
+    isBeatStart: Boolean,
+    light: () -> Float,
+    instrument: BackingInstrument?,
+    stamp: BackingStep,
+    choices: List<Pair<BackingStep, String>>,
     onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
     button = { open ->
         val tapLabel = stringResource(Res.string.backing_step_set, stepDescriptionOf(stampedStep(step, stamp, instrument), instrument))
         CellMark(
-            modifier = Modifier
-                .size(width = width, height = CELL_HEIGHT)
-                .padding(2.dp)
+            modifier = modifier
                 .onContextClick(open)
                 .combinedClickable(
                     role = Role.Button,

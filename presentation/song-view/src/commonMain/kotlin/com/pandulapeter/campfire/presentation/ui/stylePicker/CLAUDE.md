@@ -23,7 +23,7 @@ songs) of a meter, in three tabs, with a search.
   `StyleNameSheet`, refusing another library style's name and `none`) and Delete style (a `ConfirmationDialog`; songs
   keep their own copy). The question is held by the list, outside its rows, which a rename or a sync may dispose of; the
   picker stays open under it. Built-in and From songs rows have no menu, and no row has one in read only mode
-  (`BackingStyles.isLibraryReadOnly`).
+  (`BackingStyles.isReadOnly`).
 - **A style is browsed for**, so the search takes no caret as the sheet opens, in either vocabulary: the keyboard would
   cover the list it is opened to look over.
 - **Every pill that changes a style is a `StylePill`**: the shared `PickerChip` led by the style mark (`ic_backing`)
