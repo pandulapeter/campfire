@@ -216,7 +216,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val allTimings = allPlays.map { play ->
         BackingBarTiming(
             timeSignature = timeSignatureOf(play.time) ?: TimeSignature.COMMON_TIME,
-            bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM),
+            bpm = ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM,
         )
     }
     val resolver = StyleResolver(source.text, ::readBuiltInStyle)

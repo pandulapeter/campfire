@@ -135,6 +135,12 @@ class BackingTuneTest {
     }
 
     @Test
+    fun `a tempo past what the metronome plays keeps the later ones where they belong`() = runTest {
+        val source = BackingSource(text = "{tempo: 400}\n$TUNE_ALONE", tunes = mapOf(0 to playableTuneOf(0, listOf(CHANGING))!!))
+        assertEquals(listOf(300, 200, 300), backingLoopOf(source, emptyMap(), referencePitch = 440)!!.accompaniment.spans.map { it.bpm })
+    }
+
+    @Test
     fun `a style goes on through a short bar and a change of tempo and gives way to another meter`() = runTest {
         val styled = "${style("Four", "4/4")}${style("Jig", "6/8")}{x_campfire_style: Four}\n$ABC_BLOCK"
         val loop = loopOf(styled, tune = CHANGING) ?: error("Nothing played")

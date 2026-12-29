@@ -23,15 +23,18 @@ import kotlin.math.roundToInt
  */
 internal class BackingStretch(val play: Int, val bars: List<GridPlayedBar>, val timeSignature: TimeSignature)
 
-/** What each bar of [play] is played at, one naming no timing of its own (`GridPlayedBar.timing`) at the play's [opening]. */
+/**
+ * What each bar of [play] is played at, one naming no timing of its own (`GridPlayedBar.timing`) at the play's
+ * [opening], whose tempo is as the file has it: one out of the metronome's range is held to it only once every ratio is taken.
+ */
 internal fun barTimingsOf(play: SongPlay, opening: BackingBarTiming): List<BackingBarTiming> = play.bars.map { bar ->
     bar.timing?.let { timing ->
         BackingBarTiming(
             timeSignature = timeSignatureOf(timing.time) ?: opening.timeSignature,
-            bpm = MetronomePattern.coerceBpm((opening.bpm * timing.tempoRatio).roundToInt()),
+            bpm = (opening.bpm * timing.tempoRatio).roundToInt(),
         )
     } ?: opening
-}
+}.map { it.copy(bpm = MetronomePattern.coerceBpm(it.bpm)) }
 
 /** The stretches of the play [play], whose [bars] are played at [timings]. */
 internal fun stretchesOf(play: Int, bars: List<GridPlayedBar>, timings: List<BackingBarTiming>): List<BackingStretch> {

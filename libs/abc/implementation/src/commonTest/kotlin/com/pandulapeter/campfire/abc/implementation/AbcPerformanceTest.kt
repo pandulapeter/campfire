@@ -78,14 +78,17 @@ class AbcPerformanceTest {
     }
 
     @Test
-    fun `a tempo written inside a bar is the next one’s`() = runTest {
-        val tune = performed("X:1\nM:2/4\nL:1/4\nK:C\nC D | E [Q:1/4=90] F | G A |")
-        assertEquals(listOf(null, null, 90f), tune.bars.map { it.tempo })
+    fun `a bar changing its tempo inside is heard at the one it lasts as long at`() = runTest {
+        // One beat of 30 and three of 90 last four seconds, as four beats of 60 do; what is written after it is as written.
+        val tune = performed("X:1\nM:4/4\nL:1/4\nQ:1/4=90\nK:C\nC4 | [Q:1/4=30] C [Q:1/4=90] D E F | C4 |")
+        assertEquals(listOf<Float?>(90f, 60f, 90f), tune.bars.map { it.tempo })
+        assertEquals(listOf(null, 90f, 90f), performed("X:1\nM:2/4\nL:1/4\nK:C\nC D | E [Q:1/4=90] F | G A |").bars.map { it.tempo })
+        assertEquals(listOf<Float?>(null), performed("X:1\nM:2/4\nL:1/4\nQ:1/4=${"9".repeat(40)}\nK:C\nC D |").bars.map { it.tempo })
     }
 
     @Test
-    fun `a change of meter in every voice is heard once`() = runTest {
-        val tune = performed("X:1\nM:2/4\nL:1/4\nK:C\nV:1\nV:2\n[V:1] c d | [M:3/8] c/d/e/ |\n[V:2] C D | [M:3/8] C/D/E/ |")
+    fun `a change of meter between two voices’ lines is everyone’s`() = runTest {
+        val tune = performed("X:1\nM:2/4\nL:1/4\nK:C\nV:1\nV:2\n[V:1] c d |\n[V:2] C D |\nM:3/8\n[V:1] c/d/e/ |\n[V:2] C/D/E/ |")
         assertEquals(listOf<AbcMeter?>(AbcMeter(2, 4), AbcMeter(3, 8)), tune.bars.map { it.meter })
     }
 

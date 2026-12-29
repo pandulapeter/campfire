@@ -200,7 +200,7 @@ var CAMPFIRE_MAX_EVENTS = 50000
 // AbcPerformances reads, then U+0001 and the messages as campfireRender returns them. Nothing is drawn (the user object
 // has no img_out) and nothing sounds: the walk is run at once, every time it reports taken down. The tempo symbols are
 // emptied, so every time is a position in the tune (768 units of 1,536 a whole note heard per second). Each tune
-// is a "X" line followed by its meter ("M", top, bottom, and a measure's units; "MC" where it changes inside the tune),
+// is a "X" line followed by its meters ("M", from when, top, bottom, and a measure's units),
 // its tempos in quarter notes a minute, each from a time ("Q"), its bar lines ("L", a time each), every note and rest heard ("E":
 // when heard, its time in the tune, its length, its voice, its offset in the source, and its chord symbol, if any), and
 // every pitch heard ("N": when, how long, the voice, the offset, and the MIDI note), a percussion voice's left out.
@@ -239,8 +239,8 @@ function campfirePerformTune(first, voices, lines) {
 			if (s.tempo && s.tempo_notes) lines.push("Q " + s.time + " " + s.tempo_notes.reduce(function (sum, d) { return sum + d }, 0) / (C.BLEN / 4) * s.tempo)
 			// Taken out rather than marked unplayed, which would leave the walk's first time unset.
 			s.tempo = s.new_beat = s.tempo_str1 = s.tempo_str2 = undefined
-		} else if (s.type == C.METER && s.time > 0 && s.v == 0) {
-			// Every voice has its own, and the bars heard are the first one's.
+		} else if (s.type == C.METER && s.time > 0) {
+			// Of whichever voice: an M: between two voices' lines is the last one's alone, while the bars are everyone's.
 			top = s.a_meter && s.a_meter[0]
 			lines.push("M " + s.time + " " + (top ? top.top : "") + " " + (top && top.bot ? top.bot : "") + " " + s.wmeasure)
 		} else if (s.type == C.BAR) {

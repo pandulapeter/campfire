@@ -86,7 +86,7 @@ private class PerformedTuneBuilder(private val headerLength: Int) {
         if (fields[0] in NUMBERED_FIELDS && fields.size < 6) return
         when (fields[0]) {
             "M" -> meters += (fields[1].toIntOrNull() ?: return) to meterOf(top = fields[2], bottom = fields[3], barLength = fields[4].toIntOrNull())
-            "Q" -> tempos += (fields[1].toIntOrNull() ?: return) to (fields[2].toFloatOrNull()?.takeIf { it > 0 } ?: return)
+            "Q" -> tempos += (fields[1].toIntOrNull() ?: return) to (fields[2].toFloatOrNull()?.takeIf { it > 0 && it.isFinite() } ?: return)
             "L" -> fields[1].toIntOrNull()?.let { barLines += it }
             "E" -> {
                 val (heard, written, length, voice, offset) = fields.subList(1, 6).map { it.toIntOrNull() ?: return }
@@ -102,17 +102,36 @@ private class PerformedTuneBuilder(private val headerLength: Int) {
 
     fun build() = AbcPerformedTune(
         bars = heardBarsOf(barLines, symbols).map { bar ->
-            AbcHeardBar(start = bar.heard, length = bar.length, meter = meters.inForceAt(bar.written), tempo = tempos.inForceAt(bar.written))
+            AbcHeardBar(start = bar.heard, length = bar.length, meter = meters.inForceAt(bar.written), tempo = tempoOf(bar))
         },
         chords = chords,
         notes = notes,
     )
 
-    /** The last of these written by [position], a repeated bar being heard as it is written, whatever was heard before it. */
-    private fun <T> List<Pair<Int, T>>.inForceAt(position: Int): T? {
-        val after = binarySearch { (written, _) -> if (written <= position) -1 else 1 }.let { -it - 1 }
-        return getOrNull(after - 1)?.second
+    /**
+     * The one tempo at which [bar] lasts as long as at every tempo written in it: a note held by slowing down under it alone
+     * takes its time and no more.
+     */
+    private fun tempoOf(bar: HeardBar): Float? {
+        val end = bar.written + bar.length
+        val first = tempos.inForceIndexAt(bar.written)
+        val after = tempos.inForceIndexAt(end - 1)
+        if (first == after) return tempos.getOrNull(first)?.second
+        var length = 0
+        var time = 0.0
+        for (index in maxOf(first, 0)..after) {
+            val lasts = (if (index == after) end else tempos[index + 1].first) - maxOf(tempos[index].first, bar.written)
+            length += lasts
+            time += lasts.toDouble() / tempos[index].second
+        }
+        return (length / time).toFloat()
     }
+
+    /** The last of these written by [position], a repeated bar being heard as it is written, whatever was heard before it. */
+    private fun <T> List<Pair<Int, T>>.inForceAt(position: Int): T? = getOrNull(inForceIndexAt(position))?.second
+
+    /** Its index, or -1 where none is written by then. */
+    private fun List<Pair<Int, *>>.inForceIndexAt(position: Int) = -binarySearch { (written, _) -> if (written <= position) -1 else 1 } - 2
 }
 
 /**
