@@ -595,7 +595,6 @@
     <string name="settings_export_all">Exportar biblioteca como zip</string>
     <string name="settings_export_all_kept_description">Com tudo ativado, o arquivo contém toda a sua biblioteca, exceto os tons, os capotrastes e os andamentos ajustados fora dos repertórios. Deixe de fora o que outros apps não precisam: a biblioteca em si não muda.</string>
     <string name="settings_export_all_left_out_description">O que está desativado falta no arquivo, então ele não é uma cópia completa da sua biblioteca. A biblioteca em si não muda.</string>
-    <string name="settings_preferences">Preferências</string>
     <string name="settings_features">Recursos</string>
     <string name="settings_group_performance">No palco</string>
     <string name="settings_read_only_mode">Somente leitura</string>
@@ -672,7 +671,7 @@
     <string name="settings_group_chord_names">Nomes</string>
     <string name="settings_instrument">Instrumento</string>
     <string name="settings_instrument_description">O instrumento nas suas mãos e a afinação dele, que os diagramas, as tablaturas e o afinador seguem</string>
-    <string name="read_only_mark">Somente leitura ativado: abrir Preferências</string>
+    <string name="read_only_mark">Somente leitura ativado: abrir Ajustes</string>
     <string name="settings_group_appearance">Aparência</string>
     <string name="settings_group_screens">Telas</string>
     <string name="settings_group_extras">Extras</string>
@@ -1540,7 +1539,7 @@
     </plurals>
     <string name="song_layout_title">Como as músicas devem ser exibidas?</string>
     <string name="song_layout_message">Escolha como uma música ocupa a tela enquanto você toca.</string>
-    <string name="song_preference_change_hint">Isso vale para todas as músicas. Você pode mudar quando quiser em Preferências, nos Ajustes ou no menu de qualquer música.</string>
+    <string name="song_preference_change_hint">Isso vale para todas as músicas. Você pode mudar quando quiser nos Ajustes ou no menu de qualquer música.</string>
     <string name="song_layout_pages">Páginas</string>
     <string name="song_layout_pages_description">O máximo da música na tela de uma vez, em colunas viradas uma página por vez</string>
     <string name="song_layout_continuous">Contínuo</string>
@@ -2116,15 +2115,15 @@
     <string name="settings_sync_disconnect_move_hint">Se você está mudando esta biblioteca para outro serviço, escolha “Mudar para outro serviço”: seus outros dispositivos que ainda sincronizam aqui serão avisados para mudar também.</string>
     <string name="settings_sync_library_moved">Outro dispositivo mudou esta biblioteca para outro serviço de sincronização em %1$s. Para continuar sincronizando com ele, desconecte aqui e conecte esse serviço.</string>
     <string name="settings_sync_library_moved_keep">Continuar sincronizando aqui</string>
-    <string name="preference_sync_title">Sincronizar preferências</string>
+    <string name="preference_sync_title">Sincronizar seus ajustes</string>
     <string name="preference_sync_off">Recursos, cores, layout das músicas e mais</string>
     <string name="preference_sync_on">Compartilhadas com seus outros dispositivos</string>
     <string name="preference_sync_waiting">Aguardando sua escolha</string>
     <string name="preference_sync_switch">Sincronizar neste dispositivo</string>
     <string name="preference_sync_description">Compartilhe os ajustes do app com seus outros dispositivos. Você escolhe quais ajustes.</string>
-    <string name="preference_sync_question">Estes ajustes são diferentes neste dispositivo e nas preferências compartilhadas: %1$s. Quais devem ser usados?</string>
-    <string name="preference_sync_use_shared">Usar as preferências compartilhadas</string>
-    <string name="preference_sync_use_device">Usar as deste dispositivo em todos</string>
+    <string name="preference_sync_question">Estes ajustes são diferentes neste dispositivo e nos ajustes compartilhados: %1$s. Quais devem ser usados?</string>
+    <string name="preference_sync_use_shared">Usar os ajustes compartilhados</string>
+    <string name="preference_sync_use_device">Usar os deste dispositivo em todos</string>
     <string name="preference_sync_footer">O tamanho do texto e o volume são sempre próprios de cada dispositivo.</string>
     <string name="preference_sync_colors">Cores</string>
     <string name="preference_sync_colors_description">Cor do tema, cor de destaque, sépia e ícone do app</string>

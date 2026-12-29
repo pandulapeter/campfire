@@ -594,7 +594,6 @@
     <string name="settings_export_all">Könyvtár exportálása zipként</string>
     <string name="settings_export_all_kept_description">Ha minden be van kapcsolva, a fájlban a teljes könyvtárad benne van, kivéve a listákon kívül módosított hangnemeket, capókat és tempókat. Hagyd ki, amire más alkalmazásoknak nincs szükségük: maga a könyvtár nem változik.</string>
     <string name="settings_export_all_left_out_description">Ami ki van kapcsolva, az hiányzik a fájlból, így az nem a könyvtárad teljes másolata. Maga a könyvtár nem változik.</string>
-    <string name="settings_preferences">Preferenciák</string>
     <string name="settings_features">Funkciók</string>
     <string name="settings_group_performance">Előadás</string>
     <string name="settings_read_only_mode">Csak olvasás</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">Nevek</string>
     <string name="settings_instrument">Hangszer</string>
     <string name="settings_instrument_description">A kezedben lévő hangszer és a hangolása, amelyhez az ábrák, a tabulatúrák és a hangoló igazodnak</string>
-    <string name="read_only_mark">Csak olvasás bekapcsolva: Preferenciák megnyitása</string>
+    <string name="read_only_mark">Csak olvasás bekapcsolva: Beállítások megnyitása</string>
     <string name="settings_group_appearance">Megjelenés</string>
     <string name="settings_group_screens">Képernyők</string>
     <string name="settings_group_extras">Extrák</string>
@@ -1538,7 +1537,7 @@
     </plurals>
     <string name="song_layout_title">Hogyan jelenjenek meg a dalok?</string>
     <string name="song_layout_message">Válaszd ki, hogyan töltse ki egy dal a képernyőt, amíg játszod.</string>
-    <string name="song_preference_change_hint">Ez minden dalra érvényes. Bármikor módosíthatod a Preferenciákban, a Beállításokból vagy bármelyik dal menüjéből.</string>
+    <string name="song_preference_change_hint">Ez minden dalra érvényes. Bármikor módosíthatod a Beállításokban vagy bármelyik dal menüjéből.</string>
     <string name="song_layout_pages">Oldalak</string>
     <string name="song_layout_pages_description">Egyszerre a lehető legtöbb a dalból, oldalanként lapozott hasábokban</string>
     <string name="song_layout_continuous">Folyamatos</string>
@@ -2114,15 +2113,15 @@
     <string name="settings_sync_disconnect_move_hint">Ha ezt a könyvtárat másik szolgáltatásba viszed át, válaszd az „Áthelyezés másik szolgáltatásba” lehetőséget: az itt szinkronizáló többi eszközöd is értesítést kap, hogy váltson.</string>
     <string name="settings_sync_library_moved">%1$s: egy másik eszköz áthelyezte ezt a könyvtárat egy másik szinkronizáló szolgáltatásba. Ha vele együtt szeretnél szinkronizálni, itt válaszd le a fiókot, és csatlakoztasd azt a szolgáltatást.</string>
     <string name="settings_sync_library_moved_keep">Szinkronizálás folytatása itt</string>
-    <string name="preference_sync_title">Preferenciák szinkronizálása</string>
+    <string name="preference_sync_title">Beállításaid szinkronizálása</string>
     <string name="preference_sync_off">Funkciók, színek, dalok elrendezése és egyebek</string>
     <string name="preference_sync_on">Közös a többi eszközöddel</string>
     <string name="preference_sync_waiting">A döntésedre vár</string>
     <string name="preference_sync_switch">Szinkronizálás ezen az eszközön</string>
     <string name="preference_sync_description">Az alkalmazás beállításainak megosztása a többi eszközöddel. Te választod ki, mely beállításokat.</string>
-    <string name="preference_sync_question">Ennek az eszköznek a preferenciái eltérnek a közösektől: %1$s. Melyik legyen érvényes?</string>
-    <string name="preference_sync_use_shared">A közös preferenciák használata</string>
-    <string name="preference_sync_use_device">Ennek az eszköznek a preferenciái mindenhol</string>
+    <string name="preference_sync_question">Ennek az eszköznek a beállításai eltérnek a közösektől: %1$s. Melyik legyen érvényes?</string>
+    <string name="preference_sync_use_shared">A közös beállítások használata</string>
+    <string name="preference_sync_use_device">Ennek az eszköznek a beállításai mindenhol</string>
     <string name="preference_sync_footer">A szövegméret és a hangerő mindig az adott eszközön marad.</string>
     <string name="preference_sync_colors">Színek</string>
     <string name="preference_sync_colors_description">Témaszín, kiemelőszín, szépia és az alkalmazásikon</string>

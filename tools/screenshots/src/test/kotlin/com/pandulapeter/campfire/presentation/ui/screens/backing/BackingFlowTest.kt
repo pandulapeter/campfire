@@ -94,8 +94,8 @@ import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_features
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
@@ -350,7 +350,7 @@ internal class BackingFlowTest {
     fun `the menu’s Preferences open the sheet on the count-in and the mix`() = runAppTest {
         openBacking()
         tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.settings)) and hasClickAction() and hasAnyAncestor(isPopup()))
         val inSheet = hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_count_in)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText(pluralString(Res.plurals.backing_count_in_bars, 2)) and hasClickAction() and inSheet).performScrollTo().assertExists()

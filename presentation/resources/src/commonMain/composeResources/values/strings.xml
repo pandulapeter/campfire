@@ -594,7 +594,6 @@
     <string name="settings_export_all">Export library as zip</string>
     <string name="settings_export_all_kept_description">With everything on, the file holds your whole library, except the keys, capos, and tempos you adjusted outside setlists. Leave out what other apps do not need: the library itself does not change.</string>
     <string name="settings_export_all_left_out_description">What is switched off is missing from the file, so it is not a full copy of your library. The library itself does not change.</string>
-    <string name="settings_preferences">Preferences</string>
     <string name="settings_features">Features</string>
     <string name="settings_group_performance">On stage</string>
     <string name="settings_read_only_mode">Read only</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">Names</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">The instrument in your hands and its tuning, which the diagrams, the tabs, and the tuner follow</string>
-    <string name="read_only_mark">Read only is on: open Preferences</string>
+    <string name="read_only_mark">Read only is on: open Settings</string>
     <string name="settings_group_appearance">Appearance</string>
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_extras">Extras</string>
@@ -1549,7 +1548,7 @@
     </plurals>
     <string name="song_layout_title">How should songs be laid out?</string>
     <string name="song_layout_message">Choose how a song fills the screen while you play it.</string>
-    <string name="song_preference_change_hint">This applies to every song. You can change it any time in Preferences, from Settings or any song\'s menu.</string>
+    <string name="song_preference_change_hint">This applies to every song. You can change it any time in Settings or from any song\'s menu.</string>
     <string name="song_layout_pages">Pages</string>
     <string name="song_layout_pages_description">As much of the song as fits on the screen, in columns turned a page at a time</string>
     <string name="song_layout_continuous">Continuous</string>
@@ -2125,14 +2124,14 @@
     <string name="settings_sync_disconnect_move_hint">If you are switching this library to another service, choose Move to another service: your other devices still syncing here are told to switch too.</string>
     <string name="settings_sync_library_moved">Another device moved this library to a different sync service on %1$s. To keep syncing with it, disconnect here and connect that service.</string>
     <string name="settings_sync_library_moved_keep">Keep syncing here</string>
-    <string name="preference_sync_title">Sync preferences</string>
+    <string name="preference_sync_title">Sync your settings</string>
     <string name="preference_sync_off">Features, colors, song layout, and more</string>
     <string name="preference_sync_on">Shared with your other devices</string>
     <string name="preference_sync_waiting">Waiting for your choice</string>
     <string name="preference_sync_switch">Sync on this device</string>
     <string name="preference_sync_description">Share the app\'s settings with your other devices. You choose which settings.</string>
-    <string name="preference_sync_question">These differ between this device and the shared preferences: %1$s. Which should be used?</string>
-    <string name="preference_sync_use_shared">Use the shared preferences</string>
+    <string name="preference_sync_question">These differ between this device and the shared settings: %1$s. Which should be used?</string>
+    <string name="preference_sync_use_shared">Use the shared settings</string>
     <string name="preference_sync_use_device">Use this device\'s everywhere</string>
     <string name="preference_sync_footer">Text size and volume always stay on each device.</string>
     <string name="preference_sync_colors">Colors</string>

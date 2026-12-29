@@ -594,7 +594,6 @@
     <string name="settings_export_all">Εξαγωγή βιβλιοθήκης ως zip</string>
     <string name="settings_export_all_kept_description">Με όλα ενεργά, το αρχείο περιέχει όλη τη βιβλιοθήκη σου, εκτός από τους τόνους, τα καπό και τα τέμπο που προσάρμοσες εκτός setlist. Άφησε έξω όσα δεν χρειάζονται άλλες εφαρμογές: η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
     <string name="settings_export_all_left_out_description">Ό,τι είναι απενεργοποιημένο λείπει από το αρχείο, άρα δεν είναι πλήρες αντίγραφο της βιβλιοθήκης σου. Η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
-    <string name="settings_preferences">Προτιμήσεις</string>
     <string name="settings_features">Λειτουργίες</string>
     <string name="settings_group_performance">Στη σκηνή</string>
     <string name="settings_read_only_mode">Μόνο για ανάγνωση</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">Ονόματα</string>
     <string name="settings_instrument">Όργανο</string>
     <string name="settings_instrument_description">Το όργανο που κρατάς και το κούρδισμά του, που ακολουθούν τα διαγράμματα, οι ταμπλατούρες και το κουρδιστήρι</string>
-    <string name="read_only_mark">Μόνο για ανάγνωση: άνοιγμα προτιμήσεων</string>
+    <string name="read_only_mark">Μόνο για ανάγνωση: άνοιγμα ρυθμίσεων</string>
     <string name="settings_group_appearance">Εμφάνιση</string>
     <string name="settings_group_screens">Οθόνες</string>
     <string name="settings_group_extras">Πρόσθετα</string>
@@ -1539,7 +1538,7 @@
     </plurals>
     <string name="song_layout_title">Ποια διάταξη θέλεις για τα τραγούδια;</string>
     <string name="song_layout_message">Επίλεξε πώς θα γεμίζει την οθόνη ένα τραγούδι όσο το παίζεις.</string>
-    <string name="song_preference_change_hint">Ισχύει για όλα τα τραγούδια. Μπορείς να το αλλάξεις όποτε θέλεις στις Προτιμήσεις, από τις Ρυθμίσεις ή από το μενού κάθε τραγουδιού.</string>
+    <string name="song_preference_change_hint">Ισχύει για όλα τα τραγούδια. Μπορείς να το αλλάξεις όποτε θέλεις στις Ρυθμίσεις ή από το μενού κάθε τραγουδιού.</string>
     <string name="song_layout_pages">Σελίδες</string>
     <string name="song_layout_pages_description">Όσο περισσότερο τραγούδι χωράει στην οθόνη, σε στήλες που γυρίζουν μία σελίδα τη φορά</string>
     <string name="song_layout_continuous">Συνεχής</string>
@@ -2115,14 +2114,14 @@
     <string name="settings_sync_disconnect_move_hint">Αν μεταφέρεις αυτή τη βιβλιοθήκη σε άλλη υπηρεσία, επίλεξε «Μεταφορά σε άλλη υπηρεσία»: οι άλλες συσκευές σου που συγχρονίζονται ακόμη εδώ θα ενημερωθούν να αλλάξουν κι αυτές.</string>
     <string name="settings_sync_library_moved">Μια άλλη συσκευή μετέφερε αυτή τη βιβλιοθήκη σε άλλη υπηρεσία συγχρονισμού στις %1$s. Για να συνεχίσεις τον συγχρονισμό μαζί της, αποσυνδέσου εδώ και σύνδεσε εκείνη την υπηρεσία.</string>
     <string name="settings_sync_library_moved_keep">Συνέχιση συγχρονισμού εδώ</string>
-    <string name="preference_sync_title">Συγχρονισμός προτιμήσεων</string>
+    <string name="preference_sync_title">Συγχρονισμός των ρυθμίσεών σου</string>
     <string name="preference_sync_off">Λειτουργίες, χρώματα, διάταξη τραγουδιών και άλλα</string>
     <string name="preference_sync_on">Κοινές με τις άλλες συσκευές σου</string>
     <string name="preference_sync_waiting">Αναμονή για την επιλογή σου</string>
     <string name="preference_sync_switch">Συγχρονισμός σε αυτή τη συσκευή</string>
     <string name="preference_sync_description">Μοιράσου τις ρυθμίσεις της εφαρμογής με τις άλλες συσκευές σου. Εσύ επιλέγεις ποιες ρυθμίσεις.</string>
-    <string name="preference_sync_question">Αυτές διαφέρουν ανάμεσα σε αυτή τη συσκευή και τις κοινές προτιμήσεις: %1$s. Ποιες να χρησιμοποιηθούν;</string>
-    <string name="preference_sync_use_shared">Χρήση των κοινών προτιμήσεων</string>
+    <string name="preference_sync_question">Αυτές διαφέρουν ανάμεσα σε αυτή τη συσκευή και τις κοινές ρυθμίσεις: %1$s. Ποιες να χρησιμοποιηθούν;</string>
+    <string name="preference_sync_use_shared">Χρήση των κοινών ρυθμίσεων</string>
     <string name="preference_sync_use_device">Χρήση αυτών της συσκευής παντού</string>
     <string name="preference_sync_footer">Το μέγεθος κειμένου και η ένταση ρυθμίζονται πάντα χωριστά σε κάθε συσκευή.</string>
     <string name="preference_sync_colors">Χρώματα</string>

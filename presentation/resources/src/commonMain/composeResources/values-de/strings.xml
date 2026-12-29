@@ -594,7 +594,6 @@
     <string name="settings_export_all">Bibliothek als Zip exportieren</string>
     <string name="settings_export_all_kept_description">Ist alles eingeschaltet, enthält die Datei deine ganze Bibliothek, außer den Tonarten, Capos und Tempos, die du außerhalb von Setlists angepasst hast. Lass weg, was andere Apps nicht brauchen: Die Bibliothek selbst ändert sich nicht.</string>
     <string name="settings_export_all_left_out_description">Was ausgeschaltet ist, fehlt in der Datei, sie ist also keine vollständige Kopie deiner Bibliothek. Die Bibliothek selbst ändert sich nicht.</string>
-    <string name="settings_preferences">Präferenzen</string>
     <string name="settings_features">Funktionen</string>
     <string name="settings_group_performance">Auftritt</string>
     <string name="settings_read_only_mode">Nur lesen</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Das Instrument in deinen Händen und seine Stimmung, nach denen sich die Diagramme, die Tabs und das Stimmgerät richten</string>
-    <string name="read_only_mark">„Nur lesen“ ist an: Präferenzen öffnen</string>
+    <string name="read_only_mark">„Nur lesen“ ist an: Einstellungen öffnen</string>
     <string name="settings_group_appearance">Darstellung</string>
     <string name="settings_group_screens">Bildschirme</string>
     <string name="settings_group_extras">Extras</string>
@@ -1539,7 +1538,7 @@
     </plurals>
     <string name="song_layout_title">Wie sollen Songs dargestellt werden?</string>
     <string name="song_layout_message">Wähle, wie ein Song den Bildschirm füllt, während du ihn spielst.</string>
-    <string name="song_preference_change_hint">Das gilt für jeden Song. Du kannst es jederzeit in den Präferenzen ändern, über die Einstellungen oder das Menü eines beliebigen Songs.</string>
+    <string name="song_preference_change_hint">Das gilt für jeden Song. Du kannst es jederzeit in den Einstellungen oder über das Menü eines beliebigen Songs ändern.</string>
     <string name="song_layout_pages">Seiten</string>
     <string name="song_layout_pages_description">So viel vom Song wie möglich auf einmal auf dem Bildschirm, in Spalten, Seite für Seite umgeblättert</string>
     <string name="song_layout_continuous">Fortlaufend</string>
@@ -2115,14 +2114,14 @@
     <string name="settings_sync_disconnect_move_hint">Wenn du mit dieser Bibliothek zu einem anderen Dienst umziehst, wähle „Zu einem anderen Dienst umziehen“: Deine anderen Geräte, die hier noch synchronisieren, werden gebeten, ebenfalls zu wechseln.</string>
     <string name="settings_sync_library_moved">Ein anderes Gerät hat diese Bibliothek am %1$s zu einem anderen Sync-Dienst verschoben. Um weiter mit ihm zu synchronisieren, trenne die Verbindung hier und verbinde diesen Dienst.</string>
     <string name="settings_sync_library_moved_keep">Hier weiter synchronisieren</string>
-    <string name="preference_sync_title">Präferenzen synchronisieren</string>
+    <string name="preference_sync_title">Deine Einstellungen synchronisieren</string>
     <string name="preference_sync_off">Funktionen, Farben, Song-Layout und mehr</string>
     <string name="preference_sync_on">Mit deinen anderen Geräten geteilt</string>
     <string name="preference_sync_waiting">Wartet auf deine Entscheidung</string>
     <string name="preference_sync_switch">Auf diesem Gerät synchronisieren</string>
     <string name="preference_sync_description">Teile die Einstellungen der App mit deinen anderen Geräten. Welche Einstellungen das sind, wählst du aus.</string>
-    <string name="preference_sync_question">Hier unterscheiden sich dieses Gerät und die geteilten Präferenzen: %1$s. Welche sollen gelten?</string>
-    <string name="preference_sync_use_shared">Geteilte Präferenzen verwenden</string>
+    <string name="preference_sync_question">Hier unterscheiden sich dieses Gerät und die geteilten Einstellungen: %1$s. Welche sollen gelten?</string>
+    <string name="preference_sync_use_shared">Geteilte Einstellungen verwenden</string>
     <string name="preference_sync_use_device">Die dieses Geräts überall verwenden</string>
     <string name="preference_sync_footer">Textgröße und Lautstärke bleiben immer auf dem jeweiligen Gerät.</string>
     <string name="preference_sync_colors">Farben</string>

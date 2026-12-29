@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -59,7 +59,7 @@ fun PreferencesSheet(
     val pages = preferencesPages(context = dialog.context, userPreferences = userPreferences, isAudienceScreenSupported = audienceTargets != null)
     var selectedPage by rememberSaveable { mutableStateOf(dialog.page) }
     CampfireBottomSheet(
-        title = stringResource(Res.string.settings_preferences),
+        title = stringResource(Res.string.settings),
         onDismiss = { dialogHost.dismissSheet(dialog) },
     ) { contentPadding ->
         // One per page, so that a page picked opens where it was left (at its top the first time), as Settings' pages do.

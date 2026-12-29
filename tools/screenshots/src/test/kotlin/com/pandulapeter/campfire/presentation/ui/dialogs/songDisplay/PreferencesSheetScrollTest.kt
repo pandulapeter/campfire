@@ -20,11 +20,11 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_capo_keeps_key
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_instrument
 import com.pandulapeter.campfire.presentation.resources.settings_group_performance
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openChordsPreferences
@@ -40,7 +40,7 @@ internal class PreferencesSheetScrollTest {
     fun `each page of the preferences sheet keeps its own scroll position`() = runAppTest(window = TestWindow.PHONE) {
         openSong()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
         openChordsPreferences()
         onNode(hasText(string(Res.string.settings_capo_keeps_key))).performScrollTo()
         waitForIdle()

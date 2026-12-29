@@ -594,7 +594,6 @@
     <string name="settings_export_all">Esporta la libreria come zip</string>
     <string name="settings_export_all_kept_description">Con tutto attivato, il file contiene tutta la tua libreria, tranne le tonalità, i capotasti e i tempi regolati fuori dalle scalette. Lascia fuori ciò che non serve alle altre app: la libreria stessa non cambia.</string>
     <string name="settings_export_all_left_out_description">Ciò che è disattivato manca dal file, che quindi non è una copia completa della tua libreria. La libreria stessa non cambia.</string>
-    <string name="settings_preferences">Preferenze</string>
     <string name="settings_features">Funzionalità</string>
     <string name="settings_group_performance">Sul palco</string>
     <string name="settings_read_only_mode">Sola lettura</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">Nomi</string>
     <string name="settings_instrument">Strumento</string>
     <string name="settings_instrument_description">Lo strumento che hai in mano e la sua accordatura, su cui si basano i diagrammi, le intavolature e l\'accordatore</string>
-    <string name="read_only_mark">Sola lettura attiva: apri Preferenze</string>
+    <string name="read_only_mark">Sola lettura attiva: apri Impostazioni</string>
     <string name="settings_group_appearance">Aspetto</string>
     <string name="settings_group_screens">Schermate</string>
     <string name="settings_group_extras">Extra</string>
@@ -1539,7 +1538,7 @@
     </plurals>
     <string name="song_layout_title">Come vuoi vedere le canzoni?</string>
     <string name="song_layout_message">Scegli come una canzone riempie lo schermo mentre la suoni.</string>
-    <string name="song_preference_change_hint">Vale per tutte le canzoni. Puoi cambiarlo quando vuoi nelle Preferenze, dalle Impostazioni o dal menu di qualsiasi canzone.</string>
+    <string name="song_preference_change_hint">Vale per tutte le canzoni. Puoi cambiarlo quando vuoi nelle Impostazioni o dal menu di qualsiasi canzone.</string>
     <string name="song_layout_pages">Pagine</string>
     <string name="song_layout_pages_description">Quanta più canzone possibile sullo schermo, in colonne sfogliate una pagina alla volta</string>
     <string name="song_layout_continuous">Continuo</string>
@@ -2115,14 +2114,14 @@
     <string name="settings_sync_disconnect_move_hint">Se stai spostando questa libreria su un altro servizio, scegli «Sposta su un altro servizio»: gli altri tuoi dispositivi ancora sincronizzati qui verranno avvisati di passare anche loro.</string>
     <string name="settings_sync_library_moved">Un altro dispositivo ha spostato questa libreria su un altro servizio di sincronizzazione in data %1$s. Per continuare a sincronizzare con esso, disconnettiti qui e connetti quel servizio.</string>
     <string name="settings_sync_library_moved_keep">Continua a sincronizzare qui</string>
-    <string name="preference_sync_title">Sincronizza le preferenze</string>
+    <string name="preference_sync_title">Sincronizza le tue impostazioni</string>
     <string name="preference_sync_off">Funzionalità, colori, layout delle canzoni e altro</string>
     <string name="preference_sync_on">Condivise con gli altri tuoi dispositivi</string>
     <string name="preference_sync_waiting">In attesa della tua scelta</string>
     <string name="preference_sync_switch">Sincronizza su questo dispositivo</string>
     <string name="preference_sync_description">Condividi le impostazioni dell’app con gli altri tuoi dispositivi. Scegli tu quali impostazioni.</string>
-    <string name="preference_sync_question">Queste impostazioni sono diverse tra questo dispositivo e le preferenze condivise: %1$s. Quali vuoi usare?</string>
-    <string name="preference_sync_use_shared">Usa le preferenze condivise</string>
+    <string name="preference_sync_question">Queste impostazioni sono diverse tra questo dispositivo e quelle condivise: %1$s. Quali vuoi usare?</string>
+    <string name="preference_sync_use_shared">Usa le impostazioni condivise</string>
     <string name="preference_sync_use_device">Usa quelle di questo dispositivo ovunque</string>
     <string name="preference_sync_footer">La dimensione del testo e il volume non vengono mai condivisi: ogni dispositivo mantiene i propri.</string>
     <string name="preference_sync_colors">Colori</string>

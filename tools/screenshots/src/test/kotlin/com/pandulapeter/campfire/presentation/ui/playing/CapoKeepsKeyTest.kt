@@ -20,9 +20,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_capo_keeps_key
 import com.pandulapeter.campfire.presentation.resources.settings_chord_names_sounding
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_reset
@@ -72,7 +72,7 @@ internal class CapoKeepsKeyTest {
     /** Switches the setting or picks the choice named [label] on the song's Preferences sheet's Chords page, and closes it. */
     private fun AppTestScope.changePreference(label: StringResource) {
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
         openChordsPreferences()
         onNode(hasText(string(label))).performScrollTo()
         tap(hasText(string(label)))

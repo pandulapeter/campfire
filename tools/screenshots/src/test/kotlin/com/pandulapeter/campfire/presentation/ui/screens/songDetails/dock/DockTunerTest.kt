@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_other
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
@@ -210,7 +210,7 @@ internal class DockTunerTest {
         openSong()
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        assertMenuOrder(Res.string.settings_preferences, Res.string.song_details_fullscreen, Res.string.song_details_draw, Res.string.tuner, Res.string.song_details_song_info)
+        assertMenuOrder(Res.string.settings, Res.string.song_details_fullscreen, Res.string.song_details_draw, Res.string.tuner, Res.string.song_details_song_info)
     }
 
     @Test
@@ -218,7 +218,7 @@ internal class DockTunerTest {
         openSong()
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        assertMenuOrder(Res.string.settings_preferences, Res.string.song_details_fullscreen, Res.string.song_details_draw, Res.string.song_details_song_info)
+        assertMenuOrder(Res.string.settings, Res.string.song_details_fullscreen, Res.string.song_details_draw, Res.string.song_details_song_info)
     }
 
     @Test
@@ -228,7 +228,7 @@ internal class DockTunerTest {
         openSong()
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        assertMenuOrder(Res.string.settings_preferences, Res.string.song_details_fullscreen, Res.string.tuner, Res.string.song_details_song_info)
+        assertMenuOrder(Res.string.settings, Res.string.song_details_fullscreen, Res.string.tuner, Res.string.song_details_song_info)
     }
 
     private fun AppTestScope.isTunerListening() = viewModel.tunerController.tunerState.value.listening is TunerListening.Hearing

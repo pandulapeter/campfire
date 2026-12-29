@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_open_in_new
 import com.pandulapeter.campfire.presentation.resources.ic_prettify
 import com.pandulapeter.campfire.presentation.resources.ic_search
 import com.pandulapeter.campfire.presentation.resources.ic_tune
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
@@ -93,7 +93,7 @@ internal fun EditorMenu(
             onClick = onOpenChordProReference,
         ),
         ActionsMenuItem(
-            title = stringResource(Res.string.settings_preferences),
+            title = stringResource(Res.string.settings),
             icon = painterResource(Res.drawable.ic_tune),
             isAlwaysInMenu = true,
             onClick = onOpenPreferences,

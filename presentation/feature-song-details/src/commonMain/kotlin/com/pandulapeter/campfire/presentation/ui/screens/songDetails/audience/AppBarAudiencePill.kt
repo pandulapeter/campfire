@@ -50,7 +50,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
@@ -105,7 +105,7 @@ internal fun AppBarAudiencePill(
                     )
                 }
                 CampfireMenuItem(
-                    text = stringResource(Res.string.settings_preferences),
+                    text = stringResource(Res.string.settings),
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = null) },
                     onClick = { select(onPreferencesClicked) },
                 )

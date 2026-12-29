@@ -594,7 +594,6 @@
     <string name="settings_export_all">خروجی کتابخانه به‌صورت zip</string>
     <string name="settings_export_all_kept_description">وقتی همه روشن باشند، فایل همهٔ کتابخانهٔ شما را در بر دارد، جز گام‌ها، کاپوها و تمپوهایی که بیرون از فهرست‌های اجرا تنظیم کرده‌اید. آنچه را برنامه‌های دیگر لازم ندارند کنار بگذارید: خود کتابخانه تغییر نمی‌کند.</string>
     <string name="settings_export_all_left_out_description">آنچه خاموش است در فایل نیست، پس فایل رونوشت کامل کتابخانهٔ شما نیست. خود کتابخانه تغییر نمی‌کند.</string>
-    <string name="settings_preferences">ترجیحات</string>
     <string name="settings_features">قابلیت‌ها</string>
     <string name="settings_group_performance">روی صحنه</string>
     <string name="settings_read_only_mode">فقط خواندنی</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">نام‌ها</string>
     <string name="settings_instrument">ساز</string>
     <string name="settings_instrument_description">سازی که در دست دارید و کوکش، که نمودارها، تبلچرها و تیونر از آن پیروی می‌کنند</string>
-    <string name="read_only_mark">حالت فقط خواندنی روشن است: باز کردن ترجیحات</string>
+    <string name="read_only_mark">حالت فقط خواندنی روشن است: باز کردن تنظیمات</string>
     <string name="settings_group_appearance">ظاهر</string>
     <string name="settings_group_screens">صفحه‌ها</string>
     <string name="settings_group_extras">افزوده‌ها</string>
@@ -1549,7 +1548,7 @@
     </plurals>
     <string name="song_layout_title">آهنگ‌ها چگونه چیده شوند؟</string>
     <string name="song_layout_message">انتخاب کنید آهنگ هنگام نواختن چگونه صفحه را پر کند.</string>
-    <string name="song_preference_change_hint">این برای همهٔ آهنگ‌ها اعمال می‌شود. هر وقت بخواهید می‌توانید آن را در ترجیحات، از تنظیمات یا منوی هر آهنگ، تغییر دهید.</string>
+    <string name="song_preference_change_hint">این برای همهٔ آهنگ‌ها اعمال می‌شود. هر وقت بخواهید می‌توانید آن را در تنظیمات یا از منوی هر آهنگ تغییر دهید.</string>
     <string name="song_layout_pages">صفحه‌ها</string>
     <string name="song_layout_pages_description">بیشترین بخش آهنگ یک‌جا روی صفحه، در ستون‌هایی که صفحه به صفحه ورق می‌خورند</string>
     <string name="song_layout_continuous">پیوسته</string>
@@ -2125,15 +2124,15 @@
     <string name="settings_sync_disconnect_move_hint">اگر این کتابخانه را به سرویس دیگری می‌برید، «انتقال به سرویس دیگر» را انتخاب کنید: به دستگاه‌های دیگرتان که هنوز اینجا همگام می‌شوند هم گفته می‌شود که جابه‌جا شوند.</string>
     <string name="settings_sync_library_moved">دستگاه دیگری در %1$s این کتابخانه را به سرویس همگام‌سازی دیگری برد. برای ادامهٔ همگام‌سازی با آن، اینجا قطع اتصال کنید و آن سرویس را متصل کنید.</string>
     <string name="settings_sync_library_moved_keep">ادامهٔ همگام‌سازی اینجا</string>
-    <string name="preference_sync_title">همگام‌سازی ترجیحات</string>
+    <string name="preference_sync_title">همگام‌سازی تنظیمات شما</string>
     <string name="preference_sync_off">قابلیت‌ها، رنگ‌ها، چیدمان آهنگ‌ها و موارد دیگر</string>
     <string name="preference_sync_on">مشترک با دستگاه‌های دیگر شما</string>
     <string name="preference_sync_waiting">در انتظار انتخاب شما</string>
     <string name="preference_sync_switch">همگام‌سازی در این دستگاه</string>
     <string name="preference_sync_description">تنظیمات برنامه را با دستگاه‌های دیگرتان به اشتراک بگذارید. شما انتخاب می‌کنید کدام تنظیمات.</string>
-    <string name="preference_sync_question">این موارد در این دستگاه با ترجیحات مشترک تفاوت دارند: %1$s. کدام استفاده شود؟</string>
-    <string name="preference_sync_use_shared">استفاده از ترجیحات مشترک</string>
-    <string name="preference_sync_use_device">استفاده از ترجیحات این دستگاه در همه‌جا</string>
+    <string name="preference_sync_question">این موارد در این دستگاه با تنظیمات مشترک تفاوت دارند: %1$s. کدام استفاده شود؟</string>
+    <string name="preference_sync_use_shared">استفاده از تنظیمات مشترک</string>
+    <string name="preference_sync_use_device">استفاده از تنظیمات این دستگاه در همه‌جا</string>
     <string name="preference_sync_footer">اندازهٔ متن و بلندی صدا همیشه در هر دستگاه جدا می‌ماند.</string>
     <string name="preference_sync_colors">رنگ‌ها</string>
     <string name="preference_sync_colors_description">رنگ پوسته، رنگ تأکیدی، سپیا و نماد برنامه</string>

@@ -25,9 +25,9 @@ import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.scales
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_everything_off
 import com.pandulapeter.campfire.presentation.resources.settings_features
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -82,7 +82,7 @@ internal class FeaturesOffFlowTest {
         openSong()
         awaitChordLines(present = true)
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
         tap(hasText(string(Res.string.settings_show_chords)) and isToggleable())
         // Stored inverted: the switch shows chords, the preference keeps lyrics only.
         waitForLibrary { stored("isLyricsOnlyModeEnabled") == true }

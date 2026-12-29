@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_mix_band
 import com.pandulapeter.campfire.presentation.resources.backing_mix_song
 import com.pandulapeter.campfire.presentation.resources.backing_tabs
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch_increase
@@ -98,7 +98,7 @@ internal class BackingPageTest {
 
         openBacking()
         tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.settings)) and hasClickAction() and hasAnyAncestor(isPopup()))
         val inSheet = hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = SHEET_TIMEOUT_MILLIS) { onAllNodes(band and inSheet).fetchSemanticsNodes().isNotEmpty() }
         onNode(song and inSheet).assertDoesNotExist()
@@ -109,7 +109,7 @@ internal class BackingPageTest {
     fun `the Preferences sheet of a song mixes the song’s own parts beside the band`() = runAppTest {
         openSong()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
         tap(hasContentDescription(string(Res.string.backing)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
         val inSheet = hasAnyAncestor(isDialog())
         onNode(hasText(string(Res.string.backing_mix_band)) and inSheet).performScrollTo().assertExists()

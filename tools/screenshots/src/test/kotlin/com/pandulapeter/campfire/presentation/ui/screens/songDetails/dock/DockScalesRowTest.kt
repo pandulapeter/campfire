@@ -27,7 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestions
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.unclippedBounds
@@ -91,7 +91,7 @@ internal class DockScalesRowTest {
         openSong()
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
         val switch = hasText(string(Res.string.settings_scale_suggestions))
         onNode(switch).performScrollTo()
         waitForIdle()

@@ -644,7 +644,6 @@
     <string name="settings_export_all">Exportovať knižnicu ako zip</string>
     <string name="settings_export_all_kept_description">Keď je zapnuté všetko, súbor obsahuje celú tvoju knižnicu okrem tónin, kapodastrov a temp upravených mimo setlistov. Vynechaj, čo iné aplikácie nepotrebujú: samotná knižnica sa nezmení.</string>
     <string name="settings_export_all_left_out_description">Čo je vypnuté, v súbore chýba, takže to nie je úplná kópia tvojej knižnice. Samotná knižnica sa nezmení.</string>
-    <string name="settings_preferences">Predvoľby</string>
     <string name="settings_features">Funkcie</string>
     <string name="settings_group_performance">Na pódiu</string>
     <string name="settings_read_only_mode">Len na čítanie</string>
@@ -721,7 +720,7 @@
     <string name="settings_group_chord_names">Názvy</string>
     <string name="settings_instrument">Nástroj</string>
     <string name="settings_instrument_description">Nástroj, na ktorý hráš, a jeho ladenie, ktorými sa riadia diagramy, tabulatúry a ladička</string>
-    <string name="read_only_mark">Režim len na čítanie: otvoriť Predvoľby</string>
+    <string name="read_only_mark">Režim len na čítanie: otvoriť Nastavenia</string>
     <string name="settings_group_appearance">Vzhľad</string>
     <string name="settings_group_screens">Obrazovky</string>
     <string name="settings_group_extras">Doplnky</string>
@@ -1599,7 +1598,7 @@
     </plurals>
     <string name="song_layout_title">Ako majú byť piesne rozložené?</string>
     <string name="song_layout_message">Vyber, ako má pieseň vyplniť obrazovku, keď hráš.</string>
-    <string name="song_preference_change_hint">Platí to pre všetky piesne. Zmeniť to môžeš kedykoľvek v Predvoľbách, z Nastavení alebo z ponuky ktorejkoľvek piesne.</string>
+    <string name="song_preference_change_hint">Platí to pre všetky piesne. Zmeniť to môžeš kedykoľvek v Nastaveniach alebo z ponuky ktorejkoľvek piesne.</string>
     <string name="song_layout_pages">Strany</string>
     <string name="song_layout_pages_description">Čo najviac z piesne naraz na obrazovke, v stĺpcoch, ktorými sa listuje po stranách</string>
     <string name="song_layout_continuous">Plynulé</string>
@@ -2190,15 +2189,15 @@
     <string name="settings_sync_disconnect_move_hint">Ak túto knižnicu presúvaš do inej služby, zvoľ Presunúť do inej služby: ostatné zariadenia, ktoré sa tu ešte synchronizujú, dostanú správu, aby prešli tiež.</string>
     <string name="settings_sync_library_moved">Iné zariadenie presunulo túto knižnicu do inej synchronizačnej služby dňa %1$s. Ak s ním chceš ďalej synchronizovať, odpoj sa tu a pripoj tamtú službu.</string>
     <string name="settings_sync_library_moved_keep">Synchronizovať ďalej tu</string>
-    <string name="preference_sync_title">Synchronizovať predvoľby</string>
+    <string name="preference_sync_title">Synchronizovať svoje nastavenia</string>
     <string name="preference_sync_off">Funkcie, farby, rozloženie piesní a ďalšie</string>
     <string name="preference_sync_on">Spoločné s ostatnými zariadeniami</string>
     <string name="preference_sync_waiting">Čaká na tvoje rozhodnutie</string>
     <string name="preference_sync_switch">Synchronizovať v tomto zariadení</string>
     <string name="preference_sync_description">Zdieľaj nastavenia aplikácie s ostatnými zariadeniami. Vyberieš si, ktoré nastavenia to budú.</string>
-    <string name="preference_sync_question">Tieto nastavenia sa v tomto zariadení líšia od spoločných predvolieb: %1$s. Ktoré sa majú použiť?</string>
-    <string name="preference_sync_use_shared">Použiť spoločné predvoľby</string>
-    <string name="preference_sync_use_device">Použiť všade predvoľby tohto zariadenia</string>
+    <string name="preference_sync_question">Tieto nastavenia sa v tomto zariadení líšia od spoločných: %1$s. Ktoré sa majú použiť?</string>
+    <string name="preference_sync_use_shared">Použiť spoločné nastavenia</string>
+    <string name="preference_sync_use_device">Použiť všade nastavenia tohto zariadenia</string>
     <string name="preference_sync_footer">Veľkosť textu a hlasitosť si každé zariadenie vždy drží zvlášť.</string>
     <string name="preference_sync_colors">Farby</string>
     <string name="preference_sync_colors_description">Farba motívu, farba zvýraznenia, sépia a ikona aplikácie</string>

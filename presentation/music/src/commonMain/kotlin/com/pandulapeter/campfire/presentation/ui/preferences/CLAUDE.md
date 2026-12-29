@@ -16,6 +16,9 @@ identically as a Settings category of its own name and as a page of the Preferen
 Metronome page is `ui/metronome`'s `MetronomePlaybackSection`, also the Metronome screen's second section, and the
 Backing page `ui/backing`'s `BackingSection`).
 
+**What the user reads is "Settings" everywhere** (the owner's), the sheet's title and the ways into it too, in every
+language: "Preferences" is the code's name for these pages alone, never a second word beside Settings in a string.
+
 ## Layout
 
 - The pages are picked by a connected button group (`PreferencesPageButtons`), as the tools are switched: an icon each,

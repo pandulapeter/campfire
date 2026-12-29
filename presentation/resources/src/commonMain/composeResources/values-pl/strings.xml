@@ -638,7 +638,6 @@
     <string name="settings_export_all">Eksportuj bibliotekę jako zip</string>
     <string name="settings_export_all_kept_description">Gdy wszystko jest włączone, plik zawiera całą twoją bibliotekę oprócz tonacji, kapodastrów i temp zmienionych poza setlistami. Pomiń to, czego inne aplikacje nie potrzebują: sama biblioteka się nie zmieni.</string>
     <string name="settings_export_all_left_out_description">Tego, co wyłączone, nie ma w pliku, więc nie jest on pełną kopią twojej biblioteki. Sama biblioteka się nie zmieni.</string>
-    <string name="settings_preferences">Preferencje</string>
     <string name="settings_features">Funkcje</string>
     <string name="settings_group_performance">Występ</string>
     <string name="settings_read_only_mode">Tylko do odczytu</string>
@@ -715,7 +714,7 @@
     <string name="settings_group_chord_names">Nazwy</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Instrument, na którym grasz, i jego strój, do których dostosowują się diagramy, tabulatury i tuner</string>
-    <string name="read_only_mark">Tryb tylko do odczytu: otwórz Preferencje</string>
+    <string name="read_only_mark">Tryb tylko do odczytu: otwórz Ustawienia</string>
     <string name="settings_group_appearance">Wygląd</string>
     <string name="settings_group_screens">Ekrany</string>
     <string name="settings_group_extras">Dodatki</string>
@@ -1593,7 +1592,7 @@
     </plurals>
     <string name="song_layout_title">Jaki układ piosenek wybierasz?</string>
     <string name="song_layout_message">Wybierz, jak piosenka ma wypełniać ekran podczas grania.</string>
-    <string name="song_preference_change_hint">Dotyczy to każdej piosenki. Możesz to zmienić w każdej chwili w Preferencjach, otwieranych z Ustawień lub z menu dowolnej piosenki.</string>
+    <string name="song_preference_change_hint">Dotyczy to każdej piosenki. Możesz to zmienić w każdej chwili w Ustawieniach lub z menu dowolnej piosenki.</string>
     <string name="song_layout_pages">Strony</string>
     <string name="song_layout_pages_description">Jak najwięcej piosenki naraz na ekranie, w kolumnach przewracanych stronami</string>
     <string name="song_layout_continuous">Ciągły</string>
@@ -2180,14 +2179,14 @@
     <string name="settings_sync_disconnect_move_hint">Jeśli przenosisz tę bibliotekę do innej usługi, wybierz „Przenieś do innej usługi”: twoje pozostałe urządzenia, które nadal synchronizują się tutaj, dostaną informację, żeby też się przenieść.</string>
     <string name="settings_sync_library_moved">Inne urządzenie przeniosło tę bibliotekę do innej usługi synchronizacji dnia %1$s. Aby dalej się z nim synchronizować, odłącz tutaj konto i połącz się z tamtą usługą.</string>
     <string name="settings_sync_library_moved_keep">Synchronizuj dalej tutaj</string>
-    <string name="preference_sync_title">Synchronizuj preferencje</string>
+    <string name="preference_sync_title">Synchronizuj swoje ustawienia</string>
     <string name="preference_sync_off">Funkcje, kolory, układ piosenek i inne</string>
     <string name="preference_sync_on">Wspólne z pozostałymi urządzeniami</string>
     <string name="preference_sync_waiting">Czeka na twój wybór</string>
     <string name="preference_sync_switch">Synchronizuj na tym urządzeniu</string>
     <string name="preference_sync_description">Udostępnij ustawienia aplikacji pozostałym urządzeniom. Wybierasz, które ustawienia.</string>
-    <string name="preference_sync_question">Te ustawienia różnią się na tym urządzeniu i we wspólnych preferencjach: %1$s. Których użyć?</string>
-    <string name="preference_sync_use_shared">Użyj wspólnych preferencji</string>
+    <string name="preference_sync_question">Te ustawienia różnią się na tym urządzeniu od wspólnych: %1$s. Których użyć?</string>
+    <string name="preference_sync_use_shared">Użyj wspólnych ustawień</string>
     <string name="preference_sync_use_device">Użyj wszędzie tych z tego urządzenia</string>
     <string name="preference_sync_footer">Rozmiar tekstu i głośność zawsze pozostają na danym urządzeniu.</string>
     <string name="preference_sync_colors">Kolory</string>

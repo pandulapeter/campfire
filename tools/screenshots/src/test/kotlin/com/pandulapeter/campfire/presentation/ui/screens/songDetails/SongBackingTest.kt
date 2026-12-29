@@ -31,8 +31,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_dock_metronome_description
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
@@ -136,7 +136,7 @@ internal class SongBackingTest {
         metronome.beat(beatIndex = 0, accompanimentBar = RISING_SUN_VERSE_BAR)
 
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
         val songPage = hasContentDescription(string(Res.string.preferences_page_song)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
         if (onAllNodes(songPage).fetchSemanticsNodes().isNotEmpty()) tap(songPage)
         val dockMetronome = hasText(string(Res.string.settings_dock_metronome_description)) and hasClickAction()

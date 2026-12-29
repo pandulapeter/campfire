@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_draw
 import com.pandulapeter.campfire.presentation.resources.ic_info
 import com.pandulapeter.campfire.presentation.resources.ic_tune
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
@@ -56,7 +56,7 @@ internal fun aboutSongAction(onClick: () -> Unit) = ActionsMenuItem(
  */
 @Composable
 internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
-    title = stringResource(Res.string.settings_preferences),
+    title = stringResource(Res.string.settings),
     icon = painterResource(Res.drawable.ic_tune),
     isAlwaysInMenu = true,
     onClick = onClick,

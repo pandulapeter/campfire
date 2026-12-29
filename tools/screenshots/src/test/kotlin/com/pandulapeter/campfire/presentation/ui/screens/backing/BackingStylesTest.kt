@@ -59,7 +59,7 @@ import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.rename_style
 import com.pandulapeter.campfire.presentation.resources.save
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -300,7 +300,7 @@ internal class BackingStylesTest {
         tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
         val inMenu = hasAnyAncestor(isPopup())
         onNode(hasText(string(Res.string.backing_new_style)) and inMenu).assertExists()
-        onNode(hasText(string(Res.string.settings_preferences)) and inMenu).assertExists()
+        onNode(hasText(string(Res.string.settings)) and inMenu).assertExists()
         listOf(Res.string.backing_save_as_new, Res.string.backing_save_as_song).forEach { entry ->
             assertTrue(onAllNodes(hasText(string(entry)) and inMenu).fetchSemanticsNodes().isEmpty(), "${string(entry)} is offered in read only mode.")
         }

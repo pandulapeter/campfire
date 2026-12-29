@@ -646,7 +646,6 @@
     <string name="settings_export_all">ייצוא הספרייה כ־zip</string>
     <string name="settings_export_all_kept_description">כשהכול מופעל, הקובץ מכיל את כל הספרייה שלכם, חוץ מהטונליות, הקאפו והטמפו שהתאמתם מחוץ לסט־ליסטים. השמיטו את מה שאפליקציות אחרות לא צריכות: הספרייה עצמה לא משתנה.</string>
     <string name="settings_export_all_left_out_description">מה שכבוי חסר בקובץ, ולכן הוא אינו עותק מלא של הספרייה שלכם. הספרייה עצמה לא משתנה.</string>
-    <string name="settings_preferences">העדפות</string>
     <string name="settings_features">תכונות</string>
     <string name="settings_group_performance">על הבמה</string>
     <string name="settings_read_only_mode">קריאה בלבד</string>
@@ -723,7 +722,7 @@
     <string name="settings_group_chord_names">שמות</string>
     <string name="settings_instrument">כלי נגינה</string>
     <string name="settings_instrument_description">הכלי שבידיכם והכיוון שלו, שלפיהם מוצגים הדיאגרמות, הטאבים והטיונר</string>
-    <string name="read_only_mark">קריאה בלבד מופעלת: פתיחת העדפות</string>
+    <string name="read_only_mark">קריאה בלבד מופעלת: פתיחת ההגדרות</string>
     <string name="settings_group_appearance">מראה</string>
     <string name="settings_group_screens">מסכים</string>
     <string name="settings_group_extras">תוספות</string>
@@ -1600,7 +1599,7 @@
     </plurals>
     <string name="song_layout_title">איך להציג את השירים?</string>
     <string name="song_layout_message">בחרו איך שיר ממלא את המסך בזמן שאתם מנגנים אותו.</string>
-    <string name="song_preference_change_hint">זה חל על כל השירים. אפשר לשנות את זה בכל עת בהעדפות, מההגדרות או מהתפריט של כל שיר.</string>
+    <string name="song_preference_change_hint">זה חל על כל השירים. אפשר לשנות את זה בכל עת בהגדרות או מהתפריט של כל שיר.</string>
     <string name="song_layout_pages">עמודים</string>
     <string name="song_layout_pages_description">כמה שיותר מהשיר על המסך בבת אחת, בטורים שמתחלפים עמוד אחר עמוד</string>
     <string name="song_layout_continuous">רציף</string>
@@ -2190,15 +2189,15 @@
     <string name="settings_sync_disconnect_move_hint">אם אתם מעבירים את הספרייה הזו לשירות אחר, בחרו “העברה לשירות אחר”: המכשירים האחרים שלכם שעדיין מסתנכרנים כאן יקבלו הודעה לעבור גם הם.</string>
     <string name="settings_sync_library_moved">מכשיר אחר העביר את הספרייה הזו לשירות סנכרון אחר ב־%1$s. כדי להמשיך לסנכרן איתו, נתקו כאן וחברו את השירות ההוא.</string>
     <string name="settings_sync_library_moved_keep">המשך סנכרון כאן</string>
-    <string name="preference_sync_title">סנכרון העדפות</string>
+    <string name="preference_sync_title">סנכרון ההגדרות שלכם</string>
     <string name="preference_sync_off">תכונות, צבעים, פריסת השירים ועוד</string>
     <string name="preference_sync_on">משותפות עם שאר המכשירים שלכם</string>
     <string name="preference_sync_waiting">בהמתנה לבחירה שלכם</string>
     <string name="preference_sync_switch">סנכרון במכשיר הזה</string>
     <string name="preference_sync_description">שיתוף הגדרות האפליקציה עם שאר המכשירים שלכם. אתם בוחרים אילו הגדרות.</string>
-    <string name="preference_sync_question">אלה שונות בין המכשיר הזה להעדפות המשותפות: %1$s. באילו להשתמש?</string>
-    <string name="preference_sync_use_shared">שימוש בהעדפות המשותפות</string>
-    <string name="preference_sync_use_device">שימוש בהעדפות המכשיר הזה בכל המכשירים</string>
+    <string name="preference_sync_question">אלה שונות בין המכשיר הזה להגדרות המשותפות: %1$s. באילו להשתמש?</string>
+    <string name="preference_sync_use_shared">שימוש בהגדרות המשותפות</string>
+    <string name="preference_sync_use_device">שימוש בהגדרות המכשיר הזה בכל המכשירים</string>
     <string name="preference_sync_footer">גודל הטקסט ועוצמת הקול נשארים תמיד בכל מכשיר בנפרד.</string>
     <string name="preference_sync_colors">צבעים</string>
     <string name="preference_sync_colors_description">צבע ערכת הנושא, צבע ההדגשה, ספיה וסמל האפליקציה</string>

@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.resources.ic_songs
 import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.save
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -96,7 +96,7 @@ fun BackingMenu(
             onClick = onStartOver,
         ),
         ActionsMenuItem(
-            title = stringResource(Res.string.settings_preferences),
+            title = stringResource(Res.string.settings),
             icon = painterResource(Res.drawable.ic_tune),
             isAlwaysInMenu = true,
             onClick = onPreferencesClicked,

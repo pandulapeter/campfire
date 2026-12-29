@@ -48,13 +48,13 @@ import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background_light
 import com.pandulapeter.campfire.presentation.resources.settings_audience_section_names
 import com.pandulapeter.campfire.presentation.resources.settings_audience_wordless_sections
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.setlists
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
@@ -129,7 +129,7 @@ internal class AudienceScreenTest {
             present(PROJECTOR.name)
             waitUntil { audienceController.frame.value != null }
             val words = audienceController.frame.value?.sections?.flatMap { it.lines }
-            choose(entry = Res.string.settings_preferences)
+            choose(entry = Res.string.settings)
             tap(hasText(string(Res.string.settings_audience_background_light)) and hasClickAction())
             waitUntil { audienceController.frame.value?.isLight == true }
             flipSwitch(Res.string.settings_audience_section_names)
@@ -148,7 +148,7 @@ internal class AudienceScreenTest {
             openSong()
             if (isSupported) offerScreens()
             tap(hasContentDescription(string(Res.string.songs_actions)))
-            tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
+            tap(hasText(string(Res.string.settings)) and hasClickAction() and hasAnyAncestor(isPopup()))
             waitForIdle()
             val page = hasContentDescription(string(Res.string.preferences_page_audience)) and hasClickAction()
             if (isSupported) {
@@ -345,7 +345,7 @@ internal class AudienceScreenTest {
             waitForIdle()
         }
         waitUntil { audienceController.frame.value?.title == "Riff" }
-        choose(entry = Res.string.settings_preferences)
+        choose(entry = Res.string.settings)
         flipSwitch(Res.string.chords)
         waitUntil { audienceController.frame.value?.sections?.flatMap { it.lines }?.map { it.text } == listOf("Am   G") }
     }
@@ -380,7 +380,7 @@ internal class AudienceScreenTest {
         tap(hasText("Riffs") and hasClickAction())
         offerScreens(PROJECTOR)
         present(PROJECTOR.name)
-        choose(entry = Res.string.settings_preferences)
+        choose(entry = Res.string.settings)
         flipSwitch(Res.string.chords)
         pressBack()
         waitUntil { audienceController.frame.value?.sections?.any { it.lines.isNotEmpty() } == true }

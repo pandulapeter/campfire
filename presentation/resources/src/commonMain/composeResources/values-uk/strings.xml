@@ -647,7 +647,6 @@
     <string name="settings_export_all">Експортувати бібліотеку в zip</string>
     <string name="settings_export_all_kept_description">Коли ввімкнено все, файл містить усю твою бібліотеку, крім тональностей, каподастрів і темпів, змінених поза сетлистами. Вилучи те, що не потрібне іншим застосункам: сама бібліотека не зміниться.</string>
     <string name="settings_export_all_left_out_description">Того, що вимкнено, немає у файлі, тож він не є повною копією твоєї бібліотеки. Сама бібліотека не зміниться.</string>
-    <string name="settings_preferences">Налаштування</string>
     <string name="settings_features">Функції</string>
     <string name="settings_group_performance">На сцені</string>
     <string name="settings_read_only_mode">Лише читання</string>
@@ -724,7 +723,7 @@
     <string name="settings_group_chord_names">Назви</string>
     <string name="settings_instrument">Інструмент</string>
     <string name="settings_instrument_description">Інструмент у твоїх руках і його стрій, під які підлаштовуються діаграми, табулатури й тюнер</string>
-    <string name="read_only_mark">Увімкнено «Лише читання»: відкрити «Налаштування»</string>
+    <string name="read_only_mark">Увімкнено «Лише читання»: відкрити «Параметри»</string>
     <string name="settings_group_appearance">Вигляд</string>
     <string name="settings_group_screens">Екрани</string>
     <string name="settings_group_extras">Додатково</string>
@@ -1008,7 +1007,7 @@
     <string name="backing_track_mute">Вимкнути звук</string>
     <string name="backing_track_solo">Соло</string>
     <string name="backing_track_level">Рівень</string>
-    <string name="backing_track_settings">Налаштування доріжки</string>
+    <string name="backing_track_settings">Параметри доріжки</string>
     <string name="backing_track_select">Вибрати доріжку</string>
     <string name="backing_track_step">%1$s, крок %2$s</string>
     <string name="backing_track_muted">Звук вимкнено</string>
@@ -1602,7 +1601,7 @@
     </plurals>
     <string name="song_layout_title">Як розміщувати пісні?</string>
     <string name="song_layout_message">Вибери, як пісня заповнює екран, коли ти граєш.</string>
-    <string name="song_preference_change_hint">Це стосується всіх пісень. Змінити це можна будь-коли в «Налаштуваннях» – з параметрів або з меню будь-якої пісні.</string>
+    <string name="song_preference_change_hint">Це стосується всіх пісень. Змінити це можна будь-коли в «Параметрах» або з меню будь-якої пісні.</string>
     <string name="song_layout_pages">Сторінки</string>
     <string name="song_layout_pages_description">Якомога більше пісні на екрані одразу, у колонках, що гортаються посторінково</string>
     <string name="song_layout_continuous">Суцільне</string>
@@ -2061,7 +2060,7 @@
     </plurals>
     <string name="print_section_page">Сторінка</string>
     <string name="print_section_player">Акорди та інструмент</string>
-    <string name="print_section_player_description">Лише для цього PDF. Налаштування застосунку не зміняться.</string>
+    <string name="print_section_player_description">Лише для цього PDF. Параметри застосунку не зміняться.</string>
     <string name="print_a4">A4</string>
     <string name="print_letter">Letter</string>
     <string name="print_portrait">Книжкова</string>
@@ -2193,15 +2192,15 @@
     <string name="settings_sync_disconnect_move_hint">Якщо переносиш цю бібліотеку до іншого сервісу, вибери «Перенести до іншого сервісу»: інші твої пристрої, які ще синхронізуються тут, отримають повідомлення, що їм теж слід перейти.</string>
     <string name="settings_sync_library_moved">%1$s інший пристрій переніс цю бібліотеку до іншого сервісу синхронізації. Щоб і далі синхронізуватися з ним, відключися тут і підключи той сервіс.</string>
     <string name="settings_sync_library_moved_keep">Синхронізувати й далі тут</string>
-    <string name="preference_sync_title">Синхронізувати налаштування</string>
+    <string name="preference_sync_title">Синхронізувати свої параметри</string>
     <string name="preference_sync_off">Функції, кольори, компонування пісень та інше</string>
     <string name="preference_sync_on">Спільні з іншими твоїми пристроями</string>
     <string name="preference_sync_waiting">Очікує на твій вибір</string>
     <string name="preference_sync_switch">Синхронізувати на цьому пристрої</string>
-    <string name="preference_sync_description">Ділися налаштуваннями застосунку з іншими своїми пристроями. Ти вибираєш, якими саме налаштуваннями.</string>
-    <string name="preference_sync_question">Ці налаштування на цьому пристрої відрізняються від спільних: %1$s. Які використовувати?</string>
-    <string name="preference_sync_use_shared">Використовувати спільні налаштування</string>
-    <string name="preference_sync_use_device">Використовувати всюди налаштування цього пристрою</string>
+    <string name="preference_sync_description">Ділися параметрами застосунку з іншими своїми пристроями. Ти вибираєш, якими саме параметрами.</string>
+    <string name="preference_sync_question">Ці параметри на цьому пристрої відрізняються від спільних: %1$s. Які використовувати?</string>
+    <string name="preference_sync_use_shared">Використовувати спільні параметри</string>
+    <string name="preference_sync_use_device">Використовувати всюди параметри цього пристрою</string>
     <string name="preference_sync_footer">Розмір тексту й гучність завжди лишаються окремими на кожному пристрої.</string>
     <string name="preference_sync_colors">Кольори</string>
     <string name="preference_sync_colors_description">Колір теми, колір акценту, сепія та значок застосунку</string>

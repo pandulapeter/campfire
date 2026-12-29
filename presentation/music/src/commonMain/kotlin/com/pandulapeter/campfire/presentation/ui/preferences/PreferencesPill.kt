@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_tune
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.PillIconButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
@@ -47,7 +47,7 @@ fun PreferencesPill(
         content = TabChromeContent.PREFERENCES,
     ),
 ) {
-    val label = stringResource(Res.string.settings_preferences)
+    val label = stringResource(Res.string.settings)
     PillIconButton(
         modifier = Modifier.overlappingAction(),
         tooltip = label,

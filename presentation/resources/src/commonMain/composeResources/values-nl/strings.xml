@@ -594,7 +594,6 @@
     <string name="settings_export_all">Bibliotheek exporteren als zip</string>
     <string name="settings_export_all_kept_description">Als alles is ingeschakeld, bevat het bestand je hele bibliotheek, behalve de toonsoorten, capo\'s en tempo\'s die je buiten setlists hebt aangepast. Laat weg wat andere apps niet nodig hebben: de bibliotheek zelf verandert niet.</string>
     <string name="settings_export_all_left_out_description">Wat is uitgeschakeld, ontbreekt in het bestand, dus het is geen volledige kopie van je bibliotheek. De bibliotheek zelf verandert niet.</string>
-    <string name="settings_preferences">Voorkeuren</string>
     <string name="settings_features">Functies</string>
     <string name="settings_group_performance">Op het podium</string>
     <string name="settings_read_only_mode">Alleen lezen</string>
@@ -671,7 +670,7 @@
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Het instrument in je handen en de stemming ervan, die de diagrammen, de tabs en de tuner volgen</string>
-    <string name="read_only_mark">‘Alleen lezen’ staat aan: Voorkeuren openen</string>
+    <string name="read_only_mark">‘Alleen lezen’ staat aan: Instellingen openen</string>
     <string name="settings_group_appearance">Weergave</string>
     <string name="settings_group_screens">Schermen</string>
     <string name="settings_group_extras">Extra\'s</string>
@@ -1539,7 +1538,7 @@
     </plurals>
     <string name="song_layout_title">Hoe wil je nummers weergeven?</string>
     <string name="song_layout_message">Kies hoe een nummer het scherm vult terwijl je speelt.</string>
-    <string name="song_preference_change_hint">Dit geldt voor elk nummer. Je kunt het altijd wijzigen in Voorkeuren, via Instellingen of het menu van een nummer.</string>
+    <string name="song_preference_change_hint">Dit geldt voor elk nummer. Je kunt het altijd wijzigen in Instellingen of via het menu van een nummer.</string>
     <string name="song_layout_pages">Pagina\'s</string>
     <string name="song_layout_pages_description">Zoveel mogelijk van het nummer tegelijk op het scherm, in kolommen die je per pagina omslaat</string>
     <string name="song_layout_continuous">Doorlopend</string>
@@ -2115,14 +2114,14 @@
     <string name="settings_sync_disconnect_move_hint">Verhuis je deze bibliotheek naar een andere dienst, kies dan ‘Verhuizen naar een andere dienst’: je andere apparaten die hier nog synchroniseren, krijgen te horen dat ze ook moeten overstappen.</string>
     <string name="settings_sync_library_moved">Een ander apparaat heeft deze bibliotheek op %1$s verhuisd naar een andere synchronisatiedienst. Om ermee te blijven synchroniseren, verbreek je hier de verbinding en verbind je die dienst.</string>
     <string name="settings_sync_library_moved_keep">Hier blijven synchroniseren</string>
-    <string name="preference_sync_title">Voorkeuren synchroniseren</string>
+    <string name="preference_sync_title">Je instellingen synchroniseren</string>
     <string name="preference_sync_off">Functies, kleuren, indeling van nummers en meer</string>
     <string name="preference_sync_on">Gedeeld met je andere apparaten</string>
     <string name="preference_sync_waiting">Wacht op je keuze</string>
     <string name="preference_sync_switch">Synchroniseren op dit apparaat</string>
     <string name="preference_sync_description">Deel de instellingen van de app met je andere apparaten. Jij kiest welke instellingen.</string>
-    <string name="preference_sync_question">Deze verschillen tussen dit apparaat en de gedeelde voorkeuren: %1$s. Welke moeten worden gebruikt?</string>
-    <string name="preference_sync_use_shared">De gedeelde voorkeuren gebruiken</string>
+    <string name="preference_sync_question">Deze verschillen tussen dit apparaat en de gedeelde instellingen: %1$s. Welke moeten worden gebruikt?</string>
+    <string name="preference_sync_use_shared">De gedeelde instellingen gebruiken</string>
     <string name="preference_sync_use_device">Die van dit apparaat overal gebruiken</string>
     <string name="preference_sync_footer">Tekstgrootte en volume blijven altijd per apparaat.</string>
     <string name="preference_sync_colors">Kleuren</string>
