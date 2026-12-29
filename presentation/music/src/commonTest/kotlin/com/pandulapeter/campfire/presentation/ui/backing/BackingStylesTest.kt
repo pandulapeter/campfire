@@ -58,6 +58,7 @@ class BackingStylesTest {
     private val library = listOf(libraryStyle(funkFile, "Funk", funkText), libraryStyle("Rock.cho", "Rock", rockText))
     private val renamedFiles = mutableListOf<Pair<String, String>>()
     private val deletedFiles = mutableListOf<String>()
+    private val storedDrafts = mutableListOf<StoredBackingDraft>()
 
     @Test
     fun `a rename of the draft’s own style renames it in the draft and moves its origin to the renamed file in one undo step`() = runTest(UnconfinedTestDispatcher()) {
@@ -128,8 +129,8 @@ class BackingStylesTest {
         val song = chartSongOf(fileName = "song.cho", title = "Song", artist = "", chart = "{tempo: 90}\n{start_of_grid: Riff}\n| E . . . |\n{end_of_grid}")
         styles.takeChart(song, sections = setOf(0), isProgression = false)
         assertFalse(styles.isChartEdited())
-        // As the next run reads it back.
-        val (restarted, _) = stylesOf(session.draft.current.orEmpty(), origin = null, takenChart = session.draft.takenChart)
+        val stored = storedDrafts.last()
+        val (restarted, _) = stylesOf(stored.text, origin = stored.origin, takenChart = stored.takenChart)
         assertFalse(restarted.isChartEdited())
         session.draft.update { it.replace("| E . . . |", "| A . . . |") }
         assertTrue(styles.isChartEdited())
@@ -160,7 +161,7 @@ class BackingStylesTest {
             draft = BackingDraft(
                 scope = backgroundScope,
                 loadStored = { StoredBackingDraft(text = opened, origin = origin, takenChart = takenChart) },
-                storedWrite = {},
+                storedWrite = { storedDrafts += it },
                 readBuiltInStyle = { null },
                 namesKey = false,
             ),
