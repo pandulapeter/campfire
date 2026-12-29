@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 
 /**
- * Puts the Sync preferences sheet up over the screen an account was just connected on. Only while that is Settings or
+ * Puts the Sync your settings sheet up over the screen an account was just connected on. Only while that is Settings or
  * the onboarding with nothing open over it: from the export screen the user is on the way to a link, and the consent may
  * be answered long after they moved on to a song or an editor.
  */
