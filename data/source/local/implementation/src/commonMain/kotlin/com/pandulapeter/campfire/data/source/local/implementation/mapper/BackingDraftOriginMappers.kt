@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.data.source.local.implementation.model.BackingDraftOriginDocument
 
-internal fun BackingDraftOriginDocument.toModel(): StyleOrigin? = when {
-    styleFileName != null && styleText != null -> StyleOrigin.Library(fileName = styleFileName, text = styleText)
+internal fun BackingDraftOriginDocument.toModel(listedNameOf: (String) -> String): StyleOrigin? = when {
+    styleFileName != null && styleText != null -> StyleOrigin.Library(fileName = listedNameOf(styleFileName), text = styleText)
     builtInId != null -> StyleOrigin.BuiltIn(id = builtInId)
     else -> null
 }

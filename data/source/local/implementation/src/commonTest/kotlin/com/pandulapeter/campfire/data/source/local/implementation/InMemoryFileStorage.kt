@@ -20,9 +20,10 @@ import com.pandulapeter.campfire.data.source.local.implementation.storage.file.S
 /**
  * A [FileStorage] in memory. With [foldsNames] it behaves like APFS: a file keeps the spelling it was first written
  * with, and every question about a name is answered by its folded form, so that two spellings of one name are one
- * file. Without it every spelling is a file of its own, as on ext4.
+ * file. Without it every spelling is a file of its own, as on ext4. With [listsComposed] as well it answers every name
+ * composed, as iOS's storage does.
  */
-internal class InMemoryFileStorage(private val foldsNames: Boolean = false) : FileStorage {
+internal class InMemoryFileStorage(private val foldsNames: Boolean = false, private val listsComposed: Boolean = false) : FileStorage {
 
     private class StoredFile(val name: String, val bytes: ByteArray)
 
@@ -33,13 +34,15 @@ internal class InMemoryFileStorage(private val foldsNames: Boolean = false) : Fi
     private fun key(directory: StorageDirectory, name: String) = directory to if (foldsNames) name.normalizedToNfc().lowercase() else name
 
     override suspend fun list(directory: StorageDirectory) = files.filterKeys { it.first == directory }.values
-        .map { StoredFileInfo(name = it.name, size = it.bytes.size.toLong(), lastModified = 0) }
+        .map { StoredFileInfo(name = listedNameOf(it.name), size = it.bytes.size.toLong(), lastModified = 0) }
         .also { listCalls++ }
 
-    override suspend fun listNames(directory: StorageDirectory) = files.filterKeys { it.first == directory }.values.map { it.name }.also { listCalls++ }
+    override suspend fun listNames(directory: StorageDirectory) = files.filterKeys { it.first == directory }.values.map { listedNameOf(it.name) }.also { listCalls++ }
 
     override suspend fun info(directory: StorageDirectory, name: String) =
-        files[key(directory, name)]?.let { StoredFileInfo(name = it.name, size = it.bytes.size.toLong(), lastModified = 0) }
+        files[key(directory, name)]?.let { StoredFileInfo(name = listedNameOf(it.name), size = it.bytes.size.toLong(), lastModified = 0) }
+
+    override fun listedNameOf(name: String) = if (listsComposed) name.normalizedToNfc() else name
 
     override suspend fun exists(directory: StorageDirectory, name: String) = (key(directory, name) in files).also { existsCalls++ }
 

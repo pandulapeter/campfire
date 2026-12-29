@@ -88,6 +88,30 @@ abstract class FileStorageContractTest {
     }
 
     @Test
+    fun `lists a file under the name it was written with in every script`() = runTest {
+        // Letters with a decomposed form of their own, and a Hebrew one whose point has no composed one in NFC.
+        val names = listOf("\u0439", "\u0457", "\u03ac", "\u0622", "\uac00", "\u05e9\u05c1").map { "$it.cho" }
+        fileStorage.writeText(StorageDirectory.SONGS, names[0], names[0])
+        fileStorage.writeBytes(StorageDirectory.SONGS, names[1], names[1].encodeToByteArray())
+        fileStorage.copyInto(from = StorageDirectory.SONGS, fromName = names[0], to = StorageDirectory.SONGS, toName = names[2])
+        names.drop(3).forEach { name ->
+            fileStorage.writeText(StorageDirectory.IMPORTS, name, name)
+            assertEquals(listOf(name), fileStorage.listNames(StorageDirectory.IMPORTS))
+            fileStorage.moveInto(from = StorageDirectory.IMPORTS, fromName = name, to = StorageDirectory.SONGS, toName = name)
+        }
+
+        assertEquals(names.sorted(), fileStorage.list(StorageDirectory.SONGS).map { it.name })
+        assertEquals(names.sorted(), fileStorage.listNames(StorageDirectory.SONGS).sorted())
+        names.forEach { name ->
+            assertEquals(name, fileStorage.info(StorageDirectory.SONGS, name)?.name)
+            fileStorage.writeText(StorageDirectory.SONGS, name, "saved again")
+        }
+        assertEquals(names.sorted(), fileStorage.list(StorageDirectory.SONGS).map { it.name })
+        names.forEach { fileStorage.delete(StorageDirectory.SONGS, it) }
+        assertTrue(fileStorage.listNames(StorageDirectory.SONGS).isEmpty())
+    }
+
+    @Test
     fun `keeps the directories apart`() = runTest {
         fileStorage.writeText(StorageDirectory.SONGS, "shared.txt", "song")
         fileStorage.writeText(StorageDirectory.SETLISTS, "shared.txt", "setlist")

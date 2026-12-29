@@ -82,13 +82,16 @@ internal class RecentlyDeletedLocalSourceImpl(
         require(document.version <= RecentlyDeletedDocument.FORMAT_VERSION) { "The record was written by a later version." }
         val setlist = document.setlist
         return if (setlist == null) {
-            requireNotNull(document.song) { "The record holds nothing." }.toModel().toRecentlyDeleted(id = id, deletedAt = document.deletedAt, size = size)
+            requireNotNull(document.song) { "The record holds nothing." }.toModel()
+                .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName)) }
+                .toRecentlyDeleted(id = id, deletedAt = document.deletedAt, size = size)
         } else {
             RecentlyDeleted.Setlist(
                 id = id,
                 deletedAt = document.deletedAt,
                 size = size,
-                setlist = setlist.toModel(undatedDay = Clock.System.todayIn(TimeZone.currentSystemDefault())),
+                setlist = setlist.toModel(undatedDay = Clock.System.todayIn(TimeZone.currentSystemDefault()))
+                    .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName)) },
             )
         }
     }

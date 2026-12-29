@@ -211,6 +211,10 @@ internal class SyncSimulation(
                     roll == 1 -> reconnect(device, "disconnects and connects again")
                     roll == 2 -> damageFolderFile()
                     roll == 3 -> purgeTrash()
+                    roll < 8 && device.library.naming == FileSystemNaming.IPHONE_LISTING_DECOMPOSED -> {
+                        device.library.updateNaming(FileSystemNaming.IPHONE)
+                        log += "${device.label} is updated to list its names composed"
+                    }
                     roll < 50 -> userStep(device)
                     else -> syncStep(scope, device)
                 }
@@ -1059,13 +1063,14 @@ internal class SyncSimulation(
         )
         /**
          * The file systems a library lives on, a Mac's twice: as APFS keeps the name it was given, and as an HFS+ volume
-         * keeps every name decomposed. A write through another spelling may leave the file under either spelling.
+         * keeps every name decomposed; and an iPhone's twice, one of them updated on the way. A write through another spelling may leave the file under either spelling.
          */
         val PLATFORMS = listOf(
             FileSystemNaming.EXACT,
             FileSystemNaming.WINDOWS,
             FileSystemNaming.WINDOWS.copy(takesWrittenSpelling = true),
             FileSystemNaming.IPHONE,
+            FileSystemNaming.IPHONE_LISTING_DECOMPOSED,
             FileSystemNaming.MAC,
             FileSystemNaming.MAC.copy(takesWrittenSpelling = true),
             FileSystemNaming.MAC.copy(storesDecomposed = true),

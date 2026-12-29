@@ -76,10 +76,10 @@ internal class SetlistLocalSourceImpl(
     }
 
     override suspend fun loadSetlist(fileName: String): Setlist? = withContext(Dispatchers.Default) {
-        val size = fileStorage.info(StorageDirectory.SETLISTS, fileName)?.size ?: return@withContext null
-        if (size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be a setlist.")
+        val file = fileStorage.info(StorageDirectory.SETLISTS, fileName) ?: return@withContext null
+        if (file.size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be a setlist.")
         fileStorage.readText(StorageDirectory.SETLISTS, fileName)
-            ?.let { SetlistDocumentFormat.decode(it).toDatedModel(fileName, size = size) }
+            ?.let { SetlistDocumentFormat.decode(it).toDatedModel(file.name, size = file.size) }
     }
 
     /**

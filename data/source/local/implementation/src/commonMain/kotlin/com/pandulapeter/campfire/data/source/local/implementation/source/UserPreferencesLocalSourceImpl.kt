@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.withSongsRespelled
 import com.pandulapeter.campfire.data.source.local.api.UserPreferencesLocalSource
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
@@ -44,7 +45,7 @@ internal class UserPreferencesLocalSourceImpl(
         val text = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME) ?: return UserPreferencesDocument(isOnboardingPending = true).toModel()
         val decoded = withContext(Dispatchers.Default) { UserPreferencesDocumentFormat.decode(text) }
         if (!decoded.isIntact && text.isNotBlank()) keepUnreadableDocument()
-        return withContext(Dispatchers.Default) { decoded.document.toModel() }
+        return withContext(Dispatchers.Default) { decoded.document.toModel().withSongsRespelled(fileStorage::listedNameOf) }
     }
 
     override suspend fun saveUserPreferences(userPreferences: UserPreferences) = fileStorage.writeText(

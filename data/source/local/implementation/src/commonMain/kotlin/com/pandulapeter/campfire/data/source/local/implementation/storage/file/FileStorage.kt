@@ -152,6 +152,13 @@ interface FileStorage {
     suspend fun exists(directory: StorageDirectory, name: String): Boolean
 
     /**
+     * The spelling [list], [listNames], and [info] give a file called [name]: composed on iOS, whose file system takes both
+     * Unicode forms of a name for one file, and [name] itself everywhere else. What a document of the app's own names a file
+     * by is read through it, since versions up to 6.3.0 listed and stored such a name decomposed on iOS.
+     */
+    fun listedNameOf(name: String): String = name
+
+    /**
      * Null if the file does not exist; one that exists and cannot be read throws [LibraryStorageException]. Decoded with
      * [decodeLibraryText], so a file that is not UTF-8 still reads.
      */

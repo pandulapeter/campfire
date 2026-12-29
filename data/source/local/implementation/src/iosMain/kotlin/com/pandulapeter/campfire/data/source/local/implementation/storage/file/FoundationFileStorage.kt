@@ -13,6 +13,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.storage.file
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.BooleanVar
@@ -72,6 +73,10 @@ import kotlin.uuid.Uuid
  * rather than by each writer. [FOLDER_MARKED] directories carry it on the folder, which covers every file added later;
  * the others' files carry it one by one. The mark is an attribute of the file: an atomic write replaces the file and
  * drops it, while a rename, an in place write, and `copyItemAtPath` keep it, so it is set again after each of them.
+ *
+ * Foundation writes a name decomposed (`й` as `и` and a breve), whatever form it was given in, and C's calls as it was
+ * given, so one folder holds both. APFS finds a file under either form, so every name is answered composed ([listedNameOf]):
+ * the app writes composed names, and compares them character by character.
  */
 internal class FoundationFileStorage(
     private val logger: Logger,
@@ -118,13 +123,15 @@ internal class FoundationFileStorage(
 
     override suspend fun listNames(directory: StorageDirectory) = withContext(Dispatchers.IO) {
         val directoryPath = directoryPath(directory)
-        fileManager.contentsOfDirectoryAtPath(directoryPath, null)?.filterIsInstance<String>()
+        fileManager.contentsOfDirectoryAtPath(directoryPath, null)?.filterIsInstance<String>()?.map(::listedNameOf)
             ?: if (fileManager.fileExistsAtPath(directoryPath)) throw LibraryStorageException("Could not read \"$directoryPath\".") else emptyList()
     }
 
     override suspend fun info(directory: StorageDirectory, name: String) = withContext(Dispatchers.IO) {
-        info(path = filePath(directory, name), name = name)
+        info(path = filePath(directory, name), name = listedNameOf(name))
     }
+
+    override fun listedNameOf(name: String) = name.normalizedToNfc()
 
     override suspend fun exists(directory: StorageDirectory, name: String) = withContext(Dispatchers.IO) {
         fileManager.fileExistsAtPath(filePath(directory, name))
@@ -132,7 +139,7 @@ internal class FoundationFileStorage(
 
     /** What [list] fetched about one entry, null for a directory and for one gone since the listing. */
     private fun NSURL.listedInfo(): StoredFileInfo? {
-        val name = lastPathComponent ?: return null
+        val name = lastPathComponent?.let(::listedNameOf) ?: return null
         val values = memScoped {
             val error = alloc<ObjCObjectVar<NSError?>>()
             resourceValuesForKeys(LISTED_KEYS, error.ptr)

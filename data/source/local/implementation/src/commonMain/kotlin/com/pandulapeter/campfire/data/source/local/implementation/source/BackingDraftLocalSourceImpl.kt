@@ -47,8 +47,8 @@ internal class BackingDraftLocalSourceImpl(
         val origins = loadOrigins()
         return StoredBackingDraft(
             text = text,
-            origin = origins?.toModel(),
-            styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap(),
+            origin = origins?.toModel(fileStorage::listedNameOf),
+            styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel(fileStorage::listedNameOf)?.let { name to it } }.toMap(),
             trackVolumes = origins?.trackVolumes.orEmpty(),
         )
     }

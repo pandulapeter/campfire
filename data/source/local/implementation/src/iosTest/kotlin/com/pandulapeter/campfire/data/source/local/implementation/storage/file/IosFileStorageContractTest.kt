@@ -156,6 +156,26 @@ class IosFileStorageContractTest : FileStorageContractTest() {
     }
 
     @Test
+    fun `a file another program or an older version named decomposed is one file under its composed name`() = runTest {
+        // Escaped, so that no editor or formatter folds the two forms into one.
+        val composed = "\u043c\u0456\u0439.cho"
+        val decomposed = "\u043c\u0456\u0438\u0306.cho"
+        val storage = newStorage()
+        storage.writeText(StorageDirectory.SONGS, decomposed, "first")
+
+        assertEquals(listOf(composed), storage.list(StorageDirectory.SONGS).map { it.name })
+        assertEquals(listOf(composed), storage.listNames(StorageDirectory.SONGS))
+        assertEquals(storage.list(StorageDirectory.SONGS).single(), storage.info(StorageDirectory.SONGS, decomposed))
+        assertEquals("first", storage.readText(StorageDirectory.SONGS, composed))
+
+        storage.writeText(StorageDirectory.SONGS, composed, "second")
+        assertEquals("second", storage.readText(StorageDirectory.SONGS, decomposed))
+        assertEquals(1, storage.list(StorageDirectory.SONGS).size)
+        storage.delete(StorageDirectory.SONGS, composed)
+        assertFalse(storage.exists(StorageDirectory.SONGS, decomposed))
+    }
+
+    @Test
     fun `a file the app owns is taken into the imports by a move over whatever had its name`() = runTest {
         val storage = newStorage()
         val bytes = byteArrayOf(4, 5, 6, 7)

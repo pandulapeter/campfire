@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksEntry
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksJournal
 import com.pandulapeter.campfire.data.sync.implementation.shared.mirrorOf
+import com.pandulapeter.campfire.data.sync.implementation.run.folded
 import com.pandulapeter.campfire.data.sync.implementation.shared.setlistDocument
 import com.pandulapeter.campfire.data.sync.implementation.shared.sharedEntry
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
@@ -664,6 +665,44 @@ abstract class TwoDeviceSyncTest {
         assertEquals(sharedContents() + ("$decomposed.cho" to THERE.decodeToString()), b.contents)
         assertTrue(cloud.contents in listOf(a.contents, b.contents), "One file in the folder, in either device’s spelling: ${cloud.contents.keys}")
         assertConverges(a, b, cloud)
+    }
+
+    @Test
+    fun `an iPhone whose names are listed composed after an update moves nothing and stays in step`() = cloudTest {
+        // Escaped, so that no editor or formatter folds the two forms into one.
+        val composed = "caf\u00e9"
+        val decomposed = "cafe\u0301"
+        val setlist = SyncKey(kind = LibraryCollections.SETLISTS, name = "$composed.setlist.json")
+        val setlistText = setlistDocument("Gig", "$decomposed.cho", "song_1.cho")
+        val a = Device(shared(), naming = FileSystemNaming.IPHONE_LISTING_DECOMPOSED)
+        a.library.put(song(composed), ORIGINAL)
+        a.library.put(setlist, setlistText)
+        val b = Device()
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+        val folder = cloud.contents
+        val onB = b.contents
+        assertEquals(setOf("$decomposed.cho", "$decomposed.setlist.json"), a.contents.keys - sharedContents().keys)
+
+        a.library.updateNaming(FileSystemNaming.IPHONE)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEquals(sharedContents() + ("$composed.cho" to ORIGINAL.decodeToString()) + (setlist.name to setlistText.decodeToString()), a.contents)
+        assertEquals(onB, b.contents)
+        assertEquals(folder, cloud.contents)
+
+        b.library.put(b.library.files.keys.single { it.folded() == song(composed).folded() }, THERE)
+        b.sync(cloud)
+        a.sync(cloud)
+        assertEquals(THERE.decodeToString(), a.contents["$composed.cho"])
+        a.library.remove(song(composed))
+        a.sync(cloud)
+        b.sync(cloud)
+        assertEquals(sharedContents().keys + setlist.name, a.contents.keys)
+        assertTrue(b.library.files.keys.none { it.folded() == song(composed).folded() }, "Deleted on the other device: ${b.contents.keys}")
+        assertConverges(a, b)
     }
 
     @Test

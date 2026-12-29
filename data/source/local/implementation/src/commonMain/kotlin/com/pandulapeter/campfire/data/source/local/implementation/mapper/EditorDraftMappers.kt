@@ -12,12 +12,12 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.source.local.implementation.model.EditorDraftDocument
 
-internal fun EditorDraftDocument.toModel(): EditorDraft = EditorDraft(
-    fileName = fileName,
+internal fun EditorDraftDocument.toModel(listedNameOf: (String) -> String): EditorDraft = EditorDraft(
+    fileName = listedNameOf(fileName),
     text = text,
     startingTextHash = startingTextHash,
     isSetAside = isSetAside,
-    setAside = setAside?.toModel(),
+    setAside = setAside?.toModel(listedNameOf),
 )
 
 internal fun EditorDraft.toEditorDraftDocument(): EditorDraftDocument = EditorDraftDocument(

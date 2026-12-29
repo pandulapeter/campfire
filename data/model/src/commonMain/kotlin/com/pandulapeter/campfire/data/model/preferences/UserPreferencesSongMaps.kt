@@ -23,6 +23,18 @@ fun UserPreferences.withSongRenamed(fileName: String, newFileName: String?): Use
     foldedSections = foldedSections.movedTo(fileName, newFileName),
 )
 
+/**
+ * These preferences with every song they keep something for under the name [spelling] gives it. Where a song has something
+ * kept under both, the one under the other name wins, as in [withSongRenamed].
+ */
+fun UserPreferences.withSongsRespelled(spelling: (fileName: String) -> String): UserPreferences =
+    listOf(transpositions, tempos, capos, autoScrollSpeeds, beatLevels, foldedSections)
+        .flatMapTo(linkedSetOf()) { it.keys }
+        .fold(this) { preferences, fileName ->
+            val spelt = spelling(fileName)
+            if (spelt == fileName) preferences else preferences.withSongRenamed(fileName, spelt)
+        }
+
 /** What is kept for the song filed as [fileName], in every map [withSongRenamed] moves. */
 fun UserPreferences.songOverridesOf(fileName: String) = SongOverrides(
     transposition = transpositions[fileName],

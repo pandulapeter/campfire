@@ -55,9 +55,9 @@ internal class StyleLocalSourceImpl(
     }
 
     override suspend fun loadStyle(fileName: String): LibraryStyle? = withContext(Dispatchers.Default) {
-        val size = fileStorage.info(StorageDirectory.STYLES, fileName)?.size ?: return@withContext null
-        if (size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be a style.")
-        fileStorage.readText(StorageDirectory.STYLES, fileName)?.let { styleOf(fileName, it, size = size) }
+        val file = fileStorage.info(StorageDirectory.STYLES, fileName) ?: return@withContext null
+        if (file.size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be a style.")
+        fileStorage.readText(StorageDirectory.STYLES, fileName)?.let { styleOf(file.name, it, size = file.size) }
     }
 
     override suspend fun createStyle(text: String): LibraryStyle =

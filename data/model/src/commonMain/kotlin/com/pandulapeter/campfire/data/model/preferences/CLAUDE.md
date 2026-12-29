@@ -11,7 +11,7 @@
 
 - Enum `id`s are persisted; never change them. `areChordsEnabled` is stored as the inverse `isLyricsOnlyModeEnabled`.
 - **Per-song maps keyed by file name** (`transpositions`, `tempos`, `capos`, `beatLevels`, `foldedSections`) are listed
-  in `withSongRenamed` and `withoutSongOverrides` and nowhere else (`UserPreferencesSongMapsTest`).
+  in `UserPreferencesSongMaps.kt` and nowhere else (`UserPreferencesSongMapsTest`).
 - Synced through `preferences.json`, never exported: `chordVoicings`, `tagColors` (never pruned when a tag's last song
   goes), the per-song transpositions, tempos, capos, and `beatLevels`, and what `preferenceSync` picks by
   `PreferenceCategory`. **Categories are split by what one person would share without the other** (the owner's), never by

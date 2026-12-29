@@ -46,6 +46,9 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
     /** Files that cannot be written, as on a full disk. */
     val unwritableFileNames = mutableSetOf<String>()
 
+    /** The name a file asked for by another spelling is listed under, as a storage that composes names lists it. */
+    var listedNameOf: (String) -> String = { it }
+
     /** Every save and copy asked for, in order, whether or not it went through. */
     val events = mutableListOf<String>()
 
@@ -58,7 +61,8 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
 
     override suspend fun loadSong(fileName: String): Song? {
         loadGates[fileName]?.await()
-        return if (fileName in files) song(fileName) else null
+        val listedName = listedNameOf(fileName)
+        return if (listedName in files) song(listedName) else null
     }
 
     override suspend fun loadSongContent(fileName: String): SongContent? {

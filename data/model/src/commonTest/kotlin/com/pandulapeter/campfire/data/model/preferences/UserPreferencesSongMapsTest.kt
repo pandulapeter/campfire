@@ -66,6 +66,14 @@ class UserPreferencesSongMapsTest {
     }
 
     @Test
+    fun `a respelled song takes everything kept for it along and the others stay as they are`() {
+        val preferences = preferences(SONG)
+
+        assertEquals(preferences(NEW_SONG), preferences.withSongsRespelled { if (it == SONG) NEW_SONG else it })
+        assertSame(preferences, preferences.withSongsRespelled { it })
+    }
+
+    @Test
     fun `an emptied library keeps nothing for any song and everything else`() {
         val preferences = preferences(SONG).copy(
             chordVoicings = mapOf("guitar" to mapOf("F:0.4.7" to "x x 3 2 1 1")),

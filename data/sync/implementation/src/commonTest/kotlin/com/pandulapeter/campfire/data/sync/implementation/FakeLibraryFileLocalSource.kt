@@ -42,9 +42,12 @@ internal class FakeLibraryFileLocalSource(
     var onDeleted: (SyncKey) -> Unit = {},
     var onWritten: (SyncKey) -> Unit = {},
     private val canHoldFileName: (String) -> Boolean = { true },
-    val naming: FileSystemNaming = FileSystemNaming.EXACT,
+    naming: FileSystemNaming = FileSystemNaming.EXACT,
     private val clock: Clock? = null,
 ) : LibraryFileLocalSource {
+
+    var naming = naming
+        private set
 
     val createdFiles = FakeCreatedFiles()
 
@@ -71,6 +74,17 @@ internal class FakeLibraryFileLocalSource(
     /** The key [kind] / [name] finds on this file system, or null for a name no file answers to. */
     fun held(kind: SyncCollection, name: String) = SyncKey(kind = kind, name = name).takeIf { it in files }
         ?: naming.key(name).let { key -> files.keys.firstOrNull { it.kind == kind && naming.key(it.name) == key } }
+
+    /** The app is updated to a version whose storage lists the same files by [naming], which is no change of the user's. */
+    fun updateNaming(naming: FileSystemNaming) {
+        this.naming = naming
+        val listed = stored.toMap()
+        val dates = modifiedAt.toMap()
+        stored.clear()
+        modifiedAt.clear()
+        listed.forEach { (key, bytes) -> stored[key.copy(name = naming.stored(key.name))] = bytes }
+        dates.forEach { (key, date) -> modifiedAt[key.copy(name = naming.stored(key.name))] = date }
+    }
 
     private fun markIfNew(key: SyncKey) {
         if (held(key.kind, key.name) == null) createdFiles.mark(key)

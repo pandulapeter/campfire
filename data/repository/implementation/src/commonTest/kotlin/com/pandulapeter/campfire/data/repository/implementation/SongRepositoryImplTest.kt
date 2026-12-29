@@ -528,6 +528,20 @@ class SongRepositoryImplTest {
     }
 
     @Test
+    fun `a refresh under another Unicode form of a listed name lists the song once`() = runTest {
+        // Escaped, so that no editor or formatter folds the two forms into one.
+        val composed = "\u043c\u0456\u0439.cho"
+        val decomposed = "\u043c\u0456\u0438\u0306.cho"
+        val localSource = FakeSongLocalSource(mapOf(composed to "a")).apply { listedNameOf = { if (it == decomposed) composed else it } }
+        val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        repository.loadSongsIfNeeded()
+
+        repository.refresh(setOf(decomposed))
+
+        assertEquals(listOf(composed), repository.songs.first().data?.map { it.fileName })
+    }
+
+    @Test
     fun `a refresh before the list was read reads the whole library`() = runTest {
         val localSource = FakeSongLocalSource(mapOf("a.cho" to "a", "b.cho" to "b"))
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)

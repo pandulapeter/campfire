@@ -31,7 +31,7 @@ internal class EditorDraftLocalSourceImpl(
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun loadEditorDraft() = try {
-        fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.let { json.decodeFromString<EditorDraftDocument>(it).toModel() }
+        fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.let { json.decodeFromString<EditorDraftDocument>(it).toModel(fileStorage::listedNameOf) }
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: LibraryStorageException) {
