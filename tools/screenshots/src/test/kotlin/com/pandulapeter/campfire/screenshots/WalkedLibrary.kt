@@ -74,9 +74,11 @@ internal class WalkedLibrary(private val scope: AppTestScope) {
         val setlistsNow = storedSetlists.associateBy { it.fileName }
         // After the files: a deletion writes its record before its file goes, so one that is gone has its record by now.
         val deletions = koin.get<RecentlyDeletedLocalSource>().loadRecords().readable
+        val instrument = scope.viewModel.userPreferences.value?.instrument
         val problem = unreadable(texts, storedSetlists)
             ?: gone(texts, setlistsNow, deletions)
-            ?: difference("songs", koin.get<SongLocalSource>().loadSongs { }.map { it.comparable() }, scope.viewModel.libraryState.allSongs.value.map { it.comparable() })
+            // The app holds each as its player's instrument reads it.
+            ?: difference("songs", koin.get<SongLocalSource>().loadSongs { }.map { (instrument?.let(it::readBy) ?: it).comparable() }, scope.viewModel.libraryState.allSongs.value.map { it.comparable() })
             ?: difference("setlists", storedSetlists.map { it.comparable() }, scope.viewModel.libraryState.setlists.value.map { it.comparable() })
             ?: difference("styles", koin.get<StyleLocalSource>().loadStyles(), koin.get<StyleRepository>().styles.first().data.orEmpty())
             ?: difference("texts of the open songs", texts.toList(), scope.viewModel.songTextStore.songTexts.value.filterKeys { it in texts }.toList(), isWhole = false)
