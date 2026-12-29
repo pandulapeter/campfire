@@ -173,7 +173,7 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
 
 - **Down and Right go on, Up and Left go back** (a pedal sends either pair): where the step buttons are, the arrows and
   the page keys press them (a nudge leaves the player mid-verse); elsewhere the arrows scroll a tenth of the viewport
-  and the page keys are unconsumed. Left goes on in a strip read from the right.
+  and the page keys do nothing. Left goes on in a strip read from the right.
 - **Shift + an arrow switches the setlist's song** without the question above, physically as the pager lays songs out
   (in RTL Left is the next song). Counted from the page the pager is heading to, so two quick presses go two songs.
   Taken at the setlist's ends and for a single song too, so a held Shift never turns a page instead.

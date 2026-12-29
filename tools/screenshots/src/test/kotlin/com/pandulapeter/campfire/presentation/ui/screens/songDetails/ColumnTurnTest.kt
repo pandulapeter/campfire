@@ -11,19 +11,24 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
@@ -34,8 +39,8 @@ import com.pandulapeter.campfire.presentation.resources.song_details_previous_pa
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
-import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.math.abs
 import kotlin.test.Test
@@ -71,6 +76,28 @@ internal class ColumnTurnTest {
     fun `a song read from the right turns towards the left in a left-to-right interface`() = turnsByColumn(HEBREW_SONG)
 
     @Test
+    fun `a page key moves nothing at either end of a song read from the right`() {
+        for (language in listOf(AppLanguage.ENGLISH, AppLanguage.HEBREW)) turnsByColumn(HEBREW_SONG, TestAppearance(language = language)) { reading ->
+            fun assertStays(key: Key) {
+                val before = reading.columnsInView()
+                onRoot().performKeyInput { pressKey(key) }
+                waitForIdle()
+                assertEquals(before, reading.columnsInView(), "$key moved the song at its end, in $language.")
+            }
+            // As Tab, or a click on a chord, leaves it: the song's scroll is then on the way of a key nothing else takes.
+            onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus) and hasAnyAncestor(isScrolledAcross), useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.RequestFocus)
+            assertStays(Key.PageUp)
+            repeat(MAX_COLUMNS) {
+                if (onAllNodes(hasContentDescription(string(Res.string.song_details_next_page)) and isEnabled()).fetchSemanticsNodes().isNotEmpty()) {
+                    onRoot().performKeyInput { pressKey(Key.PageDown) }
+                    waitForIdle()
+                }
+            }
+            assertStays(Key.PageDown)
+        }
+    }
+
+    @Test
     fun `a song turned by column opens at the largest text size on a phone`() = runAppTest(
         pageTurn = PageTurn.COLUMN,
         fontScale = UserPreferences.MAX_FONT_SCALE,
@@ -83,7 +110,9 @@ internal class ColumnTurnTest {
         assertTrue(reading.lines().any(reading::isInView), "The song opened with none of its lines in view.")
     }
 
-    private fun turnsByColumn(song: TurnedSong, appearance: TestAppearance = TestAppearance()) = runAppTest(
+    private fun turnsByColumn(song: TurnedSong, appearance: TestAppearance = TestAppearance()) = turnsByColumn(song, appearance) { reading -> assertTurned(song, reading) }
+
+    private fun turnsByColumn(song: TurnedSong, appearance: TestAppearance, test: AppTestScope.(Reading) -> Unit) = runAppTest(
         window = TestWindow.DESKTOP,
         songs = listOf(song.file),
         pageTurn = PageTurn.COLUMN,
@@ -94,6 +123,10 @@ internal class ColumnTurnTest {
         tap(hasText(song.title) and hasClickAction())
         waitUntil(timeoutMillis = OPEN_TIMEOUT_MILLIS) { reading.viewport() != null }
         waitForIdle()
+        test(reading)
+    }
+
+    private fun AppTestScope.assertTurned(song: TurnedSong, reading: Reading) {
         // At the song's start there is no previous button, which the dots do not move for.
         val dotsAtStart = onNode(isStepProgress).fetchSemanticsNode().boundsInRoot
         reading.stepsForward("Page Down") { onRoot().performKeyInput { pressKey(Key.PageDown) } }
@@ -186,6 +219,9 @@ private val isScrolledAcross = SemanticsMatcher.keyIsDefined(SemanticsProperties
 private const val OPEN_TIMEOUT_MILLIS = 10_000L
 private val LONG_SONG = TurnedSong(title = "The Long Road North", file = "campfire_tests-the_long_road_north.cho", readsLeftwards = false)
 private val HEBREW_SONG = TurnedSong(title = "Shir Aroch", file = "campfire_tests-shir_aroch.cho", readsLeftwards = true)
+
+/** More columns than the song has. */
+private const val MAX_COLUMNS = 12
 
 /** How far apart two lines may start and still be read as starting one column: a card's padding. */
 private const val COLUMN_TOLERANCE = 16f

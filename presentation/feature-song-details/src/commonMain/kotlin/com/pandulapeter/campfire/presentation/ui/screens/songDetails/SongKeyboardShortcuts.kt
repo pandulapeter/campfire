@@ -93,7 +93,7 @@ import kotlinx.coroutines.launch
  * @param onNextSong Null when the current song is the last one, the same way.
  * @param onStepBack What the step buttons' previous button does - the previous section or row, or at the first one the
  *   previous song of a setlist - or null where that button is not there, which leaves the arrows going back to scroll
- *   and Page Up alone.
+ *   and Page Up to do nothing.
  * @param onStepForward The same for the next button, the arrows going on, and Page Down.
  * @param songReadsLeftwards Whether the song is a strip read from the right, null where it is no strip.
  * @param isUncovered Whether no dialog, sheet or other screen is drawn over this one. The screen takes the focus as
@@ -215,7 +215,9 @@ internal fun Modifier.songKeyboardShortcuts(
             val step = if (direction < 0) onStepBack else onStepForward
             when {
                 step != null -> if (heldStepKeys.add(keyEvent.key)) step()
-                isPageKey -> return@onPreviewKeyEvent false
+                // Where there is no step, all that is left of the song is on the screen. Compose's own scrolling would still take the
+                // key once the focus is on something in the song, and turn it the interface's way, not the song's.
+                isPageKey -> Unit
                 direction < 0 -> onScrollUp()
                 else -> onScrollDown()
             }
