@@ -114,6 +114,16 @@ public object Graphemes {
         }
     }
 
+    /**
+     * The first [maxLength] characters of [text] at most, never ending inside a cluster: how a field keeps what is typed or
+     * pasted to its limit. A first cluster longer than the limit is cut between two of its characters, never inside one.
+     */
+    public fun take(text: String, maxLength: Int): String {
+        if (text.length <= maxLength) return text
+        val end = clusterStart(text, maxLength)
+        return text.substring(0, if (end > 0) end else maxLength - if (text[maxLength].isLowSurrogate()) 1 else 0)
+    }
+
     /** Whether a cut of [text] before [index] leaves every cluster whole. */
     public fun isBoundary(text: CharSequence, index: Int): Boolean = clusterStart(text, index) == index
 

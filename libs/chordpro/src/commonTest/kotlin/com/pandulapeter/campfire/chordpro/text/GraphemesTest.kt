@@ -111,6 +111,19 @@ class GraphemesTest {
     }
 
     @Test
+    fun `a text cut to a length ends at the end of a letter`() {
+        assertEquals("fire", Graphemes.take("fire", 4))
+        assertEquals("fire", Graphemes.take("fire🔥", 5))
+        assertEquals("fire🔥", Graphemes.take("fire🔥🔥", 7))
+        assertEquals("a", Graphemes.take("ae\u0301", 2))
+        assertEquals("a", Graphemes.take("a👨‍👩‍👧", 6))
+        assertEquals("", Graphemes.take("🔥", 1))
+        // One letter with more marks than the limit has room for keeps those that fit.
+        assertEquals("e" + "\u0301".repeat(9), Graphemes.take("e" + "\u0301".repeat(20), 10))
+        assertEquals("", Graphemes.take("fire", 0))
+    }
+
+    @Test
     fun `a long line without whitespace is cut into clusters in time in proportion to its length`() {
         assertTakesTimeInProportion(wholeSize = 64_000, inputOf = { length -> "नमस्ते".repeat(length / 6) }) { line ->
             var index = 0

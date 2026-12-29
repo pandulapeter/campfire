@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -303,7 +304,7 @@ private fun SongKeyField(
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
         value = value,
-        onValueChange = { onValueChange(ChordProDirectiveValues.typed(it).take(MAX_KEY_LENGTH)) },
+        onValueChange = { onValueChange(Graphemes.take(ChordProDirectiveValues.typed(it), MAX_KEY_LENGTH)) },
         label = {
             Text(
                 text = stringResource(Field.KEY.label),

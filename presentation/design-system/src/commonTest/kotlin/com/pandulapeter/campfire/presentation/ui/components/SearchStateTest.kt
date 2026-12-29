@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components
 
+import com.pandulapeter.campfire.presentation.ui.components.appBar.TruncateSearchQuery
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -36,5 +38,17 @@ class SearchStateTest {
     @Test
     fun `a search restored open owes nothing`() {
         assertFalse(SearchState(isInitiallyOpen = true).takeFocusOnOpen())
+    }
+
+    @Test
+    fun `a query too long is cut before the emoji it would cut in two`() {
+        val query = "a".repeat(MAX_SEARCH_QUERY_LENGTH - 1)
+        val searchState = SearchState(initialQuery = "$query🔥")
+        assertEquals(query, searchState.textFieldState.text.toString())
+        searchState.textFieldState.edit {
+            append("🔥 fire")
+            with(TruncateSearchQuery) { transformInput() }
+        }
+        assertEquals(query, searchState.textFieldState.text.toString())
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.state.online.isPlaceholderArtist
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -81,7 +82,7 @@ internal fun SongMetadataField(
                     when (field) {
                         Field.YEAR -> typedDigits(typed.text).take(YEAR_LENGTH)
                         Field.DURATION -> durationDigitsTyped(typed.text)
-                        else -> ChordProDirectiveValues.typed(typed.text).take(maxLength)
+                        else -> Graphemes.take(ChordProDirectiveValues.typed(typed.text), maxLength)
                     },
                 )
             }

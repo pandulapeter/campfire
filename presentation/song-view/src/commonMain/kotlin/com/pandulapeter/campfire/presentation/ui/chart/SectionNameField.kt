@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
@@ -70,7 +71,7 @@ internal fun SectionNameField(
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val hand = { changed: TextFieldValue ->
-        val text = ChordProDirectiveValues.typed(changed.text).take(SECTION_NAME_MAX_LENGTH)
+        val text = Graphemes.take(ChordProDirectiveValues.typed(changed.text), SECTION_NAME_MAX_LENGTH)
         val isChanged = text != value.text
         value = changed.copy(text = text)
         val typed = text.trim()

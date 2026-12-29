@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import androidx.compose.material3.LocalTextStyle
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
@@ -140,7 +141,7 @@ internal fun LanguagesSheet(
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = query,
-                    onValueChange = { query = it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH) },
+                    onValueChange = { query = Graphemes.take(it.replace("\n", ""), MAX_SEARCH_QUERY_LENGTH) },
                     label = { FieldLabel(stringResource(Res.string.song_details_language_search)) },
                     trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
                     singleLine = true,

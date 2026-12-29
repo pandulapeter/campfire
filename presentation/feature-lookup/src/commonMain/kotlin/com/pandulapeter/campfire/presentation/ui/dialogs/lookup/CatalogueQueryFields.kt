@@ -13,6 +13,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +128,7 @@ private fun CatalogueQueryField(
     OutlinedTextField(
         modifier = modifier.focusRequester(focusRequester),
         value = value,
-        onValueChange = { onValueChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
+        onValueChange = { onValueChange(Graphemes.take(it.replace("\n", ""), MAX_SEARCH_QUERY_LENGTH)) },
         label = { FieldLabel(label) },
         trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,

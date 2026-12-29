@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -79,7 +80,7 @@ internal fun StyleNameSheet(
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth().padding(contentPadding).focusRequester(focusRequester),
                 value = value,
-                onValueChange = { changed -> value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(MAX_NAME_LENGTH)) },
+                onValueChange = { changed -> value = changed.copy(text = Graphemes.take(ChordProDirectiveValues.typed(changed.text), MAX_NAME_LENGTH)) },
                 label = { FieldLabel(label) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,

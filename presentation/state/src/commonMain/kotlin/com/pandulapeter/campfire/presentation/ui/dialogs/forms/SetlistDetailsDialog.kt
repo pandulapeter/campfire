@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
@@ -151,7 +152,7 @@ fun SetlistDetailsDialog(
                     },
                     value = setlistTitle,
                     onValueChange = { newValue ->
-                        val text = newValue.text.replace("\n", "").take(MAX_TITLE_LENGTH)
+                        val text = Graphemes.take(newValue.text.replace("\n", ""), MAX_TITLE_LENGTH)
                         // Rebuilt only where the text had to be cut, or every keystroke would throw away the
                         // selection the field is reporting - which is the caret itself, and the run of text a drag
                         // is picking out.
@@ -173,7 +174,7 @@ fun SetlistDetailsDialog(
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(descriptionFocusRequester),
                     value = description,
-                    onValueChange = { description = it.take(MAX_DESCRIPTION_LENGTH) },
+                    onValueChange = { description = Graphemes.take(it, MAX_DESCRIPTION_LENGTH) },
                     label = { FieldLabel(stringResource(Res.string.setlists_description)) },
                     trailingIcon = rememberClearTextButton(isVisible = description.isNotEmpty(), focusRequester = descriptionFocusRequester, onClear = { description = "" }),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.labels.TagColor
 import androidx.compose.ui.state.ToggleableState
 import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
@@ -161,7 +162,7 @@ internal fun TagsSheet(
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = query,
-                    onValueChange = { query = it.asSingleLine().take(MAX_TAG_LENGTH) },
+                    onValueChange = { query = Graphemes.take(it.asSingleLine(), MAX_TAG_LENGTH) },
                     label = { FieldLabel(stringResource(Res.string.song_details_tags_search)) },
                     trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
                     singleLine = true,

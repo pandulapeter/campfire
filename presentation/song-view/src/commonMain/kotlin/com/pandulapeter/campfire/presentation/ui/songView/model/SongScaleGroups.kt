@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.scales.ScaleGroup
 import com.pandulapeter.campfire.chordpro.scales.Scales
 import com.pandulapeter.campfire.chordpro.scales.SongScaleGroups
 import com.pandulapeter.campfire.chordpro.scales.SongScaleSuggestions
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
@@ -232,7 +233,7 @@ private fun ChordProBlock.opening(): String? {
     }
     val lyric = lines.firstNotNullOfOrNull { line -> (line as? ChordProLine.Lyrics)?.text?.trim()?.takeIf { it.isNotEmpty() } } ?: return null
     if (lyric.length <= OPENING_LENGTH) return lyric
-    val cut = lyric.take(OPENING_LENGTH)
+    val cut = Graphemes.take(lyric, OPENING_LENGTH)
     val end = if (lyric[OPENING_LENGTH].isWhitespace()) cut.length else cut.lastIndexOf(' ').takeIf { it > 0 } ?: cut.length
     return cut.take(end).trimEnd() + "…"
 }

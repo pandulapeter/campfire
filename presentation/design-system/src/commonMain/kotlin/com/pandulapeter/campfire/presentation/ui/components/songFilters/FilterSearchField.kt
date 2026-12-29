@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.SearchHint
@@ -88,7 +89,7 @@ internal fun FilterSearchField(
         BasicTextField(
             modifier = Modifier.weight(1f).padding(end = FIELD_START_PADDING),
             value = query,
-            onValueChange = { onQueryChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
+            onValueChange = { onQueryChange(Graphemes.take(it.replace("\n", ""), MAX_SEARCH_QUERY_LENGTH)) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),

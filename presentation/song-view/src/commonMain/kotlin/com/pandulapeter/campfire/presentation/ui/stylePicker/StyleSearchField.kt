@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
@@ -42,7 +43,7 @@ internal fun StyleSearchField(query: String, label: String, isFocused: Boolean, 
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth().padding(horizontal = STYLE_PICKER_FIELD_MARGIN).padding(top = 8.dp).focusRequester(focusRequester),
             value = query,
-            onValueChange = { onQueryChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
+            onValueChange = { onQueryChange(Graphemes.take(it.replace("\n", ""), MAX_SEARCH_QUERY_LENGTH)) },
             label = { FieldLabel(label) },
             trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { onQueryChange("") }),
             singleLine = true,

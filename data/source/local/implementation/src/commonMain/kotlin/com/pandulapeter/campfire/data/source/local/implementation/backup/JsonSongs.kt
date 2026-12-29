@@ -132,10 +132,7 @@ internal object JsonSongs {
         /** The one line the object calls itself by, cut where it is longer than a title can be: no song is left out for that. */
         private fun JsonObject.title(): String? {
             val title = firstText(TITLE_KEYS)?.takeIf { '\n' !in it } ?: return null
-            if (title.length <= MAX_TITLE_LENGTH) return title
-            var end = Graphemes.clusterEnd(title, 0)
-            while (Graphemes.clusterEnd(title, end) <= MAX_TITLE_LENGTH) end = Graphemes.clusterEnd(title, end)
-            return title.take(end).trim()
+            return if (title.length <= MAX_TITLE_LENGTH) title else Graphemes.take(title, MAX_TITLE_LENGTH).trim()
         }
 
         private fun unread(title: String?, reason: ImportedFile.UnreadReason = ImportedFile.UnreadReason.COULD_NOT_READ) = ImportedFile.unread(nameOf(title), reason)

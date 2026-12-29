@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
@@ -106,7 +107,7 @@ fun SectionPickerSheet(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = value,
                     onValueChange = { changed ->
-                        value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(SECTION_NAME_MAX_LENGTH))
+                        value = changed.copy(text = Graphemes.take(ChordProDirectiveValues.typed(changed.text), SECTION_NAME_MAX_LENGTH))
                         if (isKindTheName) pickedKind = sectionKindOf(value.text, names)
                     },
                     label = { FieldLabel(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },

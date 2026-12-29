@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.appBar
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.SEARCH_FIELD_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.SearchClearButton
@@ -219,7 +220,7 @@ private fun SearchField(
 /** Keeps what fits of a paste rather than refusing all of it, which is what `InputTransformation.maxLength` does. */
 object TruncateSearchQuery : InputTransformation {
     override fun TextFieldBuffer.transformInput() {
-        if (length > MAX_SEARCH_QUERY_LENGTH) replace(MAX_SEARCH_QUERY_LENGTH, length, "")
+        if (length > MAX_SEARCH_QUERY_LENGTH) replace(Graphemes.take(toString(), MAX_SEARCH_QUERY_LENGTH).length, length, "")
     }
 }
 
