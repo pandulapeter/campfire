@@ -53,6 +53,7 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
             // A picture written as an `{image}` line opens its sheet; one drawn otherwise (SVG) is typed as written.
             val isPicture = content.kind == SongBlockContent.Kind.PICTURE && drawnContents?.sourceOf(lines)?.let(ChordProImages::attributesOn) != null
             VisualOtherContent(
+                modifier = Modifier.heldWhilePressed(place = editing.textLineOf(lines.first), isTyped = isTyped),
                 icon = otherContentIconOf(content.kind),
                 name = tune?.name?.let { textResource(Res.string.visual_content_tune_for, it) } ?: otherContentNameOf(content),
                 drawn = drawn,
@@ -97,12 +98,13 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
 }
 
 /**
- * What stands before [block]'s head, its lead (`SongBlock.contents` before its first line: a note under the header, a
- * picture between two parts), drawn a section's gap below what comes before it and moving with the part.
+ * What stands before the head of [block], the song's part at [index]: its lead (`SongBlock.contents` before its first
+ * line: a note under the header, a picture between two parts), drawn a section's gap below what comes before it and
+ * moving with the part.
  */
 @Composable
-internal fun PartLead(block: SongBlock, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
-    val pending = editing.pending
+internal fun PartLead(index: Int, block: SongBlock, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
+    val pending = rememberShownPending(index, editing)
     val lead = remember(block, pending) { leadContentsOf(block, pending) }
     if (lead.isNotEmpty()) {
         Column(modifier = Modifier.padding(top = SECTION_GAP)) {

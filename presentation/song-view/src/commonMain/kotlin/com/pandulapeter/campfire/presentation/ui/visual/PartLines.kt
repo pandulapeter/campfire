@@ -73,7 +73,7 @@ internal fun PartLines(
     // never the hundreds of others a long part holds.
     val currentLines by rememberUpdatedState(lines)
     val readLines = remember { { currentLines } }
-    val pending = editing.pending
+    val pending = rememberShownPending(block, editing)
     val endTyping = rememberTypingEnd()
     val contents = remember(songBlock, pending) { partContentsOf(songBlock, pending) }
     // A part is cut only where the pane draws the cut: never above a grid, whose bars it draws above every line.
@@ -85,21 +85,26 @@ internal fun PartLines(
             // would make a touch keyboard drop the word or syllable it is composing.
             key(if (row is PartRow.Line && row.isTyped) TypedRow(editing.session) else index) {
                 when (row) {
-                    is PartRow.Line -> PartLine(
-                        place = LinePlace(block, row.at),
-                        pending = pending?.takeIf { row.isPending },
-                        line = WrittenLine(lines.takeUnless { row.isPending }?.getOrNull(row.at)),
-                        readLines = readLines,
-                        sung = sungOrdinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
-                        notation = notation,
-                        styles = styles,
-                        editing = editing,
-                        actions = actions,
-                        endTyping = endTyping,
-                        environment = songBlock.environment,
-                        isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
-                        metadata = metadata,
-                    )
+                    // Left by a press still going on, which its room is kept for.
+                    is PartRow.Line -> if (row.isPending && editing.pending == null) {
+                        Spacer(modifier = Modifier.heldWhilePressed(pending, isTyped = false))
+                    } else {
+                        PartLine(
+                            place = LinePlace(block, row.at),
+                            pending = pending?.takeIf { row.isPending },
+                            line = WrittenLine(lines.takeUnless { row.isPending }?.getOrNull(row.at)),
+                            readLines = readLines,
+                            sung = sungOrdinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
+                            notation = notation,
+                            styles = styles,
+                            editing = editing,
+                            actions = actions,
+                            endTyping = endTyping,
+                            environment = songBlock.environment,
+                            isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
+                            metadata = metadata,
+                        )
+                    }
                     is PartRow.Content -> VisualPartContent(block = songBlock, content = row.content, notation = notation, editing = editing, actions = actions)
                 }
             }

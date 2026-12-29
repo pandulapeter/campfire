@@ -210,6 +210,13 @@ internal class AppTestScope(
         waitForIdle()
     }
 
+    /** Every press going on cancelled, as Android cancels one it takes for a gesture of its own; a finder's `cancel` tells the scene nothing. */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun cancelPointers() {
+        runOnIdle { test.scene.cancelPointerInput() }
+        waitForIdle()
+    }
+
     val songsFolder get() = File(library, "songs")
 
     /** The names of the library's song files, as they are on disk. */

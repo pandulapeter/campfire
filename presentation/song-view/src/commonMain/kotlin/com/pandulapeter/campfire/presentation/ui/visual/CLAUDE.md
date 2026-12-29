@@ -96,6 +96,9 @@ to Text or is transposed.
   breaks.
 - **An empty line exists only on the screen** (`VisualLineEditing.pending`), since a blank line ends a paragraph. It and
   its written line are one field in one place of the composition (`PartRows`), so a touch keyboard keeps its word.
+- **What is typed into keeps its height until the press that ended the typing is over** (`SongPress`: a line with its
+  actions, an item typed as written, an empty line): the typing, its focus, and the keyboard end at the press, but a page
+  moved then loses the click.
 - A change from elsewhere moving the lines ends the typing, a line being named by its index.
 - **A line's gestures are one detector**: a tap and a drag never share a press; one moved more up than sideways scrolls.
 - **Every edit is one undo step** (a run of typing one), written into the text as it runs; a draft moved from outside

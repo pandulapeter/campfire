@@ -64,7 +64,7 @@ internal fun VisualSongPart(
         LocalPickedChordPlace provides LocalPickedChordPlace.current?.ofPart(place),
     ) {
         PartGap(part = part, readParts = readParts, metadata = metadata, editing = songEditing, adding = songActions.adding)
-        PartLead(block = part.songBlock, notation = notation, editing = editing, actions = actions)
+        PartLead(index = part.block, block = part.songBlock, notation = notation, editing = editing, actions = actions)
         when (val kind = part.kind) {
             is VisualPartKind.Grids -> {
                 if (lane != null) {

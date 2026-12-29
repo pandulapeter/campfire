@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -19,7 +20,9 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
@@ -116,6 +119,20 @@ internal class EditorStepperKeyTest {
         waitUntil(timeoutMillis = 10_000L) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = 10_000L) { "{key: G major}" in fieldText() }
         onNode(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()).assertIsEnabled()
+    }
+
+    @Test
+    fun `the first tap on the key after a tempo is typed in the Song defaults goes on typing there`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("\n\n{start", "\n{tempo: 100}\n\n{start").encodeToByteArray()),
+    ) {
+        openEditor(TITLE)
+        tap(keyValue("D"))
+        val inSheet = hasAnyAncestor(isDialog())
+        tap(hasSetTextAction() and hasContentDescription("BPM", substring = true) and inSheet)
+        onNode(hasSetTextAction() and isFocused() and inSheet).performTextInput("132")
+        waitForIdle()
+        tap(hasSetTextAction() and hasText(string(Res.string.song_editor_insert_key)) and inSheet)
+        onNode(hasSetTextAction() and hasText(string(Res.string.song_editor_insert_key)) and inSheet).assertIsFocused()
     }
 
     @Test

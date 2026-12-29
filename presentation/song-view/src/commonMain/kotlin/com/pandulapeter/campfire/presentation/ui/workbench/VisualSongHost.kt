@@ -58,7 +58,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.TuneBeatHeard
 import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsBarsOffered
+import com.pandulapeter.campfire.presentation.ui.visual.LocalSongPress
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPage
+import com.pandulapeter.campfire.presentation.ui.visual.SongPress
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.VisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.lineAcrossOf
@@ -188,6 +190,7 @@ internal fun VisualSongHost(
     val currentBeat by rememberUpdatedState(beat)
     val readBeat = remember(session) { { currentBeat()?.takeIf { session.player.loop.value?.onlyTab == null } } }
     val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
+    val press = remember { SongPress(isTyping = { editing.isTyping }) }
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
         LocalTabProblems provides rememberTabProblems(reading, session.tabs.takeIf { isBackingShown }),
@@ -197,10 +200,11 @@ internal fun VisualSongHost(
         LocalPartJumps provides jumps,
         LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
         LocalVisualPage provides sectionDragScroll,
+        LocalSongPress provides press,
         LocalIsBarsOffered provides isBackingShown,
     ) {
         VisualSong(
-            modifier = modifier.placeKeptAcrossWidths(jumps, sectionDragScroll, parts, isTyping = { editing.isTyping }).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
+            modifier = modifier.then(press.modifier).placeKeptAcrossWidths(jumps, sectionDragScroll, parts, isTyping = { editing.isTyping }).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
             parts = parts,
             drawnContents = drawnContents,

@@ -118,7 +118,7 @@ internal fun VisualLyricPart(
                 metadata = metadata,
             )
             val block = part.songBlock
-            if (editing.pending == null && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
+            if (rememberShownPending(part.block, editing) == null && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
                 EmptyPartLine(
                     styles = styles,
                     metadata = metadata,

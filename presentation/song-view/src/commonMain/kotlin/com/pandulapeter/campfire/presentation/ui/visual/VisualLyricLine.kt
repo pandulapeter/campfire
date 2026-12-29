@@ -142,7 +142,8 @@ internal fun VisualLyricLine(
     val currentOnMarkMoved by rememberUpdatedState(onMarkMoved)
     val chordAt = { point: Offset -> placement.chordAt(point, slop)?.takeIf { isMovable(currentLyrics, it) } }
     val isOverWords = { point: Offset -> placement.isOverWords(point, slop) == true }
-    Column(modifier = Modifier.fillMaxWidth().onSizeChanged { pictureWidth = with(density) { linePictureWidthOf(styles.lyrics, it.width.toDp()) } }) {
+    val held = Modifier.heldWhilePressed(place = line?.let { editing.textLineOf(it.line) } ?: editing.pending, isTyped = row != null)
+    Column(modifier = held.fillMaxWidth().onSizeChanged { pictureWidth = with(density) { linePictureWidthOf(styles.lyrics, it.width.toDp()) } }) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
