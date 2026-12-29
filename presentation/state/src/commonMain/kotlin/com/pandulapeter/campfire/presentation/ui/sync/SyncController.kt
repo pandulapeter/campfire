@@ -97,7 +97,7 @@ class SyncController(
         isConnectionCancelled = false
         // Connecting writes the credentials, and a storage that refuses them is reported by the repository as a
         // failed connection. This is for the exception that one day is not: it must cost a message, not the app.
-        syncConnectionJob = messageSink.launchLibraryChange("connect sync") {
+        syncConnectionJob = launchConnectionChange("connect sync") {
             val isReconnect = getSyncState().first() is SyncState.Connected
             val isConnected = connectionUseCases.connectSyncProvider.invoke(providerId, completionPage)
             onAuthorizationEnded(isReconnect = isReconnect, isConnected = isConnected)
@@ -153,15 +153,21 @@ class SyncController(
     fun disconnectSyncProvider(isMoving: Boolean = false) {
         if (disconnectJob?.isActive == true) return
         _isDisconnecting.value = true
-        disconnectJob = messageSink.launchLibraryChange(if (isMoving) "disconnect sync to move" else "disconnect sync") {
+        disconnectJob = launchConnectionChange(if (isMoving) "disconnect sync to move" else "disconnect sync") {
             if (!connectionUseCases.disconnectSyncProvider(isMoving)) messageSink.sendMessage(Message.LibraryMovedNoteFailed)
         }.apply { invokeOnCompletion { _isDisconnecting.value = false } }
     }
 
     /** Keeps syncing with a folder another device's note says was moved away from, see `LibraryMovedNotice`. */
     fun dismissLibraryMovedNotice() {
-        messageSink.launchLibraryChange("keep syncing after a move") { connectionUseCases.dismissLibraryMovedNotice() }
+        launchConnectionChange("keep syncing after a move") { connectionUseCases.dismissLibraryMovedNotice() }
     }
+
+    /**
+     * Never `MessageSink.launchLibraryChange`, whose writes the exit waits for: these wait for a browser, a service, or a run
+     * that is going, and end with [scope]. A failure still costs a message rather than the app.
+     */
+    private fun launchConnectionChange(action: String, block: suspend () -> Unit) = scope.launch { messageSink.changeLibrary(action, block) }
 
     /**
      * Not launched in [scope]: a run belongs to the app rather than to this screen, and carries on while

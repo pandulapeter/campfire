@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportRequest
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportSource
 import kotlin.test.assertNull
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -40,6 +41,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
@@ -57,6 +59,7 @@ class FollowedLinksControllerTest {
     private val opened = mutableListOf<Set<String>>()
     private val checked = mutableListOf<Set<String>?>()
     private val unfollowed = mutableListOf<String>()
+    private var unfollowGate: CompletableDeferred<Unit>? = null
     private val imports = mutableListOf<ImportRequest>()
     private val links = MutableStateFlow(mapOf(key to FollowedLink(link = link, updatedAtEpochMillis = 0, version = null)))
     private var stagedCopy: StagedFile? = StagedFile(name = "copy.zip", size = 10, sha256Hex = null)
@@ -150,6 +153,18 @@ class FollowedLinksControllerTest {
     }
 
     @Test
+    fun `an app closing waits for an unfollow under way`() = runTest(UnconfinedTestDispatcher()) {
+        val gate = CompletableDeferred<Unit>().also { unfollowGate = it }
+        val messages = MessageSink(backgroundScope)
+        controller(messages).unfollow(key)
+        val exit = launch { messages.awaitWrites() }
+        assertFalse(exit.isCompleted)
+        gate.complete(Unit)
+        assertTrue(exit.isCompleted)
+        assertEquals(listOf(key), unfollowed)
+    }
+
+    @Test
     fun `a song of a followed setlist asks about the setlist and one followed alone about itself`() = runTest(UnconfinedTestDispatcher()) {
         val controller = controller()
         val song = song(FollowedName(key, "a.cho").toString())
@@ -186,6 +201,7 @@ class FollowedLinksControllerTest {
             },
             unfollow = object : UnfollowLinkUseCase {
                 override suspend fun invoke(key: String) {
+                    unfollowGate?.await()
                     unfollowed += key
                 }
             },

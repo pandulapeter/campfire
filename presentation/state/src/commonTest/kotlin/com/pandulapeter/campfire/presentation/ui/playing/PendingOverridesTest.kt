@@ -9,14 +9,18 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class PendingOverridesTest {
@@ -28,19 +32,27 @@ class PendingOverridesTest {
     private var isFailing = false
     private var isThrowing = false
 
+    private var writeGate: CompletableDeferred<Unit>? = null
+    private lateinit var messageSink: MessageSink
+
     private fun TestScope.overrides() = PendingOverrides(
         scope = backgroundScope,
-        pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}),
+        pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}, awaitLaunchedWrites = {}),
         stored = stored,
         name = "tempo",
+        launchWrite = { messageSink.launch(it) },
         write = { place, value ->
+            writeGate?.await()
             if (isThrowing) throw IllegalStateException("The disk is full.")
             writes += place to value
             if (isStoreWriting) stored.value = stored.value.with(place, value)
             !isFailing
         },
         onFailed = { failures++ },
-    ).also { it.start() }
+    ).also {
+        messageSink = MessageSink(backgroundScope)
+        it.start()
+    }
 
     @Test
     fun `a value is seen at once and written once after the delay`() = runTest {
@@ -127,6 +139,29 @@ class PendingOverridesTest {
         assertEquals(listOf<Pair<SongPlace, Int?>>(PLACE to 100), writes)
         overrides.takeWaiting()()
         assertEquals(listOf<Pair<SongPlace, Int?>>(PLACE to 100), writes)
+    }
+
+    @Test
+    fun `an app closing waits for the write of a value at rest and of a reset and of a rename`() = runTest {
+        listOf<(PendingOverrides<Int>) -> Unit>(
+            { it.set(PLACE, 100) },
+            { it.reset(PLACE) },
+            {
+                it.set(PLACE, 100)
+                it.followRename(PLACE.songFileName, "b.cho")
+            },
+        ).forEach { change ->
+            val gate = CompletableDeferred<Unit>().also { writeGate = it }
+            writes.clear()
+            change(overrides())
+            advanceTimeBy(DELAY + 1)
+            val exit = launch { messageSink.awaitWrites() }
+            runCurrent()
+            assertFalse(exit.isCompleted)
+            gate.complete(Unit)
+            exit.join()
+            assertEquals(1, writes.size)
+        }
     }
 
     private companion object {

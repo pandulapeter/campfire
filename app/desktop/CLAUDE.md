@@ -29,7 +29,8 @@ only.
 - All go through `DesktopExit.leave`, which asks the above, hides the window, and then runs
   `settleSynchronizationBeforeExit` — an import still being read is cancelled, a writing import may finish (up to 30 s),
   every batch is then let go of and what it staged deleted before the process ends (a review or failure on screen
-  included; a deletion only launched would lose the race with the process ending), then the pending automatic
+  included; a deletion only launched would lose the race with the process ending), then the library's writes under way
+  may finish and the draft and the waiting values are stored (up to 10 s), then the pending automatic
   sync run may finish (up to 15 s), then it is stopped.
 - **Being asked for meanwhile keeps the app open**: a file, a link, or a click on the Dock icon (macOS sends all three to
   the closing process, starting no other) or another process's hand-over. All go through `DesktopExit`, so a new way in
@@ -90,7 +91,7 @@ only.
   `instance.endpoint`; a newcomer hands over its args and exits. On Windows the window comes forward by toggling
   `isAlwaysOnTop` (`toFront()` only flashes the taskbar). Fails open.
 - Lock held and no endpoint file means the holder is ending, or closing without having been able to listen: wait up to
-  60 s, the 30 + 15 + 2 s of `settleSynchronizationBeforeExit` (`MAX_EXIT_SETTLE_DURATION`) and a margin. An endpoint
+  70 s, the 30 + 10 + 15 + 2 s of `settleSynchronizationBeforeExit` (`MAX_EXIT_SETTLE_DURATION`) and a margin. An endpoint
   that doesn't answer: give up after ~5 s.
 - A closing instance goes on listening, since a hand-over keeps it open, until it has decided to end: from then on it
   acknowledges nothing, so a file it won't open is kept by the newcomer, which waits for the lock.

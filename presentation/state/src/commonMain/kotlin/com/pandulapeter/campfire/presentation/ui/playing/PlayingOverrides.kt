@@ -82,6 +82,7 @@ class PlayingOverrides(
         pendingWrites = pendingWrites,
         stored = storedTempos,
         name = "tempo",
+        launchWrite = { messageSink.launch(it) },
         write = { place, bpm -> writeOverride(kind = PlayingOverrideKind.TEMPO, place = place, value = bpm) },
         onFailed = { messageSink.sendMessage(Message.OperationFailed) },
     )
@@ -98,6 +99,7 @@ class PlayingOverrides(
         pendingWrites = pendingWrites,
         stored = storedCapos,
         name = "capo",
+        launchWrite = { messageSink.launch(it) },
         write = { place, fret -> writeOverride(kind = PlayingOverrideKind.CAPO, place = place, value = fret) },
         onFailed = { messageSink.sendMessage(Message.OperationFailed) },
     )

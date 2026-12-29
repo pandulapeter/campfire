@@ -24,12 +24,14 @@ import kotlinx.coroutines.launch
  * @param writePreferences The write a debounced preference saves itself with, `UpdateUserPreferencesUseCase`.
  * @param storePreferences Writes the preferences whose last write failed, `StoreUserPreferencesUseCase`: tried as the app
  *   leaves the front ([flushAll]) and comes back to it ([onAppStarted]), as nothing else would until another one changes.
+ * @param awaitLaunchedWrites Waits for the writes that are past waiting, `MessageSink.awaitWrites`.
  */
 class PendingWrites(
     private val scope: CoroutineScope,
     val delayMillis: Long,
     private val writePreferences: PreferencesWrite,
     private val storePreferences: suspend () -> Unit,
+    private val awaitLaunchedWrites: suspend () -> Unit,
 ) {
     private val preferences = mutableListOf<DebouncedPreference<*>>()
     private val overrides = mutableListOf<PendingOverrides<*>>()
@@ -88,6 +90,9 @@ class PendingWrites(
 
     /** Writes everything that is waiting, see [takeAll]. */
     suspend fun flushAll() = takeAll()()
+
+    /** Returns once no write launched before is under way, for a process about to end; what waits here is [flushAll]'s. */
+    suspend fun awaitUnderWay() = awaitLaunchedWrites()
 
     /** Called whenever the app is in sight again (ON_START), where the storage may have the room it lacked. */
     fun onAppStarted() {

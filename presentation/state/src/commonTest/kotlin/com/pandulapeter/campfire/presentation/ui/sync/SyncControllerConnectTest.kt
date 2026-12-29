@@ -20,9 +20,12 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -76,6 +79,22 @@ class SyncControllerConnectTest {
         restore(isConsentAnswered = false, state = connected)
 
         assertEquals(0, offers)
+    }
+
+    @Test
+    fun `an app closing does not wait for a browser that has not answered`() = runTest {
+        val messageSink = MessageSink(backgroundScope)
+        val controller = syncController(
+            connectSyncProvider = object : ConnectSyncProviderUseCase {
+                override suspend fun invoke(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage) = awaitCancellation()
+            },
+            messageSink = messageSink,
+        )
+        controller.connectSyncProvider(SyncProviderId.DROPBOX, AuthorizationCompletionPage(title = "", message = ""))
+        runCurrent()
+        val exit = launch { messageSink.awaitWrites() }
+        runCurrent()
+        assertTrue(exit.isCompleted)
     }
 
     private fun TestScope.connect(from: SyncState, preferenceSync: PreferenceSync = PreferenceSync()) {

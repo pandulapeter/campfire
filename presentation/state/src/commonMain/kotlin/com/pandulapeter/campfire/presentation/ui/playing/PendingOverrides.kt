@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
  * @param pendingWrites How long a value waits, and what writes it on the way out, which it registers with.
  * @param stored The overrides as the preferences and the setlists hold them.
  * @param name What the overrides are, for the log line of a write that failed.
+ * @param launchWrite Runs a write to its end, past [scope]'s own (`MessageSink.launch`).
  * @param write Writes one override, null removing it, and answers whether it was written and is expected to come back
  *   from the store; one that was not is let go of and reported through [onFailed].
  */
@@ -40,6 +41,7 @@ class PendingOverrides<T : Any>(
     private val pendingWrites: PendingWrites,
     private val stored: StateFlow<SongOverrides<T>>,
     private val name: String,
+    private val launchWrite: (write: suspend () -> Unit) -> Unit,
     private val write: suspend (place: SongPlace, value: T?) -> Boolean,
     private val onFailed: () -> Unit,
 ) {
@@ -73,7 +75,7 @@ class PendingOverrides<T : Any>(
         writeJobs[place] = scope.launch {
             delay(pendingWrites.delayMillis)
             writeJobs.remove(place)
-            writeNow(place, value)
+            launchWrite { writeNow(place, value) }
         }
     }
 
@@ -81,7 +83,7 @@ class PendingOverrides<T : Any>(
     fun reset(place: SongPlace) {
         writeJobs.remove(place)?.cancel()
         pending.update { it + (place to Pending(null)) }
-        scope.launch { writeNow(place, null) }
+        launchWrite { writeNow(place, null) }
     }
 
     /**
@@ -96,7 +98,7 @@ class PendingOverrides<T : Any>(
         moved.keys.forEach { writeJobs.remove(it)?.cancel() }
         val renamed = moved.entries.associate { (place, value) -> place.copy(songFileName = to) to Pending(value.value) }
         pending.update { it - moved.keys + renamed }
-        renamed.forEach { (place, value) -> scope.launch { writeNow(place, value.value) } }
+        renamed.forEach { (place, value) -> launchWrite { writeNow(place, value.value) } }
     }
 
     /**

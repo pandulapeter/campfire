@@ -31,8 +31,9 @@ The holders `CampfireViewModel` (`:presentation:shell`) builds, and the rules th
   the macOS quit request must be answered. The song picker after a new setlist and What's new show only over no dialog
   (`DialogHost.showIfNoneIsShown`).
 - Intent handlers are non-suspend; library writes go through `launchLibraryChange`, which turns a failure into a
-  snackbar, not a crash; a write refused for space says so (`MessageSink.sendFailure`, `Message.StorageFull`). An
-  import's writes and the selection's tag/language writes run `NonCancellable` once started (no half-imported archive,
+  snackbar, not a crash, and is never cancelled with the view model: the exit waits for it (`awaitWrites`), a few seconds
+  at most, so a block waits for neither the user nor the network; a write refused for space says so
+  (`MessageSink.sendFailure`, `Message.StorageFull`). An import's writes and the selection's tag/language writes run `NonCancellable` once started (no half-imported archive,
   no tag on half the songs); planning stays cancellable.
 - **Search** runs over `indexedSongs`, normalized once per library change, not per keystroke. It also holds the
   *unfiltered* library by file name (`songLookup`), since a setlist names its songs whatever the filters hide. A query

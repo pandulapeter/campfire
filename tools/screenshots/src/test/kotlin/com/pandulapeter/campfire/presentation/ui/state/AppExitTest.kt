@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.data.source.local.api.ImportStagingLocalSource
+import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.save
@@ -49,9 +50,16 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.textLayout
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.float
@@ -275,6 +283,137 @@ internal class AppExitTest {
         }
     }
 
+    @Test
+    fun `a song ticked into a setlist right before the exit is in it at the next start`() = runAppTest(setlists = listOf(FIRE_SETLIST)) {
+        quitDuring { viewModel.setlistsController.setSetlistSong(FIRE_SETLIST, HOME_ON_THE_RANGE, isTicked = true) }
+        assertEquals(listOf(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE), storedSongs(FIRE_SETLIST))
+    }
+
+    @Test
+    fun `a setlist reordered right before the exit keeps the new order`() = runAppTest(setlists = listOf(SETLIST)) {
+        quitDuring { viewModel.setlistsController.reorderSetlist(SETLIST, listOf(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE)) }
+        assertEquals(listOf(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE), storedSongs(SETLIST))
+    }
+
+    @Test
+    fun `a tempo reset right before the exit stays reset`() = runAppTest(setlists = listOf(SETLIST)) {
+        runOnIdle { viewModel.overrides.setTempo(songFileName = HOME_ON_THE_RANGE, setlistFileName = SETLIST, bpm = SETLIST_TEMPO) }
+        waitForLibrary { storedEntry(HOME_ON_THE_RANGE)["tempo"]?.jsonPrimitive?.intOrNull == SETLIST_TEMPO }
+        quitDuring { viewModel.overrides.resetTempo(songFileName = HOME_ON_THE_RANGE, setlistFileName = SETLIST) }
+        assertEquals(null, storedEntry(HOME_ON_THE_RANGE)["tempo"]?.jsonPrimitive?.intOrNull)
+    }
+
+    @Test
+    fun `a transposition stepped right before the exit is kept`() = runAppTest(setlists = listOf(SETLIST)) {
+        quitDuring {
+            viewModel.overrides.stepTransposition(songFileName = HOUSE_OF_THE_RISING_SUN, setlistFileName = SETLIST, semitones = 2)
+        }
+        assertEquals(2, storedEntry(HOUSE_OF_THE_RISING_SUN)["transposition"]?.jsonPrimitive?.intOrNull)
+    }
+
+    @Test
+    fun `a tag set right before the exit is kept`() = runAppTest {
+        quitDuring {
+            viewModel.selectionEditing.setSelectionTags(fileNames = listOf(HOUSE_OF_THE_RISING_SUN), added = listOf(TAG), removed = emptySet())
+        }
+        assertTrue(TAG in File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText())
+    }
+
+    @Test
+    fun `a song deleted right before the exit is gone from the library and from its setlist`() = runAppTest(setlists = listOf(SETLIST)) {
+        quitDuring { viewModel.songDeletionController.deleteSong(fileName = HOUSE_OF_THE_RISING_SUN, title = RISING_SUN_TITLE) }
+        assertTrue(HOUSE_OF_THE_RISING_SUN !in songFileNames())
+        assertEquals(listOf(HOME_ON_THE_RANGE), storedSongs(SETLIST))
+    }
+
+    @Test
+    fun `a song file renamed right before the exit has its new name, and so has what named it`() =
+        runAppTest(libraryFiles = mapOf("songs/$OLD_NAME" to "{title: Renamed}\n{artist: Campfire Tests}\n".encodeToByteArray())) {
+            val song = viewModel.libraryState.songsByFileName.value.getValue(OLD_NAME)
+            runOnIdle { viewModel.overrides.stepCapo(songFileName = OLD_NAME, setlistFileName = null, delta = 2) }
+            waitForLibrary { storedPreferences().overrideOf("capos", OLD_NAME) == 2 }
+            quitDuring { viewModel.songFilesController.updateSongFileName(song) }
+            assertTrue(OLD_NAME !in songFileNames() && NEW_NAME in songFileNames(), "The library holds ${songFileNames()}.")
+            assertEquals(2, storedPreferences().overrideOf("capos", NEW_NAME))
+        }
+
+    @Test
+    fun `a style saved as new right before the exit is in the library`() = runAppTest {
+        waitForLibrary { runOnIdle { viewModel.backingStyles.saveAsNew() }.let { viewModel.backingStyles.saving.value != null } }
+        quitDuring { viewModel.backingStyles.named(STYLE_NAME) }
+        assertTrue(File(library, "styles").listFiles().orEmpty().any { STYLE_NAME in it.readText() })
+    }
+
+    @Test
+    fun `a write that never ends does not keep the app open`() = runAppTest(setlists = listOf(FIRE_SETLIST)) {
+        val release = holdLibrary()
+        runOnIdle { viewModel.setlistsController.setSetlistSong(FIRE_SETLIST, HOME_ON_THE_RANGE, isTicked = true) }
+        // In virtual time, since the exit gives the write some seconds.
+        runTest { assertTrue(viewModel.settleSynchronizationBeforeExit()) }
+        release()
+    }
+
+    @Test
+    fun `the draft and the waiting values are stored only once a write under way is over`() = runAppTest {
+        openEditor()
+        typeLine()
+        waitForLibrary { editorDraft().isFile }
+        val stored = mutableListOf<String>()
+        val letGo = viewModel.pendingWrites.hold(isUnwritten = { true }) { stored += "waiting values" }
+        runOnIdle {
+            viewModel.messageSink.launch {
+                delay(LIBRARY_BUSY_MILLIS)
+                viewModel.editorSession.clearEditorDraft(HOUSE_OF_THE_RISING_SUN)
+                stored += "write"
+            }
+        }
+        runBlocking { viewModel.settleSynchronizationBeforeExit() }
+        letGo()
+        assertEquals(listOf("write", "waiting values"), stored)
+        // What follows the editor would take it away only half a second later.
+        assertTrue(!editorDraft().exists())
+    }
+
+    @Test
+    fun `a waiting value that cannot be stored does not keep the app open`() = runAppTest {
+        val release = CompletableDeferred<Unit>()
+        val letGo = viewModel.pendingWrites.hold(isUnwritten = { true }) { withContext(NonCancellable) { release.await() } }
+        // In virtual time, since the exit gives it some seconds.
+        runTest { assertTrue(viewModel.settleSynchronizationBeforeExit()) }
+        letGo()
+        release.complete(Unit)
+    }
+
+    /** Does [act] while the library's files are busy, quits at once, and starts again from what the disk held as the exit was over. */
+    private fun AppTestScope.quitDuring(act: () -> Unit) {
+        val release = holdLibrary()
+        runOnIdle(act)
+        release()
+        restart()
+    }
+
+    /** Holds the lock every library write takes, as a sync run writing a file does, until a moment after the function returned is called. */
+    private fun holdLibrary(): () -> Unit {
+        val isHeld = CompletableDeferred<Unit>()
+        val isReleased = CompletableDeferred<Unit>()
+        val lock = GlobalContext.get().get<LibraryFileLock>()
+        CoroutineScope(Dispatchers.Default).launch {
+            lock.withLock {
+                isHeld.complete(Unit)
+                isReleased.await()
+                delay(LIBRARY_BUSY_MILLIS)
+            }
+        }
+        runBlocking { isHeld.await() }
+        return { isReleased.complete(Unit) }
+    }
+
+    private fun AppTestScope.storedSongs(setlist: String) =
+        storedSetlist(setlist).getValue("songs").jsonArray.map { it.jsonObject.getValue("file").jsonPrimitive.content }
+
+    private fun AppTestScope.storedEntry(song: String) =
+        storedSetlist(SETLIST).getValue("songs").jsonArray.map { it.jsonObject }.single { it.getValue("file").jsonPrimitive.content == song }
+
     /** Connected, with a waiting run that never ends by itself once the exit starts it. */
     private class EndlessRunSyncRepository(
         private val connected: ConnectingSyncRepository = ConnectingSyncRepository(isConnected = true),
@@ -351,6 +490,12 @@ internal class AppExitTest {
 }
 
 private const val SETLIST = "campfire_tests-two_songs.setlist.json"
+private const val FIRE_SETLIST = "campfire_tests-an_evening_by_the_fire.setlist.json"
+private const val OLD_NAME = "an_old_name.cho"
+private const val NEW_NAME = "campfire_tests-renamed.cho"
+private const val STYLE_NAME = "Style of a test"
+private const val TAG = "Tagged by a test"
+private const val LIBRARY_BUSY_MILLIS = 300L
 private const val RISING_SUN_TITLE = "House of the Rising Sun"
 private const val TYPED_TEXT = "A line typed by a test"
 private const val FONT_SCALE = 1.5f

@@ -111,7 +111,7 @@ class FollowedLinksController(
     }
 
     /** Stops following the link [key], which takes its songs and setlist off this device. */
-    fun unfollow(key: String) = scope.launch {
+    fun unfollow(key: String) = messageSink.launch {
         println("Following: unfollow a link")
         useCases.unfollow(key)
     }

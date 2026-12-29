@@ -25,7 +25,10 @@ import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -34,7 +37,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Leaving the app: closing it, with the unsaved changes and the confirmation questions an exit can be parked behind,
  * the app going out of sight, and what a process or a view model about to go still owes the library.
  *
- * @param pendingWrites What is still waiting for its debounce, written on the way out.
+ * @param pendingWrites What is still waiting for its debounce, written on the way out, after the writes under way.
  */
 class AppExitController(
     private val scope: CoroutineScope,
@@ -177,9 +180,9 @@ class AppExitController(
      * A run that is going is waited for, and so is one chained behind it, the metronome having been stopped first. Past
      * [EXIT_SYNC_GRACE] the run is stopped instead and its winding down waited for, briefly, since a stopped run writes its index and clears the marker
      * that would otherwise have the next launch report it as interrupted and start no run of its own. Before any of
-     * that, the stored editor draft is brought in line with the editor, written or removed, and what is still waiting
-     * for its debounce (the text size, the metronome settings, the export options and the tempo and capo overrides)
-     * is written, since the process ends right after.
+     * that, and for up to [EXIT_STORE_GRACE] in all, the library's writes under way are let finish, the stored editor
+     * draft is brought in line with the editor, written or removed, and what is still waiting for its debounce (the text
+     * size, the metronome settings, the export options and the tempo and capo overrides) is written, since the process ends right after.
      *
      * @param isCalledOff Asked once everything has settled: whether something arrived meanwhile that keeps the app open. A
      *   run stopped for the process ending is then started again, since nobody asked for it to stop.
@@ -223,15 +226,25 @@ class AppExitController(
         stopSynchronization()
     }
 
-    /** Stores what only the process holds, and ends what sounds or listens. */
+    /** Ends what sounds or listens, lets the writes under way finish, and stores what only the process holds. */
     private suspend fun storeWhatIsHeld() {
-        // The stored draft is removed by a collector a few hops after the editor lets its text go, which a process that
-        // ends now would not wait for: a Discard answered on the way out would come back as "unsaved changes restored".
-        editorSession.storeEditorDraft()
-        // The window is already hidden, so a click still sounding while the run is waited for would come from nowhere.
+        // The window is already hidden, so a click still sounding while anything is waited for would come from nowhere.
         metronome.stop()
         tuner.stopListening()
         tuner.stopTone()
+        // On its own, since a write a stuck disk holds is over for no cancellation, which would keep the app open for good.
+        val storing = CoroutineScope(currentCoroutineContext().minusKey(Job)).async { storeOnceWritten() }
+        if (withTimeoutOrNull(EXIT_STORE_GRACE) { storing.await() } == null) println("Exit: what was still to be stored is not waited for any longer")
+    }
+
+    private suspend fun storeOnceWritten() {
+        // First, since a rename or a deletion still moves the draft and the tempos stored below.
+        if (withTimeoutOrNull(EXIT_WRITES_GRACE) { pendingWrites.awaitUnderWay() } == null) {
+            println("Exit: a library change is still being written, not waited for any longer")
+        }
+        // The stored draft is removed by a collector a few hops after the editor lets its text go, which a process that
+        // ends now would not wait for: a Discard answered on the way out would come back as "unsaved changes restored".
+        editorSession.storeEditorDraft()
         // The process ends right after this, and onCleared's detached write would race it - or, on a macOS Quit, never
         // run. Before the sync wait, so that an override written now is in the library a run that is still to start carries.
         pendingWrites.flushAll()
@@ -313,8 +326,14 @@ private val EXIT_SYNC_STOP_GRACE = 2.seconds
 /** Long enough for a few hundred songs to be written; only a stalled disk reaches it. */
 private val EXIT_IMPORT_GRACE = 30.seconds
 
+/** A write takes milliseconds, and waits at most for a sync run's or an import's hold on one file: only a stuck disk or a huge attachment reaches it. */
+private val EXIT_WRITES_GRACE = 5.seconds
+
+/** [EXIT_WRITES_GRACE], and as long again for the draft and what was waiting for its debounce. */
+private val EXIT_STORE_GRACE = 10.seconds
+
 /**
  * The longest [AppExitController.settleSynchronizationBeforeExit] waits, its waits being one after another: the desktop
  * waits at least this long for a closing process before starting next to it (`SingleInstance.kt`).
  */
-val MAX_EXIT_SETTLE_DURATION = EXIT_IMPORT_GRACE + EXIT_SYNC_GRACE + EXIT_SYNC_STOP_GRACE
+val MAX_EXIT_SETTLE_DURATION = EXIT_IMPORT_GRACE + EXIT_STORE_GRACE + EXIT_SYNC_GRACE + EXIT_SYNC_STOP_GRACE

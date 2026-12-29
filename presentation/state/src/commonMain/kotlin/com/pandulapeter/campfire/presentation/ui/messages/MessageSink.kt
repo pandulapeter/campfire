@@ -12,15 +12,18 @@ package com.pandulapeter.campfire.presentation.ui.messages
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The snackbar's queue, and the one way the library's writes are launched, which turns a failed one into a message. */
 class MessageSink(
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
 ) {
 
     /**
@@ -32,6 +35,12 @@ class MessageSink(
     private val _messageQueue = MutableStateFlow(emptyList<IndexedValue<Message>>())
     val messageQueue: StateFlow<List<IndexedValue<Message>>> = _messageQueue.asStateFlow()
     private var messageCount = 0
+
+    /** [scope]'s dispatcher without its end, which is the view model's: what is launched here is cancelled by nobody. */
+    private val writeScope = CoroutineScope(scope.coroutineContext + SupervisorJob())
+
+    /** How many of the writes launched here are not over yet, see [awaitWrites]. */
+    private val writesUnderWay = MutableStateFlow(0)
 
     fun sendMessage(message: Message) {
         val indexedMessage = IndexedValue(messageCount++, message)
@@ -50,19 +59,31 @@ class MessageSink(
     fun onMessageShown(message: IndexedValue<Message>) = _messageQueue.update { queue -> queue.filterNot { it.index == message.index } }
 
     /**
-     * [scope]'s `launch` for the intents that write to the library. A write that fails throws out of the
+     * [launch] for the intents that write to the library. A write that fails throws out of the
      * repository, and an exception nobody catches in a launched coroutine takes the whole app down on Android: here
      * it becomes one line at the bottom of the screen instead, and the library stays what it was.
      *
      * @param action What the user asked for, in a few words, for the process log (`ui/platform`): every write to the
      *   library passes through here, which makes it the one place they are all recorded, without the songs' content.
      */
-    fun launchLibraryChange(action: String, block: suspend () -> Unit) = scope.launch { changeLibrary(action, block) }
+    fun launchLibraryChange(action: String, block: suspend () -> Unit) = launch { changeLibrary(action, block) }
 
-    /** Runs [block], which answers for its own failure, for as long as the app does. */
-    fun launch(block: suspend () -> Unit) = scope.launch { block() }
+    /**
+     * Runs [block], a write the user asked for that answers for its own failure, to its end: not cancelled with the
+     * view model, since one waiting for its turn at a file as that goes would be lost without a word.
+     * The way out waits for it ([awaitWrites]), so it must not wait for the user or for the network.
+     */
+    fun launch(block: suspend () -> Unit): Job {
+        writesUnderWay.update { it + 1 }
+        return writeScope.launch { block() }.apply { invokeOnCompletion { writesUnderWay.update { it - 1 } } }
+    }
 
-    /** [launchLibraryChange] in the caller's own coroutine, for a write [scope] may be gone for: the last one on the way out. */
+    /** Returns once no write launched here is under way, for a process about to end, which would cut it off. */
+    suspend fun awaitWrites() {
+        writesUnderWay.first { it == 0 }
+    }
+
+    /** [launchLibraryChange] in the caller's own coroutine, for one the exit waits for otherwise, or must not wait for. */
     suspend fun changeLibrary(action: String, block: suspend () -> Unit) {
         println("Library: $action")
         try {

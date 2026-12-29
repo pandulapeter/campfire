@@ -102,8 +102,8 @@ and drives it like a user, through Compose's
   stepping `mainClock` itself): only the desktop app's window turns Escape into a back event.
 - **`viewModel` and `dataDirectory`** reach the paths no screen drives (`AppExitTest`): a holder is called inside
   `runOnIdle`, a suspending member with `runBlocking` outside it; `storedPreferences()` / `storedSetlist()` read what
-  landed. **`restart()`** starts the app anew on the same data, settling like a desktop quit; wait on disk for other
-  writes first, and reread `viewModel` after. Never `ViewModelStore.clear()` outside it. An import stage nothing
+  landed. **`restart()`** starts the app anew on the same data, settling like a desktop quit, and
+  finds what the disk held as the exit let go; reread `viewModel` after. Never `ViewModelStore.clear()` outside it. An import stage nothing
   produces yet is put up through the import's state (`ImportStagesTest`), never by faking a use case.
 - **The test's picker receives an archive into the staging folder** as a platform's intake does.
 - The view model keeps `Dispatchers.Main` (Swing) while the composition runs on the test clock, and library writes

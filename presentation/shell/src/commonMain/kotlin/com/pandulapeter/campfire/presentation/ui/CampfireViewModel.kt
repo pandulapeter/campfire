@@ -185,7 +185,7 @@ class CampfireViewModel(
     internal val messageSink: MessageSink = MessageSink(viewModelScope)
 
     /** Every value waiting for its debounce, which the holders make theirs through it; built before them. */
-    internal val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke, storeUserPreferences::invoke)
+    internal val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke, storeUserPreferences::invoke, messageSink::awaitWrites)
 
     /**
      * The tags and languages the song list is narrowed to. Held here and in [savedStateStore] only, so it lasts exactly as

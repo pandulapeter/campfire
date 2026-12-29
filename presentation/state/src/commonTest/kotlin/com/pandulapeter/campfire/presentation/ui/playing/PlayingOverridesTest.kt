@@ -548,7 +548,7 @@ class PlayingOverridesTest {
                 }
             },
             messageSink = sink,
-            pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}),
+            pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}, awaitLaunchedWrites = {}),
         )
     }
 

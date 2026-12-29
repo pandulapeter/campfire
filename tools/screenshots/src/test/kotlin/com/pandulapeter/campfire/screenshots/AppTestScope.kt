@@ -110,20 +110,17 @@ internal class AppTestScope(
     val dataDirectory get() = currentDataDirectory()
 
     /**
-     * The app closed and started again on the same data directory, with a new Koin graph and a new view model, as a
-     * process killed in the background comes back: what was written is read again, and nothing of the last start's
-     * memory, screens, or saved state is handed over. What was still waiting for its debounce, the editor's draft, and
-     * an import under review are settled first, as a desktop quit settles them; any other write is the test's to wait
-     * for on disk before calling this.
+     * The app quit and started again, with a new Koin graph and a new view model: what was written is read again, and nothing
+     * of the last start's memory, screens, or saved state is handed over. The exit settles as a desktop quit does, and what
+     * the disk holds as it lets go is all the next start finds ([kill]): the last start lives on in this process, and a write
+     * the exit did not wait for would otherwise reach the disk and be missed only by a next start that read it first.
      */
     fun restart() {
         // The editor reports its text through an effect on the test clock: let it run, or the draft stored is stale.
         waitForIdle()
-        // Awaited rather than left to the lifecycle's pause, whose writes would race the next start reading the files.
+        // Awaited rather than left to the lifecycle's pause, which a quit does not wait for either.
         runBlocking { viewModel.settleSynchronizationBeforeExit() }
-        // A new start has no field focused, so the keyboard is down.
-        keyboardHeight = 0.dp
-        restartApp {}
+        kill()
     }
 
     /**

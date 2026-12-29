@@ -294,7 +294,7 @@ class SongTextStore(
      */
     fun addOrphanedMissingImage(pick: MissingImagePick, files: List<ImportedFile>) {
         val file = files.firstOrNull()?.withoutLocation() ?: return
-        scope.launch { storeMissingImage(fileName = pick.fileName, missingName = pick.missingName, file = file) }
+        storeMissingImage(fileName = pick.fileName, missingName = pick.missingName, file = file)
     }
 
     /**
@@ -312,16 +312,18 @@ class SongTextStore(
     fun takePendingMissingImagePick() = imageAdding.pendingPick.take()
 
     /**
-     * Runs under a bare [scope] launch, so a failure to fit or write the picture is a snackbar and a log line here rather
-     * than an exception thrown into the view model's scope.
+     * Launched as a write ([MessageSink.launch]), so a failure to fit or write the picture is a snackbar and a log line here
+     * rather than an exception nobody catches.
      */
-    private suspend fun storeMissingImage(fileName: String, missingName: String, file: ImportedFile) = try {
-        writeMissingImage(fileName = fileName, missingName = missingName, file = file)
-    } catch (exception: CancellationException) {
-        throw exception
-    } catch (exception: Exception) {
-        println("Could not store a picture for a missing one: ${exception::class.simpleName}")
-        messageSink.sendFailure(exception, Message.OperationFailed)
+    private fun storeMissingImage(fileName: String, missingName: String, file: ImportedFile) = messageSink.launch {
+        try {
+            writeMissingImage(fileName = fileName, missingName = missingName, file = file)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            println("Could not store a picture for a missing one: ${exception::class.simpleName}")
+            messageSink.sendFailure(exception, Message.OperationFailed)
+        }
     }
 
     private suspend fun writeMissingImage(fileName: String, missingName: String, file: ImportedFile) {

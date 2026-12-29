@@ -47,7 +47,7 @@ internal class RecentlyDeletedFlowTest {
     fun `a deleted song is restored from Settings after a restart and deleted for good only when asked`() = runAppTest(
         libraryFiles = mapOf("songs/$FILE" to song, "files/$pictureName" to picture),
     ) {
-        val songFile = File(library, "songs/$FILE")
+        fun songFile() = File(library, "songs/$FILE")
         deleteSong()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { records().size == 1 && !File(library, "files/$pictureName").exists() }
 
@@ -59,8 +59,8 @@ internal class RecentlyDeletedFlowTest {
         val restore = hasContentDescription(string(Res.string.recently_deleted_restore)) and hasClickAction()
         awaitNode(restore)
         tap(restore)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { songFile.exists() && records().isEmpty() }
-        assertContentEquals(song, songFile.readBytes())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { songFile().exists() && records().isEmpty() }
+        assertContentEquals(song, songFile().readBytes())
         assertContentEquals(picture, File(library, "files/$pictureName").readBytes())
         // The sheet goes with the last entry, and the row after it.
         awaitNone(restore)

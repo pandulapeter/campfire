@@ -10,9 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.messages
 
 import com.pandulapeter.campfire.data.model.OutOfSpaceException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class MessageSinkTest {
 
@@ -45,5 +51,21 @@ class MessageSinkTest {
         val sink = MessageSink(this)
         sink.launchLibraryChange("test") { throw IllegalStateException("Could not write.", OutOfSpaceException()) }.join()
         assertEquals(listOf<Message>(Message.StorageFull), sink.messageQueue.value.map { it.value })
+    }
+
+    @Test
+    fun `a library change goes on once its owner is gone`() = runTest {
+        val owner = CoroutineScope(coroutineContext + Job())
+        val storage = CompletableDeferred<Unit>()
+        var isWritten = false
+        val change = MessageSink(owner).launchLibraryChange("test") {
+            storage.await()
+            isWritten = true
+        }
+        runCurrent()
+        owner.cancel()
+        storage.complete(Unit)
+        change.join()
+        assertTrue(isWritten)
     }
 }

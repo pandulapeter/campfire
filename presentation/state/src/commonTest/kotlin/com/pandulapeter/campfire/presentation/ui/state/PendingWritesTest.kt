@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.PendingOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.SongOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlace
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -42,7 +43,7 @@ class PendingWritesTest {
 
     @Test
     fun `a preference made by it saves once it holds still`() = runTest {
-        val fontScale = PendingWrites(backgroundScope, DELAY, write, store).preference<Float> { copy(fontScale = it) }
+        val fontScale = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {}).preference<Float> { copy(fontScale = it) }
         fontScale.set(1.3f)
         runCurrent()
         assertEquals(emptyList(), events)
@@ -54,7 +55,7 @@ class PendingWritesTest {
 
     @Test
     fun `flushAll writes every waiting preference in one write and the overrides after it`() = runTest {
-        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store)
+        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {})
         val fontScale = pendingWrites.preference<Float> { copy(fontScale = it) }
         val numbering = pendingWrites.preference<Boolean> { copy(shouldNumberSections = it) }
         val tempos = PendingOverrides(
@@ -62,6 +63,7 @@ class PendingWritesTest {
             pendingWrites = pendingWrites,
             stored = MutableStateFlow(SongOverrides<Int>()),
             name = "tempo",
+            launchWrite = { backgroundScope.launch { it() } },
             write = { _, value ->
                 events += "override $value"
                 true
@@ -81,7 +83,7 @@ class PendingWritesTest {
 
     @Test
     fun `what a screen holds is written by every flush until the screen lets go of it`() = runTest {
-        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store)
+        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {})
         var isUnwritten = false
         val release = pendingWrites.hold(isUnwritten = { isUnwritten }) { events += "held" }
         assertFalse(pendingWrites.isHoldingUnwritten)
@@ -106,6 +108,7 @@ class PendingWritesTest {
                 write(update)
             },
             storePreferences = store,
+            awaitLaunchedWrites = {},
         )
         fontScale = pendingWrites.preference { copy(fontScale = it) }
         val numbering = pendingWrites.preference<Boolean> { copy(shouldNumberSections = it) }
@@ -119,7 +122,7 @@ class PendingWritesTest {
 
     @Test
     fun `a write made by it saves the last value once it holds still`() = runTest {
-        val draft = PendingWrites(backgroundScope, DELAY, write, store).write<String> { events += "file $it" }
+        val draft = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {}).write<String> { events += "file $it" }
         draft.set("a")
         advanceTimeBy(DELAY / 2)
         draft.set("ab")
@@ -131,7 +134,7 @@ class PendingWritesTest {
 
     @Test
     fun `a write made by it saves what never holds still every so often`() = runTest {
-        val draft = PendingWrites(backgroundScope, DELAY, write, store).write<String> { events += "file $it" }
+        val draft = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {}).write<String> { events += "file $it" }
         repeat(50) {
             draft.set("a$it")
             advanceTimeBy(DELAY / 2)
@@ -141,7 +144,7 @@ class PendingWritesTest {
 
     @Test
     fun `flushAll writes a waiting file after the preferences and nothing is written twice`() = runTest {
-        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store)
+        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {})
         val fontScale = pendingWrites.preference<Float> { copy(fontScale = it) }
         val draft = pendingWrites.write<String> { events += "file $it" }
         fontScale.set(1.4f)
@@ -154,7 +157,7 @@ class PendingWritesTest {
 
     @Test
     fun `preferences whose write failed are tried again as the app leaves the front and as it comes back`() = runTest {
-        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store)
+        val pendingWrites = PendingWrites(backgroundScope, DELAY, write, store, awaitLaunchedWrites = {})
         pendingWrites.preference<Float> { copy(fontScale = it) }.set(1.4f)
         advanceTimeBy(DELAY * 2)
         assertEquals(0, storeAttempts)

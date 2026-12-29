@@ -17,10 +17,12 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.pictures.MissingImagePick
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class SongTextStoreImageTest {
@@ -45,6 +47,21 @@ class SongTextStoreImageTest {
         assertEquals(expected, files.files[FILE])
         assertEquals(expected, store.songTexts.value[FILE])
         assertEquals(expected, files.textsReadForImages.last())
+    }
+
+    @Test
+    fun `an app closing waits for a picture being stored for a missing one`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val files = FakeSongFiles(mapOf(FILE to TEXT)).apply { readGate = gate }
+        val sink = MessageSink(backgroundScope)
+        files.songTextStore(backgroundScope, sink).addMissingImage(FILE, missingName = "photo.jpg") { listOf(ImportedFile("photo.jpg", byteArrayOf(1, 2))) }
+        runCurrent()
+        val exit = launch { sink.awaitWrites() }
+        runCurrent()
+        assertFalse(exit.isCompleted)
+        gate.complete(Unit)
+        exit.join()
+        assertEquals("{title: A}\n{image: src=${FakeSongFiles.STORED_IMAGE_NAME}}\n", files.files[FILE])
     }
 
     @Test
