@@ -164,7 +164,9 @@ private class SongPageWalk(private val app: AppTestScope, private val random: Ra
         val song = first.first()
         return when {
             // A swipe there is no way on for leaves them at the line they were at, and one that springs back at the view's first.
-            before == after -> reading.takeIf { !isSwipe || it == first }
+            // The whole song in view can still have scrolled by less than a line.
+            before == after && reading == lastLineOf(after) && isSeenWhole(after) -> null
+            before == after -> reading.takeIf { !isSwipe || it == first || it == lastLineOf(after) }
             // Read from its last column, or page, which starts further on than a view that holds more than that.
             after.first().first() < before.first().first() -> null
             // Turning to another song, or swiping over a whole one, leaves the reader's place in it where it was.
@@ -178,20 +180,26 @@ private class SongPageWalk(private val app: AppTestScope, private val random: Ra
         val before = app.linesInView()
         val there = if (isOn) Key.PageDown else Key.PageUp
         val after = move { press(there) }
-        if (after.first().first() < before.first().first()) assertSteppedBackTo(after)
+        if (after.first().first() < before.first().first()) {
+            assertSteppedBackTo(after)
+            // A song seen whole is read from its first line, unless a little of it is left to scroll.
+            reading = lastLineOf(after).takeIf { !isSeenWhole(after) }
+        }
         if (!isSteppedThrough || before == after || before.first().first() != after.first().first()) return
         assertEquals(before, move { press(if (isOn) Key.PageUp else Key.PageDown) }, "A step and one back did not return to the same stop.")
         move { press(there) }
     }
 
-    /** A step back to another song shows its end, or, where that is laid out anew as it comes in, the line it was left at. */
+    /** A step back to another song shows its end, wherever that was left and however it is laid out anew as it comes in. */
     private fun assertSteppedBackTo(view: List<String>) {
         val song = view.first().first()
-        val end = LINES.last { it.first() == song }
-        // A song swiped over, or one left where the view did not tell, can be at any line.
-        val left = lastRead[song] ?: return
-        assertTrue(end in view || left in view, "A step back to song $song shows neither its end nor $left, where it was left, but $view.")
+        assertTrue(lastLineOf(view) in view, "A step back to song $song does not show its end, but $view.")
     }
+
+    /** The last line of the song in [view], which a step back leaves its reader at. */
+    private fun lastLineOf(view: List<String>) = LINES.last { it.first() == view.first().first() }
+
+    private fun isSeenWhole(view: List<String>) = LINES.filter { it.first() == view.first().first() }.let { it.first() in view && it.last() in view }
 
     private fun flick(isOn: Boolean) {
         val _ = move(isSwipe = true) { fling(isOn) }

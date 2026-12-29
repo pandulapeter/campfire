@@ -173,7 +173,7 @@ fun SongDetailsScreen(
     val isDrawing = drawingMode.active != null
     val fullscreen = rememberSongFullscreenStage(holders.navigator.songFullscreen, destination, isDrawing)
     val steps = rememberSongDetailsSteps(
-        pagerState = pagerState,
+        pagerState = pagerState, steppers = dock.steppers,
         songs = songs,
         currentSong = currentSong,
         userPreferences = userPreferences,

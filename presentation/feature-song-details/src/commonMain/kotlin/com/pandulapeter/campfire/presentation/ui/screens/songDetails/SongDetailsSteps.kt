@@ -87,16 +87,17 @@ internal class CurrentSongPage {
 }
 
 /**
- * The [SongDetailsSteps] of a pager ([pagerState]) through [songs], the one on screen being [currentSong]; [cover] is
- * what covers the screen, which a song scrolling by itself stops or pauses under, and [isSetlist] whether the songs are
- * a setlist's (outside an import preview), where, as the Preferences say, a step past a song's end waits for a second
- * press and a song scrolling by itself plays on into the next one; [backing] plays a song's backing on
- * the screen, which takes the scrolling by itself away while it does; [isHeldToSong]
- * whether a step stays in the song, as while it is drawn on; [backStop] what the first step back stops with it.
+ * The [SongDetailsSteps] of a pager ([pagerState]) through [songs], each composed page's stepper in [steppers], the one
+ * on screen being [currentSong]; [cover] is what covers the screen, which a song scrolling by itself stops or pauses
+ * under, and [isSetlist] whether the songs are a setlist's (outside an import preview), where, as the Preferences say, a
+ * step past a song's end waits for a second press and a song scrolling by itself plays on into the next one; [backing]
+ * plays a song's backing on the screen, which takes the scrolling by itself away while it does; [isHeldToSong] whether a
+ * step stays in the song, as while it is drawn on; [backStop] what the first step back stops with it.
  */
 @Composable
 internal fun rememberSongDetailsSteps(
     pagerState: PagerState,
+    steppers: Map<Int, SongStepper>,
     songs: List<Song>,
     currentSong: Song?,
     userPreferences: UserPreferences?,
@@ -112,8 +113,8 @@ internal fun rememberSongDetailsSteps(
     val pageStepper = remember(pagerState, coroutineScope) { PageStepper(pagerState, coroutineScope) }
     val current = remember { CurrentSongPage() }
     val currentPageStepper = current.stepper
-    // The scroll of every page that is composed, the ones beside the current page included, so that a step back from
-    // the top of a song can put the one before it at its end before the pager gets there.
+    // The scroll of every page that is composed, the ones beside the current page included, which the songs' one scroll
+    // sideways goes on from one to the next.
     val pageScrollStates = remember { mutableStateMapOf<Int, ScrollState>() }
     // The steps go on to the song beside this one at either end of it, worked out from the page being headed for like the
     // pager bar's buttons. Both are decided again at the time of the press.
@@ -148,7 +149,7 @@ internal fun rememberSongDetailsSteps(
         coroutineScope = coroutineScope,
         pagerState = pagerState,
         pageStepper = pageStepper,
-        pageScrollStates = pageScrollStates,
+        steppers = steppers,
         stepper = currentPageStepper,
         continuousScrolling = autoScrolling.takeIf { isContinuous },
         lastPage = songs.lastIndex,

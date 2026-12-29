@@ -80,8 +80,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberPlayableTun
  * @param importPreview Set where the pages are a preview's, whose texts and folds are its own rather than the library's
  *   and the preferences', and which has no tempo chip, since it has no metronome to show.
  * @param pageKey What the pager keys a song's page by, see [rememberPageKeys].
- * @param pageScrollStates The scroll of every page that is composed, by page, which a step back from the top of a song
- *   puts at the end of the one before it.
+ * @param pageScrollStates The scroll of every page that is composed, by page.
  * @param onCurrentPage Handed the scroll, the stepper, and the scroller of the page being read, which the keys, the
  *   step buttons, and the controls of a song that scrolls by itself drive.
  * @param songTexts The screen's, never collected here again: the dock decides its rows from the very same texts, and a
@@ -156,7 +155,7 @@ internal fun SongPages(
         val buildsInPlace = rememberBuildsModelInPlace(pagerState, page)
         val text = rememberReaderText(text = importPreview?.texts?.get(song.fileName) ?: songTexts[song.fileName], tabs = tabs)
         val shownText = rememberShownText(text = text, isFollowingGesture = isFollowingGesture, isPagerMoving = pagerState.isScrollInProgress)
-        val folds = rememberPageFolds(song.fileName, importPreview, preferencesController, userPreferences, isPerformanceModeEnabled)
+        val folds = rememberPageFolds(song.fileName, importPreview, preferencesController, userPreferences, isPerformanceModeEnabled, flingBehavior)
         val playback = songPlaybackOf(song = song, setlistFileName = destination.setlistFileName, overrides = playingOverrides)
         val shapeCapo = playback.shapeCapoFor(userPreferences)
         val tempo = playback.tempo

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,6 +131,13 @@ internal class SongStepper(
         } finally {
             if (currentStep === step) currentStep = null
         }
+    }
+
+    /** Has the song, about to come in by a step from the one beside it, be read from its start, or at its end ([isAtEnd]), see [RowSnapFlingBehavior.enter]. */
+    suspend fun enter(isAtEnd: Boolean) {
+        // Whatever still moves the song would go on from there.
+        scrollState.stopScroll()
+        flingBehavior.enter(isAtEnd)
     }
 
     /** Where [step] is headed among the rows laid out now. */

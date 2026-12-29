@@ -28,17 +28,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -106,11 +109,17 @@ internal class RowSnapFlingBehavior(
     /** Whether the reader, or a step, is moving the song, which is then not to be put back on the place it had before. */
     val isBeingMoved get() = isHeld || scrollState.isScrollInProgress
 
-    /** Where the reader is in the song, see [keepReaderInPlace]. */
-    private var anchor: ReadingAnchor? = null
+    /** Where the reader is in the song, see [keepReaderInPlace], null before it is known. */
+    private var place by mutableStateOf<ReaderPlace?>(null)
 
-    /** The scroll position [anchor] was taken at, -1 where it was not taken from one, which [noteReaderMoved] skips. */
-    private var anchoredValue = -1
+    /** The scroll position [place] was taken at, or a layout last answered it with, -1 before either. */
+    private var placedValue = -1
+
+    /**
+     * Whether the reader is still at the end of the song a step brought them to: a scroll that ended where it began, as a swipe
+     * there is no way on for does, is no move of theirs, nor is a longer viewport leaving the scroll less far to go.
+     */
+    private val isWhereStepped get() = (place == ReaderPlace.Start || place is ReaderPlace.End) && scrollState.value == placedValue.coerceAtMost(scrollState.maxValue)
 
     /** The scroll as a new layout came to it, until [placeReflowed] has taken the reader along with that. */
     private var reflow: Reflow? = null
@@ -139,8 +148,9 @@ internal class RowSnapFlingBehavior(
         isLaidOut = true
         if (placedRows == rows) return
         // Set in the layout pass that writes the rows rather than once keepReaderInPlace sees them, so that no frame of a
-        // song scrolling by itself moves it in between.
-        if (anchor != null) {
+        // song scrolling by itself moves it in between. The place is read unobserved, or every rest of the scroll would lay
+        // the song out again.
+        if (Snapshot.withoutReadObservation { place } != null) {
             isFollowingLayout = true
             // Never a strip's, whose viewport is as high as the page is wide: its lines are wrapped to that.
             val isHeightAlone = !placedRows.isAcross && previousViewport != null && previousViewport.width == viewport.width && previousViewport.height != viewport.height
@@ -162,25 +172,28 @@ internal class RowSnapFlingBehavior(
      * [readerTarget], the sections gliding there from where they were seen ([glideCarry]). Where those do not glide the layout
      * is one of a burst, which the reader is held still through, the page turned to what plays only once it is over.
      *
+     * A reader at an end of the song is put there on every pass, which need not come with new rows: a song in one column is
+     * the same in a viewport of another height, with its end further down.
+     *
      * @param readsLeftwards Whether a strip's scroll is counted from its right edge.
      */
     fun placeReflowed(isAcross: Boolean, readsLeftwards: Boolean) {
-        val reflow = reflow ?: return
+        val reflow = reflow ?: return keepWhereStepped()
         reflow.isGliding = reflow.isGliding || glideCarry.isGliding
         if (rows.isAcross != isAcross) return
         this.reflow = null
-        val currentAnchor = anchor ?: return
+        val currentPlace = place ?: return
         if (isBeingMoved) return
         if (reflow.isHeightAlone) {
-            val target = anchoredScrollOffset(currentAnchor, rows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow) ?: return
-            scrollState.dispatchRawDelta((target - scrollState.value).toFloat())
+            val target = offsetOf(currentPlace, rows) ?: return
+            placeAt(target)
             // Short of it the scroll is not at the reader's place, and an anchor taken from there would be kept instead of theirs.
             if (scrollState.value == target) isFollowingLayout = false
             return
         }
-        val (target, isPlayed) = readerTarget(currentAnchor, rows, followsPlayed = reflow.isGliding) ?: return
-        scrollState.dispatchRawDelta((target - scrollState.value).toFloat())
-        if (isPlayed) anchorReader()
+        val (target, isPlayed) = readerTarget(currentPlace, rows, followsPlayed = reflow.isGliding) ?: return
+        placeAt(target)
+        if (isPlayed) takePlace()
         if (!reflow.isGliding) return
         if (scrollState.value == target) isFollowingLayout = false
         glideCarry.carry(
@@ -190,17 +203,36 @@ internal class RowSnapFlingBehavior(
     }
 
     /**
-     * Where the reader at [anchor] is put in [placedRows], and whether that is for what plays rather than for their own place,
+     * Where the reader at [place] is put in [placedRows], and whether that is for what plays rather than for their own place,
      * which they then have no more. Snapped as a fling is, since the place kept can fall between two rows of the new layout - a
      * reader deep in a row taller than a smaller window held, or the end of a scroll that has not caught up with the new
      * layout - and nothing else moves the song once it is there, leaving the divider in the middle of the screen.
      */
-    private fun readerTarget(anchor: ReadingAnchor, placedRows: SongRows, followsPlayed: Boolean): Pair<Int, Boolean>? {
+    private fun readerTarget(place: ReaderPlace, placedRows: SongRows, followsPlayed: Boolean): Pair<Int, Boolean>? {
         val maxValue = scrollState.maxValue
-        val target = anchoredScrollOffset(anchor, placedRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow) ?: return null
-        val kept = settledScrollTarget(target.coerceAtMost(maxValue), placedRows, scrollState.viewportSize, readingWindow, maxValue)
+        val target = offsetOf(place, placedRows) ?: return null
+        // The ends of a song are stops of their own.
+        val kept = if (place is ReaderPlace.Line) settledScrollTarget(target.coerceAtMost(maxValue), placedRows, scrollState.viewportSize, readingWindow, maxValue) else target
         val played = if (followsPlayed) playedScrollTarget?.invoke(kept) else null
         return (played ?: kept) to (played != null)
+    }
+
+    /** The scroll position of [place] among [placedRows], which can be past what the scroll has measured yet for a line. */
+    private fun offsetOf(place: ReaderPlace, placedRows: SongRows) = when (place) {
+        ReaderPlace.Start -> 0
+        is ReaderPlace.End -> scrollState.maxValue
+        is ReaderPlace.Line -> anchoredScrollOffset(place.anchor, placedRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow)
+    }
+
+    /** Puts a reader a step brought to an end of the song there again, unless they, or a step, moved the song since or still do. */
+    private fun keepWhereStepped() {
+        if (isWhereStepped && !isBeingMoved) place?.let { offsetOf(it, rows) }?.let(::placeAt)
+    }
+
+    /** Scrolls the song to [target], as far as it goes, where the reader's [place] is now. */
+    private fun placeAt(target: Int) {
+        scrollState.dispatchRawDelta(target - scrollState.value.toFloat())
+        placedValue = scrollState.value
     }
 
     /** Takes what the page reads its song through ([readingWindow]), and whether the bars around it are at rest. */
@@ -295,7 +327,7 @@ internal class RowSnapFlingBehavior(
      * Brings the reader back to where they were in the song once it has been laid out again - a window resized, the
      * text pinched or stepped to another size, a section folded, the song rewritten by a transposition - since the
      * scroll keeps its position in pixels, which is somewhere else entirely in the new layout: on the row, or the
-     * section, they were reading. Where the reader is ([ReadingAnchor]) is taken whenever the scroll comes to rest,
+     * section, they were reading. Where the reader is ([ReaderPlace.Line]) is taken whenever the scroll comes to rest,
      * and, while the song scrolls by itself, after each frame it moves ([noteReaderMoved]), never while a new layout
      * waits to be followed ([isFollowingLayout]), from the stops it came to rest among, never from a position a new layout has already clamped, and never from
      * where a move of this function's own left it, so a pinch through a hundred layouts returns to the row it started
@@ -315,17 +347,20 @@ internal class RowSnapFlingBehavior(
         launch {
             snapshotFlow { scrollState.isScrollInProgress }.collect { isScrolling ->
                 if (isScrolling || isMoving) return@collect
-                if (scrollState.value != movedTo) {
-                    anchor = readingAnchorOf(scrollState.value, rows, readingWindow.top)
-                    anchoredValue = scrollState.value
-                }
+                if (isWhereStepped) keepWhereStepped() else if (scrollState.value != movedTo) takePlace()
                 movedTo = null
             }
         }
+        launch {
+            snapshotFlow { place as? ReaderPlace.End }.collectLatest { end ->
+                if (end == null) return@collectLatest
+                awaitSongRest()
+                if (place === end && scrollState.maxValue == 0) place = ReaderPlace.Start
+            }
+        }
         snapshotFlow { rows }.collectLatest { currentRows ->
-            if (anchor == null) {
-                anchor = readingAnchorOf(scrollState.value, currentRows, readingWindow.top)
-                anchoredValue = scrollState.value
+            if (place == null) {
+                takePlace()
                 isFollowingLayout = false
                 return@collectLatest
             }
@@ -335,11 +370,11 @@ internal class RowSnapFlingBehavior(
                 delay(LAYOUT_SETTLE_MILLIS)
                 awaitViewportRest()
                 // Read after the wait, since a scroll the reader made during it came to rest on this layout.
-                val currentAnchor = anchor ?: return@collectLatest
+                val currentPlace = place ?: return@collectLatest
                 if (isBeingMoved) return@collectLatest
-                val target = anchoredScrollOffset(currentAnchor, currentRows, scrollState.viewportSize, Int.MAX_VALUE, readingWindow) ?: return@collectLatest
+                val target = offsetOf(currentPlace, currentRows) ?: return@collectLatest
                 withTimeoutOrNull(LAYOUT_SETTLE_MILLIS * 4) { snapshotFlow { scrollState.maxValue }.first { it >= target } }
-                val (reachableTarget, isPlayed) = readerTarget(currentAnchor, currentRows, followsPlayed = true) ?: return@collectLatest
+                val (reachableTarget, isPlayed) = readerTarget(currentPlace, currentRows, followsPlayed = true) ?: return@collectLatest
                 if (reachableTarget == scrollState.value) return@collectLatest
                 isMoving = true
                 try {
@@ -347,7 +382,8 @@ internal class RowSnapFlingBehavior(
                 } finally {
                     isMoving = false
                     movedTo = scrollState.value
-                    if (isPlayed) anchorReader()
+                    placedValue = scrollState.value
+                    if (isPlayed) takePlace()
                 }
             } finally {
                 if (rows == currentRows) {
@@ -360,18 +396,37 @@ internal class RowSnapFlingBehavior(
     }
 
     /**
+     * Returns once the song, moved by nothing, has held still in one layout with the bars around it at rest. Until then the
+     * dock of the song the reader came from can still be what leaves it the room it has.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun awaitSongRest() {
+        snapshotFlow { (rows to scrollState.maxValue).takeIf { isLaidOut && !isBeingMoved } }.mapLatest { layout ->
+            if (layout != null) {
+                delay(LAYOUT_SETTLE_MILLIS)
+                awaitViewportRest()
+            }
+            layout
+        }.first { it != null }
+    }
+
+    /**
      * Puts the reader at [target] at once, a place picked for them (the line the song editor was left at), and anchors them
      * there, so that a new layout following brings them back to it rather than to the place they had before.
      */
     suspend fun landOn(target: Int) {
         scrollState.scrollTo(target)
-        anchorReader()
+        takePlace()
     }
 
-    /** Puts a song that is about to come in at its first column, or its last ([isAtEnd]), whatever place the reader left it at, as [landOn] does. */
+    /**
+     * Puts a song that is about to come in at its start, or its end ([isAtEnd]), whatever place the reader left it at, and has
+     * every layout of it keep them there until they move: the dock of the song that comes in is seldom as tall as the one
+     * that goes, which lays the song out anew once it was put there.
+     */
     fun enter(isAtEnd: Boolean) {
-        scrollState.dispatchRawDelta((if (isAtEnd) scrollState.maxValue else 0) - scrollState.value.toFloat())
-        anchorReader()
+        place = if (isAtEnd) ReaderPlace.End() else ReaderPlace.Start
+        placeAt(if (isAtEnd) scrollState.maxValue else 0)
     }
 
     /**
@@ -385,27 +440,31 @@ internal class RowSnapFlingBehavior(
     /** Lets go of a song held, and leaves the reader where it is, or on the stop nearest to it where it was scrolled past ([isPassed]). */
     fun release(isPassed: Boolean) {
         isHeld = false
+        if (isWhereStepped) return keepWhereStepped()
         // A new layout placed while it was held has its stops elsewhere, and the scroll only rests the song it ends on.
         if (isPassed && !scrollState.isScrollInProgress) {
             val value = scrollState.value
             scrollState.dispatchRawDelta((settledScrollTarget(value, rows, scrollState.viewportSize, readingWindow, scrollState.maxValue) - value).toFloat())
         }
-        anchorReader()
+        takePlace()
     }
 
-    private fun anchorReader() {
-        anchor = readingAnchorOf(scrollState.value, rows, readingWindow.top)
-        anchoredValue = scrollState.value
+    /** Has a reader whom a step brought to the song's end read on from the lines they see: at its end, a section unfolded would push its own header away. */
+    fun onFolding() {
+        if (isWhereStepped) takePlace()
+    }
+
+    /** Takes where the reader is from where the song is scrolled to. */
+    private fun takePlace() {
+        place = readingAnchorOf(scrollState.value, rows, readingWindow.top)?.let(ReaderPlace::Line)
+        placedValue = scrollState.value
     }
 
     /** Takes where the reader is from where the song was moved to by something that is not a scroll gesture: the song playing by itself. */
     fun noteReaderMoved() {
         if (isFollowingLayout) return
-        val value = scrollState.value
         // Most frames of a slow pace move the song by a fraction of a pixel, which leaves the place where it was.
-        if (value == anchoredValue) return
-        anchoredValue = value
-        anchor = readingAnchorOf(value, rows, readingWindow.top)
+        if (scrollState.value != placedValue && !isWhereStepped) takePlace()
     }
 }
 

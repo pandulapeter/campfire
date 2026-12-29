@@ -27,8 +27,7 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
 - Previous is disabled only at the very top; next only once the end has been on screen (in a setlist on the press after,
   `../CLAUDE.md`): **disabled, never hidden**, so reaching an end moves nothing (`SongFloatingButton`). Only a song that
   fits (nothing to scroll) has neither, save the setlist's way on to the song beside it. In a setlist they go on to the
-  next song's top and the previous song's end (that page's scroll is set to its end beforehand, else a second press
-  skips it).
+  next song's top and the previous song's end, wherever either was left (from its top a second press would skip it).
 - **The buttons never cover a line** (fullscreen has none, `../CLAUDE.md`): a scrolling song is laid out narrower (shorter under a row of them, below); the
   full width is kept where the song fits as one row and the full-width grid does too, never in a setlist. An unpaged
   single column is assumed to scroll.
@@ -80,5 +79,12 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   scrolls, and **nothing scrolls while the bars still move** (`awaitViewportRest`): that layout stands only until their
   rest. Anchors are taken at rest and after each frame a song scrolls by itself, never from its own moves nor while a
   new layout waits to be followed, so a pinch through many layouts returns to the starting row.
+- **The reader's place is a line, or the song's start or end** (`ReaderPlace`), one of them at a time. A step into
+  another song, or a swipe by column into it, sets the last two, which every layout and every viewport is answered with
+  (in one column a taller dock moves the end alone, with the same rows) until the reader moves from there; a swipe that
+  turns nothing is no move, and a fold tapped is one, or the section unfolded would push its header away. A song stepped
+  back to that has nothing to scroll once it first settles is seen from its start, which it then keeps; one that scrolled
+  keeps its end, a layout it fits in on the way included. Nothing is answered while something scrolls the song. A frame a
+  song scrolls by itself and a page turned to what a backing plays are such moves; drawing changes nothing about it.
 - A height-only change (the dock animating, a window's bottom edge dragged) only changes row trailing padding, so it is
   followed in the same layout pass, before the scroll places the song: the divider never slides into view.

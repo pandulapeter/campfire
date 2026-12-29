@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.foldedSectionsOf
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
@@ -36,11 +37,12 @@ internal fun rememberPageFolds(
     preferencesController: PreferencesController,
     userPreferences: UserPreferences?,
     isPerformanceModeEnabled: Boolean,
+    flingBehavior: RowSnapFlingBehavior,
 ): PageFolds {
     val offersNoFolds = isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false
     return PageFolds(
         sections = shownFoldsOf(songFileName, importPreview, userPreferences, offersNoFolds),
-        onToggled = rememberFoldToggle(songFileName, importPreview, preferencesController, offersNoFolds),
+        onToggled = rememberFoldToggle(songFileName, importPreview, preferencesController, flingBehavior, offersNoFolds),
         headsUnnamedSections = userPreferences?.areFoldButtonsShown != false,
     )
 }
@@ -72,9 +74,10 @@ private fun rememberFoldToggle(
     songFileName: String,
     importPreview: ImportPreviewState?,
     preferencesController: PreferencesController,
+    flingBehavior: RowSnapFlingBehavior,
     offersNoFolds: Boolean,
-): ((key: String) -> Unit)? = remember(songFileName, importPreview, preferencesController, offersNoFolds) {
-    foldToggleOf(songFileName, importPreview, preferencesController).takeUnless { offersNoFolds }
+): ((key: String) -> Unit)? = remember(songFileName, importPreview, preferencesController, flingBehavior, offersNoFolds) {
+    foldToggleOf(songFileName, importPreview, preferencesController, flingBehavior).takeUnless { offersNoFolds }
 }
 
 /** What folds or unfolds a section of [songFileName]'s page by its key: in memory for a preview, else in the preferences. */
@@ -82,7 +85,9 @@ private fun foldToggleOf(
     songFileName: String,
     importPreview: ImportPreviewState?,
     preferencesController: PreferencesController,
+    flingBehavior: RowSnapFlingBehavior,
 ): (key: String) -> Unit = { key ->
+    flingBehavior.onFolding()
     if (importPreview != null) {
         importPreview.toggleFold(pageFileName = songFileName, key = key)
     } else {

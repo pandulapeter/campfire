@@ -59,7 +59,7 @@ internal class SongStepActionsTest {
             coroutineScope = scope,
             pagerState = pagerState,
             pageStepper = PageStepper(pagerState, scope),
-            pageScrollStates = emptyMap(),
+            steppers = emptyMap(),
             stepper = null,
             continuousScrolling = SongAutoScrolling(scope).apply {
                 scroller = SongAutoScroller(scrollState, RowSnapFlingBehavior(scrollState, exponentialDecay(), NoFling))

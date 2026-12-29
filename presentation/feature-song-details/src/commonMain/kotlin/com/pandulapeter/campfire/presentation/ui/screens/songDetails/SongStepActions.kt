@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScrolling
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.PageStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -25,7 +24,7 @@ import kotlinx.coroutines.launch
  * song being read ([stepper], or a nudge where it scrolls by itself, [continuousScrolling]), and at either end of it on
  * to the song beside it. Built afresh as the screen recomposes, since it is read at the time of the press.
  *
- * @param pageScrollStates The scroll of every page that is composed, see [stepBack].
+ * @param steppers The stepper of every page that is composed, for the song a step goes on to.
  * @param continuousScrolling Null where the song is read in pages.
  * @param lastPage The index of the last song the pager has.
  * @param isHeldToSong Whether a step stays in the song, as while it is drawn on.
@@ -34,7 +33,7 @@ internal class SongStepActions(
     private val coroutineScope: CoroutineScope,
     private val pagerState: PagerState,
     private val pageStepper: PageStepper,
-    private val pageScrollStates: Map<Int, ScrollState>,
+    private val steppers: Map<Int, SongStepper>,
     private val stepper: SongStepper?,
     private val continuousScrolling: SongAutoScrolling?,
     private val lastPage: Int,
@@ -52,10 +51,8 @@ internal class SongStepActions(
             coroutineScope.launch { stepper.step(-1, from) }
         } else if (!isHeldToSong && pagerState.targetPage > 0) {
             // Going back from the top of a song is going back to the last lines of the one before it, and landing on its
-            // top instead would have the next press skip that song whole. A page not laid out yet has nowhere to go but
-            // its top.
-            pageScrollStates[pagerState.targetPage - 1]?.let { state -> coroutineScope.launch { state.scrollTo(state.maxValue) } }
-            pageStepper.step(-1)
+            // top instead would have the next press skip that song whole.
+            stepInto(-1)
         }
     }
 
@@ -70,8 +67,14 @@ internal class SongStepActions(
             // next song, and the confirmation waits for one made once the step has come to rest.
             return
         } else if (!isHeldToSong && pagerState.targetPage < lastPage && nextSongConfirmation.confirm(pagerState.targetPage)) {
-            pageStepper.step(1)
+            stepInto(1)
         }
+    }
+
+    /** On to the song beside this one, read from its start, or back to the end of the one before, whichever place it was left at. */
+    private fun stepInto(direction: Int) {
+        steppers[pagerState.targetPage + direction]?.let { coroutineScope.launch { it.enter(isAtEnd = direction < 0) } }
+        pageStepper.step(direction)
     }
 }
 
