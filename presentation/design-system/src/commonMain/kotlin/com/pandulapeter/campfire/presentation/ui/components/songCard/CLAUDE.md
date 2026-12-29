@@ -30,8 +30,11 @@
   time signature unless 4/4. Both come from scanned metadata, never by parsing the file. "Lyrics only" replaces the key
   for a song with neither chords nor a tune (`Song.isTransposable`), but with Chords off the place is empty. Changes crossfade. Values are set apart by a gap only,
   since each starts with its own mark.
-- **A value of the details line is whole or left out**, never cut: short of room, the tempo drops its time signature,
-  then itself, then the duration goes (`SongCardDetails`). The line never wraps, which would make the card taller.
+- **A card never gets lower as it gets narrower** (`SongCardHeightTest`), nor does anything else in a list beside the fast
+  scroller, whose column narrows the cards of a list that scrolls: lower cards fit, widen again, and the list never rests.
+  So the details line never wraps and never leaves: short of room, the tempo drops its time signature, then itself, then
+  the duration goes, each whole or left out, and only where not one value is whole is the first cut (`SongCardDetails`);
+  and a text with characters the bundled fonts lack keeps every line as tall as its tallest (`SteadyLines`).
 - **Under an artist header the artist is left off** (Songs sorted by artist, search closed): it fades and closes up,
   unless nothing else is under the title, and is still read out.
 - Card text (or the cover) starts 8dp in, as far as a three-line card's cover stands from its top and bottom; headers

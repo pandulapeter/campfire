@@ -48,16 +48,26 @@ fun SearchableText(
         val offset = text.indexOf(searched)
         if (highlight == null || offset < 0) emptyList() else highlight.rangesIn(searched).map { it.first + offset..it.last + offset }
     }
+    val steadyLines = if (autoSize == null) rememberSteadyLines(text = text, style = style) else null
+    val textModifier = if (steadyLines == null) modifier else modifier.then(steadyLines.modifier)
+    val textLayoutListener: ((TextLayoutResult) -> Unit)? = if (steadyLines == null) {
+        onTextLayout
+    } else {
+        { layout ->
+            steadyLines.onTextLayout(layout)
+            onTextLayout?.invoke(layout)
+        }
+    }
     if (ranges.isEmpty()) {
         Text(
-            modifier = modifier,
+            modifier = textModifier,
             text = text,
             style = style,
             color = color,
             maxLines = maxLines,
             overflow = overflow,
             autoSize = autoSize,
-            onTextLayout = onTextLayout,
+            onTextLayout = textLayoutListener,
         )
     } else {
         val matchStyle = SpanStyle(color = MaterialTheme.colorScheme.onSecondaryContainer, background = MaterialTheme.colorScheme.secondaryContainer)
@@ -68,14 +78,14 @@ fun SearchableText(
             }
         }
         Text(
-            modifier = modifier,
+            modifier = textModifier,
             text = markedText,
             style = style,
             color = color,
             maxLines = maxLines,
             overflow = overflow,
             autoSize = autoSize,
-            onTextLayout = onTextLayout ?: {},
+            onTextLayout = textLayoutListener ?: {},
         )
     }
 }

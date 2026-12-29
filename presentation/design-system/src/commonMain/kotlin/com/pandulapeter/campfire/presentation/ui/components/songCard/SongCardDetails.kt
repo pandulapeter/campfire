@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnChange
@@ -39,6 +42,10 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * a duration says nothing. Where the line is too short for all of them, the tempo first gives up its time signature
  * ([shortTempo]) and then its place, and the duration goes last, the key being what a player looks for. A tempo
  * left out is still read out.
+ *
+ * Where not even one of them is whole, the first is cut short rather than the line left empty or away: a card never gets
+ * lower as it gets narrower, or a list whose cards the fast scroller's column narrows would fit, widen them again, and
+ * never come to rest (`SongCardHeightTest`).
  */
 @Composable
 internal fun SongCardDetails(
@@ -49,41 +56,44 @@ internal fun SongCardDetails(
 ) = Layout(
     contents = listOf(
         { SongCardNote(note = note, hasGapBefore = false) },
+        // Reads the tempo out whichever of its notes is drawn, or neither: a note composed but not placed is read out too.
+        { Spacer(modifier = Modifier.readAs(tempo?.description)) },
         {
-            FirstThatFits(modifier = Modifier.readAs(tempo?.description)) {
-                SongCardNote(note = tempo, hasGapBefore = note != null)
-                if (shortTempo != null) SongCardNote(note = shortTempo, hasGapBefore = note != null)
+            Box(modifier = Modifier.clearAndSetSemantics {}) { SongCardNote(note = tempo, hasGapBefore = note != null) }
+            if (shortTempo != null) {
+                Box(modifier = Modifier.clearAndSetSemantics {}) { SongCardNote(note = shortTempo, hasGapBefore = note != null) }
             }
         },
         {
             if (duration != null) {
-                FirstThatFits {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Follows the notes, which fade and close up where they stand rather than leaving the line
-                        // in one frame, so the duration slides once instead of jumping and then sliding.
-                        AnimatedVisibilityOnChange(
-                            visible = note != null || tempo != null,
-                            enter = fadeIn() + expandHorizontally(),
-                            exit = fadeOut() + shrinkHorizontally(),
-                        ) {
-                            SongCardGap()
-                        }
-                        IconLabel(text = duration, mark = IconLabelMark.DURATION)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Follows the notes, which fade and close up where they stand rather than leaving the line
+                    // in one frame, so the duration slides once instead of jumping and then sliding.
+                    AnimatedVisibilityOnChange(
+                        visible = note != null || tempo != null,
+                        enter = fadeIn() + expandHorizontally(),
+                        exit = fadeOut() + shrinkHorizontally(),
+                    ) {
+                        SongCardGap()
                     }
+                    IconLabel(text = duration, mark = IconLabelMark.DURATION)
                 }
             }
         },
     ),
-) { (notes, tempos, durations), constraints ->
+) { (notes, readTempo, tempos, durations), constraints ->
     val loose = constraints.copy(minWidth = 0, minHeight = 0)
     var room = constraints.maxWidth
-    fun measure(measurables: List<Measurable>) = measurables.map { measurable ->
-        measurable.measure(loose.copy(maxWidth = room)).also { if (room != Constraints.Infinity) room -= it.width }
-    }
-    val notePlaceables = measure(notes)
-    val durationPlaceables = measure(durations)
-    val placeables = notePlaceables + measure(tempos) + durationPlaceables
-    val height = (placeables.maxOfOrNull { it.height } ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
+    fun Measurable.isWhole() = maxIntrinsicWidth(Constraints.Infinity) <= room
+    fun Measurable.measureInRoom() = measure(loose.copy(maxWidth = room)).also { if (room != Constraints.Infinity) room -= it.width }
+    val notePlaceable = notes.single().measureInRoom()
+    val wholeDuration = durations.firstOrNull { it.isWhole() }?.measureInRoom()
+    val wholeTempo = tempos.firstOrNull { it.isWhole() }?.measureInRoom()
+    val isAnyWhole = notePlaceable.width > 0 || wholeDuration != null || (wholeTempo != null && wholeTempo.width > 0)
+    val cutValue = if (isAnyWhole) null else (if (wholeTempo == null) tempos else durations).lastOrNull()?.measureInRoom()
+    // In the order they are read out, which is the order they are placed in.
+    val placeables = listOfNotNull(notePlaceable, readTempo.single().measure(loose), wholeTempo, wholeDuration, cutValue)
+    val height = placeables.maxOf { it.height }.coerceIn(constraints.minHeight, constraints.maxHeight)
     layout(placeables.sumOf { it.width }.coerceIn(constraints.minWidth, constraints.maxWidth), height) {
         var x = 0
         placeables.forEach {
@@ -91,19 +101,6 @@ internal fun SongCardDetails(
             x += it.width
         }
     }
-}
-
-/** The first of [content] that is whole within the width there is, or nothing, taking no room. */
-@Composable
-private fun FirstThatFits(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) = Layout(
-    modifier = modifier,
-    content = content,
-) { measurables, constraints ->
-    val placeable = measurables.firstOrNull { it.maxIntrinsicWidth(constraints.maxHeight) <= constraints.maxWidth }?.measure(constraints)
-    layout(placeable?.width ?: 0, placeable?.height ?: 0) { placeable?.placeRelative(0, 0) }
 }
 
 /**
@@ -162,6 +159,8 @@ private fun SongCardNote(
                     text = currentNote.text,
                     style = nameStyle(currentNote.text, MaterialTheme.typography.labelMedium),
                     color = noteColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             } else {
                 IconLabel(

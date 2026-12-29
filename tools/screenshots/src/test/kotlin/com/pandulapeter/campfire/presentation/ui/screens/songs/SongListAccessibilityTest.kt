@@ -43,7 +43,7 @@ internal class SongListAccessibilityTest {
     }
 
     @Test
-    fun `a song card is read by its texts alone with each said once`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST)) {
+    fun `a song card is read by its texts alone with each said once in the order they are drawn`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST)) {
         val expected = listOf(text(Res.string.songs_key, "A"), string(Res.string.songs_tempo_and_time, "100", "3/4"))
         assertReads(HOME_ON_THE_RANGE, expected)
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
@@ -51,14 +51,14 @@ internal class SongListAccessibilityTest {
     }
 
     /**
-     * The card of [title] says its title and [expected] in its texts, each once, and has no content description: the web
+     * The card of [title] says its title and [expected] in its texts, each once and in this order, and has no content description: the web
      * reads one in place of every text it stands beside, and iOS reads it as well as them.
      */
     private fun AppTestScope.assertReads(title: String, expected: List<String>) {
         val card = onAllNodes(hasText(title, substring = true) and hasClickAction()).onFirst().fetchSemanticsNode().config
         val texts = card[SemanticsProperties.Text].map { it.text }
         assertFalse(SemanticsProperties.ContentDescription in card, "The card of $title has a description beside $texts.")
-        expected.forEach { value -> assertEquals(1, texts.count { it == value }, "$value in $texts") }
+        assertEquals(expected, texts.filter { it in expected }, "Read out in $texts")
     }
 
     @Test
