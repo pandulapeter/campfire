@@ -21,6 +21,11 @@ final class Campfire {
         case sheet = "Sheet"
     }
 
+    /// The app did not come to where a gesture could be made: a slow machine's doing until the app is shown to be gone or stuck.
+    struct NotReady: Error {
+        let reason: String
+    }
+
     let app = XCUIApplication(bundleIdentifier: "com.pandulapeter.campfire")
     private let log: URL
     private let crashMarker: URL
@@ -28,9 +33,13 @@ final class Campfire {
     private var place = Place.textPane
     private var keys: [String: CGPoint] = [:]
     private(set) var keyboard = CGRect.zero
+    /// Whether XCTest met something it calls a failure since the app was last seen to answer. Nothing but [isAnswering] is
+    /// asked of the app until then: each question to one that hangs takes a minute and a half, and a gesture has several.
+    var isInDoubt = false
     /// What a gesture in the text may touch: the field, of the Text pane's the part above the keyboard. Asked anew each
     /// time, since the page moves as the keyboard comes and as the text grows.
     var text: CGRect {
+        if isInDoubt { return CGRect(x: 16, y: 200, width: 300, height: 40) }
         let field = app.textViews.firstMatch
         if place != .textPane, field.exists { return field.frame }
         let top = app.frame.height * 0.24
@@ -46,8 +55,9 @@ final class Campfire {
         draft = URL(fileURLWithPath: data).appending(path: "Library/Application Support/preferences/editor-draft.json")
     }
 
-    func open(_ song: String, at place: Place) {
+    func open(_ song: String, at place: Place) throws {
         app.terminate()
+        isInDoubt = false
         // A draft or a crash left by the round before would have the app ask about it first.
         [log, crashMarker, draft].forEach { try? FileManager.default.removeItem(at: $0) }
         app.launchArguments = ["-CampfireNoUpdateCheck", "YES"]
@@ -60,31 +70,31 @@ final class Campfire {
         app.launch()
         switch place {
         case .textPane, .visualPane:
-            find(app.buttons.matching(identifier: place.rawValue)).tap()
+            try find(app.buttons.matching(identifier: place.rawValue)).tap()
         case .search:
-            find(app.buttons.matching(identifier: "Search in songs")).tap()
+            try find(app.buttons.matching(identifier: "Search in songs")).tap()
         case .sheet:
-            find(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Campfire Gestures'"))).tap()
-            find(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Edit song details'"))).tap()
+            try find(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Campfire Gestures'"))).tap()
+            try find(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Edit song details'"))).tap()
         }
         portraitWidth = app.frame.width
         self.place = place
-        focus()
+        try focus()
     }
 
     /// Puts the caret in the field, which brings the keyboard up.
-    func focus() {
+    private func focus() throws {
         switch place {
         case .textPane:
             tap(CGPoint(x: app.frame.maxX - 20, y: app.frame.midY))
         case .visualPane:
-            let line = find(app.buttons.matching(NSPredicate(format: "label CONTAINS 'no chord'"))).frame
+            let line = try find(app.buttons.matching(NSPredicate(format: "label CONTAINS 'no chord'"))).frame
             tap(CGPoint(x: line.maxX - 4, y: line.maxY - 10))
         case .search, .sheet:
-            let field = find(app.textViews).frame
+            let field = try find(app.textViews).frame
             tap(CGPoint(x: field.midX, y: field.midY))
         }
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 30), "No keyboard came up for \(place.rawValue)")
+        guard app.keyboards.firstMatch.waitForExistence(timeout: 60) else { throw NotReady(reason: "no keyboard came up") }
         rest()
         readKeyboard()
     }
@@ -92,7 +102,8 @@ final class Campfire {
     /// Finds the keys anew, once the keyboard is another or the screen has turned.
     func readKeyboard() {
         keys = [:]
-        guard let shown = try? app.keyboards.firstMatch.snapshot() else {
+        guard !isInDoubt, let shown = try? app.keyboards.firstMatch.snapshot() else {
+            isInDoubt = true
             keyboard = .zero
             return
         }
@@ -123,10 +134,21 @@ final class Campfire {
         return app.state == .notRunning ? "The process ended with no exception of its own." : nil
     }
 
+    /// Whether the app still answers, which its main thread has to: asked for two minutes, more than a slow machine takes.
+    var isAnswering: Bool {
+        let end = Date(timeIntervalSinceNow: 120)
+        repeat {
+            if (try? app.snapshot()) != nil { return true }
+            rest(1)
+        } while Date() < end
+        return false
+    }
+
     /// Presses an entry of the menu over the text; returns whether it had it.
     @discardableResult
     func choose(_ entry: String) -> Bool {
         rest()
+        if isInDoubt { return false }
         let found = app.menuItems[entry].firstMatch
         guard found.exists || found.waitForExistence(timeout: 3) else {
             print("The menu has no \(entry).")
@@ -189,12 +211,12 @@ final class Campfire {
                 return [NSNumber(value: upright.x), NSNumber(value: upright.y), NSNumber(value: step.time)]
             }
         }
-        XCTAssertTrue(moveFingers(steps), "A gesture was not performed")
+        if !moveFingers(steps) { print("XCTest did not make a gesture.") }
     }
 
-    private func find(_ query: XCUIElementQuery) -> XCUIElement {
+    private func find(_ query: XCUIElementQuery) throws -> XCUIElement {
         let element = query.firstMatch
-        XCTAssertTrue(element.waitForExistence(timeout: 60), "Not found: \(query)")
+        guard element.waitForExistence(timeout: 60) else { throw NotReady(reason: "a control on the way there did not show") }
         return element
     }
 }

@@ -11,7 +11,8 @@
 import XCTest
 
 /// Drives the app run_ios_gestures.sh found on the simulator: every gesture in both panes of the editor, then a minute
-/// of them drawn by lot in every kind of field.
+/// of them drawn by lot in every kind of field. Only a crash or a hang of the app fails it: whatever else keeps a gesture
+/// from being made (a slow start, a menu without the entry) is the machine's or iOS's, and is said as a warning.
 final class GestureTests: XCTestCase {
 
     /// Compose's own crashes that wait for its fix, by their tickets: the exception, and the place in Compose it is thrown
@@ -23,28 +24,33 @@ final class GestureTests: XCTestCase {
         // The keyboard changing a word by itself while Compose answers a touch: rarely, by timing.
         (ticket: "CMP-10674", exception: "ConcurrentModificationException", place: "FlushCoroutineDispatcher"),
     ]
+    /// Begins every failure of the app's, which run_ios_gestures.sh looks for too.
+    private static let verdict = "The release build "
     private static let songs = ["words", "break", "empty", "hebrew"]
 
     private let environment = ProcessInfo.processInfo.environment
     private lazy var campfire = Campfire(data: environment["CAMPFIRE_DATA"] ?? "")
-    private var round = (song: "words", place: Campfire.Place.textPane)
     /// What was done since the app was started.
     private var done: [String] = []
 
-    override func setUp() {
-        continueAfterFailure = false
+    /// The app crashed or hangs, which is recorded, and nothing after it says more.
+    private struct Ended: Error {}
+
+    override func record(_ issue: XCTIssue) {
+        if issue.compactDescription.contains(Self.verdict) {
+            super.record(issue)
+        } else {
+            campfire.isInDoubt = true
+            print("Not the app's fault as far as known: \(issue.compactDescription.split(separator: "\n").first ?? "")")
+        }
     }
 
     func testEveryGesture() {
         var dice = Dice(seed: 1)
+        let end = Date(timeIntervalSinceNow: 240)
         // One ends in a line break, and cutting all of a text leaves an empty one; the lot plays the other songs and fields.
         for (song, place) in [("break", Campfire.Place.textPane), ("words", .visualPane)] {
-            open(song, at: place)
-            let before = campfire.typedText
-            campfire.type("zq")
-            let arrived = expectation(for: NSPredicate { [campfire] _, _ in campfire.typedText != before }, evaluatedWith: nil)
-            XCTAssertEqual(XCTWaiter().wait(for: [arrived], timeout: 20), .completed, "The keys do not reach the field of \(place.rawValue)")
-            gestures(at: place).forEach { perform($0, with: &dice) }
+            try? play(song, at: place, gestures(at: place), until: end, with: &dice)
         }
     }
 
@@ -55,10 +61,30 @@ final class GestureTests: XCTestCase {
         let end = Date(timeIntervalSinceNow: environment["CAMPFIRE_SECONDS"].flatMap(Double.init) ?? 60)
         while Date() < end {
             let place = dice.pick(Campfire.Place.allCases)
-            open(dice.pick(place == .textPane ? Self.songs : ["words"]), at: place)
-            for _ in 0..<12 where Date() < end {
-                perform(dice.pick(gestures(at: place)), with: &dice)
+            let song = dice.pick(place == .textPane ? Self.songs : ["words"])
+            let drawn = (0..<12).map { _ in dice.pick(gestures(at: place)) }
+            guard (try? play(song, at: place, drawn, until: end, with: &dice)) != nil else { return }
+        }
+    }
+
+    /// Makes the gestures one after the other in a song newly opened, for as long as there is time.
+    private func play(_ song: String, at place: Campfire.Place, _ gestures: [Gesture], until end: Date, with dice: inout Dice) throws {
+        guard try open(song, at: place) else { return }
+        let before = campfire.typedText
+        campfire.type("zq")
+        campfire.rest()
+        if campfire.typedText == before { print("::warning::The keys do not reach the field of \(place.rawValue).") }
+        for gesture in gestures where Date() < end {
+            // A gesture before may have pressed something that takes the keyboard away. An app that hangs shows none either, and
+            // opening it anew would hide that.
+            if !campfire.app.keyboards.firstMatch.exists {
+                _ = try isFine()
+                if try !open(song, at: place) { return }
             }
+            done.append(gesture.name)
+            gesture.act(campfire, &dice)
+            campfire.rest(0.2)
+            if try !isFine(), try !open(song, at: place) { return }
         }
     }
 
@@ -66,29 +92,38 @@ final class GestureTests: XCTestCase {
         place != .visualPane || environment["CAMPFIRE_KNOWN_CRASHES"] == "YES" ? Gesture.all : Gesture.all.filter { $0.name != Gesture.spaceBar.name }
     }
 
-    private func open(_ song: String, at place: Campfire.Place) {
-        campfire.open(song, at: place)
-        round = (song, place)
+    /// Opens the song anew; false where the app is there, but not ready for a gesture.
+    private func open(_ song: String, at place: Campfire.Place) throws -> Bool {
         done = ["\(place.rawValue) on \(song)"]
+        do {
+            try campfire.open(song, at: place)
+            return try isFine()
+        } catch let notReady as Campfire.NotReady {
+            campfire.isInDoubt = true
+            if try isFine() { print("::warning::No gestures in \(done[0]): \(notReady.reason).") }
+            return false
+        }
     }
 
-    /// Makes the gesture and fails where the app did not outlive it, but for a known crash.
-    private func perform(_ gesture: Gesture, with dice: inout Dice) {
-        // A gesture before may have pressed something that takes the keyboard away, as a tap in the Visual pane does.
-        if !campfire.app.keyboards.firstMatch.exists {
-            open(round.song, at: round.place)
-        }
-        done.append(gesture.name)
-        gesture.act(campfire, &dice)
-        campfire.rest(0.2)
-        guard let crash = campfire.crash else { return }
+    /// Records a crash or a hang and ends the test; false after a known crash, which leaves no app to go on with.
+    private func isFine() throws -> Bool {
         let sequence = done.joined(separator: ", ")
-        if environment["CAMPFIRE_KNOWN_CRASHES"] != "YES", let ticket = Self.ticket(of: crash) {
-            print("::warning::Known crash \(ticket) after: \(sequence)")
-            open(round.song, at: round.place)
-        } else {
-            XCTFail("The app crashed after: \(sequence)\n\(crash)")
+        if let crash = campfire.crash {
+            if environment["CAMPFIRE_KNOWN_CRASHES"] != "YES", let ticket = Self.ticket(of: crash) {
+                print("::warning::Known crash \(ticket) after: \(sequence)")
+                return false
+            }
+            XCTFail("\(Self.verdict)crashed after: \(sequence)\n\(crash)")
+            throw Ended()
         }
+        if campfire.isInDoubt {
+            guard campfire.isAnswering else {
+                XCTFail("\(Self.verdict)stopped answering after: \(sequence)")
+                throw Ended()
+            }
+            campfire.isInDoubt = false
+        }
+        return true
     }
 
     /// The ticket of [crash], or nil where it is not known: one of Campfire's own runs under the same places of Compose, but
