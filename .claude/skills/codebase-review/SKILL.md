@@ -30,7 +30,8 @@ a release's check, which is `app-review`'s.
   shells and CI.
 - **Verify each against HEAD** before anything is fixed: read the code again, and prove it with a failing test where a
   test can. What does not hold is dropped, with a sentence why in the memory note.
-- **Serious or minor**: serious is someone losing work, reading something wrong, or being stuck. Everything else is minor.
+- **Serious or minor**: serious is someone losing work, a crash, reading something wrong, or being stuck. Everything else
+  is minor.
 
 ## 3. Fix
 

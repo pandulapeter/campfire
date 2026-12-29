@@ -20,6 +20,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   that needs longer takes longer, or is reported as not done. The bar is that a review with fresh eyes finds nothing
   serious in what landed, so a next feature waits until the last one has been read, mended, and landed. Last measured
   (`codebase-review`, Finish): not yet since the landings are read, from 2026-12-29 on.
+- **A crash weighs as much as lost work**, and ways to cause one are hunted, never waited for: the privacy policy rules
+  out crash reporting, so what no test or run of ours meets is known only from the few users who write.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
   delay, or platform switch of ours to hide what Compose does wrong. Read its source and prove the bug is Compose's, find
   the ticket in JetBrains' tracker (YouTrack, project CMP) or prepare one with a standalone reproduction for the owner to

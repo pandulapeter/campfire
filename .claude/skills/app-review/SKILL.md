@@ -68,7 +68,7 @@ racing, work repeated per song, per line, or per letter.
 
 ## 3. Fix
 
-- Data loss first, then crashes, then what is slow enough to feel, then the rest.
+- Lost work and crashes first and alike, then what is slow enough to feel, then the rest.
 - **Group the findings by the class that causes them before any fix is written**, code readers' and live runs' together:
   one lane an owner, whose design is agreed first and replaces what it improves, never standing beside it. A slow path
   is timed on the longest real song before a fix for it is designed.
