@@ -65,6 +65,8 @@ class ExportAttachmentUseCaseImplTest {
         assertEquals("hidden.pdf", attachmentFileName(SOURCE, "..hidden"))
         assertEquals("attachment.pdf", attachmentFileName(SOURCE, "  "))
         assertEquals("x".repeat(120) + ".pdf", attachmentFileName(SOURCE, "x".repeat(300)))
+        assertEquals("楽".repeat(40) + ".pdf", attachmentFileName(SOURCE, "楽".repeat(100)))
+        assertEquals("x" + "🎸".repeat(29) + ".pdf", attachmentFileName(SOURCE, "x" + "🎸".repeat(100)))
     }
 
     private companion object {

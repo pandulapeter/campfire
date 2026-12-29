@@ -15,8 +15,11 @@ package com.pandulapeter.campfire.data.model.library
  */
 fun nameWithSuffix(base: String, suffix: String) = base.takeBytes(MAX_FILE_NAME_BYTES - suffix.encodeToByteArray().size) + suffix
 
-/** The first [limit] UTF-8 bytes of this string, never cutting a surrogate pair in two. */
-internal fun String.takeBytes(limit: Int): String {
+/**
+ * The first [limit] UTF-8 bytes of this string, never cutting a surrogate pair in two: what a file system bounds a name by,
+ * where its characters may take four each.
+ */
+fun String.takeBytes(limit: Int): String {
     var bytes = 0
     var end = 0
     while (end < length) {
