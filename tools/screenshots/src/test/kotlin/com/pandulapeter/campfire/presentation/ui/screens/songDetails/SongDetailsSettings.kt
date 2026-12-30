@@ -135,7 +135,12 @@ private val songPreferences: List<Setting<UserPreferences>> = listOf(
     preference(UserPreferences::language, AppLanguage.ENGLISH, AppLanguage.HEBREW, AppLanguage.GERMAN) { copy(language = it) },
     setting(
         name = "reading",
-        values = listOf(SongLayout.PAGES to PageTurn.PAGE, SongLayout.PAGES to PageTurn.COLUMN, SongLayout.CONTINUOUS to PageTurn.PAGE),
+        values = listOf(
+            SongLayout.PAGES to PageTurn.PAGE,
+            SongLayout.PAGES to PageTurn.COLUMN,
+            SongLayout.CONTINUOUS to PageTurn.PAGE,
+            SongLayout.AUTOMATIC to PageTurn.COLUMN,
+        ),
         preferences = setOf(UserPreferences::songLayout.name, UserPreferences::pageTurn.name),
     ) { (layout, turn) -> copy(songLayout = layout, pageTurn = turn) },
     preference(UserPreferences::instrument, Instrument.GUITAR, Instrument.KEYBOARD, Instrument.VIOLIN, Instrument.UKULELE) { copy(instrument = it) },

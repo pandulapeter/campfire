@@ -33,7 +33,7 @@ opens it again.
   preview uses Settings'.
 - Not asked: which features to keep (the owner's: nobody switches off what they have not seen; a singer's tools above
   are the one exception), the sepia, the song
-  layout (the first song opened asks it, where the choice can be seen), the chord names (once a capo matters,
+  layout (automatic, by the window), the chord names (once a capo matters,
   `screens/songDetails`), and song card details (their defaults follow the features). **Sync** only where the build can
   connect a service: a button for each it offers, the message naming every one, so none reads as the way.
 - Whichever page is last carries the iOS clipboard link card (`ui/firstRun/CLAUDE.md`) under its answers; an onboarding

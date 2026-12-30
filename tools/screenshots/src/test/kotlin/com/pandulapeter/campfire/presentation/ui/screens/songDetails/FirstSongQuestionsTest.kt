@@ -31,7 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The questions asked once over a song, read on every frame of the navigation into it: each waits until the song has slid
+ * What is asked once over a song, read on every frame of the navigation into it: each waits until the song has slid
  * in, whose frames making the sheet's window would drop.
  */
 @OptIn(ExperimentalTestApi::class)

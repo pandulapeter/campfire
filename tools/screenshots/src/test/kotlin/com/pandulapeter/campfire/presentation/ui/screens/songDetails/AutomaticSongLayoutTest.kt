@@ -22,11 +22,14 @@ import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.label
+import com.pandulapeter.campfire.screenshots.leaves
 import com.pandulapeter.campfire.screenshots.runAppTest
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** A song laid out by the window it is read in, the window changing under it as a foldable's or a desktop's does. */
@@ -62,8 +65,14 @@ internal class AutomaticSongLayoutTest {
             onRoot().performKeyInput { pressKey(Key.Spacebar) }
             mainClock.advanceTimeBy(CHANGE_MILLIS)
             assertTrue(isShown(Res.string.song_details_auto_scroll_pause), "The song does not scroll by itself.")
+            val top = linesInPlace()
+            mainClock.advanceTimeBy(LEAD_IN_MILLIS)
+            assertNotEquals(top, linesInPlace(), "The song has not moved by the time its lead-in is over.")
             unfold()
             mainClock.advanceTimeBy(CHANGE_MILLIS)
+            val unfolded = linesInPlace()
+            mainClock.advanceTimeBy(LEAD_IN_MILLIS)
+            assertEquals(unfolded, linesInPlace(), "The pages move by themselves.")
             fold()
             mainClock.advanceTimeBy(CHANGE_MILLIS)
             assertTrue(isShown(Res.string.song_details_auto_scroll_play), "The song scrolls on after its pages.")
@@ -75,12 +84,17 @@ internal class AutomaticSongLayoutTest {
     private fun AppTestScope.isShown(description: StringResource) =
         onAllNodes(hasContentDescription(string(description))).fetchSemanticsNodes().isNotEmpty()
 
+    private fun AppTestScope.linesInPlace() = songScroll()?.leaves().orEmpty().map { it.label() to it.boundsInRoot }
+
     private fun AppTestScope.unfold() = resizeWindow(680.dp, 840.dp)
 
     private fun AppTestScope.fold() = resizeWindow(TestWindow.PHONE.width, TestWindow.PHONE.height)
 
     private companion object {
         const val CHANGE_MILLIS = 1_500L
+
+        /** Longer than the lines above the reading line take to play, which the song holds still for. */
+        const val LEAD_IN_MILLIS = 40_000L
     }
 }
 

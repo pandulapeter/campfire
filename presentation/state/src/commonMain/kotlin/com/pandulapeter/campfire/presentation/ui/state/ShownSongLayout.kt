@@ -33,7 +33,8 @@ fun rememberShownSongLayout(userPreferences: UserPreferences?): SongLayout? {
 
 /**
  * The layout [SongLayout.AUTOMATIC] stands for in a window of [windowSize]: one column where the window is too narrow for
- * two, whatever the song. Pages are one column there as well, so a window dragged across the line rearranges little.
+ * two of most songs. Their pages are one column just past the line as well, so dragging a window across it rearranges
+ * little, small text aside, of which two columns fit a narrower window.
  * Never by the window's shape, since many foldables are taller than wide once unfolded, nor by the text's size, which a
  * pinch would then change the layout with.
  */

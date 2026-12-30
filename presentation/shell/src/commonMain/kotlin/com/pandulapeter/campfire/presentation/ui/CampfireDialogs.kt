@@ -433,7 +433,7 @@ private val WHATS_NEW_SEEN_DELAY = 3.seconds
 
 /**
  * The sheets that set a preference of this device: the Preferences themselves, the choices their chips open over them,
- * which of them are synced, and the two questions asked once over a song, which are answered there too.
+ * which of them are synced, and the question asked once over a song, which is answered there too.
  */
 @Composable
 private fun PreferenceDialog(

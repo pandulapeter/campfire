@@ -123,7 +123,7 @@ page's, nor the degrees, reaches the PDF**, which has options of its own on the 
   being pitch. Shown on the keyboard too, which then shows no capo; the question's third answer.
 - **Layout** (`songLayout`): pages, one column scrolling at the song's pace, or (a new installation's) automatic,
   whichever suits the window (the owner's). The one choice that rearranges rather than hides, and never asked about.
-  **Automatic goes by the window's width alone**, one column under 600 dp, where no song has two: never by its shape
+  **Automatic goes by the window's width alone**, one column under 600 dp, where few songs have two: never by its shape
   (many unfolded foldables are taller than wide) nor the text size (a pinch would change the layout). **Turn by**
   (`pageTurn`) goes only where one column is picked, **Lead-in before scrolling** only where pages are.
 - **Line spacing** (`lineSpacing`, under the layout): a slider of `LineSpacing`'s steps, a tenth of the lines' height

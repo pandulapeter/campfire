@@ -372,12 +372,6 @@ try {
     }
     await startApp();
     await tap(new RegExp(`^${TITLE}$`));
-    // The first song opened asks how songs are laid out, over everything.
-    await waitFor(/^How should songs be laid out\?$/);
-    await tap(/^Confirm$/);
-    while ((await screen()).some((node) => matches(node, /^How should songs be laid out\?$/))) {
-        await pause(250);
-    }
     await tap(/^Song actions$/);
     await tap(/^Edit song file$/);
     await tap(/^Text$/);

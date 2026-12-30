@@ -599,11 +599,6 @@ try {
     await flow('audience', async () => {
         await startApp('?/song/campfire_tests-the_long_road_north');
         await waitFor(/^The Long Road North$/);
-        // The first song opened asks how songs are laid out.
-        await waitFor(/^How should songs be laid out\?$/);
-        await tap(/^Confirm$/);
-        // The answer is written as the sheet leaves, and a tab closed before that would be asked again.
-        await waitForGone(/^How should songs be laid out\?$/);
         await tap(/^Song actions$/);
         await tap(/^Audience screen$/);
         await tap(/^New window/);
