@@ -54,13 +54,15 @@ A test that meets a new kind of input finds more than a hunt, and again on every
 - **Never by choice**: cells never covered first, a platform's and an area's in turn, each round on the next axis;
   platforms in the order above, areas by the product lines changed since the version asked for (or the ledger's newest
   commit). Covered ones come after them, likewise. A pair that cannot meet (chordpro on space) is no cell.
+- **Only the app's own languages** (the `values-*` folders) are hunted in: no Chinese, Japanese, or Korean input,
+  encodings, or tickets about them (the owner's).
 - A round is one cell: one hunter, at most 90 minutes, who edits nothing and does each common act in the middle of
   another. Live rounds run release builds (`platform-verification`): debug builds hide what shrinking breaks and
   exaggerate what is slow. Reading rounds look for what a run cannot show: a write that may lose data, two presses
   racing, work repeated per song, line, or letter.
 - The axes, the costliest first: interruption (killed in an import, a save, a sync; process death; a full disk; two
   web tabs; a system service that hangs), **one name in many hands** (deleted, restored, renamed, imported, synced,
-  with unsaved text, in any order), typing (fast, in the middle, composing keyboards, undo), presses (twice fast,
+  with unsaved text, in any order), typing (fast, in the middle, phone keyboards and dead keys, undo), presses (twice fast,
   held, with a field focused), broken input, scripts other than Latin, size (3,000 songs, 2,000 lines, a setlist of
   500, a large zip), slowness (the web at 4x throttling, Android on the emulator), space (the smallest phone, font
   scale 2.0, every language), an update over the last release's data, live sync, and screen readers.
