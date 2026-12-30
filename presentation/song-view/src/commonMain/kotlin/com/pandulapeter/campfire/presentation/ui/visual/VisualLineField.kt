@@ -95,21 +95,21 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             written.text == lyrics.text -> {
                 val old = held
                 val caret = caret
-                val selection = text.selection
+                val selection = selectionInWords()
                 lyrics = written
                 // A chord moved, added, or taken away moves its stand-in; the caret stays by its letters, after a chord added there.
                 if (held != old) text.edit {
                     replace(0, length, WORDS_START + held)
-                    this.selection = if (selection.collapsed) fieldSelectionOf(TextRange(heldOffsetOf(lyrics, caret)), held.length) else fieldSelectionOf(TextRange(selection.start - WORDS_START.length, selection.end - WORDS_START.length), held.length)
+                    this.selection = fieldSelectionOf(if (selection.collapsed) TextRange(heldOffsetOf(lyrics, caret)) else selection, held.length)
                 }
                 unread.clear()
             }
             written.text in unread -> Unit
             else -> {
                 // Another edit (an undo, a chord moved) wrote the line; the next letter typed starts a step of its own.
+                val selection = selectionInWords()
                 lyrics = written
                 text.edit {
-                    val selection = TextRange(selection.start - WORDS_START.length, selection.end - WORDS_START.length)
                     replace(0, length, WORDS_START + held)
                     this.selection = fieldSelectionOf(selection, held.length)
                 }
@@ -234,6 +234,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
      * words may hold the stand-in's character themselves.
      */
     private fun wordsBefore(offset: Int) = if (areChordsInline) offset - lyrics.chords.map { it.position }.sorted().withIndex().count { (index, position) -> position + index < offset } else offset
+
+    /** What is selected of what is [held]. The field's selection may start before [WORDS_START], and no range starts below 0. */
+    private fun selectionInWords() = TextRange(
+        (text.selection.start - WORDS_START.length).coerceAtLeast(0),
+        (text.selection.end - WORDS_START.length).coerceAtLeast(0),
+    )
 
     private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {
         replace(0, length, WORDS_START + words)

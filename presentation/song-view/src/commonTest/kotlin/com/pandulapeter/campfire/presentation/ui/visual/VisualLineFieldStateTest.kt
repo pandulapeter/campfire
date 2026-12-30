@@ -54,6 +54,17 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `a line changed elsewhere under a selection reaching before its words keeps it on them`() {
+        val chorded = { position: Int -> ChordProLine.Lyrics(text = "Paper boat", chords = listOf(ChordProLine.Lyrics.Chord(position = position, name = "G", isAnnotation = false))) }
+        listOf(chorded(2), lyricsOf("Paper boats")).forEach { changed ->
+            val state = VisualLineFieldState(chorded(6), caret = 0, areChordsInline = true)
+            state.text.edit { selection = TextRange(0, WORDS_START.length + 3) }
+            state.follow(changed)
+            assertEquals(TextRange(WORDS_START.length, WORDS_START.length + 3), state.text.selection)
+        }
+    }
+
+    @Test
     fun `a field with no words is at their start until a letter is typed`() {
         val field = fieldOf("", caret = 0)
         assertTrue(field.state.isEmptyAtStart)
