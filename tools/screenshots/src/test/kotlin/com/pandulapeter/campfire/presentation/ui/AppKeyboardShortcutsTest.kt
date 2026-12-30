@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.shortcut_new
 import com.pandulapeter.campfire.presentation.resources.shortcut_zoom
 import com.pandulapeter.campfire.presentation.resources.shortcut_new_section_here
 import com.pandulapeter.campfire.presentation.resources.songs
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -97,6 +98,19 @@ internal class AppKeyboardShortcutsTest {
         onNode(zoom).assertExists()
         onNode(hasText(string(Res.string.shortcut_edit)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
         onNode(hasText(string(Res.string.shortcut_new)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
+    }
+
+    @Test
+    fun `with every screen that has a search switched off the keyboard shortcuts sheet lists the other keys`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        extraPreferences = listOf("areSongsEnabled", "areSetlistsEnabled", "isChordLibraryEnabled", "areScalesEnabled").associateWith { JsonPrimitive(false) },
+    ) {
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Slash) } }
+        waitUntil { onAllNodes(hasText(string(Res.string.keyboard_shortcuts))).fetchSemanticsNodes().isNotEmpty() }
+        val firstScreen = hasText(keys(KeyShortcut.SCREEN_1), substring = true) and hasAnyAncestor(isDialog())
+        onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog())).performScrollToNode(firstScreen)
+        onNode(firstScreen).assertExists()
     }
 
     @Test

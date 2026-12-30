@@ -132,8 +132,11 @@ private fun ShortcutRowItem(
         description = when {
             row.lead in KeyShortcut.screens -> textResource(description, stringResource((screenOf(row.lead, destinations) ?: return).label))
             row.lead == KeyShortcut.FIND && scope == ShortcutScope.MAIN_SCREENS -> {
-                val searched = screensSearchedByKey(destinations).ifEmpty { return }.map { stringResource(it.label) }
-                textResource(Res.string.shortcut_find_on, listText(searched))
+                val searched = screensSearchedByKey(destinations)
+                // A statement of its own: Compose loses count of its groups, and crashes, where a return is part of what an
+                // inline call with a composable lambda, such as the map below, is made on.
+                if (searched.isEmpty()) return
+                textResource(Res.string.shortcut_find_on, listText(searched.map { stringResource(it.label) }))
             }
             else -> stringResource(description)
         },
