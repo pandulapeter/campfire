@@ -94,14 +94,14 @@ class BackingSession(
 
     /**
      * Limits the backing to the plays of the style edited ([isLooped]), the loop following it as another is edited, or
-     * lets it play the whole song again; a playing loop changes from the next beat. Nothing for a session whose loop is
-     * always limited ([sourceOf]).
+     * lets it play the whole song again; a playing loop changes from the next beat, a tab looping alone ([playTab]) giving
+     * way to it as it does to [playFrom]. Nothing for a session whose loop is always limited ([sourceOf]).
      */
     fun loopEdited(isLooped: Boolean) {
         if (sourceOf != null || _isEditedLooped.value == isLooped) return
         println(if (isLooped) "Backing style looped alone" else "Backing style loop ended")
         _isEditedLooped.value = isLooped
-        draft.text.value?.let(::heard)
+        draft.text.value?.let { player.update(sourceOf(it, onlyTab = null)) }
     }
 
     /** The style named [from] named [to] (a save under another name), its mix with it, still the one edited where it was. */
@@ -223,10 +223,10 @@ class BackingSession(
 
     /**
      * What the player hears of [text]: as it is, or only the plays of the style edited ([sourceOf], [isEditedLooped]), a
-     * tab looping alone ([playTab]) looping on.
+     * tab looping alone ([playTab]) looping on as [onlyTab].
      */
-    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value)
-        ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf(), onlyTab = player.source?.onlyTab, tunes = tunesOf())
+    private fun sourceOf(text: String, onlyTab: Int? = player.source?.onlyTab) = sourceOf?.invoke(text, _editedStyleName.value)
+        ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf(), onlyTab = onlyTab, tunes = tunesOf())
 
     /** The style edited, by the name the loop knows it by, where the backing plays it alone ([isEditedLooped]). */
     private fun loopedOf(text: String) = OnlyStyle(draft.readingOf(text).styleNamed(_editedStyleName.value)?.name).takeIf { _isEditedLooped.value }

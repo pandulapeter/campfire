@@ -161,6 +161,22 @@ class BackingSessionTest {
         assertEquals(listOf(0, null), arranged.map { it.onlyTab })
     }
 
+    @Test
+    fun `looping the style edited over a tab’s own loop plays the style and an edit then keeps it`() = runTest(UnconfinedTestDispatcher()) {
+        val tab = listOf("{start_of_tab}", "  C", "e|-0-0-0-0-0-0-0-0-|") + listOf("B", "G", "D", "A", "E").map { "$it|-----------------|" } + "{end_of_tab}"
+        val session = fieldSession(opened = (listOf(songOf("bass"), "") + tab).joinToString("\n"), tabsOf = { guitar })
+        session.playTab(environment = 0)
+        assertEquals(0, session.player.loop.value?.onlyTab)
+        session.draft.update { it.replace("Song", "Another song") }?.let(session::heard)
+        assertEquals(0, session.player.loop.value?.onlyTab, "An edit ended the tab's loop.")
+        session.loopEdited(true)
+        assertEquals(null, session.player.loop.value?.onlyTab)
+        assertEquals("Rock", session.player.source?.onlyStyle?.name)
+        session.draft.update { it.replace("Another", "One more") }?.let(session::heard)
+        assertEquals(null, session.player.loop.value?.onlyTab)
+        assertEquals(true, session.player.isPlaying.value)
+    }
+
     private val guitar = TabPlayer(
         selectors = listOf("guitar"),
         tuning = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)),
