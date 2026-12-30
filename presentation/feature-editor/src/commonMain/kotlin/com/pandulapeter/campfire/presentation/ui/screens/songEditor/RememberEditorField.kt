@@ -45,10 +45,13 @@ internal fun rememberEditorField(
         },
     ) {
         // A field the view model already holds for this file is taken as it is: the draft a previous run left, reopened
-        // on launch. Otherwise a new one over the file's text, its caret on the line song details was reading where it was
-        // opened from there, which only this first field is: one restored keeps the caret it had.
+        // on launch, or found under an editor whose place on the stack came back without its field's saved state, where
+        // the file's text would be reported as typed and stored over it. Otherwise a new one over the file's text, its
+        // caret on the line song details was reading where it was opened from there, which only this first field is: one
+        // restored keeps the caret it had.
         val startLine = destination.startLine
-        editorSession.fields.retained(destination.contentKey)?.let { EditorField(it) } ?: EditorField(
+        val held = with(editorSession.fields) { retained(destination.contentKey) ?: recovered(destination.contentKey) }
+        held?.let { EditorField(it) } ?: EditorField(
             textFieldState = TextFieldState(
                 initialText = initialText,
                 initialSelection = when {

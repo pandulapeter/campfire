@@ -31,10 +31,12 @@ import androidx.lifecycle.enableSavedStateHandles
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.savedstate.SavedState
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.compose.LocalSavedStateRegistryOwner
+import androidx.savedstate.savedState
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
@@ -112,9 +114,10 @@ internal inline fun <T> withCampfireHome(
  * @param extraFakes What else is replaced, over [fakes]. Given to the graph as it is made rather than loaded into it
  *   afterwards: the graph starts reading the library at once, on another thread, and what that read builds first keeps the
  *   real definitions, which reach the network.
+ * @param savedState What the window of an ended process saved, handed to the one the system brings it back in.
  */
 @OptIn(DelicateCoilApi::class)
-internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, density: Float, extraFakes: List<Module> = emptyList()): CampfireAppHost {
+internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, density: Float, extraFakes: List<Module> = emptyList(), savedState: SavedState? = null): CampfireAppHost {
     // Coil's image loader is one per process and is built once, with the cover use case of the Koin it was first
     // composed under: kept for the next start, it would read the covers from the first start's home, deleted by now,
     // and show only the ones its memory cache happened to hold. Each start builds its own instead.
@@ -123,7 +126,7 @@ internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, densit
         allowOverride(true)
         modules(listOf(fakes) + extraFakes)
     }.koin
-    return CampfireAppHost(koin = koin, dataDirectory = dataDirectory, chrome = chrome, density = density)
+    return CampfireAppHost(koin = koin, dataDirectory = dataDirectory, chrome = chrome, density = density, savedState = savedState)
 }
 
 /**
@@ -146,8 +149,9 @@ internal class CampfireAppHost(
     val dataDirectory: File,
     private val chrome: SystemChrome,
     private val density: Float,
+    savedState: SavedState? = null,
 ) {
-    val owner = SceneOwner()
+    val owner = SceneOwner(savedState)
 
     /**
      * The app as a window shows it, filling the scene it is composed in, which is the window itself rather than the
@@ -216,7 +220,7 @@ private class DeviceInsets(chrome: SystemChrome, private val density: Float, key
  * What a window hands the app it shows: a resumed lifecycle, a store for its view model, and the saved state registry
  * Koin builds the view model's `SavedStateHandle` from, which it finds through the creation extras.
  */
-internal class SceneOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, HasDefaultViewModelProviderFactory {
+internal class SceneOwner(restored: SavedState? = null) : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, HasDefaultViewModelProviderFactory {
     private val lifecycleRegistry = LifecycleRegistry.createUnsafe(this)
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
 
@@ -233,7 +237,10 @@ internal class SceneOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegis
     init {
         savedStateRegistryController.performAttach()
         enableSavedStateHandles()
-        savedStateRegistryController.performRestore(null)
+        savedStateRegistryController.performRestore(restored)
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
     }
+
+    /** What the view model keeps for a process brought back. The screens' own state is no part of it: a scene saves none. */
+    fun saved(): SavedState = savedState().also(savedStateRegistryController::performSave)
 }

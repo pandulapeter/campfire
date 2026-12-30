@@ -79,7 +79,7 @@ internal class AppTestScope(
     private val test: SkikoComposeUiTest,
     private val currentDataDirectory: () -> File,
     private val currentViewModel: () -> CampfireViewModel,
-    private val restartApp: (beforeStart: () -> Unit) -> Unit,
+    private val restartApp: (isRestored: Boolean, beforeStart: () -> Unit) -> Unit,
     private val recreateApp: () -> Unit,
     private val picks: TestPicks,
     locale: AppLocale,
@@ -151,11 +151,14 @@ internal class AppTestScope(
      * The app gone at once and started again, as a crash or a system ending it without a word leaves it: the next start has a copy
      * of [data], the data directory as it is now unless a test goes back to an earlier one, in a home of its own, where nothing
      * this one still writes as it is taken down reaches it.
+     *
+     * @param isRestored Whether the system brings the process back with what the view model saved of it (the back stack), as
+     *   Android does, the screens' own saved state missing.
      */
-    fun kill(data: File = dataDirectory) {
+    fun kill(data: File = dataDirectory, isRestored: Boolean = false) {
         copyData(data)
         keyboardHeight = 0.dp
-        restartApp { System.setProperty("user.home", File(firstHome, "copy-$copyCount").absolutePath) }
+        restartApp(isRestored) { System.setProperty("user.home", File(firstHome, "copy-$copyCount").absolutePath) }
     }
 
     /**

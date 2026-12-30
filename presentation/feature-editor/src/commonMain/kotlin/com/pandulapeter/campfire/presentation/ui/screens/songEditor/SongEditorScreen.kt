@@ -79,9 +79,9 @@ fun SongEditorScreen(
     // An editor that is composed again over a file that has gone - after a rotation, or in a process the system
     // restored - still has its field to come back to, retained by the view model or saved with the screen, so it
     // opens on that rather than waiting for a file that is not coming back. Whether it had opened is saved for the
-    // same reason: in a new process that flag is all there is to tell a draft worth restoring from a song that was
-    // never loaded. The empty text it opens with is only what the field is compared with, which is what the file
-    // holds now.
+    // same reason: in a new process that flag, or a stored draft of the song, is what tells a text worth restoring from
+    // a song that was never loaded. The empty text it opens with is only what the field is compared with, which is what
+    // the file holds now.
     //
     // The field is in the editor's notation, so every text of the file it is compared with or replaced by is too.
     var hasOpened by rememberSaveable(destination.contentKey) { mutableStateOf(false) }
@@ -103,7 +103,7 @@ fun SongEditorScreen(
     LaunchedEffect(destination.fileName) {
         if (!destination.isNewSong) holders.songTextStore.loadSongContent(destination.fileName).join()
         holders.editorSession.editorDraftRecovery.await()
-        if (initialText == null && (hasOpened || destination.isNewSong)) {
+        if (initialText == null && (hasOpened || destination.isNewSong || holders.editorSession.fields.recovered(destination.contentKey) != null)) {
             initialText = holders.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf) ?: ""
         }
         initialText = initialText ?: holders.songTextStore.songTexts.mapNotNull { it[destination.fileName] }.first().let(editorTextOf)

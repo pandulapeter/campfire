@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.savedstate.SavedState
 import com.pandulapeter.campfire.data.model.importing.ImportBudget
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -205,7 +206,8 @@ private fun runApp(
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
 ) = withCampfireHome(platform = platform, writeData = writeData) {
-    fun start() = startCampfireHost(dataDirectory = desktopDataDirectory(), chrome = chrome, density = 1f, extraFakes = fakes)
+    fun start(savedState: SavedState? = null) =
+        startCampfireHost(dataDirectory = desktopDataDirectory(), chrome = chrome, density = 1f, extraFakes = fakes, savedState = savedState)
     var host by mutableStateOf(start())
     val picks = TestPicks(files = pickedFiles)
     try {
@@ -279,7 +281,8 @@ private fun runApp(
                 test = this,
                 currentDataDirectory = { host.dataDirectory },
                 currentViewModel = { checkNotNull(viewModel) { "The app was ready before its view model was made." } },
-                restartApp = { beforeStart ->
+                restartApp = { isRestored, beforeStart ->
+                    val savedState = if (isRestored) host.owner.saved() else null
                     // The app's composition leaves before its graph does, as a window closes before its process ends.
                     isAppShown = false
                     waitForIdle()
@@ -290,7 +293,7 @@ private fun runApp(
                     beforeStart()
                     isAppReady = false
                     viewModel = null
-                    host = start()
+                    host = start(savedState)
                     isAppShown = true
                     awaitLaunch()
                 },
