@@ -192,7 +192,8 @@ internal fun CampfireViewModel.openTunerByKey(): Boolean {
 
 /**
  * Blackout of the audience screen and back, over a song: over any other screen the audience's is black already. Under the
- * rules of U ([openTunerByKey]); with no audience screen it does nothing.
+ * rules of U ([openTunerByKey]), but while a song is drawn on too, when no button could end one; with no audience
+ * screen it does nothing.
  */
 internal fun CampfireViewModel.toggleBlackoutByKey(): Boolean {
     val overlayState = dialogHost.overlayState

@@ -95,7 +95,7 @@ class BackingSession(
     /**
      * Limits the backing to the plays of the style edited ([isLooped]), the loop following it as another is edited, or
      * lets it play the whole song again; a playing loop changes from the next beat, a tab looping alone ([playTab]) giving
-     * way to it as it does to [playFrom]. Nothing for a session whose loop is always limited ([sourceOf]).
+     * way to it too, without the count-in [playFrom] gives. Nothing for a session whose loop is always limited ([sourceOf]).
      */
     fun loopEdited(isLooped: Boolean) {
         if (sourceOf != null || _isEditedLooped.value == isLooped) return
