@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
  * scale row alone over the diagram row or the controls' own row. It stands on the dock's bottom, or on the row under it
  * where [parts] has one, and glides between the two on the spring the dock's height moves on, so that it keeps its place
  * on the screen while the row under it arrives or leaves, snapped where the dock snaps for data arriving ([snaps]). Of
- * its [parts] only the [visible] ones are drawn.
+ * its [parts] only the [visible] ones are drawn, the scale chips once their order is the one they stay in
+ * ([DockRowsOrder.isArriving]).
  */
 @Composable
 internal fun DockChipRow(
@@ -56,7 +57,7 @@ internal fun DockChipRow(
     val bottom by animateDockDp(layout.bottomPadding + rowUnder, snaps = snaps)
     val alpha by dockPartAlpha(DockPart.CHIP_ROW in visible)
     val contentPart = parts.firstOrNull { it in CHIP_ROW_CONTENTS }
-    val contentAlpha by dockPartAlpha(contentPart in visible)
+    val contentAlpha by dockPartAlpha(contentPart in visible && !(order.isArriving && contentPart in SCALE_CONTENTS))
     DockScrollingRow(
         modifier = modifier
             .offset { IntOffset(0, -bottom.roundToPx()) }
@@ -89,3 +90,6 @@ internal fun DockChipRow(
 }
 
 private val CHIP_ROW_CONTENTS = setOf(DockPart.CHIP_ROW_CHORDS_AND_SCALES, DockPart.CHIP_ROW_CHORDS, DockPart.CHIP_ROW_SCALES)
+
+/** The contents of the row holding scale chips. */
+private val SCALE_CONTENTS = setOf(DockPart.CHIP_ROW_CHORDS_AND_SCALES, DockPart.CHIP_ROW_SCALES)

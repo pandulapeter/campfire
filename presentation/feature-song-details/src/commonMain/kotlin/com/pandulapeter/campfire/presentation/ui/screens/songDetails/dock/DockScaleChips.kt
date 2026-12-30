@@ -56,8 +56,8 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
     val groupOrder = order.groupOrder
     val rows = remember(blocks, groupOrder) { dockScaleRowOrder(blocks, groupOf = { it.groupIndex }, isHome = { groups[it].isHome }, onScreen = groupOrder) }
     // Added only once the order is known, so that the chips are placed in it at once, never sent gliding from the
-    // order the row had before the song was laid out.
-    val placement = if (groupOrder == null) Modifier else Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    // order the row had before the song was laid out, or before it was laid out for the dock coming back.
+    val placement = if (groupOrder == null || order.isArriving) Modifier else Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     rows.forEach { row ->
         key(row) {
             val alpha by animateFloatAsState(if (groupsOnScreen == null || row.groupIndex in groupsOnScreen) 1f else DIMMED_ALPHA)

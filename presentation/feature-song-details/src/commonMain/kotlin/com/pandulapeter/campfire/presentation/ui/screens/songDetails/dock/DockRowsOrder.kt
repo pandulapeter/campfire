@@ -25,7 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleChipBlock
  * What a page's dock draws in which order: its chord [cells] with the chords on the screen first, and its scale rows
  * by [groupOrder] ([dockScaleRowOrder]), both following the screen only as [rememberSettledForDockOrder] lets them,
  * while the dimming follows it at once ([chordsOnScreen], [groupsOnScreen]). [scaleWidths] are the scale rows' drawn
- * widths, by which the row scrolls past a dimmed home group to the first group on the screen.
+ * widths, by which the row scrolls past a dimmed home group to the first group on the screen. While the dock [isArriving]
+ * ([rememberIsDockArriving]) the scale rows are not drawn yet, and take every order at once.
  */
 @Stable
 internal class DockRowsOrder(
@@ -34,6 +35,7 @@ internal class DockRowsOrder(
     val groupsOnScreen: Set<Int>?,
     val groupOrder: Set<Int>?,
     val scaleWidths: ScaleRowWidths,
+    val isArriving: Boolean,
 )
 
 /** The drawn widths of a dock's scale rows' titles and chips, by row and place in it. Not a state: read only to scroll. */
@@ -53,36 +55,37 @@ internal class ScaleRowWidths {
  * [isHeld].
  */
 @Composable
-internal fun rememberDockRowsOrder(content: DockContent?, stepper: SongStepper?, cells: List<ChordCell>, isHeld: () -> Boolean): DockRowsOrder {
+internal fun rememberDockRowsOrder(content: DockContent?, stepper: SongStepper?, cells: List<ChordCell>, isHeld: () -> Boolean, isArriving: Boolean = false): DockRowsOrder {
     val names = remember(cells) { cells.mapTo(mutableSetOf()) { it.name } }
     val chordsOnScreen = rememberChordsOnScreen(stepper, content?.model?.sections.orEmpty(), names, content?.model?.notation ?: ChordNotation.STANDARD)
     val groupsOnScreen = rememberScaleGroupsOnScreen(stepper, content?.model?.scaleGroups.orEmpty())
     val chordOrder = rememberSettledForDockOrder(chordsOnScreen, isHeld)
-    val groupOrder = rememberSettledForDockOrder(groupsOnScreen, isHeld)
+    val groupOrder = rememberSettledForDockOrder(groupsOnScreen, isHeld, isTakenAtOnce = isArriving)
     val orderedCells = remember(cells, chordOrder) { dockCellOrder(cells, chordOrder) }
     val scaleWidths = remember { ScaleRowWidths() }
-    return DockRowsOrder(orderedCells, chordsOnScreen, groupsOnScreen, groupOrder, scaleWidths)
+    return DockRowsOrder(orderedCells, chordsOnScreen, groupsOnScreen, groupOrder, scaleWidths, isArriving)
 }
 
 /**
  * Scrolls [scrollState] to [target] (in pixels, read once the new order is laid out) whenever [order] changes after the
  * first frame: the row brought back to what the reader is now playing, its first item on the screen. It glides there,
- * but jumps where the order before this one was not [isKnown] (the song not yet laid out as the screen came in): that
- * is the order the row starts in, not one the reader moved to.
+ * but jumps where the order before this one was not [isKnown] (the song not yet laid out as the screen came in) or the row
+ * is not drawn yet ([glides]): that is the order the row starts in, not one the reader moved to. A row whose first order is
+ * known starts there too, unless it was restored where the reader had scrolled it.
  */
 @Composable
-internal fun ScrollWithDockOrder(order: Any?, isKnown: Boolean, scrollState: ScrollState, target: () -> Int) {
+internal fun ScrollWithDockOrder(order: Any?, isKnown: Boolean, scrollState: ScrollState, glides: Boolean = true, target: () -> Int) {
     val last = remember { LastOrder() }
     LaunchedEffect(order) {
         val isFirst = !last.isSet
         val wasKnown = last.isKnown
         last.isSet = true
         last.isKnown = isKnown
-        if (isFirst) return@LaunchedEffect
+        if (isFirst && (!isKnown || scrollState.value != 0)) return@LaunchedEffect
         // The new order is placed in the frame after the one it was composed in.
         withFrameNanos { }
         val position = target().coerceIn(0, scrollState.maxValue)
-        if (wasKnown) scrollState.animateScrollTo(position) else scrollState.scrollTo(position)
+        if (wasKnown && glides) scrollState.animateScrollTo(position) else scrollState.scrollTo(position)
     }
 }
 

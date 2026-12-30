@@ -282,7 +282,7 @@ fun SongDetailsScreen(
                         )
                     }
                 }
-                SongDock(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = songPadding, targetPage = pagerState.targetPage)
+                SongDock(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = songPadding, targetPage = pagerState.targetPage, isAtRest = { dock.isSettled && fullscreen.isSettled })
             }
             DockSidePanel(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = contentPadding, targetPage = pagerState.targetPage, hasPagerBar = hasPagerControls)
         }

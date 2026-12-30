@@ -60,17 +60,19 @@ internal fun Modifier.dockHold(hold: DockHold) = pointerInput(hold) {
  * [DOCK_REORDER_SETTLE] (a step's or a fling's resting place, never every range a drag passes), no sooner than
  * [DOCK_REORDER_INTERVAL] after the last (a column scrolling by itself passes sections steadily, and the dock would never
  * stand still), and never while [isHeld] (a hand on the dock, or one of its rows scrolling), which it waits out.
+ * While it [isTakenAtOnce], since nobody sees what it orders yet, it waits for nothing.
  */
 @Composable
-internal fun <T> rememberSettledForDockOrder(value: T, isHeld: () -> Boolean): T {
+internal fun <T> rememberSettledForDockOrder(value: T, isHeld: () -> Boolean, isTakenAtOnce: Boolean = false): T {
     val latest = rememberUpdatedState(value)
     val latestIsHeld = rememberUpdatedState(isHeld)
+    val latestIsTakenAtOnce = rememberUpdatedState(isTakenAtOnce)
     val settled = remember { mutableStateOf(value) }
     LaunchedEffect(Unit) {
         var lastChange: TimeSource.Monotonic.ValueTimeMark? = null
         snapshotFlow { latest.value }.collectLatest { target ->
             if (target == settled.value) return@collectLatest
-            if (settled.value == null) {
+            if (settled.value == null || latestIsTakenAtOnce.value) {
                 settled.value = target
                 return@collectLatest
             }

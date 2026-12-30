@@ -47,7 +47,8 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.So
  * there is no setlist's pager bar under them to cover that. Its rows are the screen's ([SongDockState.rows]) and their
  * contents the song's that the pager is on or heading for ([targetPage], [SongDockState.contents]), crossfading as a page
  * turns, as the app bar's subtitle does. An import preview's card floats over its rounded top, on no surface of the
- * dock's. Read by screen readers after the app bar and before the song.
+ * dock's. Read by screen readers after the app bar and before the song. [isAtRest] says whether the dock and the bars around
+ * the song have stopped moving, which the scale chips wait for as the dock comes back ([rememberIsDockArriving]).
  */
 @Composable
 internal fun SongDock(
@@ -56,6 +57,7 @@ internal fun SongDock(
     metronome: DockMetronome,
     contentPadding: PaddingValues,
     targetPage: Int,
+    isAtRest: () -> Boolean,
 ) {
     val corner = DOCK_CORNER
     val hold = remember { DockHold() }
@@ -73,7 +75,7 @@ internal fun SongDock(
                 traversalIndex = DOCK_TRAVERSAL_INDEX
             },
     ) {
-        DockRowsBox(dock = dock, metronome = metronome, hold = hold, contentPadding = contentPadding, targetPage = targetPage)
+        DockRowsBox(dock = dock, metronome = metronome, hold = hold, contentPadding = contentPadding, targetPage = targetPage, isAtRest = isAtRest)
     }
 }
 
@@ -85,7 +87,8 @@ internal fun SongDock(
  * ([rememberDockStage]).
  */
 @Composable
-private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: DockHold, contentPadding: PaddingValues, targetPage: Int) {
+private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: DockHold, contentPadding: PaddingValues, targetPage: Int, isAtRest: () -> Boolean) {
+    val isArriving = rememberIsDockArriving(hasRows = dock.hasRowsUnder, isAtRest = isAtRest())
     // Gone once it has shrunk away, so that nothing of it is still read or found under the pages.
     if (!dock.hasRowsUnder && dock.height == 0.dp) return
     Box(modifier = Modifier.fillMaxWidth().height(dock.height).clipToBounds()) {
@@ -118,6 +121,7 @@ private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: Doc
                 isBesidePanel = dock.isSidePanel,
                 snaps = dock.snaps,
                 songKey = dock.songKey,
+                isArriving = isArriving,
             )
         }
     }
@@ -151,6 +155,7 @@ private fun DockRowsOf(
     isBesidePanel: Boolean,
     snaps: Boolean,
     songKey: String?,
+    isArriving: Boolean,
 ) = Box(modifier = Modifier.fillMaxSize()) {
     // The chip row's in either layout, so that the scale chips keep their place as the rows switch between one row and
     // two (the side panel coming or going).
@@ -161,6 +166,7 @@ private fun DockRowsOf(
         stepper = stepper,
         cells = content?.let { rememberChordCells(it.model, it.chordDiagrams) }.orEmpty(),
         isHeld = { hold.isHeld || rowScroll.isScrollInProgress || stripScroll.isScrollInProgress },
+        isArriving = isArriving,
     )
     val hasDiagramRow = DockPart.DIAGRAM_ROW in parts
     // The one row starts with the chord chips, the screen's first; the scale row alone with the first group on the screen.
@@ -168,6 +174,7 @@ private fun DockRowsOf(
     ScrollWithDockOrder(
         order = order.groupOrder to order.cells,
         isKnown = order.groupOrder != null,
+        glides = !isArriving,
         scrollState = rowScroll,
         target = if (hasDiagramRow || !rows.hasChordRow) scaleRowTarget else ({ 0 }),
     )

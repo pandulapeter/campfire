@@ -110,6 +110,8 @@ itself starting at its first line. The first section's key and capo are the app 
 - **It moves only when the reader is not**: the order follows what is on the screen once it has held for 400 ms (never
   every range a drag passes), at most every 1.5 s (a self-scrolling column passes sections steadily, and the dock would
   never stand still), never while a finger, a button, or a mouse is on the dock or one of its rows is scrolling. A song
-  opens in its order, the first one known taken at once, so nothing moves after the screen has come in.
+  opens in its order, the first one known taken at once, so nothing moves after the screen has come in. **Leaving the
+  fullscreen mode, the scale chips fade in last**, once the song is laid out beside the dock: any sooner, they are in the
+  fullscreen page's order and seen gliding out of it.
 - A chord or scale sheet opened from the dock pauses a self-scrolling column and resumes it on closing.
 - Breadcrumbs name kinds only.
