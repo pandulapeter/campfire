@@ -282,11 +282,13 @@ internal class ShotScope(
         .map { it.boundsInRoot.center.onScreen() }
         .sortedWith(compareBy({ it.y }, { it.x }))
 
-    /** Where what is labelled with a text holding [words] starts on screen, for touching a place within it. */
+    /** Where what is labelled with a text holding [words] starts on screen, for touching a place within it, or null while none of it shows. */
     @OptIn(ExperimentalComposeUiApi::class)
     fun topLeftOf(words: String): Offset? = scene.semanticsOwners
         .firstNotNullOfOrNull { owner -> owner.unmergedRootSemanticsNode.find { node -> node.labels().any { words in it } } }
         ?.boundsInRoot
+        // What is scrolled out of the window has empty bounds in the window's corner.
+        ?.takeUnless { it.isEmpty }
         ?.topLeft
         ?.onScreen()
 
