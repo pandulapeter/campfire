@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SongFilesControllerTest {
@@ -37,6 +38,7 @@ class SongFilesControllerTest {
     private var songTextKeysWhenScreensFollowed: Set<String>? = null
     private var songsBeingRenamedWhenRenamed: Map<String, Song>? = null
     private var rename: suspend (Song) -> SongFileRename? = { null }
+    private var duplicate: suspend (fileName: String) -> Song = { error("Not used.") }
     private val libraryFileNames = MutableStateFlow(setOf("new.cho"))
     private lateinit var songTextStore: SongTextStore
     private lateinit var messageSink: MessageSink
@@ -63,7 +65,7 @@ class SongFilesControllerTest {
                 override suspend fun invoke(title: String, artist: String) = song("old.cho").also { calls += "created" }
             },
             duplicateSongFile = object : DuplicateSongUseCase {
-                override suspend fun invoke(fileName: String, changes: Map<ChordProMetadataFields.Field, String>) = error("Not used.")
+                override suspend fun invoke(fileName: String, changes: Map<ChordProMetadataFields.Field, String>) = duplicate(fileName)
             },
             renameSongFile = object : RenameSongFileUseCase {
                 override suspend fun invoke(song: Song): SongFileRename? {
@@ -104,6 +106,31 @@ class SongFilesControllerTest {
         gate.complete(Unit)
         runCurrent()
         assertEquals(listOf("metronome", "screens", "reported", "created", "written to new.cho"), calls)
+    }
+
+    @Test
+    fun `a form waiting for a rename is answered for what became of its own write and holds up no other`() = runTest {
+        val controller = controller()
+        val gate = CompletableDeferred<Unit>()
+        rename = {
+            gate.await()
+            SongFileRename(fileName = "new.cho", haveReferencesFollowed = true)
+        }
+        duplicate = { fileName ->
+            calls += "duplicated $fileName"
+            if ("duplicated $fileName" in calls.dropLast(1)) error("The disk is full.")
+            song("copy.cho")
+        }
+        controller.updateSongFileName(song("old.cho"))
+        val first = controller.duplicateSong(song = song("old.cho"), values = emptyMap(), offeredValues = emptyMap())
+        val second = controller.duplicateSong(song = song("old.cho"), values = emptyMap(), offeredValues = emptyMap())
+        val created = controller.createSong(emptyMap())
+        runCurrent()
+        assertFalse(first.isCompleted || second.isCompleted || created.isCompleted)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("duplicated new.cho", "duplicated new.cho", "created"), calls.takeLast(3))
+        assertEquals(listOf(true, false, true), listOf(first, second, created).map { it.await() })
     }
 
     @Test
