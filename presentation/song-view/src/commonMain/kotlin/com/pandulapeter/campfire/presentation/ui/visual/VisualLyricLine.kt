@@ -148,7 +148,7 @@ internal fun VisualLyricLine(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (line != null) Modifier.pickedChordPlace(line.line, drawn, placement) else Modifier)
+                .then(if (line != null) Modifier.pickedChordPlace(line.line, drawn, styles.lyrics, placement) else Modifier)
                 .typedLineBackdrop(isEdited = field != null || isSelected || isPicked)
                 .then(selection)
                 .then(if (field != null || line == null) Modifier else lineSemantics(line.line, drawn, shown, styles, editing.takeIf { areWordsEditable }, onChordClicked, onChordMoved, onChordRemoved))

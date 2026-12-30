@@ -33,10 +33,15 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songView.ChordAnchor
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
+import com.pandulapeter.campfire.presentation.ui.songView.chordOverhang
+import com.pandulapeter.campfire.presentation.ui.songView.hasChordBackground
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
@@ -68,7 +73,7 @@ internal val LocalPickedChordPlace = compositionLocalOf<PickedChordPlace?> { nul
  * far enough, once the room the sheet asked for ([PickedChordPlace.onCovered]) has been laid out.
  */
 @Composable
-internal fun Modifier.pickedChordPlace(line: Int, lyrics: ChordProLine.Lyrics, placement: LyricLinePlacement): Modifier {
+internal fun Modifier.pickedChordPlace(line: Int, lyrics: ChordProLine.Lyrics, lyricsStyle: TextStyle, placement: LyricLinePlacement): Modifier {
     val picked = LocalPickedChordPlace.current?.takeIf { it.line == line } ?: return this
     val requester = remember { BringIntoViewRequester() }
     val coordinates = remember { LineCoordinates() }
@@ -76,6 +81,8 @@ internal fun Modifier.pickedChordPlace(line: Int, lyrics: ChordProLine.Lyrics, p
     val margin = with(LocalDensity.current) { PLACE_MARGIN.toPx() }
     val markColor = LocalSecondAccentColor.current
     val markBackground = MaterialTheme.colorScheme.secondaryContainer
+    val hasBackgrounds = LocalChordBackgrounds.current
+    val backgroundMargin = chordOverhang(lyricsStyle)
     LaunchedEffect(picked.line) {
         snapshotFlow { picked.readSheetTop() }.filterNotNull().collectLatest { sheetTop ->
             val placed = coordinates.value?.takeIf { it.isAttached } ?: return@collectLatest
@@ -97,7 +104,12 @@ internal fun Modifier.pickedChordPlace(line: Int, lyrics: ChordProLine.Lyrics, p
             if (picked.place.isAdded) {
                 placement.anchorOf(picked.place.position)?.let { drawPlaceMark(it, markColor, markBackground) }
             } else {
-                chordIndexOf(lyrics, picked.place)?.let { chord -> placement.rowsOf(chord).forEach { drawChordMark(it, placement.isInline, markColor) } }
+                chordIndexOf(lyrics, picked.place)?.let { chord ->
+                    val isOnBackground = hasBackgrounds && hasChordBackground(lyrics.chords[chord])
+                    placement.rowsOf(chord).forEach { bounds ->
+                        if (isOnBackground) drawBackgroundMark(bounds, backgroundMargin, placement.isInline, markColor) else drawChordMark(bounds, placement.isInline, markColor)
+                    }
+                }
             }
         }
 }
@@ -112,6 +124,22 @@ private fun DrawScope.drawChordMark(bounds: Rect, isInline: Boolean, color: Colo
     val cornerRadius = CornerRadius(CHORD_MARK_CORNER.toPx())
     drawRoundRect(color = color, topLeft = mark.topLeft, size = mark.size, cornerRadius = cornerRadius, alpha = CHORD_MARK_TINT)
     drawRoundRect(color = color, topLeft = mark.topLeft, size = mark.size, cornerRadius = cornerRadius, style = Stroke(CHORD_MARK_STROKE.toPx()))
+}
+
+/**
+ * An outline around a chord drawn at [bounds] on a background reaching [backgroundMargin] past them: with no tint, which
+ * would only dull the chord's name, and clear of the background by a sliver of the page, being of its colour. Among the
+ * words ([isInline]) it is clear above and below alone, as the letters beside it would be crossed.
+ */
+private fun DrawScope.drawBackgroundMark(bounds: Rect, backgroundMargin: Dp, isInline: Boolean, color: Color) {
+    val outset = if (isInline) 0f else (backgroundMargin + BACKGROUND_MARK_GAP + CHORD_MARK_STROKE / 2).toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(bounds.left - outset, bounds.top),
+        size = Size(bounds.width + 2 * outset, bounds.height),
+        cornerRadius = CornerRadius(BACKGROUND_MARK_CORNER.toPx()),
+        style = Stroke(CHORD_MARK_STROKE.toPx()),
+    )
 }
 
 /**
@@ -150,6 +178,10 @@ private val CHORD_MARK_OUTSET = 3.dp
 private val CHORD_MARK_CORNER = 4.dp
 private val CHORD_MARK_STROKE = 2.dp
 private const val CHORD_MARK_TINT = 0.24f
+
+/** The page left between a chord's background and the outline around it, and that outline's corners, rounder for standing further out. */
+private val BACKGROUND_MARK_GAP = 1.dp
+private val BACKGROUND_MARK_CORNER = 6.dp
 
 /** The mark's side as a share of the chord row's height, and its plus sign's arm as a share of the side. */
 private const val MARK_SIZE = 0.8f

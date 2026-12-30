@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -46,7 +48,10 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.suggestedChord
 import com.pandulapeter.campfire.screenshots.tap
 import androidx.compose.ui.unit.dp
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -141,21 +146,52 @@ internal class EditorVisualChordPickerTest {
         assertTrue(moved.first > opened.first + MARK_MOVED && moved.count() in opened.count() - 1..opened.count() + 1, "The mark went from $opened to $moved.")
     }
 
+    @Test
+    fun `the mark of a chord on a background stands clear of it and leaves its name as bright as another one`() = runPickerTest(preferences = mapOf("areChordBackgroundsShown" to JsonPrimitive(true))) {
+        onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        val rows = chordRows(FIRST_VERSE_LINE)
+        val row = rows[rows.size / 2]
+        val page = row.last()
+        val (marked, other) = row.runsApartFrom(page).let { it.first() to it.last() }
+        val background = row.slice(other).groupingBy { it }.eachCount().maxBy { it.value }.key
+        // From the outline's side inwards: the gap, blended with what it lies between, then the chord's own background.
+        val inwards = row.drop(row.indexOf(background)).dropWhile { it == background }
+        assertTrue(inwards.first().distanceTo(page) < inwards.first().distanceTo(background), "No page is seen between the outline and the background.")
+        assertTrue(background in inwards.take(GAP_WIDTH), "The gap is wider than a sliver.")
+        val (markedName, otherName) = listOf(marked.first..other.first - 1, other).map { place -> rows.flatMap { it.slice(place) }.maxOf { it.luminance() } }
+        assertEquals(otherName, markedName, absoluteTolerance = 0.01f, "The marked chord's name is dulled.")
+    }
+
+    private fun Color.distanceTo(other: Color) = abs(red - other.red) + abs(green - other.green) + abs(blue - other.blue)
+
     /**
      * The pixels of the chord row of the line [line], from the line's start, that the mark around a chord covers: the
-     * longest run differing from the row's empty end, longer than any stroke of a chord's own letters, or none.
+     * longest run at any height of it differing from the row's empty end, longer than any stroke of a chord's own letters,
+     * or none.
      */
     private fun AppTestScope.longestMarkedRun(line: String = FIRST_VERSE_LINE): IntRange {
-        val bounds = onNode(hasContentDescription(line) and !inSheet).fetchSemanticsNode().boundsInRoot
-        val start = bounds.left.roundToInt() - MARK_ROOM
-        val row = captureWindow().toPixelMap(startX = start, startY = bounds.top.roundToInt() + CHORD_ROW_MIDDLE, width = bounds.width.roundToInt(), height = 1)
-        val empty = row[row.width - 1, 0]
-        var longest = IntRange.EMPTY
-        var from = MARK_ROOM - MARK_OUTSET
-        for (x in from until row.width) {
-            if (row[x, 0] == empty) from = x + 1 else if (x - from + 1 > longest.count()) longest = from..x
-        }
+        val longest = chordRows(line).flatMap { row -> row.runsApartFrom(row.last()) }.maxByOrNull { it.count() } ?: IntRange.EMPTY
         return if (longest.count() < MARK_WIDTH) IntRange.EMPTY else longest.first - MARK_ROOM..longest.last - MARK_ROOM
+    }
+
+    /** The colors of the upper half of the line [line], where its chords stand over its words, from [MARK_ROOM] before its start. */
+    private fun AppTestScope.chordRows(line: String): List<List<Color>> {
+        val bounds = onNode(hasContentDescription(line) and !inSheet).fetchSemanticsNode().boundsInRoot
+        val pixels = captureWindow().toPixelMap(
+            startX = bounds.left.roundToInt() - MARK_ROOM,
+            startY = bounds.top.roundToInt(),
+            width = bounds.width.roundToInt(),
+            height = bounds.height.roundToInt() / 2,
+        )
+        return List(pixels.height) { y -> List(pixels.width) { x -> pixels[x, y] } }
+    }
+
+    /** Where these pixels of a row differ from [empty], each run of them on its own. */
+    private fun List<Color>.runsApartFrom(empty: Color): List<IntRange> {
+        val starts = indices.filter { this[it] != empty && getOrNull(it - 1).let { before -> before == null || before == empty } }
+        return starts.map { start -> start until ((start until size).firstOrNull { this[it] == empty } ?: size) }
     }
 
     @Test
@@ -200,10 +236,11 @@ internal class EditorVisualChordPickerTest {
     private fun AppTestScope.assertDrawn(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher and !inSheet).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun runPickerTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+    private fun runPickerTest(song: String = SONG, preferences: Map<String, JsonElement> = emptyMap(), block: AppTestScope.() -> Unit) = runAppTest(
         libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
+        extraPreferences = preferences,
     ) {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
@@ -230,11 +267,10 @@ internal class EditorVisualChordPickerTest {
         /** How far the page is seen to move for the sheet at least. */
         const val MOVED = 50f
 
-        /** Where the chord row of a line is looked at, and how a chord's mark is told from its letters there. */
-        const val CHORD_ROW_MIDDLE = 10
-        const val MARK_ROOM = 10
-        const val MARK_OUTSET = 4
-        const val MARK_WIDTH = 12
+        /** How far before a line's start its chord row is looked at (inside its backdrop), and how a chord's mark is told from its letters there. */
+        const val MARK_ROOM = 5
+        const val MARK_WIDTH = 15
+        const val GAP_WIDTH = 4
         const val MARK_MOVED = 8
         val LONG_SONG by lazy { SONG + (1..40).joinToString("\n", prefix = "\n{start_of_bridge}\n", postfix = "\n{end_of_bridge}\n") { "Ember number $it" } }
         val SONG = """
