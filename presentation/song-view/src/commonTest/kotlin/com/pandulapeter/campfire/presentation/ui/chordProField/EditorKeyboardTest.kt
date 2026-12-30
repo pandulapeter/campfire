@@ -17,9 +17,17 @@ import kotlin.test.assertTrue
 class EditorKeyboardTest {
 
     @Test
-    fun `no keyboard makes no window short`() {
-        assertFalse(isTypingInShortWindow(imeHeight = 0.dp, windowHeight = 300.dp))
-        assertFalse(isControlRowHidden(imeHeight = 0.dp, windowHeight = 100.dp))
+    fun `a phone on its side with no keyboard keeps its bars`() {
+        assertFalse(isKeyboardUp(imeHeight = 0.dp, windowHeight = 240.dp))
+        assertFalse(isTypingInShortWindow(imeHeight = 0.dp, windowHeight = 240.dp))
+        assertFalse(isControlRowHidden(imeHeight = 0.dp, windowHeight = 240.dp))
+    }
+
+    @Test
+    fun `a window the browser shortened for its keyboard loses the control row to it`() {
+        assertTrue(isKeyboardUp(imeHeight = 0.dp, windowHeight = 114.dp))
+        assertTrue(isTypingInShortWindow(imeHeight = 0.dp, windowHeight = 114.dp))
+        assertTrue(isControlRowHidden(imeHeight = 0.dp, windowHeight = 114.dp))
     }
 
     @Test

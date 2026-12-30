@@ -53,7 +53,9 @@ fun rememberEditorKeyboard(): EditorKeyboard {
     val isSmallScreen = with(density) { minOf(windowContainerSize.width, windowContainerSize.height).toDp() } < SMALL_SCREEN_SIZE
     val ime = WindowInsets.ime
     val windowHeight = with(density) { windowContainerSize.height.toDp() }
-    val isKeyboardVisibleState = remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    val isKeyboardVisibleState = remember(ime, density, windowHeight) {
+        derivedStateOf { isKeyboardUp(imeHeight = with(density) { ime.getBottom(this).toDp() }, windowHeight = windowHeight) }
+    }
     val isTypingInShortWindowState = remember(ime, density, windowHeight) {
         derivedStateOf { isTypingInShortWindow(imeHeight = with(density) { ime.getBottom(this).toDp() }, windowHeight = windowHeight) }
     }
@@ -68,13 +70,27 @@ fun rememberEditorKeyboard(): EditorKeyboard {
     )
 }
 
+/**
+ * Whether a keyboard takes room from the text: one [imeHeight] tall over the window, or, in a browser that shortens the page
+ * for its keyboard and reports no inset (`KeyboardInsets`), one told by a [windowHeight] no phone has without it. A
+ * window that short for another reason (made so, or a page zoomed in on) is served the same way, its text needing the
+ * room as much, until it is made taller.
+ */
+internal fun isKeyboardUp(imeHeight: Dp, windowHeight: Dp) = imeHeight > 0.dp || windowHeight < MIN_WINDOW_WITHOUT_KEYBOARD
+
 /** Whether the keyboard, [imeHeight] tall, leaves a window [windowHeight] tall a short one. */
-internal fun isTypingInShortWindow(imeHeight: Dp, windowHeight: Dp) = imeHeight > 0.dp && windowHeight - imeHeight < SHORT_WINDOW_HEIGHT
+internal fun isTypingInShortWindow(imeHeight: Dp, windowHeight: Dp) = isKeyboardUp(imeHeight, windowHeight) && windowHeight - imeHeight < SHORT_WINDOW_HEIGHT
 
 /** Whether the keyboard, [imeHeight] tall, leaves a window [windowHeight] tall too little for the control row. */
-internal fun isControlRowHidden(imeHeight: Dp, windowHeight: Dp) = imeHeight > 0.dp && windowHeight - imeHeight < MIN_ROOM_FOR_CONTROL_ROW
+internal fun isControlRowHidden(imeHeight: Dp, windowHeight: Dp) = isKeyboardUp(imeHeight, windowHeight) && windowHeight - imeHeight < MIN_ROOM_FOR_CONTROL_ROW
 
 private val SMALL_SCREEN_SIZE = 600.dp
+
+/**
+ * Under the page a browser's own bars leave of the smallest phone on its side (about 240dp), and too little for more than
+ * two lines of text under the 64dp title row and the 56dp control row.
+ */
+private val MIN_WINDOW_WITHOUT_KEYBOARD = 180.dp
 
 /**
  * The least the keyboard has to leave of the window for the editor's control row to stay over the field: the 48dp

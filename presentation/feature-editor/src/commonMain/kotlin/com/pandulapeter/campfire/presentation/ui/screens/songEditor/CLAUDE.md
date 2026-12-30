@@ -27,7 +27,7 @@ and revert all edit the field (one undo step each). The field holds plain `\n` b
   while the switch is off. The pane choice is drawn whenever the row is, so the stepper is never alone; it is the
   Backing screen's toggle, each screen's pick kept apart.
 - Where the keyboard leaves under 240 dp the control row animates away; only visibility follows the keyboard, so the
-  user's pane comes back.
+  user's pane comes back. A window under 180 dp counts as one a keyboard shortened (Firefox for Android reports no inset).
 - Menu: Revert last, behind a confirmation so it can't be mistapped next to Save, and undoable. **No Export or Delete**:
   those belong to the list and the viewer.
 - Sheets edit a snapshot of the draft, applied as field edits. They stay up when the file leaves the library, since the

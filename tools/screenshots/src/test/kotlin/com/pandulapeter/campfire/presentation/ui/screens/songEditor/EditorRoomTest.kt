@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_hide_quick_buttons
 import com.pandulapeter.campfire.presentation.resources.song_editor_show_quick_buttons
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -71,6 +72,27 @@ internal class EditorRoomTest {
         waitUntil { onAllNodes(hasContentDescription(string(toggled)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `a window the browser shortens for its keyboard shows what is typed and gets its controls back with its height`() = runAppTest(
+        window = TestWindow(width = 568.dp, height = 264.dp),
+    ) {
+        openEditor()
+        val paneChoice = hasText(string(Res.string.backing_view_visual)) and hasClickAction()
+        val playButton = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
+        onNode(paneChoice).assertExists()
+        onNode(playButton).assertExists()
+        onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.RequestFocus)
+        resizeWindow(568.dp, SHORTENED_WINDOW_HEIGHT)
+        waitUntil { onAllNodes(paneChoice or playButton).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        val shown = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot.intersect(Rect(0f, 0f, 568f, SHORTENED_WINDOW_HEIGHT.value))
+        val layout = textLayout(hasSetTextAction())
+        val lines = shown.height / (layout.getLineBottom(0) - layout.getLineTop(0))
+        assertTrue(lines >= 2, "Over the browser's keyboard the editor shows ${"%.1f".format(lines)} lines of the song.")
+        resizeWindow(568.dp, 264.dp)
+        waitUntil { onAllNodes(paneChoice or playButton).fetchSemanticsNodes().size == 2 }
+    }
+
     /** Checks that the field's part the window shows over the keyboard is at least [MIN_VISIBLE_LINES] of its lines tall. */
     private fun AppTestScope.assertRoomForText(case: String) {
         val field = onNode(hasSetTextAction()).fetchSemanticsNode()
@@ -84,3 +106,6 @@ internal class EditorRoomTest {
 
 private const val MIN_VISIBLE_LINES = 5
 private val SIDEWAYS_KEYBOARD_HEIGHT = 180.dp
+
+/** What Firefox for Android leaves of the page over its keyboard on the smallest phone on its side. */
+private val SHORTENED_WINDOW_HEIGHT = 114.dp
