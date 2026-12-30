@@ -69,8 +69,9 @@ a temporary home) and drives it like a user, through Compose's `SkikoComposeUiTe
 - **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
   (`restart()`), five minutes of CI together.
 - **The random walk** (`RandomWalkTest`) acts at random from a seed (on a push to main and in a release's run, one the
-  log names, `longSteps` long), failing on a crash, a dead end, a control that leaves the press on it, or a library that
-  lost something or is not what the app holds (`WalkedLibrary`); offline (`offlineFakes`), inside the JVM
+  log names, `longSteps` long), failing on a crash, a dead end, a control that leaves the press on it, a return from
+  Recents to something else than was left (`WalkReturn.kt`), or a library that lost something or is not what the app
+  holds (`WalkedLibrary`); offline (`offlineFakes`), inside the JVM
   (`WalkTargets.kt`), copying and pasting on a clipboard of its own (`OwnClipboard`). An even seed walks at a desktop, an
   odd one on a phone. What `PressWhileTypingTest` presses comes from the same seed.
 - **The screen tour** (`ScreenTourTest`) runs `:presentation:shell`'s `ScreenTour`, the one every release build's start

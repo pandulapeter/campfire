@@ -16,10 +16,12 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -28,6 +30,8 @@ import com.pandulapeter.campfire.presentation.resources.songs_choose_setlists
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.WRITE_TIMEOUT_MILLIS
+import com.pandulapeter.campfire.screenshots.openEditor
+import com.pandulapeter.campfire.screenshots.returnFromRecents
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -81,6 +85,17 @@ internal class ReturnFromRecentsTest {
         onNode(sheetRow).assertIsDisplayed()
     }
 
+    @Test
+    fun `the editor has the text typed into it, with what the screens saved and without`() = runAppTest {
+        openEditor()
+        onNode(hasSetTextAction()).performTextInput(TYPED)
+        // Without first, straight after the typing, when only what the pause stores has it.
+        listOf(false, true).forEach { areScreensSaved ->
+            returnFromRecents(areScreensSaved)
+            onNode(hasSetTextAction() and hasText(TYPED, substring = true)).assertExists()
+        }
+    }
+
     private fun AppTestScope.swipeListUp() {
         onNode(hasScrollToIndexAction()).performTouchInput { swipeUp(startY = centerY + 50f, endY = centerY, durationMillis = 500) }
         waitForIdle()
@@ -91,6 +106,7 @@ internal class ReturnFromRecentsTest {
         .associate { node -> node.config[SemanticsProperties.Text].first().text to node.positionInRoot.y }
 
     private companion object {
+        const val TYPED = "Typed before the app was left"
         const val SONG_TITLE = "Numbered Song"
         /** Past the first two batches of the 64 songs the library is read in, so that the list first comes back too short for it. */
         const val LIST_INDEX = 150

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.testing.HardName
@@ -163,7 +164,12 @@ private fun AppTestScope.act(action: WalkAction, random: Random, avoided: Set<St
         restart()
         "restart"
     }
-    WalkAction.KILL -> {
+    WalkAction.KILL -> if (random.nextBoolean()) {
+        // Without an editor on top there is nothing only the screens save that Android has been seen to lose.
+        val areScreensSaved = viewModel.navigator.backStack.lastOrNull() !is CampfireDestination.SongEditor || random.nextBoolean()
+        returnFromRecents(areScreensSaved)
+        "kill, returned to from Recents" + if (areScreensSaved) "" else " without what the screens saved"
+    } else {
         kill()
         "kill"
     }
