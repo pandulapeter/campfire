@@ -38,8 +38,9 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   its scene, so it would otherwise cover a taskbar, a shelf, or a menu bar. A shot's touches are in the screen's pixels.
 - Fonts: the app is drawn in the fonts it bundles; only the system chrome takes the platform's: Roboto, Open Sans
   (Segoe UI's license keeps it on Windows), the Mac's own SF. The build downloads the first two, each pinned to a
-  commit and checked against its SHA-256 in `build.gradle.kts`. The framing's scenes are not the app's, so they set a right-to-left language's texts from the right, never
-  its layout: every element is placed by its offset from the left, and only a chip's own row is mirrored.
+  commit and checked against its SHA-256 in `build.gradle.kts`. The framing's scenes are not the app's and place
+  every element by its offset from the left, so a right-to-left language's devices are mirrored by hand: as laid out
+  for the others, they would cover or cut off the side its screens start at.
 - **Nothing reaches outside** (`Fakes.kt`): sync shows a connected account and runs nothing, the metronome is silent,
   the tuner hears only scripted readings, the file picker writes nothing. Covers come from the copied cache.
 - **Framing** renders nothing. A store image has no alpha channel (Apple refuses screenshots that have one).

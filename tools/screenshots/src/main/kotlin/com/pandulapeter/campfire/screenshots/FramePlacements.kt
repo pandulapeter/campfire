@@ -31,9 +31,15 @@ internal class FramePlacement(
  * Where [screens], the one at the back first, go on a canvas of [width] by [height] from [top] down. One stands centered,
  * as large as fits, a phone running a little off the bottom. Two of a kind overlap, the back one at the top left and the
  * front one at the bottom right, each showing enough of itself to be read. A phone in front of another kind of device
- * stands at the right over a larger one, which runs off an upright canvas.
+ * stands at the right over a larger one, which runs off an upright canvas. Where [isRightToLeft], left and right are
+ * swapped, since what is covered or runs off would otherwise be the side such a language's screens start at.
  */
-internal fun framePlacements(screens: List<FrameShape>, width: Dp, height: Dp, top: Dp): List<FramePlacement> {
+internal fun framePlacements(screens: List<FrameShape>, width: Dp, height: Dp, top: Dp, isRightToLeft: Boolean): List<FramePlacement> {
+    val placements = leftToRightPlacements(screens = screens, width = width, height = height, top = top)
+    return if (isRightToLeft) placements.map { FramePlacement(x = width - it.x - it.width, y = it.y, width = it.width) } else placements
+}
+
+private fun leftToRightPlacements(screens: List<FrameShape>, width: Dp, height: Dp, top: Dp): List<FramePlacement> {
     val isWide = width > height
     val margin = minOf(width, height) * 0.027f
     val room = height - top - margin

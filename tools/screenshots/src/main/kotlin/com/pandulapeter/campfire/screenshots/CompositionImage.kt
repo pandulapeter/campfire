@@ -41,8 +41,9 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * [composition] drawn at a density of its scale, so that a dp is a pixel of it as laid out: its background, then its
  * elements back to front, a screen showing the render of its slot in [screens] in a light frame where [lightSlots] has
- * its slot, and a caption its text in [texts], the image's language's, set from the right where [isRightToLeft]. The
- * layout is never mirrored, since every element is placed by its offset from the left.
+ * its slot, and a caption its text in [texts], the image's language's. Where [isRightToLeft], that text is set from the
+ * right and every element's place and tilt are mirrored, as the screens themselves are, so that each shows and hides the
+ * same of itself as in the other languages.
  */
 @Composable
 internal fun CompositionImage(
@@ -53,8 +54,9 @@ internal fun CompositionImage(
     isRightToLeft: Boolean,
 ) = Box(modifier = Modifier.fillMaxSize().drawBehind { drawRect(composition.background.brush(size.width, size.height)) }) {
     composition.elements.forEach { element ->
+        val x = if (isRightToLeft) composition.widthPx - element.x - element.width else element.x
         Box(
-            modifier = Modifier.offset(element.x.dp, element.y.dp).requiredSize(element.width.dp, element.height.dp),
+            modifier = Modifier.offset(x.dp, element.y.dp).requiredSize(element.width.dp, element.height.dp),
             contentAlignment = Alignment.Center,
         ) {
             when (element) {
@@ -62,7 +64,7 @@ internal fun CompositionImage(
                     val screen = screens.getValue(element.slot)
                     val aspect = screen.width.toFloat() / screen.height
                     DeviceFrame(
-                        modifier = Modifier.rotate(element.rotation),
+                        modifier = Modifier.rotate(if (isRightToLeft) -element.rotation else element.rotation),
                         kind = element.kind,
                         screen = screen,
                         screenWidth = minOf(

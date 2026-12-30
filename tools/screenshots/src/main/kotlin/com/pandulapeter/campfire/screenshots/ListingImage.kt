@@ -47,7 +47,7 @@ internal class FramedScreen(
  * its icon's orange, [headline] in bold across the top, its lines broken as written, [chips] in a row under it, and
  * [screens], the one at the back first, in their frames in the room left below ([framePlacements]). The headline and
  * the chips are as large on every image of a row, but for a translation that would not fit, which is set smaller.
- * Where [isRightToLeft], the texts are set from the right; the layout itself is never mirrored.
+ * Where [isRightToLeft], the texts are set from the right and the screens placed from it.
  */
 @Composable
 internal fun ListingImage(
@@ -81,18 +81,23 @@ internal fun ListingImage(
         isLight = !isLight,
         isRightToLeft = isRightToLeft,
     )
-    framePlacements(screens = screens.map { FrameShape(kind = it.kind, aspect = it.aspect) }, width = maxWidth, height = maxHeight, top = deviceTop)
-        .forEachIndexed { index, placement ->
-            val screen = screens[index]
-            DeviceFrame(
-                modifier = Modifier.offset(x = placement.x, y = placement.y).wrapContentWidth(Alignment.Start, unbounded = true),
-                kind = screen.kind,
-                screen = screen.bitmap,
-                screenWidth = placement.width / frameWidthPerScreenWidth(kind = screen.kind, aspect = screen.aspect),
-                isLight = isLight,
-                shadow = minOf(maxWidth, maxHeight) * 0.04f,
-            )
-        }
+    framePlacements(
+        screens = screens.map { FrameShape(kind = it.kind, aspect = it.aspect) },
+        width = maxWidth,
+        height = maxHeight,
+        top = deviceTop,
+        isRightToLeft = isRightToLeft,
+    ).forEachIndexed { index, placement ->
+        val screen = screens[index]
+        DeviceFrame(
+            modifier = Modifier.offset(x = placement.x, y = placement.y).wrapContentWidth(Alignment.Start, unbounded = true),
+            kind = screen.kind,
+            screen = screen.bitmap,
+            screenWidth = placement.width / frameWidthPerScreenWidth(kind = screen.kind, aspect = screen.aspect),
+            isLight = isLight,
+            shadow = minOf(maxWidth, maxHeight) * 0.04f,
+        )
+    }
 }
 
 @Composable
