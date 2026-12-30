@@ -72,7 +72,7 @@ internal suspend fun runTransitionSuite(options: TransitionOptions): TransitionR
             while (viewModel == null) clock.frame()
             val app = checkNotNull(viewModel)
             val deadline = System.nanoTime() + START_TIMEOUT_NANOS
-            while (app.libraryState.isLoading.value != false || app.songListState.songGroups.value.groups.isEmpty()) {
+            while (!app.libraryState.songLookup.value.isLibraryRead || app.songListState.songGroups.value.groups.isEmpty()) {
                 clock.frame()
                 check(System.nanoTime() < deadline) { "The library was not listed within a minute." }
             }

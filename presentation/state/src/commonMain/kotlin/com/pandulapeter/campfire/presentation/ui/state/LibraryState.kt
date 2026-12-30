@@ -66,18 +66,6 @@ class LibraryState(
         initialValue = DataState.Loading(null),
     )
 
-    // Data
-    /**
-     * True while the library is being read for the first time, its partial batches included. A rescan of a library
-     * that has been read once is not a loading state: it publishes no partial data, so what is on screen meanwhile is
-     * the previous, complete library, and flipping this would only recompose every screen twice for nothing. A first
-     * read that failed has not been read, so the retry after it still shows loading.
-     */
-    val isLoading = screenData
-        .runningFold(LoadingLatch.Initial, LoadingLatch::next)
-        .map { it.isLoading }
-        .asState(scope, true)
-
     /**
      * Every setlist of the library and of the followed links in the order the setlists screen lists them, the library's
      * entries naming their songs as the library does ([setlistsSpeltAsLibrary]): what a screen looks a setlist up in to
@@ -146,8 +134,7 @@ class LibraryState(
     private val songSearchIndex = SongSearchIndex { normalizeSearchText(it) }
 
     val indexedSongs = screenData.runningFold(LoadingLatch.Initial, LoadingLatch::next).drop(1).map { latch ->
-        // Folded here rather than shared with isLoading, which is collected on another dispatcher: the read state has to
-        // arrive in the same value as the lookup built from it, see songLookup.
+        // The read state has to arrive in the same value as the lookup built from it, see songLookup.
         val data = latch.state?.data
         IndexedSongInput(
             all = data?.run { if (followedSongs.isEmpty()) unfilteredSongs else unfilteredSongs + followedSongs }.orEmpty(),
@@ -178,7 +165,7 @@ class LibraryState(
     /**
      * The whole library and every followed song by file name, together with whether it has been read: one value, so that a screen resolving
      * songs from a destination never hears "read" before the songs it names are in the lookup (the index is built on
-     * Dispatchers.Default and arrives after screenData, and with it isLoading).
+     * Dispatchers.Default and arrives after screenData).
      */
     val songLookup = indexedSongs.map { SongLookup(it.search.songsByFileName, it.isLibraryRead) }.asState(scope, SongLookup.Empty)
 
@@ -228,7 +215,10 @@ class LibraryState(
     private fun startLoading() = scope.launch { useCases.loadScreenData(false) }
 
     /**
-     * The state [isLoading] and [indexedSongs] are folded from.
+     * Whether the library is being read for the first time, its partial batches included, which [indexedSongs] is folded
+     * from. A rescan of a library that has been read once is not a loading state: it publishes no partial data, so what is
+     * on screen meanwhile is the previous, complete library. A first read that failed has not been read, so the retry
+     * after it still shows loading.
      *
      * @param state The value of [screenData] this was folded with, null only for [Initial].
      */
@@ -264,7 +254,7 @@ class LibraryState(
 
     /**
      * @param sorted The whole library in the songs screen's order, see [pickerSongs].
-     * @param isLibraryRead False while the library is being read for the first time, as [isLoading] says.
+     * @param isLibraryRead False while the library is being read for the first time, see [LoadingLatch].
      */
     data class IndexedSongs(
         val sections: List<SongSection>,

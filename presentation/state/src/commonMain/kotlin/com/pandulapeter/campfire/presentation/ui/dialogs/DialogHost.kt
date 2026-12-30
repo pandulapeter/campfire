@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs
 
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverlayState
+import com.pandulapeter.campfire.presentation.ui.state.SongLookup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,13 +93,12 @@ class DialogHost(
      * this app is renaming, which is missing from the library for a few writes on purpose ([songsBeingRenamed]).
      */
     fun startClosingWithSong(
-        songsByFileName: Flow<Map<String, Song>>,
-        isLoading: Flow<Boolean>,
+        songLookup: Flow<SongLookup>,
         songsBeingRenamed: Flow<Map<String, Song>>,
     ) = scope.launch {
-        combine(_visibleDialog, songsByFileName, isLoading, songsBeingRenamed) { dialog, songs, isLoading, songsBeingRenamed ->
+        combine(_visibleDialog, songLookup, songsBeingRenamed) { dialog, lookup, songsBeingRenamed ->
             val fileName = dialog?.songFileName
-            dialog?.takeIf { fileName != null && !isLoading && fileName !in songsBeingRenamed && fileName !in songs }
+            dialog?.takeIf { fileName != null && lookup.isLibraryRead && fileName !in songsBeingRenamed && fileName !in lookup.songsByFileName }
         }.filterNotNull().collect { dialog ->
             // The song disappearing closes the whole stack, every dialog in which is about that song.
             if (_visibleDialog.value == dialog) setVisibleDialog(null)

@@ -43,7 +43,7 @@ internal class ScreenTourDriver(
         var stopName = "the start"
         val failure = try {
             await("the library", LIBRARY_TIMEOUT) {
-                !viewModel.libraryState.isLoading.value && viewModel.launchState.hasShownApp && !viewModel.importController.isImporting.value &&
+                viewModel.libraryState.songLookup.value.isLibraryRead && viewModel.launchState.hasShownApp && !viewModel.importController.isImporting.value &&
                     viewModel.libraryState.allSongs.value.isNotEmpty() && viewModel.libraryState.setlists.value.isNotEmpty()
             }
             val song = viewModel.libraryState.allSongs.value.minBy { it.fileName }

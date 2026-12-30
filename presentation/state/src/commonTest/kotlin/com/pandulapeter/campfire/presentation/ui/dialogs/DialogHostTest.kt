@@ -11,6 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.dialogs
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.state.SongLookup
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,6 +49,22 @@ class DialogHostTest {
             listOf("before 1 null ConfirmExit null", "before 2", "after ConfirmExit ConfirmExit"),
             calls,
         )
+    }
+
+    @Test
+    fun `a dialog about a song stays up until the whole library is read without the song`() = runTest {
+        val lookup = MutableStateFlow(SongLookup.Empty)
+        val host = DialogHost(backgroundScope)
+        host.startClosingWithSong(songLookup = lookup, songsBeingRenamed = flowOf(emptyMap()))
+        host.showDialog(DialogType.SetlistPicker(song = song, setlistFileName = null))
+        runCurrent()
+        assertEquals(DialogType.SetlistPicker(song = song, setlistFileName = null), host.visibleDialog.value)
+        lookup.value = SongLookup(mapOf(song.fileName to song), isLibraryRead = true)
+        runCurrent()
+        assertEquals(DialogType.SetlistPicker(song = song, setlistFileName = null), host.visibleDialog.value)
+        lookup.value = SongLookup(emptyMap(), isLibraryRead = true)
+        runCurrent()
+        assertNull(host.visibleDialog.value)
     }
 
     @Test

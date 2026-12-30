@@ -75,7 +75,7 @@ fun CampfireDesktopApp(
     val sectionLabels = rememberDefaultSectionLabels()
     // After the library has been read, so that it never competes with the launch's own reads.
     LaunchedEffect(Unit) {
-        viewModel.libraryState.isLoading.first { !it }
+        viewModel.libraryState.songLookup.first { it.isLibraryRead }
         warmUpSongView(viewModel.songRenderer, sectionLabels)
     }
     AppLinksEffect(viewModel = viewModel, appLinks = appLinks)

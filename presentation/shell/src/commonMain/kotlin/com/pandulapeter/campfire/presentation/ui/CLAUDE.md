@@ -30,7 +30,7 @@ The view model facade and the composition root. The view model's holders are `:p
 - **Rescans** only on `ON_START` (not `ON_RESUME`, which iOS sends after Control Center), on desktop window focus if the
   last is ten seconds old (`refreshIfStale`), on launch, and on retry after a failed load — and only where the library
   can change outside the app (`isLibraryEditableOutsideApp`: iOS, desktop). **No pull to refresh or refresh button
-  anywhere.** `isLoading` latches off after the first completed read.
+  anywhere.** `isLibraryRead` latches on after the first completed read.
 - **Nothing is composed until preferences are read** (`arePreferencesLoaded`; read, not read successfully; only ever
   turns on), else the first frame shows the wrong palette and language.
 

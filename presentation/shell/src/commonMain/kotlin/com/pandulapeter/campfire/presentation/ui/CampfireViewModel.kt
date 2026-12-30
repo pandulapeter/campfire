@@ -641,8 +641,7 @@ class CampfireViewModel(
         }
         importController.startQueue(firstRunController.demoLibraryDecision)
         dialogHost.startClosingWithSong(
-            songsByFileName = libraryState.songsByFileName,
-            isLoading = libraryState.isLoading,
+            songLookup = libraryState.songLookup,
             songsBeingRenamed = songTextStore.songsBeingRenamed,
         )
         editorSession.startRecovery()

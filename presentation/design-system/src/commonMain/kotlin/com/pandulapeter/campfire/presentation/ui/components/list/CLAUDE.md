@@ -16,7 +16,7 @@
 - The column is there only while the list scrolls. It animates when the user's doing changes that, and is taken as is
   on first measure and while the library arrives. Decided as the grid is measured, with the flag of the composition
   that gave it its items (a coroutine would hear of the last batch after the screen recomposed as loaded); "loaded" is
-  the list's own `isLibraryRead`, since songs are indexed off the main thread and land after `isLoading` turns off.
+  the list's own `isLibraryRead`, since songs are indexed off the main thread and land after `screenData` does.
 - **The column's width is read only while laying out** (`FastScrollerColumn.width` is a reader, as are the Done
   buttons' bottom rooms), so the spring re-lays out the cards and composes nothing. Readers are remembered and compared
   by identity, so the grid keeps its measure policy.

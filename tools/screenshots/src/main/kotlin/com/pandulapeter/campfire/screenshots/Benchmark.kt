@@ -147,7 +147,7 @@ private class BenchmarkApp(
      */
     suspend fun awaitSongList(count: Int): String? {
         awaitFrame {
-            viewModel.libraryState.isLoading.value == false && viewModel.libraryState.allSongs.value.size == count &&
+            viewModel.libraryState.songLookup.value.isLibraryRead && viewModel.libraryState.allSongs.value.size == count &&
                 (count == 0 || viewModel.songListState.songGroups.value.groups.isNotEmpty())
         }
         return viewModel.songListState.songGroups.value.groups.firstOrNull()?.songs?.firstOrNull()?.title

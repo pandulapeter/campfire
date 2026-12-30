@@ -14,7 +14,8 @@ import com.pandulapeter.campfire.data.model.song.Song
 /**
  * The whole library by file name, together with whether it has been read, as one value: see `LibraryState.songLookup`.
  *
- * @param isLibraryRead False while the library is being read for the first time, as `LibraryState.isLoading` says.
+ * @param isLibraryRead False while the library is being read for the first time, its partial batches included; never again
+ *   once it has been read, whatever a rescan does.
  */
 data class SongLookup(
     val songsByFileName: Map<String, Song>,
