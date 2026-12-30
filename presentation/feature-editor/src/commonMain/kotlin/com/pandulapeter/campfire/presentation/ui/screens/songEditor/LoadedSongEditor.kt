@@ -81,7 +81,6 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun LoadedSongEditor(
     editorSession: EditorSession,
-    songTexts: StateFlow<Map<String, String>>,
     songRenderer: SongRenderer,
     userPreferencesFlow: StateFlow<UserPreferences?>,
     dialogHost: DialogHost,

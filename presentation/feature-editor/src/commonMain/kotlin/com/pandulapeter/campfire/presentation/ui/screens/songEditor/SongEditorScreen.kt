@@ -148,7 +148,6 @@ fun SongEditorScreen(
         } else {
             LoadedSongEditor(
                 editorSession = holders.editorSession,
-                songTexts = holders.songTextStore.songTexts,
                 songRenderer = holders.songRenderer,
                 userPreferencesFlow = holders.userPreferences,
                 dialogHost = holders.dialogHost,
