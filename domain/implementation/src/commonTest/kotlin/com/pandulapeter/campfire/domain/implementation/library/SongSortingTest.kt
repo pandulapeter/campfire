@@ -60,6 +60,46 @@ class SongSortingTest {
     }
 
     @Test
+    fun `The is sorted past unless a sort name says otherwise`() {
+        val songs = arrayOf(
+            song("The End", artist = "The Doors"),
+            song("Easy", artist = "Doors"),
+            song("The Dream", artist = "The Beatles").copy(sortTitle = "The Dream"),
+            song("Fall", artist = "The Animals").copy(sortArtist = "The Animals"),
+            song("Thé", artist = "Cat"),
+        )
+
+        assertEquals(listOf("Easy" to 'E', "The End" to 'E', "Fall" to 'F', "Thé" to 'T', "The Dream" to 'T'), sections(SortingMode.BY_TITLE, *songs).flatMap { section -> section.songs.map { it.title to (section.header as SongSection.Header.Letter).letter } })
+        assertEquals(
+            listOf("The Beatles" to 'B', "Cat" to 'C', "Doors" to 'D', "The Doors" to 'D', "The Animals" to 'T'),
+            sections(SortingMode.BY_ARTIST, *songs).map { (it.header as SongSection.Header.Artist).let { header -> header.name to header.initial } },
+        )
+    }
+
+    @Test
+    fun `a name starting another one is before it with or without its article`() {
+        val songs = listOf("The Band", "Band 2", "The Band (Live)", "The Band of Heathens", "Band of Horses").map { song(it, artist = it) }.toTypedArray()
+
+        SortingMode.entries.forEach { mode ->
+            assertEquals(listOf("The Band", "The Band (Live)", "Band 2", "The Band of Heathens", "Band of Horses"), sections(mode, *songs).flatMap { it.songs }.map { it.title })
+        }
+    }
+
+    @Test
+    fun `the artists of one name with and without the article are each one section`() {
+        val songs = arrayOf(song("One", artist = "The Band"), song("Two", artist = "Band"), song("Three", artist = "The Band"), song("Four", artist = "Band"))
+
+        assertEquals(listOf(listOf("Four", "Two"), listOf("One", "Three")), sections(SortingMode.BY_ARTIST, *songs).map { section -> section.songs.map { it.title } })
+    }
+
+    @Test
+    fun `an artist spelled with and without an accent is one section where only one spelling starts with an article`() {
+        val songs = arrayOf(song("Green", artist = "Thé Dansant"), song("Black", artist = "The Dansant"), song("Hello", artist = "Eve"))
+
+        assertEquals(listOf(listOf("Black", "Green"), listOf("Hello")), sections(SortingMode.BY_ARTIST, *songs).map { section -> section.songs.map { it.title } })
+    }
+
+    @Test
     fun `songs that tie on everything else are in the order of their file names`() {
         val sorted = listOf(song("Yesterday", fileName = "yesterday_2.cho"), song("Yesterday", fileName = "yesterday.cho"))
             .sortedFor(SortingMode.BY_TITLE, NormalizeTextUseCaseImpl()::invoke)
@@ -98,7 +138,11 @@ class SongSortingTest {
 
     @Test
     fun `songs of any name are each listed once under headers of their own and in one order whatever order they are read in`() {
-        val songs = HardName.entries.flatMap { title -> listOf(song(title.text, artist = title.text, fileName = "${title.name}.cho"), song(title.text, fileName = "${title.name}_2.cho")) }
+        val songs = HardName.entries.flatMap { name ->
+            listOf(name.text to name.name, "The ${name.text}" to "THE_${name.name}").flatMap { (title, fileName) ->
+                listOf(song(title, artist = title, fileName = "$fileName.cho"), song(title, fileName = "${fileName}_2.cho"))
+            }
+        }
         SortingMode.entries.forEach { sortingMode ->
             val sections = sections(sortingMode, *songs.toTypedArray())
             assertEquals(songs.map { it.fileName }.sorted(), sections.flatMap { it.songs }.map { it.fileName }.sorted())
@@ -107,9 +151,11 @@ class SongSortingTest {
         }
     }
 
+    /** The sections of [songs], checked to be one run of the sorted library each. */
     private fun sections(sortingMode: SortingMode, vararg songs: Song): List<SongSection> {
         val sorted = songs.toList().sortedFor(sortingMode, NormalizeTextUseCaseImpl()::invoke)
         return sorted.songs.map { sorted.byFileName.getValue(it.fileName) }.cutIntoSections(sortingMode)
+            .also { sections -> assertEquals(sorted.songs, sections.flatMap { it.songs }, "A section is not one run.") }
     }
 
     private fun song(title: String, artist: String = "", fileName: String = "$title.cho") = testSong(fileName = fileName, title = title, artist = artist)

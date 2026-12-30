@@ -398,7 +398,7 @@ class CampfireViewModel(
         useCases = libraryUseCases,
         messageSink = messageSink,
         openSong = navigator::openSong,
-        normalizeForSearch = songRenderer::normalizeForSearch,
+        songRenderer = songRenderer,
         isReadOnly = preferencesController.isPerformanceModeEnabled,
     )
 

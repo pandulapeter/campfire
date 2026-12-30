@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -194,7 +195,7 @@ class BackingStylesTest {
             useCases = useCases(),
             messageSink = MessageSink(backgroundScope),
             openSong = {},
-            normalizeForSearch = { it.lowercase() },
+            songRenderer = testSongRenderer(),
             isReadOnly = MutableStateFlow(false),
         )
         backgroundScope.launch { styles.styles.collect {} }

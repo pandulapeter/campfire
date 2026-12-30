@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CancellationException
@@ -41,7 +42,7 @@ import kotlinx.coroutines.launch
  * ([rename]) and deleted ([delete]) here too, from any picker's Yours rows.
  *
  * @param openSong Opens a song Save as song wrote in song details.
- * @param normalizeForSearch The app's search normalization, which the picker's search compares the choices with.
+ * @param songRenderer Folds the names the pickers sort and search by, as the songs list does.
  * @param isReadOnly Whether read only mode is in effect, which hides every library write this offers (the saves, and the
  *   picker's Rename and Delete) and locks the Backing screen's draft but for a style or a chart picked to play.
  */
@@ -52,11 +53,14 @@ class BackingStyles(
     private val useCases: LibraryUseCases,
     private val messageSink: MessageSink,
     private val openSong: (Song) -> Unit,
-    val normalizeForSearch: (String) -> String,
+    private val songRenderer: SongRenderer,
     val isReadOnly: StateFlow<Boolean>,
 ) {
 
     private val draft = session.draft
+
+    /** The app's search normalization, which the picker's search compares the choices with. */
+    val normalizeForSearch: (String) -> String = songRenderer::normalizeForSearch
 
     /**
      * Every built-in that reads, by id, in the picker's order; null until they are read, once, off the main thread: they
@@ -85,7 +89,7 @@ class BackingStyles(
      * The songs whose chart Replace… offers ([chartSongsOf]), by title, null until worked out, off the main thread,
      * from what the scan read of them (`Song.backingChart`), never by reading a file again.
      */
-    val chartSongs: StateFlow<List<ChartSong>?> = songs.map { chartSongsOf(it.values, normalizeForSearch) }.flowOn(Dispatchers.Default).asState(scope, null)
+    val chartSongs: StateFlow<List<ChartSong>?> = songs.map { chartSongsOf(it.values, songRenderer::normalize) }.flowOn(Dispatchers.Default).asState(scope, null)
 
     /**
      * Replace…'s pick, a progression ([isProgression]) or a song: the [sections] of [song]'s chart ([chartWithSectionsOf], all of them where it has one) in place

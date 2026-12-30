@@ -61,6 +61,12 @@ class BackingChartFromSongTest {
     }
 
     @Test
+    fun `the songs offered are sorted past The and by the title a song is to be sorted by`() {
+        val songs = listOf(song("a.cho", "Four", chart), song("b.cho", "The End", chart), song("c.cho", "The Boxer", chart).copy(sortTitle = "Zed"))
+        assertEquals(listOf("The End", "Four", "The Boxer"), chartSongsOf(songs, String::lowercase).map { it.title })
+    }
+
+    @Test
     fun `the songs of one other meter follow the fitting ones and a song of mixed meters is in neither`() {
         val jig = "{time: 6/8}\n\n{start_of_grid}\n| G . . . . . |\n{end_of_grid}\n"
         val mixed = "$chart\n{time: 6/8}\n\n{start_of_grid: Bridge}\n| G . . . . . |\n{end_of_grid}\n"
