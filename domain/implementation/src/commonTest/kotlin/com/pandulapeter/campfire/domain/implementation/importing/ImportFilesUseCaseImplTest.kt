@@ -619,6 +619,21 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
+    fun `a song never replaces one the import has just written under the name of a library song gone meanwhile`() = runTest {
+        val songs = FakeSongRepository(files = mutableMapOf())
+        val plan = ImportPlan(
+            songs = listOf(
+                ImportPlan.SongEntry(fileName = "Foo.cho", text = A, status = ImportPlan.Status.NEW, sourceFileName = "a.cho"),
+                ImportPlan.SongEntry(fileName = "foo.cho", text = B, status = ImportPlan.Status.CONFLICTING, sourceFileName = "b.cho", replacesFileName = "Foo.cho"),
+            ),
+        )
+
+        ImportFilesUseCaseImpl(songRepository = songs, setlistRepository = FakeSetlistRepository(), logger = Logger.Standard, FakeImageRepository(), importStagingRepository = FakeStaging()).invoke(plan, choosing(ImportConflictResolution.REPLACE))
+
+        assertEquals(setOf(A, B), songs.files.values.toSet())
+    }
+
+    @Test
     fun `the review’s tags go onto every song written and leave the ones already there alone`() = runTest {
         val songs = FakeSongRepository(files = mutableMapOf("same.cho" to "{title: Same}\n", "taken.cho" to "{title: Taken}\n"))
         val plan = ImportPlan(

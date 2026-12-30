@@ -156,7 +156,13 @@ internal class ImportFilesUseCaseImpl(
          * rather than being the duplicate of the different library song whose name they both wanted.
          */
         private val leftAloneIndices = mutableSetOf<Int>()
-        private val replacedSongFileNames = mutableSetOf<String>()
+
+        /**
+         * The files this import has written, folded as [libraryNames]: none is replaced by a later song of it, which goes
+         * in numbered. Two songs can want one library file, and one deleted since the review leaves its name to be taken
+         * by another song of the batch.
+         */
+        private val writtenNames = hashSetOf<String>()
 
         /**
          * The planner never asks about a name whose library file this import brings back unchanged; held here too, since
@@ -214,7 +220,7 @@ internal class ImportFilesUseCaseImpl(
                         // preparation named it.
                         val replacedFileName = entry.replacesFileName ?: entry.fileName
                         val shouldReplace = action == Action.REPLACE && replacedFileName !in keptSongFileNames &&
-                            replacedSongFileNames.add(replacedFileName)
+                            LibraryFiles.identityKey(replacedFileName) !in writtenNames
                         // Tagged in the text that is written rather than afterwards, so that each file is written once and
                         // a sync run sees a song arrive, not a song arrive and then change.
                         val text = choices.tags.fold(IncomingImages.store(entry, writer, storedImages)) { text, tag ->
@@ -234,7 +240,10 @@ internal class ImportFilesUseCaseImpl(
                             shouldReplace = shouldReplace,
                             takenNames = takenNames,
                         ).also {
-                            takenNames?.add(LibraryFiles.identityKey(it.fileName))
+                            LibraryFiles.identityKey(it.fileName).let { name ->
+                                writtenNames += name
+                                takenNames?.add(name)
+                            }
                             importedSongs += it
                             if (entry.isConverted) convertedSongFileNames += it.fileName
                             noteFilesLeftOut(entry, it.fileName)

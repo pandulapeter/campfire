@@ -490,17 +490,13 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         if (plan.songs.any { it.status == ImportPlan.Status.CONFLICTING }) settle()
         plan.songs.forEachIndexed { index, entry ->
             val name = entry.replacesFileName ?: entry.fileName
-            // Where the file to replace went meanwhile, another song of the batch may have its name by then.
-            val isReplaced = entry.status == ImportPlan.Status.CONFLICTING && (pick / 5 + index) % 2 == 0 && (plan.songs.size == 1 || model.songOf(name) != null)
+            // Where the file to replace went meanwhile, the song goes in as a new one.
+            val isReplaced = entry.status == ImportPlan.Status.CONFLICTING && (pick / 5 + index) % 2 == 0
             val resolution = if (isReplaced) ImportConflictResolution.REPLACE else ImportConflictResolution.KEEP_BOTH
             state.setImportConflictResolution(ImportEntryKey(ImportEntryKey.Kind.SONG, index), resolution)
             val text = SongText.of(entry.text)
             val replaced = if (isReplaced) model.songOf(name) else null
-            when {
-                replaced != null -> replaced.text = text
-                isReplaced -> model.add(text, name)
-                else -> model.add(text)
-            }
+            if (replaced == null) model.add(text) else replaced.text = text
             countOf(if (isReplaced) REPLACED else NUMBERED_OR_NEW)
         }
         viewModel.importController.confirmImport()

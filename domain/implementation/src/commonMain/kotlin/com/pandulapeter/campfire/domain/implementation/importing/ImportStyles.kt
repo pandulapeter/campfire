@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import kotlinx.coroutines.CancellationException
 import org.koin.core.annotation.Factory
@@ -46,7 +47,10 @@ internal class ImportStyles(
                 entry.status == ImportPlan.Status.IDENTICAL -> if (entry.fileName !in duplicates) duplicates += entry.fileName
                 !choices.isChosen(key) -> leftOut += entry.sourceFileName
                 else -> try {
-                    val shouldReplace = entry.status == ImportPlan.Status.CONFLICTING && choices.resolutionOf(key) == ImportConflictResolution.REPLACE
+                    // Never a file this import has written: a library style deleted since the review leaves its name to be
+                    // taken by another style of the batch.
+                    val shouldReplace = entry.status == ImportPlan.Status.CONFLICTING && choices.resolutionOf(key) == ImportConflictResolution.REPLACE &&
+                        written.none { LibraryFiles.isSameLibraryName(it.fileName, entry.fileName) }
                     written += styleRepository.importStyle(entry.style.copy(fileName = entry.fileName), shouldReplace = shouldReplace)
                 } catch (exception: CancellationException) {
                     throw exception

@@ -102,6 +102,20 @@ class ImportStylesTest {
     }
 
     @Test
+    fun `a style never replaces one the import has just written under the name of a library style gone meanwhile`() = runTest {
+        repository.files["folk_strum.style"] = styleText("Folk strum", beats = 3)
+        repository.files["folk_strum_2.style"] = styleText("Folk strum", beats = 5)
+        val waltz = styleText("Folk strum", beats = 6)
+        val plan = plan(file("folk_strum.style", FOLK), file("folk_strum_2.style", waltz))
+        repository.files.remove("folk_strum_2.style")
+
+        val keptBoth = ImportEntryKey(ImportEntryKey.Kind.STYLE, 0) to ImportConflictResolution.KEEP_BOTH
+        write(plan, ImportChoices(conflictResolution = ImportConflictResolution.REPLACE, conflictResolutions = mapOf(keptBoth)))
+
+        assertEquals(setOf(styleText("Folk strum", beats = 3), FOLK, waltz), repository.files.values.toSet())
+    }
+
+    @Test
     fun `an unticked style is left alone`() = runTest {
         val plan = plan(file("folk_strum.style", FOLK))
 
