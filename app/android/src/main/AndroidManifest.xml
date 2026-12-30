@@ -659,6 +659,21 @@
         </provider>
 
         <!--
+          WorkManager, which only the widgets need, starts with the first of their drawings instead of at every launch, and as
+          CampfireAndroidApplication configures it.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <!--
           Asks Google Play services for its backport of the system photo picker, so that Android 9 and 10, which have
           none of their own, offer Photos beside Files too (AndroidFilePicker.pickPhotos in :presentation). Never
           enabled: the declaration is only read by Play services, which installs the picker module.

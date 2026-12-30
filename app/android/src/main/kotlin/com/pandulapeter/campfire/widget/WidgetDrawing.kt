@@ -37,16 +37,27 @@ import kotlinx.coroutines.launch
  */
 internal suspend fun GlanceAppWidget.drawNow(context: Context, glanceId: GlanceId) {
     if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S) return
-    try {
+    // Another drawing of the same widget running at the time is one reason to fail (Glance allows one at a time); the
+    // session's update still comes.
+    tryDrawing("draw a widget at once") {
         val remoteViews = compose(context = context, id = glanceId)
         AppWidgetManager.getInstance(context).updateAppWidget(GlanceAppWidgetManager(context).getAppWidgetId(glanceId), remoteViews)
-    } catch (exception: CancellationException) {
-        throw exception
-    } catch (exception: Exception) {
-        // Another drawing of the same widget running at the time is one reason (Glance allows one at a time); the
-        // session's update still comes.
-        println("Could not draw a widget at once: ${exception.message}")
     }
+}
+
+/**
+ * Whether [draw], which writes a widget's state or draws it, went through. Both write files, Glance's and WorkManager's,
+ * which a device with no free space refuses: the widget then stays as it is until the next refresh, and the failure, left
+ * to a scope of its own, would end the process. [action] is what the log says could not be done.
+ */
+internal suspend fun tryDrawing(action: String, draw: suspend () -> Unit): Boolean = try {
+    draw()
+    true
+} catch (exception: CancellationException) {
+    throw exception
+} catch (exception: Exception) {
+    println("Could not $action: ${exception.message}")
+    false
 }
 
 /**

@@ -63,14 +63,16 @@ class SetlistWidgetPinnedReceiver : BroadcastReceiver() {
         scope.launch {
             try {
                 val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
-                updateAppWidgetState(context, glanceId) { it[WidgetState.PINNED_SETLIST] = fileName }
-                // Drawn at once as well, as every other redraw is: the update the launcher asked for as it placed the widget
-                // may still be drawing it from the state before the pin, as Next gig, and would be the last to finish.
-                SetlistWidget().apply {
-                    drawNow(context, glanceId)
-                    update(context, glanceId)
+                val isPinned = tryDrawing("pin a setlist widget") {
+                    updateAppWidgetState(context, glanceId) { it[WidgetState.PINNED_SETLIST] = fileName }
+                    // Drawn at once as well, as every other redraw is: the update the launcher asked for as it placed the
+                    // widget may still be drawing it from the state before the pin, as Next gig, and would be the last to finish.
+                    SetlistWidget().apply {
+                        drawNow(context, glanceId)
+                        update(context, glanceId)
+                    }
                 }
-                println("Setlist widget pinned to a setlist")
+                if (isPinned) println("Setlist widget pinned to a setlist")
             } catch (_: IllegalArgumentException) {
                 // Removed again before this arrived.
                 println("Setlist widget pinned for a widget that no longer exists")

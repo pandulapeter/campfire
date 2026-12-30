@@ -96,8 +96,12 @@ abstract class WidgetConfigurationActivity : ComponentActivity() {
         if (isApplied) return
         isApplied = true
         lifecycleScope.launch {
-            updateAppWidgetState(this@WidgetConfigurationActivity, id, update)
-            widget.update(this@WidgetConfigurationActivity, id)
+            val isSetUp = tryDrawing("set up a widget") {
+                updateAppWidgetState(this@WidgetConfigurationActivity, id, update)
+                widget.update(this@WidgetConfigurationActivity, id)
+            }
+            // Closed as if left without Done, which places no widget.
+            if (!isSetUp) return@launch finish()
             println("$logName widget set up: $logDescription")
             setResult(RESULT_OK, result(GlanceAppWidgetManager(this@WidgetConfigurationActivity).getAppWidgetId(id)))
             finish()

@@ -93,6 +93,9 @@
 - A song row spans the widget edge to edge so its touch feedback does: `widgetBackground` pads only above and below.
 - The songs are a `LazyColumn`: a plain container draws only its first ten children. A setlist lists its first 50, then a
   row opening the setlist: the rows reach the launcher in one binder transaction, which 200 of them overflow.
+- **Widget state is written and widgets are redrawn only through `tryDrawing`**: on a device with no free space both throw,
+  which in a scope of its own ends the process. WorkManager starts with the first drawing, never at launch, for the same
+  reason (`CampfireAndroidApplication`).
 - Random picks: Shuffle's constructor is kept by `proguard-rules.pro`, since Glance makes it by reflection. The draw is
   redrawn once 55 minutes old (the hourly alarm repeats from itself, not from the draw).
 - **The setup screens** have their own task affinity, out of Recents, so they never raise the app; only their Done

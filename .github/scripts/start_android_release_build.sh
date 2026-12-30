@@ -67,6 +67,20 @@ adb shell am force-stop "$PACKAGE"
 adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 check "a second launch" 10
 
+# A device with no free space left, which refuses every write: whatever starts with the app has to live with that. Filled
+# as far as an app can, in ever smaller blocks, since the system frees a little as it runs low; emptied whatever comes.
+adb shell am force-stop "$PACKAGE"
+FILLER=/data/local/tmp/campfire-filler
+trap 'adb shell "rm -f $FILLER.*"' EXIT
+adb shell "for SIZE in 1m 64k 4k; do dd if=/dev/zero of=$FILLER.\$SIZE bs=\$SIZE; done" > /dev/null 2>&1
+adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
+adb shell "dd if=/dev/zero of=$FILLER.last bs=4k" > /dev/null 2>&1
+echo "Free blocks as the app starts: $(adb shell stat -f -c %a /data)"
+check "a launch with no free space" 10
+adb shell am force-stop "$PACKAGE"
+adb shell "rm -f $FILLER.*"
+trap - EXIT
+
 # Every screen, dialog, and menu, which the app tours by itself when the shell's debug.campfire.screen_tour property
 # says so (ScreenTour), offline, and ends with: waited for by its line in the log, bounded, never for a fixed time.
 adb shell am force-stop "$PACKAGE"
