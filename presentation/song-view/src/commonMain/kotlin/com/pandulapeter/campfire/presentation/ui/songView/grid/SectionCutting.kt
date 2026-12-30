@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView.grid
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStarts
-import kotlin.math.max
 
 /**
  * The song flowed into rows of [columnCount] columns the way a magazine sets an article: every column filled down to
@@ -126,8 +125,9 @@ internal fun flowLikeAMagazine(
  *
  * Two sections next to each other that are both [isNarrow] - as narrow as half the column, a run of chords, a short
  * refrain, a section folded down to its header - are set side by side instead, in a row of two columns joining the
- * page ([SectionGrid.joinsPrevious]), wherever that is lower than stacking them: a column wide enough for a line of
- * lyrics leaves most of itself empty beside them otherwise. Such a pair is never cut: where it does not fit what is
+ * page ([SectionGrid.joinsPrevious]): a column wide enough for a line of lyrics leaves most of itself empty beside them
+ * otherwise. A pair so uneven that it leaves more empty than it saves ([SectionPairs.isUneven]), a line of chords beside
+ * a long verse, is stacked instead wherever that takes no more pages. A pair is never cut: where it does not fit what is
  * left of a page, the two are stacked instead wherever the first one can start on it, and the pages are then ended
  * where the score says, which is the next page for the pair where the stub a stacked cut leaves costs more than the
  * space it saves.
@@ -164,7 +164,7 @@ internal fun flowIntoPages(
     val nextBreaks = nextBreaksOf(unitCount, ::isBreak)
     fun sectionHeight(section: Int, columnCount: Int) =
         (sectionStarts[section] until sectionStarts[section + 1]).sumOf { if (columnCount == 1) heights[it].toLong() else heightAt(it, columnCount).toLong() }
-    val pairHeights = pairHeightsOf(sectionCount, isNarrow, sectionGap, maxRowHeight, ::sectionHeight)
+    val pairs = SectionPairs(sectionCount, isNarrow, sectionGap, maxRowHeight, ::sectionHeight)
     fun bottomPaddingAt(unit: Int) = if (scoring.isSectionStart(unit)) 0 else piecePadding[unitSections[unit - 1]]
 
     // Walks the page starting at from, handing onBlock every block it is stacked of in its order - a pair, or the units
@@ -172,8 +172,9 @@ internal fun flowIntoPages(
     // page is full. A block that does not fit what is left of a page that is mostly empty runs it on past the screen,
     // which is an end of its own, the last one. So does a page whose blocks fit but whose cut's padding does not, when it
     // has no other end: it ends at that cut, running over, rather than leaving the rest of the song without a page.
-    // Nothing branches: a pair that fits is always set side by side.
-    fun walk(from: Int, onBlock: (isPair: Boolean, start: Int, end: Int) -> Unit, onEnd: (end: Int, height: Long, runsOver: Boolean) -> Unit) {
+    // Nothing branches: a pair that fits is always set side by side, but for the uneven ones where setsUnevenPairs is
+    // false, so a page is walked twice at most, however many short sections follow each other.
+    fun walk(from: Int, setsUnevenPairs: Boolean, onBlock: (isPair: Boolean, start: Int, end: Int) -> Unit, onEnd: (end: Int, height: Long, runsOver: Boolean) -> Unit) {
         var used = 0L
         var unit = from
         var hasEnded = false
@@ -189,7 +190,7 @@ internal fun flowIntoPages(
             val isPageEmpty = unit == from
             val gap = if (isPageEmpty || !isSectionStart) 0L else sectionGap.toLong()
             fun isMostlyEmpty() = isPageEmpty || used * 2 < maxRowHeight && !isKeptWhole(unit)
-            val pairHeight = if (isSectionStart) pairHeights[section] else -1
+            val pairHeight = if (isSectionStart) pairs.heightAt(section, setsUnevenPairs) else -1
             if (pairHeight >= 0) {
                 val pairEnd = sectionStarts[section + 2]
                 if (used + gap + pairHeight <= maxRowHeight) {
@@ -239,52 +240,69 @@ internal fun flowIntoPages(
     }
 
     // The fewest pages, and then the lowest score, any setting of the units before each place a page may end takes, and
-    // where its last page starts. A page that runs on past the screen counts as every page it is paged through in.
+    // the last page of that setting. A page that runs on past the screen counts as every page it is paged through in.
     val pageCounts = IntArray(unitCount + 1) { Int.MAX_VALUE }.also { it[0] = 0 }
     val costs = DoubleArray(unitCount + 1) { Double.POSITIVE_INFINITY }.also { it[0] = 0.0 }
-    val pageStarts = IntArray(unitCount + 1) { -1 }
+    val lastPages = arrayOfNulls<FlowedPage>(unitCount + 1)
+    val pairings = if (pairs.hasUneven) listOf(true, false) else listOf(true)
     for (from in 0 until unitCount) {
         if (pageCounts[from] == Int.MAX_VALUE) continue
-        walk(from, onBlock = { _, _, _ -> }) { end, height, runsOver ->
-            val pageCount = pageCounts[from] + if (runsOver) pagesOf(height.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), maxRowHeight) else 1
-            // The last page leaves the rest of the screen to the end of the song, which costs nothing.
-            val emptyCost = if (runsOver || end == unitCount) 0.0 else scoring.emptyCost((maxRowHeight - height).toInt())
-            val cost = costs[from] + scoring.columnCost(from, end) + emptyCost
-            // Of two that cost the same, the one whose first pages hold more.
-            if (pageCount < pageCounts[end] || pageCount == pageCounts[end] && cost <= costs[end]) {
-                pageCounts[end] = pageCount
-                costs[end] = cost
-                pageStarts[end] = from
+        for (setsUnevenPairs in pairings) {
+            // What the uneven pairs of the page leave empty costs on the last page too, whose foot is free: it is a hole
+            // in the middle of the song.
+            var holeCost = 0.0
+            walk(
+                from = from,
+                setsUnevenPairs = setsUnevenPairs,
+                onBlock = { isPair, start, _ -> if (isPair) holeCost += scoring.emptyCost(pairs.unevenHoleAt(unitSections[start])) },
+            ) { end, height, runsOver ->
+                val pageCount = pageCounts[from] + if (runsOver) pagesOf(height.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), maxRowHeight) else 1
+                // The last page leaves the rest of the screen to the end of the song, which costs nothing.
+                val emptyCost = if (runsOver || end == unitCount) 0.0 else scoring.emptyCost((maxRowHeight - height).toInt())
+                val cost = costs[from] + scoring.columnCost(from, end) + emptyCost + holeCost
+                // Of two that cost the same, the one whose first pages hold more.
+                if (pageCount < pageCounts[end] || pageCount == pageCounts[end] && cost <= costs[end]) {
+                    pageCounts[end] = pageCount
+                    costs[end] = cost
+                    lastPages[end] = FlowedPage(from, end, setsUnevenPairs)
+                }
             }
         }
     }
-    val pageEnds = generateSequence(unitCount) { end -> pageStarts[end].takeIf { it > 0 } }.toList().reversed()
+    val pages = generateSequence(lastPages[unitCount]) { lastPages[it.start] }.toList().reversed()
+    return pagedGridOf(pages, unitSections) { page, onBlock ->
+        walk(page.start, page.setsUnevenPairs, onBlock, onEnd = { _, _, _ -> })
+    }
+}
 
-    val rows = IntArray(unitCount)
-    val columns = IntArray(unitCount)
+/** A page of [flowIntoPages]: the units from [start] until [end], its uneven pairs side by side if [setsUnevenPairs]. */
+private class FlowedPage(val start: Int, val end: Int, val setsUnevenPairs: Boolean)
+
+/** The grid of [pages], [walk] handing over every block of one, and of what would have followed it, in its order. */
+private fun pagedGridOf(
+    pages: List<FlowedPage>,
+    unitSections: IntArray,
+    walk: (page: FlowedPage, onBlock: (isPair: Boolean, start: Int, end: Int) -> Unit) -> Unit,
+): SectionGrid {
+    val rows = IntArray(unitSections.size)
+    val columns = IntArray(unitSections.size)
     val columnCounts = mutableListOf<Int>()
     val joinsPrevious = mutableListOf<Boolean>()
-    var pageStart = 0
-    for (pageEnd in pageEnds) {
+    for (page in pages) {
         var isColumnOpen = false
-        walk(
-            from = pageStart,
-            onBlock = { isPair, start, end ->
-                if (start < pageEnd) {
-                    if (isPair || !isColumnOpen) {
-                        joinsPrevious += start != pageStart
-                        columnCounts += if (isPair) 2 else 1
-                    }
-                    for (unit in start until end) {
-                        rows[unit] = columnCounts.lastIndex
-                        columns[unit] = if (isPair && unitSections[unit] != unitSections[start]) 1 else 0
-                    }
-                    isColumnOpen = !isPair
+        walk(page) { isPair, start, end ->
+            if (start < page.end) {
+                if (isPair || !isColumnOpen) {
+                    joinsPrevious += start != page.start
+                    columnCounts += if (isPair) 2 else 1
                 }
-            },
-            onEnd = { _, _, _ -> },
-        )
-        pageStart = pageEnd
+                for (unit in start until end) {
+                    rows[unit] = columnCounts.lastIndex
+                    columns[unit] = if (isPair && unitSections[unit] != unitSections[start]) 1 else 0
+                }
+                isColumnOpen = !isPair
+            }
+        }
     }
     return SectionGrid(
         rows = rows,
@@ -301,25 +319,5 @@ private fun nextBreaksOf(unitCount: Int, isBreak: (unit: Int) -> Boolean) = IntA
     for (unit in unitCount - 1 downTo 0) {
         table[unit] = next
         if (isBreak(unit)) next = unit
-    }
-}
-
-/**
- * How tall each of [sectionCount] sections and the one after it are side by side ([sectionHeight] in two columns), where
- * they are set that way: both [isNarrow], and lower so than stacked, in a row no taller than [maxRowHeight]; -1 elsewhere.
- */
-private fun pairHeightsOf(
-    sectionCount: Int,
-    isNarrow: (section: Int) -> Boolean,
-    sectionGap: Int,
-    maxRowHeight: Int,
-    sectionHeight: (section: Int, columnCount: Int) -> Long,
-) = LongArray(sectionCount) { section ->
-    if (section + 1 < sectionCount && isNarrow(section) && isNarrow(section + 1)) {
-        val pairHeight = max(sectionHeight(section, 2), sectionHeight(section + 1, 2))
-        val stackedHeight = sectionHeight(section, 1) + sectionGap + sectionHeight(section + 1, 1)
-        if (pairHeight < stackedHeight && pairHeight <= maxRowHeight) pairHeight else -1
-    } else {
-        -1
     }
 }

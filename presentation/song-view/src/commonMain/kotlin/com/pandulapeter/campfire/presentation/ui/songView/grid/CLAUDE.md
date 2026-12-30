@@ -44,7 +44,8 @@ the step keys, fewest pages first.
 - **The text is always the reader's size**, never set smaller to save a page: fitting would cost too much while a pinch
   or a window drag keeps coming, and fitting once it stops would rearrange the song after the reader had.
 - **A single-column width is paged** with the same scoring. Two neighbours that fit half the column unwrapped may sit
-  side by side and are never cut. Something uncuttable moves to the next page only if this one is at least half full.
+  side by side and are never cut, but a pair leaving more empty than it saves only where that takes a page away.
+  Something uncuttable moves to the next page only if this one is at least half full.
 - **Chunks**: cuts only where `sectionChunkStarts` allows (a line each side, never after a comment or before an empty
   line). Every tab slot's intrinsic width is the whole run's, or narrowing a column to one slot would rewrap the run. A
   folded section is one chunk; the editor's Visual pane never cuts.
