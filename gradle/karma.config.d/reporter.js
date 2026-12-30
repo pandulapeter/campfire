@@ -22,12 +22,10 @@ function KotlinLineReporter(baseReporterDecorator, config, emitter) {
     };
     // Node writes to a pipe asynchronously on macOS and Windows, and Karma exits once the reporters are done, which
     // would cut off the last megabytes of a suite that printed many and leave Gradle with a test that never finished.
+    // Waited for with a write of nothing, called back once all before it are written: "drain" comes only after more was
+    // waiting than the stream's buffer holds, so Karma would wait for ever on a smaller remainder.
     this.onExit = function (done) {
-        if (process.stdout.writableLength > 0) {
-            process.stdout.once("drain", () => done());
-        } else {
-            done();
-        }
+        process.stdout.write("", () => done());
     };
 }
 
