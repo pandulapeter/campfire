@@ -21,8 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
@@ -53,6 +57,29 @@ internal class EditorFocus(
 
     /** The editor's own: what [editor] focuses, and what tells whether the focus is in it. */
     val editorModifier = Modifier.focusRequester(editor).onFocusChanged { hasFocusWithin = it.hasFocus }
+
+    /** Whether a press is being handed to the bar, kept outside the snapshot system as [hasFieldFocus] is. */
+    private var isBarPressed = false
+
+    /**
+     * The app bar's and its rows': a press on them never takes the focus from the field, so that a mouse pressing Undo,
+     * Save, or the stepper leaves the caret where it was, and the next Space is a letter rather than that button again.
+     * Only the press: Shift + Tab, a D-pad, and a screen reader move the focus from the field to the bar's buttons as
+     * anywhere. Never set to true, which would speak for the buttons that take no focus of their own accord
+     * (`EditorToolbarButton`).
+     */
+    val barModifier = Modifier
+        .focusProperties { if (isBarPressed && hasFieldFocus) canFocus = false }
+        .pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    // A button asks for the focus as it hears the press, between these two passes.
+                    isBarPressed = awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press
+                    if (isBarPressed) awaitPointerEvent(PointerEventPass.Final)
+                    isBarPressed = false
+                }
+            }
+        }
 
     /** Takes the focus into the editor itself, unless something in it holds it already. */
     fun takeIfNone() {

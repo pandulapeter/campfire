@@ -172,13 +172,10 @@ internal fun LoadedSongEditor(
             ),
     ) {
         CampfireTopAppBar(
+            modifier = focus.barModifier,
             isCompact = isTypingInShortWindow,
             navigationIcon = {
-                CampfireIconButton(
-                    icon = painterResource(Res.drawable.ic_clear),
-                    label = stringResource(Res.string.close),
-                    onClick = onClose,
-                )
+                CampfireIconButton(icon = painterResource(Res.drawable.ic_clear), label = stringResource(Res.string.close), onClick = onClose)
             },
             title = {
                 EditorTitle(
