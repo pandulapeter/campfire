@@ -55,14 +55,15 @@ class SongTextStoreTest {
     }
 
     @Test
-    fun `a file that changes under both attempts is reported and the held text is left alone`() = runTest {
+    fun `a file that changes under both attempts is refused and the held text is left alone`() = runTest {
         val files = FakeSongFiles(mapOf(FILE to "{title: A}"), changeBeforeEveryWrite = { "$it!" })
         val sink = MessageSink(backgroundScope)
         val store = files.songTextStore(backgroundScope, sink)
         store.updateSongTexts { mapOf(FILE to "{title: A}") }
 
-        store.editSongText(FILE) { "$it\n{tag: rock}" }
+        val isWritten = sink.changeLibrary("test") { store.editSongText(FILE) { "$it\n{tag: rock}" } }
 
+        assertEquals(false, isWritten)
         assertEquals(emptyList(), files.writes)
         assertEquals("{title: A}", store.songTexts.value[FILE])
         assertEquals(listOf<Message>(Message.OperationFailed), sink.messageQueue.value.map { it.value })

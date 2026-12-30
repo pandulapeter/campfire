@@ -16,12 +16,13 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_edit_details
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import kotlinx.coroutines.Deferred
 import kotlinx.datetime.LocalDate
 
 /** The details of a setlist ([SetlistDetailsDialog]) opened on what it has, saved only once one of them changed. */
 @Composable
 fun EditSetlistDialog(
-    editSetlist: (offered: Setlist, title: String, description: String, date: LocalDate, isCountdownShown: Boolean) -> Unit,
+    editSetlist: (offered: Setlist, title: String, description: String, date: LocalDate, isCountdownShown: Boolean) -> Deferred<Boolean>,
     onDismiss: () -> Unit,
     dialog: DialogType.EditSetlist,
 ) = SetlistDetailsDialog(

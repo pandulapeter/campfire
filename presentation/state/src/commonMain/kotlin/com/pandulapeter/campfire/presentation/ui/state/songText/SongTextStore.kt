@@ -194,6 +194,7 @@ class SongTextStore(
      * keeps changing between the read and the write is reported instead of being chased.
      *
      * @return False where there is no such file, for the caller to say if what was to be written is a loss.
+     * @throws IllegalStateException Where the file kept changing, for the library change it is part of to say.
      */
     suspend fun editSongText(fileName: String, edit: (String) -> String): Boolean {
         val file = following(fileName)
@@ -207,8 +208,7 @@ class SongTextStore(
                 if (edited == text || withContext(NonCancellable) { writeSongContent(fileName = fileName, text = edited, expectedText = text) }) return true
             }
         }
-        messageSink.sendMessage(Message.OperationFailed)
-        return true
+        error("The song changed under every attempt to edit it.")
     }
 
     /**
@@ -382,23 +382,22 @@ class SongTextStore(
     /**
      * Writes the song [fileName] with [save] (`SaveSongAttachmentsUseCase`, which moves the files it names into the library
      * first), given the text the write is built on, holding [songWriteMutex] as [editSongText] does: a file changed
-     * meanwhile is read again and tried once more. Answers whether the file now holds them.
+     * meanwhile is read again and tried once more, and one that is gone or changes again throws.
      */
-    suspend fun writeAttachments(fileName: String, save: suspend (fileName: String, expectedText: String) -> SaveSongAttachmentsResult): Boolean {
+    suspend fun writeAttachments(fileName: String, save: suspend (fileName: String, expectedText: String) -> SaveSongAttachmentsResult) {
         val file = following(fileName)
         songWriteMutex.withLock {
-            val fileName = file() ?: return false
+            val fileName = file() ?: error("The song to attach to is gone.")
             repeat(SONG_EDIT_ATTEMPTS) { attempt ->
-                val text = songTexts.value[fileName]?.takeIf { attempt == 0 } ?: getSongContent(fileName)?.text ?: return false
+                val text = songTexts.value[fileName]?.takeIf { attempt == 0 } ?: getSongContent(fileName)?.text ?: error("The song to attach to is gone.")
                 val result = save(fileName, text)
                 if (result is SaveSongAttachmentsResult.Saved) {
                     _songTexts.update { it + (fileName to result.text) }
-                    return true
+                    return
                 }
             }
         }
-        messageSink.sendMessage(Message.OperationFailed)
-        return false
+        error("The song changed under every attempt to attach to it.")
     }
 
     fun updateSongTexts(update: (Map<String, String>) -> Map<String, String>) = _songTexts.update(update)

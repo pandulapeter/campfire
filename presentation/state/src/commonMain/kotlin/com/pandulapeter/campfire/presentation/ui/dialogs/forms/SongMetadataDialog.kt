@@ -13,9 +13,9 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_lookup
 import com.pandulapeter.campfire.presentation.resources.song_details_metadata_edit
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -72,7 +73,7 @@ import org.jetbrains.compose.resources.painterResource
 fun SongMetadataDialog(
     userPreferencesFlow: StateFlow<UserPreferences?>,
     showSongDetailsLookup: (dialog: DialogType.SongMetadata, draft: Map<Field, String>) -> Unit,
-    setSongMetadata: (target: SongEditTarget, values: Map<Field, String>, offeredValues: Map<Field, String>) -> Unit,
+    setSongMetadata: (target: SongEditTarget, values: Map<Field, String>, offeredValues: Map<Field, String>) -> Deferred<Boolean>?,
     onDismiss: () -> Unit,
     dialog: DialogType.SongMetadata,
 ) {
@@ -84,6 +85,7 @@ fun SongMetadataDialog(
     val offeredNow = sortNames.offeredFor(values)
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
+    val confirmOnce = rememberSingleConfirmation()
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = dialog.focusedField != null)
     val field: @Composable (Modifier, Field) -> Unit = { modifier, field ->
         SongMetadataField(
@@ -96,9 +98,10 @@ fun SongMetadataDialog(
         )
     }
     val hasChanges = values.any { (field, value) -> value.trim() != offeredNow[field].orEmpty().trim() }
-    CountAsUnsavedForm(hasChanges)
+    CountAsUnsavedForm(hasChanges && !confirmOnce.isConfirmed)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
+        confirmation = confirmOnce,
         title = stringResource(Res.string.song_details_metadata_edit),
         subtitle = songLabel(dialog.song),
         text = { contentPadding ->
@@ -121,11 +124,10 @@ fun SongMetadataDialog(
         },
         startButton = if (userPreferences?.isSongDetailsLookupEnabled == true) {
             {
-                val isClosing = LocalIsSheetClosing.current
                 CampfireIconButton(
                     icon = painterResource(Res.drawable.ic_manage_search),
                     label = stringResource(Res.string.song_details_lookup),
-                    onClick = { if (!isClosing()) showSongDetailsLookup(dialog, values) },
+                    onClick = { showSongDetailsLookup(dialog, values) },
                 )
             }
         } else {
@@ -134,10 +136,7 @@ fun SongMetadataDialog(
         confirmButton = { close ->
             BottomSheetConfirmButton(
                 enabled = hasChanges,
-                onClick = {
-                    setSongMetadata(dialog.target, values.fromSongMetadataDraft(), offeredNow.fromSongMetadataDraft())
-                    close()
-                },
+                onClick = { confirmOnce(close) { setSongMetadata(dialog.target, values.fromSongMetadataDraft(), offeredNow.fromSongMetadataDraft()) } },
             ) { Text(stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save)) }
         },
     )

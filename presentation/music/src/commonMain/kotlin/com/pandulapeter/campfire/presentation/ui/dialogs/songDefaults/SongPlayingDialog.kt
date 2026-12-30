@@ -63,6 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongPlayingOverridesCard
+import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -74,6 +75,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.transpositionLabel
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import kotlin.math.absoluteValue
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_key_error
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
@@ -112,7 +114,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 fun SongPlayingDialog(
     userPreferencesFlow: StateFlow<UserPreferences?>,
     playingOverrides: PlayingOverrides,
-    setSongPlaying: (target: SongEditTarget, values: Map<Field, String>, offeredValues: Map<Field, String>) -> Unit,
+    setSongPlaying: (target: SongEditTarget, values: Map<Field, String>, offeredValues: Map<Field, String>) -> Deferred<Boolean>?,
     onDismiss: () -> Unit,
     dialog: DialogType.SongPlaying,
 ) {
@@ -127,6 +129,7 @@ fun SongPlayingDialog(
     }
     var isKeyWrong by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+    val confirmOnce = rememberSingleConfirmation()
     val fileTranspose = dialog.song.transpose
     val keyNote = if (fileTranspose == 0) {
         null
@@ -138,9 +141,10 @@ fun SongPlayingDialog(
         )
     }
     val hasChanges = SONG_PLAYING_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() }
-    CountAsUnsavedForm(hasChanges)
+    CountAsUnsavedForm(hasChanges && !confirmOnce.isConfirmed)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
+        confirmation = confirmOnce,
         title = stringResource(Res.string.song_details_playing_edit),
         subtitle = songLabel(dialog.song),
         text = { contentPadding ->
@@ -212,8 +216,7 @@ fun SongPlayingDialog(
                     if (isKeyWrong) {
                         println("Song defaults refused: no key")
                     } else {
-                        setSongPlaying(dialog.target, values, offeredValues)
-                        close()
+                        confirmOnce(close) { setSongPlaying(dialog.target, values, offeredValues) }
                     }
                 },
             ) { Text(stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save)) }

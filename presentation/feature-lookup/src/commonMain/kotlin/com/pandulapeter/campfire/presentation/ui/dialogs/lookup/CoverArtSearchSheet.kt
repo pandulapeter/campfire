@@ -13,10 +13,10 @@ import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_set_cover_a
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import kotlinx.coroutines.Deferred
 
 /**
  * The cover search: the song's artist, album and title as fields, and under them the records MusicBrainz and iTunes
@@ -76,7 +77,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedCh
 fun CoverArtSearchSheet(
     coverArtSearchController: CoverArtSearchController,
     dialogHost: DialogHost,
-    setSongCoverArt: (target: SongEditTarget, url: String?) -> Unit,
+    setSongCoverArt: (target: SongEditTarget, url: String?) -> Deferred<Boolean>?,
     dialog: DialogType.CoverArtSearch,
 ) {
     val searchState by coverArtSearchController.coverArtSearch.collectAsStateWithLifecycle()
@@ -92,27 +93,26 @@ fun CoverArtSearchSheet(
     // Saved like the selection it vouches for, and kept across searches: a thumbnail that has loaded is in Coil's
     // memory and draws again at once.
     var loadedUrls by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    val confirmOnce = rememberSingleConfirmation()
     val query = CoverArtQuery(artist = artist, album = album, title = title)
     val usableAddress = ChordProCoverArt.usableUrl(address)
     val pickedUrl = when (mode) {
         CoverArtSheetMode.SEARCH -> selectedUrl
         CoverArtSheetMode.ADDRESS -> usableAddress
     }
-    CountAsUnsavedForm(selectedUrl != null || address.trim() != dialog.song.coverArtUrl.orEmpty().trim())
+    CountAsUnsavedForm((selectedUrl != null || address.trim() != dialog.song.coverArtUrl.orEmpty().trim()) && !confirmOnce.isConfirmed)
     CampfireBottomSheet(
         title = stringResource(if (dialog.song.coverArtUrl == null) Res.string.song_details_set_cover_art else Res.string.song_details_change_cover_art),
         subtitle = songLabel(dialog.song),
         sheetMaxWidth = SHEET_MAX_WIDTH,
+        confirmation = confirmOnce,
         actions = { close ->
             CoverArtSearchActions(
                 target = dialog.target,
                 canRemove = dialog.song.coverArtUrl != null,
                 canSave = pickedUrl != null && pickedUrl != dialog.song.coverArtUrl && (mode == CoverArtSheetMode.ADDRESS || pickedUrl in loadedUrls),
                 onRemove = { dialogHost.showDialog(DialogType.RemoveSongCoverArt(song = dialog.song, target = dialog.target)) },
-                onSave = {
-                    setSongCoverArt(dialog.target, pickedUrl)
-                    close()
-                },
+                onSave = { confirmOnce(close) { setSongCoverArt(dialog.target, pickedUrl) } },
             )
         },
         onDismiss = { dialogHost.dismissSheet(dialog) },
@@ -127,11 +127,7 @@ fun CoverArtSearchSheet(
             unreachableKeys = emptySet()
             coverArtSearchController.searchCoverArt(query)
         }
-        // Choose the layout from the window, not the space above the keyboard. Moving a focused field between
-        // the pinned area and a lazy grid item disposes that input as the IME opens and ends its editing session.
-        // Small windows keep their fields in the scroll from the start; keyboard insets only change the padding.
-        val windowSize = LocalWindowInfo.current.containerDpSize
-        val pinFields = minOf(windowSize.width, windowSize.height) >= MIN_WINDOW_SIZE_FOR_PINNED_FIELDS
+        val pinFields = areFieldsPinned()
         val modeControls: @Composable () -> Unit = {
             SegmentedChoice(
                 modifier = Modifier.padding(top = if (pinFields) 8.dp else 0.dp),
@@ -204,6 +200,18 @@ fun CoverArtSearchSheet(
     }
 }
 
+/**
+ * Whether the fields stay over the covers rather than scrolling with them. Chosen from the window, not the space above the
+ * keyboard. Moving a focused field between the pinned area and a lazy grid item disposes that input as the IME opens and
+ * ends its editing session. Small windows keep their fields in the scroll from the start; keyboard insets only change the
+ * padding.
+ */
+@Composable
+private fun areFieldsPinned(): Boolean {
+    val windowSize = LocalWindowInfo.current.containerDpSize
+    return minOf(windowSize.width, windowSize.height) >= MIN_WINDOW_SIZE_FOR_PINNED_FIELDS
+}
+
 /** The two ways the sheet finds a cover: picking one of the records a search found, or typing the address of one. */
 private enum class CoverArtSheetMode {
     SEARCH,
@@ -227,10 +235,9 @@ private fun CoverArtSearchActions(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     if (canRemove) {
-        val isClosing = LocalIsSheetClosing.current
         RemoveButton(
             label = stringResource(Res.string.cover_art_search_remove),
-            onClick = { if (!isClosing()) onRemove() },
+            onClick = onRemove,
         )
     }
     BottomSheetConfirmButton(

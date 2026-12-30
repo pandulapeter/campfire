@@ -72,13 +72,13 @@ fun PictureLinkSheet(
     val confirmOnce = rememberSingleConfirmation()
     val download: (close: () -> Unit) -> Unit = { close ->
         if (isValid) {
-            confirmOnce {
+            confirmOnce(close) {
                 onDownload(url)
-                close()
+                null
             }
         }
     }
-    CountAsUnsavedForm(url != initialAddress.trim())
+    CountAsUnsavedForm(!confirmOnce.isConfirmed && url != initialAddress.trim())
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.picture_source_link),

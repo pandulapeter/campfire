@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.domain.api.songs.SongFileRename
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlinx.coroutines.launch
@@ -47,7 +48,7 @@ class SongFilesControllerTest {
         return SongFilesController(
             messageSink = messageSink,
             songTextStore = songTextStore,
-            showDialog = {},
+            dialogHost = DialogHost(backgroundScope),
             duplicateSongDialog = { _, _ -> error("Not used.") },
             openEditor = { _, _ -> },
             followPlayingRename = { _, _ -> calls += "metronome" },

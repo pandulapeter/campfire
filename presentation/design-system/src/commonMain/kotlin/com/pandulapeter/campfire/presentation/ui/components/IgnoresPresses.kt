@@ -14,12 +14,19 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 
-/** Lets no press or drag reach what it is applied to, and no gesture of what is around it start on it; a wheel still scrolls it. */
-fun Modifier.ignoresPresses() = pointerInput(Unit) {
+/**
+ * Lets no press or drag reach what it is applied to, and no gesture of what is around it start on it; a wheel still scrolls it.
+ *
+ * @param isIgnoring Whether a press beginning now is ignored, asked at the press rather than composed, so that the one right
+ *   after what changed it is too. A press under way ends as it began.
+ */
+fun Modifier.ignoresPresses(isIgnoring: () -> Boolean = { true }) = pointerInput(isIgnoring) {
     awaitPointerEventScope {
+        var isIgnored = isIgnoring()
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
-            if (event.type != PointerEventType.Scroll) event.changes.forEach { it.consume() }
+            if (event.changes.none { it.previousPressed }) isIgnored = isIgnoring()
+            if (isIgnored && event.type != PointerEventType.Scroll) event.changes.forEach { it.consume() }
         }
     }
 }

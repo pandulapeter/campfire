@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorTextEdit
 import com.pandulapeter.campfire.presentation.ui.songInfo.hasSongInfo
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import kotlinx.coroutines.Deferred
 
 /**
  * The sheets that each write one part of what a song says about itself - its tags, languages, details, links, cover
@@ -133,9 +134,9 @@ class SongMetadataEditing(
         target: SongEditTarget,
         values: Map<ChordProMetadataFields.Field, String>,
         offeredValues: Map<ChordProMetadataFields.Field, String>,
-    ) {
+    ): Deferred<Boolean>? {
         val changed = values.filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
-        if (changed.isNotEmpty()) editSong(target) { text -> withSongDetails(text = text, changes = changed) }
+        return if (changed.isEmpty()) null else editSong(target) { text -> withSongDetails(text = text, changes = changed) }
     }
 
     /** Opens the link editor on the source text, since links are not part of the song list's lighter metadata. */
@@ -165,9 +166,9 @@ class SongMetadataEditing(
      * Writes the link dialog's changes together. Links added by sync while it was open and never offered there stay
      * in the file, as tags do: a snapshot of one dialog is not a request to erase another device's additions.
      */
-    fun setSongLinks(target: SongEditTarget, links: List<ChordProLink>, offeredLinks: List<ChordProLink>) {
+    fun setSongLinks(target: SongEditTarget, links: List<ChordProLink>, offeredLinks: List<ChordProLink>): Deferred<Boolean>? {
         val offeredUrls = offeredLinks.mapTo(mutableSetOf()) { it.url }
-        editSong(target) { text ->
+        return editSong(target) { text ->
             val addedElsewhere = ChordProParser.parse(text).metadata.links.filterNot { it.url in offeredUrls }
             ChordProLinks.setLinks(text = text, links = links + addedElsewhere)
         }
@@ -213,11 +214,17 @@ class SongMetadataEditing(
         is SongEditTarget.File -> songTextStore.songTexts.value[target.fileName]
     }
 
-    /** Writes [edit] into the file, or hands it to the editor where the dialog asking for it edits the editor's draft. */
-    fun editSong(target: SongEditTarget, edit: (String) -> String) {
-        when (target) {
-            is SongEditTarget.EditorDraft -> emitEditorTextEdit(EditorTextEdit(editorKey = target.editorKey, edit = edit))
-            is SongEditTarget.File -> messageSink.launchLibraryChange("edit a song's details") { songTextStore.editSongText(target.fileName, edit) }
+    /**
+     * Writes [edit] into the file, or hands it to the editor where the dialog asking for it edits the editor's draft.
+     * Answers whether the file was written, for a form that closes only then, and null for a draft, which waits for nothing.
+     */
+    fun editSong(target: SongEditTarget, edit: (String) -> String): Deferred<Boolean>? = when (target) {
+        is SongEditTarget.EditorDraft -> {
+            emitEditorTextEdit(EditorTextEdit(editorKey = target.editorKey, edit = edit))
+            null
+        }
+        is SongEditTarget.File -> messageSink.launchLibraryChange("edit a song's details") {
+            check(songTextStore.editSongText(target.fileName, edit)) { "The song to edit is gone." }
         }
     }
 
@@ -258,13 +265,13 @@ class SongMetadataEditing(
         target: SongEditTarget,
         values: Map<ChordProMetadataFields.Field, String>,
         offeredValues: Map<ChordProMetadataFields.Field, String>,
-    ) {
+    ): Deferred<Boolean>? {
         val changed = values
             .filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
             .mapValues { (field, value) -> if (field == ChordProMetadataFields.Field.KEY) textKeyOf(target, fileKeyOf(value)) else value }
-        if (changed.isEmpty()) return
+        if (changed.isEmpty()) return null
         val isCapoChangedAlone = ChordProMetadataFields.Field.CAPO in changed && ChordProMetadataFields.Field.KEY !in changed
-        editSong(target) { text ->
+        return editSong(target) { text ->
             val keyOfChords = if (isCapoChangedAlone) SongKeys.capoChartKeyOf(ChordProParser.parse(fileTextOf(target, text))) else null
             val key = keyOfChords?.let { mapOf(ChordProMetadataFields.Field.KEY to textKeyOf(target, it)) }.orEmpty()
             ChordProMetadataFields.set(text = text, values = changed + key)

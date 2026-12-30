@@ -331,7 +331,7 @@ class EditorSession(
         editorLeaveJob = scope.launch {
             val isSaved = writeUnsavedAfter(runningSave)
             when {
-                !isSaved -> dialogHost.dismissDialog()
+                !isSaved -> dialogHost.dismissSheet(DialogType.UnsavedChanges)
                 dialogHost.visibleDialog.value == DialogType.UnsavedChanges -> leaveEditor()
             }
         }.also { currentSaveJob = it }

@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -56,7 +57,8 @@ import org.jetbrains.compose.resources.painterResource
  * where the screen behind it is that very song: it is opened from rows of other lists as readily as from the thing
  * itself, and one that named what its boxes are about only some of the time would read as two different sheets. A sheet
  * that cannot be dismissed ([onClose] null) has no close button, only its actions. Icon buttons side by side among the
- * [actions] reach into each other as a screen's bar's do (`Modifier.overlappingAction`, the later into the one before).
+ * [actions] reach into each other as a screen's bar's do (`Modifier.overlappingAction`, the later into the one before). They
+ * take no press once the sheet is closing or its form is being written ([LocalIsSheetClosing]).
  *
  * Where the title does not fit between the buttons even at its smallest size, it goes under them with the subtitle, at the
  * sheet's whole width: cut to a few letters it would not say what the sheet does. That comes from the text size, the
@@ -96,7 +98,10 @@ internal fun SheetHeader(
                         typography.copy(labelLarge = typography.labelLarge.copy(fontSize = 16.sp, lineHeight = 24.sp))
                     }
                     MaterialTheme(typography = actionTypography) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { actions(onActionDone) }
+                        Row(
+                            modifier = Modifier.ignoresPresses(LocalIsSheetClosing.current),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) { actions(onActionDone) }
                     }
                 }
             },

@@ -68,6 +68,23 @@ class DialogHostTest {
     }
 
     @Test
+    fun `what follows a write opens in the place of the form that asked and of nothing opened since`() = runTest {
+        val host = DialogHost(backgroundScope)
+        fun followedAfter(meanwhile: () -> Unit): DialogType? {
+            host.setVisibleDialog(null)
+            host.showDialog(DialogType.NewSetlist)
+            val follow = host.following<DialogType> { host.showDialog(it) }
+            meanwhile()
+            follow(DialogType.WhatsNew)
+            return host.visibleDialog.value
+        }
+        assertEquals(DialogType.WhatsNew, followedAfter {})
+        assertEquals(DialogType.WhatsNew, followedAfter { host.dismissDialog() })
+        assertEquals(DialogType.NewSetlist, followedAfter { host.dismissDialog(); host.showDialog(DialogType.NewSetlist) })
+        assertEquals(DialogType.ConfirmExit, followedAfter { host.showDialog(DialogType.ConfirmExit) })
+    }
+
+    @Test
     fun `a sheet dismisses only itself`() = runTest {
         val host = DialogHost(backgroundScope)
         host.showDialog(DialogType.UnsavedChanges)

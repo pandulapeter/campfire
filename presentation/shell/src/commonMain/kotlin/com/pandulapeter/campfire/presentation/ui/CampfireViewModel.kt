@@ -461,7 +461,7 @@ class CampfireViewModel(
     internal val songFilesController: SongFilesController = SongFilesController(
         messageSink = messageSink,
         songTextStore = songTextStore,
-        showDialog = { dialogHost.showDialog(it) },
+        dialogHost = dialogHost,
         duplicateSongDialog = songMetadataEditing::duplicateSongDialog,
         openEditor = { fileName, shouldStartInsideFirstSection -> editorSession.openEditor(fileName, shouldStartInsideFirstSection) },
         followPlayingRename = { from, to -> metronomeController.followSongRename(from, to); overrides.followSongRename(from, to) },

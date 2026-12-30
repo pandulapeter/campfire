@@ -94,9 +94,9 @@ fun DeleteLibraryDialog(
     val scrollState = rememberScrollState()
     val confirmOnce = rememberSingleConfirmation()
     val deleteLibrary = { close: () -> Unit ->
-        confirmOnce {
+        confirmOnce(close) {
             importController.deleteLibrary()
-            close()
+            null
         }
     }
     TextFieldBottomSheet(

@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.messages
 
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,8 +67,21 @@ class MessageSink(
      *
      * @param action What the user asked for, in a few words, for the process log (`ui/platform`): every write to the
      *   library passes through here, which makes it the one place they are all recorded, without the songs' content.
+     * @param block Throws where what was asked for could not be done, which is then said.
+     * @return Whether it was done, for a form that closes only then.
      */
-    fun launchLibraryChange(action: String, block: suspend () -> Unit) = launch { changeLibrary(action, block) }
+    fun launchLibraryChange(action: String, block: suspend () -> Unit): Deferred<Boolean> {
+        val isDone = CompletableDeferred<Boolean>()
+        launch {
+            try {
+                isDone.complete(changeLibrary(action, block))
+            } finally {
+                // Where the block was cancelled, which is thrown on: a form left without an answer would wait for good.
+                isDone.complete(false)
+            }
+        }
+        return isDone
+    }
 
     /**
      * Runs [block], a write the user asked for that answers for its own failure, to its end: not cancelled with the
@@ -84,15 +99,17 @@ class MessageSink(
     }
 
     /** [launchLibraryChange] in the caller's own coroutine, for one the exit waits for otherwise, or must not wait for. */
-    suspend fun changeLibrary(action: String, block: suspend () -> Unit) {
+    suspend fun changeLibrary(action: String, block: suspend () -> Unit): Boolean {
         println("Library: $action")
-        try {
+        return try {
             block()
+            true
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
             println("The change could not be written ($action): ${exception.message}")
             sendFailure(exception, Message.OperationFailed)
+            false
         }
     }
 }

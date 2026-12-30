@@ -500,6 +500,21 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a save from the unsaved changes question that fails late leaves what was opened since alone`() = runTest {
+        files["a.cho"] = "[C]One"
+        backStack += CampfireDestination.SongEditor(fileName = "a.cho")
+        isWriteFailing = true
+        val fixture = fixture()
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[C]Two")
+        fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
+        fixture.session.saveEditorChangesAndLeave()
+        fixture.dialogHost.showDialog(DialogType.NewSetlist)
+        runCurrent()
+        assertEquals(listOf<Message>(Message.SaveFailed), fixture.messages)
+        assertEquals(DialogType.NewSetlist, fixture.dialogHost.visibleDialog.value)
+    }
+
+    @Test
     fun `a new song that does not fit on the device says so and stays in the editor`() = runTest {
         isWriteFailing = true
         val fixture = fixture()

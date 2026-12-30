@@ -123,10 +123,7 @@ private fun CampfireDialog(
             title = stringResource(Res.string.setlists_new_setlist),
             confirmLabel = stringResource(Res.string.create),
             onDismiss = { viewModel.dialogHost.dismissSheet(dialog) },
-            // Dismissed before the setlist is created rather than after, since creating it is what opens the song
-            // picker for it, and a dismissal arriving after that would close the picker instead.
             onConfirm = { setlistTitle, description, date, isCountdownShown ->
-                viewModel.dialogHost.dismissDialog()
                 viewModel.setlistsController.createSetlist(
                     title = setlistTitle,
                     description = description,

@@ -19,7 +19,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
+import com.pandulapeter.campfire.presentation.ui.dialogs.SingleConfirmation
 
 /**
  * What Ctrl / Cmd + S presses in a [CampfireBottomSheet]: the [BottomSheetConfirmButton] in its header that writes
@@ -41,16 +45,22 @@ internal class SheetFocusState {
  * clicked. A bare focus target draws nothing and brings no keyboard up. It is taken a frame in, and only where nothing
  * in the sheet has the focus by then: a form's first field asks for it from an effect of its own, and the order the two
  * effects run in is no promise of which one ends up with it.
+ *
+ * While what [confirmation] let through is being written it lets no key in but the ones that close the sheet, since what
+ * they typed would be lost as the form closes, and takes the focus back from the field typed into once that takes long.
  */
 @Composable
-internal fun rememberSheetFocusTarget(): Modifier {
+internal fun rememberSheetFocusTarget(confirmation: SingleConfirmation?): Modifier {
     val sheetFocus = remember { FocusRequester() }
     val sheetFocusState = remember { SheetFocusState() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         if (!sheetFocusState.hasFocus) sheetFocus.requestFocus()
     }
+    val isWaiting = confirmation?.isWaiting == true
+    LaunchedEffect(isWaiting) { if (isWaiting) sheetFocus.requestFocus() }
     return Modifier
+        .onPreviewKeyEvent { confirmation?.isConfirmed == true && it.key != Key.Escape && it.key != Key.Back }
         .onFocusChanged { sheetFocusState.hasFocus = it.hasFocus }
         .focusRequester(sheetFocus)
         .skippedByBackKey()

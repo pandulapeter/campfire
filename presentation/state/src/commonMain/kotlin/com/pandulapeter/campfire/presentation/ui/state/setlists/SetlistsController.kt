@@ -43,6 +43,7 @@ import com.pandulapeter.campfire.presentation.ui.state.setlists.withSongsTakenOu
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SETLISTS_SEARCH_KEY
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SETLIST_EXPANSION_KEY
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -227,15 +228,17 @@ class SetlistsController(
 
     /**
      * A new setlist is followed by the song picker for it, since a setlist is created to have songs put into it and
-     * the setlists screen offers no other way of doing that in one place. The picker only opens where nothing else
-     * has been opened while the file was being written, and only where the library has songs to pick from.
+     * the setlists screen offers no other way of doing that in one place. The picker takes the place of the form, only
+     * where nothing else has been opened while the file was being written ([DialogHost.following]) and the library has
+     * songs to pick from.
      */
-    fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean) = messageSink.launchLibraryChange("create a setlist") {
-        val setlist = createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown)
-        // Open before the picker comes up over it, so the list behind the sheet is the one being filled.
-        setlistExpansion = SetlistExpansion.Chosen(setlist.fileName)
-        if (allSongs.value.isNotEmpty()) {
-            dialogHost.showIfNoneIsShown(DialogType.SongPicker(setlist))
+    fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Deferred<Boolean> {
+        val openPicker = dialogHost.following<Setlist> { dialogHost.showDialog(DialogType.SongPicker(it)) }
+        return messageSink.launchLibraryChange("create a setlist") {
+            val setlist = createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown)
+            // Open before the picker comes up over it, so the list behind the sheet is the one being filled.
+            setlistExpansion = SetlistExpansion.Chosen(setlist.fileName)
+            if (allSongs.value.isNotEmpty()) openPicker(setlist)
         }
     }
 
@@ -299,7 +302,7 @@ class SetlistsController(
      */
     fun editSetlist(offered: Setlist, title: String, description: String, date: LocalDate, isCountdownShown: Boolean) = messageSink.launchLibraryChange("edit a setlist") {
         val current = setlists.value.firstOrNull { it.fileName == offered.fileName }
-            ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
+            ?: error("The setlist to edit is gone.")
         if (current.isArchived) return@launchLibraryChange
         val details = mergedSetlistDetails(
             offered = offered.details,
@@ -313,7 +316,7 @@ class SetlistsController(
             description = details.description,
             date = details.date,
             isCountdownShown = details.isCountdownShown,
-        ) ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
+        ) ?: error("The setlist to edit is gone.")
         // A new title renames the file, which the open setlist is known by.
         if (setlistExpansion == SetlistExpansion.Chosen(offered.fileName)) setlistExpansion = SetlistExpansion.Chosen(edited.fileName)
     }
@@ -329,7 +332,7 @@ class SetlistsController(
         // The sheet's copy is the setlist as it was when the sheet opened; a sync run or a song rename since then has moved
         // the entries on, and the copy is made of the setlist as it is.
         val current = setlists.value.firstOrNull { it.fileName == setlist.fileName }
-            ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
+            ?: error("The setlist to duplicate is gone.")
         createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = current.entries)
     }
 

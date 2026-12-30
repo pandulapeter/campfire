@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.NEW_SONG_FIELDS
 import com.pandulapeter.campfire.presentation.ui.songInfo.fromSongMetadataDraft
 import com.pandulapeter.campfire.presentation.ui.songInfo.songMetadataSaver
 import com.pandulapeter.campfire.presentation.ui.songInfo.toSongMetadataDraft
+import kotlinx.coroutines.Deferred
 
 /**
  * What a new song is called, its title alone required: whatever else it says about itself is added in the Edit song
@@ -62,7 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.toSongMetadataDraft
 @Composable
 fun NewSongDialog(
     onDismiss: () -> Unit,
-    onCreate: (values: Map<Field, String>, offeredValues: Map<Field, String>) -> Unit,
+    onCreate: (values: Map<Field, String>, offeredValues: Map<Field, String>) -> Deferred<Boolean>,
     title: String = stringResource(Res.string.songs_new_song),
     subtitle: String = "",
     songFileName: String? = null,
@@ -78,15 +79,13 @@ fun NewSongDialog(
     val confirmOnce = rememberSingleConfirmation()
     val create: (close: () -> Unit) -> Unit = { close ->
         if (isValid) {
-            confirmOnce {
-                onCreate(values.fromSongMetadataDraft(), offeredDraft.fromSongMetadataDraft())
-                close()
-            }
+            confirmOnce(close) { onCreate(values.fromSongMetadataDraft(), offeredDraft.fromSongMetadataDraft()) }
         }
     }
-    CountAsUnsavedForm(fields.any { values[it].orEmpty().trim() != offeredDraft[it].orEmpty().trim() })
+    CountAsUnsavedForm(!confirmOnce.isConfirmed && fields.any { values[it].orEmpty().trim() != offeredDraft[it].orEmpty().trim() })
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
+        confirmation = confirmOnce,
         title = title,
         subtitle = subtitle,
         text = { contentPadding ->

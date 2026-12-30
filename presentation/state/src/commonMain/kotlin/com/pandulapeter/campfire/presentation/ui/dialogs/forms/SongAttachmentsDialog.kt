@@ -35,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,6 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -78,7 +78,6 @@ import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.songInfo.attachmentIcon
 import com.pandulapeter.campfire.presentation.ui.songInfo.attachmentLabel
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongAttachmentEditing
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -99,8 +98,7 @@ fun SongAttachmentsDialog(
     val filePicker = LocalFilePicker.current
     val listState = rememberLazyListState()
     val removal = remember { StagedRemoval() }
-    val scope = rememberCoroutineScope()
-    var isSaving by remember { mutableStateOf(false) }
+    val confirmOnce = rememberSingleConfirmation()
     LaunchedEffect(songAttachmentEditing, dialog.target) {
         songAttachmentEditing.picked.collect { picked ->
             if (picked.target == dialog.target && rows.none { it.source == picked.attachment.source }) {
@@ -109,9 +107,10 @@ fun SongAttachmentsDialog(
             }
         }
     }
-    CountAsUnsavedForm(rows != dialog.attachments)
+    CountAsUnsavedForm(!confirmOnce.isConfirmed && rows != dialog.attachments)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
+        confirmation = confirmOnce,
         title = stringResource(Res.string.song_details_attachments_edit),
         subtitle = songLabel(dialog.song),
         retainHeight = true,
@@ -154,18 +153,10 @@ fun SongAttachmentsDialog(
         confirmButton = { close ->
             val attachmentsToSave = songAttachmentsToSave(draft = rows, offered = dialog.attachments)
             BottomSheetConfirmButton(
-                enabled = attachmentsToSave != null && !isSaving,
+                enabled = attachmentsToSave != null,
                 onClick = {
                     if (attachmentsToSave != null) {
-                        isSaving = true
-                        // Closed once written: a write that fails (a full disk) leaves the rows as they are, its message said.
-                        scope.launch {
-                            if (songAttachmentEditing.save(target = dialog.target, attachments = attachmentsToSave, offered = dialog.attachments).await()) {
-                                close()
-                            } else {
-                                isSaving = false
-                            }
-                        }
+                        confirmOnce(close) { songAttachmentEditing.save(target = dialog.target, attachments = attachmentsToSave, offered = dialog.attachments) }
                     }
                 },
             ) { Text(stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save)) }

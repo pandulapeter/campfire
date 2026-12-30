@@ -41,11 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.luminance
@@ -73,10 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
+import com.pandulapeter.campfire.presentation.ui.dialogs.SingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import com.pandulapeter.campfire.presentation.ui.platform.keyboardLocals
 
@@ -130,6 +123,9 @@ fun sheetContainerColor() = MaterialTheme.colorScheme.background.let { backgroun
  *   beside it. Null for a title that is only a title.
  * @param areMessagesOverHeader Whether the app's messages are drawn over the sheet's header rather than its last row
  *   ([SheetMessages]): for a sheet whose last row is what its messages are about.
+ * @param confirmation What the form in this sheet is confirmed with: from the press until its write has failed or the sheet
+ *   has gone, nothing in the form can be changed or pressed ([LocalIsSheetClosing]), since it would be lost as the form
+ *   closes. The sheet can still be put away meanwhile.
  * @param onDismiss Has to dismiss this sheet's own dialog and nothing else (`DialogHost.dismissSheet`): it is
  *   called from the end of a hide animation, by which time another dialog may have taken the sheet's place.
  * @param content Can close the sheet ([BottomSheetContentScope.close]), for a sheet with a button of its own that is
@@ -149,59 +145,17 @@ fun CampfireBottomSheet(
     keyShortcut: Pair<KeyShortcut, () -> Unit>? = null,
     titleEdit: TitleEdit? = null,
     areMessagesOverHeader: Boolean = false,
+    confirmation: SingleConfirmation? = null,
     onDismiss: () -> Unit,
     content: @Composable BottomSheetContentScope.(contentPadding: PaddingValues) -> Unit,
 ) {
     val sheetState = rememberExpandedSheetState()
-    val coroutineScope = rememberCoroutineScope()
     val windowHeight = LocalWindowInfo.current.containerDpSize.height
     val scrollState = rememberScrollState()
-    // Hiding the sheet by hand does not count as dismissing it, so the dialog state is cleared once it is gone: left as it
-    // was, the invisible sheet's modal layer would stay over the screen, swallowing the next tap. The close button's hide
-    // only counts when it ran to its end: one cut short by a finger taking hold of the sheet leaves the sheet where
-    // Material settles it, with the draft still in it, and one cut short by another dialog replacing the sheet has nothing
-    // left to dismiss. Set as the tap is handled, so the second tap of the same frame already reads it; Material's own
-    // hide (a swipe, the scrim) shows up as the sheet's target becoming Hidden while it is still on screen.
-    var isCloseRequested by remember { mutableStateOf(false) }
-    // Set by a close that follows something the sheet has already done - a Save, a Create, a Delete. Such a hide is
-    // never taken back: the sheet's gestures are off for the slide, and a hide cut short anyway is finished from where
-    // it is, since a sheet left up after its action would offer an action that has already happened.
-    var isCloseFinal by remember { mutableStateOf(false) }
-    val isClosing = remember(sheetState) {
-        { isCloseRequested || (sheetState.targetValue == SheetValue.Hidden && sheetState.currentValue != SheetValue.Hidden) }
-    }
-    val requestClose = { isFinal: Boolean ->
-        if (!isCloseRequested) {
-            isCloseRequested = true
-            isCloseFinal = isFinal
-            coroutineScope.launch { sheetState.hide() }.invokeOnCompletion { cause ->
-                when {
-                    cause == null -> onDismiss()
-                    // A finger that took hold of the sheet keeps it, and its actions with it.
-                    !isCloseFinal -> isCloseRequested = false
-                    else -> coroutineScope.launch {
-                        // Cut short after its action: by a hide of Material's own (the scrim, back, Escape), which is
-                        // let run to its end, or by a press that took hold of the sheet before the recomposition that
-                        // turned its gestures off, from whose hold it is hidden again. A frame first, by which either
-                        // has started. Calling hide while Material's own runs would cancel that one, and back's settle
-                        // dismisses in one frame when it is cancelled.
-                        while (sheetState.isVisible) {
-                            withFrameNanos { }
-                            if (sheetState.isAnimationRunning && sheetState.targetValue == SheetValue.Hidden) continue
-                            try {
-                                sheetState.hide()
-                            } catch (exception: CancellationException) {
-                                // Refused while a press still holds the sheet: tried again on the next frame.
-                                currentCoroutineContext().ensureActive()
-                            }
-                        }
-                    }.invokeOnCompletion { onDismiss() }
-                }
-            }
-        }
-    }
-    val cancel = { requestClose(false) }
-    val close = { requestClose(true) }
+    val closing = rememberSheetClosing(sheetState, onDismiss)
+    val isResting = remember(closing, confirmation) { { closing.isClosing() || confirmation?.isConfirmed == true } }
+    val cancel = { closing.request(isFinal = false) }
+    val close = { closing.request(isFinal = true) }
     // Asked to close by the stack it is in rather than by its own controls, see DialogHost.dismissDialogAndSheetUnder.
     CloseWhenRequested(close)
     val saveShortcut = remember { SheetSaveShortcut() }
@@ -212,7 +166,7 @@ fun CampfireBottomSheet(
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         // Off for the slide of a final close, so that the second press of a double tap does not take hold of it.
-        sheetGesturesEnabled = isDismissibleByTouch && !isCloseFinal,
+        sheetGesturesEnabled = isDismissibleByTouch && !closing.isFinal,
         properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = isDismissibleByTouch && isPastDoubleTap),
         containerColor = sheetContainerColor(),
         dragHandle = null,
@@ -222,12 +176,12 @@ fun CampfireBottomSheet(
         CompactKeyboardEffect(isEnabled = isCompactKeyboard)
         // Kept clear here rather than by Material, at its tallest in a short window (animateSheetContentHeight says why).
         val topInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-        val sheetFocusTarget = rememberSheetFocusTarget()
+        val sheetFocusTarget = rememberSheetFocusTarget(confirmation)
         // A keyboard in a short window leaves less height than the header and a field take together, so there the
         // header and the pinned controls scroll with the rest, above the keyboard, and bringing the caret into view can
         // move them out of its way. The content keeps the window's height inside that scroll, which is what bounds
         // the lists in it that would otherwise be measured against an infinite one.
-        SheetMessages(isClosing = isClosing, isOverHeader = areMessagesOverHeader) { headerMessages ->
+        SheetMessages(isClosing = closing::isClosing, isOverHeader = areMessagesOverHeader) { headerMessages ->
             Column(
                 modifier = Modifier.fillMaxWidth().then(if (isPastDoubleTap) Modifier else Modifier.ignoresPresses())
                     .keepSheetFromWheelScrolls().endingValueTypingOnPress().swallowCharacterPaletteKey()
@@ -259,7 +213,8 @@ fun CampfireBottomSheet(
                         // first frame of a right-to-left language would be laid out left to right and its grids animate the flip.
                         LocalLayoutDirection provides currentLanguage.value.layoutDirection,
                         *keyboardLocals(),
-                        LocalIsSheetClosing provides isClosing,
+                        LocalIsSheetClosing provides isResting,
+                        LocalSheetConfirmation provides confirmation,
                         // A sheet nested inside this one's content is not the dialog the request was for.
                         LocalIsDialogCloseRequested provides false,
                         LocalSheetSaveShortcut provides saveShortcut,
@@ -275,10 +230,8 @@ fun CampfireBottomSheet(
                             onClose = if (isDismissibleByTouch) cancel else null,
                             onActionDone = close,
                         )
-                        BottomSheetContentScope(
-                            columnScope = this,
-                            close = close,
-                        ).content(sheetContentPadding(consumedInsets))
+                        val contentPadding = sheetContentPadding(consumedInsets)
+                        RestingWhileWritten(confirmation) { BottomSheetContentScope(columnScope = this, close = close).content(contentPadding) }
                     }
                 }
             }

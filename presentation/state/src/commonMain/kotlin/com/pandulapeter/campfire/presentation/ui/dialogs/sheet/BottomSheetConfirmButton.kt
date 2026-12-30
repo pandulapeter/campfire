@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The filled confirmation action shared by forms in a sheet's header. It does nothing once the sheet has started
- * closing ([LocalIsSheetClosing]), and keeps its look while it slides away with it.
+ * closing ([LocalIsSheetClosing]), and keeps its look while it slides away with it,
+ * but greys while the form waits long for its write.
  *
  * @param isSaveShortcut Whether Ctrl / Cmd + S presses it too ([LocalSheetSaveShortcut]), which every Save, Create and
  *   Done does; an action that destroys something is not pressed by a key that only ever means keeping it.
@@ -43,6 +44,7 @@ fun BottomSheetConfirmButton(
     content: @Composable () -> Unit,
 ) {
     val isClosing = LocalIsSheetClosing.current
+    val isWaiting = LocalSheetConfirmation.current?.isWaiting == true
     val saveShortcut = LocalSheetSaveShortcut.current
     if (saveShortcut != null && isSaveShortcut) {
         val overlayState = LocalOverlayState.current
@@ -77,7 +79,7 @@ fun BottomSheetConfirmButton(
         Button(
             modifier = Modifier.padding(start = 4.dp, end = 8.dp),
             onClick = { if (!isClosing()) onClick() },
-            enabled = enabled,
+            enabled = enabled && !isWaiting,
             colors = colors,
         ) { content() }
     }

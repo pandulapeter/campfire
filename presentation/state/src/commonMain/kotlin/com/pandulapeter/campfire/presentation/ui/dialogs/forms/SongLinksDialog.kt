@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -82,6 +83,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.songInfo.linkLabel
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -96,7 +98,7 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 fun SongLinksDialog(
-    setSongLinks: (target: SongEditTarget, links: List<ChordProLink>, offeredLinks: List<ChordProLink>) -> Unit,
+    setSongLinks: (target: SongEditTarget, links: List<ChordProLink>, offeredLinks: List<ChordProLink>) -> Deferred<Boolean>?,
     onDismiss: () -> Unit,
     dialog: DialogType.SongLinks,
 ) {
@@ -109,6 +111,7 @@ fun SongLinksDialog(
     val listState = rememberLazyListState()
     val removal = remember { StagedRemoval() }
     val coroutineScope = rememberCoroutineScope()
+    val confirmOnce = rememberSingleConfirmation()
     fun move(id: Int, offset: Int) {
         val index = rows.indexOfFirst { it.id == id }
         val target = index + offset
@@ -125,9 +128,10 @@ fun SongLinksDialog(
         typedRowId = row.id
         coroutineScope.launch { listState.reveal(key = row.id, index = rows.lastIndex + ROWS_START_INDEX, size = size) }
     }
-    CountAsUnsavedForm(rows.map { it.link }.filter { it.url.isNotBlank() || !it.name.isNullOrBlank() } != dialog.links)
+    CountAsUnsavedForm(!confirmOnce.isConfirmed && rows.map { it.link }.filter { it.url.isNotBlank() || !it.name.isNullOrBlank() } != dialog.links)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
+        confirmation = confirmOnce,
         title = stringResource(Res.string.song_details_links_edit),
         subtitle = songLabel(dialog.song),
         retainHeight = true,
@@ -181,10 +185,7 @@ fun SongLinksDialog(
             BottomSheetConfirmButton(
                 enabled = linksToSave != null,
                 onClick = {
-                    if (linksToSave != null) {
-                        setSongLinks(dialog.target, linksToSave, dialog.links)
-                        close()
-                    }
+                    if (linksToSave != null) confirmOnce(close) { setSongLinks(dialog.target, linksToSave, dialog.links) }
                 },
             ) { Text(stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save)) }
         },

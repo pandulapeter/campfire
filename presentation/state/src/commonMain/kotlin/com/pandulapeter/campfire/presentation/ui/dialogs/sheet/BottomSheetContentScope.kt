@@ -16,11 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.presentation.resources.close
+import com.pandulapeter.campfire.presentation.ui.dialogs.SingleConfirmation
 
 /**
  * Whether the [CampfireBottomSheet] around it has started closing - its close button, a Save that closes it, a swipe or
  * the scrim. The sheet stays on screen and live for the length of its slide, and a Save tapped in it would write the
- * draft the close button had just cancelled, so the actions that write ask this first. It is a function rather than a
+ * draft the close button had just cancelled, so the actions that write ask this first, and so do the ones that open
+ * something over the sheet. A form is as good as closing from the press that confirmed it on, while its write runs
+ * ([SingleConfirmation.isConfirmed]), and is itself again where that fails. It is a function rather than a
  * value, read at the tap, so that nothing recomposes on the frames of the slide.
  */
 val LocalIsSheetClosing = compositionLocalOf<() -> Boolean> { { false } }

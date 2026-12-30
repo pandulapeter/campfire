@@ -16,9 +16,11 @@ import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -33,7 +35,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class SongFilesController(
     private val messageSink: MessageSink,
     private val songTextStore: SongTextStore,
-    private val showDialog: (DialogType) -> Unit,
+    private val dialogHost: DialogHost,
     private val duplicateSongDialog: (song: Song, text: String) -> DialogType,
     private val openEditor: (fileName: String, shouldStartInsideFirstSection: Boolean) -> Unit,
     private val followPlayingRename: (from: String, to: String) -> Unit,
@@ -48,17 +50,21 @@ class SongFilesController(
 
     /**
      * Creates the file and opens it in the editor, which is the only useful thing to do with an empty song. The caret
-     * starts inside the template's empty verse.
+     * starts inside the template's empty verse. Nothing opens under a dialog that has come up while the file was being
+     * written ([DialogHost.following]).
      */
-    fun createSong(values: Map<ChordProMetadataFields.Field, String>) = messageSink.launchLibraryChange("create a song") {
-        // Not while the name it may take is being freed by a rename or a deletion, which end by closing or rewriting whatever has it.
-        val song = songTextStore.songWriteMutex.withLock {
-            createSongFile(
-                title = values[ChordProMetadataFields.Field.TITLE].orEmpty(),
-                artist = values[ChordProMetadataFields.Field.ARTIST].orEmpty(),
-            )
+    fun createSong(values: Map<ChordProMetadataFields.Field, String>): Deferred<Boolean> {
+        val openCreated = dialogHost.following<Song> { openEditor(it.fileName, true) }
+        return messageSink.launchLibraryChange("create a song") {
+            // Not while the name it may take is being freed by a rename or a deletion, which end by closing or rewriting whatever has it.
+            val song = songTextStore.songWriteMutex.withLock {
+                createSongFile(
+                    title = values[ChordProMetadataFields.Field.TITLE].orEmpty(),
+                    artist = values[ChordProMetadataFields.Field.ARTIST].orEmpty(),
+                )
+            }
+            openCreated(song)
         }
-        openEditor(song.fileName, true)
     }
 
     /**
@@ -66,8 +72,11 @@ class SongFilesController(
      * the album and the rest are not part of the song list's lighter metadata. The file is read here rather than into
      * the texts the open screens hold, which are all read again on every sync run.
      */
-    fun showDuplicateSongDialog(song: Song) = messageSink.launchLibraryChange("offer to duplicate a song") {
-        showDialog(duplicateSongDialogOf(song) ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed))
+    fun showDuplicateSongDialog(song: Song) {
+        val showForm = dialogHost.following<DialogType> { dialogHost.showDialog(it) }
+        messageSink.launchLibraryChange("offer to duplicate a song") {
+            showForm(duplicateSongDialogOf(song) ?: error("The song to duplicate is gone."))
+        }
     }
 
     suspend fun duplicateSongDialogOf(song: Song) = getSongContent(song.fileName)?.let { duplicateSongDialog(song, it.text) }
@@ -81,11 +90,14 @@ class SongFilesController(
         song: Song,
         values: Map<ChordProMetadataFields.Field, String>,
         offeredValues: Map<ChordProMetadataFields.Field, String>,
-    ) = messageSink.launchLibraryChange("duplicate a song") {
-        val changes = values.filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
-        val copy = songTextStore.inTurn(songTextStore.following(song.fileName)) { it?.let { fileName -> duplicateSongFile(fileName = fileName, changes = changes) } }
-            ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
-        openEditor(copy.fileName, false)
+    ): Deferred<Boolean> {
+        val file = songTextStore.following(song.fileName)
+        val openCopy = dialogHost.following<Song> { openEditor(it.fileName, false) }
+        return messageSink.launchLibraryChange("duplicate a song") {
+            val changes = values.filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
+            val copy = songTextStore.inTurn(file) { it?.let { fileName -> duplicateSongFile(fileName = fileName, changes = changes) } }
+            openCopy(copy ?: error("The song to duplicate is gone."))
+        }
     }
 
     /**

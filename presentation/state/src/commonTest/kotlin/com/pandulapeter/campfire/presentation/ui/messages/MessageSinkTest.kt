@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.messages
 
 import com.pandulapeter.campfire.data.model.OutOfSpaceException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -51,6 +52,21 @@ class MessageSinkTest {
         val sink = MessageSink(this)
         sink.launchLibraryChange("test") { throw IllegalStateException("Could not write.", OutOfSpaceException()) }.join()
         assertEquals(listOf<Message>(Message.StorageFull), sink.messageQueue.value.map { it.value })
+    }
+
+    @Test
+    fun `a library change answers whether it was done`() = runTest {
+        val sink = MessageSink(this)
+        assertEquals(true, sink.launchLibraryChange("test") {}.await())
+        assertEquals(false, sink.launchLibraryChange("test") { throw OutOfSpaceException() }.await())
+    }
+
+    @Test
+    fun `a library change that ends cancelled answers that it was not done`() = runTest {
+        val isDone = MessageSink(this).launchLibraryChange("test") { throw CancellationException("Cancelled.") }
+        runCurrent()
+        assertTrue(isDone.isCompleted)
+        assertEquals(false, isDone.await())
     }
 
     @Test

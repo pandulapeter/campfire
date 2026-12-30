@@ -36,6 +36,10 @@ away and uncovers the one under it as it was (sheet, draft, scroll), never re-op
   whose answer leaves the sheet under it nothing to do asks that sheet to close itself (`dismissDialogAndSheetUnder`); an
   app link closes the whole stack the same way (`closeAll`), which the questions honour too, unanswered
   (`CloseWhenRequested`).
+- **A form closes once what it confirmed is written** (`rememberSingleConfirmation`): a write that fails, a full disk's
+  first of all, leaves it up as it was typed, under its message. The form
+  alone closes itself, since a second one like it is equal to it: nothing that writes dismisses a dialog, and what
+  follows a write opens through `DialogHost.following`. A sheet handed the confirmation rests while the write runs.
 - What belongs to a sheet lives as long as it is anywhere in the stack (`DialogHost.addOpenDialogsChange`).
 - Nested setlist naming and calendar sheets are local state of the sheet under them, not stack entries.
 

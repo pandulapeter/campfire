@@ -54,6 +54,9 @@ class DialogHost(
     private val _closeRequest = MutableStateFlow<DialogType?>(null)
     val closeRequest: StateFlow<DialogType?> = _closeRequest.asStateFlow()
 
+    /** How many dialogs have been put up, for [following] to tell that one has been since: two of a kind are equal. */
+    private var shownCount = 0
+
     private val beforeDialogChangeListeners = mutableListOf<(previous: DialogType?, next: DialogType?) -> Unit>()
     private val afterDialogChangeListeners = mutableListOf<(previous: DialogType?, next: DialogType?) -> Unit>()
     private val openDialogsChangeListeners = mutableListOf<(before: List<DialogType>, after: List<DialogType>) -> Unit>()
@@ -83,6 +86,16 @@ class DialogHost(
      */
     fun showIfNoneIsShown(dialogType: DialogType) = (_visibleDialog.value == null).also { isShown ->
         if (isShown) setVisibleDialog(dialogType)
+    }
+
+    /**
+     * What opens after a write asked for now, to be called as the write ends: [open] runs where nothing but the form that
+     * asked is up by then, whose place it may take, and does nothing where another dialog has come up since, which may be a
+     * second form of the same kind with something typed into it.
+     */
+    fun <T> following(open: (T) -> Unit): (T) -> Unit {
+        val shownBefore = shownCount
+        return { if (shownCount == shownBefore || _visibleDialog.value == null) open(it) }
     }
 
     /**
@@ -120,6 +133,7 @@ class DialogHost(
         val previousOpenDialogs = _openDialogs.value
         beforeDialogChangeListeners.forEach { it(previousDialog, dialogType) }
         _closeRequest.value = null
+        if (dialogType != null && previousOpenDialogs.none { it.slotKey == dialogType.slotKey }) shownCount++
         _openDialogs.value = nextUnderlyingDialogs(openDialogs = previousOpenDialogs, next = dialogType) + listOfNotNull(dialogType)
         _visibleDialog.update { dialogType }
         afterDialogChangeListeners.forEach { it(previousDialog, dialogType) }
@@ -172,9 +186,19 @@ class DialogHost(
      * reports the cancellation of that animation the same way - Material's scrim and back handlers included - by
      * which time the dialog on screen is the one that replaced it. It is also how the export screen closes itself, for
      * the same reason: its saved file and its back gesture can both arrive once another dialog has replaced it.
+     *
+     * One that has slid away under a dialog put over it, as a form does whose write ends meanwhile, leaves the stack from
+     * there: uncovered later, it would be an open dialog nobody sees.
      */
     fun dismissSheet(dialogType: DialogType) {
-        if (_visibleDialog.value == dialogType) dismissDialog()
+        val open = _openDialogs.value
+        when {
+            _visibleDialog.value == dialogType -> dismissDialog()
+            dialogType in open -> {
+                _openDialogs.value = open - dialogType
+                openDialogsChangeListeners.forEach { it(open, _openDialogs.value) }
+            }
+        }
     }
 
     /** Closes [dialogType] wherever in the stack it is open, and everything over it, uncovering what it was put over. */

@@ -74,6 +74,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.components.MAX_TITLE_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
+import kotlinx.coroutines.Deferred
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -112,7 +113,7 @@ fun SetlistDetailsDialog(
     initialIsCountdownShown: Boolean = false,
     confirmLabel: String,
     onDismiss: () -> Unit,
-    onConfirm: (title: String, description: String, date: LocalDate, isCountdownShown: Boolean) -> Unit,
+    onConfirm: (title: String, description: String, date: LocalDate, isCountdownShown: Boolean) -> Deferred<Boolean>,
 ) {
     // A TextFieldValue rather than a String, for the selection: a dialog that opens on a title the user is meant to
     // replace ("Summer set (copy)", a search that found nothing) has all of it selected, so the first key typed writes the
@@ -132,14 +133,15 @@ fun SetlistDetailsDialog(
     val hasChanges = setlistTitle.text.trim() != initialTitle.trim() ||
         description.trim() != initialDescription.trim() || dateText != startingDateText ||
         isCountdownShown != initialIsCountdownShown
-    CountAsUnsavedForm(hasChanges)
+    val confirmOnce = rememberSingleConfirmation()
+    CountAsUnsavedForm(hasChanges && !confirmOnce.isConfirmed)
     var hasTitleBeenFocused by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = isTitleFocused)
     val descriptionFocusRequester = remember { FocusRequester() }
-    val confirmOnce = rememberSingleConfirmation()
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
+        confirmation = confirmOnce,
         title = title,
         subtitle = subtitle,
         text = { contentPadding ->
@@ -194,12 +196,7 @@ fun SetlistDetailsDialog(
         confirmButton = { close ->
             BottomSheetConfirmButton(
                 enabled = isValid && (hasChanges || !requiresChanges),
-                onClick = {
-                    confirmOnce {
-                        onConfirm(setlistTitle.text, description, date, isCountdownShown)
-                        close()
-                    }
-                },
+                onClick = { confirmOnce(close) { onConfirm(setlistTitle.text, description, date, isCountdownShown) } },
             ) { Text(confirmLabel) }
         },
     )
