@@ -86,6 +86,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -316,6 +317,20 @@ class EditorSessionTest {
         backStack += details
         fixture().session.openEditor("a.cho")
         assertEquals(listOf(CampfireDestination.Songs, details, CampfireDestination.SongEditor(fileName = "a.cho")), backStack.toList())
+    }
+
+    @Test
+    fun `the draft is worked out on another thread while the screens change`() = runTest {
+        files["a.cho"] = "One"
+        val session = fixture().session
+        session.openEditor("a.cho")
+        session.onEditorTextChanged(EDITOR, "One and two")
+        val storing = launch(Dispatchers.Default) { repeat(20_000) { assertEquals("One and two", session.unsavedDraft()?.text) } }
+        while (storing.isActive) {
+            backStack += CampfireDestination.Settings
+            backStack.removeAt(backStack.lastIndex)
+            yield()
+        }
     }
 
     @Test

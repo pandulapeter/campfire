@@ -74,7 +74,7 @@ class EditorSession(
     private val messageSink: MessageSink,
     private val songTextStore: SongTextStore,
     private val songRenderer: SongRenderer,
-    private val backStack: List<CampfireDestination>,
+    private val backStack: SnapshotStateList<CampfireDestination>,
     private val notation: EditorNotation,
     private val useCases: EditorUseCases,
     errors: UncaughtErrorWatch,
@@ -198,7 +198,8 @@ class EditorSession(
         _editorDraft.value = null
     }
 
-    private val openEditors get() = backStack.filterIsInstance<CampfireDestination.SongEditor>()
+    /** Of the stack as it is at one moment, since [unsavedDraft] is asked off the main thread: walking the list itself throws where it changes meanwhile. */
+    private val openEditors get() = backStack.toList().filterIsInstance<CampfireDestination.SongEditor>()
 
     /**
      * The file the editor of [editorKey] is on as of now, null once the stack has let go of it. Asked here rather than of the
