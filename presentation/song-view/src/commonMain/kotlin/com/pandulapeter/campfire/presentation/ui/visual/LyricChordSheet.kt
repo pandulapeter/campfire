@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.keptWhileClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
@@ -85,6 +86,9 @@ internal fun LyricChordSheet(
     val sheet = this
     val moves = keptWhileClosing(moves)
     val canHoldMarks = keptWhileClosing(canHoldMarks)
+    val isClosing = LocalIsSheetClosing.current
+    // Every press of the content that writes: a sheet sliding out still hears them, and what it was open on may be gone.
+    val whileOpen = { write: () -> Unit -> if (!isClosing()) write() }
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -96,7 +100,7 @@ internal fun LyricChordSheet(
             .padding(bottom = 16.dp),
     ) {
         if (moves != null && chord != null) {
-            ChordMoveButtons(name = if (chord.startsWith(ANNOTATION_MARK)) chord.drop(1) else laneChordNameOf(chord, notation), moves = moves)
+            ChordMoveButtons(name = if (chord.startsWith(ANNOTATION_MARK)) chord.drop(1) else laneChordNameOf(chord, notation), moves = moves, onMove = whileOpen)
         }
         if (!isMark) {
             val words = chord?.takeIf { it.startsWith(ANNOTATION_MARK) }?.drop(1)
@@ -107,15 +111,19 @@ internal fun LyricChordSheet(
                 notation = notation,
                 canHold = false,
                 isHeld = false,
-                onPicked = { picked -> picked?.let(onPicked) },
+                onPicked = { picked -> whileOpen { picked?.let(onPicked) } },
                 onChosen = { name, isTyped ->
-                    onChosen(name, isTyped)
-                    sheet.close()
+                    whileOpen {
+                        onChosen(name, isTyped)
+                        sheet.close()
+                    }
                 },
                 words = words,
                 onWords = { typed ->
-                    onWords(typed)
-                    sheet.close()
+                    whileOpen {
+                        onWords(typed)
+                        sheet.close()
+                    }
                 },
             )
         }
@@ -123,8 +131,10 @@ internal fun LyricChordSheet(
             RowMarkChips(
                 mark = chord.takeIf { isMark },
                 onPicked = { mark ->
-                    onMark(mark)
-                    if (!isMark) sheet.close()
+                    whileOpen {
+                        onMark(mark)
+                        if (!isMark) sheet.close()
+                    }
                 },
             )
         }

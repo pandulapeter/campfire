@@ -52,7 +52,6 @@ internal fun LyricSheetHosts(
     )
     LyricChordSheetHost(
         opened = sheets.chord,
-        isRemoved = { sheets.isChordRemoved },
         parts = parts.parts,
         grids = lane?.sections.orEmpty(),
         key = reading.key,

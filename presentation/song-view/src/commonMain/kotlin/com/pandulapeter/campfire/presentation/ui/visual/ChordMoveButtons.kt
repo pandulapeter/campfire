@@ -40,10 +40,10 @@ import org.jetbrains.compose.resources.painterResource
 /** What moves a chord by a letter as its line is drawn, each null where it stands at that edge. */
 internal class ChordMoves(val left: (() -> Unit)?, val right: (() -> Unit)?)
 
-/** Move left and Move right for the chord shown as [name], left standing on the left in a right-to-left language too. */
+/** Move left and Move right for the chord shown as [name], a press handing its move to [onMove], left standing on the left in a right-to-left language too. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ChordMoveButtons(name: String, moves: ChordMoves) {
+internal fun ChordMoveButtons(name: String, moves: ChordMoves, onMove: (move: () -> Unit) -> Unit) {
     val layoutDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         FlowRow(
@@ -51,15 +51,15 @@ internal fun ChordMoveButtons(name: String, moves: ChordMoves) {
             horizontalArrangement = Arrangement.spacedBy(8.dp, if (layoutDirection == LayoutDirection.Rtl) Alignment.End else Alignment.Start),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ChordMoveButton(name = name, icon = Res.drawable.ic_move_left, label = Res.string.visual_chord_move_left, onMove = moves.left)
-            ChordMoveButton(name = name, icon = Res.drawable.ic_move_right, label = Res.string.visual_chord_move_right, onMove = moves.right)
+            ChordMoveButton(name = name, icon = Res.drawable.ic_move_left, label = Res.string.visual_chord_move_left, move = moves.left, onMove = onMove)
+            ChordMoveButton(name = name, icon = Res.drawable.ic_move_right, label = Res.string.visual_chord_move_right, move = moves.right, onMove = onMove)
         }
     }
 }
 
 @Composable
-private fun ChordMoveButton(name: String, icon: DrawableResource, label: StringResource, onMove: (() -> Unit)?) =
-    FilledTonalButton(enabled = onMove != null, onClick = { onMove?.invoke() }) {
+private fun ChordMoveButton(name: String, icon: DrawableResource, label: StringResource, move: (() -> Unit)?, onMove: (move: () -> Unit) -> Unit) =
+    FilledTonalButton(enabled = move != null, onClick = { move?.let(onMove) }) {
         Icon(modifier = Modifier.size(18.dp), painter = painterResource(icon), contentDescription = null)
         Spacer(modifier = Modifier.width(8.dp))
         Text(textResource(label, name))

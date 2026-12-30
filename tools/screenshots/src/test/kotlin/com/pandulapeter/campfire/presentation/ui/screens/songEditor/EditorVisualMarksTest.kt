@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.TouchInjectionScope
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
@@ -67,6 +69,19 @@ internal class EditorVisualMarksTest {
         tap(lineAction(Res.string.song_editor_insert_chord))
         waitForAddChord()
         tap(hasText("%") and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription("$CHORD_ROW %"))
+    }
+
+    @Test
+    fun `a second mark picked as the sheet closes after the first is not written`() = runMarksTest {
+        selectRowAt { width - ROW_END_INSET }
+        tap(lineAction(Res.string.song_editor_insert_chord))
+        waitForAddChord()
+        waitForIdle()
+        whileClosing(close = { onNode(hasText("%") and hasClickAction() and inSheet).performSemanticsAction(SemanticsActions.OnClick) }) {
+            onNode(hasText("N.C.") and hasClickAction() and inSheet).performSemanticsAction(SemanticsActions.OnClick)
+        }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertDrawn(hasContentDescription("$CHORD_ROW %"))
     }

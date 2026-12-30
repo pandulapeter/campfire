@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -29,6 +30,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
@@ -210,6 +212,30 @@ internal class EditorVisualChordPickerTest {
     private fun List<Color>.runsApartFrom(empty: Color): List<IntRange> {
         val starts = indices.filter { this[it] != empty && getOrNull(it - 1).let { before -> before == null || before == empty } }
         return starts.map { start -> start until ((start until size).firstOrNull { this[it] == empty } ?: size) }
+    }
+
+    @Test
+    fun `a chord sheet closing after Remove moves no other chord`() = assertMovesNothingClosing(left = "Paper boat on the [Em]river") {
+        onNode(hasContentDescription(string(Res.string.song_file_remove)) and inSheet).performClick()
+    }
+
+    @Test
+    fun `a chord sheet closing with nothing changed moves no chord`() = assertMovesNothingClosing(left = FIRST_VERSE_LINE) { pressBack() }
+
+    /** Presses Move right twice as the sheet of the first chord slides out after [close], which is to leave the line [left]. */
+    private fun assertMovesNothingClosing(left: String, close: AppTestScope.() -> Unit) = runPickerTest {
+        onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        val moveRight = hasText(text(Res.string.visual_chord_move_right, "G")) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(moveRight).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        whileClosing(close) {
+            repeat(2) {
+                onNode(moveRight).performSemanticsAction(SemanticsActions.OnClick)
+                mainClock.advanceTimeByFrame()
+            }
+        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription(left))
     }
 
     @Test
