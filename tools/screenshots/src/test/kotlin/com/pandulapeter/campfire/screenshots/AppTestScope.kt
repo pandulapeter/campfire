@@ -80,6 +80,7 @@ internal class AppTestScope(
     private val currentDataDirectory: () -> File,
     private val currentViewModel: () -> CampfireViewModel,
     private val restartApp: (beforeStart: () -> Unit) -> Unit,
+    private val recreateApp: () -> Unit,
     private val picks: TestPicks,
     locale: AppLocale,
     keyboardHeight: MutableState<Dp>,
@@ -156,6 +157,12 @@ internal class AppTestScope(
         keyboardHeight = 0.dp
         restartApp { System.setProperty("user.home", File(firstHome, "copy-$copyCount").absolutePath) }
     }
+
+    /**
+     * The app's composition gone and put back with its saved state, its process and view model staying, as Android recreates
+     * an activity.
+     */
+    fun recreate() = recreateApp()
 
     val library get() = File(dataDirectory, "library")
 

@@ -115,6 +115,23 @@ internal class FirstSongQuestionsTest {
         assertEquals(emptyList(), asked, "Asked over the list where the song was left on these frames.")
     }
 
+    @Test
+    fun `a question put away after the app was recreated under it is not asked again over the same song`() = runAppTest(
+        libraryFiles = mapOf("songs/campfire_tests-opened.cho" to songOf(OPENED).encodeToByteArray()),
+        extraPreferences = mapOf("isChordNamesChosen" to JsonPrimitive(false)),
+    ) {
+        val question = hasText(string(Res.string.chord_names_title)) and hasAnyAncestor(isDialog())
+        onNode(hasText(OPENED) and hasClickAction()).performTouchInput { click() }
+        waitUntil(timeoutMillis = ASKED_TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+        recreate()
+        waitUntil(timeoutMillis = ASKED_TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = ASKED_TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isEmpty() }
+        advanceFrames(OPENING_FRAMES)
+        waitForIdle()
+        assertEquals(0, onAllNodes(question).fetchSemanticsNodes().size, "Asked again over the song it was put away on.")
+    }
+
     private fun AppTestScope.advanceFrames(count: Int) = repeat(count) {
         Thread.sleep(REAL_MILLIS_PER_FRAME)
         mainClock.advanceTimeByFrame()

@@ -70,9 +70,9 @@ internal fun AskForChordNamesOnce(
     // The song the screen was opened on, the only one whose own capo asks: the ones paged to are a setlist being played.
     var openedSong by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(song == null) { if (openedSong == null) openedSong = song?.fileName }
-    // Put up over this song already: a sheet put away unanswered uncovers the screen, which would otherwise ask again at
-    // once, rather than at the next song it matters on.
-    var isAskedOverSong by remember(song?.fileName) { mutableStateOf(false) }
+    // The song it was put up over already: a sheet put away unanswered uncovers the screen, which would otherwise ask again
+    // at once, rather than at the next song it matters on. Saved, as the sheet outlives an activity recreated under it.
+    var askedOverSong by rememberSaveable { mutableStateOf<String?>(null) }
     val isOwed = isChordNamesQuestionOwed(
         preferences = userPreferences,
         hasChords = song?.hasChords == true,
@@ -84,7 +84,7 @@ internal fun AskForChordNamesOnce(
     // The example needs the song's text, which is read as the screen opens: the question waits the few frames that takes.
     val text = song?.let { songTexts[it.fileName] }
     LaunchedEffect(song?.fileName, isOwed, isUncovered, text != null, capo) {
-        if (!isOwed || !isUncovered || isAskedOverSong || song == null || playback == null || text == null) return@LaunchedEffect
+        if (!isOwed || !isUncovered || song == null || askedOverSong == song.fileName || playback == null || text == null) return@LaunchedEffect
         // A capo stepped from none to the third fret passes the first two: asked at once, the example would be a capo
         // the reader never meant. Each step restarts this effect, so the question waits for the stepper to rest.
         if (capo != openedCapo) delay(CAPO_SETTLE_MILLIS)
@@ -101,7 +101,7 @@ internal fun AskForChordNamesOnce(
                 inferredKey = inferredKeys[song.fileName],
             )
         }
-        if (questions.ask(dialog)) isAskedOverSong = true
+        if (questions.ask(dialog)) askedOverSong = song.fileName
     }
 }
 

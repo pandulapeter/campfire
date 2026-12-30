@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.InternalComposeUiApi
@@ -227,6 +228,7 @@ private fun runApp(
         ).runTest {
             var isAppReady by mutableStateOf(false)
             var isAppShown by mutableStateOf(true)
+            var isAppComposed by mutableStateOf(true)
             var viewModel: CampfireViewModel? = null
             val backInput = DirectNavigationEventInput()
             setContent {
@@ -251,8 +253,13 @@ private fun runApp(
                                 onViewModel = { viewModel = it },
                                 onAppReady = { isAppReady = true },
                                 wrapApp = { viewModel, app ->
+                                    val saveableStateHolder = rememberSaveableStateHolder()
                                     CompositionLocalProvider(LocalIsPlayInvitationShown provides isPlayInvitationShown) {
-                                        if (onScreenTourFinished == null) app() else ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                        if (onScreenTourFinished == null) {
+                                            if (isAppComposed) saveableStateHolder.SaveableStateProvider(key = "app", content = app)
+                                        } else {
+                                            ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                        }
                                     }
                                 },
                             )
@@ -286,6 +293,12 @@ private fun runApp(
                     host = start()
                     isAppShown = true
                     awaitLaunch()
+                },
+                recreateApp = {
+                    isAppComposed = false
+                    waitForIdle()
+                    isAppComposed = true
+                    waitForIdle()
                 },
                 picks = picks,
                 locale = AppLocale.findByCode(appearance.language.id),
