@@ -16,7 +16,7 @@ class SingleLineTextTest {
 
     @Test
     fun `lines are put a space apart whatever breaks them`() {
-        listOf("\n", "\r\n", "\r", " \n", "\n\n", "\n \n\t").forEach { lineBreak ->
+        listOf("\n", "\r\n", "\r", " \n", "\n\n", "\n \n\t", "\u000B", "\u000C", "\u0085", "\u2028", "\u2029", "\u000B\u2028").forEach { lineBreak ->
             assertEquals("line one line two", "line one${lineBreak}line two".asSingleLine())
         }
     }
