@@ -154,6 +154,8 @@ class SongTextStore(
             results.fold(texts) { updated, (name, text) ->
                 when {
                     updated[name] != held[name] -> updated
+                    // Read between its file's move and [followFileName], which is about to hold the text under the new name.
+                    text == null && name in _songsBeingRenamed.value -> updated
                     text == null -> updated - name
                     else -> updated + (name to text)
                 }

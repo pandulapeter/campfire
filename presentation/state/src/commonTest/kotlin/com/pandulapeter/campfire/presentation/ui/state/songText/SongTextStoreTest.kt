@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songText
 
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -115,6 +116,25 @@ class SongTextStoreTest {
 
         assertEquals("{title: Saved}", store.songTexts.value[FILE])
     }
+
+    @Test
+    fun `a song read again between its file’s move and its new name being held keeps its text`() = runTest {
+        val files = FakeSongFiles(mapOf(FILE to "{title: New}"))
+        val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
+        store.updateSongTexts { mapOf(FILE to "{title: New}") }
+        runCurrent()
+        store.updateSongsBeingRenamed { mapOf(FILE to song(FILE)) }
+        files.files.remove(FILE)
+        files.invalidations.value++
+        runCurrent()
+        store.followFileName(from = FILE, to = "new.cho")
+        assertEquals(mapOf("new.cho" to "{title: New}"), store.songTexts.value)
+    }
+
+    private fun song(fileName: String) = Song(
+        fileName = fileName, title = fileName, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
+        coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0,
+    )
 
     @Test
     fun `reading ahead holds the current page’s text and its neighbours’`() = runTest {
