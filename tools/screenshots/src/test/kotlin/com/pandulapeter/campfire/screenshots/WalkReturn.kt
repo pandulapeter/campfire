@@ -17,10 +17,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.pandulapeter.campfire.presentation.ui.dialogs.savedDialogOf
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import java.io.File
 
 /**
  * Has the system end the app in the background and the user go back to it from Recents, and fails where that is not what they
- * left: the screen, the unsaved text of its editor, the form sheet over it, and, on a main list as it is browsed, the rows
+ * left: the screen, the text of its editor, the form sheet over it, and, on a main list as it is browsed, the rows
  * in sight, the list swiped up first, as one that comes back at its top says nothing where it was left there. An import on
  * screen ends with the process, which leaves the screen under it.
  *
@@ -46,12 +47,16 @@ internal fun AppTestScope.returnFromRecents(areScreensSaved: Boolean) {
     check(restoredStack == stack) { "The app was left on $stack, and came back from Recents on $restoredStack" }
     if (stack != left) return
     val restoredText = unsavedText()
-    check(restoredText == typed) { "The editor was left with the unsaved text $typed, and came back from Recents with $restoredText" }
+    // A save still under way as the app was left may have written the text meanwhile: it is then the file's, and nothing is unsaved.
+    val isSaved = restoredText == null && typed != null && savedText(typed.fileName) == typed.text.encodeToByteArray().decodeToString()
+    check(restoredText == typed || isSaved) { "The editor was left with the unsaved text $typed, and came back from Recents with $restoredText" }
     val restoredSheet = savedDialogOf(viewModel.dialogHost.openDialogs.value)
     check(restoredSheet == sheet) { "The app was left with the sheet $sheet, and came back from Recents with $restoredSheet" }
     val restoredRows = browsedRows()
     check(rows == null || restoredRows == rows) { "The list was left at $rows, and came back from Recents at $restoredRows" }
 }
+
+private fun AppTestScope.savedText(fileName: String) = File(songsFolder, fileName).takeIf(File::exists)?.readText()
 
 /** What the editor on top holds that its file does not, null where nothing. */
 private fun AppTestScope.unsavedText() = viewModel.editorSession.editorDraft.value
