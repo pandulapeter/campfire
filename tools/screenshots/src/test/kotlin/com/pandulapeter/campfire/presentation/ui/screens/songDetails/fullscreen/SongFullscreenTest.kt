@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -43,8 +44,10 @@ import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen
 import com.pandulapeter.campfire.presentation.resources.song_details_fullscreen_leave
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
+import com.pandulapeter.campfire.presentation.resources.song_details_previous_song
 import com.pandulapeter.campfire.presentation.resources.song_details_scroll_down
 import com.pandulapeter.campfire.presentation.resources.song_details_song_position
+import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_page
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -160,6 +163,30 @@ internal class SongFullscreenTest {
         assertFullscreen()
         assertStripSays(string(Res.string.song_details_song_position, 2, 2))
         assertStripSays(RISING_SUN_TITLE)
+    }
+
+    @Test
+    fun `the fullscreen dots of a setlist’s song of one page say so and offer the songs beside it`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        libraryFiles = SHORT_SONGS.associate { title -> "songs/${shortSongFile(title)}" to "{title: $title}\n{artist: Campfire Tests}\n\n[C]Home again\n".encodeToByteArray() } +
+            ("setlists/campfire_tests-short.setlist.json" to
+                """{"title": "Campfire short songs", "songs": [${SHORT_SONGS.joinToString { """{"file": "${shortSongFile(it)}"}""" }}]}""".encodeToByteArray()),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText(SHORT_SONGS.first(), substring = true) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.song_details_fullscreen)))
+        assertFullscreen()
+        val dots = SemanticsMatcher("is the dots") { it.config.getOrNull(SemanticsProperties.StateDescription) == string(Res.string.song_details_step_progress_page, 1, 1) } and isInStrip()
+        val actions = { onNode(dots).fetchSemanticsNode().config[SemanticsActions.CustomActions] }
+        assertEquals(listOf(string(Res.string.song_details_next_song)), actions().map { it.label })
+        // The first press asks for a second, as the button's does.
+        repeat(2) {
+            runOnIdle { actions().single().action() }
+            waitForIdle()
+        }
+        assertStripSays(SHORT_SONGS.last())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { actions().map { it.label } == listOf(string(Res.string.song_details_previous_song)) }
     }
 
     @Test
@@ -317,6 +344,10 @@ internal class SongFullscreenTest {
 private const val FIRST_SONG_TITLE = "Home on the Range"
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val MAX_STEPS = 20
+private val SHORT_SONGS = listOf("Campfire short song one", "Campfire short song two")
+
+private fun shortSongFile(title: String) = "campfire_tests-${title.lowercase().replace(' ', '_')}.cho"
+
 /** Tall enough for the first line to be on the first page of the song in it, as it is in the full screen. */
 private val TALL_WINDOW = TestWindow(width = 700.dp, height = 950.dp)
 

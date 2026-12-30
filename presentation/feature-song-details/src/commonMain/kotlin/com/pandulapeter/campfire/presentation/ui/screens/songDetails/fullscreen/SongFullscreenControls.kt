@@ -30,12 +30,18 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
+import com.pandulapeter.campfire.presentation.resources.song_details_next_song
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_page
+import com.pandulapeter.campfire.presentation.resources.song_details_previous_song
+import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_page
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
@@ -62,15 +68,16 @@ internal fun RowScope.SongFullscreenControls(
 ) {
     if (steps.isContinuous) return
     val stepper = steps.current.stepper
-    val previousLabel = stringResource(Res.string.song_details_previous_page)
-    val nextLabel = stringResource(Res.string.song_details_next_page)
+    val stepActions = stepAccessibilityActions(steps)
+    // The dots say which of them the song is at from two up, and a node that says nothing is one no screen reader stops at,
+    // which would keep the steps on to a setlist's other songs from it on a song of one page.
+    val onlyPage = plainTextResource(Res.string.song_details_step_progress_page, 1.grouped(), 1.grouped())
+        .takeIf { stepActions.isNotEmpty() && (stepper?.stopCount ?: 0) < 2 }
     StepProgressIndicator(
         modifier = Modifier
             .semantics {
-                customActions = listOf(
-                    CustomAccessibilityAction(previousLabel) { steps.stepBack(null).let { true } },
-                    CustomAccessibilityAction(nextLabel) { steps.stepForward(null).let { true } },
-                )
+                if (onlyPage != null) stateDescription = onlyPage
+                customActions = stepActions
             }
             .then(if (LocalWindowPhase.current == WindowPhase.LANDING) Modifier else Modifier.animateContentSize())
             .padding(horizontal = 8.dp)
@@ -88,6 +95,25 @@ internal fun RowScope.SongFullscreenControls(
     StripControlVisibility(isVisible = hasBacking) {
         if (backing != null && fileName != null) BackingPlay(backing, fileName, onBackingPlayed)
     }
+}
+
+/** The steps there are from where the song is, named as the buttons outside the mode are: its pages, then a setlist's songs. */
+@Composable
+private fun stepAccessibilityActions(steps: SongDetailsSteps): List<CustomAccessibilityAction> {
+    val back = when {
+        steps.canStepBackInSong -> stringResource(Res.string.song_details_previous_page)
+        steps.hasPreviousSongToStepTo -> stringResource(Res.string.song_details_previous_song)
+        else -> null
+    }
+    val forward = when {
+        steps.canStepForwardInSong -> stringResource(Res.string.song_details_next_page)
+        steps.hasNextSongToStepTo -> stringResource(Res.string.song_details_next_song)
+        else -> null
+    }
+    return listOfNotNull(
+        back?.let { CustomAccessibilityAction(it) { steps.stepBack(null).let { true } } },
+        forward?.let { CustomAccessibilityAction(it) { steps.stepForward(null).let { true } } },
+    )
 }
 
 @Composable
