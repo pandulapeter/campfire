@@ -29,7 +29,7 @@ internal fun <T> runSequences(property: String, seeds: LongRange, stepsOf: (seed
         val shortest = shortenedSteps(steps) { failureOf(seed, it)?.kind == failure.kind }
         throw AssertionError(
             "Seed $seed: ${failure.message?.lines()?.first()}\nRun it again with -P$property=$seed..$seed. Shortened to:\n" +
-                "${shortest.joinToString("\n") { "    $it" }}\nwhich fails with: ${failureOf(seed, shortest)?.message}",
+                "${shortest.joinToString("\n") { "    $it" }}\nwhich fails with: ${failureOf(seed, shortest)?.message ?: "nothing the next time, so it is a matter of timing: ${failure.message}"}",
             failure,
         )
     }

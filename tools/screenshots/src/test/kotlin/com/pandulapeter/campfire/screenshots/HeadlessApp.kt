@@ -42,21 +42,24 @@ internal class HeadlessApp(val main: VirtualMain, val viewModel: CampfireViewMod
      * Lets the work of the app's real threads (its files, what it computes) come in until [isDone], the main thread's
      * waits passing quickly meanwhile.
      */
-    fun awaitUntil(what: String, isDone: () -> Boolean) {
-        val deadline = System.nanoTime() + LONGEST_WAIT_NANOS
+    fun awaitUntil(what: String, longestWaitMillis: Long = LONGEST_WAIT_MILLIS, isDone: () -> Boolean) {
+        val deadline = System.nanoTime() + longestWaitMillis * 1_000_000
         while (!isDone()) {
-            check(System.nanoTime() < deadline) { "Waited in vain until $what" }
+            if (System.nanoTime() >= deadline) throw WaitedInVain(what)
             pass(millis = WAIT_STEP_MILLIS)
             if (!isDone()) Thread.sleep(0, WAIT_NANOS)
         }
     }
 
     private companion object {
-        const val LONGEST_WAIT_NANOS = 10_000_000_000
+        const val LONGEST_WAIT_MILLIS = 10_000L
         const val WAIT_STEP_MILLIS = 10L
         const val WAIT_NANOS = 200_000
     }
 }
+
+/** What [HeadlessApp.awaitUntil] waited for did not come. */
+internal class WaitedInVain(what: String) : IllegalStateException("Waited in vain until $what")
 
 /**
  * Starts the app over a library of [songs] (their texts by file name) with nothing left to ask on its first run, hands

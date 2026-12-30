@@ -1,0 +1,74 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.screenshots
+
+import kotlin.random.Random
+
+/** Everything that can happen to a song or a setlist, by the user's hands or from outside; the user walks to where each is offered. */
+internal enum class NameAction(val weight: Int = 1) {
+    CREATE(weight = 3),
+    OPEN(weight = 2),
+    OPEN_IN_SETLIST(weight = 6),
+    PAGE(weight = 6),
+    EDIT(weight = 4),
+    TYPE(weight = 8),
+    RETITLE_IN_EDITOR(weight = 2),
+    SAVE(weight = 6),
+    LEAVE(weight = 3),
+
+    /** The details' form, which writes the header into the file; its name does not follow. */
+    RETITLE(weight = 4),
+
+    /** The menu's Update file name. */
+    RENAME_FILE(weight = 6),
+    DELETE(weight = 4),
+    RESTORE(weight = 4),
+    NEW_SETLIST(weight = 4),
+    DELETE_SETLIST(weight = 3),
+    RESTORE_SETLIST(weight = 6),
+    TICK(weight = 12),
+    TEMPO(weight = 3),
+    CAPO(weight = 3),
+    TRANSPOSE(weight = 3),
+    RESET,
+    SYNC_CHANGES(weight = 3),
+    SYNC_DELETES,
+    SYNC_BRINGS(weight = 2),
+    IMPORT(weight = 5),
+
+    /** Import or Cancel in the review, each name already taken numbered or replaced. */
+    ANSWER_IMPORT(weight = 5),
+
+    /** Waits until nothing is under way any more, and compares. */
+    SETTLE(weight = 4),
+}
+
+/** One thing happening, [waitMillis] after the one before it; [pick] chooses among what the action has several of. */
+internal data class NameStep(val action: NameAction, val waitMillis: Long, val pick: Int) {
+    override fun toString() = "$action after $waitMillis ms (pick $pick)"
+}
+
+/** [count] steps of [random]'s, half of them while what the one before started is still under way. */
+internal fun nameStepsOf(random: Random, count: Int): List<NameStep> = List(count) {
+    var left = random.nextInt(NameAction.entries.sumOf(NameAction::weight))
+    val action = NameAction.entries.first { action ->
+        left -= action.weight
+        left < 0
+    }
+    val waitMillis = when (random.nextInt(8)) {
+        in 0..2 -> 0L
+        in 3..4 -> random.nextLong(1, 40)
+        in 5..6 -> random.nextLong(40, 700)
+        else -> random.nextLong(700, 3_000)
+    }
+    NameStep(action, waitMillis, pick = random.nextInt(PICKS))
+}
+
+private const val PICKS = 5_040
