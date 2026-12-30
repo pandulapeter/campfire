@@ -138,7 +138,7 @@ class Navigator(
     var isEditorWithheld: () -> Boolean = { false }
 
     val playback = ScreenPlayback()
-    val songFullscreen = SongFullscreen(backStack)
+    val songFullscreen = SongFullscreen(backStack, isRefused = dialogHost.overlayState.isSongDrawnOn::value)
 
     /** Whether the onboarding is on its last page, or was left from it: closing it leaves [onboardingStep] as it was. */
     val isOnboardingOnLastStep get() = nextOnboardingStep(onboardingStep, onboardingSteps()) == null

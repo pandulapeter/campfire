@@ -154,7 +154,7 @@ class MetronomeController(
     val backingSession = BackingSession(draft = backingDraft, player = backingPlayer)
 
     /** A song's backing on song details, see `ui/backing`. */
-    val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer, metronome = metronome)
+    val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer, metronome = metronome, isSongDrawnOn = dialogHost.overlayState.isSongDrawnOn)
 
     val mediaArtworkMemory = MediaArtworkMemory()
 
@@ -269,8 +269,8 @@ class MetronomeController(
         return true
     }
 
-    /** Whether a plain key is the app's: nothing over the screen, nothing typed (the desktop and iOS type an `m` after its key-down). */
-    private fun isKeyHeard() = dialogHost.visibleDialog.value == null && dialogHost.overlayState.run { !isAnyMenuOpen && !isValueBeingTyped && !isTextBeingTyped }
+    /** Whether a plain key is the app's: nothing over the screen, no song drawn on, nothing typed (the desktop and iOS type an `m` after its key-down). */
+    private fun isKeyHeard() = dialogHost.visibleDialog.value == null && dialogHost.overlayState.run { !isAnyMenuOpen && !isSongDrawnOn.value && !isValueBeingTyped && !isTextBeingTyped }
 
     /** Undoes the last edit of the Backing screen on top, from its keys; answers whether there was one. */
     fun undoBacking() = backingSessionOnTop()?.undo() == true

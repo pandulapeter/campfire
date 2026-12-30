@@ -171,7 +171,7 @@ fun SongDetailsScreen(
     val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull(), destination)
     val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly))
     val isDrawing = drawingMode.active != null
-    val fullscreen = rememberSongFullscreenStage(holders.navigator.songFullscreen, destination, isDrawing)
+    val fullscreen = rememberSongFullscreenStage(holders.navigator.songFullscreen, destination)
     val steps = rememberSongDetailsSteps(
         pagerState = pagerState, steppers = dock.steppers,
         songs = songs,

@@ -250,15 +250,16 @@ class NavigatorTest {
     }
 
     @Test
-    fun `an import preview and a song that refuses it are never fullscreen`() = runTest {
-        val navigator = navigator(backgroundScope)
+    fun `an import preview and a song drawn on are never fullscreen`() = runTest {
+        val dialogHost = DialogHost(backgroundScope)
+        val navigator = navigator(backgroundScope, dialogHost)
         assertFalse(navigator.songFullscreen.toggle())
         navigator.updateBackStack { add(CampfireDestination.SongDetails(songFileNames = emptyList(), setlistFileName = null, initialIndex = 0, importPreview = ImportPreview.singleSong(reviewId = "review"))) }
         assertFalse(navigator.songFullscreen.toggle())
         navigator.updateBackStack { set(lastIndex, CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)) }
-        navigator.songFullscreen.isRefused = true
+        dialogHost.overlayState.onDrawingStarted()
         assertFalse(navigator.songFullscreen.toggle())
-        navigator.songFullscreen.isRefused = false
+        dialogHost.overlayState.onDrawingEnded()
         assertTrue(navigator.songFullscreen.toggle())
     }
 

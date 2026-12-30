@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
+import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverlayState
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScrolling
 
@@ -41,14 +43,17 @@ internal fun Modifier.restsWhileDrawing(isDrawing: Boolean): Modifier {
 }
 
 /**
- * Stops the song [fileName] scrolling by itself and what sounds as drawing starts, its backing paused at its place: the
- * controls that would are resting meanwhile.
+ * Stops the song [fileName] scrolling by itself and what sounds as drawing starts, its backing paused at its place, and says
+ * that it is drawn on for as long as it is (`OverlayState.isSongDrawnOn`), so that no key and no media control starts them
+ * again: the controls that would stop them are resting meanwhile.
  */
 @Composable
-internal fun StopPlayingToDraw(autoScrolling: SongAutoScrolling, backing: SongBackingPlayback?, fileName: String?, metronomeController: MetronomeController) = LaunchedEffect(Unit) {
+internal fun StopPlayingToDraw(autoScrolling: SongAutoScrolling, backing: SongBackingPlayback?, fileName: String?, metronomeController: MetronomeController, overlayState: OverlayState = LocalOverlayState.current) = DisposableEffect(overlayState) {
+    overlayState.onDrawingStarted()
     autoScrolling.pause()
     if (fileName != null) backing?.pause(fileName)
     metronomeController.stopSound()
+    onDispose(overlayState::onDrawingEnded)
 }
 
 /** Material's own for what is disabled. */

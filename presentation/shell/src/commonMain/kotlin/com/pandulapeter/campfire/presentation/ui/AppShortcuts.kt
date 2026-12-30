@@ -176,12 +176,12 @@ private val CampfireViewModel.top get() = navigator.backStack.lastOrNull()
 /**
  * The tuner sheet over song details, which shows a way to the tuner wherever the Tuner feature is on (the dock's
  * instrument card's, or the menu's), never in an import preview, which has no tuner; under the same rules as M
- * (`MetronomeController.toggleMetronomeByKey`), and left alone while a field is typed in, which the desktop and iOS type
+ * (`MetronomeController.toggleMetronomeByKey`), while a song is drawn on among them, and left alone while a field is typed in, which the desktop and iOS type
  * the `u` of after its key-down reached here.
  */
 internal fun CampfireViewModel.openTunerByKey(): Boolean {
     val overlayState = dialogHost.overlayState
-    if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    if (!isUncovered || overlayState.isSongDrawnOn.value || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     val song = top as? CampfireDestination.SongDetails ?: return false
     val userPreferences = preferencesController.userPreferences.value
     if (song.importPreview != null || userPreferences?.isTunerEnabled == false) return false

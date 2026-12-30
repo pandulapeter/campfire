@@ -14,7 +14,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -59,11 +58,10 @@ internal class SongFullscreenStage(
 
 /**
  * The [SongFullscreenStage] of the song details screen [destination], whose mode a back gesture leaves before the screen.
- * To be composed before whatever plays on the screen registers its own back handler, which then comes first. The mode is
- * refused while the song is drawn on ([isDrawing]), since the tools stand where its strip would.
+ * To be composed before whatever plays on the screen registers its own back handler, which then comes first.
  */
 @Composable
-internal fun rememberSongFullscreenStage(fullscreen: SongFullscreen, destination: CampfireDestination.SongDetails, isDrawing: Boolean): SongFullscreenStage {
+internal fun rememberSongFullscreenStage(fullscreen: SongFullscreen, destination: CampfireDestination.SongDetails): SongFullscreenStage {
     val isFullscreen = fullscreen.isOn(destination)
     // Claims the gesture, which the back stack's handler would preview the screen leaving with.
     NavigationBackHandler(
@@ -71,10 +69,6 @@ internal fun rememberSongFullscreenStage(fullscreen: SongFullscreen, destination
         isBackEnabled = isFullscreen && fullscreen.isOnTop,
         onBackCompleted = { fullscreen.leave() },
     )
-    DisposableEffect(fullscreen, isDrawing) {
-        fullscreen.isRefused = isDrawing
-        onDispose { fullscreen.isRefused = false }
-    }
     val windowPhase = LocalWindowPhase.current
     // A transition starts at rest, so a new one has the bars at their places as the window lands: still on their way there, they
     // would have the song laid out in the new window for them as they are, and then again for their rest.

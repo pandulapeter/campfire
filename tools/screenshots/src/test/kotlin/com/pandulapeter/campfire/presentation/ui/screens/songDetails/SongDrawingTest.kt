@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
@@ -71,6 +72,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_image
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.openAppLink
@@ -510,6 +513,35 @@ internal class SongDrawingTest {
         tap(hasText(string(Res.string.save)) and hasClickAction())
         waitForLibrary { MARK in songFile().readText() }
         assertEquals(line, firstLine())
+    }
+
+    @Test
+    fun `no key plays the song or changes how it is played while it is drawn on`() = runAppTest(
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray()),
+    ) {
+        val overrides = viewModel.overrides
+        val tempos = overrides.tempos.value
+        val transpositions = overrides.transpositions.value
+        fun isClickPlaying() = viewModel.metronomeController.metronomePlayback.value is MetronomePlayback.Playing
+        openSong()
+        startDrawing()
+        // Each key by itself, since the tuner opening would stop a click.
+        listOf(KeyShortcut.METRONOME, KeyShortcut.PLAY).forEach {
+            pressShortcut(it)
+            assertFalse(isClickPlaying(), "$it plays.")
+        }
+        listOf(KeyShortcut.TAP_TEMPO, KeyShortcut.TAP_TEMPO, KeyShortcut.TRANSPOSE_UP, KeyShortcut.TUNER).forEach(::pressShortcut)
+        assertEquals(tempos, overrides.tempos.value)
+        assertEquals(transpositions, overrides.transpositions.value)
+        assertNull(viewModel.dialogHost.visibleDialog.value)
+        tap(hasContentDescription(string(Res.string.close)))
+        waitForIdle()
+        pressShortcut(KeyShortcut.METRONOME)
+        waitUntil(timeoutMillis = WAIT_MILLIS) { isClickPlaying() }
+        pressShortcut(KeyShortcut.TRANSPOSE_UP)
+        waitUntil(timeoutMillis = WAIT_MILLIS) { overrides.transpositions.value != transpositions }
+        pressShortcut(KeyShortcut.TUNER)
+        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.dialogHost.visibleDialog.value is DialogType.Tuner }
     }
 
     @Test

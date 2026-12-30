@@ -18,13 +18,13 @@ import androidx.compose.runtime.setValue
  * the step controls. It belongs to the one screen it was entered on, whose id no other screen ever has, and ends as another
  * screen covers that one (`ModeEndings`), never coming back with it; a sheet over the song leaves it on. This is the only
  * truth about the mode: the system's own full screen follows it, and never the other way round.
+ *
+ * @param isRefused Whether the song on top cannot be made fullscreen just now, as while it is drawn on, whose tools stand
+ *   where the mode's strip would.
  */
-class SongFullscreen(private val backStack: List<CampfireDestination>) {
+class SongFullscreen(private val backStack: List<CampfireDestination>, private val isRefused: () -> Boolean = { false }) {
 
     private var songDetailsId by mutableStateOf<String?>(null)
-
-    /** Whether the song on top cannot be made fullscreen just now, as while it is drawn on, whose tools the mode would take. */
-    var isRefused by mutableStateOf(false)
 
     /** Whether the mode is on for the song details screen on top, with nothing but a dialog or a sheet over it. */
     val isOnTop get() = backStack.lastOrNull().let { it is CampfireDestination.SongDetails && isOn(it) }
@@ -41,7 +41,7 @@ class SongFullscreen(private val backStack: List<CampfireDestination>) {
     fun enter(): Boolean {
         if (isOnTop) return true
         val song = backStack.lastOrNull() as? CampfireDestination.SongDetails
-        if (song == null || song.importPreview != null || isRefused) return false
+        if (song == null || song.importPreview != null || isRefused()) return false
         println("Song fullscreen: on")
         songDetailsId = song.id
         return true

@@ -55,6 +55,7 @@ class SongBackingPlayback(
     scope: CoroutineScope,
     private val player: BackingPlayer,
     private val metronome: Metronome,
+    private val isSongDrawnOn: StateFlow<Boolean>,
 ) {
 
     private val _song = MutableStateFlow<String?>(null)
@@ -233,7 +234,7 @@ class SongBackingPlayback(
     /**
      * Whether the export screen or the tuner sheet is up over the screen (`SoundLifetime`), which stopped the sound and
      * leaves no way to stop it again: a pause it kept is offered to nothing outside the app meanwhile (the media session
-     * ends), and again once it is gone, if still held.
+     * ends), and again once it is gone, if still held. The song drawn on ([isSongDrawnOn]), whose controls rest, is the same.
      */
     private var isCovered = false
 
@@ -290,7 +291,7 @@ class SongBackingPlayback(
     }
 
     private fun pauseStateNow() = when {
-            isCovered -> HeldPauseState.NONE
+            isCovered || isSongDrawnOn.value -> HeldPauseState.NONE
             _paused.value != null -> HeldPauseState.PAUSED
             _held.value != null -> HeldPauseState.RESUMING
             _song.value != null && holdsPause && _tab.value == null -> HeldPauseState.KEPT
@@ -324,7 +325,7 @@ class SongBackingPlayback(
     suspend fun answerSessionRequests(resume: (fileName: String) -> Unit): Nothing = metronome.sessionRequests.collect { request ->
         when (request) {
             SessionRequest.PLAY -> {
-                if (isCovered) return@collect println("Song backing: the media session's Play came under the export screen or the tuner")
+                if (isCovered || isSongDrawnOn.value) return@collect println("Song backing: the media session's Play came under the export screen, the tuner, or a drawing")
                 val pause = _paused.value ?: return@collect println("Song backing: the media session's Play found no pause")
                 println("Song backing resumed from the media session")
                 resume(pause.fileName)
@@ -437,6 +438,7 @@ class SongBackingPlayback(
     init {
         startFollowingPlayer(scope)
         startFollowingBars(scope)
+        scope.launch { isSongDrawnOn.collect { tellEngine() } }
         // A pause goes with its view model, and with it the media session that offers to play it again.
         scope.launch {
             try {

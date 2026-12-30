@@ -50,6 +50,7 @@ import kotlin.test.assertTrue
 class SongBackingPlaybackTest {
 
     private val metronome = RecordingMetronome()
+    private val isSongDrawnOn = MutableStateFlow(false)
     private val playback = SongPlayback(
         transposition = 0,
         capo = EffectiveCapo(fret = 0, songFret = 0),
@@ -594,6 +595,24 @@ class SongBackingPlaybackTest {
     }
 
     @Test
+    fun `a pause is offered to nothing outside while the song is drawn on and again once it is not`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        val resumed = mutableListOf<String>()
+        backgroundScope.launch { songBacking.answerSessionRequests { resumed += it } }
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        isSongDrawnOn.value = true
+        songBacking.pause("song.cho")
+        assertEquals(HeldPauseState.NONE, pauseState)
+        metronome.request(SessionRequest.PLAY)
+        assertEquals(emptyList(), resumed, "The media session played the backing under a drawing.")
+        isSongDrawnOn.value = false
+        assertEquals(HeldPauseState.PAUSED, pauseState)
+        metronome.request(SessionRequest.PLAY)
+        assertEquals(listOf("song.cho"), resumed)
+    }
+
+    @Test
     fun `a Stop from the media session forgets the pause as the app stop does`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         backgroundScope.launch { songBacking.answerSessionRequests {} }
@@ -667,7 +686,7 @@ class SongBackingPlaybackTest {
     @Test
     fun `a pause held goes with its view model`() = runTest(UnconfinedTestDispatcher()) {
         val viewModelScope = CoroutineScope(backgroundScope.coroutineContext + Job())
-        val songBacking = SongBackingPlayback(scope = viewModelScope, player = player(), metronome = metronome)
+        val songBacking = SongBackingPlayback(scope = viewModelScope, player = player(), metronome = metronome, isSongDrawnOn = isSongDrawnOn)
         songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
         metronome.beats.emit(beat(bar = 3))
         songBacking.pause("song.cho")
@@ -690,7 +709,7 @@ class SongBackingPlaybackTest {
 
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
-    private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player, metronome = metronome)
+    private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player, metronome = metronome, isSongDrawnOn = isSongDrawnOn)
 
     private fun TestScope.player(arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler)) = BackingPlayer(
         scope = backgroundScope,

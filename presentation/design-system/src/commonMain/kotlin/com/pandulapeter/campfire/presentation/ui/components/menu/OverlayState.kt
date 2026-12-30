@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Whether any [OverflowMenu] is open, for the platform shells that have to know that before they act on a key, and for
@@ -107,6 +109,22 @@ class OverlayState {
      * apart the fingers are than at the last report; null while none is open.
      */
     var onPictureMagnified: ((Float) -> Unit)? = null
+
+    private val _isSongDrawnOn = MutableStateFlow(false)
+
+    /**
+     * Whether the song on top is drawn on. What else it offers rests meanwhile, so whatever would act on it from outside its
+     * screen reads this: the app's keys, and the media session's Play.
+     */
+    val isSongDrawnOn = _isSongDrawnOn.asStateFlow()
+
+    fun onDrawingStarted() {
+        _isSongDrawnOn.value = true
+    }
+
+    fun onDrawingEnded() {
+        _isSongDrawnOn.value = false
+    }
 
     private var textInputSessionCount = 0
 
