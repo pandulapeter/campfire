@@ -24,7 +24,7 @@ import kotlinx.serialization.json.Json
 /**
  * What survives the system killing the process while the app is in the background, which Android does whenever it
  * needs the memory: the back stack, the open editor's notation, the onboarding's page, the open category of the settings,
- * the song filter, the two searches, the random picks' draw, and the form sheet that was up, kept in [savedStateHandle] as JSON. Empty on every real start, and
+ * the open setlist, the song filter, the two searches, the random picks' draw, and the form sheet that was up, kept in [savedStateHandle] as JSON. Empty on every real start, and
  * on the platforms that have no such thing as a process being restored.
  */
 class SavedStateStore(
@@ -109,6 +109,7 @@ class SavedStateStore(
         const val EDITOR_NOTATION_KEY = "editorNotation"
         const val ONBOARDING_STEP_KEY = "onboardingStep"
         const val SETTINGS_CATEGORY_KEY = "settingsCategory"
+        const val SETLIST_EXPANSION_KEY = "setlistExpansion"
         const val RANDOM_PICKS_KEY = "randomPicks"
     }
 }

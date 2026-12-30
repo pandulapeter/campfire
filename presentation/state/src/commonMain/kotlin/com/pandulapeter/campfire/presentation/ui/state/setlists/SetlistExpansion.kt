@@ -9,15 +9,20 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.setlists
 
+import kotlinx.serialization.Serializable
+
 /**
  * Which setlist the setlists screen holds open, the rest folded to their headers: one device's view of the list, so
  * never a field of the setlist files, which travel through sync and export.
  */
+@Serializable
 sealed interface SetlistExpansion {
 
     /** Nothing chosen yet: the first setlist listed is open, so a first visit reads as the list always has. */
+    @Serializable
     data object Unchosen : SetlistExpansion
 
     /** The setlist [fileName] chose to be open, or none at all once the open one was folded away. */
+    @Serializable
     data class Chosen(val fileName: String?) : SetlistExpansion
 }

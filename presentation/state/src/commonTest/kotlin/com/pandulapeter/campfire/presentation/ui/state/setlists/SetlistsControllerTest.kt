@@ -150,6 +150,15 @@ class SetlistsControllerTest {
     }
 
     @Test
+    fun `the open setlist or none is still open in a restored process`() = runTest {
+        val savedState = SavedStateHandle()
+        listOf(SetlistExpansion.Chosen(gig.fileName), SetlistExpansion.Chosen(null)).forEach { chosen ->
+            controller(savedState = savedState).setlistExpansion = chosen
+            assertEquals(chosen, controller(savedState = savedState).setlistExpansion)
+        }
+    }
+
+    @Test
     fun `an edit that renames the open setlist keeps it open`() = runTest {
         val controller = controller()
         controller.setlistExpansion = SetlistExpansion.Chosen(gig.fileName)
@@ -199,6 +208,23 @@ class SetlistsControllerTest {
     }
 
     @Test
+    fun `a search that has found one setlist so far leaves the open one alone until the library is read`() = runTest {
+        indexedSongs.value = indexedSongs.value.copy(isLibraryRead = false)
+        val controller = controller()
+        controller.setlistExpansion = SetlistExpansion.Chosen(rehearsal.fileName)
+        controller.setlistsSearch.open()
+        controller.setlistsSearch.textFieldState.setTextAndPlaceCursorAtEnd("gig")
+        Snapshot.sendApplyNotifications()
+        controller.setlistsWithSongs.first { it.filterKey == "gig" }
+        runCurrent()
+        assertEquals(SetlistExpansion.Chosen(rehearsal.fileName), controller.setlistExpansion)
+        indexedSongs.value = indexedSongs.value.copy(isLibraryRead = true)
+        controller.setlistsWithSongs.first { it.isLibraryRead }
+        runCurrent()
+        assertEquals(SetlistExpansion.Chosen(gig.fileName), controller.setlistExpansion)
+    }
+
+    @Test
     fun `the search keeps whether the library has been read`() = runTest {
         indexedSongs.value = indexedSongs.value.copy(isLibraryRead = false)
         val controller = controller()
@@ -224,9 +250,9 @@ class SetlistsControllerTest {
         size = 0L,
     )
 
-    private fun TestScope.controller(messageSink: MessageSink = MessageSink(backgroundScope)) = SetlistsController(
+    private fun TestScope.controller(messageSink: MessageSink = MessageSink(backgroundScope), savedState: SavedStateHandle = SavedStateHandle()) = SetlistsController(
         scope = backgroundScope,
-        savedStateStore = SavedStateStore(SavedStateHandle(), backgroundScope),
+        savedStateStore = SavedStateStore(savedState, backgroundScope),
         backStack = emptyList(),
         userPreferences = MutableStateFlow(null),
         setlists = files.setlists,

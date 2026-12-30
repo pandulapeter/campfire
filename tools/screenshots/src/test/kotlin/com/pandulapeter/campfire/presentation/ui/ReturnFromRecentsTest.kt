@@ -52,6 +52,15 @@ internal class ReturnFromRecentsTest {
         assertSetlistsListKept()
     }
 
+    @Test
+    fun `the setlists list is where it was, on the setlist chosen to be open`() = runAppTest(
+        libraryFiles = songFiles + setlistFile(LONG_SETLIST) + setlistFile(LISTED_FIRST_SETLIST, date = "2020-02-02", songs = songNames.take(3)),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText(LONG_SETLIST) and hasClickAction())
+        assertSetlistsListKept()
+    }
+
     private fun AppTestScope.assertSetlistsListKept() {
         onNode(hasScrollToIndexAction()).performScrollToIndex(LIST_INDEX)
         waitForIdle()
@@ -86,6 +95,7 @@ internal class ReturnFromRecentsTest {
         /** Past the first two batches of the 64 songs the library is read in, so that the list first comes back too short for it. */
         const val LIST_INDEX = 150
         const val LONG_SETLIST = "The Long Set"
+        const val LISTED_FIRST_SETLIST = "The Next Set"
         val songNames = (100..299).map { "campfire_tests-numbered_song_$it.cho" }
         val songFiles = songNames.associate { name -> "songs/$name" to "{title: $SONG_TITLE ${name.filter(Char::isDigit)}}\n{artist: Campfire Tests}\n\n[C]La la".encodeToByteArray() }
 

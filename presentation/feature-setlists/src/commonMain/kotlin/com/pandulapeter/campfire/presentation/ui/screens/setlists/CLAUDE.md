@@ -39,7 +39,8 @@
   are transparent): the songs fade where they stand, then leave as the new ones take their room invisibly, in one glide
   of everything else, headers too; then the new ones fade in as the header scrolls up. A fold that would clamp a
   scrolled list holds room after its end, only as much as it needs (so the fast scroller holds still).
-- Which is open is one device's view: `SetlistsController.setlistExpansion`, kept while the app runs, never in the file.
+- Which is open is one device's view: `SetlistsController.setlistExpansion`, in the saved state as the
+  list's position is, never in the file.
   Until one is chosen the first listed is. A chosen one the search or the archive filter hides leaves none open, never a
   guess, and is open again once listed (`ListedSetlists.openSetlistFileName`).
 - Always open, with no chevron and the click scrolling to it: a setlist listed alone, and the one being reordered (open

@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.ui.state.setlists.withSongTicked
 import com.pandulapeter.campfire.presentation.ui.state.setlists.withSongsAdded
 import com.pandulapeter.campfire.presentation.ui.state.setlists.withSongsTakenOut
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SETLISTS_SEARCH_KEY
+import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SETLIST_EXPANSION_KEY
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -65,7 +66,7 @@ import kotlinx.datetime.LocalDate
  */
 class SetlistsController(
     private val scope: CoroutineScope,
-    savedStateStore: SavedStateStore,
+    private val savedStateStore: SavedStateStore,
     private val backStack: List<CampfireDestination>,
     private val userPreferences: StateFlow<UserPreferences?>,
     private val setlists: StateFlow<List<Setlist>>,
@@ -87,8 +88,18 @@ class SetlistsController(
 
     val setlistsSearch = savedStateStore.restoreSearch(SETLISTS_SEARCH_KEY)
 
-    /** Which setlist the screen holds open, kept while the app runs; see [ListedSetlists.openSetlistFileName]. */
-    var setlistExpansion by mutableStateOf<SetlistExpansion>(SetlistExpansion.Unchosen)
+    private var chosenExpansion by mutableStateOf(savedStateStore.restore<SetlistExpansion>(SETLIST_EXPANSION_KEY) ?: SetlistExpansion.Unchosen)
+
+    /**
+     * Which setlist the screen holds open; see [ListedSetlists.openSetlistFileName]. Saved with the list's position, which
+     * says nothing in a list folded another way.
+     */
+    var setlistExpansion: SetlistExpansion
+        get() = chosenExpansion
+        set(value) {
+            chosenExpansion = value
+            savedStateStore.persist(SETLIST_EXPANSION_KEY, value)
+        }
 
     private var reorderingFileName by mutableStateOf<String?>(null)
 
@@ -191,10 +202,11 @@ class SetlistsController(
 
     init {
         // A search narrowed to one setlist opens it as the one listed alone, and it is kept the open one once the search
-        // is closed or widened: it is the setlist the user went looking for.
+        // is closed or widened: it is the setlist the user went looking for. Not while the library is read, when the one
+        // listed may be only the first found, and the one open before the process ended would be lost to it.
         scope.launch {
             setlistsWithSongs.collect { listed ->
-                if (!listed.filterKey.isNullOrEmpty()) listed.setlists.singleOrNull()?.let { setlistExpansion = SetlistExpansion.Chosen(it.setlist.fileName) }
+                if (listed.isLibraryRead && !listed.filterKey.isNullOrEmpty()) listed.setlists.singleOrNull()?.let { setlistExpansion = SetlistExpansion.Chosen(it.setlist.fileName) }
             }
         }
     }
