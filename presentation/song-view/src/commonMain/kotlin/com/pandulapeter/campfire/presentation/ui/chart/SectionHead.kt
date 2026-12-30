@@ -51,13 +51,12 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -70,6 +69,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
 import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_ELEVATION
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_HORIZONTAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTabProblems
@@ -180,7 +180,7 @@ internal fun SectionHead(
                 // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
                 DragHandle(
                     modifier = Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}.then(handleModifier),
-                    contentDescription = stringResource(Res.string.backing_reorder_sections),
+                    label = stringResource(Res.string.backing_reorder_sections),
                 )
             }
         },
@@ -299,10 +299,7 @@ private fun RowScope.SectionPillContent(
     )
     if (passes != null && passes > 1) {
         Text(
-            modifier = Modifier.semantics {
-                contentDescription = timesPlayed
-                stateDescription = passes.toString()
-            },
+            modifier = Modifier.readAs(listOf(timesPlayed, passes.toString()).joinToString(listSeparator())),
             text = if (litPass != null) {
                 stringResource(Res.string.backing_section_pass, litPass, passes)
             } else {

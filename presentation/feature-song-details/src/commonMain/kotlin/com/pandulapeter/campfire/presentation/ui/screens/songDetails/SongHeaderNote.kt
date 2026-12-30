@@ -23,8 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -42,7 +43,8 @@ import org.jetbrains.compose.resources.painterResource
  * and a 24dp box on the lower one grows the bar and with it the room the lyrics are laid out in.
  *
  * @param text Null leaves the place empty, which is what a song that names no key gets.
- * @param description What it is read out as, since a key alone is two letters that say nothing.
+ * @param description What it is read out as, since a key alone is two letters that say nothing: a text, as in `readAs`, since the
+ *   title it is part of is one button.
  * @param leftOutName The artist where there was no room to draw it ([NameBeforeNote]), read out before the key instead.
  */
 @Composable
@@ -58,7 +60,7 @@ internal fun SongHeaderNote(
         val separator = listSeparator()
         CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
             Text(
-                modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = listOfNotNull(leftOutName(), description).joinToString(separator) },
+                modifier = if (description == null) Modifier else Modifier.semantics { this.text = AnnotatedString(listOfNotNull(leftOutName(), description).joinToString(separator)) },
                 text = currentText,
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalSecondAccentColor.current,

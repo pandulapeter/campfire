@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -23,11 +22,12 @@ import com.pandulapeter.campfire.presentation.resources.song_details_section_exp
 import com.pandulapeter.campfire.presentation.resources.song_details_tab_collapse
 import com.pandulapeter.campfire.presentation.resources.song_details_tab_expand
 import com.pandulapeter.campfire.presentation.ui.components.controls.ExpandChevron
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 
 /**
- * The app's fold chevron, named for what pressing it does to a tab, a grid, or a whole section where [kind] is null, or
- * by [description] where one is given.
+ * The app's fold chevron, read out after the name it stands beside ([readAs]) as what pressing it does to a tab, a grid, or
+ * a whole section where [kind] is null, or as [description] where one is given.
  */
 @Composable
 internal fun FoldChevron(
@@ -37,15 +37,17 @@ internal fun FoldChevron(
     tint: Color,
     description: String? = null,
 ) = ExpandChevron(
-    modifier = modifier,
-    isExpanded = isExpanded,
-    contentDescription = description ?: stringResource(
-        when (kind) {
-            FoldableKind.TAB -> if (isExpanded) Res.string.song_details_tab_collapse else Res.string.song_details_tab_expand
-            FoldableKind.GRID -> if (isExpanded) Res.string.song_details_grid_collapse else Res.string.song_details_grid_expand
-            FoldableKind.VERBATIM, null -> if (isExpanded) Res.string.song_details_section_collapse else Res.string.song_details_section_expand
-        }
+    modifier = modifier.readAs(
+        description ?: stringResource(
+            when (kind) {
+                FoldableKind.TAB -> if (isExpanded) Res.string.song_details_tab_collapse else Res.string.song_details_tab_expand
+                FoldableKind.GRID -> if (isExpanded) Res.string.song_details_grid_collapse else Res.string.song_details_grid_expand
+                FoldableKind.VERBATIM, null -> if (isExpanded) Res.string.song_details_section_collapse else Res.string.song_details_section_expand
+            }
+        )
     ),
+    isExpanded = isExpanded,
+    contentDescription = null,
     tint = tint,
 )
 

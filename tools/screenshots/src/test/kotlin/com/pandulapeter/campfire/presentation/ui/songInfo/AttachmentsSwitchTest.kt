@@ -72,7 +72,7 @@ internal class AttachmentsSwitchTest {
     /** Opens the song from the list and looks everywhere its attachment, or the way to attach another, is shown. */
     private fun AppTestScope.assertAttachmentsShown(isShown: Boolean) {
         openSong()
-        assertShown(hasContentDescription(string(Res.string.song_details_attachments_missing)), isShown)
+        assertShown(hasText(string(Res.string.song_details_attachments_missing)), isShown)
         openSongInfo()
         assertShown(hasText(string(Res.string.song_details_info_links)), true)
         assertShown(hasText(string(Res.string.song_details_info_attachments)), isShown)

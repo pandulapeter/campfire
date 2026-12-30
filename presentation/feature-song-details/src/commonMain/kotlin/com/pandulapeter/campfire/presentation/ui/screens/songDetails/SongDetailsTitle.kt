@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -54,6 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COV
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
@@ -239,9 +239,9 @@ private fun SongTitleBlock(
                 ) { isWarning ->
                     if (isWarning) {
                         Icon(
-                            modifier = Modifier.size(APP_BAR_TITLE_CHEVRON_SIZE),
+                            modifier = Modifier.size(APP_BAR_TITLE_CHEVRON_SIZE).readAs(stringResource(Res.string.song_details_attachments_missing)),
                             painter = painterResource(Res.drawable.ic_warning),
-                            contentDescription = stringResource(Res.string.song_details_attachments_missing),
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                         )
                     } else {

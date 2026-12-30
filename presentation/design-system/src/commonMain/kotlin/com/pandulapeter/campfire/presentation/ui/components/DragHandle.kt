@@ -23,9 +23,9 @@ import com.pandulapeter.campfire.presentation.resources.ic_drag_handle
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The grip that says a row can be dragged somewhere else (a setlist's song, a Backing chart's section), named by
- * [contentDescription]; on a setlist's row it is placed in front of the overflow button so that the button stays on the
- * keyline every other song row keeps it on. It is an icon inside a plain box rather than an
+ * The grip that says a row can be dragged somewhere else (a setlist's song, a Backing chart's section), read out as
+ * [label] after the names of the row it is part of ([readAs]); on a setlist's row it is placed in front of the overflow
+ * button so that the button stays on the keyline every other song row keeps it on. It is an icon inside a plain box rather than an
  * [IconButton], because it is never pressed on its own: the caller is the one that puts the reorderable drag
  * modifier on it, and a button's ripple would promise a tap that does nothing. The box is what makes it big enough to
  * catch a finger, so the drag modifier has to go on [modifier] rather than on the icon. The icon sits at the end of
@@ -34,14 +34,14 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun DragHandle(
     modifier: Modifier = Modifier,
-    contentDescription: String,
+    label: String,
 ) = Box(
-    modifier = modifier.size(width = DRAG_HANDLE_WIDTH, height = DRAG_HANDLE_HEIGHT),
+    modifier = modifier.readAs(label).size(width = DRAG_HANDLE_WIDTH, height = DRAG_HANDLE_HEIGHT),
     contentAlignment = Alignment.CenterEnd,
 ) {
     Icon(
         painter = painterResource(Res.drawable.ic_drag_handle),
-        contentDescription = contentDescription,
+        contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

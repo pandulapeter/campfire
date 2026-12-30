@@ -311,7 +311,7 @@ private fun SetlistRowActions(
                 enter = fadeIn() + expandHorizontally(),
                 exit = fadeOut() + shrinkHorizontally(),
             ) {
-                DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.setlists_reorder))
+                DragHandle(modifier = handleModifier, label = stringResource(Res.string.setlists_reorder))
             }
         }
         SetlistEntryActions(

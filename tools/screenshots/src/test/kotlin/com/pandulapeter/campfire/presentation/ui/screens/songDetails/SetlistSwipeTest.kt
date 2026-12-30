@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.AccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseInjectionScope
 import androidx.compose.ui.test.ScrollWheel
@@ -403,9 +404,10 @@ internal class SetlistSwipeTest {
 
     private fun AppTestScope.startOf(line: String) = nodesOf(line).single().positionInRoot.x
 
+    /** The lyric lines in the window that start with [line], and not the fold chevron of their section, which quotes its first one. */
     private fun AppTestScope.nodesOf(line: String) = onAllNodes(hasText(line, substring = true), useUnmergedTree = true).fetchSemanticsNodes().filter {
         val window = onRoot().fetchSemanticsNode().boundsInRoot
-        SemanticsProperties.Text in it.config && !it.boundsInRoot.isEmpty && it.positionInRoot.x >= window.left && it.positionInRoot.x + it.size.width <= window.right
+        it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.startsWith(line) } == true && !it.boundsInRoot.isEmpty && it.positionInRoot.x >= window.left && it.positionInRoot.x + it.size.width <= window.right
     }
 
     /**

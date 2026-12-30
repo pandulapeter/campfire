@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.unit.dp
@@ -37,7 +36,7 @@ internal class AppBarLinksTest {
         openLinkedSong()
         val title = bounds(hasText(TITLE, substring = true) and hasClickAction())
         val link = bounds(hasText("Video lesson") and hasClickAction())
-        val attachment = bounds(hasContentDescription(string(Res.string.song_details_attachment_missing)) and hasClickAction())
+        val attachment = bounds(hasText(string(Res.string.song_details_attachment_missing)) and hasClickAction())
         val keyChip = bounds(opensPlayingSheet())
         assertTrue(title.right <= link.left && link.right <= attachment.left && attachment.right <= keyChip.left, "$title, $link, $attachment, $keyChip")
     }
@@ -46,7 +45,7 @@ internal class AppBarLinksTest {
     fun `an attachment this device holds can be opened from beside the title`() = runAppTest(window = WIDE, libraryFiles = LIBRARY) {
         openLinkedSong()
         waitUntil { onAllNodes(hasText("Rehearsal") and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasText("Rehearsal") and hasContentDescription(string(Res.string.song_details_attachment_missing))).assertDoesNotExist()
+        onNode(hasText("Rehearsal") and hasText(string(Res.string.song_details_attachment_missing))).assertDoesNotExist()
     }
 
     @Test
@@ -59,7 +58,7 @@ internal class AppBarLinksTest {
     @Test
     fun `a missing attachment beside the title offers to add its file`() = runAppTest(window = WIDE, libraryFiles = LIBRARY) {
         openLinkedSong()
-        tap(hasContentDescription(string(Res.string.song_details_attachment_missing)) and hasClickAction())
+        tap(hasText(string(Res.string.song_details_attachment_missing)) and hasClickAction())
         onNode(hasText(string(Res.string.song_details_attachment_add))).assertExists()
     }
 

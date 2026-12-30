@@ -66,9 +66,9 @@ internal class SongDetailsBarTest {
     fun `a song naming an attachment its library lacks warns of it in place of the title’s chevron`() = runAppTest(
         songs = listOf("campfire_tests-a_missing_recording.cho"),
     ) {
-        onNode(hasContentDescription(string(Res.string.song_details_attachments_missing))).assertDoesNotExist()
+        onNode(hasText(string(Res.string.song_details_attachments_missing))).assertDoesNotExist()
         tap(hasText("A Missing Recording") and hasClickAction())
-        waitUntil { onAllNodes(hasContentDescription(string(Res.string.song_details_attachments_missing))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil { onAllNodes(hasText(string(Res.string.song_details_attachments_missing))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Steps the song on twice with the pedal's key, and checks that it has left its top. */

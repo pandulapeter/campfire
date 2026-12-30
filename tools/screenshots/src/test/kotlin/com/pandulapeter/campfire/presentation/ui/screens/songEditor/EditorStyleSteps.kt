@@ -87,7 +87,7 @@ internal fun AppTestScope.openStyleSheet(styleName: String) {
 /** The open style sheet's rename sheet, opened through its title, its field up. */
 @OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.openStyleRenaming() {
-    val title = hasContentDescription(string(Res.string.rename_style)) and hasClickAction() and hasAnyAncestor(isDialog())
+    val title = hasText(string(Res.string.rename_style)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
     tap(title)
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }

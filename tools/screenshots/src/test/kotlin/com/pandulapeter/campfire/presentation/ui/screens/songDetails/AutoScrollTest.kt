@@ -344,7 +344,7 @@ internal class AutoScrollTest {
     /** The fold chevron of a section header on screen in the lower part of the song, past its reading line, if any. */
     private fun AppTestScope.chevronBelowReadingLine(): SemanticsNode? {
         val viewport = checkNotNull(songViewport()).unclippedBounds()
-        return onAllNodes(hasContentDescription(string(Res.string.song_details_section_collapse), substring = true), useUnmergedTree = true)
+        return onAllNodes(hasText(string(Res.string.song_details_section_collapse), substring = true), useUnmergedTree = true)
             .fetchSemanticsNodes()
             .firstOrNull { node ->
                 val bounds = node.unclippedBounds()

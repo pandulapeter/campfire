@@ -129,7 +129,7 @@ internal class BackingSectionsTest {
         onNode(head(VERSE)).performScrollTo()
         waitForIdle()
         val distance = onNode(head(VERSE)).fetchSemanticsNode().positionInRoot.y - onNode(head(INTRO)).fetchSemanticsNode().positionInRoot.y
-        onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[1].performTouchInput {
+        onAllNodes(hasText(string(Res.string.backing_reorder_sections)))[1].performTouchInput {
             down(center)
             repeat(DRAG_STEPS) { moveBy(Offset(0f, -(distance + viewConfiguration.touchSlop) / DRAG_STEPS)) }
             up()
@@ -149,7 +149,7 @@ internal class BackingSectionsTest {
         val names = listOf(INTRO, LONG_NAME, VERSE)
         onNode(editButton(VERSE)).performScrollTo()
         waitForIdle()
-        val handles = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections))).fetchSemanticsNodes().map { it.boundsInRoot }
+        val handles = onAllNodes(hasText(string(Res.string.backing_reorder_sections))).fetchSemanticsNodes().map { it.boundsInRoot }
         val pencils = names.map { onNode(editButton(it)).fetchSemanticsNode().boundsInRoot }
         val titles = names.map { onNode(hasText(it) and isHeading() and !inSheet, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
         assertEquals(1, pencils.indices.map { (pencils[it].left - titles[it].right).roundToInt() }.distinct().size, "A pencil is not by its pill: $pencils, $titles.")

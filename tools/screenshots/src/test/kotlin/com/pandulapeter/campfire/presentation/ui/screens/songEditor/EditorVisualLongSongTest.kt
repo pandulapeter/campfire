@@ -57,7 +57,7 @@ internal class EditorVisualLongSongTest {
     @Test
     fun `a section held at the page’s bottom is carried past parts far below and lands where it is dropped`() = runLongSongTest {
         val onScreenAtStart = (1..VERSES).filter { onAllNodes(hasContentDescription(lineOf(it, 1))).fetchSemanticsNodes().isNotEmpty() }
-        val handle = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[1].getBoundsInRoot()
+        val handle = onAllNodes(hasText(string(Res.string.backing_reorder_sections)))[1].getBoundsInRoot()
         val grab = Offset((handle.left + handle.right).value / 2, (handle.top + handle.bottom).value / 2)
         val held = Offset(grab.x, windowSize.height - HELD_ABOVE_BOTTOM)
         mainClock.autoAdvance = false

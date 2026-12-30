@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -23,16 +24,17 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_capo
-import com.pandulapeter.campfire.presentation.resources.song_details_dock_key_short
 import com.pandulapeter.campfire.presentation.resources.song_details_key_change
 import com.pandulapeter.campfire.presentation.resources.song_details_shapes_of
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
+import com.pandulapeter.campfire.presentation.resources.song_details_dock_key_short
 import com.pandulapeter.campfire.presentation.resources.songs_key
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.textLayout
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonPrimitive
@@ -108,7 +110,7 @@ internal class SubtitleKeyTest {
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText(CAPO_SONG_TITLE))
         tap(hasText(CAPO_SONG_TITLE) and hasClickAction())
         assertTrue(
-            onAllNodes(hasContentDescription("Campfire Tests, " + text(Res.string.songs_key, "F♯m")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+            onAllNodes(hasText("Campfire Tests, " + text(Res.string.songs_key, "F♯m")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
         )
     }
 
@@ -157,19 +159,17 @@ internal class SubtitleKeyTest {
     }
 
     /** Whether song details' bar is composed: its title, the one control whose press is said as opening About the song. */
-    private fun AppTestScope.isTitleShown() = runWithoutImplicitWait {
-        onAllNodes(
-            SemanticsMatcher("opens About the song") { it.config.getOrNull(SemanticsActions.OnClick)?.label == string(Res.string.song_details_song_info) },
-        ).fetchSemanticsNodes().isNotEmpty()
-    }
+    private fun AppTestScope.isTitleShown() = runWithoutImplicitWait { onAllNodes(opensSongInfo()).fetchSemanticsNodes().isNotEmpty() }
 
-    /** Whether the subtitle names [key]: its words ("Key of Am") with the description a screen reader hears ("Key: Am"). */
+    private fun AppTestScope.opensSongInfo() =
+        SemanticsMatcher("opens About the song") { it.config.getOrNull(SemanticsActions.OnClick)?.label == string(Res.string.song_details_song_info) }
+
+    /** Whether the subtitle names [key]: drawn in words ("Key of Am"), and heard in a screen reader's ("Key: Am"). */
     private fun AppTestScope.isSubtitleKeyShown(key: String) = runWithoutImplicitWait {
         onAllNodes(
-            hasText(text(Res.string.song_details_dock_key_short, key), substring = true) and
-                hasContentDescription(text(Res.string.songs_key, key), substring = true),
+            hasText(text(Res.string.songs_key, key), substring = true) and hasAnyAncestor(opensSongInfo()),
             useUnmergedTree = true,
-        ).fetchSemanticsNodes().isNotEmpty()
+        ).fetchSemanticsNodes().any { text(Res.string.song_details_dock_key_short, key) in it.textLayout.layoutInput.text.text }
     }
 
     private companion object {

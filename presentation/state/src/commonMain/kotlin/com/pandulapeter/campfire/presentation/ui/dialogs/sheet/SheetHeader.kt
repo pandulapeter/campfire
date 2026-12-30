@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Constraints
 import com.pandulapeter.campfire.presentation.ui.components.breaksWordIn
 import com.pandulapeter.campfire.presentation.ui.components.canEndLineAfter
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -149,9 +150,9 @@ private fun SheetNames(
             ) {
                 SheetTitle(modifier = Modifier.weight(1f, fill = false), title = title, lines = titleLines, wrapsFirst = wrapsFirst)
                 Icon(
-                    modifier = Modifier.padding(start = TITLE_EDIT_ROOM - TITLE_EDIT_ICON_SIZE).size(TITLE_EDIT_ICON_SIZE),
+                    modifier = Modifier.padding(start = TITLE_EDIT_ROOM - TITLE_EDIT_ICON_SIZE).size(TITLE_EDIT_ICON_SIZE).readAs(titleEdit.label),
                     painter = painterResource(Res.drawable.ic_edit),
-                    contentDescription = titleEdit.label,
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

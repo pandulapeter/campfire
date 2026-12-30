@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledCont
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import org.jetbrains.compose.resources.painterResource
@@ -121,10 +122,10 @@ private fun AttachmentButton(
     contentPadding = PaddingValues(start = 12.dp * fontScale, top = 6.dp * fontScale, end = 16.dp * fontScale, bottom = 6.dp * fontScale),
 ) {
     Icon(
-        modifier = Modifier.padding(end = 8.dp * fontScale).size(ATTACHMENT_ICON_SIZE * fontScale),
-        painter = if (isMissing) painterResource(Res.drawable.ic_warning) else attachmentIcon(attachment),
         // The words saying so stand beside the name where there is room for them.
-        contentDescription = detail.takeIf { isMissing && isCompact },
+        modifier = Modifier.padding(end = 8.dp * fontScale).size(ATTACHMENT_ICON_SIZE * fontScale).readAs(detail.takeIf { isMissing && isCompact }),
+        painter = if (isMissing) painterResource(Res.drawable.ic_warning) else attachmentIcon(attachment),
+        contentDescription = null,
     )
     val name = @Composable {
         Text(

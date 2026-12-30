@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -31,6 +32,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * A song of a setlist taller than the screen dragged by its handle or by a long press on it, and held still over its new place, where a touch screen
@@ -49,7 +51,8 @@ internal class SetlistReorderDragTest {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.songs_actions)) and hasAnyAncestor(hasText(titleOf(songFiles.first()), substring = true)))
-        val entry = hasText(string(Res.string.setlists_reorder)) and hasClickAction()
+        // The rows are read with their handles' "Reorder" too.
+        val entry = hasText(string(Res.string.setlists_reorder)) and hasClickAction() and hasAnyAncestor(isPopup())
         tap(entry)
         waitForIdle()
         onNode(hasContentDescription(string(Res.string.setlists_done_reordering))).assertExists("The setlist is not being reordered.")
@@ -69,9 +72,10 @@ internal class SetlistReorderDragTest {
         tap(hasContentDescription(string(Res.string.setlists_actions)))
         tap(hasText(string(Res.string.setlists_reorder)) and hasClickAction())
         waitForIdle()
-        // The card merges its handle's description into its own, so the handles themselves are only in the unmerged tree.
-        val grips = onAllNodes(hasContentDescription(string(Res.string.setlists_reorder)), useUnmergedTree = !isLongPress)
+        // The card merges its handle's text into its own, so the handles themselves are only in the unmerged tree.
+        val grips = onAllNodes(hasText(string(Res.string.setlists_reorder)), useUnmergedTree = !isLongPress)
             .fetchSemanticsNodes().map { it.boundsInRoot.center }
+        assertTrue(onAllNodes(hasText(titleOf(songFiles.first()), substring = true) and hasContentDescription("", substring = true)).fetchSemanticsNodes().isEmpty(), "A row is read by a description in place of its song's name.")
         val from = grips[4]
         val to = grips[2]
         // A song the dragged one never passes, on screen before and after any scroll the drag could make.

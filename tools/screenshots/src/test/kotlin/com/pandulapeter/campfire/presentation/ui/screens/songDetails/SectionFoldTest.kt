@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -84,7 +83,7 @@ internal class SectionFoldTest {
 
     /** Whether a section's header offers to show it, which only a folded one does. */
     private fun AppTestScope.isIntroFolded() = onAllNodes(
-        hasContentDescription(string(Res.string.song_details_section_expand), substring = true),
+        hasText(string(Res.string.song_details_section_expand), substring = true),
         useUnmergedTree = true,
     ).fetchSemanticsNodes().isNotEmpty()
 }

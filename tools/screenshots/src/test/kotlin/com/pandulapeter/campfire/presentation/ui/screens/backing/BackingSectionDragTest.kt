@@ -51,7 +51,7 @@ internal class BackingSectionDragTest {
         val lastHead = head(names.last())
         onNode(lastHead).performScrollTo()
         waitForIdle()
-        val handle = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[names.lastIndex].getBoundsInRoot()
+        val handle = onAllNodes(hasText(string(Res.string.backing_reorder_sections)))[names.lastIndex].getBoundsInRoot()
         val grab = Offset(px((handle.left + handle.right) / 2), px((handle.top + handle.bottom) / 2))
         // Just under the pinned transport, as low as its play button: within the page’s top zone.
         val play = onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).getBoundsInRoot()
@@ -108,7 +108,7 @@ internal class BackingSectionDragTest {
         val dragged = head(SECTION_NAMES[2])
         onNode(dragged).performScrollTo()
         waitForIdle()
-        val handle = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[2].getBoundsInRoot()
+        val handle = onAllNodes(hasText(string(Res.string.backing_reorder_sections)))[2].getBoundsInRoot()
         val grab = Offset(px((handle.left + handle.right) / 2), px((handle.top + handle.bottom) / 2))
         // Away from the zones near the page’s edges, which scroll it.
         val held = Offset(grab.x, px(onRoot().getBoundsInRoot().bottom) / 2)

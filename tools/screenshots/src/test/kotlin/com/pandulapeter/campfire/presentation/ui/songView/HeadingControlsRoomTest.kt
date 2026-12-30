@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -43,8 +44,8 @@ internal class HeadingControlsRoomTest {
     ) {
         openSong(TITLE)
         assertControlsKeepTheirSize(hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction(), count = 4)
-        assertControlsKeepTheirSize(hasContentDescription(string(Res.string.song_details_section_collapse)), count = 4)
-        assertControlsKeepTheirSize(hasContentDescription(string(Res.string.song_details_grid_collapse)), count = 1)
+        assertControlsKeepTheirSize(hasText(string(Res.string.song_details_section_collapse)), count = 4)
+        assertControlsKeepTheirSize(hasText(string(Res.string.song_details_grid_collapse)), count = 1)
     }
 
     /** Every one of the [count] controls [matcher] finds is at least as wide as it is tall, as each is at any text size. */
