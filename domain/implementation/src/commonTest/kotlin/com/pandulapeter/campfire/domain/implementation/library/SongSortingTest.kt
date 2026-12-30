@@ -60,6 +60,15 @@ class SongSortingTest {
     }
 
     @Test
+    fun `an article of any language is part of the name`() {
+        val names = listOf("Die Toten Hosen", "Easy", "Los Bravos", "Nena", "The Beatles", "Ugly")
+
+        SortingMode.entries.forEach { mode ->
+            assertEquals(names, sections(mode, *names.shuffled(Random(1)).map { song(it, artist = it) }.toTypedArray()).flatMap { it.songs }.map { it.title })
+        }
+    }
+
+    @Test
     fun `songs that tie on everything else are in the order of their file names`() {
         val sorted = listOf(song("Yesterday", fileName = "yesterday_2.cho"), song("Yesterday", fileName = "yesterday.cho"))
             .sortedFor(SortingMode.BY_TITLE, NormalizeTextUseCaseImpl()::invoke)
@@ -98,14 +107,19 @@ class SongSortingTest {
 
     @Test
     fun `songs of any name are each listed once under headers of their own and in one order whatever order they are read in`() {
-        val songs = HardName.entries.flatMap { name ->
+        val written = HardName.entries.flatMap { name ->
             listOf(song(name.text, artist = name.text, fileName = "${name.name}.cho"), song(name.text, fileName = "${name.name}_2.cho"))
         }
-        SortingMode.entries.forEach { sortingMode ->
-            val sections = sections(sortingMode, *songs.toTypedArray())
-            assertEquals(songs.map { it.fileName }.sorted(), sections.flatMap { it.songs }.map { it.fileName }.sorted())
-            assertEquals(sections.size, sections.map { it.header }.distinct().size, "$sortingMode: ${sections.map { it.header }}")
-            repeat(5) { assertEquals(sections, sections(sortingMode, *songs.shuffled(Random(it)).toTypedArray())) }
+        // Every artist sorted by one name, which each has a song disagreeing with.
+        val sharing = written.map { it.copy(sortTitle = "One", sortArtist = "One") } +
+            written.map { it.copy(fileName = "3_${it.fileName}", sortArtist = "Two") }
+        listOf(written, sharing).forEach { songs ->
+            SortingMode.entries.forEach { sortingMode ->
+                val sections = sections(sortingMode, *songs.toTypedArray())
+                assertEquals(songs.map { it.fileName }.sorted(), sections.flatMap { it.songs }.map { it.fileName }.sorted())
+                assertEquals(sections.size, sections.map { it.header }.distinct().size, "$sortingMode: ${sections.map { it.header }}")
+                repeat(5) { assertEquals(sections, sections(sortingMode, *songs.shuffled(Random(it)).toTypedArray())) }
+            }
         }
     }
 

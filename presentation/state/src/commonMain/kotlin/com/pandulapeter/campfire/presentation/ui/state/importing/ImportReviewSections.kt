@@ -226,9 +226,9 @@ private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, rea
     ImportReviewSection(kind, plan.skippedFiles.filter { it.reason in reasons }.map { it.name }.toReviewRows(kind).byTitle(normalize))
 
 /**
- * The rows in the order the song lists sort by title: the [normalize]d title (the file name where none is known), its
- * numbers by value ([NaturalOrder]), then the artist; rows tying on both keep the batch's order. Each key is folded once,
- * not on every comparison, since a large zip's review sorts thousands of rows.
+ * The rows by title, as written whatever a song says it is sorted by: the [normalize]d title (the file name where none is
+ * known), its numbers by value ([NaturalOrder]), then the artist; rows tying on both keep the batch's order. Each key is
+ * folded once, not on every comparison, since a large zip's review sorts thousands of rows.
  */
 private fun List<ImportReviewRow>.byTitle(normalize: (String) -> String) =
     map { row -> Triple(normalize(row.title ?: row.fileName), normalize(row.subtitle.orEmpty()), row) }
