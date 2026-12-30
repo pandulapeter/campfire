@@ -18,7 +18,6 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
-import com.pandulapeter.campfire.domain.api.text.nameForSorting
 import kotlinx.datetime.LocalDate
 
 /**
@@ -228,16 +227,13 @@ private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, rea
 
 /**
  * The rows in the order the song lists sort by title: the [normalize]d title (the file name where none is known), its
- * numbers by value ([NaturalOrder]), then the artist, a song's two as [nameForSorting] has them; rows tying on both keep
- * the batch's order. Each key is folded once, not on every comparison, since a large zip's review sorts thousands of rows.
+ * numbers by value ([NaturalOrder]), then the artist; rows tying on both keep the batch's order. Each key is folded once,
+ * not on every comparison, since a large zip's review sorts thousands of rows.
  */
 private fun List<ImportReviewRow>.byTitle(normalize: (String) -> String) =
-    map { row -> Triple(normalize(row.sortedAs(row.title ?: row.fileName)), normalize(row.sortedAs(row.subtitle.orEmpty())), row) }
+    map { row -> Triple(normalize(row.title ?: row.fileName), normalize(row.subtitle.orEmpty()), row) }
         .sortedWith(compareBy<Triple<String, String, ImportReviewRow>, String>(NaturalOrder) { it.first }.thenBy(NaturalOrder) { it.second })
         .map { it.third }
-
-/** Only a song's: a setlist's title and a style's name are sorted as written wherever they are listed. */
-private fun ImportReviewRow.sortedAs(name: String) = if (isSong) nameForSorting(name) else name
 
 /** The rows of files left out for a reason of their own, numbered by occurrence so that each has a key of its own. */
 private fun List<String>.toReviewRows(kind: ImportReviewSection.Kind): List<ImportReviewRow> {

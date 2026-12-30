@@ -131,7 +131,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `each group lists its rows by title with numbers by value rather than in the order the batch brought them`() {
-        val titles = listOf("Song 10", "song 2", "Ábc", "Song 1", "Zed", "The Boxer")
+        val titles = listOf("Song 10", "song 2", "Ábc", "Song 1", "Zed")
         val plan = ImportPlan(
             songs = titles.mapIndexed { index, title -> song(fileName = "$index.cho", title = title, status = ImportPlan.Status.NEW) } +
                 song(fileName = "taken.cho", title = "Taken 10", status = ImportPlan.Status.CONFLICTING) +
@@ -144,9 +144,9 @@ class ImportReviewSectionsTest {
 
         assertEquals(listOf(Kind.CONFLICTS, Kind.SONGS, Kind.SKIPPED), sections.map { it.kind })
         assertEquals(listOf("Taken 9", "Taken 10"), sections.first { it.kind == Kind.CONFLICTS }.rows.map { it.title })
-        assertEquals(listOf("Ábc", "The Boxer", "Song 1", "song 2", "Song 10", "Zed"), sections.first { it.kind == Kind.SONGS }.rows.map { it.title })
+        assertEquals(listOf("Ábc", "Song 1", "song 2", "Song 10", "Zed"), sections.first { it.kind == Kind.SONGS }.rows.map { it.title })
         assertEquals(listOf("track 3.mp3", "track 12.mp3"), sections.first { it.kind == Kind.SKIPPED }.rows.map { it.fileName })
-        assertEquals(listOf(7, 6, 2, 5, 3, 1, 0, 4), sections.previewSongIndices)
+        assertEquals(listOf(6, 5, 2, 3, 1, 0, 4), sections.previewSongIndices)
     }
 
     @Test

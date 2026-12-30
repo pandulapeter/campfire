@@ -16,8 +16,6 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
-import com.pandulapeter.campfire.domain.api.text.nameForSorting
-import com.pandulapeter.campfire.domain.api.text.titleForSorting
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
@@ -46,7 +44,7 @@ class ChartSong(
  */
 fun chartSongsOf(songs: Collection<Song>, normalize: (String) -> String): List<ChartSong> = songs
     .filter { it.backingChart != null }
-    .sortedWith(compareBy<Song, String>(NaturalOrder) { normalize(it.titleForSorting) }.thenBy(NaturalOrder) { normalize(it.sortArtist ?: nameForSorting(it.artist)) })
+    .sortedWith(compareBy<Song, String>(NaturalOrder) { normalize(it.sortTitle ?: it.title) }.thenBy(NaturalOrder) { normalize(it.sortArtist ?: it.artist) })
     .mapNotNull { song ->
         song.backingChart?.let { chart -> chartSongOf(fileName = song.fileName, title = song.title, artist = song.artist, chart = chart) }
     }

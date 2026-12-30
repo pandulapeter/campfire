@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 internal class SortNameFieldsTest {
 
@@ -41,14 +40,5 @@ internal class SortNameFieldsTest {
             val saved = with(songMetadataSaver) { SaverScope { true }.save(draft) }
             assertEquals(draft, songMetadataSaver.restore(saved!!))
         }
-    }
-
-    @Test
-    fun `an empty sort name stands for the name past its article and for the first artist’s alone`() {
-        assertEquals("Boxer", fields.automaticFor(Field.SORT_TITLE, fields.draft))
-        assertEquals("Paul Simon", fields.automaticFor(Field.SORT_ARTIST, fields.draft))
-        assertEquals("Beatles", fields.automaticFor(Field.SORT_ARTIST, fields.draft + (Field.ARTIST to "The Beatles")))
-        assertNull(fields.automaticFor(Field.SORT_TITLE, fields.draft + (Field.TITLE to " ")))
-        assertNull(fields.automaticFor(Field.TITLE, fields.draft))
     }
 }

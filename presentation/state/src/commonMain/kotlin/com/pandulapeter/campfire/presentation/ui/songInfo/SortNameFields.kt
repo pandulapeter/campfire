@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.songInfo
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.domain.api.songs.isRenamed
-import com.pandulapeter.campfire.domain.api.text.nameForSorting
 
 /**
  * The names a song is sorted by, in the Edit song details form. They follow the title and the artist typed over them: a
@@ -32,13 +31,6 @@ internal class SortNameFields(private val offered: Map<Field, String>, private v
         if (isRenamed(offered[Field.TITLE].named(), draft[Field.TITLE].named())) put(Field.SORT_TITLE, "")
         if (isRenamed(filedArtist.named(), artistOf(draft).named())) put(Field.SORT_ARTIST, "")
     }
-
-    /** What the song is sorted by while [field] is empty; null for any field but the sort names, and for a name not there. */
-    fun automaticFor(field: Field, draft: Map<Field, String>): String? = when (field) {
-        Field.SORT_TITLE -> draft[Field.TITLE]
-        Field.SORT_ARTIST -> artistOf(draft)
-        else -> null
-    }.named()?.let(::nameForSorting)
 
     private fun artistOf(draft: Map<Field, String>) = draft[Field.ARTIST].let { if (it.named() == offered[Field.ARTIST].named()) filedArtist else it }
 

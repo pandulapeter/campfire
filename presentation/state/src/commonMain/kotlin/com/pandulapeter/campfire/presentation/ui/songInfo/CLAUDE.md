@@ -41,8 +41,8 @@ the song's details in place: the song starts on a phone's first screen and every
   colon), at most `99:59:59`; a duration it cannot read is left alone on Save. Opens unfocused. **Writes only the fields
   changed**, so a field synced in meanwhile survives. A blank field removes the directive. A new title or artist is not
   a rename.
-- **The two sort names are never prefilled**: what an empty one stands for is its placeholder, so no automatic value gets
-  written into a file. An untouched one shows empty once the draft's name is another name, as Save drops it.
+- **The two sort names are never prefilled**, nor hinted at: an artist whose field is empty may still be sorted by the name
+  another of their songs gives. An untouched one shows empty once the draft's name is another name, as Save drops it.
 - **A backing's length is never a field's value**: the form's Duration stays empty for a song writing none; the sheet
   shows the length under its own label, "Duration (backing)", so nobody takes it for the file's.
 - Links: a draft written once on Save. Rows are keyed by an id of the dialog's own, so a moved row slides rather than

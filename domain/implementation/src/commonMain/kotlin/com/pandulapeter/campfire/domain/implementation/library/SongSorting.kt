@@ -13,44 +13,33 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
-import com.pandulapeter.campfire.domain.api.text.nameForSorting
-import com.pandulapeter.campfire.domain.api.text.titleForSorting
 
 /**
  * The whole library in the order [sortingMode] asks for. The keys are computed once per song, since the selector of a
  * comparator runs on every comparison.
  */
 internal fun List<Song>.sortedFor(sortingMode: SortingMode, normalize: (String) -> String): SortMemo {
-    val writtenSortNames = artistSortNames(normalize) { it.sortArtist }
-    val automaticSortNames = artistSortNames(normalize) { nameForSorting(it.filedArtist) }
+    // One artist is one section of the list, so a sort name any of their songs gives them is the one they all sort by;
+    // of several, the first in the alphabet, whatever order the library is read in. The songs that name no artist are no
+    // artist's, so one of them names a sort name for nobody.
+    val artistSortNames = mutableMapOf<String, String>()
+    forEach { song ->
+        val sortName = song.sortArtist?.let(normalize)?.takeIf { it.isNotEmpty() } ?: return@forEach
+        val artist = normalize(song.filedArtist).takeIf { it.isNotEmpty() } ?: return@forEach
+        artistSortNames[artist] = artistSortNames[artist]?.let { minOf(it, sortName, NaturalOrder) } ?: sortName
+    }
     val sortable = map { song ->
         val artist = normalize(song.filedArtist)
         SortableSong(
             song = song,
             sortingMode = sortingMode,
             artist = artist,
-            artistSortName = writtenSortNames[artist] ?: automaticSortNames[artist] ?: artist,
-            title = normalize(song.titleForSorting),
+            artistSortName = artistSortNames[artist] ?: artist,
+            title = normalize(song.sortTitle ?: song.title),
         )
     }
         .sortedWith(SortableSong.ORDER)
     return SortMemo(input = this, sortingMode = sortingMode, songs = sortable.map { it.song }, byFileName = sortable.associateBy { it.song.fileName })
-}
-
-/**
- * What each artist, by their normalized name, is sorted by among the names [nameOf] gives their songs. One artist is one
- * section of the list, so a name any of their songs has is the one they all sort by; of several, the first in the
- * alphabet, whatever order the library is read in. The songs that name no artist are no artist's, so one of them names a
- * sort name for nobody.
- */
-private fun List<Song>.artistSortNames(normalize: (String) -> String, nameOf: (Song) -> String?): Map<String, String> {
-    val sortNames = mutableMapOf<String, String>()
-    forEach { song ->
-        val sortName = nameOf(song)?.let(normalize)?.takeIf { it.isNotEmpty() } ?: return@forEach
-        val artist = normalize(song.filedArtist).takeIf { it.isNotEmpty() } ?: return@forEach
-        sortNames[artist] = sortNames[artist]?.let { minOf(it, sortName, NaturalOrder) } ?: sortName
-    }
-    return sortNames
 }
 
 /**
@@ -89,7 +78,7 @@ internal fun List<SortableSong>.cutIntoSections(sortingMode: SortingMode): List<
 /**
  * @param artist Normalized, like the others.
  * @param artistSortName What [artist] is sorted by, the same for every song of theirs.
- * @param title What the song is sorted by, see [titleForSorting].
+ * @param title What the song is sorted by, its sort title where it names one.
  */
 internal class SortableSong(
     val song: Song,

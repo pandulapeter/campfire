@@ -90,7 +90,6 @@ fun SongMetadataDialog(
             modifier = if (field == dialog.focusedField) modifier.focusRequester(focusRequester) else modifier,
             field = field,
             value = (values[field] ?: offeredNow[field]).orEmpty(),
-            placeholder = sortNames.automaticFor(field, values),
             onValueChange = { value -> values = values + (field to value) },
             isLast = field == SONG_METADATA_FIELDS.last(),
             isOpenedOn = field == dialog.focusedField,

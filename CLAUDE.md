@@ -152,8 +152,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   the sheet's Move to song file writes them into the file (the chords moved, never a header `{transpose}`): `ui/playing`.
 - Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in
   bulk: `ui/screens/songs`.
-- A song's title and artist are sorted past a leading "The", and past no other article, unless the song says what they are
-  sorted by; nothing is written for it, and setlists and styles are sorted as named: `domain/implementation`.
+- A song's title and artist are sorted as written, past no article of any language (the owner's), unless the song says
+  what they are sorted by (`{sorttitle}`, `{sortartist}`): `domain/implementation`.
 - A song is named by its own header; renames happen only when asked or when lossless: `domain/implementation`.
 - A deleted song or setlist can be restored for 30 days, on the device that deleted it alone, and is gone for everything
   else at once; Delete library is permanent: `domain/implementation`, `data/repository/implementation`.

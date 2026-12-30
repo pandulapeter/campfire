@@ -511,8 +511,7 @@ class GetScreenDataUseCaseImplTest {
         preferences.value = DataState.Idle(TEST_PREFERENCES.copy(sortingMode = SortingMode.BY_ARTIST))
         val byArtist = latest.first { it?.data?.sortingMode == SortingMode.BY_ARTIST }?.data
         assertEquals(byArtist?.songs, byArtist?.sortedSongs)
-        // The other two are by The Beatles, sorted under B.
-        assertEquals(listOf("Hey Jude", "Yesterday", "¿Quién será?", "1999"), byArtist?.sortedSongs?.map { it.title })
+        assertEquals(listOf("¿Quién será?", "1999", "Hey Jude", "Yesterday"), byArtist?.sortedSongs?.map { it.title })
     }
 
     @Test

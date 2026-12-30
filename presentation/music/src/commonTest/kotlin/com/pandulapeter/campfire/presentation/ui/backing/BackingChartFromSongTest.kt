@@ -61,8 +61,8 @@ class BackingChartFromSongTest {
     }
 
     @Test
-    fun `the songs offered are sorted past The and by the title a song is to be sorted by`() {
-        val songs = listOf(song("a.cho", "Four", chart), song("b.cho", "The End", chart), song("c.cho", "The Boxer", chart).copy(sortTitle = "Zed"))
+    fun `the songs offered are sorted by the names their songs say they are sorted by`() {
+        val songs = listOf(song("a.cho", "Four", chart), song("b.cho", "The End", chart).copy(sortTitle = "End, The"), song("c.cho", "The Boxer", chart))
         assertEquals(listOf("The End", "Four", "The Boxer"), chartSongsOf(songs, String::lowercase).map { it.title })
     }
 
