@@ -159,7 +159,7 @@ internal class FollowedSongFlowTest {
 
     /** Waited for after [follow] too, whose preview only gives way to the song once the lists hold it. */
     private fun AppTestScope.awaitFollowedSongOnTop() = waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-        (viewModel.navigator.backStack.last() as? CampfireDestination.SongDetails)?.songFileNames?.singleOrNull()?.let(FollowedName::isFollowed) == true
+        (viewModel.navigator.backStack.lastOrNull() as? CampfireDestination.SongDetails)?.songFileNames?.singleOrNull()?.let(FollowedName::isFollowed) == true
     }
 
     private fun AppTestScope.follow() {

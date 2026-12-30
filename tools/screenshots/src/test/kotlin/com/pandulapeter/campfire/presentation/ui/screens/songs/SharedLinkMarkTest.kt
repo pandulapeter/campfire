@@ -50,7 +50,7 @@ internal class SharedLinkMarkTest {
     ) {
         val markedTitle = hasText(string(Res.string.shared_link_mark)) and hasText(RISING_SUN_TITLE)
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
-        waitUntil { viewModel.navigator.backStack.last() is CampfireDestination.SongDetails }
+        waitUntil { viewModel.navigator.backStack.lastOrNull() is CampfireDestination.SongDetails }
         waitForIdle()
         onNode(markedTitle).assertDoesNotExist()
         pressBack()

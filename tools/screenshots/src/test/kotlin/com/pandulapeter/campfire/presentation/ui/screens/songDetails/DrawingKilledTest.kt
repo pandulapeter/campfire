@@ -113,7 +113,7 @@ internal class DrawingKilledTest {
     /** Leaves the song for the songs screen as a launcher shortcut does, until its text is let go of. */
     private fun AppTestScope.openLink() {
         runOnIdle { viewModel.openAppLink(link = AppLinks.of("songs"), clipboard = { error("No link here pastes.") }, renamedSetlists = { emptyMap() }) }
-        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.last() == CampfireDestination.Songs && viewModel.songTextStore.songTexts.value.isEmpty() }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.lastOrNull() == CampfireDestination.Songs && viewModel.songTextStore.songTexts.value.isEmpty() }
         waitForIdle()
     }
 
