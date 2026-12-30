@@ -77,11 +77,12 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 - **Not reported yet**: on a Mac, Ctrl+K in a text field with the caret after trailing spaces closes the app
   (`IllegalArgumentException`, "Expected lengthBeforeCursor and lengthAfterCursor to be non-negative"). Only a field that
   holds its text as a value does it, one with a `TextFieldState` does not.
-- **Not reported yet**: a composable that returns early from what an inline call is made on crashes (`Start/end imbalance`)
-  where that call's lambda is composable, as in `ifEmpty { return }.map { stringResource(it.label) }`. The one entry here
-  that is worked around, on the owner's word: it closed the app on opening the keyboard shortcuts with Songs, Setlists,
-  Chords, and Scales switched off. Once the fix is in, remove the workaround: `ShortcutRowItem`
-  (`KeyboardShortcutsSheet.kt`) goes back to that form, which `AppKeyboardShortcutsTest` holds.
+- **Submitted, no target** ([Google 601553069]): a composable that returns early from what an inline call is made on
+  crashes (`Start/end imbalance`) where that call's lambda is composable, as in
+  `ifEmpty { return }.map { stringResource(it.label) }`. The one entry here that is worked around, on the owner's word: it
+  closed the app on opening the keyboard shortcuts with Songs, Setlists, Chords, and Scales switched off. Once the fix is
+  in, remove the workaround: `ShortcutRowItem` (`KeyboardShortcutsSheet.kt`) goes back to that form, which
+  `AppKeyboardShortcutsTest` holds.
 - **Assigned, no target** ([Google 600040408]): the date calendar's two-digit days lose their second digit at the largest
   text size.
 
@@ -104,3 +105,4 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 [CMP-11358]: https://youtrack.jetbrains.com/issue/CMP-11358
 [CMP-11359]: https://youtrack.jetbrains.com/issue/CMP-11359
 [Google 600040408]: https://issuetracker.google.com/issues/600040408
+[Google 601553069]: https://issuetracker.google.com/issues/601553069
