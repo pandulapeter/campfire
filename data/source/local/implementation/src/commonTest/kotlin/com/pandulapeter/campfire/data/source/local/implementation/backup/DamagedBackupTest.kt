@@ -47,7 +47,7 @@ internal class DamagedBackupTest {
     @Test
     fun `a SongbookPro backup cut off or damaged anywhere is read or refused`() = assertReadsDamaged(
         text = "1.0\r\n" + """{"songs": [{"Id": 1, "name": "O\"ne\\\\", "key": "5", "_folders": "[1]", "content": "{c: Verse}\nLa[D] la\n"}], "sets": [{"details": {"Id": 1, "name": "Set", "date": "2024-01-02"}, "contents": [{"SongId": 1, "Order": 0}]}], "folders": [{"Id": 1, "Name": "F"}]}""",
-        readers = mapOf("SongbookPro" to { SongbookProBackup.read(listOf(ImportedFile(name = "dataFile.txt", bytes = it.encodeToByteArray()))) }),
+        readers = mapOf("SongbookPro" to { runNow { SongbookProBackup.read(listOf(ImportedFile(name = "dataFile.txt", bytes = it.encodeToByteArray()))) } }),
     )
 
     @Test

@@ -26,7 +26,7 @@ import kotlinx.datetime.TimeZone
 internal object OnSongArchive {
 
     /** The songs of the set [bytes] hold, then its setlist, within [maxSize] of text, or null where they are no such set. An item without its song is reported. */
-    fun files(bytes: ByteArray, maxSize: Long, timeZone: TimeZone): List<ImportedFile>? {
+    suspend fun files(bytes: ByteArray, maxSize: Long, timeZone: TimeZone): List<ImportedFile>? {
         val songless: List<ImportedFile>
         val library = try {
             val set = KeyedArchive.read(bytes)?.root?.takeIf { it.className == "SongSet" } ?: return null

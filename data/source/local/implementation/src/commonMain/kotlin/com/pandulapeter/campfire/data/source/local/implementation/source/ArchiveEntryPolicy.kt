@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenLyr
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSong
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSet
 import com.pandulapeter.campfire.data.source.local.implementation.backup.SongbookProBackup
+import kotlinx.coroutines.yield
 import kotlinx.datetime.TimeZone
 
 /**
@@ -103,7 +104,7 @@ internal object ArchiveEntryPolicy {
      * document too large for the import: a backup whose library cannot be read is still one file left out, rather
      * than a song of its raw document and a list of names the user never saw. Null where [entries] are no backup.
      */
-    fun backupOf(entries: List<ImportedFile>, unread: List<UnreadZipEntry>): List<ImportedFile>? =
+    suspend fun backupOf(entries: List<ImportedFile>, unread: List<UnreadZipEntry>): List<ImportedFile>? =
         when (val backup = SongbookProBackup.read(entries + unread.map { ImportedFile.unread(it.name.fileName) })) {
             is SongbookProBackup.Result.Library -> backup.files
             SongbookProBackup.Result.Unreadable -> listOf(
@@ -168,9 +169,11 @@ internal object ArchiveEntryPolicy {
      * ([OnSongArchive]), and an OpenLyrics song is told from OpenSong's by its namespace. Tried after SongbookPro's backup, whose document is read by a reader
      * of its own. A song is handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
      * titled by where it names no title itself, and which the import counts as a song where it decides whether an
-     * archive known only by its bytes held anything to import. A song too long to convert leaves the document unread.
+     * archive known only by its bytes held anything to import. A song too long to convert leaves the document unread. Each
+     * file gives way first, for the reason a library's song does (`translated`).
      */
     suspend fun foreignSongs(file: ImportedFile): List<ImportedFile>? = try {
+        yield()
         songsOf(file)
     } catch (_: ChordSheetTooLargeException) {
         listOf(ImportedFile.unread(file.name, ImportedFile.UnreadReason.TOO_LARGE))

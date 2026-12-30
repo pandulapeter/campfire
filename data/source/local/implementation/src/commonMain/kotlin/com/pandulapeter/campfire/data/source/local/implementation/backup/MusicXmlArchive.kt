@@ -30,7 +30,7 @@ internal object MusicXmlArchive {
      * has a container too. A score naming no title is titled by [archiveName] (the archive's own name without its extension), or
      * among several by its entry's.
      */
-    fun read(entryNames: List<String>, files: List<ImportedFile>, archiveName: String?): List<ImportedFile>? {
+    suspend fun read(entryNames: List<String>, files: List<ImportedFile>, archiveName: String?): List<ImportedFile>? {
         val byName = entryNames.mapIndexed { index, name -> pathOf(name) to files[index] }.toMap()
         val container = byName[CONTAINER]?.let(::parsed) ?: return null
         val roots = container.child("rootfiles")?.children.orEmpty().filter { it.localName == "rootfile" }

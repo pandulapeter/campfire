@@ -32,7 +32,7 @@ internal object OpenSongArchive {
      * [files] (read from the entries called [entryNames], in the same order) with every OpenSong set a setlist and every
      * OpenSong song a `.cho`, or null where the archive holds no set, whose songs are then imported one by one as ever.
      */
-    fun read(entryNames: List<String>, files: List<ImportedFile>): Translated? {
+    suspend fun read(entryNames: List<String>, files: List<ImportedFile>): Translated? {
         // Only the head of a file is decoded to tell what it is: most archives hold no set, and their texts are decoded
         // whole once more by whatever reads them next.
         val heads = files.map { file -> if (file.isOpenSongCandidate) file.bytes.copyOf(minOf(file.bytes.size, OpenSongSet.HEAD_LENGTH)).decodeLibraryText() else null }
@@ -54,16 +54,18 @@ internal object OpenSongArchive {
             ArchiveSong(
                 folders = folders.map(LibraryFiles::identityKey),
                 name = name,
-                title = TITLE.find(file.bytes.decodeToString())?.groupValues?.get(1)?.trim(),
+                titleKey = TITLE.find(file.bytes.decodeToString())?.groupValues?.get(1)?.trim()?.let(LibraryFiles::identityKey),
                 batchName = file.name,
             )
         }
+        val songsByName = songs.groupBy { LibraryFiles.identityKey(it.name) }
+        val songsByTitle = songs.groupBy { it.titleKey }
         val leftOut = mutableListOf<ImportedFile>()
         setIndices.forEach { index ->
             val set = OpenSongSet.read(files[index].bytes.decodeLibraryText()) ?: return@forEach
             val taken = mutableSetOf<ArchiveSong>()
             val setFiles = OpenSongSet.files(set = set, fallbackTitle = OpenSongSet.fallbackTitleOf(files[index]), usedNames = usedNames) { item ->
-                songs.matching(item, taken)?.also { taken += it }?.batchName
+                matching(item, taken, songsByName, songsByTitle)?.also { taken += it }?.batchName
             }
             translated[index] = setFiles.first()
             leftOut += setFiles.drop(1)
@@ -72,14 +74,19 @@ internal object OpenSongArchive {
     }
 
     /** The song [item] names, see the class. */
-    private fun List<ArchiveSong>.matching(item: OpenSongSet.Item, taken: Set<ArchiveSong>): ArchiveSong? {
+    private fun matching(
+        item: OpenSongSet.Item,
+        taken: Set<ArchiveSong>,
+        songsByName: Map<String, List<ArchiveSong>>,
+        songsByTitle: Map<String?, List<ArchiveSong>>,
+    ): ArchiveSong? {
         val itemFolders = item.folders.map(LibraryFiles::identityKey)
         val itemName = LibraryFiles.identityKey(item.name)
         fun List<ArchiveSong>.best() = sortedWith(compareBy<ArchiveSong>({ it in taken }, { it.name != item.name })).firstOrNull()
-        val named = filter { LibraryFiles.identityKey(it.name) == itemName }
+        val named = songsByName[itemName].orEmpty()
         return named.filter { it.isIn(itemFolders) }.best()
             ?: named.best()
-            ?: filter { song -> song.title?.let(LibraryFiles::identityKey) == itemName }.best()
+            ?: songsByTitle[itemName].orEmpty().best()
     }
 
     /** Whether this song is in the folder [itemFolders] names, reading either path from its innermost folder. */
@@ -99,7 +106,7 @@ internal object OpenSongArchive {
             isPlainTextByContent || (LibraryFiles.FOREIGN_SETLIST_EXTENSIONS + XML_EXTENSION).any { name.endsWith(it, ignoreCase = true) }
             )
 
-    private class ArchiveSong(val folders: List<String>, val name: String, val title: String?, val batchName: String)
+    private class ArchiveSong(val folders: List<String>, val name: String, val titleKey: String?, val batchName: String)
 
     private const val BUNDLED_SONG_EXTENSION = ".ost"
     private const val BUNDLED_FOLDER_SEPARATOR = "__"

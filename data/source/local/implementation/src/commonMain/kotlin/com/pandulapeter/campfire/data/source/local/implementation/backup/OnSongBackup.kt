@@ -52,7 +52,7 @@ internal class OnSongBackup(private val library: OnSongDatabase, entryNames: Lis
     val entriesToRead: Set<String> get() = entryBySong.values.toSet()
 
     /** The library's files, [entries] being those of [entriesToRead] that were read and [tooLarge] those left out for their size. */
-    fun files(entries: Map<String, ByteArray>, tooLarge: Set<String>): List<ImportedFile> {
+    suspend fun files(entries: Map<String, ByteArray>, tooLarge: Set<String>): List<ImportedFile> {
         val usedNames = BatchNames()
         val songsById = mutableMapOf<String, SongFile>()
         val songs = library.songs.map { song ->

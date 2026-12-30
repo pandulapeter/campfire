@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -21,7 +22,7 @@ import kotlin.test.assertIs
 internal class SongbookProBackupTest {
 
     @Test
-    fun `songs get a header from what SongbookPro keeps beside their text`() {
+    fun `songs get a header from what SongbookPro keeps beside their text`() = runTest {
         val files = read(
             """{"Id": 1, "name": "Amazing Grace", "author": "John Newton", "Capo": "2", "key": "5", "TempoInt": "72",
             "timeSig": "3/4", "Duration": "217", "Copyright": "Public Domain", "Url": "https://example.com/grace", "Deleted": "False",
@@ -51,7 +52,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `chords and the key SongbookPro keeps as they sound under a capo are written as the shapes the capo raises`() {
+    fun `chords and the key SongbookPro keeps as they sound under a capo are written as the shapes the capo raises`() = runTest {
         val files = read(
             """{"Id": 1, "name": "One", "key": 15, "Capo": 2, "content": "{sov}\n[Am]La [F]la [C/E]la\n{eov}\n{sot}\ne|--3--|\n{eot}"}""",
             """{"Id": 2, "name": "Two", "key": 15, "Capo": 2, "content": "{capo: 2}\n[Am]La"}""",
@@ -62,7 +63,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `minor keys numbered after the major ones are written as the relative minor of their major key`() {
+    fun `minor keys numbered after the major ones are written as the relative minor of their major key`() = runTest {
         val files = read(
             """{"Id": 1, "name": "One", "key": 12, "content": "[F#m]La"}""",
             """{"Id": 2, "name": "Two", "key": "15", "content": "[Am]La"}""",
@@ -74,7 +75,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `header values are flattened onto one line without braces`() {
+    fun `header values are flattened onto one line without braces`() = runTest {
         val files = read(
             """{"Id": 1, "name": "Song", "author": "A\nB", "Copyright": "Line1\r\nLine2", "Url": "https://x.com/a b",
             "_folders": "[1]", "_tags": ["x}"], "content": "La"}""",
@@ -102,7 +103,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `only a time signature the app reads is written`() {
+    fun `only a time signature the app reads is written`() = runTest {
         val files = read(
             """{"Id": 1, "name": "A", "timeSig": "4/0", "content": "a"}""",
             """{"Id": 2, "name": "B", "timeSig": "17/8", "content": "b"}""",
@@ -118,14 +119,14 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `what the text declares itself is not declared again`() {
+    fun `what the text declares itself is not declared again`() = runTest {
         val files = read("""{"Id": 1, "name": "Title", "key": 3, "Capo": 0, "TempoInt": 0, "content": "{t: Own title}\n{key: Am}\n[Am]La"}""")
 
         assertEquals("{t: Own title}\n{key: Am}\n[Am]La\n", files.single().bytes.decodeToString())
     }
 
     @Test
-    fun `deleted songs are left out and songs without text reported and repeated titles numbered`() {
+    fun `deleted songs are left out and songs without text reported and repeated titles numbered`() = runTest {
         val files = read(
             """{"Id": 1, "name": "Song", "content": "a"}""",
             """{"Id": 2, "name": "Song", "content": "b"}""",
@@ -139,7 +140,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `sets become setlists of the songs in order with the capo where it differs`() {
+    fun `sets become setlists of the songs in order with the capo where it differs`() = runTest {
         val files = read(
             """{"Id": 1, "name": "First", "Capo": 2, "content": "a"}""",
             """{"Id": 2, "name": "Second", "Capo": 0, "content": "b"}""",
@@ -165,7 +166,7 @@ internal class SongbookProBackupTest {
      * open shows Am itself, so they go up two.
      */
     @Test
-    fun `a song a set plays at another capo keeps sounding in its key with the shapes of that capo`() {
+    fun `a song a set plays at another capo keeps sounding in its key with the shapes of that capo`() = runTest {
         val files = read(
             """{"Id": 1, "name": "Lower", "key": 15, "Capo": 2, "content": "[Am]La"}""",
             """{"Id": 2, "name": "Open", "key": 15, "Capo": 2, "content": "[Am]La"}""",
@@ -190,7 +191,7 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `a set without a name or a date is titled by its number`() {
+    fun `a set without a name or a date is titled by its number`() = runTest {
         val files = read(
             sets = """[
                 {"details": {"Id": 7, "name": "", "Deleted": 0}, "contents": []},
@@ -202,27 +203,27 @@ internal class SongbookProBackupTest {
     }
 
     @Test
-    fun `an archive without SongbookPro document is not a SongbookPro library`() {
+    fun `an archive without SongbookPro document is not a SongbookPro library`() = runTest {
         assertIs<SongbookProBackup.Result.NotABackup>(SongbookProBackup.read(listOf(ImportedFile("song.cho", "{title: A}".encodeToByteArray()))))
         assertIs<SongbookProBackup.Result.NotABackup>(SongbookProBackup.read(listOf(dataFile("Just some notes"))))
     }
 
     @Test
-    fun `a document that cannot be read is unreadable where SongbookPro bookkeeping or version line says it is a backup`() {
+    fun `a document that cannot be read is unreadable where SongbookPro bookkeeping or version line says it is a backup`() = runTest {
         assertIs<SongbookProBackup.Result.Unreadable>(SongbookProBackup.read(listOf(dataFile("{\"library\": {}}"), ImportedFile.unread("dataFile.hash"))))
         assertIs<SongbookProBackup.Result.NotABackup>(SongbookProBackup.read(listOf(dataFile("{\"library\": {}}"))))
         assertIs<SongbookProBackup.Result.Unreadable>(SongbookProBackup.read(listOf(dataFile("2.0\n{\"library\": {}}"))))
     }
 
     @Test
-    fun `a data file past the token budget is unreadable rather than parsed`() {
+    fun `a data file past the token budget is unreadable rather than parsed`() = runTest {
         val text = "1.0\n{\"songs\": [" + List(600_001) { "0" }.joinToString(",") + "]}"
 
         assertIs<SongbookProBackup.Result.Unreadable>(SongbookProBackup.read(listOf(dataFile(text))))
     }
 
     @Test
-    fun `a document named in another case or starting with a blank line is still the library`() {
+    fun `a document named in another case or starting with a blank line is still the library`() = runTest {
         val library = ImportedFile(name = "DataFile.txt", bytes = "\n1.0\n{\"songs\": [{\"Id\": 1, \"name\": \"A\", \"content\": \"La\"}]}".encodeToByteArray())
 
         val files = assertIs<SongbookProBackup.Result.Library>(SongbookProBackup.read(listOf(library))).files
@@ -232,7 +233,7 @@ internal class SongbookProBackupTest {
 
     private fun dataFile(text: String) = ImportedFile(name = SongbookProBackup.DATA_FILE_NAME, bytes = text.encodeToByteArray())
 
-    private fun read(vararg songs: String, folders: String = "[]", sets: String = "[]") = assertIs<SongbookProBackup.Result.Library>(
+    private suspend fun read(vararg songs: String, folders: String = "[]", sets: String = "[]") = assertIs<SongbookProBackup.Result.Library>(
         SongbookProBackup.read(listOf(dataFile("1.0\n{\"songs\": [${songs.joinToString()}], \"sets\": $sets, \"folders\": $folders}"))),
     ).files
 }

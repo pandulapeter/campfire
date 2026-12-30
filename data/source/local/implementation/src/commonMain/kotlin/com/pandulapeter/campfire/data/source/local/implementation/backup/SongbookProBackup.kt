@@ -73,7 +73,7 @@ internal object SongbookProBackup {
      * user's own archive that happens to hold a `dataFile.txt`: without it, or the version line SongbookPro starts its
      * document with, a document that cannot be read is an ordinary file.
      */
-    fun read(entries: List<ImportedFile>): Result {
+    suspend fun read(entries: List<ImportedFile>): Result {
         val data = entries.singleOrNull { it.name.equals(DATA_FILE_NAME, ignoreCase = true) } ?: return Result.NotABackup
         val text = data.bytes.decodeLibraryText()
         val library = parse(text)
@@ -85,7 +85,7 @@ internal object SongbookProBackup {
         return Result.Library(files(library = library, songs = songs))
     }
 
-    private fun files(library: JsonObject, songs: JsonArray): List<ImportedFile> {
+    private suspend fun files(library: JsonObject, songs: JsonArray): List<ImportedFile> {
         val folderNames = library.array("folders").orEmpty().mapNotNull { element ->
             val folder = element as? JsonObject ?: return@mapNotNull null
             if (folder.isDeleted) return@mapNotNull null

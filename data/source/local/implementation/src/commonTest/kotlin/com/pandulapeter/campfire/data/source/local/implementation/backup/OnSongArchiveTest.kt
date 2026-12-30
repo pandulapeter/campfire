@@ -24,7 +24,7 @@ import kotlinx.datetime.TimeZone
 class OnSongArchiveTest {
 
     @Test
-    fun `a set shared from OnSong is its songs and its setlist in the order it plays them`() {
+    fun `a set shared from OnSong is its songs and its setlist in the order it plays them`() = runTest {
         val files = read(set(listOf(item(1, song("b", "Hill Song", "[D]Up the [A]hill", key = "D")), item(0, song("a", "Tűzfény", "[G]Down by the [D]river", key = "G", tempo = 96)))))
 
         assertEquals(listOf("Hill Song.cho", "Tűzfény.cho", "Evening.setlist.json"), files.map { it.name })
@@ -36,7 +36,7 @@ class OnSongArchiveTest {
     }
 
     @Test
-    fun `a song moved to another key is transposed in the setlist and one there twice is one song`() {
+    fun `a song moved to another key is transposed in the setlist and one there twice is one song`() = runTest {
         val moved = song("a", "Riverlight", "[G]Down by the [D]river", key = "G") + ("transposedKey" to "A")
         val files = read(set(listOf(item(0, moved), item(1, moved))))
 
@@ -45,7 +45,7 @@ class OnSongArchiveTest {
     }
 
     @Test
-    fun `a song too long to convert and an item without its song are reported beside the rest of the set`() {
+    fun `a song too long to convert and an item without its song are reported beside the rest of the set`() = runTest {
         val long = song("b", "Long", "G   C\nwe gather here\n".repeat(150_000), key = "G")
         val files = read(set(listOf(item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G")), item(1, long), mapOf("\$class" to "SongSetItem", "orderIndex" to 2))))
 
@@ -70,14 +70,14 @@ class OnSongArchiveTest {
     }
 
     @Test
-    fun `a text that names itself is none`() {
+    fun `a text that names itself is none`() = runTest {
         val song = song("a", "Riverlight", "[G]Down by the [D]river", key = "G") + ("byline" to mapOf("\$class" to "NSMutableString", "NS.string" to Itself))
 
         assertTrue("artist" !in read(set(listOf(item(0, song)))).first().text)
     }
 
     @Test
-    fun `an archive naming the same long notes or text from thousands of entries is refused`() {
+    fun `an archive naming the same long notes or text from thousands of entries is refused`() = runTest {
         val notes = Dictionary(List(4_000) { "note $it" to true }.toMap())
         val item = item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G")) + ("notes" to notes)
         assertNull(OnSongArchive.files(set(List(4_000) { item }), ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC))
@@ -89,14 +89,14 @@ class OnSongArchiveTest {
     }
 
     @Test
-    fun `a song a set plays again and again is read once and played every time`() {
+    fun `a song a set plays again and again is read once and played every time`() = runTest {
         val item = item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G"))
 
         assertEquals(500, Regex("Riverlight.cho").findAll(read(set(List(500) { item })).last().text).count())
     }
 
     @Test
-    fun `a damaged archive is read or refused but never fails`() {
+    fun `a damaged archive is read or refused but never fails`() = runTest {
         val bytes = set(List(3) { item(it, song("$it", "Song $it", "[G]Down by the [D]river", key = "G")) })
         val random = Random(7)
 
@@ -107,7 +107,7 @@ class OnSongArchiveTest {
         }
     }
 
-    private fun read(bytes: ByteArray) = OnSongArchive.files(bytes, ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC)!!
+    private suspend fun read(bytes: ByteArray) = OnSongArchive.files(bytes, ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC)!!
 
     private val ImportedFile.text get() = bytes.decodeToString()
 
