@@ -64,7 +64,7 @@ internal fun VisualOtherContent(
         if (onType == null || source != null) {
             Modifier
         } else {
-            Modifier.typedLineBackdrop(isTypedInto = false).clickable(onClickLabel = stringResource(Res.string.visual_edit_source), onClick = onType)
+            Modifier.typedLineBackdrop(isEdited = false).clickable(onClickLabel = stringResource(Res.string.visual_edit_source), onClick = onType)
         },
     ),
 ) {

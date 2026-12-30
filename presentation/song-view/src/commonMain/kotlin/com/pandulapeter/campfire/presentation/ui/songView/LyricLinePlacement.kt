@@ -42,13 +42,16 @@ internal class LyricLinePlacement {
     val isInline get() = inline != null
 
     /** The index among the line's chords of the one drawn at [point], or null for none. */
-    fun chordAt(point: Offset, slop: Float): Int? {
-        val rows = if (isInline) inlineChordRows() else chordBounds.map(::listOf)
-        return rows.indexOfFirst { chord -> chord.any { it.inflate(slop).contains(point) } }.takeIf { it >= 0 }
-    }
+    fun chordAt(point: Offset, slop: Float): Int? =
+        chordRows().indexOfFirst { chord -> chord.any { it.inflate(slop).contains(point) } }.takeIf { it >= 0 }
 
     /** Where the chord [chord] is drawn, on its first row where it is an annotation broken over several, or null before the line is. */
     fun boundsOf(chord: Int): Rect? = chordBounds.getOrNull(chord)
+
+    /** Where the chord [chord] is drawn, a box for each row it stands on, or none before the line is. */
+    fun rowsOf(chord: Int): List<Rect> = chordRows().getOrNull(chord).orEmpty()
+
+    private fun chordRows() = if (isInline) inlineChordRows() else chordBounds.map(::listOf)
 
     /**
      * The place in the line's own text nearest [point] (an offset into its words), where a chord set there would hang
