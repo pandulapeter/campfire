@@ -17,11 +17,13 @@ import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
+import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.SessionRequest
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStates
 import com.pandulapeter.campfire.metronome.api.pauseFromSession
 import com.pandulapeter.campfire.metronome.api.playFromSession
 import com.pandulapeter.campfire.metronome.api.stopFromSession
@@ -31,21 +33,21 @@ import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class SongBackingPlaybackTest {
 
@@ -494,11 +496,12 @@ class SongBackingPlaybackTest {
     fun `a backing playing where its screen keeps a pause says so for a stop of the engine to be waited on`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, verse)
+        metronome.beats.emit(beat(bar = 0))
         assertEquals(HeldPauseState.NONE, pauseState, "The editor's backing keeps no pause.")
         songBacking.stop("song.cho")
         songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
-        assertEquals(HeldPauseState.KEPT, pauseState)
         metronome.beats.emit(beat(bar = 3))
+        assertEquals(HeldPauseState.KEPT, pauseState)
         metronome.stop()
         assertEquals(HeldPauseState.NONE, pauseState, "A stop that pauses nothing leaves it waited on.")
     }
@@ -513,11 +516,38 @@ class SongBackingPlaybackTest {
         songBacking.pause("song.cho")
         // The resume arranges its loop for as long as it takes, the engine still stopped all the while.
         songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
-        assertEquals(HeldPauseState.RESUMING, pauseState, "A resume still arranging leaves the session to end.")
+        assertEquals(HeldPauseState.STARTING, pauseState, "A resume still arranging leaves the session to end.")
         arranging.scheduler.runCurrent()
-        assertEquals(HeldPauseState.RESUMING, pauseState, "A resume counting in leaves the session to end.")
+        assertEquals(HeldPauseState.STARTING, pauseState, "A resume counting in leaves the session to end.")
         metronome.beats.emit(beat(bar = 3))
         assertEquals(HeldPauseState.KEPT, pauseState)
+    }
+
+    @Test
+    fun `a loop played in the place of another never ends the media session`() = runTest(UnconfinedTestDispatcher()) {
+        val arranging = StandardTestDispatcher(testScheduler)
+        val songBacking = songBacking(player(arrangingDispatcher = arranging))
+        val withTab = "$text\n$TAB"
+        val tab = ChordProTabPlayback.tabsOf(ChordProParser.parse(withTab), guitar).single()
+        val states = mutableListOf<MediaSessionState>()
+        backgroundScope.launch { mediaSessionStates(metronome.playback, metronome.pauseState).collect { states += it } }
+        states.clear()
+        songBacking.play("song.cho", withTab, playback, tabs = guitar, verse, holdsPause = true)
+        // A tab over the song, the tab over itself, and the song over the tab, each heard before the next is pressed.
+        listOf<() -> Unit>(
+            { songBacking.playTab("song.cho", withTab, playback, guitar, tab) },
+            { songBacking.playTab("song.cho", withTab, playback, guitar, tab) },
+            { songBacking.play("song.cho", withTab, playback, tabs = guitar, verse, holdsPause = true) },
+        ).forEach { press ->
+            arranging.scheduler.runCurrent()
+            metronome.beats.emit(beat(bar = 0))
+            press()
+        }
+        arranging.scheduler.runCurrent()
+        assertEquals(4, metronome.starts.size)
+        assertEquals(listOf(MediaSessionState.PLAYING), states)
+        songBacking.stop("song.cho")
+        assertEquals(MediaSessionState.ENDED, states.last())
     }
 
     @Test
@@ -569,7 +599,7 @@ class SongBackingPlaybackTest {
         metronome.beats.emit(beat(bar = 3))
         metronome.pauseFromSession()
         metronome.playFromSession()
-        assertEquals(HeldPauseState.RESUMING, pauseState)
+        assertEquals(HeldPauseState.STARTING, pauseState)
         metronome.pauseFromSession()
         assertEquals(HeldPauseState.PAUSED, pauseState)
         assertEquals(3, songBacking.paused.value?.bar)

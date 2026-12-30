@@ -16,7 +16,7 @@ public enum class HeldPauseState {
     NONE,
 
     /**
-     * A backing plays (or is starting) on a screen that keeps a pause: a stop of the engine's that pauses it is followed
+     * A backing plays on a screen that keeps a pause: a stop of the engine's that pauses it is followed
      * by [PAUSED], any other by [NONE], once the holder has seen it.
      */
     KEPT,
@@ -24,6 +24,9 @@ public enum class HeldPauseState {
     /** A pause is held, which a Play ([SessionRequest.PLAY]) plays again. */
     PAUSED,
 
-    /** A held pause is being played again, from the press until its first bar is heard, or until the start ends unheard. */
-    RESUMING,
+    /**
+     * A backing is starting, a held pause played again or a loop played in the place of another included: from the press
+     * until its first bar is heard, or until the start ends unheard.
+     */
+    STARTING,
 }

@@ -30,7 +30,7 @@ class MediaSessionStateTest {
 
     @Test
     fun `a resume is playing from the press before the engine plays it`() {
-        assertEquals(MediaSessionState.PLAYING, mediaSessionStateOf(paused, HeldPauseState.RESUMING))
+        assertEquals(MediaSessionState.PLAYING, mediaSessionStateOf(paused, HeldPauseState.STARTING))
     }
 
     @Test

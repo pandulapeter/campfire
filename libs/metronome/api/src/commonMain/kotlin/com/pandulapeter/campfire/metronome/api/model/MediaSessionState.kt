@@ -30,12 +30,12 @@ public enum class MediaSessionState {
 }
 
 /**
- * What the media session shows for the engine's [playback] and the holder's [pause]. A resume shows as playing from the
- * press, whatever its arranging takes, and a stop of a backing that keeps its pause is waited on until the holder has
+ * What the media session shows for the engine's [playback] and the holder's [pause]. A start shows as playing from the
+ * press, whatever its arranging takes and whatever it stops first, and a stop of a backing that keeps its pause is waited on until the holder has
  * seen it ([HeldPauseState.KEPT]), never on a timer.
  */
 public fun mediaSessionStateOf(playback: MetronomePlayback, pause: HeldPauseState): MediaSessionState = when {
-    playback is MetronomePlayback.Playing || pause == HeldPauseState.RESUMING -> MediaSessionState.PLAYING
+    playback is MetronomePlayback.Playing || pause == HeldPauseState.STARTING -> MediaSessionState.PLAYING
     pause == HeldPauseState.PAUSED -> MediaSessionState.PAUSED
     pause == HeldPauseState.KEPT -> MediaSessionState.WAITING
     else -> MediaSessionState.ENDED

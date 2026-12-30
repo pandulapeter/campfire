@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  * call, another app's audio, or the output going away pauses a song the same way, where its screen holds a pause
  * (`holdsPause`), and so does a resume the platform refuses while the call is still on, which keeps the pause it resumed.
  * Where it stands is told to [metronome] ([Metronome.setPauseState]), so that the platform's media session stays up as
- * paused while a pause is held and as playing through its resume, and its presses ([Metronome.sessionRequests]) reach
+ * paused while a pause is held and as playing from a start's press on, and its presses ([Metronome.sessionRequests]) reach
  * the screen ([answerSessionRequests]).
  *
  * Every text is handed with the reader its tabs are read for (`TabReading.player`, the page's) and its tunes as heard
@@ -140,7 +140,7 @@ class SongBackingPlayback(
                 return
             }
             // Another song's would otherwise be updated to this one's text rather than started over.
-            if (player.isPlaying.value) player.stop()
+            stopForAnother()
             println("Song backing played from ${section.named()}, bar ${section.firstBar}")
             tab?.let { println("Song backing started with a tab in the song: ${it.barCounts()}") }
             setSong(fileName)
@@ -163,7 +163,7 @@ class SongBackingPlayback(
             forgetHeldPause()
             playedText = text
             holdsPause = false
-            if (player.isPlaying.value) player.stop()
+            stopForAnother()
             println("Song backing played a tab alone: ${tab.barCounts()}")
             setSong(fileName)
             _pending.value = null
@@ -282,9 +282,10 @@ class SongBackingPlayback(
 
     /**
      * Says where this holder stands ([HeldPauseState]) at once with every change, so that the media session knows of a
-     * pause before the engine's stop that makes it can be seen, and of a resume from the press on, whatever its loop takes
-     * to arrange: a held pause; its resume, until the bar it comes in at is heard or the start ends ([held] alone); a song
-     * playing or starting on a screen that turns an interruption into a pause; else nothing.
+     * pause before the engine's stop that makes it can be seen, and of a start from the press on, whatever its loop takes
+     * to arrange: a held pause; a start (a resume, or a loop in the place of another, whose stop then ends no session),
+     * until its first bar is heard or it ends unheard; a song playing on a screen that turns an interruption into a pause;
+     * else nothing.
      */
     private fun tellEngine() {
         if (changes == 0) metronome.setPauseState(pauseStateNow())
@@ -293,10 +294,20 @@ class SongBackingPlayback(
     private fun pauseStateNow() = when {
             isCovered || isSongDrawnOn.value -> HeldPauseState.NONE
             _paused.value != null -> HeldPauseState.PAUSED
-            _held.value != null -> HeldPauseState.RESUMING
+            _held.value != null || isStarting() -> HeldPauseState.STARTING
             _song.value != null && holdsPause && _tab.value == null -> HeldPauseState.KEPT
             else -> HeldPauseState.NONE
         }
+
+    /** Stops what plays for the loop about to start in its place, told before the engine's stop can be seen, as a pause is. */
+    private fun stopForAnother() {
+        if (!player.isPlaying.value) return
+        metronome.setPauseState(HeldPauseState.STARTING)
+        player.stop()
+    }
+
+    /** Whether a backing pressed is yet to be heard, the one it was pressed in the place of already stopped. */
+    private fun isStarting() = _song.value != null && player.isPlaying.value && player.heardBeat.value?.accompanimentBar == null
 
     /** How many changes are under way ([told]), which tell the engine once, when the outermost one ends. */
     private var changes = 0

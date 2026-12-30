@@ -152,8 +152,8 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   `playFromSession`, `pauseFromSession`, and `stopFromSession`, as every platform's are.
 - Shows `mediaSessionStateOf` the engine's `playback` and the backing's `pauseState` (`:libs:metronome:api`), starting
   in `onStartCommand` once in the foreground (same `startForeground`-first rule), never on a timer: a pause a song's
-  backing holds shows as paused, with Play and Stop (a swipe, where the system takes one, ends only the session); a resume is playing, in the foreground, from the press, however long its loop
-  takes; a stop the backing has yet to turn into a pause or not (`KEPT`) keeps what is shown.
+  backing holds shows as paused, with Play and Stop (a swipe, where the system takes one, ends only the session); a start is playing, in the foreground, from the press, however long its loop
+  takes and whatever it stops first (`STARTING`); a stop the backing has yet to turn into a pause or not (`KEPT`) keeps what is shown.
 - **Started from the press**, in the app's front: the composition hands words over from a song's backing pressed (a
   pause held too), not only once the engine plays, again on every change of the session's state (a resume reads as its
   pause) and on every return to the front, so the service never has to reach the foreground from the background but for
