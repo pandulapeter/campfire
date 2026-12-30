@@ -12,8 +12,12 @@ package com.pandulapeter.campfire.screenshots
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 
-/** What tells one text of a song from every other: [version] is in its lyrics and made once, null in a song just created. */
-internal data class SongText(val title: String, val version: Int?) {
+/**
+ * What tells one text of a song from every other: [version] is in its lyrics and made once, null in a song just created.
+ *
+ * @param savedTempo The one Save to song wrote, null for any other.
+ */
+internal data class SongText(val title: String, val version: Int?, val savedTempo: Int? = null) {
 
     fun written() = "{title: $title}\n\nVersion $version of these words\n"
 
@@ -21,8 +25,13 @@ internal data class SongText(val title: String, val version: Int?) {
         fun of(text: String) = SongText(
             title = TITLE.find(text)?.groupValues?.get(1).orEmpty(),
             version = VERSION.find(text)?.groupValues?.get(1)?.toInt(),
+            savedTempo = TEMPO.find(text)?.groupValues?.get(1)?.toInt()?.takeIf { it >= LOWEST_SAVED_TEMPO },
         )
 
+        /** Every tempo saved is this or higher, and every other lower. */
+        const val LOWEST_SAVED_TEMPO = 150
+
+        private val TEMPO = Regex("""\{tempo: *(\d+)\}""")
         private val TITLE = Regex("""\{title: *([^}]*)\}""")
         private val VERSION = Regex("""Version (\d+) of these words""")
     }
@@ -40,6 +49,9 @@ internal class HeldSong(var fileName: String?, var text: SongText, var plays: Pl
 
     /** Whether it is being brought back, which leaves what is kept for its name as it is; a renamed song brings its own. */
     var isRestored = false
+
+    /** Whether its tempo went into its file as it was being renamed, and with it any that is left behind for its new name. */
+    var hasSavedTempo = false
 }
 
 /** A song in a setlist, or with no [song] the [name] of one that a sync run took out of the library. */
@@ -82,8 +94,8 @@ internal class NameModel {
     /** Whether no song has the file [name] any more. */
     fun isGone(name: String) = songOf(name) == null
 
-    /** Whether [name] is what a song was called until a rename whose outcome has not been read back yet, and no other has it since. */
-    fun isBeingRenamed(name: String) = songs.any { it.fileName == null && it.nameBefore == name } && songs.none { it.fileName == name }
+    /** Whether [name] is what a song was called until a rename whose outcome has not been read back yet, and no other has or had it since. */
+    fun isBeingRenamed(name: String) = songs.any { it.fileName == null && it.nameBefore == name } && songs.none { it.fileName == name } && deletions.none { it.name == name }
 
     fun add(text: SongText, fileName: String? = null) = HeldSong(fileName, text).also {
         songs += it
@@ -168,6 +180,7 @@ internal class NameModel {
         song.nameBefore = null
         onNamed(song)
         song.isRestored = false
+        song.hasSavedTempo = false
     }
 
     /** [song] has its name: whatever still names a file that was called so names this one now. */
@@ -181,7 +194,7 @@ internal class NameModel {
             }
         }
         deletions.filter { it.name == name }.forEach { it.isUnclear = true }
-        leftBehind.remove(name)?.let { left ->
+        leftBehind.remove(name)?.let { if (song.hasSavedTempo) it.copy(tempo = null) else it }?.let { left ->
             song.plays = if (song.isRestored) left.orElse(song.plays) else song.plays.orElse(left)
         }
     }

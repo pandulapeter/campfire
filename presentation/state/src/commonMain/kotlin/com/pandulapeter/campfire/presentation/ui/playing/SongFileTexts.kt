@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 
 /** The song files' texts as Save to song reads and writes them (`SongTextStore`). */
@@ -22,7 +23,8 @@ interface SongFileTexts {
 
     /**
      * Writes [text] into [fileName] only where it still holds [expectedText], and answers whether it did. [beforeShown]
-     * runs once it has, before [songTexts] has it, so that what is read with the text changes on the same frame.
+     * runs once it has, before [songTexts] has it, so that what is read with the text changes on the same frame. The caller
+     * has its turn at the files ([inTurn]).
      */
     suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean
 
@@ -38,4 +40,13 @@ interface SongFileTexts {
      * under way, with what [file] ([following]) says it is called by then.
      */
     suspend fun <T> inTurn(file: () -> String?, block: suspend (fileName: String?) -> T): T
+}
+
+/** [SongFileTexts.replaceSongText], a failure to write answered rather than thrown, so that what moved first is moved back. */
+internal suspend fun SongFileTexts.tryToReplaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit) = try {
+    Result.success(replaceSongText(fileName = fileName, expectedText = expectedText, text = text, beforeShown = beforeShown))
+} catch (exception: CancellationException) {
+    throw exception
+} catch (exception: Exception) {
+    Result.failure(exception)
 }

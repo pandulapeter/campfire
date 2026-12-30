@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import kotlinx.coroutines.CoroutineScope
@@ -60,6 +61,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     private val songsFolder get() = File(app.dataDirectory, "library/songs")
     private var lastVersion = 0
     private var refreshing: Job? = null
+    private var savedTempos = 0
+    private var isSavingToSong = false
 
     private var arePlaysWaiting = false
     private var isCreating = false
@@ -189,6 +192,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         val depth = navigator.backStack.size
         navigator.navigateBack()
         if (viewModel.dialogHost.visibleDialog.value == DialogType.UnsavedChanges) {
+            // An editor uncovered a moment ago may only have been filled since, with the words of a file that is gone.
+            if (unsaved == null) draw()
             if (isSaved) {
                 viewModel.editorSession.saveEditorChangesAndLeave()
                 noteSaved()
@@ -250,9 +255,12 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
 
     /** The editor on top with its text in the field, opened on a song where none is. */
     private fun openEditor(pick: Int): EditorScreen? {
+        awaitSavedToSong()
         if (top !is CampfireDestination.SongEditor) {
             // A song just renamed is edited from its own screen, before the rename has ended.
             val renamed = (top as? CampfireDestination.SongDetails)?.takeIf { it.importPreview == null }?.let(navigator::currentSongFileName)?.takeIf(model::isBeingRenamed)
+                // Once that has ended, the name may be the next song's, which the model has yet to read back.
+                ?.also { if (it !in viewModel.songTextStore.songsBeingRenamed.value) settle() }?.takeIf(model::isBeingRenamed)
             if (renamed == null) openSong(pick) ?: return null
             val name = renamed ?: navigator.currentSongFileName(top as? CampfireDestination.SongDetails ?: return null) ?: return null
             // What is typed is known by the name of its song, which the model otherwise reads back only once all has settled.
@@ -341,6 +349,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 val editor = openEditor(pick) ?: return false
                 val text = SongText.of(checkNotNull(editor.text))
                 val title = TITLES[pick % TITLES.size].takeIf { it != text.title } ?: return false
+                // Taken back while a save is still giving the file another, it counts as nothing to save, and the save stands.
+                if (viewModel.editorSession.currentSaveJob?.isActive == true && title == viewModel.songTextStore.songTexts.value[(top as CampfireDestination.SongEditor).fileName]?.let(SongText::of)?.title) return false
                 noteUnsaved(text.copy(title = title), over = text, isTyped = true)
                 retitle(SongEditTarget.EditorDraft((top as CampfireDestination.SongEditor).fileName, editorKey), from = text.title, to = title)
                 awaitDrawn("the editor has the title") { SongText.of(checkNotNull(editor.text)).title == title }
@@ -360,17 +370,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.COVER_EDITOR -> return coverEditor(pick)
             NameAction.DUPLICATE -> return duplicate(pick)
             NameAction.RETITLE -> return retitleFile(openSong(pick) ?: return false, pick)
-            NameAction.RENAME_FILE -> {
-                val song = openSong(pick) ?: return false
-                // Under its own editor, a song is seldom left with a name to update.
-                if (coveredEditors.any { it.fileName == song.fileName } && listedSong(song)?.canUpdateFileName == false && retitleFile(song, pick / 2)) {
-                    awaitDrawn("the title is listed") { listedSong(song)?.title == song.text.title }
-                }
-                val listed = listedSong(song)?.takeIf { it.canUpdateFileName && it.title == song.text.title && song.text.version != null } ?: return false
-                if (coveredEditors.any { it.fileName == song.fileName }) countOf(RENAMED_UNDER_EDITOR)
-                viewModel.songFilesController.updateSongFileName(listed)
-                model.rename(song)
-            }
+            NameAction.RENAME_FILE -> return renameFile(openSong(pick) ?: return false, pick)
             NameAction.DELETE -> {
                 val song = openSong(pick) ?: return false
                 viewModel.songDeletionController.deleteSong(checkNotNull(song.fileName), song.text.title)
@@ -427,6 +427,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 // It is put in as it plays by the time it is written, for which the virtual time does not wait.
                 awaitDrawn("the setlist is written") { !isAnythingUnderWay() }
             }
+            NameAction.SAVE_TO_SONG -> return saveToSong(pick)
             NameAction.TEMPO, NameAction.CAPO, NameAction.TRANSPOSE, NameAction.RESET -> return play(step)
             NameAction.SYNC_CHANGES -> {
                 settle()
@@ -454,6 +455,19 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         return true
     }
 
+    /** Updates the file name of [song] where its menu offers it. */
+    private fun renameFile(song: HeldSong, pick: Int): Boolean {
+        // Under its own editor, a song is seldom left with a name to update.
+        if (coveredEditors.any { it.fileName == song.fileName } && listedSong(song)?.canUpdateFileName == false && retitleFile(song, pick / 2)) {
+            awaitDrawn("the title is listed") { listedSong(song)?.title == song.text.title }
+        }
+        val listed = listedSong(song)?.takeIf { it.canUpdateFileName && it.title == song.text.title && song.text.version != null } ?: return false
+        if (coveredEditors.any { it.fileName == song.fileName }) countOf(RENAMED_UNDER_EDITOR)
+        viewModel.songFilesController.updateSongFileName(listed)
+        model.rename(song)
+        return true
+    }
+
     /** Gives [song] a title by the details' form. */
     private fun retitleFile(song: HeldSong, pick: Int): Boolean {
         val name = checkNotNull(song.fileName)
@@ -471,8 +485,15 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         viewModel.songMetadataEditing.setSongMetadata(target, values = mapOf(field to to), offeredValues = mapOf(field to from))
     }
 
+    /** Save to song writes over what the file holds and how it plays as it runs, which is what the next step makes of them where that comes first. */
+    private fun awaitSavedToSong() {
+        if (isSavingToSong) awaitDrawn("the song's file has how it plays") { !isAnythingUnderWay() }
+        isSavingToSong = false
+    }
+
     private fun play(step: NameStep): Boolean {
         val pick = step.pick
+        awaitSavedToSong()
         if (pick / PLAYED_IN_SETLIST_ONE_IN % PLAYED_IN_SETLIST_ONE_IN != 0 || !openInSetlist(pick)) openSong(pick) ?: return false
         val details = top as? CampfireDestination.SongDetails ?: return false
         val name = navigator.currentSongFileName(details) ?: return false
@@ -494,6 +515,38 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         if (entry == null) song.plays = changed else entry.plays = changed
         arePlaysWaiting = true
         if (entry != null) countOf(PLAYED_IN_SETLIST)
+        return true
+    }
+
+    /**
+     * Sets a tempo where a song is open and moves it into the file, whose own it is from then on: two times in three as the
+     * file is being renamed.
+     */
+    private fun saveToSong(pick: Int): Boolean {
+        settle()
+        val song = openSong(pick)?.takeIf { it.text.version != null } ?: return false
+        val details = top as? CampfireDestination.SongDetails ?: return false
+        val name = checkNotNull(song.fileName)
+        val setlist = details.setlistFileName
+        val entry = setlist?.let { fileName -> model.setlists.firstOrNull { it.fileName == fileName }?.entryOf(song) ?: return false }
+        // Nothing is written over a file whose text on screen is an older one.
+        awaitDrawn("the song is shown as its file is") { viewModel.songTextStore.songTexts.value[name]?.let(SongText::of) == song.text }
+        if (pick % 3 != 0) {
+            if (listedSong(song)?.canUpdateFileName == false && retitleFile(song, pick / 3)) settle()
+            if (renameFile(song, pick)) countOf(SAVED_TO_SONG_IN_RENAME)
+        }
+        val tempo = SongText.LOWEST_SAVED_TEMPO + savedTempos++
+        viewModel.overrides.setTempo(name, setlist, tempo)
+        viewModel.overrides.saveIntoSong(name, setlist, SongSavePart.TEMPO)
+        isSavingToSong = true
+        song.text = song.text.copy(savedTempo = tempo)
+        if (entry == null) {
+            song.plays = song.plays.copy(tempo = null)
+            song.hasSavedTempo = song.fileName == null
+        } else {
+            entry.plays = entry.plays.copy(tempo = null)
+        }
+        arePlaysWaiting = true
         return true
     }
 
@@ -643,11 +696,12 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         const val RENAMED_UNDER_EDITOR = "renamed under its editor"
         const val SYNCED_UNDER_EDITOR = "synced under its editor"
         const val REPLACED_UNDER_EDITOR = "replaced under its editor"
+        const val SAVED_TO_SONG_IN_RENAME = "saved to a song in a rename"
         const val REPLACED = "replaced"
         const val NUMBERED_OR_NEW = "numbered or new"
         val OUTCOMES = listOf(
             COMPARED, OTHER_VERSION_KEPT, EDITED_IN_RENAME, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW,
-            EDITOR_OVER_EDITOR, RENAMED_UNDER_EDITOR, SYNCED_UNDER_EDITOR, REPLACED_UNDER_EDITOR,
+            EDITOR_OVER_EDITOR, RENAMED_UNDER_EDITOR, SYNCED_UNDER_EDITOR, REPLACED_UNDER_EDITOR, SAVED_TO_SONG_IN_RENAME,
         )
 
         private const val DEBOUNCES_MILLIS = 700L

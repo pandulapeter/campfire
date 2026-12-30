@@ -44,6 +44,9 @@ internal enum class NameAction(val weight: Int = 1) {
     CAPO(weight = 3),
     TRANSPOSE(weight = 3),
     RESET,
+
+    /** A tempo set and at once moved into the song's file from the Tempo sheet, a song being renamed included. */
+    SAVE_TO_SONG(weight = 4),
     SYNC_CHANGES(weight = 3),
     SYNC_DELETES,
     SYNC_BRINGS(weight = 2),

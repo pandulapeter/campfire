@@ -326,6 +326,52 @@ class PlayingOverridesTest {
     }
 
     @Test
+    fun `a save pressed during a rename and its Undo pressed after another write the song they were pressed on`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        val gate = CompletableDeferred<Unit>().also { turnGate = it }
+        overrides.saveIntoSong(SONG, null, SongSavePart.EVERYTHING)
+        runCurrent()
+        // The library lists the new name later than the file has it, and another song has the old one.
+        takeNameOver(overrides)
+        runCurrent()
+        gate.complete(Unit)
+        settle()
+        assertEquals(mapOf(SONG to OTHER_TEXT, RENAMED to "{title: Song}\n{tempo: 130}\n[A]One\n"), texts.value)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+        assertEquals(emptyMap(), preferences.value.tempos)
+        undoLastMove()
+        settle()
+        assertEquals(mapOf(SONG to OTHER_TEXT, RENAMED to "{title: Song}\n{tempo: 120}\n[G]One\n"), texts.value)
+        assertEquals(mapOf(RENAMED to 2), preferences.value.transpositions)
+        assertEquals(mapOf(RENAMED to 130), preferences.value.tempos)
+    }
+
+    @Test
+    fun `the Undo of a save takes it back from a song renamed since`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.EVERYTHING)
+        settle()
+        takeNameOver(overrides)
+        undoLastMove()
+        settle()
+        assertEquals(mapOf(SONG to OTHER_TEXT, RENAMED to "{title: Song}\n{tempo: 120}\n[G]One\n"), texts.value)
+        assertEquals(mapOf(RENAMED to 2), preferences.value.transpositions)
+    }
+
+    /** The song is renamed, and another takes its name. */
+    private fun takeNameOver(overrides: PlayingOverrides) {
+        renameSong()
+        texts.update { mapOf(RENAMED to it.getValue(SONG), SONG to OTHER_TEXT) }
+        songFileName = RENAMED
+        overrides.followSongRename(SONG, RENAMED)
+    }
+
+    @Test
     fun `a tempo moved into the file with the chords switched off leaves the transposition`() = runTest {
         val overrides = overrides()
         overrides.stepTransposition(SONG, null, 2)
@@ -617,6 +663,7 @@ class PlayingOverridesTest {
     private companion object {
         const val DELAY = 500L
         const val SONG = "song.cho"
+        const val OTHER_TEXT = "{title: Other}\n"
         const val RENAMED = "renamed.cho"
         const val SETLIST = "set.setlist.json"
         val FOLLOWED_LINK = FollowedLink(

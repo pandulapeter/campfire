@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.playing
 /**
  * What one Save to song changed, for its Undo ([PlayingOverrides.saveIntoSong]).
  *
+ * @param file What the song file written is called whenever the answer is asked ([SongFileTexts.following]).
  * @param before The song file's text the save replaced, written back only over [after].
  * @param selectors The instrument the file was read for, which the text written back is read for too.
  * @param semitones The transposition saved, taken off every place of [moved].
@@ -20,6 +21,7 @@ package com.pandulapeter.campfire.presentation.ui.playing
  */
 internal class SongFileMove(
     val place: SongPlace,
+    val file: () -> String?,
     val before: String,
     val after: String,
     val selectors: List<String>,
@@ -27,4 +29,18 @@ internal class SongFileMove(
     val moved: Set<SongPlace>,
     val tempo: Int?,
     val capo: Int?,
-)
+) {
+
+    /** This for the song file by the name [fileName] it has now. */
+    fun under(fileName: String) = SongFileMove(
+        place = place.copy(songFileName = fileName),
+        file = file,
+        before = before,
+        after = after,
+        selectors = selectors,
+        semitones = semitones,
+        moved = moved.mapTo(mutableSetOf()) { it.copy(songFileName = fileName) },
+        tempo = tempo,
+        capo = capo,
+    )
+}

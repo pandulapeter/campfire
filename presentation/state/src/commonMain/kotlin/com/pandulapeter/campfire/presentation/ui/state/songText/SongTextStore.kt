@@ -237,11 +237,9 @@ class SongTextStore(
     override suspend fun readSongText(fileName: String) = getSongContent(fileName)?.text
 
     override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit) =
-        songWriteMutex.withLock {
-            withContext(NonCancellable) {
-                saveSongContent.invoke(content = SongContent(fileName = fileName, text = text), expectedText = expectedText).also { isWritten ->
-                    if (isWritten) holdWritten(fileName = fileName, text = text, beforeShown = beforeShown)
-                }
+        withContext(NonCancellable) {
+            saveSongContent.invoke(content = SongContent(fileName = fileName, text = text), expectedText = expectedText).also { isWritten ->
+                if (isWritten) holdWritten(fileName = fileName, text = text, beforeShown = beforeShown)
             }
         }
 
