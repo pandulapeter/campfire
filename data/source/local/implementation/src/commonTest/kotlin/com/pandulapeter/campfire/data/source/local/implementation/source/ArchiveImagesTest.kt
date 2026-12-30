@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.library.ExportSink
+import com.pandulapeter.campfire.testing.HardName
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -68,6 +69,23 @@ internal class ArchiveImagesTest {
         assertFound(photo, elsewhere.song("a.cho").images.single())
         assertFound(photo, otherCase.song("a.cho").images.single())
         assertFound(photo, exactCaseFirst.song("a.cho").images.single())
+    }
+
+    @Test
+    fun `a picture is found whichever way the archive and the song spell the accents of its name`() = runTest {
+        listOf(
+            HardName.HUNGARIAN to HardName.HUNGARIAN_DECOMPOSED,
+            HardName.CYRILLIC to HardName.CYRILLIC_DECOMPOSED,
+            HardName.KOREAN to HardName.KOREAN_DECOMPOSED,
+        ).flatMap { (composed, decomposed) -> listOf(composed.text to decomposed.text, decomposed.text to composed.text) }.forEach { (named, stored) ->
+            listOf("", "images/", "photos/2024/").forEach { folder ->
+                val unpacked = unpack("a.cho" to song("$named.png"), "$folder$stored.png" to photo)
+
+                assertFound(photo, unpacked.song("a.cho").images.single())
+            }
+            assertFound(photo, unpack("a.cho" to song("$named.png"), "photos/$stored.PNG" to photo).song("a.cho").images.single())
+            assertFound(photo, unpack("$stored/a.cho" to song("../$named/x.png"), "$stored/x.png" to photo, "x.png" to otherPhoto).song("a.cho").images.single())
+        }
     }
 
     @Test

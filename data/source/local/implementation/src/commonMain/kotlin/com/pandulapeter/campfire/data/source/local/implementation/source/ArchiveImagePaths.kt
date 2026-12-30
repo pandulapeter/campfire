@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles.ARCHIVE_FILES_FOLDER
+import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 
 /**
  * Which entry of an archive a song's `{image: src=…}` means, among the archive's entry [names]: the one ChordPro's
@@ -21,8 +22,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles.ARCHIVE_FILES_F
  *    system that does not tell `Chart.PNG` from `chart.png` names a file the archive spells otherwise. Two entries
  *    answering by name alone are no answer, since picking one would show a song the wrong picture.
  *
- * Paths compare with `\` read as `/` (PowerShell writes it) and `.` and `..` segments resolved, and only ever among the
- * archive's own entries: a path climbing out of the archive, or an absolute one (the author's own disk), is found by its
+ * Paths compare with `\` read as `/` (PowerShell writes it), `.` and `..` segments resolved, and accents composed (a zip
+ * made on a Mac may spell `й.png` as two letters where the song has one), and only ever among the archive's own entries: a path climbing out of the archive, or an absolute one (the author's own disk), is found by its
  * file name alone, and an address (`https://…`) is never an entry, since nothing outside the archive is looked at. A
  * value that climbs above where it starts is never looked for in an `images/` folder, whose name its `..` would only
  * cancel: `../x.png` beside a song at the root is outside the archive, not the root's `x.png`.
@@ -36,7 +37,7 @@ internal class ArchiveImagePaths(names: Collection<String>) {
     /** The entry name [source], named by the song stored as [songPath], means, or null where there is none. */
     fun resolve(songPath: String, source: String): String? {
         if (source.contains("://")) return null
-        val value = source.replace('\\', '/')
+        val value = source.replace('\\', '/').normalizedToNfc()
         val folder = normalized(songPath)?.substringBeforeLast('/', "")?.let { if (it.isEmpty()) "" else "$it/" } ?: ""
         val isAbsolute = value.startsWith('/')
         if (!isAbsolute) {
@@ -50,10 +51,10 @@ internal class ArchiveImagePaths(names: Collection<String>) {
     }
 
     private companion object {
-        /** [path] with `/` alone separating, no empty, `.` or `..` segment, and no leading `/`; null where it climbs above the root. */
+        /** [path] composed, with `/` alone separating, no empty, `.` or `..` segment, and no leading `/`; null where it climbs above the root. */
         fun normalized(path: String): String? {
             val segments = ArrayDeque<String>()
-            path.replace('\\', '/').split('/').forEach { segment ->
+            path.normalizedToNfc().replace('\\', '/').split('/').forEach { segment ->
                 when (segment) {
                     "", "." -> Unit
                     ".." -> segments.removeLastOrNull() ?: return null
