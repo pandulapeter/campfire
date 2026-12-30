@@ -1096,6 +1096,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Повторити</string>
     <string name="visual_section_make_repeat">Перетворити на повторення</string>
+    <string name="visual_add_title">Додати назву</string>
+    <string name="visual_add_artist">Додати виконавця</string>
     <string name="visual_add_line">Додати рядок</string>
     <string name="visual_type_the_words">Введи слова</string>
     <string name="visual_add_bars">Додати такти</string>

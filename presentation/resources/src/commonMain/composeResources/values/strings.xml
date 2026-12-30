@@ -1049,6 +1049,8 @@
          cut off from that line on, the line deleted), and the paste of a song's words into a new song. -->
     <string name="visual_section_repeat">Repeat</string>
     <string name="visual_section_make_repeat">Turn into a repeat</string>
+    <string name="visual_add_title">Add title</string>
+    <string name="visual_add_artist">Add artist</string>
     <string name="visual_add_line">Add line</string>
     <string name="visual_type_the_words">Type the words</string>
     <string name="visual_add_bars">Add bars</string>

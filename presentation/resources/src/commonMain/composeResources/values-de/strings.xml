@@ -1040,6 +1040,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Wiederholung einfügen</string>
     <string name="visual_section_make_repeat">In Wiederholung umwandeln</string>
+    <string name="visual_add_title">Titel hinzufügen</string>
+    <string name="visual_add_artist">Interpret hinzufügen</string>
     <string name="visual_add_line">Zeile hinzufügen</string>
     <string name="visual_type_the_words">Text eingeben</string>
     <string name="visual_add_bars">Takte hinzufügen</string>

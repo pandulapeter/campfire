@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.state.online.isPlaceholderArtis
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.new_song_placeholder_title
 import com.pandulapeter.campfire.presentation.resources.optional_field_label
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
@@ -47,7 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.durationDigitsTyped
 import com.pandulapeter.campfire.presentation.ui.songInfo.typedDigits
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 
-/** One [field] of a form of what a song is. The keyboard goes on to the next one from it, but from the form's last ([isLast]), whose Done calls [onDone]. */
+/** One [field] of a form of what a song is. The keyboard goes on to the next one from it, but from the form's last ([isLast]), whose Done calls [onDone]. The one the form opens on ([isOpenedOn]) is typed on from its end, or over the title of a song nobody named. */
 @Composable
 internal fun SongMetadataField(
     modifier: Modifier = Modifier,
@@ -55,6 +56,7 @@ internal fun SongMetadataField(
     value: String,
     onValueChange: (String) -> Unit,
     isLast: Boolean,
+    isOpenedOn: Boolean = false,
     isOptional: Boolean = false,
     maxLength: Int = Int.MAX_VALUE,
     onDone: (() -> Unit)? = null,
@@ -63,7 +65,10 @@ internal fun SongMetadataField(
     val keyboardController = LocalSoftwareKeyboardController.current
     // Holds the selection the field is given as the keyboard reaches it; the words are always [value]'s, as the String
     // overload of the field keeps them.
-    var held by remember { mutableStateOf(TextFieldValue(value)) }
+    val isPlaceholderTitle = field == Field.TITLE && value == stringResource(Res.string.new_song_placeholder_title)
+    var held by remember {
+        mutableStateOf(TextFieldValue(value, selection = if (isOpenedOn) TextRange(if (isPlaceholderTitle) 0 else value.length, value.length) else TextRange.Zero))
+    }
     val shown = held.copy(text = value)
     SideEffect { if (shown.selection != held.selection || shown.composition != held.composition) held = shown }
     // The value based text field, whose VisualTransformation Compose 1.13 deprecates for TextFieldState's

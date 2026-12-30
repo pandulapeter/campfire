@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.scrollPastSongHeading
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import java.io.File
@@ -126,6 +127,7 @@ internal class EditorVisualTabTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
+        scrollPastSongHeading()
     }
 
     /** The play chip on the tab's row. */

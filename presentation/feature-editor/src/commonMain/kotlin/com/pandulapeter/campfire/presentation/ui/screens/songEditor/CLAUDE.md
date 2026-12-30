@@ -92,6 +92,9 @@ key leaves numbers nothing to count from.
   can move the key with it, and is there only while the song has none (the owner's): the control row's key card names one. No New style, which would replace the song's style,
   only Remove taking one out. No key pill of the chart's: the control row's stepper is the song's key, never shown
   twice. The retired Edit backing's address opens Visual without being remembered as the player's pick.
+- **The page starts with the song's title and artist**, scrolling away with it, never pinned. A press opens Edit song
+  details over the draft on that field, never typed in place: one undo step, and a sort name goes with a rename. Plain
+  text in read only mode.
 - **The Visual / Text toggle keeps the place**: Text opens with the caret on the first line of the part at Visual's top
   (the text's start above every part), shown, not typed into; Visual comes back to the part holding the caret. A part's
   line is counted from the end (`fieldLineOf`), since a built-in style named by id is a copy in the draft's header.

@@ -1093,6 +1093,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Opakovať</string>
     <string name="visual_section_make_repeat">Zmeniť na opakovanie</string>
+    <string name="visual_add_title">Pridať názov</string>
+    <string name="visual_add_artist">Pridať interpreta</string>
     <string name="visual_add_line">Pridať riadok</string>
     <string name="visual_type_the_words">Napíš text</string>
     <string name="visual_add_bars">Pridať takty</string>

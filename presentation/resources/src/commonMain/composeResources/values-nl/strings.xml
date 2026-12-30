@@ -1040,6 +1040,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Herhalen</string>
     <string name="visual_section_make_repeat">Omzetten in een herhaling</string>
+    <string name="visual_add_title">Titel toevoegen</string>
+    <string name="visual_add_artist">Artiest toevoegen</string>
     <string name="visual_add_line">Regel toevoegen</string>
     <string name="visual_type_the_words">Typ de tekst</string>
     <string name="visual_add_bars">Maten toevoegen</string>

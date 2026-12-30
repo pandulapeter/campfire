@@ -13,7 +13,7 @@
 
 - **First-field focus is per form**: new song, new and duplicate setlist, tag and language management, a picture's
   address, and library deletion focus their first field; duplicate song, edit setlist, song metadata, links, and cover
-  art do not. Both assignment pickers leave search unfocused at every height.
+  art do not, but for the metadata field pressed on the editor's Visual pane. Both assignment pickers leave search unfocused at every height.
 - Every typed field has a clear button, and every keyboard action does something (at least hiding the keyboard).
 - **Every list sharing a sheet with a text field hides the keyboard as it starts scrolling down**
   (`HideKeyboardWhenScrolledDown`); one whose rows hold the fields (attachments) only while it is dragged, since it

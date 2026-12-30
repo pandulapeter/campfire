@@ -78,6 +78,7 @@ import kotlin.math.roundToInt
  * has its text's history and Save, and the style's own Save to your styles… is the style sheet's and the side panel's. The chart has no key (the editor's
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
  * only) the page is the chart alone, the song edited as it is drawn: no style or tempo, and nothing of the chart's backing.
+ * The [pageLead] starts the page, over its styles and its chart (the song editor's title and artist), and scrolls with it.
  * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section, the Backing screen's note that its draft is no song's).
  * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
  * panel ([SongStylePanel]). A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
@@ -97,6 +98,7 @@ fun BackingWorkbench(
     tempo: (@Composable (reading: BackingDraftReading) -> Unit)?,
     menu: @Composable () -> Unit = {},
     contentPadding: PaddingValues,
+    pageLead: @Composable (contentPadding: PaddingValues) -> Unit = {},
     chartLead: @Composable () -> Unit = {},
     takeStartPart: () -> Int? = { null },
     onLockClicked: (() -> Unit)? = null,
@@ -146,6 +148,7 @@ fun BackingWorkbench(
             tempo = tempo,
             userPreferences = userPreferences,
             contentPadding = padding,
+            pageLead = pageLead,
             chartLead = chartLead,
             songHead = songHead,
             onChartReplace = onChartReplace,
@@ -245,7 +248,7 @@ private fun ChartPickerHost(
 /**
  * The Visual side, one page: the style (the [style] edited, the song's or a section's, and where it came from) and the
  * chart (its key, the [tempo], and its sections), in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together, and on the Backing screen under its [pinnedTitles]; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
+ * together, after the [pageLead], and on the Backing screen under its [pinnedTitles]; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
  * [songHead] ([SongPageHead], or nothing where a wide window's panel holds it, [SongVisualLayout]) in place of the style
  * part, and has no tempo.
  */
@@ -265,6 +268,7 @@ private fun BackingVisualPage(
     tempo: (@Composable (reading: BackingDraftReading) -> Unit)?,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
+    pageLead: @Composable (contentPadding: PaddingValues) -> Unit,
     chartLead: @Composable () -> Unit,
     songHead: (@Composable () -> Unit)?,
     onChartReplace: (() -> Unit)?,
@@ -294,6 +298,7 @@ private fun BackingVisualPage(
             .bounceVerticalScroll(scrollState)
             .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
     ) {
+        pageLead(contentPadding.only(start = true, end = true))
         if (songHead != null) {
             songHead()
         } else if (isBackingShown) {

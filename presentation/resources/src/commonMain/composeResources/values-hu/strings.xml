@@ -1040,6 +1040,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Ismétlés</string>
     <string name="visual_section_make_repeat">Ismétléssé alakítás</string>
+    <string name="visual_add_title">Cím hozzáadása</string>
+    <string name="visual_add_artist">Előadó hozzáadása</string>
     <string name="visual_add_line">Sor hozzáadása</string>
     <string name="visual_type_the_words">Írd be a szöveget</string>
     <string name="visual_add_bars">Ütemek hozzáadása</string>

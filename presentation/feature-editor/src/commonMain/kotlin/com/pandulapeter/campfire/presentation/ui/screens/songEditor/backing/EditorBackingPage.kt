@@ -31,6 +31,8 @@ import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.EditorSongSheets
+import com.pandulapeter.campfire.presentation.ui.state.isReadOnlyInEffect
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
@@ -65,8 +67,8 @@ import kotlinx.coroutines.flow.first
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the styles and the chart, `ui/workbench`), on the
  * field's text, every edit written into the field as one step of its history ([EditorBackingField]) and handed
- * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Only the
- * song's own values are pinned over it ([SongValuesRow]): each part's head plays the song from there, and the style sheet and the side panel keep a style
+ * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. It starts with the
+ * song's title and artist, which scroll away with it ([EditorSongHeading]), and only the song's own values are pinned over it ([SongValuesRow]): each part's head plays the song from there, and the style sheet and the side panel keep a style
  * as a library style; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
  * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. An editor opened
@@ -86,7 +88,7 @@ import kotlinx.coroutines.flow.first
 internal fun EditorBackingPage(
     modifier: Modifier = Modifier,
     backing: EditorBacking,
-    onOpenSongDefaults: () -> Unit,
+    songSheets: EditorSongSheets,
     imagePick: EditorImagePick?,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
@@ -123,7 +125,7 @@ internal fun EditorBackingPage(
                 isTimingShown = preferences?.isMetronomeEnabled != false,
                 isCapoShown = preferences?.areChordsEnabled != false,
                 contentPadding = contentPadding.only(start = true, end = true),
-                onOpenSongDefaults = onOpenSongDefaults,
+                onOpenSongDefaults = songSheets::openDefaults,
             )
             BackingWorkbench(
                 modifier = Modifier.weight(1f),
@@ -136,6 +138,7 @@ internal fun EditorBackingPage(
                 isBackingShown = isBackingShown,
                 tempo = null,
                 contentPadding = contentPadding,
+                pageLead = { padding -> EditorSongHeading(session = session, onEdit = if (preferences.isReadOnlyInEffect) null else songSheets::openDetails, contentPadding = padding) },
                 chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
                 takeStartPart = backing::takeStartPart,
             )

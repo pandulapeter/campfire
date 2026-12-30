@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
@@ -57,7 +59,8 @@ import org.jetbrains.compose.resources.painterResource
  * opened from the Song defaults group of the About the song sheet. The values are
  * saved as a list of strings in [SONG_METADATA_FIELDS] order, which is what Android's saved state takes. Unlike the
  * dialogs that ask for one thing it opens with no field focused: it is opened to look the song up as often as to
- * correct one field of it, and a keyboard brought up over the title would hide half the form.
+ * correct one field of it, and a keyboard brought up over the title would hide half the form. Only a field that was
+ * itself pressed ([DialogType.SongMetadata.focusedField]) is given the caret.
  *
  * The header's search button puts the song details lookup up in its place, handing it the draft, which the lookup
  * hands back — with what the user picked filled in — as [DialogType.SongMetadata.draft]: the form resets its fields to
@@ -78,13 +81,15 @@ fun SongMetadataDialog(
     var values by rememberSaveable(dialog.song.fileName, dialog.fillCount, stateSaver = songMetadataSaver) { mutableStateOf(dialog.draft ?: offeredValues) }
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
+    val focusRequester = rememberFirstFieldFocusRequester(isFocused = dialog.focusedField != null)
     val field: @Composable (Modifier, Field) -> Unit = { modifier, field ->
         SongMetadataField(
-            modifier = modifier,
+            modifier = if (field == dialog.focusedField) modifier.focusRequester(focusRequester) else modifier,
             field = field,
             value = values[field].orEmpty(),
             onValueChange = { value -> values = values + (field to value) },
             isLast = field == SONG_METADATA_FIELDS.last(),
+            isOpenedOn = field == dialog.focusedField,
         )
     }
     val hasChanges = SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() }

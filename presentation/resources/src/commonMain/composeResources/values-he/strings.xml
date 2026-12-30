@@ -1095,6 +1095,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">חזרה על הקטע</string>
     <string name="visual_section_make_repeat">הפיכה לחזרה</string>
+    <string name="visual_add_title">הוספת כותרת</string>
+    <string name="visual_add_artist">הוספת אמן</string>
     <string name="visual_add_line">הוספת שורה</string>
     <string name="visual_type_the_words">כתבו את המילים</string>
     <string name="visual_add_bars">הוספת תיבות</string>

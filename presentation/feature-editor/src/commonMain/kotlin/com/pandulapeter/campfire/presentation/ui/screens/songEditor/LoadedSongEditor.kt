@@ -64,7 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
-import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
@@ -76,7 +76,6 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
-import com.pandulapeter.campfire.data.model.song.Song
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -96,7 +95,7 @@ internal fun LoadedSongEditor(
     backingStyles: BackingStyles,
     metronomeController: MetronomeController,
     onEditorPicked: (isVisual: Boolean) -> Unit,
-    onOpenSongDefaults: (Song) -> Unit,
+    songMetadataEditing: SongMetadataEditing,
     onClose: () -> Unit,
 ) {
     val editorField = rememberEditorField(editorSession = editorSession, destination = destination, initialText = initialText)
@@ -130,7 +129,7 @@ internal fun LoadedSongEditor(
     EditOnRequest(editorSession = editorSession, editorKey = destination.contentKey, textFieldState = textFieldState, summaryCache = summaryCache)
     val editorSong = editorSongOf(summary, destination)
     val latestEditorSong by rememberUpdatedState(editorSong)
-    val onOpenSongInfo = remember(dialogHost, destination.contentKey) { { dialogHost.showDialog(DialogType.SongInfo(song = latestEditorSong, target = SongEditTarget.EditorDraft(latestEditorSong.fileName, destination.contentKey))) } }
+    val songSheets = remember(dialogHost, songMetadataEditing, destination.contentKey) { EditorSongSheets(dialogHost, songMetadataEditing, destination.contentKey) { latestEditorSong } }
     FollowFileWhileUntouched(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
     // The one way the file is ever written, reached from the app bar's button and from Ctrl / Cmd + S alike.
     val onSaveRequested = { if (hasUnsavedChanges) editorSession.saveSongContent(destination.contentKey, textFieldState.text.toString()) }
@@ -187,7 +186,7 @@ internal fun LoadedSongEditor(
                     artist = summary.metadata.artist.orEmpty(),
                     coverArtUrl = summary.metadata.coverArt.takeIf { userPreferences?.isCoverArtEnabled == true },
                     isCompact = isTypingInShortWindow,
-                    onOpenSongInfo = onOpenSongInfo,
+                    onOpenSongInfo = songSheets::openInfo,
                 )
             },
             actions = {
@@ -206,7 +205,7 @@ internal fun LoadedSongEditor(
                     ),
                     onFind = { onOpenSearch(EditorSearchMode.FIND) },
                     onFindAndReplace = { onOpenSearch(EditorSearchMode.REPLACE) },
-                    onOpenSongInfo = onOpenSongInfo,
+                    onOpenSongInfo = songSheets::openInfo,
                     canPrettify = { !isSaving && text.value.isNotBlank() && prettifiedText.value != text.value },
                     onPrettify = {
                         val prettified = prettifiedText.value
@@ -224,7 +223,7 @@ internal fun LoadedSongEditor(
                         contentPadding = contentPadding,
                         key = rememberStepperKey(summary = summary, text = text, songRenderer = songRenderer, notation = notation, canTranspose = canTransposeText(summary), stepper = transpositionStepper),
                         isTranspositionEnabled = canTransposeText(summary),
-                        onKeyClicked = { onOpenSongDefaults(latestEditorSong) },
+                        onKeyClicked = songSheets::openDefaults,
                         onTransposed = textTransposition(textFieldState, transpositionStepper, songRenderer, chordSpelling.accidentals, notation),
                         panes = panes,
                         onPanesSelected = { picked ->
@@ -277,7 +276,7 @@ internal fun LoadedSongEditor(
             panes = panes,
             editor = editor,
             backing = backing,
-            onOpenSongDefaults = { onOpenSongDefaults(latestEditorSong) },
+            songSheets = songSheets,
             userPreferences = userPreferencesFlow,
             contentPadding = contentPadding,
             isBackingShown = isBackingShown,

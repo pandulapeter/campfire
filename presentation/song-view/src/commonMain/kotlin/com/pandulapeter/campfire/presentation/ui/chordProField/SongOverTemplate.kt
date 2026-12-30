@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
  * The song that takes the place of [template] once [pasted] arrives in it, or null where the paste goes in where it was
  * made: only a text with a title of its own is a whole song, and only the template nobody has written a line under yet
  * ([templateHeaderOf]) gives way to one, since the header would otherwise be there twice. What the paste declares wins;
- * the template's header lines, the artist and whatever else the New song form filled in among them, are kept for what it
+ * the template's header lines, the artist typed into the New song form among them, are kept for what it
  * says nothing about.
  */
 internal fun songOverTemplate(template: String, pasted: String): String? {

@@ -1092,6 +1092,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Vložit opakování</string>
     <string name="visual_section_make_repeat">Změnit na opakování</string>
+    <string name="visual_add_title">Přidat název</string>
+    <string name="visual_add_artist">Přidat interpreta</string>
     <string name="visual_add_line">Přidat řádek</string>
     <string name="visual_type_the_words">Napiš text</string>
     <string name="visual_add_bars">Přidat takty</string>

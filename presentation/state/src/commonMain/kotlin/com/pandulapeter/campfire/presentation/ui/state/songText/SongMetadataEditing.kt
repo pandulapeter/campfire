@@ -110,13 +110,15 @@ class SongMetadataEditing(
 
     /**
      * Opens the metadata editor on the source text, since the album, the composer and the rest are not part of the
-     * song list's lighter metadata, and the title there already has the subtitle in it.
+     * song list's lighter metadata, and the title there already has the subtitle in it. It opens on [focusedField], the
+     * one pressed, or on none.
      */
-    fun showSongMetadataDialog(song: Song, target: SongEditTarget) {
-        dialogHost.showDialog(DialogType.SongMetadata(song = song, values = songMetadataValuesOf(songTextOf(target) ?: return), target = target))
+    fun showSongMetadataDialog(song: Song, target: SongEditTarget, focusedField: ChordProMetadataFields.Field? = null) {
+        val values = songMetadataValuesOf(songTextOf(target) ?: return)
+        dialogHost.showDialog(DialogType.SongMetadata(song = song, values = values, target = target, focusedField = focusedField))
     }
 
-    /** The New song form filled in with what [text], the text of [song], says for each of its fields. */
+    /** The New song form filled in with what [text], the text of [song], says of its details, those it does not ask for too. */
     fun duplicateSongDialog(song: Song, text: String) = DialogType.DuplicateSong(song = song, values = songMetadataValuesOf(text))
 
     private fun songMetadataValuesOf(text: String) = ChordProParser.parse(text).metadata.let { metadata ->

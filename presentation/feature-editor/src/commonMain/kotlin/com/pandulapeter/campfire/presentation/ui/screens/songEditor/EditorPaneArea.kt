@@ -39,7 +39,7 @@ internal fun EditorPaneArea(
     imagePick: EditorImagePick?,
     editor: @Composable (Modifier) -> Unit,
     backing: EditorBacking?,
-    onOpenSongDefaults: () -> Unit,
+    songSheets: EditorSongSheets,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
@@ -50,7 +50,7 @@ internal fun EditorPaneArea(
             EditorBackingPage(
                 modifier = paneModifier,
                 backing = backing,
-                onOpenSongDefaults = onOpenSongDefaults,
+                songSheets = songSheets,
                 imagePick = imagePick,
                 userPreferences = userPreferences,
                 contentPadding = contentPadding,

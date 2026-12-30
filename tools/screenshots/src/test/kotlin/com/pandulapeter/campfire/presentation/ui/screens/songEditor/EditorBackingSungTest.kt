@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
@@ -109,6 +110,7 @@ internal class EditorBackingSungTest {
     @Test
     fun `Add backing makes a hidden grid the song does not draw until it is shown in the song`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TALL_PHONE,
     ) {
         openSong()
         assertEquals(1, labelCount(), "The chorus's name is not drawn once before the edit.")
@@ -186,6 +188,7 @@ internal class EditorBackingSungTest {
     @Test
     fun `a part’s sheet offers its times but no style, its head’s style chip being the way in`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.replace("{artist: Campfire Tests}\n", "{artist: Campfire Tests}\n$PAD_STYLE").encodeToByteArray()),
+        window = TALL_PHONE,
     ) {
         openSong()
         openEditBacking()
@@ -280,6 +283,8 @@ internal class EditorBackingSungTest {
     private fun AppTestScope.songFile() = File(library, SONG_PATH)
 
     private companion object {
+        /** Tall enough for the pane to hold the whole song from its top, which it composes only so far below the window. */
+        val TALL_PHONE = TestWindow(width = 360.dp, height = 800.dp)
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire sung parts test"
         const val SONG_PATH = "songs/campfire_tests-editor_backing_sung.cho"

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -43,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_playing
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_duration
+import com.pandulapeter.campfire.presentation.resources.song_details_metadata_edit
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -142,6 +144,19 @@ internal fun AppTestScope.openEditor() {
     openSong()
     tap(hasContentDescription(string(Res.string.songs_actions)))
     tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+}
+
+/**
+ * Scrolls the editor's Visual page past the song's title and artist, for a test about the song under them that presses at
+ * places of the window: a phone's first screen holds little more than the two and the styles.
+ */
+internal fun AppTestScope.scrollPastSongHeading() {
+    val lines = hasClickLabel(string(Res.string.song_details_metadata_edit))
+    waitUntil(timeoutMillis = 10_000) { onAllNodes(lines).fetchSemanticsNodes().size == 2 }
+    val height = onAllNodes(lines).fetchSemanticsNodes().sumOf { it.size.height }
+    onNode(hasScrollAction() and hasAnyDescendant(lines) and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, height.toFloat()).let {} }
+    waitForIdle()
 }
 
 internal fun AppTestScope.openAboutTheSong() {

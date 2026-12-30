@@ -222,7 +222,7 @@ sealed interface DialogType {
      * form opens with in its own spelling (see `toSongMetadataDraft`): null for [values] as they are, and otherwise
      * what the form held when the song details lookup was put up over it, with what the lookup filled in. [fillCount] is
      * how many times the song details lookup has filled this form in, so that a fill equal to the one before still puts
-     * its draft back into the fields.
+     * its draft back into the fields. [focusedField] is the field it opens on, where one was pressed; null for none.
      */
     data class SongMetadata(
         override val song: Song,
@@ -230,6 +230,7 @@ sealed interface DialogType {
         override val target: SongEditTarget,
         val draft: Map<ChordProMetadataFields.Field, String>? = null,
         val fillCount: Int = 0,
+        val focusedField: ChordProMetadataFields.Field? = null,
     ) : SongEdit
     /** A snapshot of the links offered by the overflow menu's link editor. */
     data class SongLinks(override val song: Song, val links: List<ChordProLink>, override val target: SongEditTarget) : SongEdit

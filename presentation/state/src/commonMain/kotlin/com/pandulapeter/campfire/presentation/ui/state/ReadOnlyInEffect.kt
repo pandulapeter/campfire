@@ -15,4 +15,4 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  * Whether read only mode is in effect: off while the songs are switched off, since its switch goes with them, and the
  * library actions of Settings would otherwise stay disabled with nothing on screen saying why. The preference is kept.
  */
-internal val UserPreferences?.isReadOnlyInEffect get() = this?.isPerformanceModeEnabled == true && areSongsEnabled
+val UserPreferences?.isReadOnlyInEffect get() = this?.isPerformanceModeEnabled == true && areSongsEnabled

@@ -1049,6 +1049,8 @@
          cut off from that line on, the line deleted), and the paste of a song's words into a new song. -->
     <string name="visual_section_repeat">تکرار</string>
     <string name="visual_section_make_repeat">تبدیل به تکرار</string>
+    <string name="visual_add_title">افزودن عنوان</string>
+    <string name="visual_add_artist">افزودن هنرمند</string>
     <string name="visual_add_line">افزودن خط</string>
     <string name="visual_type_the_words">کلمه‌ها را بنویسید</string>
     <string name="visual_add_bars">افزودن میزان‌ها</string>

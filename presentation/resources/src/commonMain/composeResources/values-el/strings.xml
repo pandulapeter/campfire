@@ -1040,6 +1040,8 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Προσθήκη επανάληψης</string>
     <string name="visual_section_make_repeat">Μετατροπή σε επανάληψη</string>
+    <string name="visual_add_title">Προσθήκη τίτλου</string>
+    <string name="visual_add_artist">Προσθήκη καλλιτέχνη</string>
     <string name="visual_add_line">Προσθήκη γραμμής</string>
     <string name="visual_type_the_words">Γράψε τους στίχους</string>
     <string name="visual_add_bars">Προσθήκη μέτρων</string>
