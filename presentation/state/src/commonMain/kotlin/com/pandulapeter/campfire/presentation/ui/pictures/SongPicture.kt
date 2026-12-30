@@ -18,8 +18,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 
 /**
- * The picture a song names as [name], read through [LocalSongImageLoader] and decoded by Coil at the size it is laid out
- * at (Coil takes the size from the constraints), never at the picture's own: a phone's photo decoded whole would hold
+ * The picture a song names as [name], read through [LocalSongImageLoader] and kept by Coil at the size it is laid out
+ * at (Coil takes the size from the constraints), never at the picture's own: a phone's photo kept whole would hold
  * tens of megabytes for a column a few hundred pixels wide. Whoever places it has already reserved its room from the
  * picture's header, so it arrives into it, crossfading as covers do, and moves nothing.
  *
