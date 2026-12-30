@@ -19,7 +19,8 @@ import finish_tests
 NOW = datetime(2026, 12, 24, 6, 0, tzinfo=timezone.utc)
 WORKFLOWS = Path(__file__).parents[1] / "workflows"
 
-LINUX_AND_WINDOWS = ["Run the tests", "Compile every platform", "Start the Android release build", "Run the unit tests on Windows",
+LINUX_AND_WINDOWS = ["Run the tests", "Run the slowest UI tests", "Compile every platform",
+                     "Start the Android release build", "Run the unit tests on Windows",
                      "Run the unit tests on an Android emulator", "Run the unit tests in headless Chrome",
                      "Start the Windows desktop release build", "Start the Linux arm64 desktop release build",
                      "Let a release go first, look for the iOS release build"]

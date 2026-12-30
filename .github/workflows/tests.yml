@@ -12,8 +12,9 @@
 # What runs
 #   - The unit tests of every module: on the desktop target, and again on macOS and Windows, in headless Chrome, on the
 #     iOS simulator, and on an Android emulator.
-#   - The UI tests (again on macOS), the large-archive import test, the build logic's tests, the Node tests of the web
-#     build's storage worker and offline support, and every Python script's tests (test_*.py).
+#   - The UI tests, split over two Linux runners (again on macOS, whole), the large-archive import test, the build
+#     logic's tests, the Node tests of the web build's storage worker and offline support, and every Python script's
+#     tests (test_*.py).
 #   - The checks the pre-commit hook runs too: license headers, store listings, regular expressions, device-tested test
 #     names, file and function sizes, presentation modules' packages, and sync seams.
 #   - The store, README, and website screenshots, rendered in English alone, so that a scene the app has moved away from
@@ -115,6 +116,9 @@ jobs:
     name: Run the tests
     if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the tests') }}
     runs-on: ubuntu-latest
+    # About 25 minutes, and up to an hour on a runner that is slow that day and has everything to compile. Well past the UI
+    # tests' own limit (tools/screenshots/build.gradle.kts), so that a hang there still has its reports uploaded.
+    timeout-minutes: 120
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -197,25 +201,32 @@ jobs:
       # The unqualified tasks run in every module that has them, so a module that gains tests is covered without a
       # change here. --continue reports the failures of every module rather than only the first, and a ktlint violation
       # (spotlessCheck) together with them. The UI tests drive the whole desktop app offscreen from the screenshot tool's
-      # module, a plain JVM one with no desktopTest of its own; on a push to main and in a release's run its random walk
-      # goes far from a seed of its own (tools/screenshots/build.gradle.kts), here only, not again on macOS.
+      # module, a plain JVM one with no desktopTest of its own; the slowest of them run in ui-tests-slowest, every other one
+      # here, a new one included. Asking for the long walk, which is not among them, keeps their result out of the build
+      # cache on a push, so that they run.
       - name: Run the unit tests
+        id: tests
         env:
-          CAMPFIRE_RANDOM_WALK: ${{ (github.event_name == 'push' || inputs.fresh) && 'long' || 'short' }}
-        run: bash .github/scripts/gradlew_retrying.sh spotlessCheck desktopTest :tools:screenshots:test --continue
+          CAMPFIRE_RANDOM_WALK: &random-walk ${{ (github.event_name == 'push' || inputs.fresh) && 'long' || 'short' }}
+        run: bash .github/scripts/gradlew_retrying.sh spotlessCheck desktopTest :tools:screenshots:test -Pcampfire.uiTests.part=rest --continue
+      # The other tests run whatever came of the ones above, so that one run tells of them all: they take a few minutes,
+      # another run the better part of an hour.
       # Archives far larger than the heap imported under a 128 MiB one, kept out of desktopTest (and so out of the
       # pre-commit hook) for the gigabytes it writes.
       - name: Run the large-archive import test
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: bash .github/scripts/gradlew_retrying.sh :data:source:local:implementation:largeArchiveImportTest
       # The app's window and the audience's as the system has them, which takes a display; kept out of desktopTest, since it
       # takes the focus of whoever is at the computer.
       # A window manager is what fills the screen with a window on X11.
       - name: Run the windows' tests
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: |
           sudo apt-get update && sudo apt-get install --yes xvfb openbox
           SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash -c 'openbox & bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest'
       # The build logic is a build of its own (gradle/), whose tests the unqualified task above does not reach.
       - name: Run the build logic's tests
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: bash .github/scripts/gradlew_retrying.sh -p gradle :build-logic:test
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
@@ -240,7 +251,39 @@ jobs:
       # The web build's storage worker and what keeps the build in the browser are JavaScript, tested by Node rather
       # than by Gradle.
       - name: Run the web build's JavaScript tests
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: node --test app/web/tests/keyboard-scroll.test.cjs app/web/tests/opfs-writer.test.cjs app/web/tests/offline.test.cjs app/web/tests/pen-hover.test.cjs app/web/tests/resource-cache.test.cjs app/web/tests/selection-guard.test.cjs app/web/tests/text-input.test.cjs
+
+  # The UI tests that take longest, a little over half of the suite's time (slowestUiTests in
+  # tools/screenshots/build.gradle.kts), so that a push hears of the suite in about half of it; `test` runs the others.
+  # On a push to main and in a release's run the random walk among them goes far from a seed of its own, here only, not
+  # again on macOS. It compiles what `test` does, whose build cache entry it reads and never saves.
+  ui-tests-slowest:
+    name: Run the slowest UI tests
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the slowest UI tests') }}
+    runs-on: ubuntu-latest
+    # As long as `test` takes, less its other steps.
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+        with:
+          build-cache: test
+      - name: Run the UI tests
+        env:
+          CAMPFIRE_RANDOM_WALK: *random-walk
+        run: bash .github/scripts/gradlew_retrying.sh :tools:screenshots:test -Pcampfire.uiTests.part=slowest
+      - name: Upload failed UI test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: slowest-ui-test-reports
+          path: |
+            tools/screenshots/build/reports/tests/test/**
+            tools/screenshots/build/test-results/test/*.xml
+          retention-days: 7
 
   compile:
     name: Compile every platform
@@ -1043,8 +1086,8 @@ jobs:
   # judges the push run it reuses and its own run together. Reading only, so it runs whatever came before.
   verdict:
     name: Every test passed
-    needs: [ test, compile, screenshot-scenes, android-release, test-android, ios-tests-1, ios-tests-2, ios-tests-3, ios-release, ios-release-again,
-             ios-release-third, test-windows, test-web, test-macos, test-macos-again, test-macos-third,
+    needs: [ test, ui-tests-slowest, compile, screenshot-scenes, android-release, test-android, ios-tests-1, ios-tests-2,
+             ios-tests-3, ios-release, ios-release-again, ios-release-third, test-windows, test-web, test-macos, test-macos-again, test-macos-third,
              desktop-release-windows, desktop-release-linux-arm64 ]
     if: ${{ always() && github.event_name != 'release' }}
     runs-on: ubuntu-latest

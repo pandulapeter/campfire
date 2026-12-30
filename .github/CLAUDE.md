@@ -143,6 +143,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   use the release ones, over three, since linking every module's keeps the runner busy for well over an hour.
   `tests.yml` asks for no more than five macOS jobs. `simctl openurl` waits on a confirmation nothing answers, so each
   link is a start of its own.
+- **The UI tests are split over two Linux jobs by time** (`campfire.uiTests.part`): `ui-tests-slowest` runs the few classes
+  `tools/screenshots/build.gradle.kts` names, `test` every other one, a new one included. The Mac runs them whole.
 - `ios-tests.yml` runs no link of its own: its tests compile every module's iOS code, and `ios-release` links the
   framework the store gets.
 - **`ios-release` is left out where it could only repeat itself**: its release link is not cacheable and takes about an
@@ -166,9 +168,9 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 
 - **Plain `actions/cache` entries only** (MIT). Never setup-gradle's caching (its default provider is proprietary; it
   stays only to check the wrapper jar) nor any other closed or paid cache service.
-- **Each `tests.yml` job has a build cache entry of its own** (the screenshots' render only reads the unit tests'),
-  restored as the newest of its job's, so a changed build file still starts warm. Only a push to `main` saves one, holding
-  only the entries its tasks read or wrote this run.
+- **Each `tests.yml` job has a build cache entry of its own** (the screenshots' render and `ui-tests-slowest` only read
+  the unit tests'), restored as the newest of its job's, so a changed build file still starts warm. Only a push to `main`
+  saves one, holding only the entries its tasks read or wrote this run.
 - `prune-caches.yml` is a workflow of its own for `actions: write`, which the call from `publish-all.yml` cannot grant.
 - **Budget**: within the 10 GB past which GitHub evicts the least recently used (about 7 GB in use).
 - **A cached result cannot differ from a run**: every test task declares the files, variables, and platform it depends

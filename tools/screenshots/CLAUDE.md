@@ -60,11 +60,10 @@ after every Compose update (a failed lookup times `render` whole and says so).
 
 ## UI tests
 
-`./gradlew :tools:screenshots:test`, run by `tests.yml`; a commit runs those of the packages it changes (a screen's, or
-a test's own; `ui_test_args` in `.githooks/lib.sh`), so a changed screen's tests are updated in the same commit. Each
-test starts the whole app with `runAppTest` (real view model, use cases, repositories, and files in a temporary home)
-and drives it like a user, through Compose's
-`SkikoComposeUiTest` at a density of one, so a `TestWindow` is in dp. A right-to-left test runs in Hebrew.
+`./gradlew :tools:screenshots:test`, run by `tests.yml` (on Linux in two parts); a commit runs those of the packages it
+changes (a screen's, or a test's own; `ui_test_args` in `.githooks/lib.sh`), so a changed screen's tests are updated in
+the same commit. Each test starts the whole app with `runAppTest` (real view model, use cases, repositories, and files in
+a temporary home) and drives it like a user, through Compose's `SkikoComposeUiTest` at a density of one, so a `TestWindow` is in dp. A right-to-left test runs in Hebrew.
 
 - **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
   (`restart()`), five minutes of CI together.

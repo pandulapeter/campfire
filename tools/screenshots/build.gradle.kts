@@ -125,16 +125,44 @@ val downloadFonts = tasks.register("downloadFonts") {
     }
 }
 
+/**
+ * The UI tests that take longest, a little over half of the whole suite's time together: what one of CI's two Linux
+ * runners runs (`campfire.uiTests.part`), while the other runs every test but these. Balanced by the time between the
+ * tests' "STARTED" lines in tests.yml's log. A class that is not here runs with the rest, so nothing is missed when one is added.
+ */
+val slowestUiTests = listOf(
+    "RandomWalkTest",
+    "LargeTextTourTest",
+    "PressWhileTypingTest",
+    "screens.importReport.ImportReviewTest",
+    "screens.songDetails.PedalCoverageTest",
+    "screens.songDetails.SongDetailsCombinationsTest",
+    "screens.songDetails.stepping.StepBackToSongTest",
+).map { "com.pandulapeter.campfire.presentation.ui.$it" }
+
 tasks.test {
     useJUnitPlatform()
+    val part = project.property("campfire.uiTests.part").toString()
+    // The same names are what one part runs and the other leaves out, so together they run every test once.
+    when (part) {
+        "all" -> Unit
+        "slowest" -> filter { slowestUiTests.forEach(::includeTestsMatching) }
+        "rest" -> filter { slowestUiTests.forEach(::excludeTestsMatching) }
+        else -> error("campfire.uiTests.part is \"$part\", not all, slowest, or rest.")
+    }
+    // A renamed class would only move to the other part, unnoticed but for the time it takes there.
+    slowestUiTests.forEach { name ->
+        check(file("src/test/kotlin/${name.replace('.', '/')}.kt").isFile) { "slowestUiTests names $name, which is gone." }
+    }
     // tests.yml walks far from a seed of its own on every push to main and in a release's run (CAMPFIRE_RANDOM_WALK=long);
     // a pull request, the pre-commit hook, and a run by hand walk the fixed seed's few seconds, which can never fail for a
     // path nobody changed. The long walk's seed is named in the log before the tests start.
     val isLongWalk = providers.environmentVariable("CAMPFIRE_RANDOM_WALK").orNull == "long"
-    // On CI's Linux runner the whole suite with the long walk takes about 37 minutes, and over an hour on a runner that is
-    // slow that day. A screen that never stops animating keeps the test clock from ever idling, and without a bound it
-    // holds CI's runner for hours rather than failing with the reports uploaded, so the bound is one only a hang reaches.
-    timeout = Duration.ofMinutes(if (isLongWalk) 90 else 45)
+    // With the long walk, on CI's Linux runners, either part takes 17 to 20 minutes, and up to 40 on a runner that is slow
+    // that day (both together 37 and 70). A screen that never stops animating keeps the test clock from ever idling, and
+    // without a bound it holds CI's runner for hours rather than failing with the reports uploaded, so the bound is one only
+    // a hang reaches.
+    timeout = Duration.ofMinutes(if (part != "all") 60 else if (isLongWalk) 90 else 45)
     systemProperty("java.awt.headless", "true")
     systemProperty("campfire.screenshots.versionName", project.property("campfire.versionName").toString())
     val walkSeed = if (isLongWalk) Random.nextInt(1, Int.MAX_VALUE).toString() else project.property("campfire.randomWalk.seed").toString()
@@ -142,7 +170,8 @@ tasks.test {
     systemProperty("campfire.randomWalk.seed", walkSeed)
     systemProperty("campfire.randomWalk.steps", walkSteps)
     // Before the tests rather than in them: a walk stopped by the task's timeout still leaves its seed in the log.
-    doFirst { logger.lifecycle("The random walk starts from seed $walkSeed and takes $walkSteps steps.") }
+    // Not by the part without the walk, whose seed is another one and would replay nothing.
+    if (part != "rest") doFirst { logger.lifecycle("The random walk starts from seed $walkSeed and takes $walkSteps steps.") }
     // The walk's watchdog names a step that never becomes idle on standard error, which reaches the console at once, even
     // when the timeout ends the test JVM before any report is written. No other UI test writes there.
     // Each test is named as it starts (they run one after the other), so that the last one named is the one a timeout ended: a
