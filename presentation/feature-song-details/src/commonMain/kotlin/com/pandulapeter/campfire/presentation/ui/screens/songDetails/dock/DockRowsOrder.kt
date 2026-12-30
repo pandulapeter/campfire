@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleChipBlock
  * by [groupOrder] ([dockScaleRowOrder]), both following the screen only as [rememberSettledForDockOrder] lets them,
  * while the dimming follows it at once ([chordsOnScreen], [groupsOnScreen]). [scaleWidths] are the scale rows' drawn
  * widths, by which the row scrolls past a dimmed home group to the first group on the screen. While the dock [isArriving]
- * ([rememberIsDockArriving]) the scale rows are not drawn yet, and take every order at once.
+ * ([rememberIsDockArriving]) the scale rows are not drawn yet, and take every order at once, as
+ * the chords do where [areChordsArriving], sharing that row.
  */
 @Stable
 internal class DockRowsOrder(
@@ -36,6 +37,7 @@ internal class DockRowsOrder(
     val groupOrder: Set<Int>?,
     val scaleWidths: ScaleRowWidths,
     val isArriving: Boolean,
+    val areChordsArriving: Boolean,
 )
 
 /** The drawn widths of a dock's scale rows' titles and chips, by row and place in it. Not a state: read only to scroll. */
@@ -55,15 +57,15 @@ internal class ScaleRowWidths {
  * [isHeld].
  */
 @Composable
-internal fun rememberDockRowsOrder(content: DockContent?, stepper: SongStepper?, cells: List<ChordCell>, isHeld: () -> Boolean, isArriving: Boolean = false): DockRowsOrder {
+internal fun rememberDockRowsOrder(content: DockContent?, stepper: SongStepper?, cells: List<ChordCell>, isHeld: () -> Boolean, isArriving: Boolean = false, areChordsArriving: Boolean = false): DockRowsOrder {
     val names = remember(cells) { cells.mapTo(mutableSetOf()) { it.name } }
     val chordsOnScreen = rememberChordsOnScreen(stepper, content?.model?.sections.orEmpty(), names, content?.model?.notation ?: ChordNotation.STANDARD)
     val groupsOnScreen = rememberScaleGroupsOnScreen(stepper, content?.model?.scaleGroups.orEmpty())
-    val chordOrder = rememberSettledForDockOrder(chordsOnScreen, isHeld)
+    val chordOrder = rememberSettledForDockOrder(chordsOnScreen, isHeld, isTakenAtOnce = areChordsArriving)
     val groupOrder = rememberSettledForDockOrder(groupsOnScreen, isHeld, isTakenAtOnce = isArriving)
     val orderedCells = remember(cells, chordOrder) { dockCellOrder(cells, chordOrder) }
     val scaleWidths = remember { ScaleRowWidths() }
-    return DockRowsOrder(orderedCells, chordsOnScreen, groupsOnScreen, groupOrder, scaleWidths, isArriving)
+    return DockRowsOrder(orderedCells, chordsOnScreen, groupsOnScreen, groupOrder, scaleWidths, isArriving, areChordsArriving)
 }
 
 /**

@@ -22,9 +22,11 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -47,10 +49,15 @@ internal class ScaleRowAfterFullscreenTest {
         windowPhase = WindowPhase.AT_REST
     }
 
+    @Test
+    fun `the chords come back in their order with the scales they share a short window’s one row with`() =
+        runKeysTest(THREE_KEYS, window = SHORT_WINDOW) { leaveFullscreen() }
+
     /** On every page of the song, whose groups on the screen the fullscreen mode's longer page changes on some. */
-    private fun runKeysTest(song: String, arrivalFrames: Int = ARRIVAL_FRAMES, leave: AppTestScope.() -> Unit) = runAppTest(
+    private fun runKeysTest(song: String, arrivalFrames: Int = ARRIVAL_FRAMES, window: TestWindow = TestWindow.PHONE, leave: AppTestScope.() -> Unit) = runAppTest(
         libraryFiles = mapOf("songs/campfire_tests-keys.cho" to song.encodeToByteArray()),
         platform = ImpersonatedPlatform.WINDOWS,
+        window = window,
     ) {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
@@ -66,6 +73,7 @@ internal class ScaleRowAfterFullscreenTest {
             mainClock.autoAdvance = true
             waitForIdle()
             val end = chips()
+            assertTrue(end.isNotEmpty(), "There are no scale chips on page $page.")
             assertTrue(frames.drop(arrivalFrames).all { it == end }, "On page $page the chips moved after they had come back, to $end: ${frames.distinct()}")
             press(Key.DirectionDown)
             waitForIdle()
@@ -76,13 +84,16 @@ internal class ScaleRowAfterFullscreenTest {
 
     private fun AppTestScope.press(key: Key) = onRoot().performKeyInput { pressKey(key) }
 
-    /** The titles and chips of the scale row, and where each is. */
+    /** The titles and chips of the scale row, the chords in it included, and where each is. */
     private fun AppTestScope.chips() = onAllNodes(SCALE_ROW).fetchSemanticsNodes().flatMap { row ->
         row.children.map { it.config.getOrNull(SemanticsProperties.Text)?.joinToString() to it.positionInRoot.x }
     }
 }
 
 private val SCALE_ROW = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange) and hasAnyChild(isHeading())
+
+/** A phone on its side. */
+private val SHORT_WINDOW = TestWindow(width = 640.dp, height = 360.dp)
 
 private const val TITLE = "Three Keys"
 

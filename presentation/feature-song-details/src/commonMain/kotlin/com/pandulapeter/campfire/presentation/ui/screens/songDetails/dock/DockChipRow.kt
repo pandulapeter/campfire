@@ -80,7 +80,7 @@ internal fun DockChipRow(
     ) {
         if (content != null) {
             if (contentPart == DockPart.CHIP_ROW_CHORDS_AND_SCALES || contentPart == DockPart.CHIP_ROW_CHORDS) {
-                DockChordChips(cells = order.cells, onChordClicked = content.chordDiagrams?.onChordClicked)
+                DockChordChips(cells = order.cells, isArriving = order.areChordsArriving, onChordClicked = content.chordDiagrams?.onChordClicked)
             }
             if (contentPart == DockPart.CHIP_ROW_CHORDS_AND_SCALES || contentPart == DockPart.CHIP_ROW_SCALES) {
                 DockScaleChips(content = content, order = order)

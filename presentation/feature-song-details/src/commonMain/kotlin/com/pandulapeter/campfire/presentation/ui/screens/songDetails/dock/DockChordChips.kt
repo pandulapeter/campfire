@@ -36,15 +36,16 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * page names them, in the colour its chords are written in, after its gloss where the diagrams would carry one (its
  * degree, or its letters in another notation) in their smaller line's style, beside the name since a chip has room for
  * one line only, in the order the dock puts them ([dockCellOrder]: the
- * screen's first once it has settled, each gliding to its place). A chip opens the chord's sheet as its diagram would
+ * screen's first once it has settled, each gliding to its place, but not while the row [isArriving], when nobody sees it yet). A chip opens the chord's sheet as its diagram would
  * ([onChordClicked], null where shapes are not picked here, which leaves it a label).
  */
 @Composable
 internal fun DockChordChips(
     cells: List<ChordCell>,
+    isArriving: Boolean,
     onChordClicked: ((chordName: String) -> Unit)?,
 ) {
-    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    val placement = if (isArriving) Modifier else Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     cells.forEach { cell ->
         key(cell.name) { DockChordChip(modifier = placement, cell = cell, onChordClicked = onChordClicked) }
     }

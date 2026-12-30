@@ -167,6 +167,7 @@ private fun DockRowsOf(
         cells = content?.let { rememberChordCells(it.model, it.chordDiagrams) }.orEmpty(),
         isHeld = { hold.isHeld || rowScroll.isScrollInProgress || stripScroll.isScrollInProgress },
         isArriving = isArriving,
+        areChordsArriving = isArriving && DockPart.CHIP_ROW_CHORDS_AND_SCALES in parts,
     )
     val hasDiagramRow = DockPart.DIAGRAM_ROW in parts
     // The one row starts with the chord chips, the screen's first; the scale row alone with the first group on the screen.
