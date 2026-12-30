@@ -25,7 +25,11 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
  * bracket holds it (a chord in the standard notation, an annotation after its `*`; null for none yet).
  */
 @Immutable
-data class LyricChordPlace(val line: Int, val bracket: Int?, val position: Int, val name: String?, val mark: Int? = null)
+data class LyricChordPlace(val line: Int, val bracket: Int?, val position: Int, val name: String?, val mark: Int? = null) {
+
+    /** Whether this is a place to add a chord rather than one written. */
+    val isAdded get() = bracket == null && mark == null
+}
 
 /** Whether the chord at [chord] of [lyrics] is one the Visual pane edits as a chord: a chord or an annotation, never a mark. */
 internal fun isEditableChord(lyrics: ChordProLine.Lyrics, chord: Int): Boolean = ChordProLyricChords.bracketOf(lyrics, chord) != null
@@ -39,6 +43,13 @@ internal fun lyricChordPlaceOf(line: Int, lyrics: ChordProLine.Lyrics, chord: In
     val written = lyrics.chords[chord]
     val name = if (written.isAnnotation && !written.isMark) "$ANNOTATION_MARK${written.name}" else written.name
     return LyricChordPlace(line, ChordProLyricChords.bracketOf(lyrics, chord), written.position, name, markIndexOf(lyrics, chord))
+}
+
+/** The index among the chords of [lyrics] of the one written at [place] ([lyricChordPlaceOf] the other way), null for none. */
+internal fun chordIndexOf(lyrics: ChordProLine.Lyrics, place: LyricChordPlace): Int? = if (place.isAdded) {
+    null
+} else {
+    lyrics.chords.indices.firstOrNull { ChordProLyricChords.bracketOf(lyrics, it) == place.bracket && markIndexOf(lyrics, it) == place.mark }
 }
 
 /**

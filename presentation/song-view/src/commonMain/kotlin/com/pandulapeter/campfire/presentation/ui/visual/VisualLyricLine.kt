@@ -103,6 +103,7 @@ internal fun VisualLyricLine(
     val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing, isInline)
     val areWordsEditable = fieldState != null || !isMarkedRow
     val isSelected = line != null && !areWordsEditable && editing.line == line.line
+    val isPicked = line != null && LocalPickedChordPlace.current?.line == line.line
     val placement = remember { LyricLinePlacement() }
     val row = remember(fieldState, isSelected) { if (fieldState != null || isSelected) TypedLineRow() else null }
     val selection = if (isSelected && row != null && edits != null) rememberLineSelection(editing = editing, row = row, edits = edits) else Modifier
@@ -147,8 +148,8 @@ internal fun VisualLyricLine(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (line != null) Modifier.pickedChordPlace(line.line, placement) else Modifier)
-                .typedLineBackdrop(isTypedInto = field != null || isSelected)
+                .then(if (line != null) Modifier.pickedChordPlace(line.line, drawn, placement) else Modifier)
+                .typedLineBackdrop(isEdited = field != null || isSelected || isPicked)
                 .then(selection)
                 .then(if (field != null || line == null) Modifier else lineSemantics(line.line, drawn, shown, styles, editing.takeIf { areWordsEditable }, onChordClicked, onChordMoved, onChordRemoved))
                 .then(

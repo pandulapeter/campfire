@@ -78,6 +78,19 @@ class VisualLinesTest {
     }
 
     @Test
+    fun `the place a chord or a mark opens its sheet on names that one alone and a place to add one none`() {
+        val row = ChordProLine.Lyrics(
+            text = " ".repeat(12),
+            chords = listOf(mark(0, "|:"), chord(3, "G"), chord(3, "G"), mark(5, ":|"), mark(8, "x2")),
+        )
+        listOf(row, lyricsAt(parts, 3)!!, lyricsAt(parts, 5)!!).forEach { line ->
+            line.chords.indices.forEach { assertEquals(it, chordIndexOf(line, lyricChordPlaceOf(9, line, it))) }
+        }
+        assertEquals(null, chordIndexOf(row, LyricChordPlace(9, null, 3, null)))
+        assertEquals(null, chordIndexOf(row, LyricChordPlace(9, 7, 3, "G")))
+    }
+
+    @Test
     fun `a chord asked for at the caret is the one standing there and a new one anywhere else`() {
         val line = lyricsAt(parts, 3)!!
         assertEquals(LyricChordPlace(3, 1, 4, "C"), caretChordPlaceOf(3, line, 4))

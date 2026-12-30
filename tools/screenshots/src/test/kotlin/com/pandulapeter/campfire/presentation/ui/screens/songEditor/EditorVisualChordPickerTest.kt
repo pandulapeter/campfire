@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -46,7 +47,9 @@ import com.pandulapeter.campfire.screenshots.suggestedChord
 import com.pandulapeter.campfire.screenshots.tap
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import kotlin.math.roundToInt
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import com.pandulapeter.campfire.presentation.resources.visual_chord_move_left
 import com.pandulapeter.campfire.presentation.resources.visual_chord_move_right
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -122,6 +125,40 @@ internal class EditorVisualChordPickerTest {
     }
 
     @Test
+    fun `the chord its sheet is open on is marked and the mark follows it as it is moved`() = runPickerTest {
+        assertEquals(0, longestMarkedRun().count(), "A chord is marked with no sheet open.")
+        onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        val right = hasText(text(Res.string.visual_chord_move_right, "G")) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(right).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        val opened = longestMarkedRun(FIRST_VERSE_LINE)
+        assertTrue(!opened.isEmpty() && opened.first <= 0, "The chord at the line's start is not marked: $opened")
+        repeat(2) { tap(right) }
+        val movedLine = "Pa[G]per boat on the [Em]river"
+        assertDrawn(hasContentDescription(movedLine))
+        waitForIdle()
+        val moved = longestMarkedRun(movedLine)
+        assertTrue(moved.first > opened.first + MARK_MOVED && moved.count() in opened.count() - 1..opened.count() + 1, "The mark went from $opened to $moved.")
+    }
+
+    /**
+     * The pixels of the chord row of the line [line], from the line's start, that the mark around a chord covers: the
+     * longest run differing from the row's empty end, longer than any stroke of a chord's own letters, or none.
+     */
+    private fun AppTestScope.longestMarkedRun(line: String = FIRST_VERSE_LINE): IntRange {
+        val bounds = onNode(hasContentDescription(line) and !inSheet).fetchSemanticsNode().boundsInRoot
+        val start = bounds.left.roundToInt() - MARK_ROOM
+        val row = captureWindow().toPixelMap(startX = start, startY = bounds.top.roundToInt() + CHORD_ROW_MIDDLE, width = bounds.width.roundToInt(), height = 1)
+        val empty = row[row.width - 1, 0]
+        var longest = IntRange.EMPTY
+        var from = MARK_ROOM - MARK_OUTSET
+        for (x in from until row.width) {
+            if (row[x, 0] == empty) from = x + 1 else if (x - from + 1 > longest.count()) longest = from..x
+        }
+        return if (longest.count() < MARK_WIDTH) IntRange.EMPTY else longest.first - MARK_ROOM..longest.last - MARK_ROOM
+    }
+
+    @Test
     fun `a slash chord is picked through Bass`() = runPickerTest {
         onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
         tap(hasText(string(Res.string.backing_bar_bass)) and hasClickAction() and inSheet)
@@ -192,6 +229,13 @@ internal class EditorVisualChordPickerTest {
 
         /** How far the page is seen to move for the sheet at least. */
         const val MOVED = 50f
+
+        /** Where the chord row of a line is looked at, and how a chord's mark is told from its letters there. */
+        const val CHORD_ROW_MIDDLE = 10
+        const val MARK_ROOM = 10
+        const val MARK_OUTSET = 4
+        const val MARK_WIDTH = 12
+        const val MARK_MOVED = 8
         val LONG_SONG by lazy { SONG + (1..40).joinToString("\n", prefix = "\n{start_of_bridge}\n", postfix = "\n{end_of_bridge}\n") { "Ember number $it" } }
         val SONG = """
             {title: $TITLE}
