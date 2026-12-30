@@ -202,6 +202,10 @@ internal class SongGridSearch(
         return ((wrappedHeight - unwrappedHeight).toFloat() / spec.lyricsLineHeight).roundToInt().coerceAtLeast(0)
     }
 
+    // Whether columns of the width break next to none of the song's lines, and no staff or grid at all.
+    private fun breaksNextToNothingAt(columnWidth: Int) = (0 until sectionCount).all { sectionMinWidthOf(it) <= columnWidth } &&
+        fitsNarrowColumns(units.lineCount, SPARE_WRAPPING_SHARE) { wrappedLinesOf(it, columnWidth) }
+
     fun gridKey(settledWidth: Int) = SectionGridKey(
         settledWidth = settledWidth,
         availableHeight = availableHeightPx,
@@ -274,6 +278,7 @@ internal class SongGridSearch(
             lineHeight = lineHeightPx,
             lineCount = { units.lineCount[it] },
             isStanzaBreakBefore = { units.isStanzaBreakBefore[it] },
+            pageHeight = maxRowHeightPx,
             isKeptWithNext = units::isKeptWithNext,
         )
 
@@ -283,6 +288,9 @@ internal class SongGridSearch(
                 grid = this,
                 pageCount = pageCount(heights),
                 score = score(heights, scoring, piecePadding, sectionGapPx, maxRowHeightPx) { wrappedLinesAt(it, unitColumnWidth(it)) },
+                turnCutCount = turnCutCount(units.unitSections),
+                cutCount = cutCount(units.unitSections),
+                isWrapping = (0 until unitCount).any { wrappedLinesAt(it, unitColumnWidth(it)) > 0 },
             )
         }
 
@@ -338,14 +346,16 @@ internal class SongGridSearch(
         )
 
         // A song set in readable columns but still stepped through may be set in narrower ones that its lines fit, where
-        // that takes a page away (see withNarrowColumns): read whole in one row of them, the sections whole, wherever the
-        // fewest such columns hold it so, and otherwise cut like a magazine.
+        // that takes a page away or the readable one is a single column (see withNarrowColumns): read whole in one row of
+        // them, the sections whole, wherever the fewest such columns hold it so, and otherwise cut like a magazine.
         fun withNarrowColumns(readable: ScoredGrid): SegmentLayout {
             val narrowColumnCount = narrowColumnCountFor(totalWidth).coerceAtMost(unitCount)
-            if (narrowColumnCount <= readableColumnCount || readable.pageCount <= 1) return readable.laidOut()
+            // On a single page only a pair standing under a section set across it, its tops low, gives way to columns.
+            val hasLowPair = readable.grid.run { columnCounts.indices.any { joinsPrevious[it] && columnCounts[it] > columnCounts[it - 1] } }
+            if (narrowColumnCount <= readableColumnCount || readable.pageCount <= 1 && !hasLowPair) return readable.laidOut()
             val fittingCounts = (readableColumnCount + 1..narrowColumnCount).filter { columnCount ->
                 val columnWidth = columnWidthFor(totalWidth, columnCount)
-                fitsNarrowColumns(units.lineCount) { wrappedLinesAt(it, columnWidth) }
+                if (readable.pageCount <= 1) breaksNextToNothingAt(columnWidth) else fitsNarrowColumns(units.lineCount) { wrappedLinesAt(it, columnWidth) }
             }
             fittingCounts.filter { it <= sectionCount }.forEach { columnCount ->
                 val grid = gridFor(columnCount)
@@ -354,7 +364,11 @@ internal class SongGridSearch(
                     if (height <= availableHeightPx) return SearchedGrid(grid, fits = true, height = height).laidOut(pageCount = 1)
                 }
             }
-            return withNarrowColumns(readable, fittingCounts.reversed().map { magazine(it).scored() }).laidOut()
+            // A single readable column of short lines leaves half of the width empty, so narrow ones that fit them are taken
+            // there even where they save no page, unless its pages are two sections side by side, which are columns already.
+            val spareCounts = if (readableColumnCount == 1 && !readable.grid.isInColumns) fittingCounts.filter { breaksNextToNothingAt(columnWidthFor(totalWidth, it)) } else emptyList()
+            val best = withNarrowColumns(readable, spareCounts.map { magazine(it).scored() }, isTieTaken = true)
+            return withNarrowColumns(best, (fittingCounts - spareCounts.toSet()).reversed().map { magazine(it).scored() }).laidOut()
         }
 
         // A width with room for one column is stepped through a page at a time, the pages filled the way the rows of

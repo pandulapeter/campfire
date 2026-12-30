@@ -49,7 +49,7 @@ internal fun flowLikeAMagazine(
     isKeptWithNext: (section: Int) -> Boolean = { false },
 ): SectionGrid {
     if (sectionStarts.size < 2) return emptyGrid()
-    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, isKeptWithNext)
+    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, maxRowHeight, isKeptWithNext)
     val unitCount = scoring.unitCount
     // Measured only for the column counts a row is actually tried in, since every width is a pass over the song.
     val flows = arrayOfNulls<ColumnFlow>(columnCount)
@@ -89,7 +89,7 @@ internal fun flowLikeAMagazine(
         val stretchChoices = fullFlow.choices(start, end, maxRowHeight)
         val pageCount = (fullFlow.fill(stretchChoices, end)!! + columnCount - 1) / columnCount
         val paidColumns = (pageCount - 1) * columnCount
-        val placement = fullFlow.program(stretchChoices, end, paidColumns + 1..pageCount * columnCount, paidColumns, maxRowHeight)!!
+        val placement = fullFlow.program(stretchChoices, end, paidColumns + 1..pageCount * columnCount, paidColumns, maxRowHeight, columnCount)!!
         var pageStart = start
         for (page in 0 until pageCount) {
             val pageEnd = if (page == pageCount - 1) end else start + placement.cells.indexOfFirst { it >= (page + 1) * columnCount }
@@ -126,8 +126,8 @@ internal fun flowLikeAMagazine(
  * Two sections next to each other that are both [isNarrow] - as narrow as half the column, a run of chords, a short
  * refrain, a section folded down to its header - are set side by side instead, in a row of two columns joining the
  * page ([SectionGrid.joinsPrevious]): a column wide enough for a line of lyrics leaves most of itself empty beside them
- * otherwise. A pair so uneven that it leaves more empty than it saves ([SectionPairs.isUneven]), a line of chords beside
- * a long verse, is stacked instead, unless that takes another page or a cut dearer than the hole; [hiddenHeight] is about
+ * otherwise. A pair so uneven that it leaves far more empty than it saves ([SectionPairs.isUneven]), a line of chords beside
+ * a long verse, is stacked instead, unless that takes another page or cuts sections in worse places; [hiddenHeight] is about
  * how much of a section is folded away, which counts for that. A pair is never cut: where it does not fit what is
  * left of a page, the two are stacked instead wherever the first one can start on it, and the pages are then ended
  * where the score says, which is the next page for the pair where the stub a stacked cut leaves costs more than the
@@ -158,7 +158,7 @@ internal fun flowIntoPages(
 ): SectionGrid {
     val sectionCount = sectionStarts.size - 1
     if (sectionCount <= 0) return emptyGrid()
-    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, isKeptWithNext)
+    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, isKeptWithNext = isKeptWithNext)
     val unitCount = scoring.unitCount
     val unitSections = scoring.unitSections
     val heights = IntArray(unitCount) { heightAt(it, 1) }
@@ -241,43 +241,18 @@ internal fun flowIntoPages(
         }
     }
 
-    // The fewest pages, and then the lowest score, any setting of the units before each place a page may end takes, and
-    // the last page of that setting. A page that runs on past the screen counts as every page it is paged through in.
-    val pageCounts = IntArray(unitCount + 1) { Int.MAX_VALUE }.also { it[0] = 0 }
-    val costs = DoubleArray(unitCount + 1) { Double.POSITIVE_INFINITY }.also { it[0] = 0.0 }
-    val lastPages = arrayOfNulls<FlowedPage>(unitCount + 1)
-    val pairings = if (pairs.hasUneven) listOf(true, false) else listOf(true)
-    for (from in 0 until unitCount) {
-        if (pageCounts[from] == Int.MAX_VALUE) continue
-        for (setsUnevenPairs in pairings) {
-            // Paid for on the last page too, whose foot is free: it is a hole in the middle of the song.
-            var holeCost = 0.0
-            walk(
-                from = from,
-                setsUnevenPairs = setsUnevenPairs,
-                onBlock = { isPair, start, _ -> if (isPair) holeCost += scoring.emptyCost(pairs.unevenHoleAt(unitSections[start])) },
-            ) { end, height, runsOver ->
-                val pageCount = pageCounts[from] + if (runsOver) pagesOf(height.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), maxRowHeight) else 1
-                // The last page leaves the rest of the screen to the end of the song, which costs nothing.
-                val emptyCost = if (runsOver || end == unitCount) 0.0 else scoring.emptyCost((maxRowHeight - height).toInt())
-                val cost = costs[from] + scoring.columnCost(from, end) + emptyCost + holeCost
-                // Of two that cost the same, the one whose first pages hold more.
-                if (pageCount < pageCounts[end] || pageCount == pageCounts[end] && cost <= costs[end]) {
-                    pageCounts[end] = pageCount
-                    costs[end] = cost
-                    lastPages[end] = FlowedPage(from, end, setsUnevenPairs)
-                }
-            }
-        }
-    }
-    val pages = generateSequence(lastPages[unitCount]) { lastPages[it.start] }.toList().reversed()
+    val search = PageSearch(unitCount, maxRowHeight, scoring, holeAt = { unit -> pairs.unevenHoleAt(unitSections[unit]) }, walk = ::walk)
+    val paired = search.pages(listOf(true))
+    // Stacking the uneven pairs is only worth it where the pages then end in no worse places: a hole beside a line of
+    // chords is a smaller fault than a verse the reader turns the page in the middle of.
+    val pages = if (pairs.hasUneven) search.pages(listOf(true, false)).takeIf { search.cutCost(it) <= search.cutCost(paired) } ?: paired else paired
     return pagedGridOf(pages, unitSections) { page, onBlock ->
         walk(page.start, page.setsUnevenPairs, onBlock, onEnd = { _, _, _ -> })
     }
 }
 
 /** A page of [flowIntoPages]: the units from [start] until [end], its uneven pairs side by side if [setsUnevenPairs]. */
-private class FlowedPage(val start: Int, val end: Int, val setsUnevenPairs: Boolean)
+internal class FlowedPage(val start: Int, val end: Int, val setsUnevenPairs: Boolean)
 
 /** The grid of [pages], [walk] handing over every block of one, and of what would have followed it, in its order. */
 private fun pagedGridOf(

@@ -81,9 +81,10 @@ internal class ColumnFlow(
      * [columnCounts], or null where there is none: a dynamic program over where every column ends, the way a paragraph
      * is broken into lines, every column paying for its cuts and its pieces and the first [paidColumns] of them for the
      * empty space they leave under [cap] too, which is what fills them and leaves the slack to the ones after. Of two
-     * settings that cost the same, the one whose first columns hold more is taken.
+     * settings that cost the same, the one whose first columns hold more is taken. Every [columnsPerPage]th column ends a
+     * page, which costs more inside a section (see [LayoutScoring.turnCost]).
      */
-    fun program(choices: ColumnChoices, until: Int, columnCounts: IntRange, paidColumns: Int, cap: Int): ColumnPlacement? {
+    fun program(choices: ColumnChoices, until: Int, columnCounts: IntRange, paidColumns: Int, cap: Int, columnsPerPage: Int = Int.MAX_VALUE): ColumnPlacement? {
         val from = choices.from
         val size = until - from
         val fewestColumns = fewestColumnsFrom(choices, until)
@@ -108,7 +109,8 @@ internal class ColumnFlow(
                     val end = ends[choice]
                     if (end > until) break
                     val emptyCost = if (column < paidColumns) scoring.emptyCost(cap - heights[choice]) else 0.0
-                    val cost = base + scoring.columnCost(from + start, end) + emptyCost
+                    val turnCost = if ((column + 1) % columnsPerPage == 0) scoring.turnCost(end) else 0.0
+                    val cost = base + scoring.columnCost(from + start, end) + emptyCost + turnCost
                     if (cost <= nextCosts[end - from]) {
                         nextCosts[end - from] = cost
                         columnStarts[end - from] = start

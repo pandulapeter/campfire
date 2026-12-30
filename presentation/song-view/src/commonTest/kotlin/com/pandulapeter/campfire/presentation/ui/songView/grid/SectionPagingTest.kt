@@ -130,10 +130,11 @@ class SectionPagingTest {
     }
 
     @Test
-    fun `a pair is uneven only where it leaves more empty than it saves`() {
-        // Beside a section 100 tall, a pair saves that and the gap of 20, and leaves empty what the other is taller by.
-        assertContentEquals(intArrayOf(2), page(listOf(listOf(100), listOf(220)), maxRowHeight = 1000, narrow = setOf(0, 1)).columnCounts)
-        assertContentEquals(intArrayOf(1), page(listOf(listOf(100), listOf(221)), maxRowHeight = 1000, narrow = setOf(0, 1)).columnCounts)
+    fun `a pair is uneven only where it leaves over twice as much empty as it saves`() {
+        // Beside a section 100 tall, a pair saves that and the gap of 20, and leaves empty what the other is taller by. Twice
+        // the section and the gap is the most a pair may leave.
+        assertContentEquals(intArrayOf(2), page(listOf(listOf(100), listOf(320)), maxRowHeight = 1000, narrow = setOf(0, 1)).columnCounts)
+        assertContentEquals(intArrayOf(1), page(listOf(listOf(100), listOf(321)), maxRowHeight = 1000, narrow = setOf(0, 1)).columnCounts)
     }
 
     @Test
@@ -148,7 +149,7 @@ class SectionPagingTest {
     fun `uneven pairs are set side by side on the one page that needs them`() {
         // A page of a staff as tall as the screen between two uneven pairs: the first pair fits its page stacked, the last
         // one only side by side.
-        val sections = listOf(listOf(60), listOf(200), listOf(400), listOf(60), listOf(380))
+        val sections = listOf(listOf(60), listOf(210), listOf(400), listOf(60), listOf(380))
         val grid = page(sections, maxRowHeight = 400, narrow = setOf(0, 1, 3, 4))
         assertEquals(listOf(0, 0, 1, 2, 2), grid.pageOfEveryUnit())
         assertContentEquals(intArrayOf(1, 1, 2), grid.columnCounts)

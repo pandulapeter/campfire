@@ -161,6 +161,15 @@ class LayoutScoreTest {
         sections.forEachIndexed { section, units -> starts[section + 1] = starts[section] + units.size }
     }
 
+    @Test
+    fun `a turn inside a section is never dearer than a single line left alone`() {
+        for (pageHeight in listOf(0, 200, 600, 1_000, 2_000)) {
+            val scoring = LayoutScoring(sectionStarts = intArrayOf(0, 6), lineHeight = LINE_HEIGHT, lineCount = { 1 }, isStanzaBreakBefore = { false }, pageHeight = pageHeight)
+            assertTrue(scoring.turnCost(3) <= scoring.pieceCost(1))
+            assertEquals(0.0, scoring.turnCost(6))
+        }
+    }
+
     private fun scoring(sections: List<List<Int>>, isStanzaBreakBefore: (Int) -> Boolean = { false }) = LayoutScoring(
         sectionStarts = sectionStartsOf(sections),
         lineHeight = LINE_HEIGHT,

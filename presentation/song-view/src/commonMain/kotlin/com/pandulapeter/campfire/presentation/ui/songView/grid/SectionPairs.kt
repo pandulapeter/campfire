@@ -44,14 +44,14 @@ internal class SectionPairs(
             val unfoldedSecond = second + hiddenHeight(section + 1)
             val shorter = min(unfoldedFirst, unfoldedSecond)
             val hole = max(unfoldedFirst, unfoldedSecond) - shorter
-            if (hole > shorter + sectionGap) unevenHoles[section] = hole.toInt()
+            if (hole > UNEVEN_HOLE_SHARE * shorter + sectionGap) unevenHoles[section] = hole.toInt()
         }
     }
 
     /** Whether any pair is uneven. */
     val hasUneven = unevenHoles.any { it > 0 }
 
-    /** Whether the pair [section] starts leaves more of its row empty under the shorter of the two than it saves over stacking them, both unfolded. */
+    /** Whether the pair [section] starts leaves far more of its row empty under the shorter of the two than it saves over stacking them, both unfolded. */
     fun isUneven(section: Int) = unevenHoles[section] > 0
 
     /** How much the pair [section] starts leaves empty under the shorter of the two, both unfolded, where it [isUneven], else nothing. */
@@ -60,3 +60,9 @@ internal class SectionPairs(
     /** How tall the pair [section] starts is, or -1 where it starts none, an uneven one being none unless [setsUnevenPairs]. */
     fun heightAt(section: Int, setsUnevenPairs: Boolean) = if (setsUnevenPairs || !isUneven(section)) heights[section] else -1
 }
+
+/**
+ * How many times over the shorter of a pair must fit the hole under it for the pair to be uneven. Stacking two sections
+ * moves the hole beside them instead, so a pair closer than this is no better for it.
+ */
+private const val UNEVEN_HOLE_SHARE = 2

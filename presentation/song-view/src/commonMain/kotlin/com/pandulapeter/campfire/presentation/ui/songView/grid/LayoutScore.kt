@@ -26,12 +26,16 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
  * its cuts and nothing else. A section [isKeptWithNext] says so of - a change of tempo or time, which says how what is
  * under it is played, or the card offering a backing - costs more than any cut where a column ends with it, so it is left
  * there only where that saves a page.
+ *
+ * On pages of several columns, [pageHeight] tall, a turn inside a section and a piece of a single line cost the same and
+ * by how much a page holds, so that neither is bought with the other. Zero, the default, leaves a turn free.
  */
 class LayoutScoring(
     val sectionStarts: IntArray,
     lineHeight: Int,
     lineCount: (unit: Int) -> Int,
     private val isStanzaBreakBefore: (unit: Int) -> Boolean,
+    pageHeight: Int = 0,
     private val isKeptWithNext: (section: Int) -> Boolean = { false },
 ) {
 
@@ -43,6 +47,13 @@ class LayoutScoring(
     }
 
     private val lineUnit = lineHeight.coerceAtLeast(1).toDouble()
+
+    // Worth leaving a third of a column empty: a few lines of a tall page, and next to nothing of one that holds a few.
+    private val turnPenalty = emptyCost(pageHeight / 3)
+    private val stubPenalty = maxOf(STUB_PENALTY, turnPenalty)
+
+    // More than the dearest cut, of a section of two lines, costs with its pieces.
+    private val strandedPenalty = 3 * stubPenalty
     private val lineSums = IntArray(unitCount + 1).also { sums -> for (unit in 0 until unitCount) sums[unit + 1] = sums[unit] + lineCount(unit) }
 
     /** Whether [unit] starts a section, the end of the song counting as one. */
@@ -53,7 +64,7 @@ class LayoutScoring(
 
     /** What a piece of a cut section holding [lines] lines of lyrics costs: a single line most, two lines less, more nothing. */
     fun pieceCost(lines: Int) = when (lines) {
-        1 -> STUB_PENALTY
+        1 -> stubPenalty
         2 -> PAIR_PENALTY
         else -> 0.0
     }
@@ -73,7 +84,7 @@ class LayoutScoring(
     fun columnCost(from: Int, end: Int): Double {
         val startsInside = !isSectionStart(from)
         val endsInside = !isSectionStart(end)
-        val stranded = if (end < unitCount && !endsInside && isStrandedBefore(end)) STRANDED_PENALTY else 0.0
+        val stranded = if (endsInside) 0.0 else strandedCost(end)
         if (!startsInside && !endsInside) return stranded
         val firstSection = unitSections[from]
         val lastSection = unitSections[end - 1]
@@ -86,6 +97,15 @@ class LayoutScoring(
         }
         return cost + stranded
     }
+
+    /**
+     * What a page of several columns ending in front of [unit] costs on top of its cut: the next column of a page is there
+     * to be read on in, while a section cut by the turn has the reader turn in the middle of it.
+     */
+    fun turnCost(unit: Int) = if (isSectionStart(unit)) 0.0 else turnPenalty
+
+    /** What a column's end leaving a section kept with its next at its foot costs. */
+    fun strandedCost(unit: Int) = if (isStrandedBefore(unit)) strandedPenalty else 0.0
 
     /** Whether a column ending in front of [unit], which starts a section, leaves a section kept with its next at its foot. */
     fun isStrandedBefore(unit: Int) = unit in 1 until unitCount && isKeptWithNext(unitSections[unit - 1])
@@ -147,9 +167,14 @@ fun SectionGrid.score(
     var rowPage = -1
     val pageOfRows = IntArray(columnCounts.size) { row -> if (startsPage(row)) ++rowPage else rowPage }
     for (unit in 1 until unitCount) {
-        if (unitSections[unit] == unitSections[unit - 1] || isInSameCell(unit, unit - 1) || !scoring.isStrandedBefore(unit)) continue
+        if (unitSections[unit] == unitSections[unit - 1] || isInSameCell(unit, unit - 1)) continue
         val isStacked = rows[unit] != rows[unit - 1] && pageOfRows[rows[unit]] == pageOfRows[rows[unit - 1]]
-        if (!isStacked) score += STRANDED_PENALTY
+        if (!isStacked) score += scoring.strandedCost(unit)
+    }
+    // A page of a single column is left out: every cut of one is a turn, so there is no better place to weigh it against.
+    for (unit in 1 until unitCount) {
+        val isTurn = pageOfRows[rows[unit]] != pageOfRows[rows[unit - 1]]
+        if (isTurn && columnCounts[rows[unit - 1]] > 1) score += scoring.turnCost(unit)
     }
 
     val arrangement = arrange(heights, sectionGap, rowGap = 0, unitSections = unitSections, piecePadding = piecePadding)
@@ -194,9 +219,6 @@ private const val STANZA_CUT_PENALTY = 0.5
 /** Cutting a section of [SHORT_SECTION_LINES] lines or fewer at all: a four-line verse in two halves is never worth a line of space. */
 private const val SHORT_SECTION_PENALTY = 6.0
 
-/** A section kept with its next left at a column's foot: more than the dearest cut, of a section of two lines, costs with its pieces. */
-private const val STRANDED_PENALTY = 36.0
-
 /** Per square line a column of a page that is not the last ends short of the screen. */
 private const val EMPTY_PENALTY = 1.0
 
@@ -206,11 +228,27 @@ private const val SPREAD_PENALTY = 0.5
 /** Per line height a line of lyrics wraps into more than it is written in. */
 private const val WRAP_PENALTY = 0.75
 
-/** A grid a stretch of the song may be set in, with the pages it takes and its [score]. */
+/** How many sections are cut by the turn of a page of this grid, the section of every unit being [unitSections]. */
+internal fun SectionGrid.turnCutCount(unitSections: IntArray) = (1 until unitSections.size).count { unit ->
+    unitSections[unit] == unitSections[unit - 1] && (rows[unit - 1] + 1..rows[unit]).any(::startsPage)
+}
+
+/** How many times this grid cuts a section, between two columns or at a turn, the section of every unit being [unitSections]. */
+internal fun SectionGrid.cutCount(unitSections: IntArray) = (1 until unitSections.size).count { unit ->
+    unitSections[unit] == unitSections[unit - 1] && (rows[unit] != rows[unit - 1] || columns[unit] != columns[unit - 1])
+}
+
+/**
+ * A grid a stretch of the song may be set in, with the pages it takes, its [score], how many times it cuts a section
+ * ([cutCount]) and at a turn of the page ([turnCutCount]), and whether any line of lyrics wraps in it.
+ */
 internal class ScoredGrid(
     val grid: SectionGrid,
     val pageCount: Int,
     val score: Double,
+    val turnCutCount: Int = 0,
+    val cutCount: Int = 0,
+    val isWrapping: Boolean = false,
 )
 
 /**

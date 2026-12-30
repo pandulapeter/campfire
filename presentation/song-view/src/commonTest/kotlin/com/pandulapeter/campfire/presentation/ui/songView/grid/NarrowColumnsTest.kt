@@ -46,6 +46,28 @@ class NarrowColumnsTest {
     }
 
     @Test
+    fun `narrow columns that cost next to nothing are taken for as many pages but never for more`() {
+        val readable = ScoredGrid(emptyGrid(), pageCount = 2, score = 1.0)
+        val asLong = ScoredGrid(emptyGrid(), pageCount = 2, score = 40.0)
+        assertSame(asLong, withNarrowColumns(readable, listOf(asLong), isTieTaken = true))
+        assertSame(readable, withNarrowColumns(readable, listOf(ScoredGrid(emptyGrid(), pageCount = 3, score = 0.0)), isTieTaken = true))
+    }
+
+    @Test
+    fun `on a tie narrow columns never turn inside more sections - nor wrap and cut at once`() {
+        fun taken(readableTurnCuts: Int, turnCuts: Int, cuts: Int, isWrapping: Boolean): Boolean {
+            val readable = ScoredGrid(emptyGrid(), pageCount = 2, score = 1.0, turnCutCount = readableTurnCuts, cutCount = readableTurnCuts)
+            val narrow = ScoredGrid(emptyGrid(), pageCount = 2, score = 1.0, turnCutCount = turnCuts, cutCount = cuts, isWrapping = isWrapping)
+            return withNarrowColumns(readable, listOf(narrow), isTieTaken = true) === narrow
+        }
+        assertFalse(taken(readableTurnCuts = 0, turnCuts = 1, cuts = 1, isWrapping = false))
+        assertFalse(taken(readableTurnCuts = 0, turnCuts = 0, cuts = 1, isWrapping = true))
+        assertTrue(taken(readableTurnCuts = 0, turnCuts = 0, cuts = 1, isWrapping = false))
+        assertTrue(taken(readableTurnCuts = 0, turnCuts = 0, cuts = 0, isWrapping = true))
+        assertTrue(taken(readableTurnCuts = 1, turnCuts = 0, cuts = 2, isWrapping = true))
+    }
+
+    @Test
     fun `of the narrow counts the best one is taken`() {
         val readable = ScoredGrid(emptyGrid(), pageCount = 3, score = 10.0)
         val better = ScoredGrid(emptyGrid(), pageCount = 2, score = 1.0)

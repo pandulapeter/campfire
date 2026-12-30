@@ -145,6 +145,37 @@ class SongGridSearchTest {
     }
 
     @Test
+    fun `short lines beside a half empty column are set in two columns that start at the top`() {
+        // Room for one readable column of 384 but for two of 288, and two pages either way.
+        fun decided(longLines: Int) = search(
+            sections = List(5) { section -> List(9) { line -> listOf(if (section == 0 && line < longLines) 450 else 250) } },
+            spec = spec(availableHeight = 1_000),
+        ).decide(settledWidth = 740).grid
+        for (longLines in listOf(0, 1)) {
+            val grid = decided(longLines)
+            assertEquals(2, grid.pageCount)
+            assertEquals(2, grid.columnCounts.first())
+            assertTrue(grid.joinsPrevious.none { it })
+        }
+    }
+
+    @Test
+    fun `pages of two whole sections side by side are not cut into narrow columns that save no page`() {
+        // Narrow columns would hold the first three sections on the first page, and cut the fourth on the second.
+        val lines = listOf(3, 5, 7, 8, 5, 7, 8, 8, 8, 8)
+        val decided = search(lines.map { count -> List(count) { listOf(250) } }, spec(availableHeight = 9 * LINE_HEIGHT / 2)).decide(settledWidth = 740)
+        assertEquals(List(5) { 2 }, decided.grid.columnCounts.toList())
+        assertEquals(lines.flatMapIndexed { section, count -> List(count) { section / 2 } }, decided.grid.rows.toList())
+    }
+
+    @Test
+    fun `a short intro over a song that fits one page leaves its sections in columns that start at the top`() {
+        val sections = listOf(1, 8, 8, 8, 8).map { lines -> List(lines) { listOf(200) } }
+        val decided = search(sections, spec(availableHeight = 1_000)).decide(settledWidth = 740)
+        assertEquals(listOf(2), decided.grid.columnCounts.toList())
+    }
+
+    @Test
     fun `the step buttons’ edge is kept only where the song scrolls`() {
         val short = song(count = 2, lines = 2, lineWidth = 300)
         val long = song(count = 30, lines = 4, lineWidth = 300)

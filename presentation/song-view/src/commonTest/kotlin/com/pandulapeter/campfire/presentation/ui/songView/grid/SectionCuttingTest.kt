@@ -53,6 +53,14 @@ class SectionCuttingTest {
     }
 
     @Test
+    fun `a page turns between two sections where it can end a little short`() {
+        // Two columns of ten lines hold two and a half of the sections of eight: the third would start on the first page.
+        val grid = flow(List(4) { List(8) { 100 } }, columnCount = 2, maxRowHeight = 1_000)
+        assertEquals(2, grid.columnCounts.size)
+        assertEquals(List(16) { 0 } + List(16) { 1 }, grid.rows.toList())
+    }
+
+    @Test
     fun `the chunks of a whole section are stacked without gaps`() {
         val grid = SectionGrid(rows = IntArray(3), columns = IntArray(3), columnCounts = intArrayOf(1))
         val arrangement = grid.arrange(intArrayOf(100, 100, 50), sectionGap = 20, rowGap = 40, unitSections = intArrayOf(0, 0, 1), piecePadding = intArrayOf(10, 0))
