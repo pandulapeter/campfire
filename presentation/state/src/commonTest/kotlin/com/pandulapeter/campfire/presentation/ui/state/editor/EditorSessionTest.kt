@@ -340,8 +340,9 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a stored draft is not recovered over an editor the stack already has`() = runTest {
+    fun `a stored draft is not recovered over an editor the stack already has and is set aside`() = runTest {
         files["a.cho"] = "[C]One"
+        files["b.cho"] = "[G]Other"
         storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two")
         backStack += CampfireDestination.SongEditor(fileName = "b.cho")
         val fixture = fixture()
@@ -351,6 +352,28 @@ class EditorSessionTest {
         assertNull(fixture.session.fields.recovered(CampfireDestination.SongEditor("a.cho").contentKey))
         assertNull(fixture.session.fields.recovered(CampfireDestination.SongEditor("b.cho").contentKey))
         assertEquals(emptyList(), fixture.messages)
+        fixture.songTextStore.loadSongContent("b.cho")
+        listOf("[G]Other", "[G]Others").forEach { typed ->
+            fixture.session.onEditorTextChanged(editorKey, typed)
+            fixture.session.storeEditorDraft()
+            advanceTimeBy(1.minutes)
+            assertEquals("[C]Two", storedDraft?.all?.last()?.text)
+        }
+        assertEquals(EditorDraft(fileName = "a.cho", text = "[C]Two", isSetAside = true), fixture.session.reopening.setAside.value)
+    }
+
+    @Test
+    fun `what was typed after a new song’s first save is set aside where its unsaved editor is restored`() = runTest {
+        files["a.cho"] = "[C]One"
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[C]Two")
+        backStack += CampfireDestination.SongEditor.newSong()
+        val fixture = fixture()
+        fixture.session.startRecovery()
+        assertFalse(fixture.session.editorDraftRecovery.await())
+        fixture.session.onEditorTextChanged(editorKey, "[C]One")
+        fixture.session.storeEditorDraft()
+        assertEquals(listOf(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "a.cho"), storedDraft?.all?.map { it.fileName }?.toList())
+        assertEquals("[C]Two", fixture.session.reopening.setAside.value?.text)
     }
 
     @Test
@@ -1398,7 +1421,7 @@ class EditorSessionTest {
     fun `an error in reading the text keeps it as one set aside`() = runTest {
         val draft = EditorDraft(fileName = "a.cho", text = "[C]Two")
         val reopening = EditorReopening(scope = backgroundScope, errors = errors, store = { null })
-        assertTrue(reopening.mayReopen(draft))
+        assertTrue(reopening.mayReopen(draft, isEditorOpen = false))
         reopening.onReopening(draft)
         errors.onError()
         assertTrue(errors.hasSeenError)

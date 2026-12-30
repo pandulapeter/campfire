@@ -42,16 +42,17 @@ class EditorReopening internal constructor(
     private var watchedKey: String? = null
 
     /**
-     * Whether this start may reopen the editor on [draft], the one on the device; one it may not is [setAside]. The error is
+     * Whether this start may reopen the editor on [draft], the one on the device; one it may not is [setAside], as one is where
+     * the stack Android brought back has another song's editor ([isEditorOpen]) in the only place for it. The error is
      * forgotten only once the device holds the draft as set aside, so that a full disk does not lose the answer.
      */
-    internal suspend fun mayReopen(draft: EditorDraft?): Boolean {
+    internal suspend fun mayReopen(draft: EditorDraft?, isEditorOpen: Boolean): Boolean {
         errors.isOn = false
         if (draft == null) {
             errors.forget()
             return false
         }
-        if (!draft.isSetAside && !errors.hasSeenError) return true
+        if (!draft.isSetAside && !errors.hasSeenError && !isEditorOpen) return true
         println("Editor: the unsaved text is set aside, not reopened")
         hold(draft)
         if (store() == null) errors.forget()

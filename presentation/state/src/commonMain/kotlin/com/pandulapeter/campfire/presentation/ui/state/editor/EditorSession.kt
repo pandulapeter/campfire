@@ -242,8 +242,8 @@ class EditorSession(
 
     /**
      * Reopens the editor on the draft a previous run left, answering whether it did. Not over a stack that already has an
-     * editor - an Android process restored on the editor has its text from the saved state, or for a long document from
-     * [fields] - not for a draft the file already holds, and not for one the editor failed on ([EditorReopening]). A file that is
+     * editor (an Android process restored on the draft's own has its text from the saved state, or for a long document from
+     * [fields], and one restored on another song's has the draft set aside), not for a draft the file already holds, and not for one the editor failed on ([EditorReopening]). A file that is
      * gone is reopened all the same: the draft is all there is, and saving puts the file back, which is what an editor whose file
      * goes while it is open does too.
      */
@@ -253,19 +253,16 @@ class EditorSession(
         val draft = stored?.withDrawingsWritten(songTextStore, messageSink)
         // An editor restored on the draft's file is live with its text, which may be newer: it is never set aside under it.
         val restored = draft?.takeUnless { it.isDrawing }?.let { openEditors.firstOrNull { editor -> editor.fileName == it.fileName } }
-        if (restored == null && !reopening.mayReopen(draft) || draft == null) return false
-        if (openEditors.isEmpty()) return reopen(draft)
+        if (restored == null) return reopening.mayReopen(draft, isEditorOpen = openEditors.isNotEmpty()) && draft != null && reopen(draft)
         // Its saved state decides what the restored editor's field holds, but the draft is reported as its text before it composes,
         // so that the collector below does not take the stored draft for a stale one and delete a long document's only copy.
-        restored?.let { editor ->
-            reopening.onReopening(draft)
-            notation.awaitPreferences()
-            val text = editorTextOf(draft.text)
-            songWriter.onRecovered(editor.contentKey, draft.startingTextHash)
-            _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
-            fields.recovered = RecoveredEditorField(editor.contentKey, TextFieldState(initialText = text), draftStore.markOf(draft))
-        }
-        reopening.onReopened(draft, restored?.contentKey)
+        reopening.onReopening(draft)
+        notation.awaitPreferences()
+        val text = editorTextOf(draft.text)
+        songWriter.onRecovered(restored.contentKey, draft.startingTextHash)
+        _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
+        fields.recovered = RecoveredEditorField(restored.contentKey, TextFieldState(initialText = text), draftStore.markOf(draft))
+        reopening.onReopened(draft, restored.contentKey)
         return false
     }
 
