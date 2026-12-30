@@ -14,7 +14,6 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - **A song's fullscreen mode filling the screen on Windows**, where it only hides Campfire's own bars so far. Plan:
   [song-fullscreen.md](plans/song-fullscreen.md)
-- Text size and layout mode should be saved by screen size (foldable support)
 
 ## Short-term
 

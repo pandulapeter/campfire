@@ -37,7 +37,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.NotationShee
 import com.pandulapeter.campfire.presentation.ui.dialogs.slotKey
 import com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay.PreferencesSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay.ChordNamesSheet
-import com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay.SongLayoutSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.TuningSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.AppLanguageSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.SelectionSetlistsSheet
@@ -211,7 +210,7 @@ private fun CampfireDialog(
             dialog = dialog,
         )
 
-        DialogType.Instrument, DialogType.Tuning, DialogType.Notation, is DialogType.Preferences, DialogType.SongLayout, is DialogType.ChordNames, DialogType.PreferenceSync,
+        DialogType.Instrument, DialogType.Tuning, DialogType.Notation, is DialogType.Preferences, is DialogType.ChordNames, DialogType.PreferenceSync,
         -> PreferenceDialog(viewModel = viewModel, dialog = dialog, dismissSheet = dismissSheet)
 
         DialogType.Tuner -> SongTunerSheet(viewModel = viewModel, onDismiss = dismissSheet)
@@ -457,7 +456,6 @@ private fun PreferenceDialog(
             dialog = dialog,
         )
         DialogType.PreferenceSync -> PreferenceSyncSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
-        DialogType.SongLayout -> SongLayoutSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
         is DialogType.ChordNames -> ChordNamesSheet(preferencesController = preferencesController, onDismiss = dismissSheet, dialog = dialog)
         else -> Unit
     }

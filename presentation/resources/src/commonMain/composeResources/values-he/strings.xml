@@ -744,7 +744,7 @@
     <string name="settings_title_links">קישורים ליד הכותרת</string>
     <string name="settings_title_links_description">הצגת הקישורים והקבצים המצורפים של שיר ליד הכותרת שלו כשיש מקום. הם תמיד נמצאים תחת “על השיר”.</string>
     <string name="settings_song_layout">פריסה</string>
-    <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול להיגלל מעצמו בקצב של השיר.</string>
+    <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול להיגלל מעצמו בקצב של השיר. “אוטומטי” משתמש בעמודים בחלון רחב ובטור אחד בחלון צר.</string>
     <string name="settings_line_spacing">ריווח שורות</string>
     <string name="settings_line_spacing_description">המרחק בין שורות השיר. ריווח צפוף יותר מציג יותר מהשיר על המסך.</string>
     <string name="settings_bold_lyrics">מילים מודגשות</string>
@@ -1599,13 +1599,10 @@
         <item quantity="two">הגלילה תתחיל בעוד שתי שניות</item>
         <item quantity="other">הגלילה תתחיל בעוד %1$d שניות</item>
     </plurals>
-    <string name="song_layout_title">איך להציג את השירים?</string>
-    <string name="song_layout_message">בחרו איך שיר ממלא את המסך בזמן שאתם מנגנים אותו.</string>
     <string name="song_preference_change_hint">זה חל על כל השירים. אפשר לשנות את זה בכל עת בהגדרות או מהתפריט של כל שיר.</string>
+    <string name="song_layout_automatic">אוטומטי</string>
     <string name="song_layout_pages">עמודים</string>
-    <string name="song_layout_pages_description">כמה שיותר מהשיר על המסך בבת אחת, בטורים שמתחלפים עמוד אחר עמוד</string>
     <string name="song_layout_continuous">רציף</string>
-    <string name="song_layout_continuous_description">טור אחד שנגלל מעצמו בקצב של השיר, במהירות שנקבעת לכל שיר בנפרד</string>
     <string name="page_turn_page">עמוד</string>
     <string name="page_turn_column">טור</string>
     <string name="chord_names_title">איך קוראים אקורדים עם קאפו?</string>

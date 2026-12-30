@@ -742,7 +742,7 @@
     <string name="settings_title_links">Odkazy vedľa názvu</string>
     <string name="settings_title_links_description">Zobrazuje odkazy a prílohy piesne vedľa jej názvu, ak je tam miesto. Vždy ich nájdeš v časti „O piesni“.</string>
     <string name="settings_song_layout">Rozloženie</string>
-    <string name="settings_song_layout_description">Strany zobrazia z piesne toľko, koľko sa zmestí na obrazovku. Plynulé je jeden stĺpec, ktorý sa môže sám posúvať v tempe piesne.</string>
+    <string name="settings_song_layout_description">Strany zobrazia z piesne toľko, koľko sa zmestí na obrazovku. Plynulé je jeden stĺpec, ktorý sa môže sám posúvať v tempe piesne. Automatické použije v širokom okne strany a v úzkom jeden stĺpec.</string>
     <string name="settings_line_spacing">Riadkovanie</string>
     <string name="settings_line_spacing_description">Ako ďaleko od seba sú riadky piesne. Pri hustejšom riadkovaní sa na obrazovku zmestí viac z piesne.</string>
     <string name="settings_bold_lyrics">Tučný text</string>
@@ -1598,13 +1598,10 @@
         <item quantity="few">Posúvanie sa začne o %1$d sekundy</item>
         <item quantity="other">Posúvanie sa začne o %1$d sekúnd</item>
     </plurals>
-    <string name="song_layout_title">Ako majú byť piesne rozložené?</string>
-    <string name="song_layout_message">Vyber, ako má pieseň vyplniť obrazovku, keď hráš.</string>
     <string name="song_preference_change_hint">Platí to pre všetky piesne. Zmeniť to môžeš kedykoľvek v Nastaveniach alebo z ponuky ktorejkoľvek piesne.</string>
+    <string name="song_layout_automatic">Automatické</string>
     <string name="song_layout_pages">Strany</string>
-    <string name="song_layout_pages_description">Čo najviac z piesne naraz na obrazovke, v stĺpcoch, ktorými sa listuje po stranách</string>
     <string name="song_layout_continuous">Plynulé</string>
-    <string name="song_layout_continuous_description">Jeden stĺpec, ktorý sa sám posúva v tempe piesne, rýchlosťou nastavenou zvlášť pre každú pieseň</string>
     <string name="page_turn_page">Strana</string>
     <string name="page_turn_column">Stĺpec</string>
     <string name="chord_names_title">Ako čítaš akordy s kapodastrom?</string>

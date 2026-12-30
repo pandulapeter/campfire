@@ -692,7 +692,7 @@
     <string name="settings_title_links">Hivatkozások a cím mellett</string>
     <string name="settings_title_links_description">A dal hivatkozásai és csatolmányai a címe mellett is megjelennek, ha van hely. Az „A dalról” lapon mindig megtalálod őket.</string>
     <string name="settings_song_layout">Elrendezés</string>
-    <string name="settings_song_layout_description">Az oldalak annyit mutatnak a dalból, amennyi a képernyőre kifér. A folyamatos nézet egy hasáb, amely magától is tud gördülni a dal tempójában.</string>
+    <string name="settings_song_layout_description">Az oldalak annyit mutatnak a dalból, amennyi a képernyőre kifér. A folyamatos nézet egy hasáb, amely magától is tud gördülni a dal tempójában. Az automatikus széles ablakban oldalakat, keskenyben egy hasábot használ.</string>
     <string name="settings_line_spacing">Sorköz</string>
     <string name="settings_line_spacing_description">Milyen távol vannak egymástól a dal sorai. Szorosabb sorközzel több fér el a dalból a képernyőn.</string>
     <string name="settings_bold_lyrics">Félkövér dalszöveg</string>
@@ -1537,13 +1537,10 @@
         <item quantity="one">A görgetés %1$d másodperc múlva indul</item>
         <item quantity="other">A görgetés %1$d másodperc múlva indul</item>
     </plurals>
-    <string name="song_layout_title">Hogyan jelenjenek meg a dalok?</string>
-    <string name="song_layout_message">Válaszd ki, hogyan töltse ki egy dal a képernyőt, amíg játszod.</string>
     <string name="song_preference_change_hint">Ez minden dalra érvényes. Bármikor módosíthatod a Beállításokban vagy bármelyik dal menüjéből.</string>
+    <string name="song_layout_automatic">Automatikus</string>
     <string name="song_layout_pages">Oldalak</string>
-    <string name="song_layout_pages_description">Egyszerre a lehető legtöbb a dalból, oldalanként lapozott hasábokban</string>
     <string name="song_layout_continuous">Folyamatos</string>
-    <string name="song_layout_continuous_description">Egy hasáb, amely magától gördül a dal tempójában, dalonként beállítható sebességgel</string>
     <string name="page_turn_page">Oldalanként</string>
     <string name="page_turn_column">Hasábonként</string>
     <string name="chord_names_title">Hogyan olvasod az akkordokat capóval?</string>

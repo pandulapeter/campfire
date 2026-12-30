@@ -36,13 +36,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Asks how a capoed song's chords are to be named ([DialogType.ChordNames]) the first time the answer changes what the
- * reader sees: a song opened with a capo on, or its capo stepped while it is read, to none included; never as a setlist
- * is stepped through to one, which is being played and not to be interrupted. Only
- * once the layout question is behind ([isChordNamesQuestionOwed]), only while this screen is on top with nothing over
- * it, so that it follows that question, What's new, or an import's questions rather than stacking on them. Asked once
- * per song until its Confirm answers it: a sheet put away without it asks again over the next song it matters on. It waits
- * for the screen and the pager to be quiet, as [AskForSongLayoutOnce] does.
+ * Asks how a capoed song's chords are to be named ([DialogType.ChordNames]) the first time the answer changes what
+ * the reader sees: a song opened with a capo on, or its capo stepped while it is read, to none included; never as a
+ * setlist is stepped through to one, which is being played and not to be interrupted. Only while this screen is on
+ * top with nothing over it, so that it follows What's new or an import's questions rather than stacking on them.
+ * Asked once per song until its Confirm answers it: a sheet put away without it asks again over the next song it
+ * matters on. It waits for the screen and the pager to be quiet ([rememberIsSongScreenQuiet]): making a sheet's
+ * window takes longer than a frame, which on the transition would drop frames of the song sliding in.
  */
 @Composable
 internal fun AskForChordNamesOnce(
@@ -146,9 +146,7 @@ private const val EXAMPLE_CHORD_COUNT = 4
  * over a song only paged to ([isPagedTo]) unless its capo is moved there, not
  * before the preferences are read, nor once it was answered (or a name picked in Preferences), nor where the answer
  * would change nothing on screen (chords off, the keyboard, which always names what sounds, a song without chords, a
- * capo that is none and was not moved), nor in performance mode, which is for playing rather than for questions. Never
- * while the layout question is still owed, which the first song opened asks: the two are never put up together, and
- * this one comes at the next moment it fits.
+ * capo that is none and was not moved), nor in performance mode, which is for playing rather than for questions.
  */
 internal fun isChordNamesQuestionOwed(
     preferences: UserPreferences?,
@@ -159,7 +157,6 @@ internal fun isChordNamesQuestionOwed(
     isPerformanceModeEnabled: Boolean,
 ) = preferences != null &&
     !preferences.isChordNamesChosen &&
-    preferences.isSongLayoutChosen &&
     preferences.areChordsEnabled &&
     !preferences.playsWithoutCapo &&
     hasChords &&

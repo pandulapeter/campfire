@@ -42,7 +42,7 @@ internal class UserPreferencesLocalSourceImpl(
      * transposition or a folded section saved, and is written again on every tap of a transpose button.
      */
     override suspend fun loadUserPreferences(): UserPreferences {
-        val text = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME) ?: return UserPreferencesDocument(isOnboardingPending = true).toModel()
+        val text = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME) ?: return UserPreferencesDocument.forNewInstallation().toModel()
         val decoded = withContext(Dispatchers.Default) { UserPreferencesDocumentFormat.decode(text) }
         if (!decoded.isIntact && text.isNotBlank()) keepUnreadableDocument()
         return withContext(Dispatchers.Default) { decoded.document.toModel().withSongsRespelled(fileStorage::listedNameOf) }

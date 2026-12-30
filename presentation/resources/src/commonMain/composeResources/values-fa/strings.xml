@@ -692,7 +692,7 @@
     <string name="settings_title_links">پیوندها کنار عنوان</string>
     <string name="settings_title_links_description">نمایش پیوندها و پیوست‌های آهنگ کنار عنوان آن، هر جا که فضا باشد. همیشه در «دربارهٔ آهنگ» هستند.</string>
     <string name="settings_song_layout">چیدمان</string>
-    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی نمایشگر جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند خودبه‌خود با سرعت آهنگ پیمایش شود.</string>
+    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی نمایشگر جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند خودبه‌خود با سرعت آهنگ پیمایش شود. «خودکار» در پنجرهٔ پهن از صفحه‌ها و در پنجرهٔ باریک از یک ستون استفاده می‌کند.</string>
     <string name="settings_line_spacing">فاصلهٔ خطوط</string>
     <string name="settings_line_spacing_description">فاصلهٔ خطوط آهنگ از هم. فاصلهٔ کمتر بخش بیشتری از آهنگ را در صفحه جا می‌دهد.</string>
     <string name="settings_bold_lyrics">متن پررنگ</string>
@@ -1548,13 +1548,10 @@
         <item quantity="one">پیمایش تا %1$d ثانیهٔ دیگر شروع می‌شود</item>
         <item quantity="other">پیمایش تا %1$d ثانیهٔ دیگر شروع می‌شود</item>
     </plurals>
-    <string name="song_layout_title">آهنگ‌ها چگونه چیده شوند؟</string>
-    <string name="song_layout_message">انتخاب کنید آهنگ هنگام نواختن چگونه صفحه را پر کند.</string>
     <string name="song_preference_change_hint">این برای همهٔ آهنگ‌ها اعمال می‌شود. هر وقت بخواهید می‌توانید آن را در تنظیمات یا از منوی هر آهنگ تغییر دهید.</string>
+    <string name="song_layout_automatic">خودکار</string>
     <string name="song_layout_pages">صفحه‌ها</string>
-    <string name="song_layout_pages_description">بیشترین بخش آهنگ یک‌جا روی صفحه، در ستون‌هایی که صفحه به صفحه ورق می‌خورند</string>
     <string name="song_layout_continuous">پیوسته</string>
-    <string name="song_layout_continuous_description">یک ستون که خودبه‌خود با سرعت آهنگ پیمایش می‌شود، با سرعتی که برای هر آهنگ تعیین می‌کنید</string>
     <string name="page_turn_page">صفحه</string>
     <string name="page_turn_column">ستون</string>
     <string name="chord_names_title">آکوردها را با کاپو چگونه می‌خوانید؟</string>

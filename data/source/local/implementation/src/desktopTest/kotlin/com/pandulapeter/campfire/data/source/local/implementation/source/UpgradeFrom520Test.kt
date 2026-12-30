@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
@@ -178,7 +179,8 @@ class UpgradeFrom520Test {
             isCoverArtEnabled = false,
             isSongDetailsLookupEnabled = false,
             songLayout = SongLayout.CONTINUOUS,
-            isSongLayoutChosen = true,
+            // Newer than 5.2.0, whose pages were turned whole.
+            pageTurn = PageTurn.PAGE,
             shouldNumberSections = false,
             language = AppLanguage.HUNGARIAN,
             chordSpelling = UserPreferences.ChordSpelling(accidentals = UserPreferences.Accidentals.FLATS, notation = UserPreferences.Notation.GERMAN),

@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.state.rememberShownSongLayout
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.fontScale.fontScaleGestures
@@ -130,7 +131,7 @@ internal fun SongPages(
     val modelBuild = rememberSongModelBuild(lyricsModels.takeIf { importPreview == null }, pagerState)
     val showsDegrees = SongSections.of(userPreferences).areDegreesShown
     val scaleSuggestions = rememberScaleSuggestions(dialogHost = dialogHost, userPreferences = userPreferences, isImportPreview = importPreview != null)
-    val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
+    val isContinuous = rememberShownSongLayout(userPreferences) == SongLayout.CONTINUOUS
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
         modifier = Modifier.fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)

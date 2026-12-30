@@ -176,9 +176,6 @@ sealed interface DialogType {
         }
     }
 
-    /** Pages or one column that scrolls by itself, asked over the first song opened, see `AskForSongLayoutOnce`. */
-    data object SongLayout : DialogType
-
     /**
      * Whether a capoed song's chords are named by the shapes or by what sounds, asked over the first song it matters on,
      * see `AskForChordNamesOnce`. The question's example: [capo] is that song's (the one it was stepped from, where it was

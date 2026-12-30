@@ -11,9 +11,11 @@ package com.pandulapeter.campfire.data.model.preferences
 
 /**
  * How the song details screen lays a song out ([UserPreferences.songLayout]): [PAGES] flows it into the columns and pages
- * a pedal steps through, [CONTINUOUS] stacks it in one column that scrolls by itself at the song's own pace.
+ * a pedal steps through, [CONTINUOUS] stacks it in one column that scrolls by itself at the song's own pace, and
+ * [AUTOMATIC] is whichever of the two suits the window it is read in.
  */
 enum class SongLayout(val id: String) {
+    AUTOMATIC("automatic"),
     PAGES("pages"),
     CONTINUOUS("continuous"),
     ;

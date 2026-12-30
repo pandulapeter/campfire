@@ -57,7 +57,7 @@ class PreferenceSyncTest {
         desktop.run()
 
         assertFalse(desktop.current.isDockTunerEnabled)
-        assertEquals(SongLayout.PAGES, desktop.current.songLayout)
+        assertEquals(SongLayout.AUTOMATIC, desktop.current.songLayout)
 
         desktop.change { copy(isDockMetronomeEnabled = false, fontScale = 2f) }
         desktop.run()

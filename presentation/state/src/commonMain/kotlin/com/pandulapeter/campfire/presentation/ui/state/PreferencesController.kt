@@ -281,20 +281,9 @@ class PreferencesController(
 
     fun setAutoScrollLeadInEnabled(value: Boolean) = changeUserPreferences { copy(isAutoScrollLeadInEnabled = value) }
 
-    /** Picking a layout also answers the question the first song opened asks about it. */
-    fun setSongLayout(value: SongLayout) = changeUserPreferences { copy(songLayout = value, isSongLayoutChosen = true) }
+    fun setSongLayout(value: SongLayout) = changeUserPreferences { copy(songLayout = value) }
 
     fun setPageTurn(value: PageTurn) = changeUserPreferences { copy(pageTurn = value) }
-
-    /**
-     * A pick in the question the first song opened asks: written at once, so that the song behind it changes as it goes,
-     * but leaving the question owed until it is confirmed ([markSongLayoutChosen]), so that a sheet put away without
-     * Confirm asks again over the next song.
-     */
-    fun pickSongLayout(value: SongLayout) = changeUserPreferences { copy(songLayout = value) }
-
-    /** The question about the layout has been confirmed, and is not asked again. */
-    fun markSongLayoutChosen() = changeUserPreferences { if (isSongLayoutChosen) this else copy(isSongLayoutChosen = true) }
 
     /** The song's own pace is no entry, so that a song dragged back to it is as if it had never been changed. */
     fun setAutoScrollSpeed(songFileName: String, speed: Int) = changeUserPreferences {
@@ -314,7 +303,7 @@ class PreferencesController(
 
     /**
      * A pick in the question the first capoed song asks, which sets both halves of how a capo is read at once: written at
-     * once, like [pickSongLayout], and leaving the question owed until it is confirmed ([markChordNamesChosen]).
+     * once, so that the song behind it changes as it goes, and leaving the question owed until it is confirmed ([markChordNamesChosen]).
      */
     fun pickChordNamesAnswer(chordNames: ChordNames, capoKeepsKey: Boolean) =
         changeUserPreferences { copy(chordNames = chordNames, capoKeepsKey = capoKeepsKey) }

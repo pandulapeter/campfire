@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongSpaceBackings
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.ShortcutFeatures
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.SongStep
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.state.rememberShownSongLayout
 
 /**
  * The features the shortcuts listed depend on, as [preferencesController] has them, [audienceController] can show them, and
@@ -43,7 +44,7 @@ fun shortcutFeatures(
         areBackingTracksEnabled = areBackingTracksEnabled,
         isReadOnly = isReadOnly,
         songStep = when {
-            userPreferences?.songLayout == SongLayout.CONTINUOUS -> SongStep.NUDGE
+            rememberShownSongLayout(userPreferences) == SongLayout.CONTINUOUS -> SongStep.NUDGE
             userPreferences?.pageTurn == PageTurn.COLUMN -> SongStep.COLUMN
             else -> SongStep.PAGE
         },

@@ -133,11 +133,9 @@ data class UserPreferences(
     /** How the audience screen looks and what it leaves out, only while [isAudienceScreenEnabled]. */
     val audienceSettings: AudienceSettings = AudienceSettings(),
     /** How the song details screen lays a song out. */
-    val songLayout: SongLayout = SongLayout.PAGES,
-    /** Whether a [songLayout] was picked in Preferences or confirmed in the question the first song opened asks. */
-    val isSongLayoutChosen: Boolean = false,
-    /** How a song laid out in [SongLayout.PAGES] is turned; never asked about. */
-    val pageTurn: PageTurn = PageTurn.PAGE,
+    val songLayout: SongLayout = SongLayout.AUTOMATIC,
+    /** How a song laid out in [SongLayout.PAGES] is turned. */
+    val pageTurn: PageTurn = PageTurn.COLUMN,
     /**
      * Whether a step past the end of a song in a setlist first only names the next one, and only the step after it goes
      * there, so that one pedal press too many never puts the next song on screen mid-song.

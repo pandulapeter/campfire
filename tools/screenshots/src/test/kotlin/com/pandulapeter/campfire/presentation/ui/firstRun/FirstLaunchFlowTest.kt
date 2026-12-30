@@ -30,7 +30,6 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
-import com.pandulapeter.campfire.presentation.resources.song_layout_title
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song
 
@@ -66,7 +65,7 @@ internal class FirstLaunchFlowTest {
         awaitSongs(HOUSE_TITLE)
 
         tap(hasText(HOME_TITLE, substring = true) and hasClickAction())
-        answerFirstSongQuestions()
+        answerChordNamesQuestion()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_delete_song)) and hasClickAction())
         deleteConfirmed()
@@ -87,19 +86,12 @@ internal class FirstLaunchFlowTest {
         waitForIdle()
     }
 
-    /**
-     * The two questions a first run asks over its first song, each confirmed: the layout, then, the song having a capo,
-     * the chord names, which comes a moment after the first is put away and would otherwise cover what is tapped next.
-     */
-    private fun AppTestScope.answerFirstSongQuestions() {
-        // The second can come up before the first has slid away, so each is told apart by its own title.
-        listOf(Res.string.song_layout_title, Res.string.chord_names_title).forEach { title ->
-            val question = hasText(string(title))
-            val confirm = hasText(string(Res.string.confirm)) and hasClickAction() and hasAnyAncestor(isDialog() and hasAnyDescendant(question))
-            waitUntil(timeoutMillis = SONGS_TIMEOUT_MILLIS) { onAllNodes(confirm).fetchSemanticsNodes().isNotEmpty() }
-            tap(confirm)
-            waitUntil(timeoutMillis = SONGS_TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isEmpty() }
-        }
+    /** The question a first run asks over its first song with a capo, confirmed, which would otherwise cover what is tapped next. */
+    private fun AppTestScope.answerChordNamesQuestion() {
+        val question = hasText(string(Res.string.chord_names_title))
+        val confirm = hasText(string(Res.string.confirm)) and hasClickAction() and hasAnyAncestor(isDialog() and hasAnyDescendant(question))
+        waitUntil(timeoutMillis = SONGS_TIMEOUT_MILLIS) { onAllNodes(confirm).fetchSemanticsNodes().isNotEmpty() }
+        tap(confirm)
         waitUntil(timeoutMillis = SONGS_TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
     }
 

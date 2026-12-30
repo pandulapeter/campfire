@@ -208,13 +208,13 @@ internal fun rememberSongAutoScrolling(
     currentPage: Int,
     settledPage: () -> Int,
     lastPage: Int,
+    isContinuous: Boolean,
     isPlayedThroughSetlist: Boolean,
     songFileName: String?,
     isBackingPlaying: Boolean,
     backStop: SongBackStop,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
 ): SongAutoScrolling {
-    val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     val storedSpeed = songFileName?.let { userPreferences?.autoScrollSpeedOf(it) } ?: SongLayout.DEFAULT_AUTO_SCROLL_SPEED
     val coroutineScope = rememberCoroutineScope()
     val autoScrolling = remember(coroutineScope) { SongAutoScrolling(coroutineScope) }

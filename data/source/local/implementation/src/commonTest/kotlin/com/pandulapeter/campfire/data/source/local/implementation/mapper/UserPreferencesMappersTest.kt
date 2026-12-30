@@ -280,8 +280,7 @@ internal class UserPreferencesMappersTest {
     fun `the song layout and the scroll speeds survive a round trip - a speed out of range and an unknown layout dropped`() {
         val defaults = UserPreferencesDocumentFormat.decode("{}").document.toModel()
         assertEquals(SongLayout.PAGES, defaults.songLayout)
-        assertFalse(defaults.isSongLayoutChosen)
-        val chosen = defaults.copy(songLayout = SongLayout.CONTINUOUS, isSongLayoutChosen = true, autoScrollSpeeds = mapOf("a.cho" to 150))
+        val chosen = defaults.copy(songLayout = SongLayout.CONTINUOUS, autoScrollSpeeds = mapOf("a.cho" to 150))
         assertEquals(chosen, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(chosen.toDocument())).document.toModel())
         val unreadable = UserPreferencesDocument(songLayout = "sideways", autoScrollSpeeds = mapOf("a.cho" to 0, "b.cho" to 80)).toModel()
         assertEquals(SongLayout.PAGES, unreadable.songLayout)
@@ -317,9 +316,8 @@ internal class UserPreferencesMappersTest {
 
     @Test
     fun `a document an older version wrote - which never asked how chords are named - reads as not yet asked`() {
-        // As 5.2.0 wrote it: the layout already chosen, a guitar, and neither chord names field.
-        val older = UserPreferencesDocumentFormat.decode("""{"isSongLayoutChosen": true, "instrument": "guitar", "areChordsEnabled": true}""").document.toModel()
-        assertTrue(older.isSongLayoutChosen)
+        // As 5.2.0 wrote it: a guitar, and neither chord names field.
+        val older = UserPreferencesDocumentFormat.decode("""{"instrument": "guitar", "areChordsEnabled": true}""").document.toModel()
         assertFalse(older.isChordNamesChosen)
         assertEquals(ChordNames.SHAPES, older.chordNames)
     }

@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import kotlinx.serialization.Serializable
 
 /**
@@ -19,7 +21,10 @@ import kotlinx.serialization.Serializable
  * The song cards' details were once chosen per list, under `isKeyShown`, `isTempoShown`, `isDurationShownOnSongCards`,
  * `isKeyShownOnSetlistCards`, `isTempoShownOnSetlistCards`, `isDurationShownOnSetlistCards`, `tempoOnSongCards`, and
  * `tempoOnSetlistCards`. They are no longer read, and are never given to another field: an older version still reads
- * what it wrote there.
+ * what it wrote there. Nor is `isSongLayoutChosen`, whether a question about the layout had been answered.
+ *
+ * A layout or a page turn a document does not name is the one its version drew, pages turned by the page, and not what a
+ * new installation starts with ([forNewInstallation]).
  */
 @Serializable
 internal data class UserPreferencesDocument(
@@ -69,7 +74,6 @@ internal data class UserPreferencesDocument(
     val areChordBackgroundsShown: Boolean = false,
     val areLyricsBold: Boolean = false,
     val songLayout: String = "",
-    val isSongLayoutChosen: Boolean = false,
     val pageTurn: String = "",
     val shouldConfirmNextSong: Boolean = true,
     val shouldAutoScrollThroughSetlist: Boolean = true,
@@ -138,7 +142,18 @@ internal data class UserPreferencesDocument(
     val updateDismissedAtEpochMillis: Long? = null,
     val isImportUnfinished: Boolean = false,
     val preferenceSync: PreferenceSyncDocument = PreferenceSyncDocument(),
-)
+) {
+
+    companion object {
+
+        /** What an installation with no document yet starts with. */
+        fun forNewInstallation() = UserPreferencesDocument(
+            songLayout = SongLayout.AUTOMATIC.id,
+            pageTurn = PageTurn.COLUMN.id,
+            isOnboardingPending = true,
+        )
+    }
+}
 
 /** The categories by id, the ones this version does not know dropped; [categories] null until any was picked. */
 @Serializable

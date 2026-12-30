@@ -745,7 +745,7 @@
     <string name="settings_title_links">Посилання поруч із назвою</string>
     <string name="settings_title_links_description">Показувати посилання та вкладення пісні поруч із її назвою, де є місце. Вони завжди є в розділі «Про пісню».</string>
     <string name="settings_song_layout">Компонування</string>
-    <string name="settings_song_layout_description">«Сторінки» показують стільки пісні, скільки вміщує екран. «Суцільне» – це одна колонка, яка може сама прокручуватися в темпі пісні.</string>
+    <string name="settings_song_layout_description">«Сторінки» показують стільки пісні, скільки вміщує екран. «Суцільне» – це одна колонка, яка може сама прокручуватися в темпі пісні. «Автоматичне» використовує сторінки в широкому вікні та одну колонку у вузькому.</string>
     <string name="settings_line_spacing">Міжрядковий інтервал</string>
     <string name="settings_line_spacing_description">Наскільки далеко один від одного рядки пісні. Щільніший інтервал вміщує на екрані більше пісні.</string>
     <string name="settings_bold_lyrics">Жирний текст</string>
@@ -1601,13 +1601,10 @@
         <item quantity="few">Прокрутка почнеться через %1$d секунди</item>
         <item quantity="other">Прокрутка почнеться через %1$d секунд</item>
     </plurals>
-    <string name="song_layout_title">Як розміщувати пісні?</string>
-    <string name="song_layout_message">Вибери, як пісня заповнює екран, коли ти граєш.</string>
     <string name="song_preference_change_hint">Це стосується всіх пісень. Змінити це можна будь-коли в «Параметрах» або з меню будь-якої пісні.</string>
+    <string name="song_layout_automatic">Автоматичне</string>
     <string name="song_layout_pages">Сторінки</string>
-    <string name="song_layout_pages_description">Якомога більше пісні на екрані одразу, у колонках, що гортаються посторінково</string>
     <string name="song_layout_continuous">Суцільне</string>
-    <string name="song_layout_continuous_description">Одна колонка, що прокручується сама в темпі пісні, зі швидкістю, яку ти задаєш для кожної пісні</string>
     <string name="page_turn_page">Сторінка</string>
     <string name="page_turn_column">Колонка</string>
     <string name="chord_names_title">Як ти читаєш акорди з каподастром?</string>

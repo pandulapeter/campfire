@@ -402,7 +402,6 @@ private fun SongDetailsEffects(
         onBack = onBack,
     )
     val questions = rememberSongQuestions(holders.dialogHost, holders.navigator.backStack, destination, pagerState)
-    if (!isImportPreview) AskForSongLayoutOnce(questions = questions, userPreferences = userPreferences)
     FollowPager(
         onPageSettled = holders.navigator::onSongDetailsPageSettled,
         onPageChanged = holders.metronomeController::onSongDetailsPageChanged,

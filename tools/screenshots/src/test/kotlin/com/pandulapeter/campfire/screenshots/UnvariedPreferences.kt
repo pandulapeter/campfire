@@ -57,7 +57,6 @@ internal val unvariedPreferences = mapOf(
     // What the app remembers of itself rather than what somebody chose.
     UserPreferences::isRandomPicksQuestionAnswered to "a question asked once",
     UserPreferences::randomPicksSeed to "the last draw",
-    UserPreferences::isSongLayoutChosen to "a question asked once (`FitUnchosenSongLayoutTest`)",
     UserPreferences::isChordNamesChosen to "a question asked once (`AskForChordNamesOnceTest`)",
     UserPreferences::seenWhatsNewVersions to "a sheet shown once",
     UserPreferences::isOnboardingPending to "a screen shown once",

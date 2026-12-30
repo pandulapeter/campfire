@@ -65,9 +65,13 @@ internal class SongPageWalkTest {
         // Most walks this short are laid out anew only near the song's top, or where the view does not tell the reader's line.
         listOf(7, 10).forEach { seed -> walk(seed = seed, pageTurn = PageTurn.PAGE, actions = FEW_ACTIONS, songLayout = SongLayout.CONTINUOUS) }
 
+    @Test
+    fun `a setlist laid out by its window keeps the reader’s place as the layout changes with it`() =
+        walk(seed = 5, pageTurn = PageTurn.COLUMN, songLayout = SongLayout.AUTOMATIC)
+
     private fun walk(seed: Int, pageTurn: PageTurn, actions: Int = ACTIONS, songLayout: SongLayout = SongLayout.PAGES, appearance: TestAppearance = TestAppearance()) =
         runSetlistTest(songs = songsOf(Random(seed)), pageTurn, songLayout, appearance) {
-            SongPageWalk(app = this, random = Random(seed), isSteppedThrough = songLayout == SongLayout.PAGES, isAcross = pageTurn == PageTurn.COLUMN).run(actions)
+            SongPageWalk(app = this, random = Random(seed), songLayout = songLayout, pageTurn = pageTurn).run(actions)
         }
 
     private fun runSetlistTest(
@@ -103,7 +107,17 @@ internal class SongPageWalkTest {
 
 /** One walk of [SongPageWalkTest] over [app], everything in it decided by [random]. */
 @OptIn(ExperimentalTestApi::class)
-private class SongPageWalk(private val app: AppTestScope, private val random: Random, private val isSteppedThrough: Boolean, private val isAcross: Boolean) {
+private class SongPageWalk(private val app: AppTestScope, private val random: Random, private val songLayout: SongLayout, private val pageTurn: PageTurn) {
+
+    /** Asked anew each time, since an automatic layout goes by the window as it is. */
+    private val isSteppedThrough
+        get() = when (songLayout) {
+            SongLayout.PAGES -> true
+            SongLayout.CONTINUOUS -> false
+            SongLayout.AUTOMATIC -> app.windowSize.width >= NARROWEST_PAGED_WINDOW
+        }
+
+    private val isAcross get() = isSteppedThrough && pageTurn == PageTurn.COLUMN
 
     private val trail = mutableListOf<String>()
 
@@ -310,6 +324,9 @@ private val LINE_NAME = Regex("[A-D]\\d\\d")
 
 /** Longer than a new layout has to hold still for before the reader is taken along with it. */
 private const val SETTLE_MILLIS = 300L
+
+/** The narrowest window an automatic layout sets in pages, in pixels, which the tests draw a dp in. */
+private const val NARROWEST_PAGED_WINDOW = 600
 
 private const val RIGHT_TO_LEFT_SONG = 'D'
 

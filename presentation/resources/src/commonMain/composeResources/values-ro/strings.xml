@@ -745,7 +745,7 @@
     <string name="settings_title_links">Linkuri lângă titlu</string>
     <string name="settings_title_links_description">Arată linkurile și atașamentele unui cântec lângă titlu, unde este loc. Le găsești oricând în „Despre cântec”.</string>
     <string name="settings_song_layout">Dispunere</string>
-    <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
+    <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului. Automată folosește pagini într-o fereastră lată și o singură coloană într-una îngustă.</string>
     <string name="settings_line_spacing">Spațiere între rânduri</string>
     <string name="settings_line_spacing_description">Cât de departe sunt rândurile unui cântec unele de altele. La o spațiere mai strânsă încape mai mult din cântec pe ecran.</string>
     <string name="settings_bold_lyrics">Versuri îngroșate</string>
@@ -1601,13 +1601,10 @@
         <item quantity="few">Derularea începe în %1$d secunde</item>
         <item quantity="other">Derularea începe în %1$d de secunde</item>
     </plurals>
-    <string name="song_layout_title">Cum să fie așezate cântecele?</string>
-    <string name="song_layout_message">Alege cum umple un cântec ecranul în timp ce îl cânți.</string>
     <string name="song_preference_change_hint">Se aplică tuturor cântecelor. Poți schimba oricând asta din Setări sau din meniul oricărui cântec.</string>
+    <string name="song_layout_automatic">Automată</string>
     <string name="song_layout_pages">Pagini</string>
-    <string name="song_layout_pages_description">Cât mai mult din cântec pe ecran deodată, în coloane, întors pagină cu pagină</string>
     <string name="song_layout_continuous">Continuu</string>
-    <string name="song_layout_continuous_description">O singură coloană care se derulează singură în ritmul cântecului, cu o viteză pe care o setezi pentru fiecare cântec</string>
     <string name="page_turn_page">O pagină</string>
     <string name="page_turn_column">O coloană</string>
     <string name="chord_names_title">Cum citești acordurile cu capodastru?</string>

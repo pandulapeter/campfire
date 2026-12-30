@@ -741,7 +741,7 @@
     <string name="settings_title_links">Odkazy vedle názvu</string>
     <string name="settings_title_links_description">Zobrazovat odkazy a přílohy písně vedle jejího názvu, pokud je tam místo. Vždy je najdeš v části „O písni“.</string>
     <string name="settings_song_layout">Rozvržení</string>
-    <string name="settings_song_layout_description">Stránky zobrazí na obrazovce co nejvíc z písně najednou. Plynulé je jeden sloupec, který se může sám posouvat v tempu písně.</string>
+    <string name="settings_song_layout_description">Stránky zobrazí na obrazovce co nejvíc z písně najednou. Plynulé je jeden sloupec, který se může sám posouvat v tempu písně. Automatické použije v širokém okně stránky a v úzkém jeden sloupec.</string>
     <string name="settings_line_spacing">Řádkování</string>
     <string name="settings_line_spacing_description">Jak daleko od sebe jsou řádky písně. Při hustším řádkování se na obrazovku vejde víc z písně.</string>
     <string name="settings_bold_lyrics">Tučný text</string>
@@ -1597,13 +1597,10 @@
         <item quantity="few">Posouvání začne za %1$d sekundy</item>
         <item quantity="other">Posouvání začne za %1$d sekund</item>
     </plurals>
-    <string name="song_layout_title">Jak mají být písně rozvržené?</string>
-    <string name="song_layout_message">Vyber, jak má píseň vyplnit obrazovku, když hraješ.</string>
     <string name="song_preference_change_hint">Platí to pro všechny písně. Změnit to můžeš kdykoli v Nastavení nebo z nabídky kterékoli písně.</string>
+    <string name="song_layout_automatic">Automatické</string>
     <string name="song_layout_pages">Stránky</string>
-    <string name="song_layout_pages_description">Co nejvíc z písně najednou na obrazovce, ve sloupcích, kterými se listuje po stránkách</string>
     <string name="song_layout_continuous">Plynulé</string>
-    <string name="song_layout_continuous_description">Jeden sloupec, který se sám posouvá tempem písně, rychlostí nastavenou zvlášť pro každou píseň</string>
     <string name="page_turn_page">Stránka</string>
     <string name="page_turn_column">Sloupec</string>
     <string name="chord_names_title">Jak čteš akordy s kapodastrem?</string>

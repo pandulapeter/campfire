@@ -39,13 +39,13 @@ import com.pandulapeter.campfire.presentation.ui.components.ChoiceCard
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 
 /**
- * The question the first song a capo matters on asks once, over that song: whether its chords are named by the shapes
- * fingered above the capo or by what sounds, or whether the capo keeps the key instead (`UserPreferences.capoKeepsKey`):
- * the chords named as they sound and a capo changing only the shapes. The first two cards end in the song's first
- * chords named their way, so the choice is seen rather than imagined. A [ConfirmedQuestionSheet], as the layout question
- * ([SongLayoutSheet]) is: a pick is written at once, the song behind it changing as it goes, and only Confirm
- * answers the question; confirming without a pick keeps the shapes, which is what is shown as picked, and
- * a sheet put away without Confirm (back, Escape) is asked again.
+ * The question the first song a capo matters on asks once, over that song: whether its chords are named by the
+ * shapes fingered above the capo or by what sounds, or whether the capo keeps the key instead
+ * (`UserPreferences.capoKeepsKey`): the chords named as they sound and a capo changing only the shapes. The first
+ * two cards end in the song's first chords named their way, so the choice is seen rather than imagined. A
+ * [ConfirmedQuestionSheet]: a pick is written at once, the song behind it changing as it goes, and only Confirm
+ * answers the question; confirming without a pick keeps the shapes, which is what is shown as picked, and a sheet
+ * put away without Confirm (back, Escape) is asked again.
  */
 @Composable
 fun ChordNamesSheet(

@@ -75,8 +75,5 @@ the next share a height, so any motion takes away what is still to be read.
   only they play (the engine whole, so a click a backing joined does not play on); only the next leaves the screen. The
   back gesture is the screen's own handler (`StopPlaybackOnBack`), so a predictive one never previews the screen
   leaving; Escape and the web's Back reach it too. The app bar's arrow is not a step back but a press to leave: it pops the screen at once.
-- The layout is asked over the first song opened (never by the onboarding), as the song details notes say. Until it is
-  answered, the layout follows the window's shape (one column for a window taller than wide, else pages), so the question opens with that one picked and the song under it
-  already laid out so; never while a song is open (anywhere in the back stack, and until its pop has settled), so a
-  turned phone never takes a pick back: a pick put away without Confirm lasts while its song is open and is refitted
-  once it is closed, and a song open from launch keeps the stored layout.
+- **An automatic layout follows the window at any moment**, a song open or playing included (`rememberShownSongLayout`,
+  the owner's): a window grown wide mid-scroll stops the scrolling for the pages, and one grown narrow starts none.

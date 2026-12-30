@@ -692,7 +692,7 @@
     <string name="settings_title_links">Links en bijlagen naast de titel</string>
     <string name="settings_title_links_description">Toon de links en bijlagen van een nummer naast de titel als er ruimte is. Ze staan altijd in ‘Over het nummer’.</string>
     <string name="settings_song_layout">Indeling</string>
-    <string name="settings_song_layout_description">‘Pagina\'s’ toont zoveel van een nummer als er op het scherm past. ‘Doorlopend’ is één kolom die vanzelf kan scrollen in het tempo van het nummer.</string>
+    <string name="settings_song_layout_description">‘Pagina\'s’ toont zoveel van een nummer als er op het scherm past. ‘Doorlopend’ is één kolom die vanzelf kan scrollen in het tempo van het nummer. ‘Automatisch’ gebruikt pagina\'s in een breed venster en één kolom in een smal venster.</string>
     <string name="settings_line_spacing">Regelafstand</string>
     <string name="settings_line_spacing_description">Hoe ver de regels van een nummer uit elkaar staan. Met een kleinere afstand past meer van het nummer op het scherm.</string>
     <string name="settings_bold_lyrics">Vetgedrukte tekst</string>
@@ -1538,13 +1538,10 @@
         <item quantity="one">Het scrollen begint over %1$d seconde</item>
         <item quantity="other">Het scrollen begint over %1$d seconden</item>
     </plurals>
-    <string name="song_layout_title">Hoe wil je nummers weergeven?</string>
-    <string name="song_layout_message">Kies hoe een nummer het scherm vult terwijl je speelt.</string>
     <string name="song_preference_change_hint">Dit geldt voor elk nummer. Je kunt het altijd wijzigen in Instellingen of via het menu van een nummer.</string>
+    <string name="song_layout_automatic">Automatisch</string>
     <string name="song_layout_pages">Pagina\'s</string>
-    <string name="song_layout_pages_description">Zoveel mogelijk van het nummer tegelijk op het scherm, in kolommen die je per pagina omslaat</string>
     <string name="song_layout_continuous">Doorlopend</string>
-    <string name="song_layout_continuous_description">Eén kolom die vanzelf meescrollt in het tempo van het nummer, met een snelheid die je per nummer instelt</string>
     <string name="page_turn_page">Pagina</string>
     <string name="page_turn_column">Kolom</string>
     <string name="chord_names_title">Hoe lees je akkoorden met een capo?</string>

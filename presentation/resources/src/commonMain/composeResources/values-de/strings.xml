@@ -692,7 +692,7 @@
     <string name="settings_title_links">Links und Anhänge beim Titel</string>
     <string name="settings_title_links_description">Zeigt die Links und Anhänge eines Songs neben seinem Titel, wo Platz ist. Unter „Über den Song“ sind sie immer zu finden.</string>
     <string name="settings_song_layout">Layout</string>
-    <string name="settings_song_layout_description">„Seiten“ zeigt so viel vom Song wie möglich auf einmal. „Fortlaufend“ ist eine Spalte, die im Tempo des Songs von selbst scrollen kann.</string>
+    <string name="settings_song_layout_description">„Seiten“ zeigt so viel vom Song wie möglich auf einmal. „Fortlaufend“ ist eine Spalte, die im Tempo des Songs von selbst scrollen kann. „Automatisch“ nutzt Seiten in einem breiten Fenster und eine Spalte in einem schmalen.</string>
     <string name="settings_line_spacing">Zeilenabstand</string>
     <string name="settings_line_spacing_description">Wie weit die Zeilen eines Songs auseinanderliegen. Mit engerem Abstand passt mehr vom Song auf den Bildschirm.</string>
     <string name="settings_bold_lyrics">Fetter Songtext</string>
@@ -1538,13 +1538,10 @@
         <item quantity="one">Das Scrollen beginnt in %1$d Sekunde</item>
         <item quantity="other">Das Scrollen beginnt in %1$d Sekunden</item>
     </plurals>
-    <string name="song_layout_title">Wie sollen Songs dargestellt werden?</string>
-    <string name="song_layout_message">Wähle, wie ein Song den Bildschirm füllt, während du ihn spielst.</string>
     <string name="song_preference_change_hint">Das gilt für jeden Song. Du kannst es jederzeit in den Einstellungen oder über das Menü eines beliebigen Songs ändern.</string>
+    <string name="song_layout_automatic">Automatisch</string>
     <string name="song_layout_pages">Seiten</string>
-    <string name="song_layout_pages_description">So viel vom Song wie möglich auf einmal auf dem Bildschirm, in Spalten, Seite für Seite umgeblättert</string>
     <string name="song_layout_continuous">Fortlaufend</string>
-    <string name="song_layout_continuous_description">Eine Spalte, die im Takt des Songs von selbst scrollt, mit einem Tempo, das du für jeden Song festlegst</string>
     <string name="page_turn_page">Seite</string>
     <string name="page_turn_column">Spalte</string>
     <string name="chord_names_title">Wie liest du Akkorde mit Capo?</string>

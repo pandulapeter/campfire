@@ -692,7 +692,7 @@
     <string name="settings_title_links">Link accanto al titolo</string>
     <string name="settings_title_links_description">Mostra i link e gli allegati di una canzone accanto al titolo quando c’è spazio. Si trovano sempre in «Informazioni sulla canzone».</string>
     <string name="settings_song_layout">Layout</string>
-    <string name="settings_song_layout_description">«Pagine» mostra sullo schermo la parte più ampia possibile di una canzone. «Continuo» è una sola colonna che può scorrere da sola al ritmo della canzone.</string>
+    <string name="settings_song_layout_description">«Pagine» mostra sullo schermo la parte più ampia possibile di una canzone. «Continuo» è una sola colonna che può scorrere da sola al ritmo della canzone. «Automatico» usa le pagine in una finestra larga e una sola colonna in una stretta.</string>
     <string name="settings_line_spacing">Interlinea</string>
     <string name="settings_line_spacing_description">La distanza tra le righe di una canzone. Un\'interlinea più stretta fa stare più canzone sullo schermo.</string>
     <string name="settings_bold_lyrics">Testo in grassetto</string>
@@ -1538,13 +1538,10 @@
         <item quantity="one">Lo scorrimento inizia tra %1$d secondo</item>
         <item quantity="other">Lo scorrimento inizia tra %1$d secondi</item>
     </plurals>
-    <string name="song_layout_title">Come vuoi vedere le canzoni?</string>
-    <string name="song_layout_message">Scegli come una canzone riempie lo schermo mentre la suoni.</string>
     <string name="song_preference_change_hint">Vale per tutte le canzoni. Puoi cambiarlo quando vuoi nelle Impostazioni o dal menu di qualsiasi canzone.</string>
+    <string name="song_layout_automatic">Automatico</string>
     <string name="song_layout_pages">Pagine</string>
-    <string name="song_layout_pages_description">Quanta più canzone possibile sullo schermo, in colonne sfogliate una pagina alla volta</string>
     <string name="song_layout_continuous">Continuo</string>
-    <string name="song_layout_continuous_description">Una sola colonna che scorre da sola al ritmo della canzone, a una velocità che imposti per ogni canzone</string>
     <string name="page_turn_page">Pagina</string>
     <string name="page_turn_column">Colonna</string>
     <string name="chord_names_title">Come leggi gli accordi con il capotasto?</string>

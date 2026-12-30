@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.PAGE_HORIZONTAL_PADDING
+import com.pandulapeter.campfire.presentation.ui.state.rememberShownSongLayout
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongDockFacts
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
@@ -134,7 +135,8 @@ internal fun rememberSongDock(
     val content = pages.contents[targetPage]
     val songRows = rememberSongRows(switchedRows, content, songKey, songText, dockFacts)
     val rows = songRows.rows
-    val turnsByColumn = userPreferences?.songLayout != SongLayout.CONTINUOUS && userPreferences?.pageTurn == PageTurn.COLUMN
+    val isContinuous = rememberShownSongLayout(userPreferences) == SongLayout.CONTINUOUS
+    val turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN
     val windowSize = LocalWindowInfo.current.containerDpSize
     val layoutDirection = LocalLayoutDirection.current
     val endInset = contentPadding.calculateEndPadding(layoutDirection)
@@ -144,7 +146,7 @@ internal fun rememberSongDock(
         windowWidth = windowSize.width,
         sideInsets = contentPadding.calculateStartPadding(layoutDirection) + endInset,
         panelWidth = panelWidth,
-        isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS,
+        isContinuous = isContinuous,
     )
     val rowHeight = dockRowHeight()
     val hasGlosses = SongSections.of(userPreferences).areDegreesShown || chordDiagrams?.notation?.isNumbering == true

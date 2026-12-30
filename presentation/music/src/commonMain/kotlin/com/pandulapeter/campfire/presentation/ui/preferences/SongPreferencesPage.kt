@@ -62,6 +62,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_song_layout
 import com.pandulapeter.campfire.presentation.resources.settings_song_layout_description
 import com.pandulapeter.campfire.presentation.resources.settings_title_links
 import com.pandulapeter.campfire.presentation.resources.settings_title_links_description
+import com.pandulapeter.campfire.presentation.resources.song_layout_automatic
 import com.pandulapeter.campfire.presentation.resources.song_layout_continuous
 import com.pandulapeter.campfire.presentation.resources.song_layout_pages
 import com.pandulapeter.campfire.presentation.resources.tuner
@@ -122,6 +123,7 @@ private fun ReadingSection(
     ) {
         SegmentedChoice(
             options = listOf(
+                SongLayout.AUTOMATIC to stringResource(Res.string.song_layout_automatic),
                 SongLayout.PAGES to stringResource(Res.string.song_layout_pages),
                 SongLayout.CONTINUOUS to stringResource(Res.string.song_layout_continuous),
             ),
@@ -129,7 +131,7 @@ private fun ReadingSection(
             onSelected = preferencesController::setSongLayout,
         )
     }
-    // Only pages are turned, so the choice of how is there only while they are picked.
+    // Only pages are turned, so the choice of how is there unless one column is picked: an automatic layout can be either.
     AnimatedVisibility(
         visible = userPreferences?.songLayout != SongLayout.CONTINUOUS,
         enter = fadeIn() + expandVertically(),
@@ -149,9 +151,9 @@ private fun ReadingSection(
             )
         }
     }
-    // Only one column scrolls by itself, so its lead-in is there only while it is picked, as Turn by is for pages.
+    // Only one column scrolls by itself, so its lead-in is there unless pages are picked, as Turn by is for pages.
     AnimatedVisibility(
-        visible = userPreferences?.songLayout == SongLayout.CONTINUOUS,
+        visible = userPreferences.canScrollByItself,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
@@ -267,8 +269,8 @@ private fun SetlistsSection(
         isChecked = userPreferences?.shouldConfirmNextSong != false,
         onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
     )
-    // Only one column scrolls by itself, so the switch is there only while it is picked, as Lead-in before scrolling is.
-    AnimatedSettingsRow(isVisible = userPreferences?.songLayout == SongLayout.CONTINUOUS) {
+    // Only one column scrolls by itself, so the switch is there unless pages are picked, as Lead-in before scrolling is.
+    AnimatedSettingsRow(isVisible = userPreferences.canScrollByItself) {
         SwitchListItem(
             title = stringResource(Res.string.settings_auto_scroll_through_setlist),
             description = stringResource(Res.string.settings_auto_scroll_through_setlist_description),
@@ -324,3 +326,6 @@ private fun DockSection(
         )
     }
 }
+
+/** Whether a song can be laid out in the one column that scrolls by itself, in this window or in another. */
+private val UserPreferences?.canScrollByItself get() = this != null && songLayout != SongLayout.PAGES

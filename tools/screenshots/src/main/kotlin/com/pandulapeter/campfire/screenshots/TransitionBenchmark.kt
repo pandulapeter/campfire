@@ -152,7 +152,6 @@ private fun prepareTransitionLibrary(source: File, target: File) {
         stored + mapOf(
             "language" to JsonPrimitive(AppLanguage.ENGLISH.id),
             "seenWhatsNewVersions" to JsonArray((seenVersions + versionName).distinct().map(::JsonPrimitive)),
-            "isSongLayoutChosen" to JsonPrimitive(true),
             "isChordNamesChosen" to JsonPrimitive(true),
             "isBackingOfferDismissed" to JsonPrimitive(true),
         ),

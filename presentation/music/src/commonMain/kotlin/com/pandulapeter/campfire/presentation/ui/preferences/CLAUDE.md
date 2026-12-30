@@ -118,12 +118,14 @@ page's, nor the degrees, reaches the PDF**, which has options of its own on the 
   their chords); takes the dock's scale chips and the chord sheets' scales.
 - **Chord names with a capo** (`chordNames`, after the accidentals): shapes fingered above the capo (default) or what
   sounds (`ui/playing`); hidden with their chords off and on the keyboard, which always reads what sounds, as its
-  description says. Asked once, over the first song a capo matters on, never with the layout question.
+  description says. Asked once, over the first song a capo matters on.
 - **Capo keeps the key** (`capoKeepsKey`, after it): a capo put on changes only the shapes, the file's `{capo}` alone
   being pitch. Shown on the keyboard too, which then shows no capo; the question's third answer.
-- **Layout** (`songLayout`): pages, or one column scrolling at the song's pace, asked once over the first song. The one
-  choice that rearranges rather than hides. **Turn by** (`pageTurn`) shows only while pages are picked, **Lead-in before
-  scrolling** only while one column is.
+- **Layout** (`songLayout`): pages, one column scrolling at the song's pace, or (a new installation's) automatic,
+  whichever suits the window (the owner's). The one choice that rearranges rather than hides, and never asked about.
+  **Automatic goes by the window's width alone**, one column under 600 dp, where no song has two: never by its shape
+  (many unfolded foldables are taller than wide) nor the text size (a pinch would change the layout). **Turn by**
+  (`pageTurn`) goes only where one column is picked, **Lead-in before scrolling** only where pages are.
 - **Line spacing** (`lineSpacing`, under the layout): a slider of `LineSpacing`'s steps, a tenth of the lines' height
   each, leaning tighter (to 80 %, about the height of a line's text itself) than looser (to 140 %). Song
   details and the editor's Visual pane; the headers, cards, and gaps between sections keep their room.

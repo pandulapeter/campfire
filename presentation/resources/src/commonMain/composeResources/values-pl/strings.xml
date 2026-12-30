@@ -736,7 +736,7 @@
     <string name="settings_title_links">Linki obok tytułu</string>
     <string name="settings_title_links_description">Pokazuj linki i załączniki piosenki obok jej tytułu, gdy jest na nie miejsce. Zawsze znajdziesz je w „O piosence”.</string>
     <string name="settings_song_layout">Układ</string>
-    <string name="settings_song_layout_description">„Strony” mieszczą na ekranie jak najwięcej piosenki naraz. „Ciągły” to jedna kolumna, która może przewijać się sama w tempie piosenki.</string>
+    <string name="settings_song_layout_description">„Strony” mieszczą na ekranie jak najwięcej piosenki naraz. „Ciągły” to jedna kolumna, która może przewijać się sama w tempie piosenki. „Automatyczny” używa stron w szerokim oknie i jednej kolumny w wąskim.</string>
     <string name="settings_line_spacing">Odstęp między wierszami</string>
     <string name="settings_line_spacing_description">Jak daleko od siebie są wiersze piosenki. Mniejszy odstęp mieści na ekranie więcej piosenki.</string>
     <string name="settings_bold_lyrics">Pogrubiony tekst</string>
@@ -1592,13 +1592,10 @@
         <item quantity="few">Przewijanie zacznie się za %1$d sekundy</item>
         <item quantity="other">Przewijanie zacznie się za %1$d sekund</item>
     </plurals>
-    <string name="song_layout_title">Jaki układ piosenek wybierasz?</string>
-    <string name="song_layout_message">Wybierz, jak piosenka ma wypełniać ekran podczas grania.</string>
     <string name="song_preference_change_hint">Dotyczy to każdej piosenki. Możesz to zmienić w każdej chwili w Ustawieniach lub z menu dowolnej piosenki.</string>
+    <string name="song_layout_automatic">Automatyczny</string>
     <string name="song_layout_pages">Strony</string>
-    <string name="song_layout_pages_description">Jak najwięcej piosenki naraz na ekranie, w kolumnach przewracanych stronami</string>
     <string name="song_layout_continuous">Ciągły</string>
-    <string name="song_layout_continuous_description">Jedna kolumna przewijająca się sama w tempie piosenki, z szybkością ustawianą osobno dla każdej piosenki</string>
     <string name="page_turn_page">Strona</string>
     <string name="page_turn_column">Kolumna</string>
     <string name="chord_names_title">Jak czytasz akordy z kapodastrem?</string>

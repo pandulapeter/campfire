@@ -692,7 +692,7 @@
     <string name="settings_title_links">Links beside the title</string>
     <string name="settings_title_links_description">Show a song\'s links and attachments beside its title where there is room. They are always in About the song.</string>
     <string name="settings_song_layout">Layout</string>
-    <string name="settings_song_layout_description">Pages show as much of a song as fits on the screen. Continuous is one column that can scroll by itself at the song\'s pace.</string>
+    <string name="settings_song_layout_description">Pages show as much of a song as fits on the screen. Continuous is one column that can scroll by itself at the song\'s pace. Automatic uses pages in a wide window and one column in a narrow one.</string>
     <string name="settings_line_spacing">Line spacing</string>
     <string name="settings_line_spacing_description">How far apart a song\'s lines are. Tighter spacing fits more of a song on the screen.</string>
     <string name="settings_bold_lyrics">Bold lyrics</string>
@@ -1548,13 +1548,10 @@
         <item quantity="one">Scrolling starts in %1$d second</item>
         <item quantity="other">Scrolling starts in %1$d seconds</item>
     </plurals>
-    <string name="song_layout_title">How should songs be laid out?</string>
-    <string name="song_layout_message">Choose how a song fills the screen while you play it.</string>
     <string name="song_preference_change_hint">This applies to every song. You can change it any time in Settings or from any song\'s menu.</string>
+    <string name="song_layout_automatic">Automatic</string>
     <string name="song_layout_pages">Pages</string>
-    <string name="song_layout_pages_description">As much of the song as fits on the screen, in columns turned a page at a time</string>
     <string name="song_layout_continuous">Continuous</string>
-    <string name="song_layout_continuous_description">One column that scrolls by itself at the song\'s pace, at a speed you set for each song</string>
     <string name="page_turn_page">Page</string>
     <string name="page_turn_column">Column</string>
     <string name="chord_names_title">How do you read chords with a capo?</string>

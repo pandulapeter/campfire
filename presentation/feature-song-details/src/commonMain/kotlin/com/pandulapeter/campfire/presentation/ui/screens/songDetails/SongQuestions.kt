@@ -21,9 +21,9 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlinx.coroutines.flow.first
 
 /**
- * The questions a song asks its reader by itself ([AskForSongLayoutOnce], [AskForChordNamesOnce]), put up over that song
- * alone: one waits until the screen is quiet, and the song is looked for in front at the very moment it is, since a song
- * just left is still composed, and still quiet, for the frames its leaving takes to start.
+ * What a song asks its reader by itself ([AskForChordNamesOnce]), put up over that song alone: a question waits
+ * until the screen is quiet, and the song is looked for in front at the very moment it is, since a song just left is
+ * still composed, and still quiet, for the frames its leaving takes to start.
  */
 @Stable
 internal class SongQuestions(
@@ -54,7 +54,7 @@ internal fun rememberSongQuestions(
     val isInFront = backStack.lastOrNull() == destination
     LaunchedEffect(isInFront) {
         val question = dialogHost.visibleDialog.value
-        if (!isInFront && (question is DialogType.SongLayout || question is DialogType.ChordNames)) {
+        if (!isInFront && question is DialogType.ChordNames) {
             println("Song question put away: its song was left")
             dialogHost.closeAll()
         }

@@ -1,0 +1,43 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.state
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalWindowInfo
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.components.WindowSize
+
+/**
+ * How a song is laid out in the window as it is now, [SongLayout.AUTOMATIC] answered with the layout it stands for, and
+ * null before the preferences are read. Whatever draws or steps through a song asks this, never
+ * [UserPreferences.songLayout], which only says what was picked.
+ */
+@Composable
+fun rememberShownSongLayout(userPreferences: UserPreferences?): SongLayout? {
+    val windowInfo = LocalWindowInfo.current
+    // Derived, so that a window being resized composes the song's screen again only where its size changes the answer.
+    val windowSize by remember(windowInfo) { derivedStateOf { WindowSize.fromWidth(windowInfo.containerDpSize.width) } }
+    return userPreferences?.songLayout?.shownIn(windowSize)
+}
+
+/**
+ * The layout [SongLayout.AUTOMATIC] stands for in a window of [windowSize]: one column where the window is too narrow for
+ * two, whatever the song. Pages are one column there as well, so a window dragged across the line rearranges little.
+ * Never by the window's shape, since many foldables are taller than wide once unfolded, nor by the text's size, which a
+ * pinch would then change the layout with.
+ */
+internal fun SongLayout.shownIn(windowSize: WindowSize) = when (this) {
+    SongLayout.AUTOMATIC -> if (windowSize == WindowSize.COMPACT) SongLayout.CONTINUOUS else SongLayout.PAGES
+    SongLayout.PAGES, SongLayout.CONTINUOUS -> this
+}

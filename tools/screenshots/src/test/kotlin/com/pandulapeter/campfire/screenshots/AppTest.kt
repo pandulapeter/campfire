@@ -364,7 +364,6 @@ private fun writeLibrary(
         // its own test is about it.
         put("isBackingOfferDismissed", true)
         put("songLayout", songLayout.id)
-        put("isSongLayoutChosen", true)
         put("pageTurn", pageTurn.id)
         put("isChordNamesChosen", true)
         // A returning player who last picked Text, as most of the editor's tests type into the field from its first frame.

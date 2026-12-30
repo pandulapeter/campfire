@@ -83,7 +83,6 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.Tuning to emptyList(),
         DialogType.Notation to emptyList(),
         DialogType.Preferences(context = PreferencesContext.SONG_DETAILS, page = PreferencesPage.GENERAL) to overSong,
-        DialogType.SongLayout to overSong,
         DialogType.ChordNames(capo = 0) to overSong,
         DialogType.Playing(song = song, setlistFileName = null) to overSong,
         DialogType.Tempo(song = song, setlistFileName = null) to overSong,

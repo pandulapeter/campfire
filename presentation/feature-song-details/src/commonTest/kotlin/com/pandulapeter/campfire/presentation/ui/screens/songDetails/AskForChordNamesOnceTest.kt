@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 
 class AskForChordNamesOnceTest {
 
-    private val unasked = testPreferences().copy(isSongLayoutChosen = true)
+    private val unasked = testPreferences()
 
     private fun isOwed(
         preferences: UserPreferences? = unasked,
@@ -61,16 +61,10 @@ class AskForChordNamesOnceTest {
     }
 
     @Test
-    fun `it waits for the layout question which the first song asks so the two never come together`() {
-        assertFalse(isOwed(preferences = unasked.copy(isSongLayoutChosen = false)))
-        assertTrue(isOwed(preferences = unasked.copy(isSongLayoutChosen = true)))
-    }
-
-    @Test
     fun `a reader updating from a version that never asked it is asked over a capoed song`() {
         // Every field an older version wrote, and nothing of the chord names, which their defaults then stand for (the
         // document's own reading of such a file is tested in the local source's UserPreferencesMappersTest).
-        val updated = testPreferences().copy(isSongLayoutChosen = true, instrument = UserPreferences.Instrument.GUITAR)
+        val updated = testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR)
         assertTrue(isOwed(preferences = updated, capo = 2))
     }
 

@@ -18,17 +18,14 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.confirm
 import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
-import com.pandulapeter.campfire.presentation.resources.song_layout_title
 import com.pandulapeter.campfire.presentation.ui.firstRun.HOUSE_TITLE
 import com.pandulapeter.campfire.presentation.ui.theme.CampfireColorScheme
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -59,7 +56,7 @@ internal class SongBackingInvitationTest {
         onNode(hasText(string(Res.string.onboarding_skip)) and hasClickAction()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(houseCard()).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
-        assertHaloUntilPlayed(isFirstSong = true)
+        assertHaloUntilPlayed()
     }
 
     @Test
@@ -67,14 +64,9 @@ internal class SongBackingInvitationTest {
         assertHaloUntilPlayed()
     }
 
-    /** Where [isFirstSong] of a fresh install, the layout question asked over it is answered before the halo is looked at. */
-    private fun AppTestScope.assertHaloUntilPlayed(isFirstSong: Boolean = false) {
+    private fun AppTestScope.assertHaloUntilPlayed() {
         mainClock.autoAdvance = false
         tapAndStep(houseCard())
-        if (isFirstSong) {
-            onNodeWithText(string(Res.string.song_layout_title)).assertExists()
-            tapAndStep(hasText(string(Res.string.confirm)) and hasClickAction())
-        }
         stepUntilHaloAppears()
         // Past the halo's growing out of the button.
         mainClock.advanceTimeBy(SETTLE_MILLIS)

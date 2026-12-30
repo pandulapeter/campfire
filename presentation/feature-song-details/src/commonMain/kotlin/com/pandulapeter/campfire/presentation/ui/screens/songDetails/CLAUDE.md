@@ -99,18 +99,18 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 - About the song and Preferences stay in the menu, never let out as buttons. Edit song file is the menu's one way into
   the editor; no entry of its own for the backing, which a song with none is offered at its head (below).
 
-## The questions asked once over a song
+## The question asked once over a song
 
-- First the layout (`autoScroll/`), then the chord names: the first time a song with chords is opened with a capo on, or its
+- The chord names: the first time a song with chords is opened with a capo on, or its
   capo stepped while read, never as a setlist is stepped on to one, which is being played (asked once the stepper has rested 1.5 s, so a capo stepped through to the
   third fret is not asked about at the first). Not where the answer changes nothing (chords off, the keyboard) or the
   reader is playing (read only mode's performance mode; an archived setlist's song still asks), never in an import
   preview or the editor.
-- **Neither comes up before the screen and the pager are quiet** (tested): making a sheet's window takes longer than a
+- **It never comes up before the screen and the pager are quiet** (tested): making a sheet's window takes longer than a
   frame, which would be dropped from the slide of the first song a new reader ever opens.
 - A capo just stepped to none is exemplified by the one it was stepped from, so the two cards never read alike.
-- Both have no close button, swipe, or scrim, so a stray tap never puts them away. Only Confirm (or a pick in
-  Preferences) marks them answered; one put away without it asks again the next time it matters (once per song, or
+- It has no close button, swipe, or scrim, so a stray tap never puts it away. Only Confirm (or a pick in
+  Preferences) marks it answered; one put away without it asks again the next time it matters (once per song, or
   uncovering the screen would ask again at once).
 
 ## A song's backing

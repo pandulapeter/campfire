@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.PageStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
+import com.pandulapeter.campfire.presentation.ui.state.rememberShownSongLayout
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -121,13 +122,14 @@ internal fun rememberSongDetailsSteps(
     val hasPreviousSongToStepTo = canPage && !isHeldToSong && pagerState.targetPage > 0
     val hasNextSongToStepTo = canPage && !isHeldToSong && pagerState.targetPage < songs.lastIndex
     // A song in one column scrolls by itself, and the step buttons, their keys, and a tap only nudge it there.
-    val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
+    val isContinuous = rememberShownSongLayout(userPreferences) == SongLayout.CONTINUOUS
     val autoScrolling = rememberSongAutoScrolling(
         userPreferences = userPreferences,
         cover = cover,
         currentPage = pagerState.currentPage,
         settledPage = { pagerState.settledPage },
         lastPage = songs.lastIndex,
+        isContinuous = isContinuous,
         isPlayedThroughSetlist = isSetlist && userPreferences?.shouldAutoScrollThroughSetlist != false,
         songFileName = currentSong?.fileName,
         isBackingPlaying = backing?.playback?.song?.collectAsStateWithLifecycle()?.value != null,

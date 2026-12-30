@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
 /**
- * A question asked over a song until it is answered ([SongLayoutSheet], [ChordNamesSheet]): not dismissible by a touch,
+ * A question asked over a song until it is answered ([ChordNamesSheet]): not dismissible by a touch,
  * so that a stray tap does not put it away, and answered only by its Confirm ([onConfirm]); back and Escape put it away
  * unanswered, to be asked again the next time it matters. Under the choices, just above Confirm, it says the answer can
  * be changed in Preferences any time, which is what is read last before confirming. The title may

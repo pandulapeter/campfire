@@ -215,7 +215,6 @@ private fun writePreferences(dataDirectory: File) {
         put("language", AppLanguage.ENGLISH.id)
         put("isCoverArtEnabled", false)
         putJsonArray("seenWhatsNewVersions") { add(JsonPrimitive(System.getProperty("campfire.screenshots.versionName"))) }
-        put("isSongLayoutChosen", true)
         put("isChordNamesChosen", true)
         put("isBackingOfferDismissed", true)
     }

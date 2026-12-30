@@ -22,7 +22,6 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.chord_names_title
-import com.pandulapeter.campfire.presentation.resources.song_layout_title
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlinx.serialization.json.JsonPrimitive
@@ -37,9 +36,6 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 internal class FirstSongQuestionsTest {
-
-    @Test
-    fun `the question about the layout comes up once the first song has slid in`() = assertAskedAfterOpening("isSongLayoutChosen", Res.string.song_layout_title)
 
     @Test
     fun `the question about the chord names comes up once the song with a capo has slid in`() =
@@ -78,10 +74,6 @@ internal class FirstSongQuestionsTest {
     @Test
     fun `the question about the chord names never stays over the list the song was left for`() =
         assertNeverAskedOverTheList("isChordNamesChosen", Res.string.chord_names_title)
-
-    @Test
-    fun `the question about the layout never stays over the list the song was left for`() =
-        assertNeverAskedOverTheList("isSongLayoutChosen", Res.string.song_layout_title)
 
     /**
      * The song is left at every few frames of its opening, by a press on Back held for a few more, between which the

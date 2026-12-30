@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
@@ -43,10 +45,35 @@ class UserPreferencesLocalSourceTest {
     }
 
     @Test
-    fun `a missing document is the defaults and keeps no copy`() = runBlocking {
-        assertEquals(UserPreferencesDocument(isOnboardingPending = true).toModel(), localSource.loadUserPreferences())
+    fun `a missing document is a new installation’s and keeps no copy`() = runBlocking {
+        assertEquals(UserPreferencesDocument.forNewInstallation().toModel(), localSource.loadUserPreferences())
         assertFalse(fileStorage.exists(StorageDirectory.PREFERENCES, FILE_NAME))
         assertFalse(fileStorage.exists(StorageDirectory.PREFERENCES, UNREADABLE_FILE_NAME))
+    }
+
+    @Test
+    fun `a new installation lays songs out by the window and turns them by the column, and keeps to it`() = runBlocking {
+        localSource.saveUserPreferences(localSource.loadUserPreferences().copy(fontScale = 1.5f))
+
+        val preferences = localSource.loadUserPreferences()
+
+        assertEquals(SongLayout.AUTOMATIC to PageTurn.COLUMN, preferences.songLayout to preferences.pageTurn)
+    }
+
+    @Test
+    fun `an installation from before the automatic layout keeps the layout and the page turn it had`() = runBlocking {
+        val written = listOf(
+            """{"songLayout": "continuous", "isSongLayoutChosen": true, "pageTurn": "column"}""" to (SongLayout.CONTINUOUS to PageTurn.COLUMN),
+            """{"songLayout": "pages", "isSongLayoutChosen": false, "pageTurn": "page"}""" to (SongLayout.PAGES to PageTurn.PAGE),
+            """{"fontScale": 1.5}""" to (SongLayout.PAGES to PageTurn.PAGE),
+        )
+        written.forEach { (text, expected) ->
+            fileStorage.writeText(StorageDirectory.PREFERENCES, FILE_NAME, text)
+
+            val preferences = localSource.loadUserPreferences()
+
+            assertEquals(expected, preferences.songLayout to preferences.pageTurn, text)
+        }
     }
 
     @Test
