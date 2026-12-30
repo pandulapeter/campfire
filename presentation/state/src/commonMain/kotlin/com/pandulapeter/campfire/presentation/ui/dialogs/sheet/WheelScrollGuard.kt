@@ -20,6 +20,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Velocity
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * Keeps a mouse wheel or a trackpad scrolling the sheet's content from moving the sheet. Foundation dispatches their
@@ -39,20 +42,39 @@ internal fun Modifier.keepSheetFromWheelScrolls(): Modifier {
         awaitPointerEventScope {
             while (true) {
                 when (awaitPointerEvent(PointerEventPass.Initial).type) {
-                    PointerEventType.Scroll -> connection.isWheelScrolling = true
-                    PointerEventType.Press -> connection.isWheelScrolling = false
+                    PointerEventType.Scroll -> connection.onWheel()
+                    PointerEventType.Press -> connection.onPress()
                 }
             }
         }
     }.nestedScroll(connection)
 }
 
-private class WheelScrollConnection : NestedScrollConnection {
-    var isWheelScrolling = false
+/**
+ * Takes a wheel's steps only for [WHEEL_STEPS_LAST] after its last event. Foundation also scrolls by itself as user input, to
+ * bring a caret or a focused field into view, and goes on for as long as each step is said to be used up: one towards a
+ * place the content cannot reach, taken here for a wheel turned long ago, would never end.
+ */
+internal class WheelScrollConnection(private val timeSource: TimeSource = TimeSource.Monotonic) : NestedScrollConnection {
+
+    /** Null where a finger was the last to scroll. */
+    private var lastWheel: TimeMark? = null
+
+    fun onWheel() {
+        lastWheel = timeSource.markNow()
+    }
+
+    fun onPress() {
+        lastWheel = null
+    }
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) =
-        if (isWheelScrolling && source == NestedScrollSource.UserInput) available else Offset.Zero
+        if (source == NestedScrollSource.UserInput && lastWheel?.let { it.elapsedNow() < WHEEL_STEPS_LAST } == true) available else Offset.Zero
 
+    // The fling of a trackpad's swipe ends long after its last event, and asks once.
     override suspend fun onPostFling(consumed: Velocity, available: Velocity) =
-        if (isWheelScrolling) available else Velocity.Zero
+        if (lastWheel != null) available else Velocity.Zero
 }
+
+/** Well over the 100 ms Foundation spreads a wheel's notch over, for a frame or two that come late. */
+private val WHEEL_STEPS_LAST = 500.milliseconds
