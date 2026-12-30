@@ -40,7 +40,9 @@ internal fun FollowFileWhileUntouched(
     val notation = editorSession.editorNotation
     LaunchedEffect(textFieldState, fileName) {
         val editorTextOf = { text: String -> songRenderer.editorTextOf(text, notation) }
-        var previous = songTexts.value[fileName]?.let(editorTextOf)
+        // What the text in the field started from rather than what the file holds now, which may have changed while another
+        // screen covered this one.
+        var previous = (editorSession.startingFileTextOf(fileName) ?: songTexts.value[fileName])?.let(editorTextOf)
         songTexts.map { it[fileName]?.let(editorTextOf) }.distinctUntilChanged().collect { current ->
             val base = previous
             previous = current

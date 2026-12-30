@@ -215,6 +215,9 @@ class EditorSession(
      */
     fun onEditorClosed() = _editorDraft.update { draft -> draft?.takeIf { openEditors.any { editor -> editor.fileName == it.fileName } } }
 
+    /** The text of the file [fileName] that its editor's typing started from, null where nothing says. */
+    fun startingFileTextOf(fileName: String) = songWriter.startOf(editorKeyOf(fileName))?.fileText
+
     /** What tells the draft on the device now from any other, for the screen's saved state to hold beside its own text. */
     val storedDraftMark get() = draftStore.mark
 

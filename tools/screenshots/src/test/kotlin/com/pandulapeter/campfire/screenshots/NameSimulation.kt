@@ -125,7 +125,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         when (destination) {
             is CampfireDestination.SongEditor -> {
                 val screen = editors.getOrPut(destination.contentKey) { EditorScreen(app, scope, destination.contentKey) }
-                screen.draw(destination, isGone = model.isGone(destination.fileName))
+                screen.draw(destination)
                 destination.entryKey?.let { if (it != destination.fileName) model.onRenameSeen(from = it, to = destination.fileName) }
                 // What was typed is what the file has come to say, by an edit of it that was still on its way.
                 if (unsaved != null && unsaved == model.songOf(destination.fileName)?.text && unsaved == screen.text?.let(SongText::of) && !viewModel.editorSession.hasUnsavedEditorText()) unsaved = null
@@ -180,8 +180,6 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     }
 
     private fun leaveEditor(isSaved: Boolean) {
-        // A file changed a moment ago is about to be followed by a field nothing was typed in.
-        if (unsaved == null) awaitDrawn("the editor has nothing unsaved") { !viewModel.editorSession.hasUnsavedEditorText() || viewModel.editorSession.isSavingSong.value }
         val depth = navigator.backStack.size
         navigator.navigateBack()
         if (viewModel.dialogHost.visibleDialog.value == DialogType.UnsavedChanges) {

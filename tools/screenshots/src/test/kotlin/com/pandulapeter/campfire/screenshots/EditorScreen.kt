@@ -38,37 +38,30 @@ internal class EditorScreen(private val app: HeadlessApp, private val scope: Cor
         report()
     }
 
-    /** One frame of the screen, [destination] being the editor's as the back stack has it now and [isGone] whether its file was taken. */
-    fun draw(destination: CampfireDestination.SongEditor, isGone: Boolean) {
-        if (destination.fileName != fileName) {
-            fileName = destination.fileName
-            fileText = app.viewModel.songTextStore.songTexts.value[destination.fileName]
-            app.viewModel.songTextStore.loadSongContent(destination.fileName)
-        }
+    /** One frame of the screen, [destination] being the editor's as the back stack has it now. */
+    fun draw(destination: CampfireDestination.SongEditor) {
+        val isAnotherFile = destination.fileName != fileName
+        fileName = destination.fileName
+        if (isAnotherFile) app.viewModel.songTextStore.loadSongContent(destination.fileName)
         val current = app.viewModel.songTextStore.songTexts.value[destination.fileName]
-        val opened = field
-        if (opened == null && current == null) return
+        val field = field ?: TextFieldState(current ?: return).let { session.fields.retained(editorKey) ?: it }.also { field = it }
         if (requests == null) {
-            field = (opened ?: session.fields.retained(editorKey) ?: TextFieldState(current.orEmpty())).also { session.fields.retain(editorKey, it) }
+            session.fields.retain(editorKey, field)
             requests = scope.launch { session.requests.collectFor(editorKey) { request -> if (request is EditorTextEdit) type(request.edit(text.orEmpty())) } }
+            report()
         }
-        if (opened != null && current != null && fileText != null && current != fileText && text == fileText) {
-            opened.setTextAndPlaceCursorAtEnd(current)
-        }
-        // A text only on its way in again, after an import has replaced it, is still followed.
-        fileText = current ?: fileText.takeUnless { isGone }
+        if (isAnotherFile) fileText = session.startingFileTextOf(destination.fileName) ?: current
+        if (current != null && fileText != null && current != fileText && text == fileText) field.setTextAndPlaceCursorAtEnd(current)
+        fileText = current
         report()
     }
 
-    /**
-     * Another screen is over it, or it is left. The real one also forgets what the file held, so that one changed meanwhile
-     * reads as an unsaved change to it on the way back; here the field follows it then too, for the rest to be compared.
-     */
+    /** Another screen is over it, or it is left: all it holds from here on is its field. */
     fun leaveComposition() {
         requests?.cancel() ?: return
         requests = null
         reported = null
-        if (!session.hasUnsavedEditorText()) fileText = text
+        fileName = null
         session.onEditorClosed()
     }
 
