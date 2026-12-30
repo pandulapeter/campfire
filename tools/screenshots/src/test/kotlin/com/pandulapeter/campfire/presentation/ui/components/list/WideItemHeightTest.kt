@@ -217,6 +217,7 @@ internal class WideItemHeightTest {
         }.associate { description ->
             "Summary with $description" to item { column ->
                 SetlistSummary(
+                    isAnimated = true,
                     status = null,
                     countdown = "In 12 days",
                     onCountdownClick = {},

@@ -83,6 +83,7 @@ internal fun LazyGridScope.setlistSummary(
     ) {
         SetlistSummary(
             modifier = listItemAnimation(listState, hasLoadedLibrary).fadingWithRemoval(SetlistItemKey.summary(setlistWithSongs.setlist.fileName), LocalStagedRemoval.current).fadingUnderListTop(topFade),
+            isAnimated = hasLoadedLibrary,
             status = followedLink?.takeIf { isOpen }?.let { followedStatusText(it) },
             countdown = setlistWithSongs.setlist.countdownText(today()),
             // A locked setlist is not edited, as its menu offers no Edit either.

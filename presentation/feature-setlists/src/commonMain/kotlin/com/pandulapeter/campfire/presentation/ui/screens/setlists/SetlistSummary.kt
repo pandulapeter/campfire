@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -52,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_pick_date
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.asWideAsBesideFastScroller
+import com.pandulapeter.campfire.presentation.ui.components.list.rememberHasLoadedLibrary
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
@@ -64,6 +67,8 @@ import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
  * What there is to read about a setlist under the row naming it: its countdown and running time, then its description. Not a
  * second line of the header, so that every header's name stands at one height whatever the setlist says about itself.
  *
+ * @param isAnimated Whether what arrives or leaves is animated, which it is not while the library is read ([rememberHasLoadedLibrary]):
+ *   a summary growing after the list has its place would take the list off the end it was brought back to.
  * @param status How a followed setlist's link is doing ([followedStatusText]), above everything else; null for the library's.
  * @param countdown How far the setlist's day is, where the user asked for it ([countdownText]).
  * @param onCountdownClick Opens the calendar of the setlist's date; null where it cannot be changed (read only mode, an
@@ -80,6 +85,7 @@ import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
 @Composable
 internal fun SetlistSummary(
     modifier: Modifier = Modifier,
+    isAnimated: Boolean,
     status: String?,
     countdown: String?,
     onCountdownClick: (() -> Unit)?,
@@ -121,7 +127,7 @@ internal fun SetlistSummary(
         modifier = Modifier
             .outset(vertical = LABEL_TOUCH_VERTICAL_PADDING)
             .asWideAsBesideFastScroller(scrollerColumn)
-            .animateContentSize()
+            .then(if (isAnimated) Modifier.animateContentSize() else Modifier)
             .padding(
                 start = SONG_CARD_TEXT_KEYLINE,
                 top = LABEL_TOUCH_VERTICAL_PADDING,
@@ -143,8 +149,8 @@ internal fun SetlistSummary(
         // travel there: it is moved by the countdown's own coming and going, and trailing that would draw it over it.
         FlowRow {
             val hasDescription = description.isNotBlank()
-            SummaryLabel(text = countdown, mark = IconLabelMark.DATE, hasDescription = hasDescription, onClick = onCountdownClick)
-            SummaryLabel(text = runningTime, mark = IconLabelMark.DURATION, hasDescription = hasDescription, onClick = null)
+            SummaryLabel(isAnimated = isAnimated, text = countdown, mark = IconLabelMark.DATE, hasDescription = hasDescription, onClick = onCountdownClick)
+            SummaryLabel(isAnimated = isAnimated, text = runningTime, mark = IconLabelMark.DURATION, hasDescription = hasDescription, onClick = null)
         }
         if (description.isNotBlank()) {
             SearchableText(
@@ -178,7 +184,7 @@ internal fun SetlistSummary(
  * does nothing would.
  */
 @Composable
-private fun SummaryLabel(text: String?, mark: IconLabelMark, hasDescription: Boolean, onClick: (() -> Unit)?) {
+private fun SummaryLabel(isAnimated: Boolean, text: String?, mark: IconLabelMark, hasDescription: Boolean, onClick: (() -> Unit)?) {
     // Kept through its exit animation, which would otherwise run on an empty label.
     var lastText by remember { mutableStateOf(text.orEmpty()) }
     text?.let { lastText = it }
@@ -186,8 +192,8 @@ private fun SummaryLabel(text: String?, mark: IconLabelMark, hasDescription: Boo
     AnimatedVisibility(
         modifier = Modifier.outset(horizontal = LABEL_TOUCH_HORIZONTAL_PADDING, vertical = LABEL_TOUCH_VERTICAL_PADDING),
         visible = text != null,
-        enter = fadeIn() + expandHorizontally(),
-        exit = fadeOut() + shrinkHorizontally(),
+        enter = if (isAnimated) fadeIn() + expandHorizontally() else EnterTransition.None,
+        exit = if (isAnimated) fadeOut() + shrinkHorizontally() else ExitTransition.None,
     ) {
         // The room around it is its own rather than the column's or the row's spacing, which would also separate the
         // description from a label that is not there and push it away from the header.

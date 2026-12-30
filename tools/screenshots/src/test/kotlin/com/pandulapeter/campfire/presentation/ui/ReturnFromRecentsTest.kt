@@ -24,11 +24,16 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.setlists_choose_songs
 import com.pandulapeter.campfire.presentation.resources.songs_choose_setlists
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.DATED_SETLIST
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.WRITE_TIMEOUT_MILLIS
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.returnFromRecents
@@ -63,6 +68,22 @@ internal class ReturnFromRecentsTest {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         tap(hasText(LONG_SETLIST) and hasClickAction())
         assertSetlistsListKept()
+    }
+
+    /** A list barely longer than the window is taken off its end by anything in it that comes back shorter and grows from there. */
+    @Test
+    fun `the setlists list is at its end, under a summary that waits for the songs`() = runAppTest(
+        window = TestWindow(640.dp, 230.dp),
+        platform = ImpersonatedPlatform.WINDOWS,
+        setlists = listOf(DATED_SETLIST),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        swipeListUp()
+        val row = hasText(string(Res.string.setlists_choose_songs)) and hasClickAction()
+        val left = onNode(row).fetchSemanticsNode().positionInRoot
+        kill(isReturnedTo = true)
+        waitForIdle()
+        assertEquals(left, onNode(row).fetchSemanticsNode().positionInRoot)
     }
 
     private fun AppTestScope.assertSetlistsListKept() {
