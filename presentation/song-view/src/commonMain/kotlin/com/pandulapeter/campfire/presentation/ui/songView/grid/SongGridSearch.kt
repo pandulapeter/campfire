@@ -73,8 +73,8 @@ internal data class SongGridSpec(
  * drawn on one are placed here, one behind every piece, from as many as each section could be cut into ([cardKeys]).
  *
  * A song that is stepped through all the same may be set in columns narrower than [minColumnWidth], down to
- * [narrowColumnWidth], wherever its lines mostly fit them and that takes a page away - read without stepping at all
- * where the fewest of them hold it in one row (see [withNarrowColumns]). The text is always set at the reader's own
+ * [narrowColumnWidth], wherever its lines mostly fit them and that takes a page away, or nearly all of them do beside
+ * a single readable column - read without stepping at all where the fewest of them hold it in one row (see [withNarrowColumns]). The text is always set at the reader's own
  * size: a song set smaller to save a page could only be fitted once a change held still, at two or three more layouts
  * a frame, and would then rearrange itself after the reader had stopped.
  *

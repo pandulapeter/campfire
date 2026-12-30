@@ -251,7 +251,7 @@ val MIN_COLUMN_WIDTH = 384.dp
 
 /**
  * The narrowest a column may be, three quarters of [MIN_COLUMN_WIDTH]: taken only by a song whose lines mostly fit it,
- * and only where that saves a page (see [fitsNarrowColumns]).
+ * and only where that saves a page or a single readable column would leave half of the width empty (see [fitsNarrowColumns]).
  */
 internal val NARROW_COLUMN_WIDTH = 288.dp
 
