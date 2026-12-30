@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar_no_bass
 import com.pandulapeter.campfire.presentation.resources.backing_bar_suggestions
 import com.pandulapeter.campfire.presentation.ui.chords.CHORD_LIBRARY_QUALITIES
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.keptWhileClosing
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
@@ -77,6 +78,8 @@ internal fun ChordPicker(
     words: String? = null,
     onWords: ((String) -> Unit)? = null,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
+    val chord = keptWhileClosing(chord)
+    val suggestions = keptWhileClosing(suggestions)
     var picks by remember { mutableIntStateOf(0) }
     val onPicked = { picked: String? ->
         picks++

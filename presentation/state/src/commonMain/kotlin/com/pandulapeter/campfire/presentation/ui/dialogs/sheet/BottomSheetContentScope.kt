@@ -10,8 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.sheet
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.presentation.resources.close
 
@@ -22,6 +24,20 @@ import com.pandulapeter.campfire.presentation.resources.close
  * value, read at the tap, so that nothing recomposes on the frames of the slide.
  */
 val LocalIsSheetClosing = compositionLocalOf<() -> Boolean> { { false } }
+
+/**
+ * [value] as it was when the sheet around it started closing ([LocalIsSheetClosing]), for content the sheet's last action
+ * changes the height of (a chord typed unfolds its qualities): Material starts the slide over at every change of the height
+ * it anchors the sheet by, which would hold the sheet up, and every key pressed meanwhile with it.
+ */
+@Composable
+fun <T> keptWhileClosing(value: T): T {
+    val isClosing = LocalIsSheetClosing.current
+    val kept = remember { arrayOf<Any?>(value) }
+    if (!isClosing()) kept[0] = value
+    @Suppress("UNCHECKED_CAST")
+    return kept[0] as T
+}
 
 /** The column of a [CampfireBottomSheet], which its content can also close the sheet from. */
 class BottomSheetContentScope(

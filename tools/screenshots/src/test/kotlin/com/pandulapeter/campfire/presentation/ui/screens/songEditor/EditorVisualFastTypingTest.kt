@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -94,6 +95,47 @@ internal class EditorVisualFastTypingTest {
         assertEquals(listOf(VERSE_LINE, SECOND_LINE, "new"), verseOf(songFile().readText()))
     }
 
+    @Test
+    fun `a sheet closing over what its last key wrote is gone as soon as one that wrote nothing`() = runFastTypingTest(SONG) {
+        startTyping(PLAIN_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + PLAIN_LINE.length))
+        openChordSheet()
+        val unchanged = framesToClose { pressBack() }
+        typedLine()
+        openChordSheet()
+        onNode(hasSetTextAction() and inSheet).performTextInput("Am")
+        val written = framesToClose { onNode(hasSetTextAction() and inSheet).performKeyInput { pressKey(Key.Enter) } }
+        // The keys pressed over a sheet still sliding out are the sheet's, so it holds the line's typing up for no longer.
+        assertTrue(written <= unchanged + 1, "The sheet that added a chord took $written frames to close and the one that did not $unchanged.")
+        typedLine().performTextInput("!")
+        save()
+        assertEquals("$PLAIN_LINE![Am]", verseOf(songFile().readText()).last())
+    }
+
+    private fun AppTestScope.openChordSheet() {
+        typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.K) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+    }
+
+    /** The frames from [close] until nothing of the sheet is left. */
+    private fun AppTestScope.framesToClose(close: () -> Unit): Int {
+        mainClock.autoAdvance = false
+        try {
+            close()
+            var frames = 0
+            while (onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty()) {
+                assertTrue(frames < MAX_CLOSING_FRAMES, "The sheet did not close.")
+                mainClock.advanceTimeByFrame()
+                frames++
+            }
+            return frames
+        } finally {
+            mainClock.autoAdvance = true
+            waitForIdle()
+        }
+    }
+
     /** Types [text] a letter at a time into the line typed into, without a frame between the letters. */
     private fun AppTestScope.typeWithinFrame(text: String) {
         val field = typedLine().fetchSemanticsNode().config
@@ -151,6 +193,7 @@ internal class EditorVisualFastTypingTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+        const val MAX_CLOSING_FRAMES = 200
 
         /** The character the field of a line typed into holds before its words, which hears Backspace at their start. */
         const val FIELD_WORDS_START = 1

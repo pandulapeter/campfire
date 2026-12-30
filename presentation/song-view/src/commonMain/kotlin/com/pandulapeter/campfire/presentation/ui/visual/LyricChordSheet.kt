@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.keptWhileClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
 /**
@@ -82,6 +83,8 @@ internal fun LyricChordSheet(
 ) { contentPadding ->
     CountAsOverlay()
     val sheet = this
+    val moves = keptWhileClosing(moves)
+    val canHoldMarks = keptWhileClosing(canHoldMarks)
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
