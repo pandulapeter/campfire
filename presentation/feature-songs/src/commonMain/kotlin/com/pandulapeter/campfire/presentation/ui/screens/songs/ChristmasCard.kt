@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.christmas_card_title
 import com.pandulapeter.campfire.presentation.resources.christmas_painting
 import com.pandulapeter.campfire.presentation.ui.components.HighlightedCard
 import com.pandulapeter.campfire.presentation.ui.components.Placeholder
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
@@ -41,6 +42,7 @@ import org.jetbrains.compose.resources.painterResource
  */
 internal fun LazyGridScope.christmasCardItem(
     itemModifier: @Composable LazyGridItemScope.() -> Modifier,
+    scrollerColumn: FastScrollerColumn,
     isEnabled: Boolean,
     onImport: (SharedLink.WebsiteFile) -> Unit,
     onClose: () -> Unit,
@@ -60,6 +62,7 @@ internal fun LazyGridScope.christmasCardItem(
             onClose()
         },
         painting = painterResource(Res.drawable.christmas_painting),
+        wordsEndRoom = scrollerColumn.spareRoom,
     )
 }
 

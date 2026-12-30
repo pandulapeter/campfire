@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists_pick_date
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
+import com.pandulapeter.campfire.presentation.ui.components.list.asWideAsBesideFastScroller
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
@@ -69,8 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
  *   archived setlist).
  * @param descriptionAlpha The description's fade as the setlist folds away or opens, read while drawn.
  * @param runningTime How long the setlist's songs take ([runningTimeText]), after the countdown.
- * @param isSizeAnimated False while the list's width is still being found ([FastScrollerColumn.hasMeasuredWidth]): the
- *   description reflowing to it is not a change to animate, and would push the cards under it down over several frames.
+ * @param scrollerColumn The list's, whose room the summary leaves whether or not it is there ([asWideAsBesideFastScroller]).
  * @param onClick What a click on the summary does, the header's own click, its press drawn by the header over both
  *   through their shared [interactionSource]; null where the summary takes no click. The countdown takes its own, the description
  *   only while a tap opens it or closes it, and screen readers and the keyboard find the click on the header alone.
@@ -87,7 +87,7 @@ internal fun SetlistSummary(
     description: String,
     descriptionAlpha: () -> Float,
     contentPadding: PaddingValues,
-    isSizeAnimated: Boolean,
+    scrollerColumn: FastScrollerColumn,
     onClick: (() -> Unit)?,
     interactionSource: MutableInteractionSource,
     pressOrigin: () -> Offset,
@@ -120,7 +120,8 @@ internal fun SetlistSummary(
     Column(
         modifier = Modifier
             .outset(vertical = LABEL_TOUCH_VERTICAL_PADDING)
-            .then(if (isSizeAnimated) Modifier.animateContentSize() else Modifier)
+            .asWideAsBesideFastScroller(scrollerColumn)
+            .animateContentSize()
             .padding(
                 start = SONG_CARD_TEXT_KEYLINE,
                 top = LABEL_TOUCH_VERTICAL_PADDING,

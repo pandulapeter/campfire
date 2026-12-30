@@ -20,6 +20,11 @@
 - **The column's width is read only while laying out** (`FastScrollerColumn.width` is a reader, as are the Done
   buttons' bottom rooms), so the spring re-lays out the cards and composes nothing. Readers are remembered and compared
   by identity, so the grid keeps its measure policy.
+- **Nothing in the list is lower beside the column than without it**, or the list would fit, lose the column, scroll, and
+  never rest: cards are held by `SongCardHeightTest`, items across the list by `WideItemHeightTest`. Words can be lower in a
+  narrower room at any width (one fewer line, or a long word made smaller), so an item across the list that the test finds
+  lower lays its words out as they are beside the column at all times (`asWideAsBesideFastScroller`,
+  `FastScrollerColumn.spareRoom`), while the edges it draws still reach the list's end.
 - A press centers the thumb: at once for a mouse, but **for touch only after a long press or a mostly vertical move past
   slop**, because the column is on Android's back-gesture edge. A tap jumps only on lift; a lift the system consumed for
   back is ignored.

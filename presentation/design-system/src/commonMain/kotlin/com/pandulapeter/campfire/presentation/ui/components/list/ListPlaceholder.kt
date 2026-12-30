@@ -63,6 +63,7 @@ import org.jetbrains.compose.resources.painterResource
  * All of these share one slot in their list, so they cross fade into each other rather than being swapped in a
  * single frame: the load that ends in an empty library is one continuous thing to look at, not two.
  *
+ * @param scrollerColumn The list's, whose room the texts leave whether or not it is there.
  * @param onNewSong Null where filling the library is not this list's business, which hides all of its offers to.
  * @param onNewSetlist The same for the setlists. It is a parameter of its own rather than one "create" for whichever
  *   list is empty, because each list creates a different thing.
@@ -71,6 +72,7 @@ import org.jetbrains.compose.resources.painterResource
 fun ListPlaceholder(
     modifier: Modifier = Modifier,
     placeholder: Placeholder,
+    scrollerColumn: FastScrollerColumn,
     onRetry: () -> Unit,
     onNewSong: (() -> Unit)? = null,
     onNewSetlist: (() -> Unit)? = null,
@@ -78,7 +80,7 @@ fun ListPlaceholder(
     onImport: (() -> Unit)? = null,
     onPaste: (() -> Unit)? = null,
 ) = AnimatedContent(
-    modifier = modifier,
+    modifier = modifier.fillMaxWidth().asWideAsBesideFastScroller(scrollerColumn, alignment = Alignment.CenterHorizontally),
     targetState = placeholder,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) { currentPlaceholder ->

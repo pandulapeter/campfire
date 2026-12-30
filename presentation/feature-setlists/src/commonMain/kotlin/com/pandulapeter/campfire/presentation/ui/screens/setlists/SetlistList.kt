@@ -14,13 +14,12 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHa
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
-import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import com.pandulapeter.campfire.presentation.ui.components.NoSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.components.LocalSearchHighlight
 import androidx.compose.runtime.CompositionLocalProvider
-import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,11 +67,12 @@ import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScroller
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
+import com.pandulapeter.campfire.presentation.ui.components.list.asWideAsBesideFastScroller
 import com.pandulapeter.campfire.presentation.ui.components.list.measuresFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.withSectionStartRoom
 import com.pandulapeter.campfire.presentation.ui.components.list.ListColumns
-import com.pandulapeter.campfire.presentation.ui.components.list.ListPlaceholder
 import com.pandulapeter.campfire.presentation.ui.components.list.ScrollToTopWhenChanged
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SongCardOptions
 import com.pandulapeter.campfire.presentation.ui.components.appBar.belowAppBarOverlap
@@ -84,7 +84,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.fadingUnderList
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberToday
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHasLoadedLibrary
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActionHandler
@@ -212,8 +211,7 @@ internal fun SetlistList(
     // The header row reaches through the grid's end padding to the edge the app bar's reach is measured from, while
     // cards stop before the scroller's touch column. Both follow the column's spring, so they are read while laid out.
     val headerEndPadding = rememberHeaderEndPadding(scrollerColumn, contentPadding)
-    val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalStagedRemoval provides removal, LocalSearchHighlight provides rememberSearchHighlight(setlistsController.setlistsSearch, songRenderer::normalizeForSearch)) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides scrollerColumn.trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalStagedRemoval provides removal, LocalSearchHighlight provides rememberSearchHighlight(setlistsController.setlistsSearch, songRenderer::normalizeForSearch)) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),
@@ -229,23 +227,17 @@ internal fun SetlistList(
                 // "you have no setlists" cross fades instead of being swapped in a single frame.
                 val placeholder = setlistsPlaceholder
                 when {
-                    placeholder != null -> item(
-                        key = "placeholder",
-                        span = { GridItemSpan(maxLineSpan) },
-                        contentType = "placeholder",
-                    ) {
-                        ListPlaceholder(
-                            modifier = listItemAnimation(listState, hasLoadedLibrary).fillMaxWidth(),
-                            placeholder = placeholder,
-                            onRetry = libraryState::refresh,
-                            onNewSetlist = if (isPerformanceModeEnabled) null else {
-                                { dialogHost.showDialog(DialogType.NewSetlist) }
-                            },
-                            onImport = if (isPerformanceModeEnabled) null else {
-                                { importController.importFiles(filePicker) }
-                            },
-                        )
-                    }
+                    placeholder != null -> setlistsPlaceholderItem(
+                        placeholder = placeholder,
+                        listState = listState,
+                        scrollerColumn = scrollerColumn,
+                        hasLoadedLibrary = hasLoadedLibrary,
+                        isPerformanceModeEnabled = isPerformanceModeEnabled,
+                        libraryState = libraryState,
+                        dialogHost = dialogHost,
+                        importController = importController,
+                        filePicker = filePicker,
+                    )
 
                     else -> shownSetlists.forEach { setlistWithSongs ->
                         val isOpen = setlistWithSongs.setlist.fileName == shownOpenFileName
@@ -324,11 +316,10 @@ internal fun SetlistList(
                 }
                 if (narrowedSetlistFileName == null && setlists.any { it.isArchived }) {
                     archivedSetlistsToggle(
+                        itemModifier = { listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade) },
                         isChecked = userPreferences?.shouldShowArchivedSetlists == true,
                         onCheckedChange = setlistsController::setShouldShowArchivedSetlists,
-                        listState = listState,
-                        hasLoadedLibrary = hasLoadedLibrary,
-                        topFade = topFade,
+                        scrollerColumn = scrollerColumn,
                     )
                 }
             }
@@ -378,12 +369,11 @@ private fun EndReorderingEffect(
 }
 
 /** The switch at the end of the list, which the search does not look at. */
-private fun LazyGridScope.archivedSetlistsToggle(
+internal fun LazyGridScope.archivedSetlistsToggle(
+    itemModifier: @Composable LazyGridItemScope.() -> Modifier,
+    scrollerColumn: FastScrollerColumn,
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    listState: LazyGridState,
-    hasLoadedLibrary: Boolean,
-    topFade: ListTopFade,
 ) = item(
     key = "show_archived_setlists",
     span = { GridItemSpan(maxLineSpan) },
@@ -391,7 +381,8 @@ private fun LazyGridScope.archivedSetlistsToggle(
 ) {
     CompositionLocalProvider(LocalSearchHighlight provides NoSearchHighlight) {
         CheckboxListItem(
-            modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade).fillMaxWidth(),
+            modifier = itemModifier().fillMaxWidth(),
+            titleModifier = Modifier.asWideAsBesideFastScroller(scrollerColumn),
             title = stringResource(Res.string.setlists_show_archived),
             isChecked = isChecked,
             onCheckedChange = onCheckedChange,

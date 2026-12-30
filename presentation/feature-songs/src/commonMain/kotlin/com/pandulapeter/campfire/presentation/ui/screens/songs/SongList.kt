@@ -20,7 +20,6 @@ import com.pandulapeter.campfire.presentation.ui.components.LocalSearchHighlight
 import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.presentation.ui.components.checklist.checklistHeading
 import com.pandulapeter.campfire.presentation.ui.components.checklist.hiddenCountOf
-import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
@@ -53,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.domain.api.library.SongSection
@@ -201,20 +201,17 @@ internal fun SongList(
         anchor = filterAnchor,
         hold = searchCardHold,
     )
-    // The last row's box would otherwise end up under the Done button, which stands over the end of the list. Read by
-    // the paddings while they are laid out, never here: it changes on every frame of its spring.
-    val selectionBottomPaddingState = animateDpAsState(if (isSelecting) DONE_BUTTON_ROOM else 0.dp)
-    val selectionBottomPadding = remember(selectionBottomPaddingState) { { selectionBottomPaddingState.value } }
+    val selectionBottomPadding = rememberSelectionBottomPadding(isSelecting)
 
     if (!hasLoadedLibrary) HoldPositionByIndex(listState)
 
     val scrollerColumn = rememberFastScrollerColumn(gridState = listState, position = songListState.songsScrollPosition)
     val headerEndPadding = rememberHeaderEndPadding(scrollerColumn, contentPadding)
-    val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
     val placeholderItem: LazyGridScope.() -> Unit = {
         songListPlaceholder(
             placeholder = placeholder,
             listState = listState,
+            scrollerColumn = scrollerColumn,
             hasLoadedLibrary = hasLoadedLibrary,
             itemPlacementSpec = itemPlacementSpec,
             isPerformanceModeEnabled = isPerformanceModeEnabled,
@@ -227,7 +224,7 @@ internal fun SongList(
             clipboardReader = clipboardReader,
         )
     }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalStagedRemoval provides removal, LocalSearchHighlight provides rememberSearchHighlight(songListState.songsSearch, songRenderer::normalizeForSearch)) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides scrollerColumn.trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalStagedRemoval provides removal, LocalSearchHighlight provides rememberSearchHighlight(songListState.songsSearch, songRenderer::normalizeForSearch)) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),
@@ -335,6 +332,7 @@ internal fun SongList(
                 if (!isLedByPlaceholder) placeholderItem()
                 smallLibraryItems(
                     itemModifier = { listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec).fadingUnderListTop(topFade) },
+                    scrollerColumn = scrollerColumn,
                     today = today,
                     userPreferences = userPreferences,
                     librarySongCount = librarySummary?.songCount,
@@ -426,3 +424,13 @@ private fun rememberLabelToggle(listState: LazyGridState, filterAnchor: ListAnch
             toggle(label)
         }
     }
+
+/**
+ * The room the Done button takes, without which the last row's box would end up under it. Read by the paddings while they
+ * are laid out, never while composing: it changes on every frame of its spring.
+ */
+@Composable
+private fun rememberSelectionBottomPadding(isSelecting: Boolean): () -> Dp {
+    val padding = animateDpAsState(if (isSelecting) DONE_BUTTON_ROOM else 0.dp)
+    return remember(padding) { { padding.value } }
+}

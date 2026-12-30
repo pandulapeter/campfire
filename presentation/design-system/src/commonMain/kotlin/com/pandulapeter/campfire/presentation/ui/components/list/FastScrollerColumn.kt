@@ -24,8 +24,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.channels.Channel
@@ -47,6 +50,7 @@ import kotlinx.coroutines.launch
 @Stable
 class FastScrollerColumn(
     private val position: ScrollPosition,
+    private val density: Density,
 ) {
     private val widthAnimatable = Animatable(columnWidth(position.isScrollable), Dp.VectorConverter)
     private var lastIsScrollable: Boolean? = null
@@ -56,9 +60,19 @@ class FastScrollerColumn(
      * The column's width, read where it is used: by the layouts that size the cards and the headers to it, never while
      * composing, since it changes on every frame of its spring and a read there would compose the whole list again on
      * each. One instance for the column's life, so that the paddings comparing it by identity stay equal. A spatial
-     * spring overshoots its target, which below zero would be a negative padding.
+     * spring overshoots its target, which below zero would be a negative padding. Always a whole number of pixels, so that
+     * whatever it is added to or taken from is rounded alike with it and without it.
      */
-    val width: () -> Dp = { widthAnimatable.value.coerceAtLeast(0.dp) }
+    val width: () -> Dp = { widthAnimatable.value.coerceAtLeast(0.dp).inWholePixels() }
+
+    /**
+     * What the column would take beyond its [width] now: all of its room while it is away. An item leaving this free of
+     * texts lays them out alike whether or not the column is there ([asWideAsBesideFastScroller]).
+     */
+    val spareRoom: () -> Dp = { FAST_SCROLLER_WIDTH.inWholePixels() - width() }
+
+    /** The list's [LocalListItemTrailingKeylineAdjustment], one instance for the column's life as that asks. */
+    val trailingKeylineAdjustment: () -> Dp = { listItemTrailingKeylineAdjustment(width()) }
 
     val thumbAlpha = Animatable(if (position.isScrollable) 1f else 0f)
 
@@ -102,6 +116,8 @@ class FastScrollerColumn(
         }
     }
 
+    private fun Dp.inWholePixels() = with(density) { roundToPx().toDp() }
+
     private class Change(
         val isScrollable: Boolean,
         val isAnimated: Boolean,
@@ -118,7 +134,8 @@ fun rememberFastScrollerColumn(
     gridState: LazyGridState,
     position: ScrollPosition,
 ): FastScrollerColumn {
-    val column = remember(gridState, position) { FastScrollerColumn(position) }
+    val density = LocalDensity.current
+    val column = remember(gridState, position, density) { FastScrollerColumn(position, density) }
     val widthSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
     val alphaSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     LaunchedEffect(column, widthSpec, alphaSpec) { column.followChanges(widthSpec, alphaSpec) }
@@ -137,6 +154,20 @@ fun Modifier.measuresFastScrollerColumn(
     // is, so nothing is missed.
     Snapshot.withoutReadObservation { column.onGridMeasured(gridState, isAnimated) }
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
+
+/**
+ * Lays the words of an item across the list out as wide as they are beside [column] while the column is away too, since
+ * they can be lower in a narrower room: a word longer than its line starts on the line before it, and one made smaller to
+ * stay whole is less tall. A list that fit for that would lose its column, widen the words again, and never come to rest.
+ */
+fun Modifier.asWideAsBesideFastScroller(
+    column: FastScrollerColumn,
+    alignment: Alignment.Horizontal = Alignment.Start,
+) = layout { measurable, constraints ->
+    val width = (constraints.maxWidth - column.spareRoom().roundToPx()).coerceAtLeast(0)
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(alignment.align(width, constraints.maxWidth, layoutDirection), 0) }
 }
 
 private fun columnWidth(isScrollable: Boolean) = if (isScrollable) FAST_SCROLLER_WIDTH else 0.dp

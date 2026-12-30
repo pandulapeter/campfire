@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 @Composable
 fun CheckboxListItem(
     modifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
     title: String,
     description: String? = null,
     isChecked: Boolean,
@@ -56,6 +57,7 @@ fun CheckboxListItem(
     onCheckedChange: (Boolean) -> Unit,
 ) = CheckboxListItem(
     modifier = modifier,
+    titleModifier = titleModifier,
     title = title,
     description = description,
     state = ToggleableState(isChecked),
@@ -80,6 +82,7 @@ fun CheckboxListItem(
 @Composable
 fun CheckboxListItem(
     modifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
     title: String,
     description: String? = null,
     state: ToggleableState,
@@ -98,7 +101,7 @@ fun CheckboxListItem(
             role = Role.Checkbox
         },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { SearchableText(text = title, style = nameStyle(title), autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true)) },
+    headlineContent = { SearchableText(modifier = titleModifier, text = title, style = nameStyle(title), autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true)) },
     supportingContent = if (description != null || supportingControl != null) {
         {
             Column {

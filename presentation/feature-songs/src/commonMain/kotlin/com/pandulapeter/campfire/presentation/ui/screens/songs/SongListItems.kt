@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.stickyItemAnima
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -58,6 +57,7 @@ import kotlinx.datetime.LocalDate
 internal fun LazyGridScope.songListPlaceholder(
     placeholder: Placeholder?,
     listState: LazyGridState,
+    scrollerColumn: FastScrollerColumn,
     hasLoadedLibrary: Boolean,
     itemPlacementSpec: FiniteAnimationSpec<IntOffset>,
     isPerformanceModeEnabled: Boolean,
@@ -76,8 +76,9 @@ internal fun LazyGridScope.songListPlaceholder(
             contentType = "placeholder",
         ) {
             ListPlaceholder(
-                modifier = listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec).fillMaxWidth(),
+                modifier = listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec),
                 placeholder = it,
+                scrollerColumn = scrollerColumn,
                 onRetry = libraryState::refresh,
                 onNewSong = if (isPerformanceModeEnabled) null else {
                     { dialogHost.showDialog(DialogType.NewSong) }
@@ -103,6 +104,7 @@ internal fun LazyGridScope.songListPlaceholder(
  */
 internal fun LazyGridScope.smallLibraryItems(
     itemModifier: @Composable LazyGridItemScope.() -> Modifier,
+    scrollerColumn: FastScrollerColumn,
     today: LocalDate,
     userPreferences: UserPreferences?,
     librarySongCount: Int?,
@@ -132,6 +134,7 @@ internal fun LazyGridScope.smallLibraryItems(
     ) {
         christmasCardItem(
             itemModifier = itemModifier,
+            scrollerColumn = scrollerColumn,
             isEnabled = !isImporting,
             onImport = { importController.importOffer(it) },
             onClose = { preferencesController.dismissChristmasCard() },

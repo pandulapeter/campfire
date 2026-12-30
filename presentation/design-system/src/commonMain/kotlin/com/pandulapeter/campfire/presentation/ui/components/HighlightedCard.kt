@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -48,6 +49,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param button Blank leaves the button out.
  * @param onClose Null leaves the close button out, for a card whose surroundings are closed instead.
+ * @param wordsEndRoom What a painted card keeps free of its words at its end, read as it is laid out, the painting reaching
+ *   into it: the room of a list's fast scroller while that is away (`FastScrollerColumn.spareRoom`).
  * @param painting Says nothing the title does not, so a screen reader skips it.
  */
 @Composable
@@ -60,6 +63,7 @@ fun HighlightedCard(
     onButtonPressed: () -> Unit,
     onClose: (() -> Unit)? = null,
     painting: Painter? = null,
+    wordsEndRoom: () -> Dp = { 0.dp },
 ) = Surface(
     modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.large,
@@ -88,7 +92,7 @@ fun HighlightedCard(
     } else {
         // As wide as the card: the words alone would make it only as wide as their column.
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val layout = highlightedCardLayout(maxWidth)
+            val layout = highlightedCardLayout(maxWidth - wordsEndRoom())
             HighlightedCardPainting(
                 modifier = Modifier.matchParentSize().padding(start = layout.paintingStart),
                 painting = painting,

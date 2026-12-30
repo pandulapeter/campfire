@@ -207,7 +207,7 @@ internal class ListsComeToRestTest {
         File(library, "setlists").apply { mkdirs() }.resolve("none.setlist.json").writeText("{\"title\": \"Nothing\", \"description\": \"\", \"isArchived\": false, \"songs\": []}")
         val songs = (names + "$MISSING.cho").joinToString { "{\"file\": \"$it\", \"transposition\": 0}" }
         File(library, "setlists/$SETLIST")
-            .writeText("{\"title\": \"$SETLIST_TITLE\", \"description\": \"${(TITLES - LONG_WORD).joinToString(" ")}\", \"isArchived\": false, \"songs\": [$songs]}")
+            .writeText("{\"title\": \"$SETLIST_TITLE\", \"description\": \"${TITLES.joinToString(" ")}\", \"isArchived\": false, \"songs\": [$songs]}")
     }
 
     private companion object {
@@ -284,16 +284,11 @@ internal class ListsComeToRestTest {
             ),
         )
 
-        /**
-         * In no description: a word longer than its line starts on the line before it, so a narrower description, whose lines
-         * are not counted, can take one line fewer around it.
-         */
-        const val LONG_WORD = "Megszentségteleníthetetlenségeskedéseitekért"
         val TITLES = listOf(
             "A",
             "House of the Rising Sun",
             "The Long and Winding Road That Never Ends (Live at the Old Town Hall)",
-            LONG_WORD,
+            "Megszentségteleníthetetlenségeskedéseitekért",
             "ที่นี่มีเพลงที่ยิ่งใหญ่",
             "सुबह की पहली किरण",
             "한국의 노래",

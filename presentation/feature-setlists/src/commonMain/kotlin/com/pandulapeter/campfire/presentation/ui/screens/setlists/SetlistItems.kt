@@ -36,6 +36,11 @@ import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimati
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.state.LibraryState
+import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
+import com.pandulapeter.campfire.presentation.ui.components.list.ListPlaceholder
+import com.pandulapeter.campfire.presentation.ui.components.Placeholder
+import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
@@ -88,7 +93,7 @@ internal fun LazyGridScope.setlistSummary(
             description = if (isOpen) setlistWithSongs.setlist.description else "",
             descriptionAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
             contentPadding = contentPadding,
-            isSizeAnimated = scrollerColumn.hasMeasuredWidth,
+            scrollerColumn = scrollerColumn,
             onClick = onToggle.takeIf { isExpanded != null },
             interactionSource = interactionSource,
             pressOrigin = { listState.summaryOffsetOf(setlistWithSongs.setlist.fileName) },
@@ -138,4 +143,34 @@ internal fun LazyGridScope.chooseSongsItem(
             onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },
         )
     }
+}
+
+/** [SetlistList]'s [placeholder], with the ways to a setlist it offers outside performance mode. */
+internal fun LazyGridScope.setlistsPlaceholderItem(
+    placeholder: Placeholder,
+    listState: LazyGridState,
+    scrollerColumn: FastScrollerColumn,
+    hasLoadedLibrary: Boolean,
+    isPerformanceModeEnabled: Boolean,
+    libraryState: LibraryState,
+    dialogHost: DialogHost,
+    importController: ImportController,
+    filePicker: FilePicker,
+) = item(
+    key = "placeholder",
+    span = { GridItemSpan(maxLineSpan) },
+    contentType = "placeholder",
+) {
+    ListPlaceholder(
+        modifier = listItemAnimation(listState, hasLoadedLibrary),
+        placeholder = placeholder,
+        scrollerColumn = scrollerColumn,
+        onRetry = libraryState::refresh,
+        onNewSetlist = if (isPerformanceModeEnabled) null else {
+            { dialogHost.showDialog(DialogType.NewSetlist) }
+        },
+        onImport = if (isPerformanceModeEnabled) null else {
+            { importController.importFiles(filePicker) }
+        },
+    )
 }
