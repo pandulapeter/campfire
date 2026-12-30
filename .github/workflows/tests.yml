@@ -246,7 +246,8 @@ jobs:
     name: Compile every platform
     if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Compile every platform') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # About half an hour, and just over an hour on a runner that is slow that day.
+    timeout-minutes: 90
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
