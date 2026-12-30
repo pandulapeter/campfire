@@ -18,11 +18,12 @@ import kotlin.test.assertTrue
 
 class EditorFieldSaverTest {
 
-    private fun saver(recovered: (savedMark: Int?) -> TextFieldState?) = EditorFieldSaver(
+    private fun saver(isSettled: (String, Int?) -> Boolean = { _, _ -> false }, recovered: (savedMark: Int?) -> TextFieldState?) = EditorFieldSaver(
         retain = {},
         retained = { null },
         recovered = recovered,
         draftMark = { MARK },
+        isSettled = isSettled,
         fileText = { "file" },
     )
 
@@ -54,6 +55,14 @@ class EditorFieldSaverTest {
         assertEquals("new", saver.restore(listOf("older text", 1, 2, MARK + 1)).textFieldState.text.toString())
         assertEquals(TextRange(1, 2), saver.restore(listOf("older text", 1, 2, MARK + 1)).textFieldState.selection)
         assertEquals(TextRange(3), saver.restore(listOf("older text", 9, 9, MARK + 1)).textFieldState.selection)
+    }
+
+    @Test
+    fun `a short document saved or discarded after its state was opens on the file`() {
+        val field = saver(isSettled = { text, mark -> text == "short" && mark == MARK }, recovered = { null }).restore(listOf("short", 1, 9, MARK))
+        assertEquals("file", field.textFieldState.text.toString())
+        assertEquals(TextRange(1, 4), field.textFieldState.selection)
+        assertFalse(field.isDraftLost)
     }
 
     private companion object {

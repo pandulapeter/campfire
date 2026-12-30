@@ -49,8 +49,23 @@ internal class EditorDraftStore(
 
     fun markOf(draft: EditorDraft?) = draft?.let { SongContent(fileName = it.fileName, text = it.text) }.hashCode()
 
-    /** Takes [draft], read from the device, for the copy there. */
-    suspend fun adopt(draft: EditorDraft?) = mutex.withLock { stored = draft }
+    /** Whether the copy the last run left could be read, without which no [stored] copy does not say that there is none. */
+    @Volatile
+    private var isRead = false
+
+    /** Takes the draft [read] from the device for the copy there, and answers it. */
+    suspend fun adopt(read: Result<EditorDraft?>) = mutex.withLock {
+        isRead = read.isSuccess
+        read.getOrNull().also { stored = it }
+    }
+
+    /**
+     * Whether [text] was the copy on the device when [mark] was taken and the device has none now, which only saving,
+     * discarding, or deleting it brings about. False wherever that is not certain, since nothing else may hold the text: a
+     * [mark] of another copy or of none (one not written yet, refused by a full disk, or set over it), another copy there
+     * now, or one that could not be read.
+     */
+    fun hasLetGoOf(text: SongContent, mark: Int?) = isRead && stored == null && mark == text.hashCode()
 
     /**
      * Writes or removes the copy where it is not what is unsaved, answering why the device does not hold it now, null

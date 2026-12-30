@@ -218,6 +218,10 @@ class EditorSession(
     /** What tells the draft on the device now from any other, for the screen's saved state to hold beside its own text. */
     val storedDraftMark get() = draftStore.mark
 
+    /** Whether [text], saved with the screen beside [savedMark], was saved or discarded since, the song's file being there to show ([EditorDraftStore.hasLetGoOf]). */
+    fun isSettled(editorKey: String, text: String, savedMark: Int?) = fileNameOf(editorKey)?.takeIf { it in songTextStore.songTexts.value }
+        ?.let { draftStore.hasLetGoOf(SongContent(fileName = it, text = fileTextOf(text)), savedMark) } == true
+
     /** Reported by the editor when it came back from a saved state that could not hold its unsaved text. */
     fun onEditorDraftLost() = messageSink.sendMessage(Message.EditorDraftLost)
 
@@ -248,8 +252,7 @@ class EditorSession(
      * goes while it is open does too.
      */
     private suspend fun recoverEditorDraft(): Boolean {
-        val stored = useCases.readableEditorDraft()
-        draftStore.adopt(stored)
+        val stored = draftStore.adopt(useCases.readableEditorDraft())
         val draft = stored?.withDrawingsWritten(songTextStore, messageSink)
         // An editor restored on the draft's file is live with its text, which may be newer: it is never set aside under it.
         val restored = draft?.takeUnless { it.isDrawing }?.let { openEditors.firstOrNull { editor -> editor.fileName == it.fileName } }

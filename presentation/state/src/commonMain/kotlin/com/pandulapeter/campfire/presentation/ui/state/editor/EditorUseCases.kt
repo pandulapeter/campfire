@@ -58,14 +58,14 @@ class EditorUseCases(
     internal val addDraftAttachment: AddDraftAttachmentUseCase,
 ) {
 
-    /** The draft a previous run left, null where there is none or it cannot be read. */
+    /** The draft a previous run left, null where there is none, a failure where it cannot be read. */
     internal suspend fun readableEditorDraft() = try {
-        getEditorDraft()
+        Result.success(getEditorDraft())
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
         println("Could not read the editor's draft: ${exception::class.simpleName}")
-        null
+        Result.failure(exception)
     }
 
     /**

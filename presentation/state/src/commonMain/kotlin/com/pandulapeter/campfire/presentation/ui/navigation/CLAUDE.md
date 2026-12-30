@@ -54,7 +54,9 @@
   short; search fields cap at 100 characters (`MAX_SEARCH_QUERY_LENGTH`, pickers included).
 - The editor field (undo included) survives configuration changes via the view model (`EditorFields`). A long
   document from a killed process takes its text from the draft, as any does whose draft was written after the state
-  was saved (`storedDraftMark`); only if that is missing too does it open on the file, with a snackbar.
+  was saved (`storedDraftMark`); only if that is missing too does it open on the file, with a snackbar. A short one
+  opens on the file only where the draft it was saved beside, of that very text, is gone from the device; anywhere less
+  certain the saved text is kept.
 - **Editor draft**, for when no process is restored (iOS, desktop, web, a swiped-away Android task, a crash): written
   half a second after the last change, every second while typing goes on, and on every pause (`onAppPaused`), removed
   once nothing is unsaved. Every write takes what is unsaved as it begins (`EditorDraftStore`), never a text handed to it, so none

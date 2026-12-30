@@ -83,16 +83,19 @@ internal class EditorField(
  * What this gives up is only ever wanted after a configuration change - a change of language or dark mode restores
  * through here as well - and the view model lives through those, so the field itself is handed to it ([retain]) and
  * taken back as it is, undo history included and however long. A new process gets the text and the caret, or the draft
- * on the device where that is newer, or for a long document that draft ([recovered]), or failing that the file.
+ * on the device where that is newer, or for a long document that draft ([recovered]), or failing that the file, which is
+ * also what it gets where the text was saved or discarded after the state was ([isSettled]).
  *
  * @param recovered The draft the last process left, null where it is the one the mark names.
  * @param draftMark What names the draft on the device now, saved beside the text to tell which of the two is newer.
+ * @param isSettled Whether the text saved beside a mark is certain to have been saved or discarded since.
  */
 internal class EditorFieldSaver(
     private val retain: (TextFieldState) -> Unit,
     private val retained: () -> TextFieldState?,
     private val recovered: (savedMark: Int?) -> TextFieldState?,
     private val draftMark: () -> Int,
+    private val isSettled: (text: String, savedMark: Int?) -> Boolean,
     private val fileText: () -> String,
 ) : Saver<EditorField, Any> {
 
@@ -115,7 +118,14 @@ internal class EditorFieldSaver(
             recovered(null)?.let { EditorField(it) }
                 ?: EditorField(textFieldState = TextFieldState(initialText = fileText()), isDraftLost = saved[0] as Boolean)
         } else {
-            val text = recovered(saved.getOrNull(3) as Int?)?.text?.toString() ?: saved[0] as String
+            val savedText = saved[0] as String
+            val savedMark = saved.getOrNull(3) as Int?
+            val text = recovered(savedMark)?.text?.toString() ?: if (isSettled(savedText, savedMark)) {
+                println("Editor: the text of the saved state was saved or discarded since, the file is shown")
+                fileText()
+            } else {
+                savedText
+            }
             EditorField(
                 TextFieldState(
                     initialText = text,

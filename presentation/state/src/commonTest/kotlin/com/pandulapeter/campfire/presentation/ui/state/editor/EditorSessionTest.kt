@@ -111,6 +111,7 @@ class EditorSessionTest {
     private val draftWrites = mutableListOf<EditorDraft?>()
     private var draftWriteDuration = Duration.ZERO
     private var isDraftWriteFailing = false
+    private var isDraftReadFailing = false
     private val backStack = mutableStateListOf<CampfireDestination>(CampfireDestination.Songs)
 
     /** The pictures on the draft shelf, the ones Save moved into the library, and what the pruning was last told to hold. */
@@ -150,7 +151,7 @@ class EditorSessionTest {
         }
         val useCases = EditorUseCases(
             getEditorDraft = object : GetEditorDraftUseCase {
-                override suspend fun invoke() = storedDraft
+                override suspend fun invoke() = if (isDraftReadFailing) throw IllegalStateException("The disk does not answer.") else storedDraft
             },
             saveEditorDraft = object : SaveEditorDraftUseCase {
                 override suspend fun invoke(draft: EditorDraft?) {
@@ -1362,6 +1363,112 @@ class EditorSessionTest {
             start { session.storeEditorDraft() }
             start { assertTrue(isEditorOpen) }
         }
+    }
+
+    @Test
+    fun `a text saved or discarded after the screen’s state was is not brought back over the file`() = runTest {
+        val endings = listOf<Fixture.() -> Unit>(
+            { session.saveSongContent(editorKey, "[H]Two") },
+            { session.leaveEditorWithoutSaving() },
+            {
+                session.onEditorTextChanged(editorKey, "[H]Three")
+                session.saveSongContent(editorKey, "[H]Three")
+            },
+        )
+        preferredNotation = UserPreferences.Notation.GERMAN
+        endings.forEach { end ->
+            files["a.cho"] = "[B]One"
+            var mark = 0
+            startEditing("[H]Two") {
+                advanceTimeBy(3.seconds)
+                mark = session.storedDraftMark
+                end()
+                advanceTimeBy(3.seconds)
+            }
+            assertTrue(isSettledOnReturn("[H]Two", mark))
+        }
+    }
+
+    @Test
+    fun `a text not certain to have been saved or discarded is kept on the return`() = runTest {
+        files["a.cho"] = "[C]One"
+        var mark = 0
+        // Not written yet as the state is saved, nor at all: the mark is of no draft.
+        startEditing("[C]Two") { mark = session.storedDraftMark }
+        assertFalse(isSettledOnReturn("[C]Two", mark))
+        isDraftWriteFailing = true
+        startEditing("[C]Two") {
+            advanceTimeBy(3.seconds)
+            mark = session.storedDraftMark
+        }
+        assertFalse(isSettledOnReturn("[C]Two", mark))
+        isDraftWriteFailing = false
+        // Typed on after the draft the mark is of.
+        startEditing("[C]Two") {
+            advanceTimeBy(3.seconds)
+            session.onEditorTextChanged(editorKey, "[C]Three")
+            mark = session.storedDraftMark
+            session.onEditorTextChanged(editorKey, "[C]One")
+            advanceTimeBy(3.seconds)
+        }
+        assertNull(storedDraft)
+        assertFalse(isSettledOnReturn("[C]Three", mark))
+        // The draft still there, another one in its place, and one that cannot be read.
+        startEditing("[C]Two") {
+            advanceTimeBy(3.seconds)
+            mark = session.storedDraftMark
+        }
+        assertFalse(isSettledOnReturn("[C]Two", mark))
+        storedDraft = EditorDraft(fileName = "b.cho", text = "[G]Other")
+        assertFalse(isSettledOnReturn("[C]Two", mark))
+        isDraftReadFailing = true
+        storedDraft = null
+        assertFalse(isSettledOnReturn("[C]Two", mark))
+        isDraftReadFailing = false
+        // No file to show in its place.
+        files.remove("a.cho")
+        assertFalse(isSettledOnReturn("[C]Two", mark))
+    }
+
+    @Test
+    fun `a new song’s text is kept on the return as no file says what became of it`() = runTest {
+        var text = ""
+        var mark = 0
+        start {
+            session.openNewSongEditor("{title: Song}\n[G]Hello", null)
+            text = session.editorDraft.value?.text.orEmpty()
+            advanceTimeBy(3.seconds)
+            mark = session.storedDraftMark
+            session.saveSongContent(editorKey, text)
+            advanceTimeBy(3.seconds)
+        }
+        assertNull(storedDraft)
+        assertFalse(isSettledOnReturn(text, mark, CampfireDestination.SongEditor.newSong()))
+    }
+
+    /** A run in which a.cho is opened and has [text] typed into it. */
+    private suspend fun TestScope.startEditing(text: String, goOn: suspend Fixture.() -> Unit) {
+        storedDraft = null
+        start {
+            songTextStore.loadSongContent("a.cho")
+            runCurrent()
+            openEditor("a.cho")
+            runCurrent()
+            session.onEditorTextChanged(editorKey, text)
+            goOn()
+        }
+    }
+
+    /** Whether a process brought back on [editor] shows the file over the [text] its screen saved beside [mark]. */
+    private suspend fun TestScope.isSettledOnReturn(text: String, mark: Int, editor: CampfireDestination.SongEditor = CampfireDestination.SongEditor(fileName = "a.cho")): Boolean {
+        var isSettled = false
+        backStack += editor
+        start {
+            songTextStore.loadSongContent(editor.fileName)
+            runCurrent()
+            isSettled = session.isSettled(editor.contentKey, text, mark)
+        }
+        return isSettled
     }
 
     @Test
