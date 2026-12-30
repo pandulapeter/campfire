@@ -78,7 +78,7 @@ adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 adb shell "dd if=/dev/zero of=$FILLER.last bs=4k" > /dev/null 2>&1
 FREE=$(adb shell stat -f -c %a /data | tr -d '\r')
 echo "Free blocks as the app starts: $FREE"
-if [ "$FREE" -gt 256 ]; then
+if ! [ "$FREE" -le 256 ]; then
   echo "::error::The device could not be filled, so nothing says whether the app starts on one with no free space."
   exit 1
 fi
