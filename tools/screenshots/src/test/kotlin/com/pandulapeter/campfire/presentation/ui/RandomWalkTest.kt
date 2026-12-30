@@ -97,8 +97,9 @@ class RandomWalkTest {
     private fun systemProperty(name: String) = checkNotNull(System.getProperty(name)) { "Run through Gradle, which passes $name." }
 
     private companion object {
-        /** ABC notation, Hebrew, tabs, grids, a tempo and a time, and a bridge, beside the demo songs. */
+        /** Lines of many chords, ABC notation, Hebrew, tabs, grids, a tempo and a time, and a bridge, beside the demo songs. */
         val WALK_SONGS = listOf(
+            "campfire_tests-a_chord_a_word.cho",
             "campfire_tests-a_tune.cho",
             "campfire_tests-shir_aroch.cho",
             "campfire_tests-the_long_road_north.cho",

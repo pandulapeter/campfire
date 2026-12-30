@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_edit_words
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.ensureActionsFit
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -69,6 +70,14 @@ internal class EditorVisualAccessibilityTest {
         assertEquals(string(Res.string.visual_edit_words), line.fetchSemanticsNode().config[SemanticsActions.OnClick].label)
         line.performSemanticsAction(SemanticsActions.OnClick)
         assertTrue("Paper boat" in typedLine().fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+    }
+
+    @Test
+    fun `a line of more chords than Android has actions for is still one a screen reader can read`() = listOf(8, 16, 40).forEach { chords ->
+        runAccessibilityTest(song = "{title: $TITLE}\n\n{start_of_verse}\n" + (1..chords).joinToString(" ") { "[G]la" } + "\n{end_of_verse}\n") {
+            ensureActionsFit()
+            assertTrue(onAllNodes(hasContentDescription("[G]la [G]la", substring = true)).fetchSemanticsNodes().isNotEmpty(), "$chords chords: no line was read.")
+        }
     }
 
     @Test

@@ -107,6 +107,7 @@ internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<S
                 progress.record("$step: $description at ${windowSize.width}×${windowSize.height}, $language")
                 settle()
                 crashes.check()
+                ensureActionsFit()
                 ensureLibraryIsWhole(progress, library)
             } catch (failure: WalkFailure) {
                 throw failure
@@ -118,6 +119,9 @@ internal fun AppTestScope.randomWalk(progress: WalkProgress, avoidedNames: Set<S
     }
     println("The random walk from seed ${progress.seed} took ${progress.steps} steps; its trail's hash is $trailHash.")
 }
+
+/** Compose has 32 ids for them on Android, and throws at an element using them all. */
+private const val ANDROID_ACTION_IDS = 32
 
 private enum class WalkAction(val weight: Int) {
     TAP(48),
@@ -427,6 +431,13 @@ private fun AppTestScope.settle() {
         keyboardHeight = 0.dp
         waitForIdle()
     }
+}
+
+/** Fails where an element offers a screen reader more actions of its own than Android takes, which ends the app there alone. */
+internal fun AppTestScope.ensureActionsFit() {
+    val most = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions), useUnmergedTree = true).fetchSemanticsNodes()
+        .map { it.config[SemanticsActions.CustomActions] }.maxByOrNull { it.size } ?: return
+    check(most.size < ANDROID_ACTION_IDS) { "An element offers ${most.size} actions, from \"${most.first().label}\" on." }
 }
 
 /** Fails the walk where [library] has a problem that is still there once the app has had time to finish what it writes. */

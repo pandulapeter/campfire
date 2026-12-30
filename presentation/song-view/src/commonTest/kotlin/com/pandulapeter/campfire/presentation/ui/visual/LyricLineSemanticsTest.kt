@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -28,5 +29,24 @@ class LyricLineSemanticsTest {
         assertTrue(isRunRightToLeftAt("שלום עולם", 4, isLineRightToLeft = true))
         assertFalse(isRunRightToLeftAt("Paper boat", 5, isLineRightToLeft = false))
         assertTrue(isRunRightToLeftAt("שלום", 10, isLineRightToLeft = true))
+    }
+
+    @Test
+    fun `a line offers whole kinds of action for as long as Android takes them`() {
+        fun offered(chords: Int) = buildList {
+            add(LyricLineAction.ADD to "add")
+            repeat(chords) { chord ->
+                add(LyricLineAction.CHANGE to "change $chord")
+                add(LyricLineAction.REMOVE to "remove $chord")
+                repeat(2) { add(LyricLineAction.MOVE to "move $chord $it") }
+            }
+        }.withinActionLimit()
+
+        (0..200).forEach { assertTrue(offered(it).size <= MAX_ACTIONS, "$it chords: ${offered(it).size}") }
+        assertEquals(1 + 7 * 4, offered(7).size)
+        assertEquals(1 + 8 * 2, offered(8).size)
+        assertTrue(offered(8).none { it.startsWith("move") })
+        assertEquals(1 + 16, offered(16).size)
+        assertEquals("change 29", offered(200).last())
     }
 }
