@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -33,6 +34,7 @@ import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songView.ChordAnchor
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -40,16 +42,17 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 
 /**
- * The place of a lyric line whose chord sheet is open on the Visual pane: its [line] (its index in the text) and the
- * [position] in its words a chord is being added at, null for a chord written, and where the sheet's top stands on the
- * screen ([readSheetTop], null before it is laid out), read only by the effect keeping the line above it, which tells
- * the pane how much of the window's bottom the sheet covers ([onCovered], in pixels), for the pane to make that much
- * room under its content: a line at the song's end could not be scrolled above the sheet otherwise.
+ * The [place] whose chord sheet is open on the Visual pane, a chord written or a place one is being added at, and where
+ * the sheet's top stands on the screen ([readSheetTop], null before it is laid out), read only by the effect keeping the
+ * line above it, which tells the pane how much of the window's bottom the sheet covers ([onCovered], in pixels), for the
+ * pane to make that much room under its content: a line at the song's end could not be scrolled above the sheet otherwise.
  */
-internal class PickedChordPlace(val line: Int, val position: Int?, val readSheetTop: () -> Float?, val onCovered: (Float) -> Unit) {
+internal class PickedChordPlace(val place: LyricChordPlace, val readSheetTop: () -> Float?, val onCovered: (Float) -> Unit) {
 
-    /** This place as the part at [place] counts its lines ([PartPlace]), null where it is in another part. */
-    fun ofPart(place: PartPlace) = if (place.holds(line)) PickedChordPlace(place.ownLineOf(line), position, readSheetTop, onCovered) else null
+    val line get() = place.line
+
+    /** This place as the part at [part] counts its lines ([PartPlace]), null where it is in another part. */
+    fun ofPart(part: PartPlace) = if (part.holds(line)) PickedChordPlace(place.copy(line = part.ownLineOf(line)), readSheetTop, onCovered) else null
 }
 
 /** The place picked for, provided by the workbench while a lyric chord sheet is open, and by each part as its own; else null. */
@@ -57,14 +60,15 @@ internal val LocalPickedChordPlace = compositionLocalOf<PickedChordPlace?> { nul
 
 /**
  * Keeps the lyric line [line] above the chord sheet open on it ([LocalPickedChordPlace]) where the pane can scroll that
- * far, and marks the place a chord is being added at with a small "+" on its chord row, drawn where the chord will hang
- * ([LyricLinePlacement.anchorOf]), so the player sees where a pick lands. The pane is scrolled as the sheet's top moves
+ * far, and marks what the sheet is open on: the chord of [lyrics] it edits outlined and tinted, following it as it is
+ * moved or renamed, or the place a chord is being added at with a small "+" on its chord row, drawn where the chord will
+ * hang ([LyricLinePlacement.anchorOf]), so the player sees where a pick lands. The pane is scrolled as the sheet's top moves
  * (its slide in, More or Bass unfolding), only where the line would be under it: a request to bring the line into view
  * with the sheet's height added below it, which the pane, ending at the window's bottom edge, answers by scrolling just
  * far enough, once the room the sheet asked for ([PickedChordPlace.onCovered]) has been laid out.
  */
 @Composable
-internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement): Modifier {
+internal fun Modifier.pickedChordPlace(line: Int, lyrics: ChordProLine.Lyrics, placement: LyricLinePlacement): Modifier {
     val picked = LocalPickedChordPlace.current?.takeIf { it.line == line } ?: return this
     val requester = remember { BringIntoViewRequester() }
     val coordinates = remember { LineCoordinates() }
@@ -89,9 +93,25 @@ internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement)
         .onGloballyPositioned { coordinates.value = it }
         .drawWithContent {
             drawContent()
-            val position = picked.position ?: return@drawWithContent
-            placement.anchorOf(position)?.let { drawPlaceMark(it, markColor, markBackground) }
+            // Drawn over the line, since where its chords stand is only known once it has been drawn.
+            if (picked.place.isAdded) {
+                placement.anchorOf(picked.place.position)?.let { drawPlaceMark(it, markColor, markBackground) }
+            } else {
+                chordIndexOf(lyrics, picked.place)?.let { chord -> placement.rowsOf(chord).forEach { drawChordMark(it, placement.isInline, markColor) } }
+            }
         }
+}
+
+/**
+ * A tint and an outline in the chord colour around a chord drawn at [bounds], its name staying readable through them: a
+ * little past its sides, but among the words ([isInline]), where the letters beside it would be crossed.
+ */
+private fun DrawScope.drawChordMark(bounds: Rect, isInline: Boolean, color: Color) {
+    val outset = if (isInline) 0f else CHORD_MARK_OUTSET.toPx()
+    val mark = Rect(bounds.left - outset, bounds.top, bounds.right + outset, bounds.bottom)
+    val cornerRadius = CornerRadius(CHORD_MARK_CORNER.toPx())
+    drawRoundRect(color = color, topLeft = mark.topLeft, size = mark.size, cornerRadius = cornerRadius, alpha = CHORD_MARK_TINT)
+    drawRoundRect(color = color, topLeft = mark.topLeft, size = mark.size, cornerRadius = cornerRadius, style = Stroke(CHORD_MARK_STROKE.toPx()))
 }
 
 /**
@@ -124,6 +144,12 @@ private val PLACE_MARGIN = 16.dp
 
 /** How wide the bar marking a place among the words is. */
 private val PLACE_BAR_WIDTH = 3.dp
+
+/** How far the mark of the chord edited reaches past its name's sides, its corners, its outline, and how strong its tint is. */
+private val CHORD_MARK_OUTSET = 3.dp
+private val CHORD_MARK_CORNER = 4.dp
+private val CHORD_MARK_STROKE = 2.dp
+private const val CHORD_MARK_TINT = 0.24f
 
 /** The mark's side as a share of the chord row's height, and its plus sign's arm as a share of the side. */
 private const val MARK_SIZE = 0.8f

@@ -69,9 +69,9 @@ internal class OpenedLyricSheets {
         return typedAt.also { typedAt = null }
     }
 
-    /** The place the chord sheet is open on, for its line; the place marked only for a chord being added. */
+    /** The place the chord sheet is open on, for its line to mark. */
     fun pickedPlace() = chord?.let { place ->
-        PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null && place.mark == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
+        PickedChordPlace(place = place, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
     }
 
     /** The sheet of [item] opened: a note's on a comment, a change's on a change, a picture's on an `{image}` line. */

@@ -74,7 +74,7 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
                 source = if (isTyped) {
                     {
                         VisualSourceField(
-                            modifier = Modifier.typedLineBackdrop(isTypedInto = true),
+                            modifier = Modifier.typedLineBackdrop(isEdited = true),
                             line = lines.first,
                             written = actions.lines.items.sourceOf(lines.first until lines.first + editing.sourceLineCount).orEmpty(),
                             isRightToLeft = drawnContents.isRightToLeft,
