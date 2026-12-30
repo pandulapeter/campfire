@@ -7,12 +7,12 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Starts the Android release build on the device adb is connected to (ANDROID_SERIAL picks one of several), for
-# tests.yml. R8's full mode removes what a library's keep rules forget (a Room database's constructor, which a startup
-# initializer creates it with), and what it breaks fails only at run time, most often as the process starts. So the APK
-# is installed fresh and started as a first run (the demo library imported, which reaches serialization, Koin, and the
+# tests.yml. R8's full mode removes what a library's keep rules forget, and what it breaks fails only at run time, most
+# often as the process starts (a widget's session never starts here: check_reflected_constructors.py). So the APK is
+# installed fresh and started as a first run (the demo library imported, which reaches serialization, Koin, and the
 # ChordPro parser), every app link the launcher shortcuts and the widgets open is followed, and the app is started
 # again, once as a second launch and once by a link; after each step the process has to be alive and the crash buffer
-# empty. Nothing is tapped: the onboarding, which refuses links, is left with Back from its first page.
+# to hold nothing of the app's. Nothing is tapped: the onboarding, which refuses links, is left with Back from its first page.
 #
 #     bash .github/scripts/start_android_release_build.sh APK
 
@@ -33,7 +33,8 @@ fi
 # Waits for the step to settle, then fails it when the app died or anything crashed meanwhile.
 check() {
   sleep "${2:-5}"
-  CRASHES=$(adb logcat -b crash -d)
+  # The buffer is every process's, and a device with no free space brings others down too.
+  CRASHES=$(adb logcat -b crash -d | grep -A 40 -E "Process: $PACKAGE,|>>> $PACKAGE <<<")
   if [ -n "$CRASHES" ] || ! adb shell pidof "$PACKAGE" > /dev/null; then
     echo "::error::The Android release build did not survive: $1."
     echo "$CRASHES"
@@ -75,7 +76,12 @@ trap 'adb shell "rm -f $FILLER.*"' EXIT
 adb shell "for SIZE in 1m 64k 4k; do dd if=/dev/zero of=$FILLER.\$SIZE bs=\$SIZE; done" > /dev/null 2>&1
 adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 adb shell "dd if=/dev/zero of=$FILLER.last bs=4k" > /dev/null 2>&1
-echo "Free blocks as the app starts: $(adb shell stat -f -c %a /data)"
+FREE=$(adb shell stat -f -c %a /data | tr -d '\r')
+echo "Free blocks as the app starts: $FREE"
+if [ "$FREE" -gt 256 ]; then
+  echo "::error::The device could not be filled, so nothing says whether the app starts on one with no free space."
+  exit 1
+fi
 check "a launch with no free space" 10
 adb shell am force-stop "$PACKAGE"
 adb shell "rm -f $FILLER.*"

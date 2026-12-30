@@ -123,7 +123,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   step of its own: `desktopTest` compiles it on macOS and Windows.
 - `android-release` is the only run of shrunk Android code before a release. It cannot press a widget's button, so
   `check_reflected_constructors.py` reads R8's `seeds.txt` for every `ActionCallback`'s constructor, which Glance calls
-  by reflection. The start checks' links name the demo library's files, so a renamed demo song is renamed in all three
+  by reflection, and WorkManager's database's, which nothing on the emulator opens. The start checks' links name the demo library's files, so a renamed demo song is renamed in all three
   scripts.
 - **Every release build's start check also has it tour itself** (`ScreenTour`), waiting, bounded, for its verdict
   before its last links (the editor's draft they leave has the app ask before later ones).

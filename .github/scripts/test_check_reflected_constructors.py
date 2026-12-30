@@ -6,9 +6,13 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
+import contextlib
+import io
+import os
+import tempfile
 import unittest
 
-from check_reflected_constructors import missing_constructors, reflected_classes
+from check_reflected_constructors import WORK_DATABASE, main, missing_constructors, reflected_classes
 
 SOURCE = """
 package com.pandulapeter.campfire.widget
@@ -59,6 +63,18 @@ class ReflectedConstructorsTest(unittest.TestCase):
     def test_kept_constructors_pass(self):
         seeds = f"{SHUFFLE}\n{SHUFFLE}: ShuffleAction()\n"
         self.assertEqual([], missing_constructors([SHUFFLE], seeds))
+
+    def test_the_widgets_database_has_to_be_kept_too(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "Widget.kt"), "w", encoding="utf-8") as source:
+                source.write(SOURCE)
+            kept = [f"{name}: {name.rsplit('.', 1)[-1]}()" for name in (SHUFFLE, TURN_PAGE, REFRESH, WRAPPED, WORK_DATABASE)]
+            seeds = os.path.join(folder, "seeds.txt")
+            for lines, code in ((kept, 0), (kept[:-1], 1)):
+                with open(seeds, "w", encoding="utf-8") as file:
+                    file.write("\n".join(lines))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(code, main(seeds, folder))
 
 
 if __name__ == "__main__":

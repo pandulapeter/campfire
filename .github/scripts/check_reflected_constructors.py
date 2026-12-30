@@ -13,7 +13,7 @@ Glance makes a widget button's `ActionCallback` from its class name, through its
 calls: R8 removes it unless a keep rule names it, and the button then does nothing, with only a line in the log. The
 release check on the emulator cannot press a widget's button (Glance's receiver is not exported and wants a Bundle
 extra), so this reads what R8 says it kept (`seeds.txt`, every class and member a keep rule held) for every such class
-the app's sources declare.
+the app's sources declare, and for WorkManager's database, which Room makes the same way as the first widget is drawn.
 
     python3 .github/scripts/check_reflected_constructors.py SEEDS SOURCE_ROOT
 """
@@ -22,6 +22,7 @@ import os
 import re
 import sys
 
+WORK_DATABASE = "androidx.work.impl.WorkDatabase_Impl"
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 # The supertypes whose subclasses a library makes through their no-argument constructor.
 # Anywhere among the supertypes, on the class's line or the indented ones a long header wraps onto, after whatever
@@ -59,11 +60,11 @@ def main(seeds_path, source_root):
         print(f"::error::No ActionCallback found under {source_root}; the check reads the wrong folder.")
         return 1
     with open(seeds_path, encoding="utf-8") as seeds:
-        missing = missing_constructors(classes, seeds.read())
+        missing = missing_constructors(classes + [WORK_DATABASE], seeds.read())
     for name in missing:
-        print(f"::error::R8 removed the constructor {name}() that Glance calls by reflection: keep it in proguard-rules.pro.")
+        print(f"::error::R8 removed the constructor {name}() that a library calls by reflection: keep it in proguard-rules.pro.")
     if not missing:
-        print(f"Kept the constructors of {len(classes)} class(es) made by reflection.")
+        print(f"Kept the constructors of {len(classes) + 1} class(es) made by reflection.")
     return 1 if missing else 0
 
 

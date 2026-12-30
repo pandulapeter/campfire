@@ -28,7 +28,7 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     // Over the WorkManager 2.7 Glance brings: its Room 2.2 keeps WorkDatabase_Impl but not the constructor Room creates it
-    // with, which R8's full mode then removes, and every launch fails in WorkManager's startup initializer.
+    // with, which R8's full mode then removes, and no widget is ever drawn by its session.
     implementation(libs.androidx.work.runtime)
     // Only compiled against, for the widgets' colors: the Material 3 the shared UI already ships.
     implementation(libs.compose.material3)

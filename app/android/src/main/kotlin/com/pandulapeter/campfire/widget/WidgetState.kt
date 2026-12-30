@@ -79,11 +79,14 @@ internal fun GlanceAppWidgetReceiver.refreshAllAsync(context: Context) {
  * [rememberWidgetSnapshot] reads, so that the day is read again too.
  */
 internal suspend fun GlanceAppWidget.refreshAll(context: Context) {
-    GlanceAppWidgetManager(context).getGlanceIds(javaClass).forEach { glanceId ->
-        tryDrawing("refresh a widget") {
-            updateAppWidgetState(context, glanceId) { it[WidgetState.REFRESHED_AT] = System.currentTimeMillis() }
-            drawNow(context = context, glanceId = glanceId)
-            update(context, glanceId)
+    // Looking the widgets up writes a file too, the first time.
+    tryDrawing("look up the widgets") {
+        GlanceAppWidgetManager(context).getGlanceIds(javaClass).forEach { glanceId ->
+            tryDrawing("refresh a widget") {
+                updateAppWidgetState(context, glanceId) { it[WidgetState.REFRESHED_AT] = System.currentTimeMillis() }
+                drawNow(context = context, glanceId = glanceId)
+                update(context, glanceId)
+            }
         }
     }
 }
