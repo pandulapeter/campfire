@@ -22,9 +22,13 @@ internal enum class SoundAction(val places: Set<SoundPlace>, val weight: Int = 1
 
     /** A later section's play chip. */
     SECTION(setOf(SoundPlace.SONG), weight = 2),
+
+    /** The chip of a tab its song leaves out of its order, which loops alone. */
+    TAB(setOf(SoundPlace.SONG), weight = 3),
     PAGE(setOf(SoundPlace.SONG), weight = 2),
     PHRASE(setOf(SoundPlace.SCALE_SHEET, SoundPlace.CHORD_SHEET), weight = 8),
     TONE(setOf(SoundPlace.TUNER, SoundPlace.TUNER_SHEET), weight = 8),
+    REFERENCE_PITCH(setOf(SoundPlace.TUNER, SoundPlace.TUNER_SHEET), weight = 4),
     CLOSE_SHEET(SoundPlace.entries.filterTo(mutableSetOf()) { it.isSheet }, weight = 3),
     OPEN_SCALE(setOf(SoundPlace.SONG, SoundPlace.SONGS, SoundPlace.CHORD_SHEET)),
     OPEN_CHORD(setOf(SoundPlace.SONG, SoundPlace.SONGS, SoundPlace.SCALE_SHEET)),
@@ -112,5 +116,5 @@ private fun waitOf(random: Random): Long = when (random.nextInt(10)) {
     else -> random.nextLong(900, 4_000)
 }
 
-private val REPEATED = setOf(SoundAction.CLICK, SoundAction.BACKING, SoundAction.PHRASE, SoundAction.TONE, SoundAction.SECTION)
+private val REPEATED = setOf(SoundAction.CLICK, SoundAction.BACKING, SoundAction.PHRASE, SoundAction.TONE, SoundAction.SECTION, SoundAction.TAB)
 private const val PICKS = 60

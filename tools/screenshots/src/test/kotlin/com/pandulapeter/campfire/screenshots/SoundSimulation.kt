@@ -9,13 +9,21 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.model.TabTuning
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
+import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStates
 import com.pandulapeter.campfire.metronome.implementation.AccompanimentRenderer
 import com.pandulapeter.campfire.metronome.implementation.MetronomeEngine
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
@@ -31,13 +39,15 @@ import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.tuner.api.model.TunerListening
 import com.pandulapeter.campfire.tuner.implementation.TunerEngine
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.koin.dsl.module
-import kotlin.random.Random
 
 /**
  * One run of [steps] over the app's own view model and the real engines of the metronome and the tuner, their threads
@@ -91,6 +101,7 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
             }
             runHeadlessApp(main, songs = SONGS.associate { it.fileName to it.text }, extraFakes = listOf(engines)) {
                 app = this
+                followMediaSession()
                 arrangeOn(arrangingThread)
                 viewModel.metronomeController.backingDraft.run { awaitUntil("the draft was read") { text.value != null } }
                 viewModel.metronomeController.backingDraft.update { DRAFT }
@@ -98,7 +109,9 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
                     if (places.last() in step.action.places) {
                         pass(step.waitMillis)
                         checkQuiet()
+                        checkMediaSession()
                         perform(step)
+                        checkMediaSession()
                         noteQuiet()
                         countOf(step.action.name)
                     }
@@ -140,9 +153,11 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
             SoundAction.BACKING -> pressBacking()
             SoundAction.BACKING_STOP -> stopBacking()
             SoundAction.SECTION -> pressSection()
+            SoundAction.TAB -> pressTab(SONGS[page].tabs[step.pick % SONGS[page].tabs.size])
             SoundAction.PAGE -> turnPage()
             SoundAction.PHRASE -> pressPhrase()
             SoundAction.TONE -> pressTone(TONES[step.pick % TONES.size])
+            SoundAction.REFERENCE_PITCH -> viewModel.tunerController.updateTunerSettings { copy(referencePitch = REFERENCE_PITCHES[step.pick % REFERENCE_PITCHES.size]) }
             SoundAction.CLOSE_SHEET, SoundAction.OPEN_SCALE, SoundAction.OPEN_CHORD, SoundAction.OPEN_TUNER_SHEET, SoundAction.OPEN_EXPORT -> openSheet(step.action)
             SoundAction.GO_TO_SONGS -> leaveTo(step.action) { viewModel.navigator.selectTopLevelDestination(CampfireDestination.Songs) }
             SoundAction.GO_TO_SONG -> leaveTo(step.action) { openSong(step.pick % SONGS.size) }
@@ -212,6 +227,37 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
         isBackingClaimed = !isEnding
     }
 
+    private fun pressTab(tab: PlayableTab) {
+        val song = SONGS[page]
+        val playback = controller.songBackingPlayback
+        if (isShownPlaying(song) && playback.tab.value == tab.environment) return stopBacking()
+        if (controller.backingPlayer.isPlaying.value) countOf("tab in a loop’s place")
+        playback.playTab(song.fileName, song.text, song.playback, GUITAR, tab)
+        backingAsked = BackingAsked(song.fileName, since = now, fromBar = 0, isTabAlone = true)
+        isBackingClaimed = true
+    }
+
+    /**
+     * Follows what the media session shows as each platform does: an end takes the controls away and lets Android close
+     * the app, so none may come while a song's backing is asked for, between the loop pressed and the one it takes the
+     * place of included.
+     */
+    private fun followMediaSession() = CoroutineScope(engineScope.coroutineContext + Dispatchers.Main.immediate).launch {
+        mediaSessionStates(metronome.playback, metronome.pauseState).collect { state ->
+            val asked = backingAsked?.takeIf { places == listOf(SoundPlace.SONG) && isBackingClaimed && audio.refusals == refusalsSeen } ?: return@collect
+            if (state == MediaSessionState.ENDED && asked.fileName != null && asked.stateAt(now, audio.stalls) == BackingState.PLAYS) endedUnder = asked to now
+        }
+    }
+
+    /** What was asked for as the media session last ended, and when, which is wrong unless a press just made has taken it back. */
+    private var endedUnder: Pair<BackingAsked, Long>? = null
+
+    private fun checkMediaSession() {
+        val (asked, endedAt) = endedUnder ?: return
+        endedUnder = null
+        check(asked !== backingAsked, "the media session ended at $endedAt, under the backing asked for")
+    }
+
     private fun isShownPlaying(song: PlayedSong) = controller.songBackingPlayback.song.value == song.fileName && controller.backingPlayer.isPlaying.value
 
     /** A click brought in for a backing that never sounded it goes with it; one of its own plays on. */
@@ -260,8 +306,6 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
     }
 
     private fun pressTone(note: Int) {
-        // Nothing is claimed of a press made before the string shows the one before it.
-        if (tuner.state.value.tone != toneAsked) isToneClaimed = false
         viewModel.tunerController.toggleTunerTone(note)
         toneAsked = note.takeIf { toneAsked != note }
     }
@@ -393,7 +437,7 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
         }
         if (!isBackingPlaying) backingAsked = null
         if (isBackingPlaying && backingAsked == null) {
-            backingAsked = BackingAsked(controller.songBackingPlayback.song.value, since = now, fromBar = 0)
+            backingAsked = controller.songBackingPlayback.run { BackingAsked(song.value, since = now, fromBar = 0, isTabAlone = tab.value != null) }
         }
         isBackingClaimed = true
         if (isClickAsked != Claim.NONE) countOf("click claimed")
@@ -489,11 +533,11 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
 
     private enum class BackingState { PLAYS, MAY_HAVE_ENDED, HAS_ENDED }
 
-    /** A backing asked for at [since] from [fromBar] of [fileName]'s, or of the Backing screen's loop, which never ends. */
-    private data class BackingAsked(val fileName: String?, val since: Long, val fromBar: Int) {
+    /** A backing asked for at [since] from [fromBar] of [fileName]'s, or of the Backing screen's loop, which never ends, as a tab alone does not. */
+    private data class BackingAsked(val fileName: String?, val since: Long, val fromBar: Int, val isTabAlone: Boolean = false) {
 
         fun stateAt(now: Long, stalls: Int): BackingState {
-            val song = SONGS.firstOrNull { it.fileName == fileName } ?: return BackingState.PLAYS
+            val song = SONGS.firstOrNull { it.fileName == fileName && !isTabAlone } ?: return BackingState.PLAYS
             val barMillis = 4 * 60_000L / song.bpm
             val shortest = (song.bars - fromBar) * barMillis
             return when {
@@ -515,8 +559,9 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
         )
         val text = (
             listOf("{title: ${fileName.substringBefore('.')}}", "{tempo: $bpm}", "{time: 4/4}") + STYLE +
-                gridOf("Verse", bars.first) + gridOf("Chorus", bars.second)
+                gridOf("Verse", bars.first) + gridOf("Chorus", bars.second) + tabOf("Riff", fret = 0) + tabOf("Lick", fret = 2)
             ).joinToString("\n")
+        val tabs = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), GUITAR)
     }
 
     companion object {
@@ -525,7 +570,7 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
         /** What a run is to have done at least once over all its seeds, besides every [SoundAction]. */
         val OUTCOMES = listOf(
             "audio lost", "backing heard", "click claimed", "click heard", "microphone open", "phrase heard", "phrase played", "phrase stopped", "quiet",
-            "session given back", "tone claimed", "tone heard",
+            "session given back", "tab in a loop’s place", "tone claimed", "tone heard",
         )
         private val STYLE = listOf(
             "{x_campfire_style: Test}",
@@ -536,10 +581,24 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
 
         private fun gridOf(name: String, bars: Int) = listOf("{start_of_grid: $name}", "| " + "C . . . | ".repeat(bars).trim(), "{end_of_grid}")
 
+        /** A tab left out of the song's order, so that its chip loops it alone. */
+        private fun tabOf(name: String, fret: Int) = listOf("{start_of_tab: $name}", "{x_campfire_tab: play=\"false\"}", "e|" + "-$fret".repeat(8) + "-|") +
+            listOf("B", "G", "D", "A", "E").map { "$it|-----------------|" } + "{end_of_tab}"
+
+        private val STANDARD_TUNING = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64))
+        private val GUITAR = TabPlayer(
+            selectors = listOf("guitar"),
+            tuning = STANDARD_TUNING,
+            hidesTabs = false,
+            assumedTuning = { _, _ -> STANDARD_TUNING },
+            stringName = { it.toString() },
+            notation = ChordNotation.STANDARD,
+        )
         private val SONGS = listOf(PlayedSong("long.cho", bpm = 90, bars = 12 to 8), PlayedSong("short.cho", bpm = 120, bars = 1 to 1))
         private val DRAFT = (STYLE + gridOf("Loop", bars = 2)).joinToString("\n")
         private val SCALE = listOf(60, 62, 64)
         private val CHORD = ChordVoicing.Fretted(listOf(null, 3, 2, 0, 1, 0))
+        private val REFERENCE_PITCHES = listOf(440, 442, 432)
         private val TONES = listOf(40, 45, 50)
 
         /** The count-in, the bar a move waits for, and one more a late thread may cost. */
