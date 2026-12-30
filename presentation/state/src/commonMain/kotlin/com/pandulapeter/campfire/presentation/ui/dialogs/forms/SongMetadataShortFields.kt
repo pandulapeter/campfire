@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 
 /**
- * The year and the duration, side by side where both labels fit on one line in either language, and one under the
- * other on a phone, where half a sheet cuts "Duration (optional)" in two. The two short values share a row where they
+ * The year and the duration, side by side where both labels fit on one line in every language, and one under the
+ * other on a phone, where half a sheet cuts the longest of them in two. The two short values share a row where they
  * can, each with room for its clear button and what it holds: next to the album, a year was left two digits' room once
  * the button was there. Which of the two it is is decided while measuring rather than by composing a row or a column,
  * so that crossing the width (a rotation, a resized window) keeps the focused field, and the keyboard with it.
@@ -43,8 +43,8 @@ internal fun SongMetadataShortFields(field: @Composable (Modifier, Field) -> Uni
 }
 
 /**
- * The narrowest form that puts the year and the duration side by side: each half has to hold the longer of the two
- * languages' "Duration (optional)" on one line, next to the clear button once the field holds a value.
+ * The narrowest form that puts the year and the duration side by side: each half has to hold the
+ * longest of the languages' labels on one line, next to the clear button once the field holds a value.
  */
 private val MIN_SHORT_FIELDS_ROW_WIDTH = 480.dp
 

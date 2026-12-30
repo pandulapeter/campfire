@@ -10,8 +10,6 @@
 package com.pandulapeter.campfire.domain.implementation.songs
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
-import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
-import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -26,11 +24,10 @@ internal class CreateSongUseCaseImpl(
     override suspend operator fun invoke(
         title: String,
         artist: String,
-        metadata: Map<Field, String>,
     ): Song {
-        val written = ChordProMetadataFields.set(text = newSongTemplate(title, artist), values = metadata.filterKeys { it != Field.TITLE && it != Field.ARTIST })
-        // Named by the title as the library shows it, the subtitle included, as an import of the same text would be:
-        // a file named by the title alone would be offered Update file name the moment it was created.
+        val written = newSongTemplate(title, artist)
+        // Named by the title as the library reads it from the file, as an import of the same text would be: a file named by
+        // what was typed could be offered Update file name the moment it was created.
         return songRepository.createSong(
             title = ChordProParser.parseMetadata(written).displayTitle(fallback = title.trim()),
             artist = artist.trim(),

@@ -41,20 +41,22 @@ import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.MAX_TITLE_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
+import com.pandulapeter.campfire.presentation.ui.songInfo.DUPLICATE_SONG_FIELDS
+import com.pandulapeter.campfire.presentation.ui.songInfo.NEW_SONG_FIELDS
 import com.pandulapeter.campfire.presentation.ui.songInfo.fromSongMetadataDraft
 import com.pandulapeter.campfire.presentation.ui.songInfo.songMetadataSaver
 import com.pandulapeter.campfire.presentation.ui.songInfo.toSongMetadataDraft
 
 /**
- * A new song's metadata. Only its title is required; the optional values are written into its initial file.
+ * What a new song is called, its title alone required: whatever else it says about itself is added in the Edit song
+ * details form, once there is a song.
  *
  * Duplicating a song opens the same form on what that song says ([offeredValues], as [DialogType.DuplicateSong] read
  * them), and [onCreate] then gets the draft with what was offered, so that only the fields the user changed are written
  * over the copy. Unlike the empty form it opens with no field focused, as the song metadata sheet does: the form is
  * already filled in, and a keyboard brought up over the title would hide the subtitle a "Live" copy is likeliest to
- * be told apart by.
- * *
+ * be told apart by. What the form does not ask for stays in the copy as the song has it.
+ *
  * @param songFileName The song being duplicated, which keys the draft with [offeredValues]; null for a new song.
  */
 @Composable
@@ -67,6 +69,7 @@ fun NewSongDialog(
     offeredValues: Map<Field, String> = emptyMap(),
     confirmLabel: String = stringResource(Res.string.create),
 ) {
+    val fields = if (songFileName == null) NEW_SONG_FIELDS else DUPLICATE_SONG_FIELDS
     val offeredDraft = remember(offeredValues) { offeredValues.toSongMetadataDraft() }
     var values by rememberSaveable(songFileName, offeredValues, stateSaver = songMetadataSaver) { mutableStateOf(offeredDraft) }
     val isValid = values[Field.TITLE].orEmpty().isNotBlank()
@@ -81,7 +84,7 @@ fun NewSongDialog(
             }
         }
     }
-    CountAsUnsavedForm(SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredDraft[it].orEmpty().trim() })
+    CountAsUnsavedForm(fields.any { values[it].orEmpty().trim() != offeredDraft[it].orEmpty().trim() })
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = title,
@@ -90,37 +93,29 @@ fun NewSongDialog(
             val keyboardController = LocalSoftwareKeyboardController.current
             val closeSheet = { close() }
             val isClosing = LocalIsSheetClosing.current
-            val field: @Composable (Modifier, Field) -> Unit = { modifier, field ->
-                SongMetadataField(
-                    modifier = modifier,
-                    field = field,
-                    value = values[field].orEmpty(),
-                    onValueChange = { values = values + (field to it) },
-                    isOptional = field != Field.TITLE,
-                    maxLength = if (field == Field.TITLE || field == Field.ARTIST) MAX_TITLE_LENGTH else Int.MAX_VALUE,
-                    // The close button leaves the keyboard up, so a Done during the slide that follows it is dropped.
-                    onDone = {
-                        when {
-                            isClosing() -> Unit
-                            isValid -> create(closeSheet)
-                            else -> keyboardController?.hide()
-                        }
-                    },
-                )
-            }
             Column(
                 modifier = Modifier.fadingTopEdge(scrollState, sheetContainerColor()).bounceVerticalScroll(scrollState).padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                field(Modifier.fillMaxWidth().focusRequester(focusRequester), Field.TITLE)
-                field(Modifier.fillMaxWidth(), Field.SUBTITLE)
-                field(Modifier.fillMaxWidth(), Field.ARTIST)
-                field(Modifier.fillMaxWidth(), Field.ALBUM)
-                field(Modifier.fillMaxWidth(), Field.COMPOSER)
-                field(Modifier.fillMaxWidth(), Field.LYRICIST)
-                field(Modifier.fillMaxWidth(), Field.ARRANGER)
-                field(Modifier.fillMaxWidth(), Field.COPYRIGHT)
-                SongMetadataShortFields(field)
+                fields.forEach { field ->
+                    SongMetadataField(
+                        modifier = Modifier.fillMaxWidth().then(if (field == fields.first()) Modifier.focusRequester(focusRequester) else Modifier),
+                        field = field,
+                        value = values[field].orEmpty(),
+                        onValueChange = { values = values + (field to it) },
+                        isLast = field == fields.last(),
+                        isOptional = field != Field.TITLE,
+                        maxLength = if (field == Field.TITLE || field == Field.ARTIST) MAX_TITLE_LENGTH else Int.MAX_VALUE,
+                        // The close button leaves the keyboard up, so a Done during the slide that follows it is dropped.
+                        onDone = {
+                            when {
+                                isClosing() -> Unit
+                                isValid -> create(closeSheet)
+                                else -> keyboardController?.hide()
+                            }
+                        },
+                    )
+                }
             }
         },
         confirmButton = { close ->

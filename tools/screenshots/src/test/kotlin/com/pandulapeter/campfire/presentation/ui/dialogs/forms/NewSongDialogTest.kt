@@ -10,13 +10,18 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,17 +30,23 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.input.ImeAction
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.create
+import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_clear
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
+import com.pandulapeter.campfire.presentation.resources.songs_duplicate_song
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -115,6 +126,40 @@ internal class NewSongDialogTest {
             waitForIdle()
             onNodeWithText(string(Res.string.create)).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun `a new song asks for its title and artist alone and the keyboard's Done creates it`() = runAppTest {
+        val before = songFileNames()
+        openNewSong()
+        val fields = onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        fields.assertCountEquals(2)
+        fields[0].performTextInput(TITLE)
+        assertEquals(ImeAction.Next, fields[0].fetchSemanticsNode().config[SemanticsProperties.ImeAction])
+        fields[1].performTextInput("Campfire Tests")
+        fields[1].performImeAction()
+        waitForLibrary { songFileNames().size > before.size }
+        assertEquals(before + "campfire_tests-new_song_from_a_test.cho", songFileNames())
+    }
+
+    @Test
+    fun `a duplicate is told apart by its subtitle and keeps what the form does not ask for`() = runAppTest(
+        libraryFiles = mapOf("songs/original.cho" to "{title: $TITLE}\n{artist: Campfire Tests}\n{album: Embers}\n\nWords\n".encodeToByteArray()),
+    ) {
+        val before = songFileNames()
+        tap(hasContentDescription(string(Res.string.songs_actions)) and hasAnyAncestor(hasText(TITLE)))
+        tap(hasText(string(Res.string.songs_duplicate_song)) and hasClickAction())
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        val fields = onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        fields.assertCountEquals(3)
+        fields[1].performTextInput("Live")
+        fields[2].performImeAction()
+        waitForLibrary { songFileNames().size > before.size }
+        val copy = songFileNames().single { it !in before }
+        assertEquals(
+            "{title: $TITLE}\n{subtitle: Live}\n{artist: Campfire Tests}\n{album: Embers}\n\nWords\n",
+            File(songsFolder, copy).readText(),
+        )
     }
 
     /** A press at [position] of the window, on whatever is on top there. */

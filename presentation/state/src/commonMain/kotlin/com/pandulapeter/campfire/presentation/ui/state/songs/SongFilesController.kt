@@ -53,7 +53,6 @@ class SongFilesController(
         val song = createSongFile(
             title = values[ChordProMetadataFields.Field.TITLE].orEmpty(),
             artist = values[ChordProMetadataFields.Field.ARTIST].orEmpty(),
-            metadata = values,
         )
         openEditor(song.fileName, true)
     }

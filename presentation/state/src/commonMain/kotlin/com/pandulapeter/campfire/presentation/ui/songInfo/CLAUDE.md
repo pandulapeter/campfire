@@ -16,7 +16,8 @@ the song's details in place: the song starts on a phone's first screen and every
 
 - **The one place a song's description is edited**: each group is a tile opening its own sheet. Key, capo, tempo, and
   time stay on the page; the sheet only reads what the file declares and opens Song defaults. No menu lists the sheet's
-  editors one by one.
+  editors one by one. **New song asks for the title and the artist alone**, Duplicate for the subtitle too (what tells a
+  "Live" copy apart): never another field there.
 - Read live from the song's text (over the editor, the draft as typed, no overrides) and closed with the song.
 - Group titles are always plural, so a title does not change wording under the finger adding the first item.
 - Chips in a tile are labels; the tile takes the tap. An empty group's call to action is exactly `tagPillHeight` tall,

@@ -20,8 +20,8 @@
   also scrolls by itself to bring a row above the keyboard that row raised. The list screens' own instance stands down under a dialog: in Firefox the keyboard
   shortens the page, the list scrolls to keep the opening card in view, and would put away the keyboard the dialog just
   raised.
-- **New song** reuses Edit song details' fields and order; nonblank optional directives go into the template.
-- **Duplicate song**: the same sheet prefilled, unfocused; only changed fields are written over the file's current
+- **New song** asks for the title and the artist alone; the rest is Edit song details', afterwards.
+- **Duplicate song**: the same sheet with the subtitle too, prefilled, unfocused; only changed fields are written over the file's current
   text, so the copy keeps every other directive; named like any new song (unchanged → `_2`), opens in the editor.
 - **Setlist details** (new, edit, duplicate, and the picker's naming sheet): the date is today unless the setlist has
   one (a copy starts today). A copy is named before it is made, since two setlists may share a title. The whole title is

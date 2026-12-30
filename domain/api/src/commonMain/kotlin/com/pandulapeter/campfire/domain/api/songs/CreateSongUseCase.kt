@@ -9,18 +9,16 @@
  */
 package com.pandulapeter.campfire.domain.api.songs
 
-import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.data.model.song.Song
 
 interface CreateSongUseCase {
 
     /**
-     * Writes a new song with its title, artist and optional metadata, and returns the song it became: the template the
+     * Writes a new song with its title and artist, and returns the song it became: the template the
      * editor opens on, named by the title and the artist, numbered where the name is taken.
      */
     suspend operator fun invoke(
         title: String,
         artist: String,
-        metadata: Map<Field, String> = emptyMap(),
     ): Song
 }

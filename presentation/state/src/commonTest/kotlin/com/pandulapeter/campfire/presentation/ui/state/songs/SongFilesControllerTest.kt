@@ -60,7 +60,6 @@ class SongFilesControllerTest {
                 override suspend fun invoke(
                     title: String,
                     artist: String,
-                    metadata: Map<ChordProMetadataFields.Field, String>,
                 ) = error("Not used.")
             },
             duplicateSongFile = object : DuplicateSongUseCase {

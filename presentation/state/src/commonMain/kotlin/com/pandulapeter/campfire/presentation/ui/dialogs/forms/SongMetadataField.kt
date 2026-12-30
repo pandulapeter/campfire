@@ -43,17 +43,18 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.platform.numericPlatformImeOptions
 import com.pandulapeter.campfire.presentation.ui.songInfo.DurationDigitsTransformation
-import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
 import com.pandulapeter.campfire.presentation.ui.songInfo.durationDigitsTyped
 import com.pandulapeter.campfire.presentation.ui.songInfo.typedDigits
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 
+/** One [field] of a form of what a song is. The keyboard goes on to the next one from it, but from the form's last ([isLast]), whose Done calls [onDone]. */
 @Composable
 internal fun SongMetadataField(
     modifier: Modifier = Modifier,
     field: Field,
     value: String,
     onValueChange: (String) -> Unit,
+    isLast: Boolean,
     isOptional: Boolean = false,
     maxLength: Int = Int.MAX_VALUE,
     onDone: (() -> Unit)? = null,
@@ -100,7 +101,7 @@ internal fun SongMetadataField(
         keyboardOptions = KeyboardOptions(
             capitalization = if (field.isNumeric) KeyboardCapitalization.None else KeyboardCapitalization.Sentences,
             keyboardType = if (field.isNumeric) KeyboardType.Number else KeyboardType.Text,
-            imeAction = if (field == SONG_METADATA_FIELDS.last()) ImeAction.Done else ImeAction.Next,
+            imeAction = if (isLast) ImeAction.Done else ImeAction.Next,
             platformImeOptions = numericPlatformImeOptions.takeIf { field.isNumeric },
         ),
     )

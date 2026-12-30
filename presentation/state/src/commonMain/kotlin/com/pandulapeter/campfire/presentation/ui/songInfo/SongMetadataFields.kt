@@ -48,9 +48,8 @@ val Field.label: StringResource
     }
 
 /**
- * The fields the New song and Edit song details forms ask for, in the order they ask for them. Not every
- * [Field] there is: how the song is played is written from the "Song defaults" sheet, so it is left out of both forms
- * and of what they save.
+ * The fields the Edit song details form asks for, in the order it asks for them. Not every [Field] there is: how the
+ * song is played is written from the "Song defaults" sheet, so it is left out of the form and of what it saves.
  */
 val SONG_METADATA_FIELDS = listOf(
     Field.TITLE,
@@ -64,6 +63,12 @@ val SONG_METADATA_FIELDS = listOf(
     Field.YEAR,
     Field.DURATION,
 )
+
+/** What a new song is asked for: nobody starting one has more than its name to say. */
+val NEW_SONG_FIELDS = listOf(Field.TITLE, Field.ARTIST)
+
+/** What a duplicate is asked for: the subtitle too, which is what tells a "Live" copy apart. */
+val DUPLICATE_SONG_FIELDS = listOf(Field.TITLE, Field.SUBTITLE, Field.ARTIST)
 
 internal val songMetadataSaver = listSaver<Map<Field, String>, String>(
     save = { values -> SONG_METADATA_FIELDS.map { values[it].orEmpty() } },

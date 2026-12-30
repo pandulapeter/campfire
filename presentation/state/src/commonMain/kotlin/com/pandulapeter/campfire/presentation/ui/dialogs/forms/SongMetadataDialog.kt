@@ -84,6 +84,7 @@ fun SongMetadataDialog(
             field = field,
             value = values[field].orEmpty(),
             onValueChange = { value -> values = values + (field to value) },
+            isLast = field == SONG_METADATA_FIELDS.last(),
         )
     }
     val hasChanges = SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() }
