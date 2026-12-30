@@ -29,7 +29,8 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   `width` / `height` (points, or percent of the column's width or of the room); then `scale` of that. `align` left,
   centre (default), or right, physically.
 - Decoded by Coil from the loader's bytes at the size laid out (`SongPicture`, a fetcher on the request rather than the
-  app's image loader), never whole. A JPEG's EXIF orientation is applied by the decoder, as the header's size already
+  app's image loader), two at a time: Skia decodes whole before it scales down, and dozens at once end an app on iOS.
+  A JPEG's EXIF orientation is applied by the decoder, as the header's size already
   is: Skia's (desktop, iOS, web; tested on the desktop, `SongPictureOrientationTest`) and Coil's BitmapFactory decoder
   on Android, which reads the type from the bytes, so nothing here turns a picture. The viewer (`ImageViewer`, a
   `Dialog`) decodes at twice the window, which is as far as zooming in stays sharp; zoom and pan are `ImageZoom`
