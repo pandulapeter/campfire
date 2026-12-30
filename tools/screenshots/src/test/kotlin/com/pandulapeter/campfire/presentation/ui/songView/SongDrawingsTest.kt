@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.scrollPastSongHeading
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
@@ -110,6 +111,7 @@ internal class SongDrawingsTest {
             openEditorVisual()
             setTextScale(2f)
             waitForIdle()
+            scrollPastSongHeading()
             assertWhole("on the Visual pane")
         }
     }

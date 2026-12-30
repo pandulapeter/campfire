@@ -81,6 +81,7 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.scrollPastSongHeading
 import com.pandulapeter.campfire.screenshots.tap
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -529,6 +530,7 @@ internal class SongDrawingTest {
         openEditor()
         tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
+        scrollPastSongHeading()
         assertTrue(redHeight() > 0, "The visual editor does not show the stroke.")
         runOnIdle { viewModel.preferencesController.setDrawingsEnabled(false) }
         waitUntil(timeoutMillis = WAIT_MILLIS) { redHeight() == 0 }
