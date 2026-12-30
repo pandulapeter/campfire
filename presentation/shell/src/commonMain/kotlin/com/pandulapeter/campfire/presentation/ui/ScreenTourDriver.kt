@@ -142,9 +142,9 @@ internal class ScreenTourDriver(
         awaitOnTop(home)
     }
 
-    private suspend fun closeDialogs() {
-        dialogHost.setVisibleDialog(null)
-        await("no dialog") { dialogHost.openDialogs.value.isEmpty() }
+    /** Closed again for as long as one is open, since a song uncovered by this may ask its reader something by itself. */
+    private suspend fun closeDialogs() = await("no dialog") {
+        dialogHost.openDialogs.value.isEmpty().also { isClosed -> if (!isClosed) dialogHost.setVisibleDialog(null) }
     }
 
     private suspend fun awaitOnTop(destination: CampfireDestination) = await(destination::class.simpleName.orEmpty()) {

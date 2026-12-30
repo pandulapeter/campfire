@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.screenshots.CrashRecorder
 import com.pandulapeter.campfire.screenshots.DATED_SETLIST
 import com.pandulapeter.campfire.screenshots.offlineFakes
 import com.pandulapeter.campfire.screenshots.runAppTest
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -30,7 +31,13 @@ class ScreenTourTest {
     fun `every screen, dialog, and menu opens, comes back when uncovered, and survives its state being saved and restored`() {
         var result: ScreenTourResult? = null
         CrashRecorder().use { crashes ->
-            runAppTest(setlists = listOf(DATED_SETLIST), extraFakes = listOf(offlineFakes), onScreenTourFinished = { result = it }) {
+            runAppTest(
+                setlists = listOf(DATED_SETLIST),
+                // The release builds tour a fresh install, whose songs still ask theirs.
+                extraPreferences = mapOf("isChordNamesChosen" to JsonPrimitive(false)),
+                extraFakes = listOf(offlineFakes),
+                onScreenTourFinished = { result = it },
+            ) {
                 waitUntil(timeoutMillis = TOUR_TIMEOUT_MILLIS) { result != null }
                 crashes.check()
             }
