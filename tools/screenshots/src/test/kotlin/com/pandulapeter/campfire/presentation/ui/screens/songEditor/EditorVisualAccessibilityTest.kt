@@ -73,7 +73,7 @@ internal class EditorVisualAccessibilityTest {
     }
 
     @Test
-    fun `a line of more chords than Android has actions for is still one a screen reader can read`() = listOf(8, 16, 40).forEach { chords ->
+    fun `a line of more chords than Android has actions for is still one a screen reader can read`() = listOf(9, 16, 40).forEach { chords ->
         runAccessibilityTest(song = "{title: $TITLE}\n\n{start_of_verse}\n" + (1..chords).joinToString(" ") { "[G]la" } + "\n{end_of_verse}\n") {
             ensureActionsFit()
             assertTrue(onAllNodes(hasContentDescription("[G]la [G]la", substring = true)).fetchSemanticsNodes().isNotEmpty(), "$chords chords: no line was read.")
