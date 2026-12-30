@@ -202,8 +202,10 @@ internal class SongGridSearch(
         return ((wrappedHeight - unwrappedHeight).toFloat() / spec.lyricsLineHeight).roundToInt().coerceAtLeast(0)
     }
 
-    // Whether columns of the width break next to none of the song's lines, and no staff or grid at all.
-    private fun breaksNextToNothingAt(columnWidth: Int) = (0 until sectionCount).all { sectionMinWidthOf(it) <= columnWidth } &&
+    // Whether columns of the width break next to none of the song's lines, and no staff or grid at all, and draw every
+    // picture and tune at its full width.
+    private fun breaksNextToNothingAt(columnWidth: Int) =
+        (0 until sectionCount).all { (if (units.isDrawn(it)) sectionMaxWidthOf(it) else sectionMinWidthOf(it)) <= columnWidth } &&
         fitsNarrowColumns(units.lineCount, SPARE_WRAPPING_SHARE) { wrappedLinesOf(it, columnWidth) }
 
     fun gridKey(settledWidth: Int) = SectionGridKey(

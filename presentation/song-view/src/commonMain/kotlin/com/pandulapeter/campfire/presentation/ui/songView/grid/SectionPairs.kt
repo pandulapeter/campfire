@@ -51,7 +51,7 @@ internal class SectionPairs(
     /** Whether any pair is uneven. */
     val hasUneven = unevenHoles.any { it > 0 }
 
-    /** Whether the pair [section] starts leaves far more of its row empty under the shorter of the two than it saves over stacking them, both unfolded. */
+    /** Whether the pair [section] starts leaves more than twice the shorter of the two empty under it, both unfolded. */
     fun isUneven(section: Int) = unevenHoles[section] > 0
 
     /** How much the pair [section] starts leaves empty under the shorter of the two, both unfolded, where it [isUneven], else nothing. */

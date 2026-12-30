@@ -126,7 +126,7 @@ internal fun flowLikeAMagazine(
  * Two sections next to each other that are both [isNarrow] - as narrow as half the column, a run of chords, a short
  * refrain, a section folded down to its header - are set side by side instead, in a row of two columns joining the
  * page ([SectionGrid.joinsPrevious]): a column wide enough for a line of lyrics leaves most of itself empty beside them
- * otherwise. A pair so uneven that it leaves far more empty than it saves ([SectionPairs.isUneven]), a line of chords beside
+ * otherwise. A pair so uneven that it leaves more than twice its shorter section empty ([SectionPairs.isUneven]), a line of chords beside
  * a long verse, is stacked instead, unless that takes another page or cuts sections in worse places; [hiddenHeight] is about
  * how much of a section is folded away, which counts for that. A pair is never cut: where it does not fit what is
  * left of a page, the two are stacked instead wherever the first one can start on it, and the pages are then ended
@@ -243,9 +243,10 @@ internal fun flowIntoPages(
 
     val search = PageSearch(unitCount, maxRowHeight, scoring, holeAt = { unit -> pairs.unevenHoleAt(unitSections[unit]) }, walk = ::walk)
     val paired = search.pages(listOf(true))
-    // Stacking the uneven pairs is only worth it where the pages then end in no worse places: a hole beside a line of
-    // chords is a smaller fault than a verse the reader turns the page in the middle of.
-    val pages = if (pairs.hasUneven) search.pages(listOf(true, false)).takeIf { search.cutCost(it) <= search.cutCost(paired) } ?: paired else paired
+    // Stacking the uneven pairs is only worth it where that saves a page or the pages end in no worse places: a hole beside
+    // a line of chords is a smaller fault than a verse the reader turns the page in the middle of.
+    val stacked = if (pairs.hasUneven) search.pages(listOf(true, false)) else paired
+    val pages = if (stacked.size < paired.size || search.cutCost(stacked) <= search.cutCost(paired)) stacked else paired
     return pagedGridOf(pages, unitSections) { page, onBlock ->
         walk(page.start, page.setsUnevenPairs, onBlock, onEnd = { _, _, _ -> })
     }

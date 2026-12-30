@@ -52,8 +52,8 @@ class LayoutScoring(
     private val turnPenalty = emptyCost(pageHeight / 3)
     private val stubPenalty = maxOf(STUB_PENALTY, turnPenalty)
 
-    // More than the dearest cut, of a section of two lines, costs with its pieces.
-    private val strandedPenalty = 3 * stubPenalty
+    // More than the dearest cut, of a section of two lines at a turn, costs with its pieces.
+    private val strandedPenalty = STUB_PENALTY + 2 * stubPenalty + turnPenalty
     private val lineSums = IntArray(unitCount + 1).also { sums -> for (unit in 0 until unitCount) sums[unit + 1] = sums[unit] + lineCount(unit) }
 
     /** Whether [unit] starts a section, the end of the song counting as one. */

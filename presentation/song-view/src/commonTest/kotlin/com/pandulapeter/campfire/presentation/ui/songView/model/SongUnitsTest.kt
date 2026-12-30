@@ -10,12 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
 import com.pandulapeter.campfire.presentation.ui.songView.grid.unitSections
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
 import com.pandulapeter.campfire.presentation.ui.chords.SelectedShape
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -140,6 +142,21 @@ class SongUnitsTest {
         assertTrue(cards.isNotEmpty())
         assertTrue(cards.all { it.section == sectionKeys[0] })
         assertEquals(cards.indices.toList(), cards.map { it.piece })
+    }
+
+    @Test
+    fun `a picture and a tune are drawn and lines are not`() {
+        val song = ChordProParser.parse("{start_of_verse}\n[G]One\n{end_of_verse}\n\n{image: staff.png}\n\n{start_of_abc}\nX:1\nK:C\nCDEF|\n{end_of_abc}")
+        val labels = DefaultSectionLabels(
+            verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", abc = "ABC notation", lilyPond = "LilyPond",
+            svg = "SVG", intro = "Intro", preChorus = "Pre-chorus", solo = "Solo", outro = "Outro",
+        )
+        val sections = song.toRenderSections(shouldShowChords = true, defaultLabels = labels, showsTiming = false)
+        val units = SongUnits.of(sections) { true }
+        val drawn = sections.indices.filter(units::isDrawn)
+        assertEquals(2, drawn.size)
+        assertFalse(sections.indexOfFirst { it is RenderSection.Lines } in drawn)
+        assertTrue(sections.indexOfFirst { it is RenderSection.Image } in drawn)
     }
 
     private val cell = ChordCell(

@@ -102,6 +102,12 @@ internal class SongUnits(
      */
     fun isKeptWhole(section: Int) = isKeptWholeSection.getOrElse(section) { false }
 
+    /** Which sections are drawn, see [isDrawn]; set as the units are made, and none where empty. */
+    internal var isDrawnSection = BooleanArray(0)
+
+    /** Whether the section at [section] holds a picture or a tune, which a narrower column draws smaller or in more systems. */
+    fun isDrawn(section: Int) = isDrawnSection.getOrElse(section) { false }
+
     /**
      * Whether the section at [section] is a change of tempo or time signature, which never shares a row: it says how
      * what is under it is played.
@@ -190,6 +196,10 @@ internal class SongUnits(
                 startsWithBackingOffer = sections.firstOrNull() is RenderSection.BackingOffer,
             ).apply {
                 this.hiddenRows = IntArray(sections.size) { hiddenRows(sections[it]) }
+                isDrawnSection = BooleanArray(sections.size) { index ->
+                    val section = sections[index]
+                    section is RenderSection.Image || section is RenderSection.Lines && section.sectionItems.any { it is SectionItem.RunSlot && it.tune != null }
+                }
                 if (sections.any { it is RenderSection.Image }) isKeptWholeSection = BooleanArray(sections.size) { sections[it] is RenderSection.Image }
             }
         }

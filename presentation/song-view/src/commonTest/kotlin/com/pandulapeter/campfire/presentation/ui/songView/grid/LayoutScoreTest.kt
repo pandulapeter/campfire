@@ -162,6 +162,32 @@ class LayoutScoreTest {
     }
 
     @Test
+    fun `a tempo change left at a column’s foot costs more than any cut whatever the page holds`() {
+        for (pageHeight in listOf(0, 600, 1_000, 2_000)) {
+            val scoring = LayoutScoring(sectionStarts = intArrayOf(0, 1, 3), lineHeight = LINE_HEIGHT, lineCount = { 1 }, isStanzaBreakBefore = { false }, pageHeight = pageHeight) {
+                it == 0
+            }
+            val dearestCut = scoring.columnCost(1, 2) + scoring.turnCost(2) + scoring.columnCost(2, 3)
+            assertTrue(scoring.strandedCost(1) > dearestCut)
+        }
+    }
+
+    @Test
+    fun `a page of several columns scores worse for ending inside a section`() {
+        // Two pages of two columns, the last line of the third section before the turn or after it.
+        val sections = listOf(List(3) { 100 }, List(3) { 100 }, List(6) { 100 })
+        val scoring = LayoutScoring(sectionStarts = sectionStartsOf(sections), lineHeight = LINE_HEIGHT, lineCount = { 1 }, isStanzaBreakBefore = { false }, pageHeight = 900)
+        fun scored(cellOf: (Int) -> Pair<Int, Int>) = SectionGrid(
+            rows = IntArray(12) { cellOf(it).first },
+            columns = IntArray(12) { cellOf(it).second },
+            columnCounts = intArrayOf(2, 1),
+        ).score(IntArray(12) { 100 }, scoring, IntArray(3), SECTION_GAP, maxRowHeight = 900) { 0 }
+        val betweenColumns = scored { unit -> if (unit < 9) 0 to unit / 6 else 0 to 1 }
+        val atTheTurn = scored { unit -> if (unit < 9) 0 to unit / 6 else 1 to 0 }
+        assertTrue(atTheTurn > betweenColumns + scoring.turnCost(9) / 2)
+    }
+
+    @Test
     fun `a turn inside a section is never dearer than a single line left alone`() {
         for (pageHeight in listOf(0, 200, 600, 1_000, 2_000)) {
             val scoring = LayoutScoring(sectionStarts = intArrayOf(0, 6), lineHeight = LINE_HEIGHT, lineCount = { 1 }, isStanzaBreakBefore = { false }, pageHeight = pageHeight)

@@ -160,6 +160,20 @@ class SongGridSearchTest {
     }
 
     @Test
+    fun `a picture or a staff wider than a narrow column keeps the song in the readable one`() {
+        // The first section holds no lyrics and is too wide for two columns of 360: a comment, a staff, or a picture.
+        val sections = List(6) { section -> if (section == 0) listOf(listOf(450)) else List(9) { listOf(250) } }
+        fun columnsWith(tabUnits: Set<Int> = emptySet(), isDrawn: Boolean = false): Int {
+            val units = songUnitsOf(sections, wordlessSections = setOf(0)).apply { isDrawnSection = booleanArrayOf(isDrawn) }
+            val search = SongGridSearch(units, FakeSectionMetrics(unitLinesOf(sections), tabUnits), spec(availableHeight = 1_000))
+            return search.decide(settledWidth = 740).grid.columnCounts.first()
+        }
+        assertEquals(2, columnsWith())
+        assertEquals(1, columnsWith(tabUnits = setOf(0)))
+        assertEquals(1, columnsWith(isDrawn = true))
+    }
+
+    @Test
     fun `pages of two whole sections side by side are not cut into narrow columns that save no page`() {
         // Narrow columns would hold the first three sections on the first page, and cut the fourth on the second.
         val lines = listOf(3, 5, 7, 8, 5, 7, 8, 8, 8, 8)

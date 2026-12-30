@@ -225,6 +225,22 @@ class SectionPagingTest {
         }
     }
 
+    @Test
+    fun `folding a section never adds a page`() {
+        val random = Random(11)
+        repeat(500) {
+            // No row taller than the page, which would run it over.
+            val sections = List(random.nextInt(2, 12)) { List(random.nextInt(1, 10)) { 50 } }
+            val narrow = sections.indices.filter { random.nextInt(4) > 0 }.toSet()
+            val maxRowHeight = random.nextInt(400, 900)
+            val folded = random.nextInt(sections.size)
+            val foldedSections = sections.mapIndexed { section, units -> if (section == folded) listOf(50) else units }
+            val unfolded = page(sections, maxRowHeight, narrow)
+            val grid = page(foldedSections, maxRowHeight, narrow, hiddenHeight = { if (it == folded) sections[folded].size * 50 - 50 else 0 })
+            assertTrue(grid.pageCount <= unfolded.pageCount, "$sections folded at $folded, $narrow, $maxRowHeight")
+        }
+    }
+
     private fun SectionGrid.pageOfEveryUnit(): List<Int> {
         var page = -1
         val pages = IntArray(columnCounts.size) { row -> if (startsPage(row)) ++page else page }

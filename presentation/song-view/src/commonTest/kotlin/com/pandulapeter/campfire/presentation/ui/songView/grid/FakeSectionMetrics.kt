@@ -37,13 +37,14 @@ internal class FakeSectionMetrics(
 /**
  * The units of a song of the sections of [sections], each a list of its units, each unit a list of its line widths,
  * a section of [timingSections] being a change of tempo or time; a section of [cardSections] is drawn on a card, and
- * a song that [startsWithBackingOffer] has the card offering one as its first section.
+ * one of [wordlessSections] holds no line of lyrics, and a song that [startsWithBackingOffer] has the card offering one as its first section.
  */
 internal fun songUnitsOf(
     sections: List<List<List<Int>>>,
     timingSections: Set<Int> = emptySet(),
     cardSections: Set<Int> = emptySet(),
     startsWithBackingOffer: Boolean = false,
+    wordlessSections: Set<Int> = emptySet(),
 ): SongUnits {
     val units = sections.flatten()
     val sectionStarts = IntArray(sections.size + 1)
@@ -57,7 +58,7 @@ internal fun songUnitsOf(
         unitSections = unitSections(sections.map { section -> section.indices.toList() }),
         itemRanges = units.indices.map { it..it },
         isCuttableBefore = BooleanArray(units.size) { unit -> unit !in sectionStarts },
-        lineCount = IntArray(units.size) { units[it].size },
+        lineCount = sections.flatMapIndexed { section, units -> units.map { if (section in wordlessSections) 0 else it.size } }.toIntArray(),
         isStanzaBreakBefore = BooleanArray(units.size),
         cardStarts = cardStarts,
         cardCount = cardCount,
