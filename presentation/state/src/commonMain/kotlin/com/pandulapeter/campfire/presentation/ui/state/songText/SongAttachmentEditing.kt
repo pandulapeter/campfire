@@ -179,8 +179,8 @@ class SongAttachmentEditing(
                         // Tracked, since moving a large file into the library takes a while: the work bar says so.
                         isSaved.complete(
                             work.track {
-                                songTextStore.writeAttachments(target.fileName) { text ->
-                                    saveSongAttachments(fileName = target.fileName, expectedText = text, attachments = withAddedElsewhere(text))
+                                songTextStore.writeAttachments(target.fileName) { fileName, text ->
+                                    saveSongAttachments(fileName = fileName, expectedText = text, attachments = withAddedElsewhere(text))
                                 }
                             },
                         )

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -36,9 +37,22 @@ class SongFileChangesTest {
     }
 
     @Test
-    fun `an editor follows a renamed song`() {
+    fun `an editor follows a renamed song however often and stays the same editor`() {
         val editor = CampfireDestination.SongEditor(fileName = "b.cho", shouldStartInsideFirstSection = true)
-        assertEquals(CampfireDestination.SongEditor(fileName = "d.cho", shouldStartInsideFirstSection = true), editor.followingSongRename(from = "b.cho", to = "d.cho"))
+        val renamed = editor.followingSongRename(from = "b.cho", to = "d.cho").followingSongRename(from = "d.cho", to = "e.cho")
+        assertEquals("e.cho", (renamed as CampfireDestination.SongEditor).fileName)
+        assertTrue(renamed.shouldStartInsideFirstSection)
+        assertEquals(editor.contentKey, renamed.contentKey)
+    }
+
+    @Test
+    fun `an editor of the song that has a renamed song’s old name is not taken for that song’s`() {
+        val renamed = CampfireDestination.SongEditor(fileName = "b.cho").followingSongRename(from = "b.cho", to = "d.cho") as CampfireDestination.SongEditor
+        val other = CampfireDestination.SongEditor(fileName = "b.cho", startLine = 3)
+        val pushed = other.keyedApartFrom(listOf(renamed))
+        assertEquals(other, pushed.copy(entryKey = null))
+        assertNotEquals(renamed.contentKey, pushed.contentKey)
+        assertSame(other, other.keyedApartFrom(emptyList()))
     }
 
     @Test

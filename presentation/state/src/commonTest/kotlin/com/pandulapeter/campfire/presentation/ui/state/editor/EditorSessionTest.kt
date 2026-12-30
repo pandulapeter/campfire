@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.followNewSongCreated
+import com.pandulapeter.campfire.presentation.ui.navigation.followingSongRename
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.pictures.PendingMissingImagePick
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureFitter
@@ -1912,6 +1913,7 @@ class EditorSessionTest {
         val fixture = editorOnSong()
         fixture.songTextStore.songWriteMutex.lock()
         save(fixture, "second")
+        runCurrent()
         fixture.session.leaveEditorWithoutSaving()
         files["a.cho"] = "synced"
         fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "synced") }
@@ -1920,6 +1922,42 @@ class EditorSessionTest {
         fixture.songTextStore.songWriteMutex.unlock()
         runCurrent()
         assertEquals(mapOf("a.cho" to "second", "a (2).cho" to "synced"), files.toMap())
+    }
+
+    @Test
+    fun `what is typed and saved while the file is renamed is the renamed song’s`() = runTest {
+        val fixture = editorOnSong()
+        fixture.session.startRecovery()
+        fixture.songTextStore.songWriteMutex.lock()
+        save(fixture, "saved")
+        runCurrent()
+        fixture.session.onEditorTextChanged(EDITOR, "saved, typed")
+        runCurrent()
+        files["b.cho"] = checkNotNull(files.remove("a.cho"))
+        fixture.songTextStore.followFileName(from = "a.cho", to = "b.cho")
+        fixture.session.followSongRename("a.cho", "b.cho")
+        backStack[backStack.lastIndex] = backStack.last().followingSongRename("a.cho", "b.cho")
+        fixture.songTextStore.songWriteMutex.unlock()
+        runCurrent()
+        assertEquals(mapOf("b.cho" to "saved"), files.toMap())
+        assertEquals(SongContent("b.cho", "saved, typed"), fixture.session.editorDraft.value)
+        fixture.session.saveSongContent(EDITOR, "saved, typed and saved")
+        runCurrent()
+        assertEquals(mapOf("b.cho" to "saved, typed and saved"), files.toMap())
+    }
+
+    @Test
+    fun `a song deleted before a save has its turn is not brought back by it`() = runTest {
+        val fixture = editorOnSong()
+        fixture.songTextStore.songWriteMutex.lock()
+        save(fixture, "saved")
+        runCurrent()
+        files.remove("a.cho")
+        fixture.songTextStore.followFileName(from = "a.cho", to = null)
+        fixture.songTextStore.songWriteMutex.unlock()
+        runCurrent()
+        assertTrue(files.isEmpty())
+        assertEquals(emptyList(), fixture.messages)
     }
 
     @Test

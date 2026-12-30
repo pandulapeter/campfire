@@ -16,18 +16,21 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Deleting a song of the library, and the Undo the message about it offers for as long as it is up.
  *
+ * @param writeWaitingOverrides Writes what was set of how the song is played a moment ago, which its deletion then keeps.
  * @param closeScreensShowing Lets go of the editor's draft of the file first, since nobody is asked to save a file that
- *   has just been deleted.
+ *   has just been deleted, and of whatever else is kept by its name.
  * @param unsavedTextsOf What was typed in a song and never saved, kept with its deletion.
  * @param takeBackUnsavedTexts Keeps those of a song that is back on the device again, see [RestoreSongUseCase].
  */
 class SongDeletionController(
     private val messageSink: MessageSink,
     private val songTextStore: SongTextStore,
+    private val writeWaitingOverrides: suspend (fileName: String) -> Unit,
     private val closeScreensShowing: (fileName: String) -> Unit,
     private val unsavedTextsOf: (fileName: String) -> List<EditorDraft>,
     private val takeBackUnsavedTexts: suspend (List<EditorDraft>) -> Unit,
@@ -35,13 +38,24 @@ class SongDeletionController(
     private val useCases: SongDeletionUseCases,
 ) {
 
-    /** @param title What the message calls the song, several of which may be waiting to be read. */
+    /**
+     * Deletes the song once what was written to it before is, and lets no other song take its name until nothing in memory
+     * has it any more ([SongTextStore.songWriteMutex]).
+     *
+     * @param title What the message calls the song, several of which may be waiting to be read.
+     */
     fun deleteSong(fileName: String, title: String) = messageSink.launchLibraryChange("delete a song") {
-        val deletion = useCases.delete(fileName) { unsavedTextsOf(fileName) }
-        // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
-        closeScreensShowing(fileName)
-        songTextStore.updateSongTexts { it - fileName }
-        followReportedFileNames { it.takeUnless { it == fileName } }
+        val file = songTextStore.following(fileName)
+        writeWaitingOverrides(fileName)
+        val deletion = songTextStore.songWriteMutex.withLock {
+            val fileName = file() ?: return@launchLibraryChange
+            useCases.delete(fileName) { unsavedTextsOf(fileName) }.also {
+                // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
+                closeScreensShowing(fileName)
+                songTextStore.followFileName(from = fileName, to = null)
+                followReportedFileNames { it.takeUnless { it == fileName } }
+            }
+        }
         val isKept = deletion.deleted?.isKept == true
         if (!isKept) println("Library: no copy of the deleted song could be kept")
         // Said once the screens have let go of the file, which is gone whatever else could not be rewritten.

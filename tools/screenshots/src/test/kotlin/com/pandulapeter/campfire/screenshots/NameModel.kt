@@ -80,7 +80,7 @@ internal class NameModel {
     fun songOf(name: String) = songs.firstOrNull { it.fileName == name } ?: songs.firstOrNull { it.fileName == null && it.nameBefore == name }
 
     /** Whether no song has the file [name] any more. */
-    fun isGone(name: String) = songs.none { it.fileName == name }
+    fun isGone(name: String) = songOf(name) == null
 
     /** Whether [name] is what a song was called until a rename whose outcome has not been read back yet. */
     fun isBeingRenamed(name: String) = songs.any { it.fileName == null && it.nameBefore == name }
@@ -158,6 +158,18 @@ internal class NameModel {
         deletedSetlists.filter { it.entryOf(song) != null }.forEach { it.isUnclear = true }
     }
 
+    /** The editor opened on the file [from] while it was being renamed shows that it is called [to]. */
+    fun onRenameSeen(from: String, to: String) {
+        songs.firstOrNull { it.fileName == null && it.nameBefore == from }?.let { name(it, to) }
+    }
+
+    private fun name(song: HeldSong, fileName: String) {
+        song.fileName = fileName
+        song.nameBefore = null
+        onNamed(song)
+        song.isRestored = false
+    }
+
     /** [song] has its name: whatever still names a file that was called so names this one now. */
     private fun onNamed(song: HeldSong) {
         val name = song.fileName
@@ -194,10 +206,7 @@ internal class NameModel {
         songs.filter { it.fileName == null }.forEach { song ->
             val name = (seen.files.filterValues { it == song.text }.keys - songs.mapNotNull { it.fileName }.toSet()).firstOrNull()
                 ?: return "${song.text} is nowhere among ${seen.files}"
-            song.fileName = name
-            song.nameBefore = null
-            onNamed(song)
-            song.isRestored = false
+            name(song, name)
         }
         return null
     }

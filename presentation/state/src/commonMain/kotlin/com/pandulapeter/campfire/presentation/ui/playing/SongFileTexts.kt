@@ -25,4 +25,17 @@ interface SongFileTexts {
      * runs once it has, before [songTexts] has it, so that what is read with the text changes on the same frame.
      */
     suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean
+
+    /**
+     * What the song file called [fileName] now is called whenever the answer is asked, null once it is deleted: taken by a
+     * write before it waits for its turn ([inTurn]), since the file may be renamed or deleted, and its name taken by
+     * another song, in the turns before its own.
+     */
+    fun following(fileName: String): () -> String?
+
+    /**
+     * Runs [block], which writes something kept by the name of a song file, once no write, rename, or deletion of one is
+     * under way, with what [file] ([following]) says it is called by then.
+     */
+    suspend fun <T> inTurn(file: () -> String?, block: suspend (fileName: String?) -> T): T
 }

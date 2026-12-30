@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -50,10 +51,13 @@ class SongFilesController(
      * starts inside the template's empty verse.
      */
     fun createSong(values: Map<ChordProMetadataFields.Field, String>) = messageSink.launchLibraryChange("create a song") {
-        val song = createSongFile(
-            title = values[ChordProMetadataFields.Field.TITLE].orEmpty(),
-            artist = values[ChordProMetadataFields.Field.ARTIST].orEmpty(),
-        )
+        // Not while the name it may take is being freed by a rename or a deletion, which end by closing or rewriting whatever has it.
+        val song = songTextStore.songWriteMutex.withLock {
+            createSongFile(
+                title = values[ChordProMetadataFields.Field.TITLE].orEmpty(),
+                artist = values[ChordProMetadataFields.Field.ARTIST].orEmpty(),
+            )
+        }
         openEditor(song.fileName, true)
     }
 
@@ -79,7 +83,7 @@ class SongFilesController(
         offeredValues: Map<ChordProMetadataFields.Field, String>,
     ) = messageSink.launchLibraryChange("duplicate a song") {
         val changes = values.filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
-        val copy = duplicateSongFile(fileName = song.fileName, changes = changes)
+        val copy = songTextStore.inTurn(songTextStore.following(song.fileName)) { it?.let { fileName -> duplicateSongFile(fileName = fileName, changes = changes) } }
             ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
         openEditor(copy.fileName, false)
     }
@@ -91,30 +95,38 @@ class SongFilesController(
      * memory: the text read from the file, and the screens that were opened on it. Where a setlist or the
      * transposition could not follow, the rename still stands and the screens still follow it; that is said
      * afterwards (`Message.SongFileRenamedPartly`).
+     *
+     * [SongTextStore.songWriteMutex] is held from before the file moves until all of that names the new one, so that
+     * nothing is written under the old name meanwhile and no other song takes it.
      */
     fun updateSongFileName(song: Song) = messageSink.launchLibraryChange("update a song's file name") {
+        val file = songTextStore.following(song.fileName)
         // Before the file moves, so that the moment the library drops the old name is already covered.
         songTextStore.updateSongsBeingRenamed { it + (song.fileName to song) }
         var renamedTo = song.fileName
         try {
-            val rename = renameSongFile(song) ?: return@launchLibraryChange
-            val fileName = rename.fileName
-            renamedTo = fileName
-            // Only while the screen being rewritten is the one on top, which is what makes sure the context moves off
-            // the old name and the entry is taken out again. Before the screens follow: the metronome reads whether
-            // the click plays for the old name from the back stack, which must still name it, and a tempo or capo set
-            // under the old name is on the new one by the time a screen reads it there.
-            followPlayingRename(song.fileName, fileName)
-            songTextStore.updateSongTexts { texts -> texts[song.fileName]?.let { texts - song.fileName + (fileName to it) } ?: texts }
-            // The library's lookup is built anew on another dispatcher, so it may hold neither name by the time the screens
-            // name the new one, and a screen finding none of its songs closes itself: the song is here until it does.
-            songTextStore.updateSongsBeingRenamed { it + (fileName to song.copy(fileName = fileName, canUpdateFileName = false)) }
-            followScreensRename(song.fileName, fileName)
-            followReportedFileNames { if (it == song.fileName) fileName else it }
-            // Said after the screens have followed the file, which has moved whatever else could not be rewritten.
-            if (!rename.haveReferencesFollowed) messageSink.sendMessage(Message.SongFileRenamedPartly)
+            songTextStore.songWriteMutex.withLock {
+                // Renamed or deleted while this waited, and its name may be another song's by now.
+                if (file() != song.fileName) return@launchLibraryChange
+                val rename = renameSongFile(song) ?: return@launchLibraryChange
+                val fileName = rename.fileName
+                renamedTo = fileName
+                // Only while the screen being rewritten is the one on top, which is what makes sure the context moves off
+                // the old name and the entry is taken out again. Before the screens follow: the metronome reads whether
+                // the click plays for the old name from the back stack, which must still name it, and a tempo or capo set
+                // under the old name is on the new one by the time a screen reads it there.
+                followPlayingRename(song.fileName, fileName)
+                songTextStore.followFileName(from = song.fileName, to = fileName)
+                // The library's lookup is built anew on another dispatcher, so it may hold neither name by the time the screens
+                // name the new one, and a screen finding none of its songs closes itself: the song is here until it does.
+                songTextStore.updateSongsBeingRenamed { it + (fileName to song.copy(fileName = fileName, canUpdateFileName = false)) }
+                followScreensRename(song.fileName, fileName)
+                followReportedFileNames { if (it == song.fileName) fileName else it }
+                // Said after the screens have followed the file, which has moved whatever else could not be rewritten.
+                if (!rename.haveReferencesFollowed) messageSink.sendMessage(Message.SongFileRenamedPartly)
+            }
             // Bounded, since a sync run may delete the new file before the library was ever seen to hold it.
-            val _ = withTimeoutOrNull(LIBRARY_TIMEOUT_MILLIS) { awaitInLibrary(fileName) }
+            val _ = withTimeoutOrNull(LIBRARY_TIMEOUT_MILLIS) { awaitInLibrary(renamedTo) }
         } finally {
             // Cleared once the screens name the new file and the library holds it - and on the paths that never got that
             // far: a rename that found nothing to do, one that threw, and a view model going away mid-rename.

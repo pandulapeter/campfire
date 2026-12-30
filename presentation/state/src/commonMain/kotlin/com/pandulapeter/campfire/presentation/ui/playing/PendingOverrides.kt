@@ -101,6 +101,18 @@ class PendingOverrides<T : Any>(
         renamed.forEach { (place, value) -> launchWrite { writeNow(place, value.value) } }
     }
 
+    /** Writes the overrides of the song file [songFileName] still waiting for their debounce now, for what is about to read them. */
+    suspend fun writeWaiting(songFileName: String) = writeJobs.keys.filter { it.songFileName == songFileName }.forEach { place ->
+        writeJobs.remove(place)?.cancel()
+        pending.value[place]?.let { writeNow(place, it.value) }
+    }
+
+    /** Lets go of the overrides of the song file [songFileName], which is deleted: another song may have its name next. */
+    fun forget(songFileName: String) {
+        writeJobs.keys.filter { it.songFileName == songFileName }.forEach { writeJobs.remove(it)?.cancel() }
+        pending.update { pending -> pending.filterKeys { it.songFileName != songFileName } }
+    }
+
     /**
      * Takes the overrides still waiting for their debounce out of it - their jobs cancelled, which only ever catches one
      * in its delay, since a job leaves its map the moment the delay ends - and returns their writes, for an owner or a

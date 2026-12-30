@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import kotlin.uuid.Uuid
+
 /**
  * This destination as it reads once the song file [from] has been renamed to [to], or this very instance where it does
  * not name that file. The details screen is named after the songs it pages through, so the entry showing this one is
  * rewritten rather than popped: the action can be taken from that screen, and a song that has just been renamed is
- * still the song being read.
+ * still the song being read. An editor stays the editor it was, with whatever is being typed in it.
  */
 internal fun CampfireDestination.followingSongRename(from: String, to: String): CampfireDestination = when {
     this is CampfireDestination.SongDetails && from in songFileNames -> {
@@ -28,10 +30,17 @@ internal fun CampfireDestination.followingSongRename(from: String, to: String): 
         )
     }
 
-    this is CampfireDestination.SongEditor && fileName == from -> copy(fileName = to)
+    this is CampfireDestination.SongEditor && fileName == from -> copy(fileName = to, entryKey = entryKey ?: from)
 
     else -> this
 }
+
+/**
+ * This editor about to be opened, under a key of its own where one of the [openEditors] has its key and another file: one
+ * whose song was called [CampfireDestination.SongEditor.fileName] until it was renamed.
+ */
+internal fun CampfireDestination.SongEditor.keyedApartFrom(openEditors: List<CampfireDestination.SongEditor>) =
+    if (openEditors.any { it.contentKey == contentKey && it.fileName != fileName }) copy(entryKey = Uuid.random().toString()) else this
 
 /**
  * Whether this destination shows the song file [fileName]: the editor open on it, or a details screen paging through

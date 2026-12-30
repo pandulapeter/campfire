@@ -104,6 +104,8 @@ class PlayingOverrides(
         onFailed = { messageSink.sendMessage(Message.OperationFailed) },
     )
 
+    private val debounced = listOf(tempoOverrides, capoOverrides)
+
     /** Every song's capo override, as the song details screen and the lists that name a sounding key read it. */
     val capos = capoOverrides.effective.asState(scope, Capos())
 
@@ -150,11 +152,14 @@ class PlayingOverrides(
      * The result is wrapped around the octave ([wrapTransposition]), so the stepper never runs into an end.
      */
     private fun changeTransposition(songFileName: String, setlistFileName: String?, change: (Int) -> Int) = messageSink.launchLibraryChange("change the transposition") {
-        val place = SongPlace(songFileName = songFileName, setlistFileName = setlistFileName)
+        val file = songFiles.following(songFileName)
         saveMutex.withLock {
-            // A transposition a save holds on screen moves with the step, since the step lands in the store after the save's.
-            holds.change(place, change)
-            if (!writeTransposition(place, change = change)) messageSink.sendMessage(Message.OperationFailed)
+            songFiles.inTurn(file) { fileName ->
+                val place = SongPlace(songFileName = fileName ?: return@inTurn, setlistFileName = setlistFileName)
+                // A transposition a save holds on screen moves with the step, since the step lands in the store after the save's.
+                holds.change(place, change)
+                if (!writeTransposition(place, change = change)) messageSink.sendMessage(Message.OperationFailed)
+            }
         }
     }
 
@@ -232,9 +237,13 @@ class PlayingOverrides(
     /**
      * Writes a tempo or capo override, null removing it: into the setlist the song was opened from, or into the
      * preferences for one opened from the library. Answers whether it was written and is expected to come back from the
-     * store, see [PendingOverrides].
+     * store, see [PendingOverrides]. Nothing is written for a song deleted before its turn came, which is not missed.
      */
-    private suspend fun writeOverride(kind: PlayingOverrideKind, place: SongPlace, value: Int?): Boolean {
+    private suspend fun writeOverride(kind: PlayingOverrideKind, place: SongPlace, value: Int?) = songFiles.inTurn(songFiles.following(place.songFileName)) { fileName ->
+        fileName == null || writeInTurn(kind, place.copy(songFileName = fileName), value)
+    }
+
+    private suspend fun writeInTurn(kind: PlayingOverrideKind, place: SongPlace, value: Int?): Boolean {
         val setlistFileName = place.setlistFileName
         FollowedName.parse(place.songFileName)?.let { name -> return writeFollowed(kind = kind, name = name, place = place) { value } }
         return if (setlistFileName == null) {
@@ -299,10 +308,13 @@ class PlayingOverrides(
      * capos set here are written under the new name ([PendingOverrides.followRename]). A transposition is written as it
      * is stepped, so none waits.
      */
-    fun followSongRename(from: String, to: String) {
-        tempoOverrides.followRename(from, to)
-        capoOverrides.followRename(from, to)
-    }
+    fun followSongRename(from: String, to: String) = debounced.forEach { it.followRename(from, to) }
+
+    /** Returns once whatever was set of the song file [fileName] is written: what still waits to be, and every step before this. */
+    suspend fun writeWaiting(fileName: String) = debounced.forEach { it.writeWaiting(fileName) }.also { saveMutex.withLock { } }
+
+    /** Lets go of the tempos and capos set of the song file [fileName], which is deleted, see [PendingOverrides.forget]. */
+    fun onSongDeleted(fileName: String) = debounced.forEach { it.forget(fileName) }
 
     /**
      * Writes [part] of how a song is played where it is opened into its file ([songSaveOf], `SongAsPlayed.applyTo`, the one
@@ -478,8 +490,7 @@ class PlayingOverrides(
      * holds once the stores and the library have caught up with it, see [SaveHolds.start].
      */
     private fun startSettling(scope: CoroutineScope) {
-        tempoOverrides.start()
-        capoOverrides.start()
+        debounced.forEach { it.start() }
         holds.start(scope = scope, stored = storedTranspositions, songTexts = songFiles.songTexts, songsByFileName = songsByFileName)
     }
 

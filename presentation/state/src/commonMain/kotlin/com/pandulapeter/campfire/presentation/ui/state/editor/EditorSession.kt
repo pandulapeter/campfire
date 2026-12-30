@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.new_song_placeholder_tit
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination.SongEditor.Companion.NEW_SONG_FILE_NAME
+import com.pandulapeter.campfire.presentation.ui.navigation.keyedApartFrom
 import com.pandulapeter.campfire.presentation.ui.navigation.songEditorEntries
 import com.pandulapeter.campfire.presentation.ui.platform.UncaughtErrorWatch
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
@@ -184,9 +185,8 @@ class EditorSession(
         return true
     }
 
-    private fun pushEditor(editor: CampfireDestination.SongEditor) {
-        val entries = songEditorEntries(editor = editor, isSongShownOnTop = isSongShownOnTop(editor.fileName))
-        updateBackStack { addAll(entries) }
+    private fun pushEditor(editor: CampfireDestination.SongEditor) = updateBackStack {
+        addAll(songEditorEntries(editor = editor.keyedApartFrom(openEditors), isSongShownOnTop = isSongShownOnTop(editor.fileName)))
     }
 
     private val openEditors get() = backStack.filterIsInstance<CampfireDestination.SongEditor>()
@@ -231,8 +231,7 @@ class EditorSession(
      */
     internal fun unsavedDraft(): EditorDraft? {
         val draft = _editorDraft.value?.takeIf(::isUnsaved) ?: return reopening.draftToStore(unsaved = null)
-        val start = songWriter.startOf(editorKeyOf(draft.fileName))
-        return reopening.draftToStore(EditorDraft(fileName = draft.fileName, text = fileTextOf(draft.text), startingTextHash = start?.hash))
+        return reopening.draftToStore(EditorDraft(draft.fileName, text = fileTextOf(draft.text), startingTextHash = songWriter.startOf(editorKeyOf(draft.fileName))?.hash))
     }
 
     /**
@@ -382,22 +381,26 @@ class EditorSession(
      * failure is reported from here as [Message.SaveFailed], so that every way of saving says the same thing. [NonCancellable]
      * because the last save of an editing session can be started as the screen is going away, which cancels its scope.
      */
-    private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else try {
-        _isSavingSong.update { true }
+    private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else saving(fileName) {
         val start = songWriter.startOf(editorKeyOf(fileName))
         val fileText = songRenderer.fileTextOf(text, editorNotation, replacedFileText = songTextStore.songTexts.value[fileName])
-        val writtenFileText = withContext(NonCancellable) {
-            images.trackSave {
-                songTextStore.songWriteMutex.withLock {
-                    useCases.saveWithDraftImages(fileText) { kept -> kept.also { songWriter.write(start, SongContent(fileName = fileName, text = it)) } }
-                }
-            }
+        val written = withContext(NonCancellable) {
+            val write: suspend (String) -> SongContent = { name -> useCases.saveWithDraftImages(fileText) { kept -> SongContent(name, kept).also { songWriter.write(start, it) } } }
+            images.trackSave { songTextStore.inTurn(songTextStore.following(fileName)) { name -> name?.let { write(it) } } }
         }
         // A chord typed in a second spelling (a German Bb, a ♭) is written the one way the file holds it, and a picture
         // may take another name, so the field is brought to what was written, or it would never stop being unsaved.
-        editorReturn.onSaved(fileName)
-        bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = fileName, text = text)
-        true
+        written?.let {
+            editorReturn.onSaved(it.fileName)
+            bringEditorTo(writtenText = editorTextOf(it.text), fileName = it.fileName, text = text)
+        }
+        written != null
+    }
+
+    /** Runs [save], which answers whether the song's file now holds the text, saying one that failed. */
+    private suspend fun saving(fileName: String, save: suspend () -> Boolean) = try {
+        _isSavingSong.update { true }
+        save()
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
@@ -419,8 +422,7 @@ class EditorSession(
             messageSink.sendMessage(Message.NewSongUntitled)
             return false
         }
-        return try {
-            _isSavingSong.update { true }
+        return saving(NEW_SONG_FILE_NAME) {
             val (fileName, writtenFileText) = withContext(NonCancellable) {
                 songTextStore.songWriteMutex.withLock {
                     useCases.saveWithDraftImages(fileText) { kept ->
@@ -429,23 +431,18 @@ class EditorSession(
                 }
             }
             bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = NEW_SONG_FILE_NAME, text = text)
-            _editorDraft.update { draft -> if (draft?.fileName == NEW_SONG_FILE_NAME) draft.copy(fileName = fileName) else draft }
+            followSongRename(from = NEW_SONG_FILE_NAME, to = fileName)
             followNewSongCreated(fileName)
             editorKeyOf(fileName)?.let { songWriter.onWritten(it, writtenFileText) }
             // What was typed meanwhile is the file's from here on: a copy still of a new song would be saved as a second one.
             scope.launch { draftStore.store() }
             editorReturn.onSaved(fileName)
             true
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (exception: Exception) {
-            println("Could not save the new song: ${exception.message}")
-            messageSink.sendFailure(exception, Message.SaveFailed)
-            false
-        } finally {
-            _isSavingSong.update { false }
         }
     }
+
+    /** What is typed in the song file [from], a new song with no file included, goes on under the name [to]. */
+    fun followSongRename(from: String, to: String) = _editorDraft.update { draft -> if (draft?.fileName == from) draft.copy(fileName = to) else draft }
 
     /** Puts [writtenText] in the editor of [fileName] in place of the saved [text], unless it was typed over meanwhile. */
     private fun bringEditorTo(writtenText: String, fileName: String, text: String) {

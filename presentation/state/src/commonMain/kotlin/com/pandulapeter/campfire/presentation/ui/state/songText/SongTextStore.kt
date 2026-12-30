@@ -100,9 +100,13 @@ class SongTextStore(
      * Held by every write to a song file, from the read the write is built on until [songTexts] has the result. The
      * header's edits are tapped in quick succession on the same file, and two of them working from the same text would
      * each write back the tag the other took off; two saves from the editor would land in whatever order they finished.
-     * One lock for every file rather than one per file: the writes are rare and short.
+     * One lock for every file rather than one per file: the writes are rare and short. Held by a rename, a deletion, and
+     * the creation of a song too, see [followFileName].
      */
     val songWriteMutex = Mutex()
+
+    /** Every name a song file went by and lost since the start, in order: to the name it has instead, or to null, deleted. */
+    private val nameChanges = MutableStateFlow(emptyList<Pair<String, String?>>())
 
     /** The file names of the songs whose text could not be read. */
     private val _failedSongFileNames = MutableStateFlow(emptySet<String>())
@@ -164,6 +168,23 @@ class SongTextStore(
         }
     }
 
+    override fun following(fileName: String): () -> String? {
+        val known = nameChanges.value.size
+        return { nameChanges.value.drop(known).fold<_, String?>(fileName) { name, (from, to) -> if (name == from) to else name } }
+    }
+
+    /**
+     * Has the text held and every write still waiting ([following]) go on under the name [to] of the song file [from], or go
+     * with it where it is deleted, [to] being null. The caller holds [songWriteMutex] from before the file goes until
+     * everything that names it in memory has followed.
+     */
+    fun followFileName(from: String, to: String?) {
+        nameChanges.update { it + (from to to) }
+        _songTexts.update { texts -> texts[from]?.let { text -> if (to == null) texts - from else texts - from + (to to text) } ?: texts }
+    }
+
+    override suspend fun <T> inTurn(file: () -> String?, block: suspend (fileName: String?) -> T) = songWriteMutex.withLock { block(file()) }
+
     /**
      * Applies [edit] to the text of a song and writes the result, but only over the text the edit was built on: a
      * file that changed underneath it (a sync run that has not reached [songTexts] yet) is read again and the edit
@@ -173,7 +194,9 @@ class SongTextStore(
      * @return False where there is no such file, for the caller to say if what was to be written is a loss.
      */
     suspend fun editSongText(fileName: String, edit: (String) -> String): Boolean {
+        val file = following(fileName)
         songWriteMutex.withLock {
+            val fileName = file() ?: return false
             repeat(SONG_EDIT_ATTEMPTS) { attempt ->
                 // Read inside the lock, so that an edit tapped right after another one starts from what that one wrote.
                 // The first attempt may use the text on screen; a retry has to go back to the file.
@@ -331,7 +354,9 @@ class SongTextStore(
             is PictureFit.NotUsable -> return messageSink.sendMessage(fit.message)
             is PictureFit.Usable -> fit
         }
+        val file = following(fileName)
         songWriteMutex.withLock {
+            val fileName = file() ?: return@withLock
             repeat(SONG_EDIT_ATTEMPTS) { attempt ->
                 val text = songTexts.value[fileName]?.takeIf { attempt == 0 } ?: getSongContent(fileName)?.text ?: return@withLock
                 if (missingName !in ChordProImages.referencedSources(text)) {
@@ -359,11 +384,13 @@ class SongTextStore(
      * first), given the text the write is built on, holding [songWriteMutex] as [editSongText] does: a file changed
      * meanwhile is read again and tried once more. Answers whether the file now holds them.
      */
-    suspend fun writeAttachments(fileName: String, save: suspend (expectedText: String) -> SaveSongAttachmentsResult): Boolean {
+    suspend fun writeAttachments(fileName: String, save: suspend (fileName: String, expectedText: String) -> SaveSongAttachmentsResult): Boolean {
+        val file = following(fileName)
         songWriteMutex.withLock {
+            val fileName = file() ?: return false
             repeat(SONG_EDIT_ATTEMPTS) { attempt ->
                 val text = songTexts.value[fileName]?.takeIf { attempt == 0 } ?: getSongContent(fileName)?.text ?: return false
-                val result = save(text)
+                val result = save(fileName, text)
                 if (result is SaveSongAttachmentsResult.Saved) {
                     _songTexts.update { it + (fileName to result.text) }
                     return true

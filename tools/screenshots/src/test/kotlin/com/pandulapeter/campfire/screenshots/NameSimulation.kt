@@ -63,7 +63,6 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
 
     private var arePlaysWaiting = false
     private var isCreating = false
-    private var deleting: Job? = null
 
     /** By their keys, every editor of the back stack: a song imported over one may be opened in another. */
     private val editors = mutableMapOf<String, EditorScreen>()
@@ -127,6 +126,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             is CampfireDestination.SongEditor -> {
                 val screen = editors.getOrPut(destination.contentKey) { EditorScreen(app, scope, destination.contentKey) }
                 screen.draw(destination, isGone = model.isGone(destination.fileName))
+                destination.entryKey?.let { if (it != destination.fileName) model.onRenameSeen(from = it, to = destination.fileName) }
                 // What was typed is what the file has come to say, by an edit of it that was still on its way.
                 if (unsaved != null && unsaved == model.songOf(destination.fileName)?.text && unsaved == screen.text?.let(SongText::of) && !viewModel.editorSession.hasUnsavedEditorText()) unsaved = null
                 if (unsaved == null && !isCreating && screen.field != null && model.isGone(destination.fileName)) {
@@ -247,21 +247,18 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     /** The editor on top with its text in the field, opened on a song where none is. */
     private fun openEditor(pick: Int): EditorScreen? {
         if (top !is CampfireDestination.SongEditor) {
-            openSong(pick) ?: return null
-            awaitDeletion()
-            // A rename ending under an open editor makes another editor of it, without what was typed.
-            awaitDrawn("the song has its new name") { viewModel.songTextStore.songsBeingRenamed.value.isEmpty() }
-            val name = navigator.currentSongFileName(top as? CampfireDestination.SongDetails ?: return null) ?: return null
-            // What is typed is known by the name of its song, which the model reads back only once all has settled.
+            // A song just renamed is edited from its own screen, before the rename has ended.
+            val renamed = (top as? CampfireDestination.SongDetails)?.takeIf { it.importPreview == null }?.let(navigator::currentSongFileName)?.takeIf(model::isBeingRenamed)
+            if (renamed == null) openSong(pick) ?: return null
+            val name = renamed ?: navigator.currentSongFileName(top as? CampfireDestination.SongDetails ?: return null) ?: return null
+            // What is typed is known by the name of its song, which the model otherwise reads back only once all has settled.
             if (model.isGone(name)) return null
+            if (renamed != null) countOf(EDITED_IN_RENAME)
             viewModel.editorSession.openEditor(name)
         }
         awaitDrawn("the editor shows its song") { editor?.field != null || top !is CampfireDestination.SongEditor }
         return editor?.takeIf { it.field != null }
     }
-
-    /** A deletion ending under an editor that has taken the name it freed closes that editor, for which nobody is quick enough. */
-    private fun awaitDeletion() = awaitDrawn("the song is deleted") { deleting?.isActive != true }
 
     private fun typeInto(editor: EditorScreen, text: SongText) {
         noteUnsaved(text, over = SongText.of(checkNotNull(editor.text)), isTyped = true)
@@ -275,7 +272,6 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.CREATE -> {
                 walkToLists(pick)
                 val title = TITLES[pick % TITLES.size]
-                awaitDeletion()
                 isCreating = true
                 viewModel.songFilesController.createSong(mapOf(ChordProMetadataFields.Field.TITLE to title))
                 awaitDrawn("the new song's editor is open") { editor?.field != null }
@@ -332,17 +328,12 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.RENAME_FILE -> {
                 val song = openSong(pick) ?: return false
                 val listed = listedSong(song)?.takeIf { it.canUpdateFileName && it.title == song.text.title && song.text.version != null } ?: return false
-                awaitPlaysWritten()
                 viewModel.songFilesController.updateSongFileName(listed)
                 model.rename(song)
             }
             NameAction.DELETE -> {
                 val song = openSong(pick) ?: return false
-                // What is still being written to the file lands on whatever has its name next, or puts it back, for which
-                // nobody is quick enough.
-                awaitDrawn("the song is written") { !isAnythingUnderWay() }
-                awaitPlaysWritten()
-                deleting = viewModel.songDeletionController.deleteSong(checkNotNull(song.fileName), song.text.title)
+                viewModel.songDeletionController.deleteSong(checkNotNull(song.fileName), song.text.title)
                 model.delete(song)
             }
             NameAction.RESTORE -> {
@@ -372,9 +363,13 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 awaitPlaysWritten()
                 viewModel.setlistDeletionController.deleteSetlist(checkNotNull(setlist.fileName), setlist.description)
                 model.deleteSetlist(setlist)
+                // A song deleted in the same moment remembers its place in it, which a new setlist of that name is given back.
+                awaitDrawn("the setlist is deleted") { !isAnythingUnderWay() }
             }
             NameAction.RESTORE_SETLIST -> {
                 val setlist = model.deletedSetlists.ifEmpty { return false }.let { it[pick % it.size] }
+                // A song of it still being deleted remembers its place in it or not, by which is quicker.
+                awaitDrawn("the library is written") { !isAnythingUnderWay() }
                 viewModel.recentlyDeletedController.restore(viewModel.recentlyDeletedController.items.value.entries.firstOrNull { it is RecentlyDeleted.Setlist && it.setlist.description == setlist.description } ?: return false)
                 model.restoreSetlist(setlist)
             }
@@ -448,8 +443,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     }
 
     /**
-     * A tempo or a capo is written half a second after it was set: what is deleted or put in a setlist sooner goes as it was,
-     * and one written in the middle of a rename stays under the old name, neither of which has to be decided here.
+     * A tempo or a capo is written half a second after it was set: a song put in a setlist sooner goes in as it played before,
+     * and a setlist deleted sooner is kept without it, neither of which has to be decided here.
      */
     private fun awaitPlaysWritten() {
         if (!arePlaysWaiting) return
@@ -580,10 +575,11 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     companion object {
         const val COMPARED = "compared"
         const val OTHER_VERSION_KEPT = "other version kept"
+        const val EDITED_IN_RENAME = "edited in a rename"
         const val PLAYED_IN_SETLIST = "played in a setlist"
         const val REPLACED = "replaced"
         const val NUMBERED_OR_NEW = "numbered or new"
-        val OUTCOMES = listOf(COMPARED, OTHER_VERSION_KEPT, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW)
+        val OUTCOMES = listOf(COMPARED, OTHER_VERSION_KEPT, EDITED_IN_RENAME, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW)
 
         private const val DEBOUNCES_MILLIS = 700L
         private const val PLAYED_IN_SETLIST_ONE_IN = 3

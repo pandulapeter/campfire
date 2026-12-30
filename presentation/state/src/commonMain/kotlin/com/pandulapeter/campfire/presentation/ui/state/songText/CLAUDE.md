@@ -29,3 +29,7 @@
 - **Every write to a song file holds `songWriteMutex`** from the read it is built on until `songTexts` has the result,
   and (but the editor's Save, which keeps the other version instead, `EditorSongWriter`) passes `expectedText`: a file changed before the view model heard of it is re-read and the edit applied to it.
   `writeAttachments` (`SongAttachmentEditing.save`) is one of them.
+- **A rename, a deletion, and a created song take their turn in `songWriteMutex` too**, a rename and a deletion until
+  everything in memory names the new file or none (`followFileName`), so that no other song takes a name still held.
+  Whatever writes by a song's name (an edit, a Save, a capo set) takes `following` before it waits and asks it once it has
+  its turn, never writing under the name it was pressed with. An import does not wait: it only takes names no file has.

@@ -598,7 +598,7 @@ class NavigatorTest {
         val navigator = navigator(backgroundScope)
         navigator.updateBackStack { add(CampfireDestination.SongEditor(fileName = "b.cho")) }
         navigator.followSongRename(from = "b.cho", to = "c.cho")
-        assertEquals(CampfireDestination.SongEditor(fileName = "c.cho"), navigator.backStack.last())
+        assertEquals(CampfireDestination.SongEditor(fileName = "c.cho", entryKey = "b.cho"), navigator.backStack.last())
     }
 
     @Test

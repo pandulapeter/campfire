@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.state.songText.FakeSongFiles
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -56,6 +57,7 @@ class SongDeletionControllerTest {
         return SongDeletionController(
             messageSink = messageSink,
             songTextStore = songTextStore,
+            writeWaitingOverrides = { calls += "write overrides" },
             closeScreensShowing = { calls += "close" },
             unsavedTextsOf = { listOf(EditorDraft(fileName = it, text = typed)) },
             takeBackUnsavedTexts = { texts -> calls += "take back ${texts.map { it.text }}" },
@@ -87,7 +89,7 @@ class SongDeletionControllerTest {
         songTextStore.updateSongTexts { mapOf("gone.cho" to "{title: Gone}") }
         controller.deleteSong("gone.cho", "Gone")
         runCurrent()
-        assertEquals(listOf("close", "reported"), calls)
+        assertEquals(listOf("write overrides", "close", "reported"), calls)
         assertTrue("gone.cho" !in songTextStore.songTexts.value)
 
         val message = assertIs<Message.SongDeleted>(messages().single())
@@ -97,6 +99,24 @@ class SongDeletionControllerTest {
         runCurrent()
         assertEquals(listOf("take back [Typed since]", "restore gone.cho"), calls.takeLast(2))
         assertEquals(1, messages().size)
+    }
+
+    @Test
+    fun `a deletion waits for the write under way and leaves the ones after it nothing to write`() = runTest {
+        val controller = controller()
+        songTextStore.songWriteMutex.lock()
+        controller.deleteSong("gone.cho", "Gone")
+        var names: List<String?> = emptyList()
+        val file = songTextStore.following("gone.cho")
+        backgroundScope.launch { songTextStore.inTurn(file) { names = names + it } }
+        runCurrent()
+        assertEquals(listOf("write overrides"), calls)
+        songTextStore.songWriteMutex.unlock()
+        runCurrent()
+        assertTrue("close" in calls)
+        assertEquals(listOf(null), names)
+        // Another song has the name by then.
+        assertEquals("gone.cho", songTextStore.following("gone.cho")())
     }
 
     @Test

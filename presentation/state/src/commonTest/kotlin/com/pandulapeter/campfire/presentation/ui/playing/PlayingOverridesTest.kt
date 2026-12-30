@@ -50,11 +50,22 @@ class PlayingOverridesTest {
     private var fileFailure: Exception? = null
     private var fileGate: CompletableDeferred<Unit>? = null
 
+    /** What the song's file is called by the time a write has its turn, and what holds that up. */
+    private var songFileName: String? = SONG
+    private var turnGate: CompletableDeferred<Unit>? = null
+
     /** The song files, written as `SongTextStore.replaceSongText` writes them. */
     private val files = object : SongFileTexts {
         override val songTexts = texts
 
         override suspend fun readSongText(fileName: String) = texts.value[fileName]
+
+        override fun following(fileName: String) = { if (fileName == SONG) songFileName else fileName }
+
+        override suspend fun <T> inTurn(file: () -> String?, block: suspend (fileName: String?) -> T): T {
+            turnGate?.await()
+            return block(file())
+        }
 
         override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean {
             // Waiting for the library's lock, then failing to write, as a full disk or a locked file does.
@@ -68,6 +79,42 @@ class PlayingOverridesTest {
     }
     private lateinit var sink: MessageSink
     private lateinit var sinkJob: Job
+
+    @Test
+    fun `what is set just before a rename is kept under the new name alone and before a deletion under none`() = runTest {
+        listOf("renamed.cho", null).forEach { newName ->
+            preferences.value = testPreferences()
+            songFileName = SONG
+            val gate = CompletableDeferred<Unit>().also { turnGate = it }
+            val overrides = overrides()
+            overrides.setTempo(SONG, null, 90)
+            // The first write is under way as the file goes, the second still waits for its half second.
+            advanceTimeBy(1_000)
+            overrides.stepTransposition(SONG, null, 2)
+            overrides.stepCapo(SONG, null, 3)
+            runCurrent()
+            songFileName = newName
+            if (newName == null) overrides.onSongDeleted(SONG) else overrides.followSongRename(SONG, newName)
+            gate.complete(Unit)
+            runCurrent()
+            // Another song has the name by the time what was still waiting would be written.
+            songFileName = SONG
+            advanceTimeBy(1_000)
+            val stored = preferences.value.run { listOf(tempos, capos, transpositions) }
+            assertEquals(if (newName == null) listOf(emptyMap(), emptyMap(), emptyMap()) else listOf(mapOf(newName to 90), mapOf(newName to 3), mapOf(newName to 2)), stored)
+        }
+    }
+
+    @Test
+    fun `what is waiting to be written of a song about to be deleted is written first`() = runTest {
+        val overrides = overrides()
+        overrides.setTempo(SONG, null, 90)
+        repeat(2) { overrides.stepTransposition(SONG, null, 1) }
+        runCurrent()
+        overrides.writeWaiting(SONG)
+        assertEquals(mapOf(SONG to 90), preferences.value.tempos)
+        assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
+    }
 
     @Test
     fun `a library transposition stepped back to zero leaves nothing behind in the preferences`() = runTest {

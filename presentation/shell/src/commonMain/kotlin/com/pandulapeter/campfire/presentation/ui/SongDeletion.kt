@@ -18,7 +18,14 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionUseCase
 internal fun CampfireViewModel.songDeletionController(useCases: SongDeletionUseCases) = SongDeletionController(
     messageSink = messageSink,
     songTextStore = songTextStore,
-    closeScreensShowing = { editorSession.clearEditorDraft(it); editorSession.reopening.onSongDeleted(it); editorSession.drawing.onDeleted(it); navigator.closeScreensShowing(it) },
+    writeWaitingOverrides = overrides::writeWaiting,
+    closeScreensShowing = { fileName ->
+        editorSession.clearEditorDraft(fileName)
+        editorSession.reopening.onSongDeleted(fileName)
+        editorSession.drawing.onDeleted(fileName)
+        overrides.onSongDeleted(fileName)
+        navigator.closeScreensShowing(fileName)
+    },
     unsavedTextsOf = editorSession::unsavedTextsOf,
     takeBackUnsavedTexts = editorSession.reopening::takeBack,
     followReportedFileNames = importReportState::followReportedFileNames,

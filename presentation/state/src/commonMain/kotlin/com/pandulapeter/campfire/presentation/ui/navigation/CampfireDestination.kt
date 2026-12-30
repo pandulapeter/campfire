@@ -165,8 +165,9 @@ sealed interface CampfireDestination : NavKey {
      *   until its first Save.
      * @param shouldStartInsideFirstSection Where the caret goes: a song that has just been created opens inside the
      *   empty verse its template ends with, an existing one at the top of its text.
-     * @param entryKey What the entry is to Navigation 3 in place of [fileName], given to the new song's editor: its
-     *   first Save rewrites [fileName] in place, and an entry keyed on it would be a new editor sliding in over itself.
+     * @param entryKey What the entry is to Navigation 3 in place of [fileName], given to the new song's editor, and to any
+     *   other whose file is renamed under it (its old name): each has [fileName] rewritten in place, and an entry keyed on
+     *   it would be a new editor sliding in over itself, without what was typed.
      * @param startsOnBacking Whether the editor opens on its Visual pane: the retired address of that name.
      * @param addsBacking Whether the editor opens on its Visual pane adding backing to every section, once, as the Tempo
      *   sheet's offer of a backing asks; never part of the address.

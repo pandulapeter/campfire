@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -57,10 +59,7 @@ class SongFilesControllerTest {
             followReportedFileNames = { calls += "reported" },
             getSongContent = files,
             createSongFile = object : CreateSongUseCase {
-                override suspend fun invoke(
-                    title: String,
-                    artist: String,
-                ) = error("Not used.")
+                override suspend fun invoke(title: String, artist: String) = song("old.cho").also { calls += "created" }
             },
             duplicateSongFile = object : DuplicateSongUseCase {
                 override suspend fun invoke(fileName: String, changes: Map<ChordProMetadataFields.Field, String>) = error("Not used.")
@@ -85,6 +84,43 @@ class SongFilesControllerTest {
         assertEquals(listOf("metronome", "screens", "reported"), calls)
         assertEquals(setOf("new.cho"), songTextKeysWhenScreensFollowed)
         assertTrue(songTextStore.songsBeingRenamed.value.isEmpty())
+    }
+
+    @Test
+    fun `nothing written or created during a rename lands on the old name`() = runTest {
+        val controller = controller()
+        val gate = CompletableDeferred<Unit>()
+        rename = {
+            gate.await()
+            SongFileRename(fileName = "new.cho", haveReferencesFollowed = true)
+        }
+        controller.updateSongFileName(song("old.cho"))
+        controller.createSong(emptyMap())
+        val file = songTextStore.following("old.cho")
+        backgroundScope.launch { songTextStore.inTurn(file) { calls += "written to $it" } }
+        runCurrent()
+        assertEquals(emptyList(), calls)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("metronome", "screens", "reported", "created", "written to new.cho"), calls)
+    }
+
+    @Test
+    fun `a rename asked for as the song is being deleted leaves whatever has its name next alone`() = runTest {
+        val controller = controller()
+        var renames = 0
+        rename = {
+            renames++
+            null
+        }
+        songTextStore.songWriteMutex.lock()
+        controller.updateSongFileName(song("old.cho"))
+        runCurrent()
+        songTextStore.followFileName(from = "old.cho", to = null)
+        songTextStore.songWriteMutex.unlock()
+        runCurrent()
+        assertEquals(0, renames)
+        assertEquals(emptyMap(), songTextStore.songsBeingRenamed.value)
     }
 
     @Test
