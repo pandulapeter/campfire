@@ -255,7 +255,9 @@ internal class ScriptedTuner : Tuner {
         state.value = TunerState()
     }
 
-    override fun playTone(note: Int, referencePitch: Int) = Unit
+    override fun toggleTone(note: Int, referencePitch: Int) = Unit
+
+    override fun retuneTone(referencePitch: Int) = Unit
 
     override fun stopTone() = Unit
 

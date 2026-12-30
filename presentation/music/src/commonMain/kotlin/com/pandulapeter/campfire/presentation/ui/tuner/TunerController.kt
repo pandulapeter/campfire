@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import com.pandulapeter.campfire.tuner.api.model.StringCourses
 import com.pandulapeter.campfire.tuner.api.model.TunerConfig
-import com.pandulapeter.campfire.tuner.api.model.TunerListening
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -110,9 +109,7 @@ class TunerController(
     fun consumeOpenedByTap() = isOpenedByTap.also { isOpenedByTap = false }
 
     /** Plays [note], or stops it where it is the one sounding. */
-    fun toggleTunerTone(note: Int) {
-        if (tuner.state.value.tone == note) tuner.stopTone() else tuner.playTone(note, tunerSettings.value.referencePitch)
-    }
+    fun toggleTunerTone(note: Int) = tuner.toggleTone(note, tunerSettings.value.referencePitch)
 
     fun stopTuner() {
         tuner.stopListening()
@@ -129,7 +126,8 @@ class TunerController(
     /**
      * Follows the settings and the instrument with what is listening and sounding: a listening tuner reads against the new
      * strings and pitch from its next window, a tone of strings that are no longer chosen ends, and one still chosen moves
-     * to the new reference pitch.
+     * to the new reference pitch. What is listening or sounding is the engine's to say: its state read here may not show the
+     * last calls yet.
      */
     private fun startFollowingSettings() = scope.launch {
         var previous: TunerConfig? = null
@@ -137,13 +135,12 @@ class TunerController(
             val last = previous
             previous = config
             if (last == null || last == config) return@collect
-            if (tuner.state.value.listening !is TunerListening.Stopped) tuner.update(config)
+            tuner.update(config)
             // The strings ticked off belong to the instrument they were tuned for.
             if (last.strings != config.strings) _tunedNotes.value = emptySet()
-            val tone = tuner.state.value.tone ?: return@collect
             when {
                 last.strings != config.strings -> tuner.stopTone()
-                last.referencePitch != config.referencePitch -> tuner.playTone(tone, config.referencePitch)
+                last.referencePitch != config.referencePitch -> tuner.retuneTone(config.referencePitch)
             }
         }
     }

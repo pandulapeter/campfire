@@ -207,13 +207,13 @@ class TunerEngineTest {
         engine.listen(chromatic)
         advanceTimeBy(1_000)
         assertNotNull(engine.hearing().reading)
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         advanceTimeBy(200)
         assertEquals(69, engine.state.value.tone)
         assertNull(engine.hearing().reading)
         engine.stopTone()
         output.isPlayable = false
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         runCurrent()
         assertNull(engine.state.value.tone)
     }
@@ -221,7 +221,7 @@ class TunerEngineTest {
     @Test
     fun `a lost tone is no longer shown`() = runTest {
         val engine = engine()
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         runCurrent()
         assertEquals(69, engine.state.value.tone)
         assertNotNull(output.onLost).invoke()
@@ -234,13 +234,47 @@ class TunerEngineTest {
     fun `a refused tone is never shown`() = runTest {
         val engine = engine()
         output.isPlayable = false
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         runCurrent()
         assertNull(engine.state.value.tone)
         output.isPlayable = true
-        engine.playTone(note = 64, referencePitch = 440)
+        engine.toggleTone(note = 64, referencePitch = 440)
         runCurrent()
         assertEquals(64, engine.state.value.tone)
+    }
+
+    @Test
+    fun `presses made before the first one’s tone sounds are a start and a stop by turns`() = runTest {
+        val engine = engine()
+        engine.toggleTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
+        runCurrent()
+        assertNull(engine.state.value.tone)
+        assertEquals(1, output.playCount)
+        assertEquals(1, output.stopCount)
+        repeat(3) { engine.toggleTone(note = 69, referencePitch = 440) }
+        runCurrent()
+        assertEquals(69, engine.state.value.tone)
+        engine.toggleTone(note = 64, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
+        runCurrent()
+        assertEquals(69, engine.state.value.tone)
+    }
+
+    @Test
+    fun `a new reference pitch replays the tone sounding and never one just stopped`() = runTest {
+        val engine = engine()
+        engine.retuneTone(referencePitch = 442)
+        engine.toggleTone(note = 69, referencePitch = 440)
+        engine.retuneTone(referencePitch = 442)
+        runCurrent()
+        assertEquals(69, engine.state.value.tone)
+        assertEquals(2, output.playCount)
+        engine.stopTone()
+        engine.retuneTone(referencePitch = 443)
+        runCurrent()
+        assertNull(engine.state.value.tone)
+        assertEquals(2, output.playCount)
     }
 
     @Test
@@ -292,7 +326,7 @@ class TunerEngineTest {
         val states = recordedStates(engine)
         input.signal = sine(440f)
         engine.listen(chromatic)
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         advanceTimeBy(1_000)
         engine.stopTone()
         val stoppedAt = states.size
@@ -308,7 +342,7 @@ class TunerEngineTest {
         val engine = engine()
         input.signal = sine(440f)
         engine.listen(chromatic)
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         advanceTimeBy(1_000)
         engine.stopTone()
         advanceTimeBy(100)
@@ -325,10 +359,10 @@ class TunerEngineTest {
         val states = recordedStates(engine)
         input.signal = sine(440f)
         engine.listen(chromatic)
-        engine.playTone(note = 69, referencePitch = 440)
+        engine.toggleTone(note = 69, referencePitch = 440)
         advanceTimeBy(1_000)
         output.isPlayable = false
-        engine.playTone(note = 64, referencePitch = 440)
+        engine.toggleTone(note = 64, referencePitch = 440)
         runCurrent()
         assertNull(engine.state.value.tone)
         val endedAt = states.size

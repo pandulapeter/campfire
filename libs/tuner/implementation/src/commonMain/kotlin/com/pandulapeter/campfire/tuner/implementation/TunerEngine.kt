@@ -101,15 +101,11 @@ internal class TunerEngine(
         setListening(TunerListening.Stopped())
     }
 
-    override fun playTone(note: Int, referencePitch: Int) = onEngine {
-        val toneId = ++toneSession
-        val frequency = Pitch.frequencyOf(note, referencePitch)
-        val isPlaying = output.play(
-            render = { sampleRate -> ToneSynthesizer.loopOf(frequency, sampleRate) },
-            onLost = { onEngine { if (toneId == toneSession) stopToneNow() } },
-        )
-        setTone(note.takeIf { isPlaying })
+    override fun toggleTone(note: Int, referencePitch: Int) = onEngine {
+        if (_state.value.tone == note) stopToneNow() else playToneNow(note, referencePitch)
     }
+
+    override fun retuneTone(referencePitch: Int) = onEngine { _state.value.tone?.let { playToneNow(it, referencePitch) } }
 
     override fun stopTone() = onEngine { stopToneNow() }
 
@@ -188,6 +184,16 @@ internal class TunerEngine(
             gestureIssue = issue
             (_state.value.listening as? TunerListening.Hearing)?.let { setListening(it.copy(issue = issue)) }
         }
+    }
+
+    private fun playToneNow(note: Int, referencePitch: Int) {
+        val toneId = ++toneSession
+        val frequency = Pitch.frequencyOf(note, referencePitch)
+        val isPlaying = output.play(
+            render = { sampleRate -> ToneSynthesizer.loopOf(frequency, sampleRate) },
+            onLost = { onEngine { if (toneId == toneSession) stopToneNow() } },
+        )
+        setTone(note.takeIf { isPlaying })
     }
 
     private fun stopToneNow() {

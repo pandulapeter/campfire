@@ -43,10 +43,15 @@ public interface Tuner {
     public fun stopListening()
 
     /**
-     * Plays [note] (a MIDI note number) at [referencePitch] until [stopTone], replacing a tone that already sounds. A tone
-     * the platform will not play is never shown as [TunerState.tone].
+     * Plays [note] (a MIDI note number) at [referencePitch] until [stopTone], replacing another tone that sounds, or stops it
+     * where it is the one sounding. That is judged by what every call made before has left, not by [state], which shows it
+     * only a moment later: two calls in a row are a start and a stop, however soon the second one comes. A tone the platform
+     * will not play is never shown as [TunerState.tone], and the next call plays it.
      */
-    public fun playTone(note: Int, referencePitch: Int)
+    public fun toggleTone(note: Int, referencePitch: Int)
+
+    /** Moves the tone sounding, by what the calls made before have left as in [toggleTone], to [referencePitch]; starts none. */
+    public fun retuneTone(referencePitch: Int)
 
     public fun stopTone()
 
