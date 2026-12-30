@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import com.pandulapeter.campfire.chordpro.text.Graphemes
+import com.pandulapeter.campfire.chordpro.text.asSingleLine
 import com.pandulapeter.campfire.presentation.ui.components.appBar.SearchableTopAppBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -133,7 +134,7 @@ private fun SearchFieldContent(
         modifier = Modifier.fillMaxSize().focusRequester(focusRequester),
         value = shownValue,
         onValueChange = {
-            val text = Graphemes.take(it.text.replace("\n", ""), MAX_SEARCH_QUERY_LENGTH)
+            val text = Graphemes.take(it.text.asSingleLine(), MAX_SEARCH_QUERY_LENGTH)
             fieldValue = if (text == it.text) it else TextFieldValue(text, TextRange(text.length))
             onQueryChange(text)
         },

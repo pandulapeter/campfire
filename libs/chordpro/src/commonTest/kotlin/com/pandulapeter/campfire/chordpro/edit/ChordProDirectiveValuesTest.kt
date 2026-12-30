@@ -21,7 +21,8 @@ class ChordProDirectiveValuesTest {
     private val untidy = "  Live at\t{the}  Hall \n"
 
     @Test
-    fun `a typed value loses its braces and line breaks and keeps everything else`() {
+    fun `a typed value loses its braces and its lines are put a space apart`() {
+        assertEquals("line one line two", ChordProDirectiveValues.typed("line one\nline two"))
         assertEquals("Live\tat the Hall  x", ChordProDirectiveValues.typed("Live\tat {the}\r\n Hall  x"))
     }
 

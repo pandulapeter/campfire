@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.asSingleLine
+import com.pandulapeter.campfire.chordpro.text.asSingleLine
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.followSheetGrowth
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.reachingDialogEdges
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester

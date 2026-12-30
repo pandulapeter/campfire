@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
 import com.pandulapeter.campfire.chordpro.text.Graphemes
+import com.pandulapeter.campfire.chordpro.text.asSingleLine
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
@@ -152,7 +153,7 @@ fun SetlistDetailsDialog(
                     },
                     value = setlistTitle,
                     onValueChange = { newValue ->
-                        val text = Graphemes.take(newValue.text.replace("\n", ""), MAX_TITLE_LENGTH)
+                        val text = Graphemes.take(newValue.text.asSingleLine(), MAX_TITLE_LENGTH)
                         // Rebuilt only where the text had to be cut, or every keystroke would throw away the
                         // selection the field is reporting - which is the caret itself, and the run of text a drag
                         // is picking out.

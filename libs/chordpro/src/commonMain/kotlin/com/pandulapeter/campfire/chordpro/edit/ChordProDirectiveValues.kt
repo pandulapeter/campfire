@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.text.asSingleLine
+
 /**
  * What a directive's value may hold, decided here once for every writer of one and every form that edits one, so that
  * what a form compares a draft by is what the file will hold.
@@ -16,11 +18,11 @@ package com.pandulapeter.campfire.chordpro.edit
 public object ChordProDirectiveValues {
 
     /**
-     * [value] as it may be typed into one directive: without braces, which would end it early or open another one, or
-     * line breaks, which would leave the rest of the value in the song as lyrics. `ChordProMetadataFields.set` does not
-     * apply it (it only turns line breaks into spaces), so a caller writing a typed value runs it first.
+     * [value] as it may be typed into one directive: without braces, which would end it early or open another one, and
+     * on one line ([asSingleLine]), as a line break would leave the rest of the value in the song as lyrics.
+     * `ChordProMetadataFields.set` does not take the braces out, so a caller writing a typed value runs it first.
      */
-    public fun typed(value: String): String = value.filterNot { it == '{' || it == '}' || it == '\n' || it == '\r' }
+    public fun typed(value: String): String = value.filterNot { it == '{' || it == '}' }.asSingleLine()
 
     /**
      * A link's or an attachment's name as its `{meta: …}` line holds it: no braces, every run of whitespace
