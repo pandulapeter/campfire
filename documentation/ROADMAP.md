@@ -76,6 +76,13 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 - **Submitted, no target** ([CMP-11364]): on a Mac, Ctrl+K in a text field with the caret after trailing spaces closes the
   app (`IllegalArgumentException`, "Expected lengthBeforeCursor and lengthAfterCursor to be non-negative"). Only a field
   that holds its text as a value does it, one with a `TextFieldState` does not.
+- **Submitted, no target** ([CMP-11366]): on the desktop, Japanese, Chinese, and Korean input stops working in a text
+  field once a sheet or dialog with a text field closes over it (Find in the editor, New song over the songs search).
+- **Submitted, no target** ([CMP-11367]): with VoiceOver on iOS, one swipe up or down on a slider without steps jumps to
+  the end of its range (tempo, scrolling speed). Read in Compose's source, not run.
+- **Submitted, asked for in 1.13.x** ([CMP-11368]): each visit to the editor's Text pane keeps a whole closed song page
+  in memory until the song is left (57 MB of a 2,800-line song on the desktop, up to 190 MB on iOS). Fixed in androidx
+  1.14.0-alpha03; once a JetBrains release has it, repeat ten visits on iOS.
 - **Submitted, no target** ([Google 601553069]): a composable that returns early from what an inline call is made on
   crashes (`Start/end imbalance`) where that call's lambda is composable, as in
   `ifEmpty { return }.map { stringResource(it.label) }`. The one entry here that is worked around, on the owner's word: it
@@ -104,5 +111,8 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 [CMP-11358]: https://youtrack.jetbrains.com/issue/CMP-11358
 [CMP-11359]: https://youtrack.jetbrains.com/issue/CMP-11359
 [CMP-11364]: https://youtrack.jetbrains.com/issue/CMP-11364
+[CMP-11366]: https://youtrack.jetbrains.com/issue/CMP-11366
+[CMP-11367]: https://youtrack.jetbrains.com/issue/CMP-11367
+[CMP-11368]: https://youtrack.jetbrains.com/issue/CMP-11368
 [Google 600040408]: https://issuetracker.google.com/issues/600040408
 [Google 601553069]: https://issuetracker.google.com/issues/601553069
