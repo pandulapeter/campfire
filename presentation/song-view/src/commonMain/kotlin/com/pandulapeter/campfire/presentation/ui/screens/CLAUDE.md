@@ -62,8 +62,9 @@ What every screen shares; each destination's package has its own notes.
   be off:
   - **Until the library has arrived whole**: the first read's batches would animate as rearranging while the app opens.
     `rememberHasLoadedLibrary` draws the line as an effect, not `!isLoading`, since the last batch lands in the
-    composition where it turns false. Until then the song list holds position by index, not key, or a later batch
-    inserting above would open the app already scrolled.
+    composition where it turns false. Until then `ScrollToTopWhenChanged` holds both lists where they opened, by index,
+    not key: a later batch inserting above would open the app already scrolled, and a list still short of the position
+    it came back to from Recents would be cut back from it.
   - **While the list is being scrolled** (by its spec, so a running placement isn't cut short): at the ends a lazy list
     offsets item animations by the requested scroll, not the actual one, flinging a row in from off screen. Except
     setlist rearranging (`isRearranging`), whose auto-scroll moves contents under the finger.

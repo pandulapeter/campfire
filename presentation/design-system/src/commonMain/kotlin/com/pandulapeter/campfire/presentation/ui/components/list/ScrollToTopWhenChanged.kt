@@ -17,10 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.filter
+import androidx.compose.runtime.snapshots.Snapshot
+import kotlinx.coroutines.flow.dropWhile
 
 /**
  * Scrolls a list back to the top whenever [topKey] changes - which is where its search and its sorting go - and keeps
@@ -40,6 +42,13 @@ import kotlinx.coroutines.flow.filter
  * The keys last seen are saved, so that coming back from another screen keeps the restored position rather than jumping
  * to the top.
  *
+ * While the list [isLoading], the position it was composed with is asked for again with every change of [contents], and
+ * once more as the loading ends: a process the system ended is started again on the position it was left at, which a
+ * list still short of it would be cut back from, and the first read publishes a batch at a time in the order the files
+ * are listed rather than the order they are sorted in, so the grid would follow its first row down and open the app on a
+ * list already scrolled. A scroll, a change of [topKey], or anything else that has moved the list on ends that, and a scroll
+ * that ends at the very top holds the top from there.
+ *
  * A change of [key] that was asked for from a row of the list itself - a tag on a song, which narrows the list to the
  * songs carrying it - leaves that row where it was instead, since the row is what the user was looking at and it is
  * still in the list the change leads to. The row is put in [anchor] before the change is made, and the position is
@@ -48,6 +57,9 @@ import kotlinx.coroutines.flow.filter
  * is a jump to a different position, so the grid animates none of it, and [anchor] narrates the change instead (see
  * [anchoredTransition]).
  *
+ * @param key What the list was put together for, null while it has not been put together yet, which is no change of it.
+ * @param isLoading Whether the list is not whole yet: the library being read for the first time, or a placeholder still
+ * standing in for the rows.
  * @param contents What the grid is built from, compared by identity: a new instance is a change of the list. Where an
  * [anchor] is passed, a value that changes with [key] and carries it, so that the two arrive in one composition: the
  * anchor is only consumed by a change of [contents], and a key that changed without one - a filter that leaves the
@@ -60,34 +72,38 @@ import kotlinx.coroutines.flow.filter
 @Composable
 fun ScrollToTopWhenChanged(
     listState: LazyGridState,
-    key: String,
+    key: String?,
+    isLoading: Boolean,
     contents: Any?,
     anchor: ListAnchor? = null,
     itemIndex: (Any) -> Int? = { null },
-    topKey: String = key,
+    topKey: String? = key,
     scrollToTopOnKeyChange: Boolean = true,
     topIndex: () -> Int = { 0 },
 ) {
     var lastKey by rememberSaveable { mutableStateOf(key) }
     var lastTopKey by rememberSaveable { mutableStateOf(topKey) }
-    val heldTop = remember { HeldTop(contents) }
+    val held = remember { HeldPosition(contents = contents, awaited = if (isLoading) listState.itemPosition else null) }
+    val isStillLoading by rememberUpdatedState(isLoading)
     val coroutineScope = rememberCoroutineScope()
     // A side effect rather than a launched one, because it runs before the grid measures what this composition gave
     // it: a request made a frame later would come after the grid had already followed its first row down.
     SideEffect {
-        val hasKeyChanged = key != lastKey
-        val shouldScrollToTop = topKey != lastTopKey && scrollToTopOnKeyChange
-        lastTopKey = topKey
+        val hasKeyChanged = key != null && lastKey != null && key != lastKey
+        val shouldScrollToTop = topKey != null && lastTopKey != null && topKey != lastTopKey && scrollToTopOnKeyChange
+        if (key != null) lastKey = key
+        if (topKey != null) lastTopKey = topKey
+        if (shouldScrollToTop || held.awaited.let { it != null && listState.firstVisibleItemIndex > it.index }) held.awaited = null
         if (hasKeyChanged) {
-            lastKey = key
             // Not holding lets the grid retain its visible item by key, which is where a filter leaves the list.
-            heldTop.isHolding = shouldScrollToTop
-            heldTop.anchoredItem = anchor?.take()
+            held.isHolding = shouldScrollToTop
+            held.anchoredItem = anchor?.take()
         }
-        val anchoredItem = heldTop.anchoredItem
+        val anchoredItem = held.anchoredItem
         if (anchoredItem != null) {
-            if (contents !== heldTop.contents) {
-                heldTop.anchoredItem = null
+            if (contents !== held.contents) {
+                held.anchoredItem = null
+                held.awaited = null
                 val index = itemIndex(anchoredItem.key)
                 if (index == null) {
                     listState.requestScrollToItem(0)
@@ -103,27 +119,46 @@ fun ScrollToTopWhenChanged(
             }
         } else if (shouldScrollToTop) {
             listState.requestScrollToItem(topIndex())
-        } else if (heldTop.isHolding && contents !== heldTop.contents && !listState.isScrollInProgress) {
-            listState.requestScrollToItem(
-                index = listState.firstVisibleItemIndex,
-                scrollOffset = listState.firstVisibleItemScrollOffset,
-            )
+        } else if (!listState.isScrollInProgress && (held.awaited != null || held.isHolding && contents !== held.contents)) {
+            val position = held.awaited ?: listState.itemPosition
+            listState.requestScrollToItem(index = position.index, scrollOffset = position.offset)
         }
-        heldTop.contents = contents
+        if (!isLoading && held.awaited != null) {
+            // A list opened at its top stays there until it is scrolled, one further down follows its first visible row.
+            held.isHolding = held.awaited == ItemPosition.Top
+            held.awaited = null
+        }
+        held.contents = contents
     }
     LaunchedEffect(listState) {
-        snapshotFlow { listState.isScrollInProgress }.filter { it }.collect {
-            heldTop.isHolding = false
+        snapshotFlow { listState.isScrollInProgress }.dropWhile { !it }.collect { isScrolling ->
+            if (!isScrolling) {
+                // Left at its top while more of it is still to come, the list stays there, as one opened there does.
+                if (isStillLoading && listState.itemPosition == ItemPosition.Top) held.awaited = ItemPosition.Top
+                return@collect
+            }
+            held.isHolding = false
+            held.awaited = null
             // A list scrolled before the change arrived has moved on from the row, and bringing it back would undo
             // the scroll.
-            heldTop.anchoredItem = null
+            held.anchoredItem = null
             anchor?.stopTransition()
         }
     }
 }
 
 /** What [ScrollToTopWhenChanged] remembers between compositions, none of which is ever drawn. */
-private class HeldTop(var contents: Any?) {
+private class HeldPosition(var contents: Any?, var awaited: ItemPosition?) {
     var isHolding = false
     var anchoredItem: AnchoredItem? = null
 }
+
+private data class ItemPosition(val index: Int, val offset: Int) {
+    companion object {
+        val Top = ItemPosition(index = 0, offset = 0)
+    }
+}
+
+/** Read without observing it, which would compose the list again with every scrolled pixel. */
+private val LazyGridState.itemPosition
+    get() = Snapshot.withoutReadObservation { ItemPosition(index = firstVisibleItemIndex, offset = firstVisibleItemScrollOffset) }

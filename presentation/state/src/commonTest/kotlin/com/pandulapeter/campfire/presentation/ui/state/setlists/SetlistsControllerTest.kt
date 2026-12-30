@@ -168,12 +168,12 @@ class SetlistsControllerTest {
         search.open()
         search.textFieldState.setTextAndPlaceCursorAtEnd("GIG")
         Snapshot.sendApplyNotifications()
-        val narrowed = controller.setlistsWithSongs.first { it.filterKey.isNotEmpty() }
+        val narrowed = controller.setlistsWithSongs.first { !it.filterKey.isNullOrEmpty() }
         assertEquals("gig", narrowed.filterKey)
         assertEquals(listOf(gig.fileName), narrowed.setlists.map { it.setlist.fileName })
         search.close()
         Snapshot.sendApplyNotifications()
-        controller.setlistsWithSongs.first { it.filterKey.isEmpty() }
+        controller.setlistsWithSongs.first { it.filterKey == "" }
         search.textFieldState.setTextAndPlaceCursorAtEnd("rehearsal")
         Snapshot.sendApplyNotifications()
         indexedSongs.value = indexedSongs.value.copy(isLibraryRead = false)
@@ -194,7 +194,7 @@ class SetlistsControllerTest {
         runCurrent()
         controller.setlistsSearch.close()
         Snapshot.sendApplyNotifications()
-        val unnarrowed = controller.setlistsWithSongs.first { it.filterKey.isEmpty() }
+        val unnarrowed = controller.setlistsWithSongs.first { it.filterKey == "" }
         assertEquals(rehearsal.fileName, unnarrowed.openSetlistFileName(controller.setlistExpansion, reorderingFileName = null))
     }
 

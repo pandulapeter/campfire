@@ -194,7 +194,7 @@ class SetlistsController(
         // is closed or widened: it is the setlist the user went looking for.
         scope.launch {
             setlistsWithSongs.collect { listed ->
-                if (listed.filterKey.isNotEmpty()) listed.setlists.singleOrNull()?.let { setlistExpansion = SetlistExpansion.Chosen(it.setlist.fileName) }
+                if (!listed.filterKey.isNullOrEmpty()) listed.setlists.singleOrNull()?.let { setlistExpansion = SetlistExpansion.Chosen(it.setlist.fileName) }
             }
         }
     }

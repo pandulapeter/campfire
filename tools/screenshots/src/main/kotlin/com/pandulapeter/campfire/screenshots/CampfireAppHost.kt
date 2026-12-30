@@ -114,10 +114,16 @@ internal inline fun <T> withCampfireHome(
  * @param extraFakes What else is replaced, over [fakes]. Given to the graph as it is made rather than loaded into it
  *   afterwards: the graph starts reading the library at once, on another thread, and what that read builds first keeps the
  *   real definitions, which reach the network.
- * @param savedState What the window of an ended process saved, handed to the one the system brings it back in.
+ * @param savedState What an earlier start's [SceneOwner.saveState] left, for a process the system ended and brings back.
  */
 @OptIn(DelicateCoilApi::class)
-internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, density: Float, extraFakes: List<Module> = emptyList(), savedState: SavedState? = null): CampfireAppHost {
+internal fun startCampfireHost(
+    dataDirectory: File,
+    chrome: SystemChrome,
+    density: Float,
+    extraFakes: List<Module> = emptyList(),
+    savedState: SavedState? = null,
+): CampfireAppHost {
     // Coil's image loader is one per process and is built once, with the cover use case of the Koin it was first
     // composed under: kept for the next start, it would read the covers from the first start's home, deleted by now,
     // and show only the ones its memory cache happened to hold. Each start builds its own instead.
@@ -218,9 +224,10 @@ private class DeviceInsets(chrome: SystemChrome, private val density: Float, key
 
 /**
  * What a window hands the app it shows: a resumed lifecycle, a store for its view model, and the saved state registry
- * Koin builds the view model's `SavedStateHandle` from, which it finds through the creation extras.
+ * Koin builds the view model's `SavedStateHandle` from, which it finds through the creation extras. [savedState] is what
+ * the registry is restored from, null on a real start.
  */
-internal class SceneOwner(restored: SavedState? = null) : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, HasDefaultViewModelProviderFactory {
+internal class SceneOwner(savedState: SavedState?) : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, HasDefaultViewModelProviderFactory {
     private val lifecycleRegistry = LifecycleRegistry.createUnsafe(this)
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
 
@@ -237,10 +244,17 @@ internal class SceneOwner(restored: SavedState? = null) : LifecycleOwner, ViewMo
     init {
         savedStateRegistryController.performAttach()
         enableSavedStateHandles()
-        savedStateRegistryController.performRestore(restored)
+        savedStateRegistryController.performRestore(savedState)
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
     }
 
-    /** What the view model keeps for a process brought back. The screens' own state is no part of it: a scene saves none. */
-    fun saved(): SavedState = savedState().also(savedStateRegistryController::performSave)
+    /** The app left for another one, as by the system's Home: still running, until the system ends it. [onPaused] is between the pause and the stop. */
+    fun leaveScreen(onPaused: () -> Unit) {
+        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        onPaused()
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
+
+    /** What the system keeps of the app as it leaves the screen, to hand to the next start if it ends the process. */
+    fun saveState(): SavedState = savedState().also(savedStateRegistryController::performSave)
 }

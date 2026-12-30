@@ -144,8 +144,8 @@ class LibraryState(
             filterKey = data?.let {
                 "${it.sortingMode.name}|${it.songFilter.selectedTags.sorted()}|${it.tagMatchMode.name}|" +
                     "${it.songFilter.selectedLanguages.sorted()}|${it.languageMatchMode.name}"
-            }.orEmpty(),
-            orderKey = data?.sortingMode?.name.orEmpty(),
+            },
+            orderKey = data?.sortingMode?.name,
             isLibraryRead = !latch.isLoading,
         )
     }.distinctUntilChanged().map { input ->
@@ -159,7 +159,7 @@ class LibraryState(
         )
     }.flowOn(Dispatchers.Default).asState(
         scope,
-        IndexedSongs(emptyList(), SongSearchSnapshot.Empty, filterKey = "", orderKey = "", emptyList(), isLibraryRead = false),
+        IndexedSongs(emptyList(), SongSearchSnapshot.Empty, filterKey = null, orderKey = null, emptyList(), isLibraryRead = false),
     )
 
     /**
@@ -239,7 +239,7 @@ class LibraryState(
     }
 
     /**
-     * @param filterKey The filter and the preferences [filtered] was built for, see [SongGroups].
+     * @param filterKey The filter and the preferences [filtered] was built for, null while there is no library, see [SongGroups].
      * @param orderKey The part of [filterKey] that decides the order of the songs rather than which of them are in it.
      */
     private data class IndexedSongInput(
@@ -247,8 +247,8 @@ class LibraryState(
         val filtered: List<Song>,
         val sections: List<SongSection>,
         val sorted: List<Song>,
-        val filterKey: String,
-        val orderKey: String,
+        val filterKey: String?,
+        val orderKey: String?,
         val isLibraryRead: Boolean,
     )
 
@@ -259,8 +259,8 @@ class LibraryState(
     data class IndexedSongs(
         val sections: List<SongSection>,
         val search: SongSearchSnapshot,
-        val filterKey: String,
-        val orderKey: String,
+        val filterKey: String?,
+        val orderKey: String?,
         val sorted: List<Song>,
         val isLibraryRead: Boolean,
     )

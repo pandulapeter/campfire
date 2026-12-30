@@ -32,7 +32,7 @@ internal class EditorProcessRestoredTest {
     @Test
     fun `the editor comes back with what was typed and leaves the stored draft as it was`() = runAppTest {
         typeAndStore()
-        kill(isRestored = true)
+        kill(isReturnedTo = true, areScreensSaved = false)
         waitForField(TYPED)
         // The next start finds what the editor left stored.
         restart()
@@ -44,7 +44,7 @@ internal class EditorProcessRestoredTest {
         typeAndStore()
         val data = copyData()
         assertTrue(File(data, "library/songs/$HOUSE_OF_THE_RISING_SUN").delete())
-        kill(data, isRestored = true)
+        kill(data, isReturnedTo = true, areScreensSaved = false)
         waitForField(TYPED)
         // The next start finds what the editor left stored.
         restart()
@@ -54,7 +54,7 @@ internal class EditorProcessRestoredTest {
     @Test
     fun `an editor opened after the restored one is left has the text of the file`() = runAppTest {
         typeAndStore()
-        kill(isRestored = true)
+        kill(isReturnedTo = true, areScreensSaved = false)
         waitForField(TYPED)
         pressBack()
         tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction())

@@ -87,7 +87,7 @@ class SongListState(
      * the songs screen leaves out both the controls and the action that opens them rather than showing an empty sheet.
      *
      * Read from [screenData] itself rather than from [tags] and [languages], which are states of it already: one hop
-     * further, the answer for the last batch of the library would land after `LibraryState.isLoading` has gone false,
+     * further, the answer for the last batch of the library would land after the songs of the whole library,
      * and the filter action would slide in as if somebody had tagged a song.
      */
     val hasSongFilters = screenData.map { state ->
@@ -130,8 +130,8 @@ class SongListState(
         // The picks are a draw over the whole library, and a first read publishes it in growing batches: drawn from
         // each, they would be swapped under the reader as each larger batch arrived.
         SongGroups(
-            filterKey = "$normalizedQuery|${indexed.filterKey}",
-            orderKey = "$normalizedQuery|${indexed.orderKey}",
+            filterKey = indexed.filterKey?.let { "$normalizedQuery|$it" },
+            orderKey = indexed.orderKey?.let { "$normalizedQuery|$it" },
             groups = groups,
             isLibraryRead = indexed.isLibraryRead,
             areRandomPicksAwaited = randomPicksPreferences.isAwaited && !indexed.isLibraryRead && normalizedQuery.isEmpty(),
@@ -142,7 +142,7 @@ class SongListState(
         )
     }.flowOn(Dispatchers.Default).asState(
         scope,
-        SongGroups(filterKey = "", orderKey = "", groups = emptyList(), isLibraryRead = false, areRandomPicksAwaited = true, librarySongCount = 0, filteredSongCount = 0),
+        SongGroups(filterKey = null, orderKey = null, groups = emptyList(), isLibraryRead = false, areRandomPicksAwaited = true, librarySongCount = 0, filteredSongCount = 0),
     )
 
     /**

@@ -73,6 +73,8 @@ import com.pandulapeter.campfire.presentation.ui.components.list.measuresFastScr
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.withSectionStartRoom
 import com.pandulapeter.campfire.presentation.ui.components.list.ListColumns
+import com.pandulapeter.campfire.presentation.ui.components.Placeholder
+import com.pandulapeter.campfire.presentation.ui.state.setlists.ListedSetlists
 import com.pandulapeter.campfire.presentation.ui.components.list.ScrollToTopWhenChanged
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SongCardOptions
 import com.pandulapeter.campfire.presentation.ui.components.appBar.belowAppBarOverlap
@@ -191,17 +193,7 @@ internal fun SetlistList(
     val openFileName = listedSetlists.openSetlistFileName(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })
     val shownOpenFileName = folding.shownOpenFileName(openFileName, isReordering)
 
-    ScrollToTopWhenChanged(
-        listState = listState,
-        // The query the list was narrowed by rather than the field's text, which changes frames before the list does
-        // and would compose the screen on every character typed; a closed search narrows nothing, as on the songs
-        // screen. Sorting sends the list to its new first setlist, but the archive toggle lives at the end and must
-        // stay within reach there.
-        key = "${listedSetlists.filterKey}|${userPreferences?.setlistSortingMode?.name}",
-        contents = setlistsWithSongs,
-        // Closing search to rearrange restores the full list around its visible item, not from the top.
-        scrollToTopOnKeyChange = !isReordering,
-    )
+    HoldSetlistsPosition(listState, listedSetlists, setlistsPlaceholder, userPreferences, isReordering)
 
     // The fast scroller's track ends above the Done button, so that the thumb never passes over it.
     // Read by its padding while it is laid out, never here: it changes on every frame of its spring.
@@ -417,3 +409,24 @@ private val DONE_BUTTON_MARGIN = 16.dp
 
 /** What the Done button takes of the end of the list: an extended button's height and its margin. */
 private val DONE_BUTTON_ROOM = 56.dp + DONE_BUTTON_MARGIN
+
+/** Sends the list to its top as it is searched or sorted, and keeps it where it was left while it is still being filled. */
+@Composable
+private fun HoldSetlistsPosition(
+    listState: LazyGridState,
+    listedSetlists: ListedSetlists,
+    placeholder: Placeholder?,
+    userPreferences: UserPreferences?,
+    isReordering: Boolean,
+) = ScrollToTopWhenChanged(
+    listState = listState,
+    // The query the list was narrowed by rather than the field's text, which changes frames before the list does
+    // and would compose the screen on every character typed; a closed search narrows nothing, as on the songs
+    // screen. Sorting sends the list to its new first setlist, but the archive toggle lives at the end and must
+    // stay within reach there.
+    key = listedSetlists.filterKey?.let { filterKey -> userPreferences?.let { "$filterKey|${it.setlistSortingMode.name}" } },
+    isLoading = !listedSetlists.isLibraryRead || placeholder == Placeholder.LOADING,
+    contents = listedSetlists.setlists,
+    // Closing search to rearrange restores the full list around its visible item, not from the top.
+    scrollToTopOnKeyChange = !isReordering,
+)

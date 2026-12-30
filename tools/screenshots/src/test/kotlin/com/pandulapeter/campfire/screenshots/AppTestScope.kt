@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -57,6 +58,8 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
 import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -79,7 +82,8 @@ internal class AppTestScope(
     private val test: SkikoComposeUiTest,
     private val currentDataDirectory: () -> File,
     private val currentViewModel: () -> CampfireViewModel,
-    private val restartApp: (isRestored: Boolean, beforeStart: () -> Unit) -> Unit,
+    private val restartApp: (isReturnedTo: Boolean, areScreensSaved: Boolean, beforeStart: () -> Unit) -> Unit,
+    private val leaveScreen: (onPaused: () -> Unit) -> Unit,
     private val recreateApp: () -> Unit,
     private val picks: TestPicks,
     locale: AppLocale,
@@ -130,6 +134,8 @@ internal class AppTestScope(
         kill()
     }
 
+    private fun work() = viewModel.viewModelScope.coroutineContext.job.children.toSet()
+
     /** The test's own home, which holds every one made after it, so that all go with it. */
     private val firstHome = File(System.getProperty("user.home"))
     private var copyCount = 0
@@ -152,13 +158,25 @@ internal class AppTestScope(
      * of [data], the data directory as it is now unless a test goes back to an earlier one, in a home of its own, where nothing
      * this one still writes as it is taken down reaches it.
      *
-     * @param isRestored Whether the system brings the process back with what the view model saved of it (the back stack), as
-     *   Android does, the screens' own saved state missing.
+     * With [isReturnedTo] it is Android ending the app in the background and the user going back to it from Recents: the next
+     * start is handed what the screens and the view model saved, as Android hands it back, and finds what the app wrote as
+     * it was left, which the system gives it the time for.
+     *
+     * @param areScreensSaved Whether a return finds the state the screens saved too, as it does unless Android has lost it,
+     *   or only what the view model did (the back stack, the open dialog).
      */
-    fun kill(data: File = dataDirectory, isRestored: Boolean = false) {
+    fun kill(data: File = dataDirectory, isReturnedTo: Boolean = false, areScreensSaved: Boolean = true) {
+        if (isReturnedTo) {
+            waitForIdle()
+            // Only what the pause starts is waited for, so that a pause that stored less would be found out.
+            val before = work()
+            var pausing = emptySet<Job>()
+            runOnIdle { leaveScreen { pausing = work() - before } }
+            waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { pausing.all { it.isCompleted } }
+        }
         copyData(data)
         keyboardHeight = 0.dp
-        restartApp(isRestored) { System.setProperty("user.home", File(firstHome, "copy-$copyCount").absolutePath) }
+        restartApp(isReturnedTo, areScreensSaved) { System.setProperty("user.home", File(firstHome, "copy-$copyCount").absolutePath) }
     }
 
     /**

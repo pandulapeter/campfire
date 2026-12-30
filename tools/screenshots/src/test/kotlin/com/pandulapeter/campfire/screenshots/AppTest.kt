@@ -13,9 +13,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.neverEqualPolicy
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshots.SnapshotMutableState
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
@@ -65,6 +70,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import org.koin.core.module.Module
 import java.io.File
+import java.io.Serializable
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
@@ -209,6 +215,7 @@ private fun runApp(
     fun start(savedState: SavedState? = null) =
         startCampfireHost(dataDirectory = desktopDataDirectory(), chrome = chrome, density = 1f, extraFakes = fakes, savedState = savedState)
     var host by mutableStateOf(start())
+    var savedScreens = SaveableStateRegistry(restoredValues = null, ::fitsBundle)
     val picks = TestPicks(files = pickedFiles)
     try {
         val keyboardHeight = mutableStateOf(0.dp)
@@ -245,9 +252,10 @@ private fun runApp(
                     LocalWindowInfo provides remember(windowInfo) { ResizableWindowInfo(windowInfo, windowSize) },
                     LocalWindowPhase provides windowPhase.value,
                 ) {
-                    // A new host is a new composition of the app, so the last start's effects are disposed with it.
+                    // Out of the composition between two starts, so the last start's effects are disposed with it. Not keyed by
+                    // the host, which what the screens save would be keyed by too, and never be found again by the next start.
                     if (isAppShown) {
-                        key(host) {
+                        CompositionLocalProvider(LocalSaveableStateRegistry provides savedScreens) {
                             host.Content(
                                 filePicker = TestFilePicker(picks, pickedPhotos),
                                 isPrepared = true,
@@ -281,8 +289,9 @@ private fun runApp(
                 test = this,
                 currentDataDirectory = { host.dataDirectory },
                 currentViewModel = { checkNotNull(viewModel) { "The app was ready before its view model was made." } },
-                restartApp = { isRestored, beforeStart ->
-                    val savedState = if (isRestored) host.owner.saved() else null
+                restartApp = { isReturnedTo, areScreensSaved, beforeStart ->
+                    val savedState = if (isReturnedTo) runOnIdle { host.owner.saveState() } else null
+                    savedScreens = SaveableStateRegistry(restoredValues = if (isReturnedTo && areScreensSaved) runOnIdle { savedScreens.performSave() } else null, ::fitsBundle)
                     // The app's composition leaves before its graph does, as a window closes before its process ends.
                     isAppShown = false
                     waitForIdle()
@@ -297,6 +306,7 @@ private fun runApp(
                     isAppShown = true
                     awaitLaunch()
                 },
+                leaveScreen = { onPaused -> host.owner.leaveScreen(onPaused) },
                 recreateApp = {
                     isAppComposed = false
                     waitForIdle()
@@ -440,3 +450,12 @@ private class TestFilePicker(private val picks: TestPicks, private val photos: L
 
 private const val LAUNCH_TIMEOUT_MILLIS = 30_000L
 internal const val WRITE_TIMEOUT_MILLIS = 10_000L
+
+/** Whether a Bundle would take [value], as Android asks of everything a screen saves (Compose's `DisposableSaveableStateRegistry`). */
+private fun fitsBundle(value: Any): Boolean = when (value) {
+    is SnapshotMutableState<*> -> value.policy in listOf(neverEqualPolicy<Any?>(), structuralEqualityPolicy(), referentialEqualityPolicy()) &&
+        value.value?.let(::fitsBundle) != false
+    is Function<*> -> false
+    // The key of a lazy list's item without one of its own, which is a Parcelable on Android and a plain class here.
+    else -> value is Serializable || value is SavedState || value::class.simpleName == "DefaultLazyKey"
+}

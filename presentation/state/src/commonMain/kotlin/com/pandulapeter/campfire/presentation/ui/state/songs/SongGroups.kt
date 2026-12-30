@@ -18,10 +18,11 @@ import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
  * from anywhere else a filter that left every song where it was would never deliver that list, leaving the row to be
  * put back in place by whatever changed the list next.
  *
+ * @param filterKey Null until the library's first songs arrived, as [orderKey] is: no list was built yet.
  * @param orderKey The sort and the query alone, which put different songs at the top of the list and so send it back
  * there; a filter only takes songs out or puts them back, and the list stays where it was reading.
  * @param isLibraryRead Whether these are the songs of the whole library rather than of a read still under way, carried
- * with them because the songs are put together on another dispatcher and arrive after `LibraryState.isLoading` says
+ * with them because the songs are put together on another dispatcher and arrive after `LibraryState.screenData` says
  * the read is over: a list told it was loaded by that would animate the songs landing in it.
  * @param areRandomPicksAwaited Whether the random picks are still to lead this list: they are drawn only from the whole
  * library, so a list of a read still under way leaves them out, and the launch screen stays up over it until the read
@@ -33,8 +34,8 @@ import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
  * @param areLyricsAwaited Whether nothing is listed for a query whose search through the lyrics has not answered yet.
  */
 data class SongGroups(
-    val filterKey: String,
-    val orderKey: String,
+    val filterKey: String?,
+    val orderKey: String?,
     val groups: List<SongGroup>,
     val isLibraryRead: Boolean,
     val areRandomPicksAwaited: Boolean,

@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
 internal class SortChangeReveal {
 
     /** A sort picked from the menu whose order has not arrived yet: the [orderKey] the list had when it was picked. */
-    private class Pending(val orderKey: String, val isGlide: Boolean)
+    private class Pending(val orderKey: String?, val isGlide: Boolean)
 
     private var pending: Pending? = null
 
@@ -63,7 +63,7 @@ internal class SortChangeReveal {
      * Where the list built for [orderKey] out of [groups] starts, for [ScrollToTopWhenChanged] to put it there as the
      * order arrives: the first section for a sort picked below the very top, the top otherwise.
      */
-    fun topIndex(orderKey: String, groups: List<SongGroup>): Int {
+    fun topIndex(orderKey: String?, groups: List<SongGroup>): Int {
         val pending = pending
         if (pending == null || pending.isGlide || pending.orderKey == orderKey) return 0
         this.pending = null
@@ -71,7 +71,7 @@ internal class SortChangeReveal {
     }
 
     /** Whether the list built for [orderKey] is the one a sort picked over the very top led to; asked once. */
-    fun takeGlide(orderKey: String): Boolean {
+    fun takeGlide(orderKey: String?): Boolean {
         val pending = pending
         if (pending == null || !pending.isGlide || pending.orderKey == orderKey) return false
         this.pending = null

@@ -47,7 +47,7 @@ internal fun SetlistRevealEffect(
     val reveal = setlistsController.revealedSetlist
     val currentSetlists by rememberUpdatedState(listedSetlists)
     val initialIndex = remember(reveal) {
-        listedSetlists.takeIf { reveal?.isAnimated == false && it.filterKey.isEmpty() }?.setlists?.headerIndexOf(reveal?.fileName, openFileName = reveal?.fileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
+        listedSetlists.takeIf { reveal?.isAnimated == false && it.filterKey.isNullOrEmpty() }?.setlists?.headerIndexOf(reveal?.fileName, openFileName = reveal?.fileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
     }
     SideEffect {
         if (initialIndex != null && listState.firstVisibleItemIndex != initialIndex) listState.requestScrollToItem(initialIndex)
@@ -57,7 +57,7 @@ internal fun SetlistRevealEffect(
         try {
             val headerIndex = withTimeoutOrNull(REVEAL_TIMEOUT) {
                 snapshotFlow {
-                    currentSetlists.takeIf { it.filterKey.isEmpty() }?.setlists?.headerIndexOf(reveal.fileName, openFileName = reveal.fileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
+                    currentSetlists.takeIf { it.filterKey.isNullOrEmpty() }?.setlists?.headerIndexOf(reveal.fileName, openFileName = reveal.fileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
                 }.filterNotNull().first()
             } ?: return@LaunchedEffect
             withFrameNanos { }

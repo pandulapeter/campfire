@@ -124,5 +124,6 @@ a temporary home) and drives it like a user, through Compose's `SkikoComposeUiTe
 
 - A release's run repeats every test from scratch (no scheduled runs: `.claude/working-style.md`).
 - A bug somebody reports gets a flow or a step of one before its fix, where a unit test cannot show it.
-- A change to the startup, the preferences, or anything saved is tested at a second start (`restart()`).
+- A change to the startup, the preferences, or anything saved is tested at a second start (`restart()`), and what a screen
+  or the view model saves of itself also at a return from Recents (`kill(isReturnedTo = true)`).
 - Not covered, so still tried by hand before a release: sync with a real account, the microphone, and real devices.

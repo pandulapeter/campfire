@@ -12,11 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.state.setlists
 /**
  * The setlists a list shows, with whether the songs they were resolved against are the whole library.
  *
- * @param isLibraryRead Carried with the setlists rather than read from `LibraryState.isLoading`, because their songs
+ * @param isLibraryRead Carried with the setlists rather than read from `LibraryState.screenData`, because their songs
  *   are indexed on another dispatcher and arrive after the read is over: a list told it was loaded by that would
  *   animate the library landing in it.
  * @param filterKey The folded search query the setlists were narrowed by, empty for none: carried with them for the same
- *   reason, since the list arrives frames after the text is typed, and the list scrolls back to the top when the one
+ *   reason, null until any were listed at all, since the list arrives frames after the text is typed, and the list scrolls back to the top when the one
  *   built for another query arrives rather than when the text changes.
  * @param libraryCount The setlists in the library these were listed from, and [unsearchedCount] those of them left
  *   once the archived ones are filtered out, before the search: counted in the same pass as [setlists], so that the
@@ -25,7 +25,7 @@ package com.pandulapeter.campfire.presentation.ui.state.setlists
 data class ListedSetlists(
     val setlists: List<SetlistWithSongs>,
     val isLibraryRead: Boolean,
-    val filterKey: String,
+    val filterKey: String?,
     val libraryCount: Int,
     val unsearchedCount: Int,
 ) {
@@ -51,6 +51,6 @@ data class ListedSetlists(
         openSetlistFileName(expansion, reorderingFileName)?.let { fileName -> setlists.first { it.setlist.fileName == fileName }.setlist }
 
     companion object {
-        val Empty = ListedSetlists(setlists = emptyList(), isLibraryRead = false, filterKey = "", libraryCount = 0, unsearchedCount = 0)
+        val Empty = ListedSetlists(setlists = emptyList(), isLibraryRead = false, filterKey = null, libraryCount = 0, unsearchedCount = 0)
     }
 }

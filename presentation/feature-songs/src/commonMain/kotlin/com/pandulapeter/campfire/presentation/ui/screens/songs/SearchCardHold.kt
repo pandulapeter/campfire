@@ -32,7 +32,7 @@ internal class SearchCardHold {
      * release leaves its request for the top standing, and a hold kept by key overrides it.
      */
     fun follow(
-        filterKey: String,
+        filterKey: String?,
         isSearchOpen: Boolean,
         anchor: ListAnchor,
         listState: LazyGridState,
@@ -87,7 +87,7 @@ internal class SearchCardHold {
 internal data class HeldSearchCard(
     val index: Int,
     val offset: Int,
-    val filterKey: String,
+    val filterKey: String?,
     val itemKey: Any,
     val transitionNumber: Int,
 )
@@ -112,7 +112,7 @@ internal sealed interface SearchCardHoldStep {
  * ([indexOf]), and let go of where it is not in it.
  */
 internal fun HeldSearchCard.next(
-    filterKey: String,
+    filterKey: String?,
     transitionNumber: Int,
     isSearchOpen: Boolean,
     progress: Float?,

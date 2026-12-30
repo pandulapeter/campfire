@@ -176,6 +176,7 @@ internal fun SongList(
         // the list does: the two arrive together, so the anchor is taken and consumed in one composition, and a filter
         // that leaves every song where it was still delivers a list for it to be consumed by.
         key = songGroups.filterKey,
+        isLoading = !songGroups.isLibraryRead || placeholder == Placeholder.LOADING,
         contents = songGroups,
         anchor = filterAnchor,
         itemIndex = { key -> groups.itemIndexOf(key, hasPlaceholder = isLedByPlaceholder) },
@@ -202,8 +203,6 @@ internal fun SongList(
         hold = searchCardHold,
     )
     val selectionBottomPadding = rememberSelectionBottomPadding(isSelecting)
-
-    if (!hasLoadedLibrary) HoldPositionByIndex(listState)
 
     val scrollerColumn = rememberFastScrollerColumn(gridState = listState, position = songListState.songsScrollPosition)
     val headerEndPadding = rememberHeaderEndPadding(scrollerColumn, contentPadding)
