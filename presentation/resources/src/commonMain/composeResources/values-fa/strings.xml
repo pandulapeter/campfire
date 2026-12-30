@@ -1785,6 +1785,8 @@
     <string name="song_details_lyricist">ترانه‌سرا</string>
     <string name="song_details_arranger">تنظیم‌کننده</string>
     <string name="song_details_copyright">حق نشر</string>
+    <string name="song_details_sort_title">عنوان برای مرتب‌سازی</string>
+    <string name="song_details_sort_artist">هنرمند برای مرتب‌سازی</string>
     <string name="song_details_album">آلبوم</string>
     <string name="song_details_year">سال</string>
     <string name="song_details_duration">مدت</string>

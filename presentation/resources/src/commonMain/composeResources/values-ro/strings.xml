@@ -1841,6 +1841,8 @@
     <string name="song_details_lyricist">Textier</string>
     <string name="song_details_arranger">Aranjor</string>
     <string name="song_details_copyright">Drepturi de autor</string>
+    <string name="song_details_sort_title">Titlu pentru sortare</string>
+    <string name="song_details_sort_artist">Artist pentru sortare</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">An</string>
     <string name="song_details_duration">Durată</string>

@@ -31,6 +31,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.song_details_arranger
 import com.pandulapeter.campfire.presentation.resources.song_details_copyright
+import com.pandulapeter.campfire.presentation.resources.song_details_sort_artist
+import com.pandulapeter.campfire.presentation.resources.song_details_sort_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
@@ -209,6 +211,8 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_album), name = "album"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_year), name = "year"),
                 EditorInsertion.metadata(stringResource(Res.string.song_details_copyright), name = "copyright"),
+                EditorInsertion.metadata(stringResource(Res.string.song_details_sort_title), name = "sorttitle"),
+                EditorInsertion.metadata(stringResource(Res.string.song_details_sort_artist), name = "sortartist"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_duration), name = "duration"),
                 EditorInsertion.meta(stringResource(Res.string.song_editor_insert_cover_art), key = "cover"),
             ),

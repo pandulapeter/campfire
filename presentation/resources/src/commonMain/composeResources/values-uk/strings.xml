@@ -1841,6 +1841,8 @@
     <string name="song_details_lyricist">Автор слів</string>
     <string name="song_details_arranger">Аранжувальник</string>
     <string name="song_details_copyright">Авторське право</string>
+    <string name="song_details_sort_title">Назва для сортування</string>
+    <string name="song_details_sort_artist">Виконавець для сортування</string>
     <string name="song_details_album">Альбом</string>
     <string name="song_details_year">Рік</string>
     <string name="song_details_duration">Тривалість</string>

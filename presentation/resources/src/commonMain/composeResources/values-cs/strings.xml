@@ -1837,6 +1837,8 @@
     <string name="song_details_lyricist">Textař</string>
     <string name="song_details_arranger">Aranžér</string>
     <string name="song_details_copyright">Copyright</string>
+    <string name="song_details_sort_title">Název pro řazení</string>
+    <string name="song_details_sort_artist">Interpret pro řazení</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Délka</string>

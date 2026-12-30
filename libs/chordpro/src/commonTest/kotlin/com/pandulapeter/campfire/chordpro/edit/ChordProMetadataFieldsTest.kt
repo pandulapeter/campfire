@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class ChordProMetadataFieldsTest {
 
@@ -29,6 +30,29 @@ class ChordProMetadataFieldsTest {
         assertSame(text, ChordProMetadataFields.set(text, mapOf(Field.ARTIST to "Simon, Garfunkel")))
         assertEquals("{title: T}\n{artist: Cash}\n{composer: A, B}\nla", ChordProMetadataFields.set(text, mapOf(Field.ARTIST to "Cash")))
         assertEquals("{title: T}\n{composer: A, B}\nla", ChordProMetadataFields.set(text, mapOf(Field.ARTIST to null)))
+    }
+
+    @Test
+    fun `only the first artist’s sort name is edited and the other artists keep theirs`() {
+        val text = "{title: T}\n{artist: Paul Simon}\n{artist: Art Garfunkel}\n{meta: sortartist Simon, Paul}\n{sortartist: Garfunkel, Art}\nla"
+
+        assertEquals("Simon, Paul", ChordProMetadataFields.valueOf(ChordProParser.parseMetadata(text), Field.SORT_ARTIST))
+        assertSame(text, ChordProMetadataFields.set(text, mapOf(Field.SORT_ARTIST to "Simon, Paul")))
+        assertEquals(text.replace("Simon, Paul", "Simon"), ChordProMetadataFields.set(text, mapOf(Field.SORT_ARTIST to "Simon")))
+        val cleared = ChordProMetadataFields.set(text, mapOf(Field.SORT_ARTIST to null))
+        assertEquals("", ChordProParser.parseMetadata(cleared).sortArtist)
+        assertTrue("{sortartist: Garfunkel, Art}" in cleared, cleared)
+        assertEquals(text, ChordProMetadataFields.set(cleared, mapOf(Field.SORT_ARTIST to "Simon, Paul")))
+    }
+
+    @Test
+    fun `a sort name is written into the header and taken out whole`() {
+        val text = "{title: The Boxer}\n{artist: Simon}\n\nla"
+
+        val sorted = ChordProMetadataFields.set(text, mapOf(Field.SORT_TITLE to "Boxer", Field.SORT_ARTIST to "Paul"))
+
+        assertEquals("Boxer" to "Paul", ChordProParser.parseMetadata(sorted).let { it.sortTitle to it.sortArtist })
+        assertEquals(text, ChordProMetadataFields.set(sorted, mapOf(Field.SORT_TITLE to "", Field.SORT_ARTIST to null)))
     }
 
     @Test

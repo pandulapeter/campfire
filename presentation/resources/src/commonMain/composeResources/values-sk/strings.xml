@@ -1838,6 +1838,8 @@
     <string name="song_details_lyricist">Textár</string>
     <string name="song_details_arranger">Aranžér</string>
     <string name="song_details_copyright">Copyright</string>
+    <string name="song_details_sort_title">Názov na zoradenie</string>
+    <string name="song_details_sort_artist">Interpret na zoradenie</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Dĺžka</string>

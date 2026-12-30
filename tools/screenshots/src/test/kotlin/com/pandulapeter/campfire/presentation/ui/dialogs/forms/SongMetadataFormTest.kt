@@ -24,16 +24,19 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.new_song_placeholder_artist
+import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_metadata_edit
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -62,6 +65,23 @@ internal class SongMetadataFormTest {
         assertEquals("The $ARTIST", artist())
     }
 
+    @Test
+    fun `a sort name shows gone with a new title and one typed after it is written`() = runFormTest(artist = ARTIST, header = "{sorttitle: Old}\n") {
+        assertEquals("Old", field(SORT_TITLE_FIELD))
+        retype(field = 0, words = "The Paper Boat")
+        assertEquals("", field(SORT_TITLE_FIELD))
+        // The very name the old title was sorted by, which is kept for being typed.
+        retype(field = SORT_TITLE_FIELD, words = "Old")
+        assertEquals("Old", field(SORT_TITLE_FIELD))
+        tap(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitForLibrary { File(library, SONG_PATH).readText().startsWith("{title: The Paper Boat}\n{sorttitle: Old}\n") }
+    }
+
+    private fun AppTestScope.retype(field: Int, words: String) {
+        onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[field].performTextReplacement(words)
+        waitForIdle()
+    }
+
     /** Moves on by Tab from the field before the artist's and types [words]. */
     private fun AppTestScope.typeIntoArtist(words: String) {
         onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[ARTIST_FIELD - 1].performSemanticsAction(SemanticsActions.RequestFocus)
@@ -75,11 +95,13 @@ internal class SongMetadataFormTest {
         waitForIdle()
     }
 
-    private fun AppTestScope.artist() =
-        onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[ARTIST_FIELD].fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+    private fun AppTestScope.artist() = field(ARTIST_FIELD)
 
-    private fun runFormTest(artist: String?, block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf("songs/form.cho" to "{title: $TITLE}\n{artist: ${artist ?: PLACEHOLDER}}\n\nWords\n".encodeToByteArray()),
+    private fun AppTestScope.field(index: Int) =
+        onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[index].fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+
+    private fun runFormTest(artist: String?, header: String = "", block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n$header{artist: ${artist ?: PLACEHOLDER}}\n\nWords\n".encodeToByteArray()),
         window = TestWindow.DESKTOP,
     ) {
         assertEquals(PLACEHOLDER, string(Res.string.new_song_placeholder_artist))
@@ -93,11 +115,15 @@ internal class SongMetadataFormTest {
 
     private companion object {
         const val TITLE = "Campfire form test"
+        const val SONG_PATH = "songs/form.cho"
         const val ARTIST = "Campfire Tests"
         const val PLACEHOLDER = "Unknown artist"
 
         /** The artist's place among the form's fields, after the title and the subtitle. */
         const val ARTIST_FIELD = 2
+
+        /** After the album, the three credits, and the copyright. */
+        const val SORT_TITLE_FIELD = 8
 
         /** Just inside the padding a field's words start after. */
         const val TEXT_INSET = 17f

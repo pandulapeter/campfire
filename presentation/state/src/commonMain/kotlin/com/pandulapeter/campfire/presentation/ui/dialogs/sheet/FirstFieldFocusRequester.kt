@@ -21,7 +21,7 @@ import androidx.compose.ui.focus.focusRequester
  * its first field rather than asking for one more tap, which on a touch platform is also what brings the keyboard
  * up with it - and every such dialog here has one field that obviously comes first (its first field, or its only one,
  * under whatever the dialog has to say before it), so there is only ever the one field to open on. The forms that are opened to be looked over as much as to be typed into are the exception,
- * opening on none of their fields: the song metadata form, and a setlist's details being edited. Both assignment
+ * opening on none of their fields: the song metadata form unless one of its fields was itself pressed, and a setlist's details being edited. Both assignment
  * sheets and the style picker leave their search fields unfocused. A sheet of rows opens on a row only where that row is
  * new and empty: the links sheet of a song with no links, and each row its Add link makes.
  *

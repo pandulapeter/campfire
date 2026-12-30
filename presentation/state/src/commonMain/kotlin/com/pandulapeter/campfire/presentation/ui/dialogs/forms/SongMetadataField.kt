@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.style.TextOverflow
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.text.Graphemes
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.state.online.isPlaceholderArtist
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -48,7 +50,8 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.durationDigitsTyped
 import com.pandulapeter.campfire.presentation.ui.songInfo.typedDigits
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 
-/** One [field] of a form of what a song is. The keyboard goes on to the next one from it, but from the form's last ([isLast]), whose Done calls [onDone]. The one the form opens on ([isOpenedOn]) is typed on from its end, or over the title of a song nobody named. */
+/** One [field] of a form of what a song is. The keyboard goes on to the next one from it, but from the form's last ([isLast]), whose Done calls [onDone]. The one the form opens on ([isOpenedOn]) is typed on from its end, or over the title of a song nobody named.
+ * The [placeholder] is what stands for an empty value, shown as it is typed into. */
 @Composable
 internal fun SongMetadataField(
     modifier: Modifier = Modifier,
@@ -58,6 +61,7 @@ internal fun SongMetadataField(
     isLast: Boolean,
     isOpenedOn: Boolean = false,
     isOptional: Boolean = false,
+    placeholder: String? = null,
     maxLength: Int = Int.MAX_VALUE,
     onDone: (() -> Unit)? = null,
 ) {
@@ -97,6 +101,7 @@ internal fun SongMetadataField(
             val label = stringResource(field.label)
             FieldLabel(if (isOptional) stringResource(Res.string.optional_field_label, label) else label)
         },
+        placeholder = placeholder?.let { { Text(text = it, style = nameStyle(it), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,
         textStyle = LocalTextStyle.current.forSingleLineField(),

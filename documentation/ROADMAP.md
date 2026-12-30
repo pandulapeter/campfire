@@ -14,10 +14,6 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - **A song's fullscreen mode filling the screen on Windows**, where it only hides Campfire's own bars so far. Plan:
   [song-fullscreen.md](plans/song-fullscreen.md)
-- **A song's title and artist, easier to set**, for the next release: New song asks for those two alone, the editor's
-  Visual pane shows them and a tap edits them, "The Beatles" is sorted under B, and what a song is sorted by
-  (`{sorttitle}`, `{sortartist}`) can be changed in its details. Plan:
-  [song-title-and-artist.md](plans/song-title-and-artist.md)
 - Text size and layout mode should be saved by screen size (foldable support)
 
 ## Short-term

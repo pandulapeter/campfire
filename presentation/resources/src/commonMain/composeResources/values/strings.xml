@@ -1785,6 +1785,8 @@
     <string name="song_details_lyricist">Lyricist</string>
     <string name="song_details_arranger">Arranger</string>
     <string name="song_details_copyright">Copyright</string>
+    <string name="song_details_sort_title">Title for sorting</string>
+    <string name="song_details_sort_artist">Artist for sorting</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Year</string>
     <string name="song_details_duration">Duration</string>

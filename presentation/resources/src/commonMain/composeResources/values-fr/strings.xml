@@ -1779,6 +1779,8 @@
     <string name="song_details_lyricist">Parolier</string>
     <string name="song_details_arranger">Arrangeur</string>
     <string name="song_details_copyright">Copyright</string>
+    <string name="song_details_sort_title">Titre pour le tri</string>
+    <string name="song_details_sort_artist">Artiste pour le tri</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Année</string>
     <string name="song_details_duration">Durée</string>

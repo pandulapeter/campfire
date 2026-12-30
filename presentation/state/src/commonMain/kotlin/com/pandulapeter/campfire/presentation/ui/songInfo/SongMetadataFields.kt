@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_arranger
 import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_tempo
+import com.pandulapeter.campfire.presentation.resources.song_details_sort_artist
+import com.pandulapeter.campfire.presentation.resources.song_details_sort_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
@@ -40,6 +42,8 @@ val Field.label: StringResource
         Field.ALBUM -> Res.string.song_editor_insert_album
         Field.YEAR -> Res.string.song_editor_insert_year
         Field.COPYRIGHT -> Res.string.song_details_copyright
+        Field.SORT_TITLE -> Res.string.song_details_sort_title
+        Field.SORT_ARTIST -> Res.string.song_details_sort_artist
         Field.DURATION -> Res.string.song_editor_insert_duration
         Field.KEY -> Res.string.song_editor_insert_key
         Field.CAPO -> Res.string.song_editor_insert_capo
@@ -60,6 +64,8 @@ val SONG_METADATA_FIELDS = listOf(
     Field.LYRICIST,
     Field.ARRANGER,
     Field.COPYRIGHT,
+    Field.SORT_TITLE,
+    Field.SORT_ARTIST,
     Field.YEAR,
     Field.DURATION,
 )
@@ -70,7 +76,8 @@ val NEW_SONG_FIELDS = listOf(Field.TITLE, Field.ARTIST)
 /** What a duplicate is asked for: the subtitle too, which is what tells a "Live" copy apart. */
 val DUPLICATE_SONG_FIELDS = listOf(Field.TITLE, Field.SUBTITLE, Field.ARTIST)
 
+/** Saves a draft as its fields' names and values in turn, so that one it does not hold ([SortNameFields]) is not held again. */
 internal val songMetadataSaver = listSaver<Map<Field, String>, String>(
-    save = { values -> SONG_METADATA_FIELDS.map { values[it].orEmpty() } },
-    restore = { saved -> SONG_METADATA_FIELDS.zip(saved).toMap() },
+    save = { values -> values.flatMap { (field, value) -> listOf(field.name, value) } },
+    restore = { saved -> saved.chunked(2).mapNotNull { entry -> Field.entries.find { it.name == entry[0] }?.let { it to entry[1] } }.toMap() },
 )

@@ -1774,6 +1774,8 @@
     <string name="song_details_lyricist">Szövegíró</string>
     <string name="song_details_arranger">Hangszerelő</string>
     <string name="song_details_copyright">Szerzői jog</string>
+    <string name="song_details_sort_title">Cím a rendezéshez</string>
+    <string name="song_details_sort_artist">Előadó a rendezéshez</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Év</string>
     <string name="song_details_duration">Hossz</string>

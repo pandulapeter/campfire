@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
+import com.pandulapeter.campfire.presentation.ui.songInfo.SortNameFields
 import com.pandulapeter.campfire.presentation.ui.songInfo.fromSongMetadataDraft
 import com.pandulapeter.campfire.presentation.ui.songInfo.songMetadataSaver
 import com.pandulapeter.campfire.presentation.ui.songInfo.toSongMetadataDraft
@@ -57,7 +58,7 @@ import org.jetbrains.compose.resources.painterResource
  * What a song is, as a form: every field is edited as a draft and only the ones changed are written, together, on Save.
  * How it is played — its key, capo, tempo and time — is not here but in the "Song defaults" sheet (`SongPlayingDialog`),
  * opened from the Song defaults group of the About the song sheet. The values are
- * saved as a list of strings in [SONG_METADATA_FIELDS] order, which is what Android's saved state takes. Unlike the
+ * saved as a list of strings, which is what Android's saved state takes. Unlike the
  * dialogs that ask for one thing it opens with no field focused: it is opened to look the song up as often as to
  * correct one field of it, and a keyboard brought up over the title would hide half the form. Only a field that was
  * itself pressed ([DialogType.SongMetadata.focusedField]) is given the caret.
@@ -78,7 +79,9 @@ fun SongMetadataDialog(
     // Compared with the draft the form opened with rather than with the file's text, so that a duration the field
     // could not show, and so opened empty, is only removed when the user typed into it.
     val offeredValues = remember(dialog.values) { dialog.values.toSongMetadataDraft() }
-    var values by rememberSaveable(dialog.song.fileName, dialog.fillCount, stateSaver = songMetadataSaver) { mutableStateOf(dialog.draft ?: offeredValues) }
+    val sortNames = remember(offeredValues, dialog.song.filedArtist) { SortNameFields(offered = offeredValues, filedArtist = dialog.song.filedArtist) }
+    var values by rememberSaveable(dialog.song.fileName, dialog.fillCount, stateSaver = songMetadataSaver) { mutableStateOf(dialog.draft ?: sortNames.draft) }
+    val offeredNow = sortNames.offeredFor(values)
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = dialog.focusedField != null)
@@ -86,13 +89,14 @@ fun SongMetadataDialog(
         SongMetadataField(
             modifier = if (field == dialog.focusedField) modifier.focusRequester(focusRequester) else modifier,
             field = field,
-            value = values[field].orEmpty(),
+            value = (values[field] ?: offeredNow[field]).orEmpty(),
+            placeholder = sortNames.automaticFor(field, values),
             onValueChange = { value -> values = values + (field to value) },
             isLast = field == SONG_METADATA_FIELDS.last(),
             isOpenedOn = field == dialog.focusedField,
         )
     }
-    val hasChanges = SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() }
+    val hasChanges = values.any { (field, value) -> value.trim() != offeredNow[field].orEmpty().trim() }
     CountAsUnsavedForm(hasChanges)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
@@ -111,6 +115,8 @@ fun SongMetadataDialog(
                 field(Modifier.fillMaxWidth(), Field.LYRICIST)
                 field(Modifier.fillMaxWidth(), Field.ARRANGER)
                 field(Modifier.fillMaxWidth(), Field.COPYRIGHT)
+                field(Modifier.fillMaxWidth(), Field.SORT_TITLE)
+                field(Modifier.fillMaxWidth(), Field.SORT_ARTIST)
                 SongMetadataShortFields(field)
             }
         },
@@ -130,7 +136,7 @@ fun SongMetadataDialog(
             BottomSheetConfirmButton(
                 enabled = hasChanges,
                 onClick = {
-                    setSongMetadata(dialog.target, values.fromSongMetadataDraft(), offeredValues.fromSongMetadataDraft())
+                    setSongMetadata(dialog.target, values.fromSongMetadataDraft(), offeredNow.fromSongMetadataDraft())
                     close()
                 },
             ) { Text(stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save)) }

@@ -95,6 +95,20 @@ class SongMetadataEditingTest {
     }
 
     @Test
+    fun `a sort name typed along with a new name is what the song is sorted by`() = runTest {
+        val editing = editing()
+        editing.setSongMetadata(
+            draftTarget,
+            values = mapOf(Field.TITLE to "The Wall", Field.SORT_TITLE to "Wall", Field.ARTIST to "Pink", Field.SORT_ARTIST to "Simon"),
+            offeredValues = mapOf(Field.TITLE to "The Boxer", Field.SORT_TITLE to "", Field.ARTIST to "Simon & Garfunkel", Field.SORT_ARTIST to ""),
+        )
+        assertEquals(
+            "{title: The Wall}\n{sorttitle: Wall}\n{artist: Pink}\n{meta: sortartist Simon}\n[C]la",
+            editedText("{title: The Boxer}\n{sorttitle: Boxer, The}\n{artist: Simon & Garfunkel}\n{meta: sortartist Simon}\n[C]la"),
+        )
+    }
+
+    @Test
     fun `details that differ from what was offered only by surrounding spaces write nothing`() = runTest {
         val editing = editing()
         editing.setSongMetadata(draftTarget, values = mapOf(Field.ALBUM to " Old "), offeredValues = mapOf(Field.ALBUM to "Old"))

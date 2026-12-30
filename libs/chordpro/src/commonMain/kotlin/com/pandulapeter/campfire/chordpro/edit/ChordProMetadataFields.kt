@@ -37,11 +37,16 @@ public object ChordProMetadataFields {
      * which a setlist or a device may override where the song is read without ever touching the file. A later `{key}`,
      * `{tempo}` or `{time}` is a change in the body rather than a second value of its field, so [KEY], [TEMPO] and [TIME]
      * edit the header line the song starts in and leave their lines in the body where they stand.
+     *
+     * Several lines of [SORT_ARTIST] pair with the song's artists by position, so it is the first artist's alone, and an
+     * empty first line says that this one is sorted by its own name.
      */
     public enum class Field(internal val kind: MetadataKind) {
         TITLE(MetadataKind.TITLE),
+        SORT_TITLE(MetadataKind.SORT_TITLE),
         SUBTITLE(MetadataKind.SUBTITLE),
         ARTIST(MetadataKind.ARTIST),
+        SORT_ARTIST(MetadataKind.SORT_ARTIST),
         COMPOSER(MetadataKind.COMPOSER),
         LYRICIST(MetadataKind.LYRICIST),
         ARRANGER(MetadataKind.ARRANGER),
@@ -62,8 +67,10 @@ public object ChordProMetadataFields {
     /** What [metadata] says for [field], as text, or null where the song declares nothing for it. */
     public fun valueOf(metadata: ChordProMetadata, field: Field): String? = when (field) {
         Field.TITLE -> metadata.title
+        Field.SORT_TITLE -> metadata.sortTitle
         Field.SUBTITLE -> metadata.subtitle
         Field.ARTIST -> metadata.artist
+        Field.SORT_ARTIST -> metadata.sortArtist
         Field.COMPOSER -> metadata.composer
         Field.LYRICIST -> metadata.lyricist
         Field.ARRANGER -> metadata.arranger
@@ -83,7 +90,9 @@ public object ChordProMetadataFields {
      * written in (`{t: …}` stays short, `{meta: title …}` stays a `meta`), and the other lines of the same field, which
      * the parser reads past or joins into the value being replaced, are dropped — except for [Field.KEY], [Field.TEMPO] and [Field.TIME], whose lines in the
      * body are changes mid-song and are always kept (see [ChordProHeaderLayout.bodyStartIndex]): their value is the first line
-     * of the header, or where the header has no line of the field, the first line of the body. A field the song does not
+     * of the header, or where the header has no line of the field, the first line of the body — and for
+     * [Field.SORT_ARTIST], whose first line alone is edited: the others are the other artists', and keep their places after
+     * it even as it is cleared, which leaves it empty where one of them names a sort name. A field the song does not
      * declare yet gets a line in the header, where [ChordProHeaderLayout.metadataInsertionIndex] puts it. A null or blank value
      * removes the field instead — except that clearing a header line of a field the body still changes leaves it in the
      * header empty, so that the song declares nothing rather than starting in its first change; a value that only the
@@ -165,7 +174,8 @@ public object ChordProMetadataFields {
         val kinds = kindsOn(readLines)
         val indices = lines.indices.filter { kinds[it] == field.directiveName }
         // Several lines of a credit are edited as the one value they are shown as, so the same value keeps them apart.
-        if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(readLines[it].value().orEmpty()) } }.value) {
+        val isPaired = field == Field.SORT_ARTIST
+        if (newValue != null && field.kind.isCredit && !isPaired && newValue == CreditValue().apply { indices.forEach { consume(readLines[it].value().orEmpty()) } }.value) {
             return text
         }
         // The lines of a field the song changes mid-song are its changes from the body on, which are always kept; only
@@ -178,16 +188,17 @@ public object ChordProMetadataFields {
         // change mid-song for a key, tempo or time signature and a contradiction for every other field, then the first
         // one it cannot read. An empty line of the template stands in where none says anything, so that filling a field
         // in fills the line the new song was created with, and the body stands in for a header that has no line of the
-        // field at all.
-        val effectiveIndex = header.readable().firstOrNull() ?: header.declaring().firstOrNull() ?: header.firstOrNull()
+        // field at all. Of the names the artists are sorted by, it is the first line whatever it says, being the first artist's.
+        val effectiveIndex = if (isPaired) indices.firstOrNull() else header.readable().firstOrNull() ?: header.declaring().firstOrNull() ?: header.firstOrNull()
             ?: body.readable().firstOrNull() ?: body.declaring().firstOrNull() ?: body.firstOrNull()
         // Clearing the header's value while the body still changes it keeps an empty line in the header, which is what
-        // tells the parser the song declares nothing rather than starting in the body's first change.
-        val isKeptEmpty = newValue == null && effectiveIndex in header && body.declaring().isNotEmpty()
+        // tells the parser the song declares nothing rather than starting in the body's first change, as an empty first line
+        // keeps the next artist's sort name from becoming the first one's.
+        val isKeptEmpty = newValue == null && effectiveIndex in header && (if (isPaired) indices.drop(1) else body).declaring().isNotEmpty()
         // Read by every reader where it holds without a selector, so another instrument may be reading it.
         fun isEveryones(index: Int) = !isReaderAware || readLines[index] == lines[index]
         // Another line of the field this reader reads past: dropped only where every reader read past it.
-        fun isKeptPast(index: Int) = isReaderAware && !(isEveryones(index) && effectiveIndex != null && isEveryones(effectiveIndex))
+        fun isKeptPast(index: Int) = isPaired || isReaderAware && !(isEveryones(index) && effectiveIndex != null && isEveryones(effectiveIndex))
         // A capo is a value at zero too: cleared where this reader would go on to read another line, it is written as 0.
         val written = newValue ?: CAPO_OFF.takeIf {
             field == Field.CAPO && indices.readable().any { it != effectiveIndex && isKeptPast(it) }
