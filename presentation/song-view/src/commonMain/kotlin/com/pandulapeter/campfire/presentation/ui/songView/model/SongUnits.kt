@@ -87,6 +87,12 @@ internal class SongUnits(
     private val startsWithBackingOffer: Boolean = false,
 ) {
 
+    /** About how many rows of text each section has folded away, see [hiddenRowsOf]; set by [of] alone, and none where empty. */
+    private var hiddenRows = IntArray(0)
+
+    /** About how many rows of text the section at [section] has folded away, a chorded line being two. */
+    fun hiddenRowsAt(section: Int) = hiddenRows.getOrElse(section) { 0 }
+
     /** Which sections are pictures, see [isKeptWhole]; set by [of] alone, and only for a song that holds one. */
     private var isKeptWholeSection = BooleanArray(0)
 
@@ -113,12 +119,14 @@ internal class SongUnits(
         /**
          * The chunks of [sections], where each section [isCuttable] says so is composed line by line, or a Chords
          * section row by row. A section [isFolded] says so of plays none of its lines, and a piece of a run plays the lines
-         * [runSlotLines] gives it (an engraved staff system its bars, two a line).
+         * [runSlotLines] gives it (an engraved staff system its bars, two a line). [hiddenRows] is how many rows a section
+         * has folded away ([hiddenRowsOf]).
          */
         fun of(
             sections: List<RenderSection>,
             isFolded: (RenderSection) -> Boolean = { false },
             runSlotLines: (SectionItem.RunSlot) -> Int = { 1 },
+            hiddenRows: (RenderSection) -> Int = { 0 },
             isCuttable: (RenderSection) -> Boolean,
         ): SongUnits {
             val sectionStarts = IntArray(sections.size + 1)
@@ -181,6 +189,7 @@ internal class SongUnits(
                 isTimingSection = BooleanArray(sections.size) { sections[it] is RenderSection.Timing },
                 startsWithBackingOffer = sections.firstOrNull() is RenderSection.BackingOffer,
             ).apply {
+                this.hiddenRows = IntArray(sections.size) { hiddenRows(sections[it]) }
                 if (sections.any { it is RenderSection.Image }) isKeptWholeSection = BooleanArray(sections.size) { sections[it] is RenderSection.Image }
             }
         }

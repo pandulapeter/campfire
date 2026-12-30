@@ -365,6 +365,7 @@ internal class SongGridSearch(
                 sectionStarts = units.sectionStarts,
                 heightAt = { unit, columns -> unitHeightAt(unit, columnWidthFor(totalWidth, columns)) },
                 isNarrow = { section -> isNarrowSection(section, halfColumnWidth) },
+                hiddenHeight = { section -> units.hiddenRowsAt(section) * spec.lyricsLineHeight },
                 isCuttableBefore = { unit -> units.isCuttableBefore[unit] },
                 piecePadding = piecePadding,
                 sectionGap = sectionGapPx,

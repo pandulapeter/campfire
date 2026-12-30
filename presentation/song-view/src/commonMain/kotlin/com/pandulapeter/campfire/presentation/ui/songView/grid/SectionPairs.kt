@@ -15,12 +15,17 @@ import kotlin.math.min
 /**
  * Which of [sectionCount] sections may be set side by side with the one after them: both [isNarrow], in a row no taller
  * than [maxRowHeight], [sectionHeight] being a section's height in a row of a number of columns.
+ *
+ * Whether a pair is uneven is judged with the [hiddenHeight] a section has folded away added to it, so that folding one
+ * of the two, or unfolding it, leaves the pair as it was: the header just pressed would go to the other side of the page
+ * otherwise, away from the pointer that is about to press it again.
  */
 internal class SectionPairs(
     sectionCount: Int,
     isNarrow: (section: Int) -> Boolean,
     sectionGap: Int,
     maxRowHeight: Int,
+    hiddenHeight: (section: Int) -> Int,
     sectionHeight: (section: Int, columnCount: Int) -> Long,
 ) {
     private val heights = LongArray(sectionCount) { -1 }
@@ -35,18 +40,21 @@ internal class SectionPairs(
             val stackedHeight = sectionHeight(section, 1) + sectionGap + sectionHeight(section + 1, 1)
             if (height >= stackedHeight || height > maxRowHeight) continue
             heights[section] = height
-            val hole = height - min(first, second)
-            if (hole > stackedHeight - height) unevenHoles[section] = hole.toInt()
+            val unfoldedFirst = first + hiddenHeight(section)
+            val unfoldedSecond = second + hiddenHeight(section + 1)
+            val shorter = min(unfoldedFirst, unfoldedSecond)
+            val hole = max(unfoldedFirst, unfoldedSecond) - shorter
+            if (hole > shorter + sectionGap) unevenHoles[section] = hole.toInt()
         }
     }
 
     /** Whether any pair is uneven. */
     val hasUneven = unevenHoles.any { it > 0 }
 
-    /** Whether the pair [section] starts leaves more of its row empty under the shorter of the two than it saves over stacking them. */
+    /** Whether the pair [section] starts leaves more of its row empty under the shorter of the two than it saves over stacking them, both unfolded. */
     fun isUneven(section: Int) = unevenHoles[section] > 0
 
-    /** How much the pair [section] starts leaves empty under the shorter of the two where it [isUneven], else nothing. */
+    /** How much the pair [section] starts leaves empty under the shorter of the two, both unfolded, where it [isUneven], else nothing. */
     fun unevenHoleAt(section: Int) = unevenHoles[section]
 
     /** How tall the pair [section] starts is, or -1 where it starts none, an uneven one being none unless [setsUnevenPairs]. */

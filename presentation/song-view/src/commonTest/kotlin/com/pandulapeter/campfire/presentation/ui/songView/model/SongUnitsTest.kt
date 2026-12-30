@@ -57,6 +57,17 @@ class SongUnitsTest {
     }
 
     @Test
+    fun `a folded section hides its lines and a folded run its own`() {
+        val section = lines(SectionPart.Lines(listOf(lyrics("Before"), grid(), grid())))
+        val runFoldKey = section.sectionItems.filterIsInstance<SectionItem.RunSlot>().first().runFoldKey
+        assertEquals(0, hiddenRowsOf(section, emptySet()))
+        assertEquals(4, hiddenRowsOf(section, setOf(runFoldKey)))
+        val lineRows = hiddenRowsOf(lines(SectionPart.Lines(listOf(lyrics("Before")))), setOf(section.foldKey))
+        assertEquals(lineRows + 4, hiddenRowsOf(section, setOf(section.foldKey)))
+        assertEquals(4, SongUnits.of(listOf(section), hiddenRows = { hiddenRowsOf(it, setOf(runFoldKey)) }) { true }.hiddenRowsAt(0))
+    }
+
+    @Test
     fun `the rows of chord diagrams are no lines`() {
         val chords = RenderSection.Chords(cells = List(3) { cell })
         val units = SongUnits.of(listOf(chords)) { true }

@@ -155,6 +155,28 @@ class SectionPagingTest {
     }
 
     @Test
+    fun `an uneven pair is stacked although its page is then ended further from its foot`() {
+        // Side by side, the first two leave room for the third under them and fill the page; stacked, they send it to the
+        // next one and leave a line empty.
+        val sections = listOf(listOf(40), listOf(360), listOf(120), listOf(300))
+        val grid = page(sections, maxRowHeight = 500, narrow = setOf(0, 1), isCuttableBefore = { false })
+        assertEquals(listOf(0, 0, 1, 1), grid.pageOfEveryUnit())
+        assertContentEquals(intArrayOf(1, 1), grid.columnCounts)
+    }
+
+    @Test
+    fun `folding a section leaves the pair it is in as it was`() {
+        val narrow = setOf(0, 1)
+        // Two verses side by side, the first or the second folded.
+        assertContentEquals(intArrayOf(2), page(listOf(listOf(300), listOf(300)), maxRowHeight = 1000, narrow = narrow).columnCounts)
+        assertContentEquals(intArrayOf(2), page(listOf(listOf(40), listOf(300)), maxRowHeight = 1000, narrow = narrow, hiddenHeight = { if (it == 0) 260 else 0 }).columnCounts)
+        assertContentEquals(intArrayOf(2), page(listOf(listOf(300), listOf(40)), maxRowHeight = 1000, narrow = narrow, hiddenHeight = { if (it == 1) 260 else 0 }).columnCounts)
+        // A run of chords over a verse, the verse folded.
+        assertContentEquals(intArrayOf(1), page(listOf(listOf(60), listOf(300)), maxRowHeight = 1000, narrow = narrow).columnCounts)
+        assertContentEquals(intArrayOf(1), page(listOf(listOf(60), listOf(40)), maxRowHeight = 1000, narrow = narrow, hiddenHeight = { if (it == 1) 260 else 0 }).columnCounts)
+    }
+
+    @Test
     fun `what cannot be cut runs a mostly empty page on past the screen`() {
         // A short first section, then a 450 high staff that cannot be cut: moving it to the next page would leave the first
         // one four fifths empty, so it starts there and the page runs on.
@@ -212,6 +234,7 @@ class SectionPagingTest {
         sectionUnits: List<List<Int>>,
         maxRowHeight: Int,
         narrow: Set<Int> = emptySet(),
+        hiddenHeight: (Int) -> Int = { 0 },
         isCuttableBefore: (Int) -> Boolean = { true },
         isStanzaBreakBefore: (Int) -> Boolean = { false },
         isKeptWithNext: (Int) -> Boolean = { false },
@@ -224,6 +247,7 @@ class SectionPagingTest {
             sectionStarts = sectionStarts,
             heightAt = { unit, _ -> heights[unit] },
             isNarrow = { it in narrow },
+            hiddenHeight = hiddenHeight,
             isCuttableBefore = isCuttableBefore,
             piecePadding = IntArray(sectionUnits.size),
             sectionGap = SECTION_GAP,

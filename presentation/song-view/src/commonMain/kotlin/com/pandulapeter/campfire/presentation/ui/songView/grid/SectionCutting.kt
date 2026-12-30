@@ -127,7 +127,8 @@ internal fun flowLikeAMagazine(
  * refrain, a section folded down to its header - are set side by side instead, in a row of two columns joining the
  * page ([SectionGrid.joinsPrevious]): a column wide enough for a line of lyrics leaves most of itself empty beside them
  * otherwise. A pair so uneven that it leaves more empty than it saves ([SectionPairs.isUneven]), a line of chords beside
- * a long verse, is stacked instead wherever that takes no more pages. A pair is never cut: where it does not fit what is
+ * a long verse, is stacked instead, unless that takes another page or a cut dearer than the hole; [hiddenHeight] is about
+ * how much of a section is folded away, which counts for that. A pair is never cut: where it does not fit what is
  * left of a page, the two are stacked instead wherever the first one can start on it, and the pages are then ended
  * where the score says, which is the next page for the pair where the stub a stacked cut leaves costs more than the
  * space it saves.
@@ -144,6 +145,7 @@ internal fun flowIntoPages(
     sectionStarts: IntArray,
     heightAt: (unit: Int, columnCount: Int) -> Int,
     isNarrow: (section: Int) -> Boolean,
+    hiddenHeight: (section: Int) -> Int = { 0 },
     isCuttableBefore: (unit: Int) -> Boolean,
     piecePadding: IntArray,
     sectionGap: Int,
@@ -164,7 +166,7 @@ internal fun flowIntoPages(
     val nextBreaks = nextBreaksOf(unitCount, ::isBreak)
     fun sectionHeight(section: Int, columnCount: Int) =
         (sectionStarts[section] until sectionStarts[section + 1]).sumOf { if (columnCount == 1) heights[it].toLong() else heightAt(it, columnCount).toLong() }
-    val pairs = SectionPairs(sectionCount, isNarrow, sectionGap, maxRowHeight, ::sectionHeight)
+    val pairs = SectionPairs(sectionCount, isNarrow, sectionGap, maxRowHeight, hiddenHeight, ::sectionHeight)
     fun bottomPaddingAt(unit: Int) = if (scoring.isSectionStart(unit)) 0 else piecePadding[unitSections[unit - 1]]
 
     // Walks the page starting at from, handing onBlock every block it is stacked of in its order - a pair, or the units
@@ -248,8 +250,7 @@ internal fun flowIntoPages(
     for (from in 0 until unitCount) {
         if (pageCounts[from] == Int.MAX_VALUE) continue
         for (setsUnevenPairs in pairings) {
-            // What the uneven pairs of the page leave empty costs on the last page too, whose foot is free: it is a hole
-            // in the middle of the song.
+            // Paid for on the last page too, whose foot is free: it is a hole in the middle of the song.
             var holeCost = 0.0
             walk(
                 from = from,

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.hiddenRowsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.SharedSections
@@ -167,28 +168,7 @@ fun SongLyrics(
     // sections it changed. The folds are not one of its keys but part of each chunk's content (UnitContent.foldedKeys),
     // and so is what a tune draws, so a fold or a rendering arriving only measures the chunks it changes again.
     val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), linePictureWidth, LocalGridBacking.current != null, headsUnnamedSections, LocalChordsInline.current, LocalChordDistance.current, LocalChordBackgrounds.current) { SectionSizesPool<UnitContent>() }
-    // Every section that may be cut is composed as the chunks it may be cut into, which the layout keeps together unless
-    // it cuts between two of them (see flowLikeAMagazine): its lines, and the Chords sections' slots, one per
-    // row of diagrams. A folded section is one, since what is left of it is its header.
-    // An engraved tune plays its bars, two a line, rather than a line a staff system; one still drawn as text a line a row.
-    val systemLines = notations.systemLines
-    val units = remember(sections, foldedSections, canCutSections, systemLines) {
-        SongUnits.of(
-            sections = sections,
-            isFolded = { section -> section is RenderSection.Lines && section.foldKey in foldedSections },
-            runSlotLines = { slot ->
-                slot.tune?.let { systemLines[it] }
-                    ?.let { notationSlotLines(it, slot.slot, isLastSlot = slot.slot == slot.slotCount - 1) } ?: 1
-            },
-        ) { section ->
-            when (section) {
-                is RenderSection.Lines -> canCutSections && section.foldKey !in foldedSections
-                // Folded, it is one item - its pill - whatever this says.
-                is RenderSection.Chords -> canCutSections
-                else -> false
-            }
-        }
-    }
+    val units = rememberSongUnits(sections, foldedSections, canCutSections, notations)
     val sectionMeasurements = rememberSectionMeasurements(units, sections, sectionSizesPool, foldedSections, notations)
     val sectionKeys = remember(sections) { sectionKeysOf(sections) }
     val unitKeys = remember(units, sectionKeys) { unitKeysOf(units, sectionKeys) }
@@ -282,6 +262,40 @@ internal val NARROW_COLUMN_WIDTH = 288.dp
 internal val MAX_COLUMN_WIDTH = 560.dp
 
 private val ROW_GAP = 16.dp
+
+/**
+ * The chunks of [sections]: every section that may be cut is composed as the chunks it may be cut into, which the layout
+ * keeps together unless it cuts between two of them (see flowLikeAMagazine): its lines, and the Chords sections' slots,
+ * one per row of diagrams. A folded section is one, since what is left of it is its header.
+ */
+@Composable
+private fun rememberSongUnits(
+    sections: List<RenderSection>,
+    foldedSections: Set<String>,
+    canCutSections: Boolean,
+    notations: SongNotations,
+): SongUnits {
+    // An engraved tune plays its bars, two a line, rather than a line a staff system; one still drawn as text a line a row.
+    val systemLines = notations.systemLines
+    return remember(sections, foldedSections, canCutSections, systemLines) {
+        SongUnits.of(
+            sections = sections,
+            isFolded = { section -> section is RenderSection.Lines && section.foldKey in foldedSections },
+            runSlotLines = { slot ->
+                slot.tune?.let { systemLines[it] }
+                    ?.let { notationSlotLines(it, slot.slot, isLastSlot = slot.slot == slot.slotCount - 1) } ?: 1
+            },
+            hiddenRows = { section -> hiddenRowsOf(section, foldedSections) },
+        ) { section ->
+            when (section) {
+                is RenderSection.Lines -> canCutSections && section.foldKey !in foldedSections
+                // Folded, it is one item - its pill - whatever this says.
+                is RenderSection.Chords -> canCutSections
+                else -> false
+            }
+        }
+    }
+}
 
 /** The measurements of the chunks of [units] of [sections], those whose content did not change taking their sizes from [sizesPool]. */
 @Composable
