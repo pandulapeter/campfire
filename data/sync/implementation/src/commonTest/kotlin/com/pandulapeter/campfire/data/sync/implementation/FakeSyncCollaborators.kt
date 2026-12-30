@@ -306,10 +306,8 @@ internal class RecordingSetlistRepository : SetlistRepository {
 
     override suspend fun adoptImported(setlists: Collection<Setlist>) = throw UnsupportedOperationException()
 
-    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist =
+    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>): Setlist =
         throw UnsupportedOperationException()
-
-    override suspend fun saveSetlist(setlist: Setlist): Unit = throw UnsupportedOperationException()
 
     override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? =
         throw UnsupportedOperationException()

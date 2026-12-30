@@ -104,7 +104,7 @@ internal class SetlistLocalSourceImpl(
         }
     }
 
-    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist {
+    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>): Setlist {
         val fileName = fileStorage.uniqueName(StorageDirectory.SETLISTS, setlistFileName(title))
         val setlist = Setlist(
             fileName = fileName,
@@ -113,7 +113,7 @@ internal class SetlistLocalSourceImpl(
             date = date,
             isCountdownShown = isCountdownShown,
             isArchived = false,
-            entries = emptyList(),
+            entries = entries,
             size = 0,
         )
         return saveSetlist(setlist)

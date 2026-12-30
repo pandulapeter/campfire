@@ -33,10 +33,10 @@ interface SetlistLocalSource {
     suspend fun loadSetlist(fileName: String): Setlist?
 
     /**
-     * Writes an empty setlist under a file name derived from the title, suffixed until it is free, and returns it,
+     * Writes a setlist of [entries] under a file name derived from the title, suffixed until it is free, and returns it,
      * carrying the size of its file. File naming is the storage layer's business, so callers only supply what goes inside.
      */
-    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist
+    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry> = emptyList()): Setlist
 
     /** Writes [setlist] under the file name it carries and returns it carrying the size of the file it became. */
     suspend fun saveSetlist(setlist: Setlist): Setlist

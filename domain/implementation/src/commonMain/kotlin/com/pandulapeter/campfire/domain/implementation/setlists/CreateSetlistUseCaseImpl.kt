@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.setlists
 
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import kotlinx.datetime.LocalDate
@@ -19,10 +20,17 @@ internal class CreateSetlistUseCaseImpl(
     private val setlistRepository: SetlistRepository,
 ) : CreateSetlistUseCase {
 
-    override suspend operator fun invoke(title: String, description: String, date: LocalDate, isCountdownShown: Boolean) = setlistRepository.createSetlist(
+    override suspend operator fun invoke(
+        title: String,
+        description: String,
+        date: LocalDate,
+        isCountdownShown: Boolean,
+        entries: List<Setlist.Entry>,
+    ) = setlistRepository.createSetlist(
         title = title.trim(),
         description = description.trim(),
         date = date,
         isCountdownShown = isCountdownShown,
+        entries = entries,
     )
 }

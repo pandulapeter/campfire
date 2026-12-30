@@ -49,7 +49,6 @@ import com.pandulapeter.campfire.domain.api.library.IsFirstRunUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.LoadSongCreditsUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
-import com.pandulapeter.campfire.domain.api.setlists.SaveSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.SaveSongContentUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.SearchCoverArtUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.SearchSongDetailsUseCase
@@ -150,7 +149,6 @@ class CampfireViewModel(
     exportUseCases: ExportUseCases,
     songTextUseCases: SongTextUseCases,
     private val createSetlist: CreateSetlistUseCase,
-    private val saveSetlist: SaveSetlistUseCase,
     private val editSetlist: EditSetlistUseCase,
     private val updateSetlist: UpdateSetlistUseCase,
     renameSongFile: RenameSongFileUseCase,
@@ -522,7 +520,6 @@ class CampfireViewModel(
         dialogHost = dialogHost,
         messageSink = messageSink,
         createSetlist = createSetlist,
-        saveSetlist = saveSetlist,
         editSetlist = editSetlist,
         updateSetlist = updateSetlist,
         normalizeSearchText = normalizeSearchText,

@@ -47,15 +47,8 @@ interface SetlistRepository {
      */
     suspend fun refresh(fileNames: Set<String>)
 
-    /** Writes a new, empty setlist under a free file name and returns it. */
-    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist
-
-    /**
-     * Creates the file or overwrites it, and updates that one entry of the cached list. For a setlist the caller owns
-     * as a whole, which is one it has just created or copied; a change to one that is already there goes through
-     * [updateSetlist] or [renameSetlist]. It waits its turn among those like any other write.
-     */
-    suspend fun saveSetlist(setlist: Setlist)
+    /** Writes a new setlist of [entries] under a free file name, in one write, and returns it. */
+    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry> = emptyList()): Setlist
 
     /**
      * Changes one setlist as a single step: read the latest from its file, transform, write. Every change to a

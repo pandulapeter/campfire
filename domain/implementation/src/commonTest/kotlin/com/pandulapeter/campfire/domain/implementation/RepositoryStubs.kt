@@ -113,8 +113,7 @@ internal open class SetlistRepositoryStub : SetlistRepository {
     override suspend fun loadSetlistsNaming(songFileName: String): List<Setlist> = unexpected()
     override suspend fun rescan(): Unit = unexpected()
     override suspend fun refresh(fileNames: Set<String>): Unit = unexpected()
-    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist = unexpected()
-    override suspend fun saveSetlist(setlist: Setlist): Unit = unexpected()
+    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>): Setlist = unexpected()
     override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? = unexpected()
     override suspend fun renameSetlist(
         fileName: String,

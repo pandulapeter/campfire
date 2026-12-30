@@ -29,7 +29,6 @@ import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
-import com.pandulapeter.campfire.domain.api.setlists.SaveSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
 import com.pandulapeter.campfire.presentation.ui.components.Placeholder
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
@@ -45,7 +44,6 @@ import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SETLIST_EXPANSION_KEY
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,7 +51,6 @@ import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
 /**
@@ -77,7 +74,6 @@ class SetlistsController(
     private val dialogHost: DialogHost,
     private val messageSink: MessageSink,
     private val createSetlist: CreateSetlistUseCase,
-    private val saveSetlist: SaveSetlistUseCase,
     private val editSetlist: EditSetlistUseCase,
     private val updateSetlist: UpdateSetlistUseCase,
     private val normalizeSearchText: NormalizeSearchTextUseCase,
@@ -245,18 +241,12 @@ class SetlistsController(
 
     /**
      * Creating a setlist from a setlist picker - of one song, or of the songs ticked in the selection mode - where the
-     * only reason it is being created at that moment is that the songs should go into it. The setlist is written empty
-     * first and then with its songs, the two writes together once started, so that an app closing in between never
-     * leaves an empty setlist behind.
+     * only reason it is being created at that moment is that the songs should go into it.
      */
     fun createSetlistWithSongs(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, songFileNames: List<String>) =
         messageSink.launchLibraryChange("create a setlist with songs") {
-            withContext(NonCancellable) {
-                saveSetlist(
-                    createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown)
-                        .copy(entries = songFileNames.distinct().map { newSetlistEntry(it, userPreferences.value) }),
-                )
-            }
+            val entries = songFileNames.distinct().map { newSetlistEntry(it, userPreferences.value) }
+            createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = entries)
         }
 
     /**
@@ -340,11 +330,7 @@ class SetlistsController(
         // the entries on, and the copy is made of the setlist as it is.
         val current = setlists.value.firstOrNull { it.fileName == setlist.fileName }
             ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
-        // Both writes once started, as in createSetlistWithSongs, or an app closing in between leaves an empty copy.
-        withContext(NonCancellable) {
-            val copy = createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown)
-            saveSetlist(copy.copy(entries = current.entries))
-        }
+        createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = current.entries)
     }
 
     /** Archiving is the way a setlist that has been played is put away without the songs in it being lost. */

@@ -11,10 +11,10 @@
 
 - **Only `rescan()` lists the library folder again.** `refresh(fileNames)` re-reads named files (what a sync run
   changed); `adoptImported` puts an import's writes in as one change; every other write updates its one cached entry. A
-  setlist write caches the entry `saveSetlist` returns, with its file size (Settings sums the library size from it).
+  setlist write caches the entry the local source returns, with its file size (Settings sums the library size from it).
 - **An existing setlist is changed through `updateSetlist`** (read latest, transform, write, serialized), never by
   saving a copy read earlier: two quick changes would undo each other. `renameSetlist` is the same for the header fields
-  (may move the file). `saveSetlist` is for a setlist the caller owns whole (just created or copied).
+  (may move the file), and `createSetlist` writes a new one with its songs at once, never empty first.
 - `SongContentRepository` is a recent-texts lookup, deliberately not a `DataState` flow.
 - `CoverArtRepository.getCoverArt` answers bytes or nothing, never a failure. The catalogue searches emit progress as
   each catalogue answers, a failing one recorded in `failed`, not thrown; `loadSongCredits` never throws. Nothing from

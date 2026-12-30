@@ -64,7 +64,7 @@ class SetlistsControllerTest {
 
     @Test
     fun `removing a song takes every entry of it out of the setlist`() = runTest {
-        files.invoke(gig.copy(entries = gig.entries + Setlist.Entry(songFileName = "a.cho", transposition = 2)))
+        files.write(gig.copy(entries = gig.entries + Setlist.Entry(songFileName = "a.cho", transposition = 2)))
         val controller = controller()
         controller.removeSongFromSetlist(songFileName = "a.cho", setlistFileName = gig.fileName)
         runCurrent()
@@ -82,6 +82,16 @@ class SetlistsControllerTest {
         assertEquals("Again", copy.description)
         assertFalse(copy.isArchived)
         assertEquals(played, files[played.fileName])
+    }
+
+    @Test
+    fun `a setlist made of songs is never written without them`() = runTest {
+        val controller = controller()
+        val date = LocalDate(2026, 5, 1)
+        controller.createSetlistWithSongs(title = "Encore", description = "", date = date, isCountdownShown = false, songFileNames = listOf("a.cho", "b.cho", "a.cho"))
+        controller.duplicateSetlist(gig, title = "Again", description = "", date = date, isCountdownShown = false)
+        runCurrent()
+        assertEquals(listOf(listOf("a.cho", "b.cho"), listOf("a.cho", "b.cho", "c.cho")), files.writes.map { setlist -> setlist.entries.map { it.songFileName } })
     }
 
     @Test
@@ -263,7 +273,6 @@ class SetlistsControllerTest {
         dialogHost = DialogHost(backgroundScope),
         messageSink = messageSink,
         createSetlist = files,
-        saveSetlist = files,
         editSetlist = files,
         updateSetlist = files,
         normalizeSearchText = LowercaseSearchText,

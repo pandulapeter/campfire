@@ -115,15 +115,17 @@ internal class SetlistRepositoryImpl(
         }
     }
 
-    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist = writing {
-        setlistLocalSource.createSetlist(title = title, description = description, date = date, isCountdownShown = isCountdownShown).also { created ->
+    override suspend fun createSetlist(
+        title: String,
+        description: String,
+        date: LocalDate,
+        isCountdownShown: Boolean,
+        entries: List<Setlist.Entry>,
+    ): Setlist = writing {
+        setlistLocalSource.createSetlist(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = entries).also { created ->
             putInCache(created)
             libraryChanges.onLibraryChanged()
         }
-    }
-
-    override suspend fun saveSetlist(setlist: Setlist) {
-        writing { write(setlist) }
     }
 
     override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist) = writing {

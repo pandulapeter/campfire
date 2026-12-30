@@ -871,13 +871,15 @@ internal class LibrarySimulation(private val seed: Int) {
     )
 
     private suspend fun createSetlist(): Operation {
-        val setlist = generated.setlist(emptyList()).copy(isArchived = false)
+        val entries = expected.songs.keys.shuffled(random).take(random.nextInt(4)).map(generated::entry)
+        val setlist = generated.setlist(emptyList()).copy(isArchived = false, entries = entries)
         return Operation(name = "create the setlist ${setlist.title}", newSetlist = { it.copy(fileName = "") == setlist }) {
             val name = use<CreateSetlistUseCase>()(
                 title = setlist.title,
                 description = setlist.description,
                 date = setlist.date,
                 isCountdownShown = setlist.isCountdownShown,
+                entries = setlist.entries,
             ).fileName
             Answer {
                 requireFree(name, expected.setlists.keys + UNTOUCHED.keys)

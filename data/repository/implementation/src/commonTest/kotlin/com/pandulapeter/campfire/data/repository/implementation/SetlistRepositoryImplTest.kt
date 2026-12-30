@@ -134,7 +134,7 @@ class SetlistRepositoryImplTest {
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
         runCurrent()
-        launch { repository.saveSetlist(setlist(FILE_NAME, "c.cho")) }
+        launch { repository.updateSetlist(FILE_NAME) { setlist(FILE_NAME, "c.cho") } }
         runCurrent()
         gate.complete(Unit)
         advanceUntilIdle()
@@ -392,14 +392,14 @@ class SetlistRepositoryImplTest {
 
     @Test
     fun `a save waits for the library lock that a sync run holds`() = runTest {
-        val localSource = FakeSetlistLocalSource(emptyList())
+        val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME)))
         val lock = LibraryFileLock()
         val repository = SetlistRepositoryImpl(localSource, lock, LibraryChanges(), Logger.Standard)
         val release = CompletableDeferred<Unit>()
         launch { lock.withLock { release.await() } }
         runCurrent()
 
-        val write = launch { repository.saveSetlist(setlist(FILE_NAME, "a.cho")) }
+        val write = launch { repository.updateSetlist(FILE_NAME) { setlist(FILE_NAME, "a.cho") } }
         runCurrent()
 
         assertTrue(localSource.saves.isEmpty())
@@ -508,7 +508,7 @@ class SetlistRepositoryImplTest {
             return saveSetlist(setlist.copy(date = GIVEN_DAY))
         }
 
-        override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist {
+        override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>): Setlist {
             val name = title.lowercase()
             val fileName = generateSequence(1) { it + 1 }.map { if (it == 1) "$name.setlist.json" else "${name}_$it.setlist.json" }.first { it !in files }
             // The storage finds the name free on one trip and writes under it on another, and this is the gap between them.
@@ -520,7 +520,7 @@ class SetlistRepositoryImplTest {
                 date = date,
                 isCountdownShown = isCountdownShown,
                 isArchived = false,
-                entries = emptyList(),
+                entries = entries,
                 size = 0L,
             ).also { files[it.fileName] = it }
         }
