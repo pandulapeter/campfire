@@ -1,0 +1,35 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui
+
+import androidx.lifecycle.viewModelScope
+import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
+import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
+import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
+import com.pandulapeter.campfire.presentation.ui.state.deletion.DeletionUseCases
+
+/** The view model's [PlayingOverrides], over the holders built before it. */
+internal fun CampfireViewModel.playingOverrides(
+    updateUserPreferences: UpdateUserPreferencesUseCase,
+    updateSetlist: UpdateSetlistUseCase,
+    deletionUseCases: DeletionUseCases,
+) = PlayingOverrides(
+    scope = viewModelScope,
+    userPreferences = userPreferences,
+    setlists = libraryState.knownSetlists,
+    songsByFileName = libraryState.songsByFileName,
+    songFiles = songTextStore,
+    updateUserPreferences = updateUserPreferences,
+    updateSetlist = { fileName, transform -> updateSetlist(fileName, transform) },
+    updateDeletedSetlists = deletionUseCases.updateDeletedSetlists,
+    getRecentlyDeleted = deletionUseCases.recentlyDeleted.getRecentlyDeleted,
+    messageSink = messageSink,
+    pendingWrites = pendingWrites,
+)

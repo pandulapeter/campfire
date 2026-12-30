@@ -9,14 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.follow.FollowedName
-import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
+import com.pandulapeter.campfire.domain.api.deletion.GetRecentlyDeletedUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
+import com.pandulapeter.campfire.domain.api.setlists.UpdateDeletedSetlistsUseCase
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
@@ -29,8 +31,10 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Clock
 
 /**
  * How every song is played where it is opened - its transposition, tempo and capo - as the preferences and the setlists
@@ -51,6 +55,8 @@ class PlayingOverrides(
     private val songFiles: SongFileTexts,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val updateSetlist: suspend (fileName: String, transform: (Setlist) -> Setlist) -> Setlist?,
+    private val updateDeletedSetlists: UpdateDeletedSetlistsUseCase,
+    private val getRecentlyDeleted: GetRecentlyDeletedUseCase,
     private val messageSink: MessageSink,
     pendingWrites: PendingWrites,
 ) {
@@ -364,7 +370,8 @@ class PlayingOverrides(
     /** What [save] writes once it knows what: every store moved with the file, or none of them. */
     private suspend fun moveIntoFile(place: SongPlace, text: String, written: String, selectors: List<String>, semitones: Int, asPlayed: SongAsPlayed) {
         val fileName = place.songFileName
-        val moved = if (semitones == 0) emptySet() else moveTranspositions(placesTransposing(fileName) + place, -semitones) ?: return
+        val places = placesTransposing(fileName, library = userPreferences.value?.transpositions.orEmpty(), setlists = setlists.value) + place
+        val moved = if (semitones == 0) MovedTranspositions() else moveTranspositions(fileName, places, deletions = null, -semitones) ?: return
         val move = SongFileMove(
             place = place,
             file = songFiles.following(fileName),
@@ -378,7 +385,7 @@ class PlayingOverrides(
         )
         val result = songFiles.tryToReplaceSongText(fileName = fileName, expectedText = text, text = written) {
             holds.hold(writtenSongOf(fileName = fileName, text = written, selectors = selectors))
-            holds.settle(moved, -semitones)
+            holds.settle(moved.places, -semitones)
             if (move.tempo != null) tempoOverrides.reset(place)
             if (move.capo != null) capoOverrides.reset(place)
         }
@@ -387,17 +394,10 @@ class PlayingOverrides(
             messageSink.sendMessage(Message.MovedToSongFile { undo(move) })
         } else {
             println("Save to song: not written")
-            moveTranspositions(moved, semitones)
-            holds.settle(moved, 0)
-            sayNotWritten(result)
+            moveBack(fileName, moved, semitones)
+            holds.settle(moved.places, 0)
+            messageSink.saySongFileNotWritten(result)
         }
-    }
-
-    /** Says that the song file was not written: it failed ([result], a full disk having a message of its own), or the file had changed. */
-    private fun sayNotWritten(result: Result<Boolean>) {
-        val failure = result.exceptionOrNull()
-        println("Save to song: the file could not be written: ${failure?.message ?: "it has changed"}")
-        if (failure == null) messageSink.sendMessage(Message.SongFileNotWritten) else messageSink.sendFailure(failure, Message.SongFileNotWritten)
     }
 
     /**
@@ -420,10 +420,10 @@ class PlayingOverrides(
     /** What [undo] writes once it holds the lock: every store moved back with the file, or none of them. */
     private suspend fun undoIntoFile(move: SongFileMove) {
         val fileName = move.place.songFileName
-        val moved = moveTranspositions(move.moved, move.semitones) ?: return
+        val moved = moveBack(fileName, move.moved, move.semitones) ?: return
         val result = songFiles.tryToReplaceSongText(fileName = fileName, expectedText = move.after, text = move.before) {
             holds.hold(writtenSongOf(fileName = fileName, text = move.before, selectors = move.selectors))
-            holds.settle(moved, move.semitones)
+            holds.settle(moved.places, move.semitones)
             // A tempo or capo set since the save is newer than the one it took back, and stays.
             move.tempo?.takeIf { tempoOverrides.current()[move.place] == null }?.let { tempoOverrides.set(move.place, it) }
             move.capo?.takeIf { capoOverrides.current()[move.place] == null }?.let { capoOverrides.set(move.place, it) }
@@ -432,9 +432,9 @@ class PlayingOverrides(
             println("Save to song: undone")
         } else {
             println("Save to song: not undone")
-            moveTranspositions(moved, -move.semitones)
-            holds.settle(moved, 0)
-            if (result.isFailure) sayNotWritten(result) else messageSink.sendMessage(Message.MoveToSongFileUndoGone)
+            moveBack(fileName, moved, -move.semitones)
+            holds.settle(moved.places, 0)
+            if (result.isFailure) messageSink.saySongFileNotWritten(result) else messageSink.sendMessage(Message.MoveToSongFileUndoGone)
         }
     }
 
@@ -448,28 +448,20 @@ class PlayingOverrides(
     )
 
     /**
-     * The places that hold a transposition of the song file [fileName]: the library's and every setlist's, archived ones
-     * too. Moving the file's chords by n moves every one of them by n; taking n off each keeps them all playing as they
-     * did, and a place holding none follows the file.
-     */
-    private fun placesTransposing(fileName: String) = buildSet {
-        if (wrapTransposition(userPreferences.value?.transpositions?.get(fileName) ?: 0) != 0) add(SongPlace(songFileName = fileName, setlistFileName = null))
-        setlists.value.forEach { setlist ->
-            if (setlist.entries.any { LibraryFiles.isSameLibraryName(it.songFileName, fileName) && wrapTransposition(it.transposition) != 0 }) add(SongPlace(songFileName = fileName, setlistFileName = setlist.fileName))
-        }
-    }
-
-    /**
      * Moves the stored transposition of every place of [places] by [semitones], each store in one step of its own, each
      * held on screen where it was until [SaveHolds.settle], and answers the places moved: a setlist that is gone or no
      * longer holds the song had nothing to move. Null where a store failed, after moving back the ones moved, with
      * nothing held and the failure said.
+     *
+     * The setlists that wait to be restored go with them, [deletions] of them or, for null, every one that transposes
+     * [fileName]: the file they come back to is the moved one.
      */
-    private suspend fun moveTranspositions(places: Set<SongPlace>, semitones: Int): Set<SongPlace>? {
+    private suspend fun moveTranspositions(fileName: String, places: Set<SongPlace>, deletions: Set<String>?, semitones: Int): MovedTranspositions? {
         val stored = storedTranspositions.value
         val shown = holds.over(stored, holds.pins.value)
         holds.pin(places.associateWith { wrapTransposition(shown[it] ?: 0) }, stored)
         val moved = mutableSetOf<SongPlace>()
+        val since = Clock.System.now().toEpochMilliseconds()
         try {
             places.forEach { place -> if (writeTransposition(place, isArchiveChanged = true) { it + semitones }) moved += place }
         } catch (exception: Exception) {
@@ -481,7 +473,16 @@ class PlayingOverrides(
             return null
         }
         holds.drop(places - moved)
-        return moved
+        val movedDeletions = updateDeletedSetlists(fileName, deletions) { entry ->
+            if (deletions == null && wrapTransposition(entry.transposition) == 0) entry else entry.copy(transposition = wrapTransposition(entry.transposition + semitones))
+        }
+        return MovedTranspositions(moved, movedDeletions, since)
+    }
+
+    /** [moveTranspositions] of what one move [moved], a setlist deleted or restored since where it is by now. */
+    private suspend fun moveBack(fileName: String, moved: MovedTranspositions, semitones: Int): MovedTranspositions? {
+        val deletions = getRecentlyDeleted().first().entries.filterIsInstance<RecentlyDeleted.Setlist>()
+        return moveTranspositions(fileName, moved.placesNow(fileName, deletions, setlists.value), moved.deletionsNow(deletions), semitones)
     }
 
     /**

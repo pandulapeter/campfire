@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -19,6 +20,9 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.withSongRenamed
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
+import com.pandulapeter.campfire.domain.api.deletion.GetRecentlyDeletedUseCase
+import com.pandulapeter.campfire.domain.api.deletion.RecentlyDeletedItems
+import com.pandulapeter.campfire.domain.api.setlists.UpdateDeletedSetlistsUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
@@ -26,6 +30,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -77,6 +82,12 @@ class PlayingOverridesTest {
             return true
         }
     }
+
+    /** The entry of the one song in each setlist that waits to be restored, by the id of its deletion. */
+    private var deletedSetlists = emptyMap<String, Setlist.Entry>()
+
+    /** Which of those were deleted once the test began, under the name [SETLIST]; the others have their id as their name. */
+    private var deletedSince = emptySet<String>()
     private lateinit var sink: MessageSink
     private lateinit var sinkJob: Job
 
@@ -287,6 +298,56 @@ class PlayingOverridesTest {
         assertEquals(2, overrides.transpositions.value[SONG, null])
         assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
         assertEquals(Message.SongFileNotWritten, messages().last())
+    }
+
+    @Test
+    fun `the setlists waiting to be restored go with the chords moved into the file and back with its Undo or its failure`() = runTest {
+        val overrides = overrides()
+        val before = mapOf("moved" to Setlist.Entry(SONG, transposition = 3, capo = 2), "still" to Setlist.Entry(SONG), "other" to Setlist.Entry("other.cho", transposition = 3))
+        val moved = before + ("moved" to Setlist.Entry(SONG, transposition = 1, capo = 2))
+        deletedSetlists = before
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+
+        isFileWritable = false
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals(before, deletedSetlists)
+
+        isFileWritable = true
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
+        assertEquals(moved, deletedSetlists)
+
+        undoLastMove()
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(before, deletedSetlists)
+    }
+
+    @Test
+    fun `an Undo finds a setlist deleted since in its deletion and one restored since in the library`() = runTest {
+        val overrides = overrides()
+        deletedSetlists = mapOf("restored" to Setlist.Entry(SONG, transposition = 3))
+        overrides.stepTransposition(SONG, SETLIST, 5)
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals(3, setlists.value.single().entries.single().transposition)
+        assertEquals(1, deletedSetlists.getValue("restored").transposition)
+
+        // Another setlist has the name of the deleted one by then, and is not the one moved.
+        val another = setlist(Setlist.Entry(SONG, transposition = 4))
+        setlists.value = listOf(another, setlist(deletedSetlists.getValue("restored")).copy(fileName = "restored"))
+        deletedSetlists = mapOf("deleted" to Setlist.Entry(SONG, transposition = 3))
+        deletedSince = setOf("deleted")
+        undoLastMove()
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(listOf(4, 3), setlists.value.map { it.entries.single().transposition })
+        assertEquals(5, deletedSetlists.getValue("deleted").transposition)
     }
 
     @Test
@@ -640,9 +701,23 @@ class PlayingOverridesTest {
                     syncedTransposition?.let { semitones -> setlists.update { all -> all.map { it.copy(entries = it.entries.map { entry -> entry.copy(transposition = semitones) }) } } }
                 }
             },
+            updateDeletedSetlists = object : UpdateDeletedSetlistsUseCase {
+                override suspend fun invoke(songFileName: String, ids: Set<String>?, transform: (Setlist.Entry) -> Setlist.Entry): List<RecentlyDeleted.Setlist> {
+                    val changed = deletedSetlists.filter { (id, entry) -> (ids == null || id in ids) && entry.songFileName == songFileName }.mapValues { transform(it.value) }.filter { it.value != deletedSetlists[it.key] }
+                    deletedSetlists += changed
+                    return deletions().filter { it.id in changed }
+                }
+            },
+            getRecentlyDeleted = object : GetRecentlyDeletedUseCase {
+                override fun invoke() = flowOf(RecentlyDeletedItems(entries = deletions()))
+            },
             messageSink = sink,
             pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}, awaitLaunchedWrites = {}),
         )
+    }
+
+    private fun deletions() = deletedSetlists.map { (id, entry) ->
+        RecentlyDeleted.Setlist(id = id, deletedAt = if (id in deletedSince) Long.MAX_VALUE else 0, size = 0, setlist = setlist(entry).copy(fileName = if (id in deletedSince) SETLIST else id))
     }
 
     private fun song() = Song(

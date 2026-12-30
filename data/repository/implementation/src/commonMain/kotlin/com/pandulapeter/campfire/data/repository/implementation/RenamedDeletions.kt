@@ -53,6 +53,20 @@ internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName
 }
 
 /**
+ * The deleted setlists among these, or of [ids] alone, whose entry of the library's own song [songFileName] [transform]
+ * changes, as it leaves them. As with [followingRename], one names a deleted song of that name where there is one since.
+ */
+internal fun List<RecentlyDeleted>.withEntriesUpdated(songFileName: String, ids: Set<String>?, transform: (Setlist.Entry) -> Setlist.Entry): List<RecentlyDeleted.Setlist> {
+    val lastNamesake = filterIsInstance<RecentlyDeleted.Song>().filter { LibraryFiles.isSameLibraryName(it.song.fileName, songFileName) }.maxOfOrNull { it.deletedAt }
+    return filterIsInstance<RecentlyDeleted.Setlist>()
+        .filter { (ids == null || it.id in ids) && (lastNamesake == null || it.deletedAt > lastNamesake) }
+        .mapNotNull { entry ->
+            val entries = entry.setlist.entries.map { if (LibraryFiles.isSameLibraryName(it.songFileName, songFileName)) transform(it) else it }
+            entry.copy(setlist = entry.setlist.copy(entries = entries)).takeIf { it != entry }
+        }
+}
+
+/**
  * The deleted songs among these with a place in the setlist now filed as [newFileName], naming it by that from [now] on,
  * or without the place where that is null: the setlist is gone for good. A place names the first setlist deleted under its
  * name since that was the setlist's, or the library's own where none was.

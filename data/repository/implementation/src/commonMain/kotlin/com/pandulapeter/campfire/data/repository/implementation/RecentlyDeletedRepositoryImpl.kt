@@ -182,6 +182,15 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
+    override suspend fun updateEntries(songFileName: String, ids: Set<String>?, transform: (Setlist.Entry) -> Setlist.Entry) = withContext(NonCancellable) {
+        records.withLock {
+            load()
+            val changed = (_entries.value.orEmpty() + unlisted.values).withEntriesUpdated(songFileName, ids, transform)
+            replace(changed) { "Could not make a deletion follow a change of a song: ${it::class.simpleName}" }
+            changed
+        }
+    }
+
     override suspend fun updatePlaces(
         place: DeletedSong.Place,
         restoredId: String,

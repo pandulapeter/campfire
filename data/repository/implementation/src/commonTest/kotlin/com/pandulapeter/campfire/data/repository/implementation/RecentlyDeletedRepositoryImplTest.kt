@@ -271,6 +271,26 @@ class RecentlyDeletedRepositoryImplTest {
     }
 
     @Test
+    fun `a change of how a song is played reaches the deleted setlists naming it as the library has it and back by their ids`() = runTest {
+        fun setlist(id: String, age: Int, transposition: Int) =
+            RecentlyDeleted.Setlist(id = id, deletedAt = now - age, size = 1, setlist = testSetlist("$id.setlist.json", "b.cho").let { it.copy(entries = it.entries + Setlist.Entry("A.cho", transposition = transposition)) })
+        local.records["another’s"] = setlist("another’s", age = 3, transposition = 2)
+        local.records["song"] = RecentlyDeleted.Song(id = "song", deletedAt = now - 2, title = "", artist = "", size = 1, song = SONG, libraryFileNames = emptySet())
+        local.records["moved"] = setlist("moved", age = 1, transposition = 2)
+        local.records["still"] = setlist("still", age = 1, transposition = 0)
+        val repository = repository()
+        fun RecentlyDeletedRepositoryImpl.transpositions() = listOf("another’s", "moved", "still").map { id -> setlist(id).entries.map { it.transposition } }
+
+        val changed = repository.updateEntries("a.cho", ids = null) { if (it.transposition == 0) it else it.copy(transposition = it.transposition - 2) }
+
+        assertEquals(listOf(repository.setlist("moved")), changed.map { it.setlist })
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach { assertEquals(listOf(listOf(0, 2), listOf(0, 0), listOf(0, 0)), it.transpositions()) }
+
+        repository.updateEntries("a.cho", ids = setOf("moved")) { it.copy(transposition = it.transposition + 2) }
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach { assertEquals(listOf(listOf(0, 2), listOf(0, 2), listOf(0, 0)), it.transpositions()) }
+    }
+
+    @Test
     fun `of the setlists deleted under a name the first one since that the change is for is changed`() = runTest {
         listOf("before" to 4, "unrelated" to 2, "first" to 1, "second" to 0).forEach { (id, age) ->
             local.records[id] = RecentlyDeleted.Setlist(id = id, deletedAt = now - age, size = 1, setlist = testSetlist("gig.setlist.json", id))

@@ -18,7 +18,7 @@ import org.koin.core.annotation.Factory
 /** The use cases of [RecentlyDeletedController], which Koin hands it as one. */
 @Factory
 class RecentlyDeletedUseCases(
-    internal val getRecentlyDeleted: GetRecentlyDeletedUseCase,
+    val getRecentlyDeleted: GetRecentlyDeletedUseCase,
     internal val restoreSong: RestoreSongUseCase,
     internal val restoreSetlist: RestoreSetlistUseCase,
     internal val forget: ForgetDeletedUseCase,

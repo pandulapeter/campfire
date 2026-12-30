@@ -78,6 +78,8 @@ internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {
         return updated.setlist
     }
 
+    override suspend fun updateEntries(songFileName: String, ids: Set<String>?, transform: (Setlist.Entry) -> Setlist.Entry) = throw UnsupportedOperationException()
+
     /** The setlist by its name alone, as [followSetlist] does. */
     override suspend fun updatePlaces(place: DeletedSong.Place, restoredId: String, transform: (List<Setlist.Entry>) -> List<Setlist.Entry>?) {
         val updated = entries.value.orEmpty().map { entry ->

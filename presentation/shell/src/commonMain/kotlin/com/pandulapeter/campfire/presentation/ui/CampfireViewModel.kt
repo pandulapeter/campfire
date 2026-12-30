@@ -362,17 +362,7 @@ class CampfireViewModel(
         followNewSongCreated = navigator::followNewSongCreated,
     )
 
-    internal val overrides: PlayingOverrides = PlayingOverrides(
-        scope = viewModelScope,
-        userPreferences = userPreferences,
-        setlists = libraryState.knownSetlists,
-        songsByFileName = libraryState.songsByFileName,
-        songFiles = songTextStore,
-        updateUserPreferences = updateUserPreferences,
-        updateSetlist = { fileName, transform -> updateSetlist(fileName, transform) },
-        messageSink = messageSink,
-        pendingWrites = pendingWrites,
-    )
+    internal val overrides: PlayingOverrides = playingOverrides(updateUserPreferences, updateSetlist, deletionUseCases)
 
     internal val metronomeController: MetronomeController = MetronomeController(
         scope = viewModelScope,

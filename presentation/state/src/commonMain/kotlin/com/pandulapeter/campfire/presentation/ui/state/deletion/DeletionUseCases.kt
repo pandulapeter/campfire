@@ -9,14 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.deletion
 
+import com.pandulapeter.campfire.domain.api.setlists.UpdateDeletedSetlistsUseCase
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistDeletionUseCases
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionUseCases
 import org.koin.core.annotation.Factory
 
-/** What deletes a song or a setlist, brings it back, and lists what can be brought back, which Koin hands the view model as one. */
+/** What deletes a song or a setlist, brings it back, lists what can be brought back, and changes what waits to be, which Koin hands the view model as one. */
 @Factory
 class DeletionUseCases(
     val songs: SongDeletionUseCases,
     val setlists: SetlistDeletionUseCases,
     val recentlyDeleted: RecentlyDeletedUseCases,
+    val updateDeletedSetlists: UpdateDeletedSetlistsUseCase,
 )
