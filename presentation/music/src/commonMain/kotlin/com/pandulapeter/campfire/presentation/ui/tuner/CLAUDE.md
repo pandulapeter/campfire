@@ -44,8 +44,7 @@ What the Tuner tab and song details' tuner sheet share.
 
 ### Display
 
-- The note is sized to the width but **no taller on the tab than in the sheet**, since what scrolls under the pinned
-  display is what the tab has left.
+- The note is sized to the width but **no taller on the tab than in the sheet**, so that the strings are in sight under it.
 - The cents meter is a scale of ticks, not a track with a knob (which reads as a slider and gets reached for). In tune
   is the notch closing into a check, never colour alone.
 - The reading crossfades only when its kind changes; numbers change in place. The prompt is laid out over an invisible
@@ -77,7 +76,9 @@ What the Tuner tab and song details' tuner sheet share.
   circle exactly where the list screens' pill and New button stand. Where the pill does not fit whole beside them (any
   360 dp phone; large text) they slide under it, still at the end, so the mode toggle stays under the play circle; the
   line grows only on width, never on the keyboard. No label.
-- The display follows, above a `SettingsPage` that is all header, as wide as the display: the notice, the issue line,
-  and the strings, untitled but with their hint (the sheet keeps the title). It keeps the screen on while it hears.
+- Under it a `SettingsPage` that is all header scrolls, from its top each time the tab opens: the display (never
+  pinned, or a short window would leave the strings no room), the notice, the issue line, and the strings, untitled but
+  with their hint (the sheet keeps the title). The pinned lines never move with the window's size or the keyboard: the
+  reference pitch is typed in them. It keeps the screen on while it hears.
 - The sheet scrolls everything under its header: the same display at the same size (compact only in a short window),
   then the strings, then the reference pitch, centered, last since it is set once.

@@ -28,6 +28,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -35,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_duration
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_search
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.DATED_SETLIST
@@ -90,15 +92,28 @@ internal class PressWhileTypingTest {
     @Test
     fun `the setlist’s sheet`() = assertButtonsAnswer(open = { openSetlistDetails() })
 
+    @Test
+    fun `the tuner on a phone on its side`() = assertButtonsAnswer(
+        open = {
+            runOnIdle { viewModel.navigator.selectTopLevelDestination(CampfireDestination.Tuner) }
+            waitForIdle()
+        },
+        phone = TestWindow.PHONE_ON_ITS_SIDE,
+        keyboard = 200.dp,
+    )
+
+    /** @param keyboard How tall the keyboard is that a [phone] has up as a button is pressed, sliding away after the press. */
     private fun assertButtonsAnswer(
         open: AppTestScope.() -> Unit,
+        phone: TestWindow = TestWindow.PHONE,
+        keyboard: Dp = 0.dp,
         startTyping: AppTestScope.() -> Unit = { onAllNodes(hasSetTextAction()).onFirst().performSemanticsAction(SemanticsActions.RequestFocus) },
     ) {
         val random = Random(checkNotNull(System.getProperty("campfire.randomWalk.seed")) { "Run through Gradle, which passes the seed." }.toLong())
         listOf(PointerType.Mouse, PointerType.Touch).forEach { pointer ->
             val isDesktop = pointer == PointerType.Mouse
             runAppTest(
-                window = if (isDesktop) TestWindow.DESKTOP else TestWindow.PHONE,
+                window = if (isDesktop) TestWindow.DESKTOP else phone,
                 platform = if (isDesktop) ImpersonatedPlatform.WINDOWS else ImpersonatedPlatform.ANDROID,
                 songs = listOf("campfire_tests-a_song_with_a_backing.cho"),
                 setlists = listOf(DATED_SETLIST),
@@ -132,9 +147,11 @@ internal class PressWhileTypingTest {
                     openAnew()
                     startTyping()
                     waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { isTyping() }
+                    if (!isDesktop) keyboardHeight = keyboard
                     waitForIdle()
                     val pressed = buttons()[name] ?: return@mapNotNull null
                     press(pressed, pointer)
+                    keyboardHeight = 0.dp
                     try {
                         waitUntil(timeoutMillis = ANSWER_TIMEOUT_MILLIS) { shown() == expected }
                         null

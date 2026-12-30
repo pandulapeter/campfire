@@ -94,7 +94,7 @@ fun TunerStringsSetting(
                 strings(Modifier)
             }
         } else {
-            // A tool's group gap under the display (TOOL_GROUP_GAP), the page's own top padding counted.
+            // A tool's group gap under the display (TOOL_GROUP_GAP), the padding the tab gives that counted.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

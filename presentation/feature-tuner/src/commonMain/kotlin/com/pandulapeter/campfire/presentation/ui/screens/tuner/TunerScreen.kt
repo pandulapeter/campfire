@@ -18,14 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -33,14 +30,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.presentation.ui.tuner.isInstrumentHeard
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.tuner.api.model.TunerState
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
@@ -48,14 +43,13 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.instrument.ToolInstrumentSetting
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
-import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.only
-import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.rememberMicrophonePermission
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsPage
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_GROUP_GAP
+import com.pandulapeter.campfire.presentation.ui.settingsPage.PAGE_TOP_PADDING
 import com.pandulapeter.campfire.presentation.ui.settingsPage.PageWidthLayout
 import com.pandulapeter.campfire.presentation.ui.tuner.REFERENCE_NOTE
 import com.pandulapeter.campfire.presentation.ui.tuner.ReferencePitchControls
@@ -71,18 +65,17 @@ import com.pandulapeter.campfire.presentation.ui.tuner.TunerInputIssueMessage
 import com.pandulapeter.campfire.presentation.ui.tuner.canListenWithoutTap
 import com.pandulapeter.campfire.presentation.ui.tuner.tunerNoticeOf
 import com.pandulapeter.campfire.tuner.api.model.TunerListening
+import com.pandulapeter.campfire.tuner.api.model.TunerState
 
 /**
- * The Tuner tab: the instrument ([ToolInstrumentSetting]) at the top, as on the Chords and the Scales tabs, with the
+ * The Tuner tab: the instrument ([ToolInstrumentSetting]) pinned at the top, as on the Chords and the Scales tabs, with the
  * reference pitch ([ReferencePitchControls]) on its line, in the corner the list screens' pill and New button stand in, or
- * under the pill, at the same end, where the line is too narrow for both (`ToolInstrumentSetting`), then what is heard
- * ([TunerDisplay]), all pinned, as wide as a page of two sections like the Metronome tab's bar, and under them,
- * scrolling, the strings ([TunerStringsSetting]), centered under the display they are played against. Under the
- * play circle, whether it reads the strings or every note ([TunerModeToggle]); chromatic, the instrument is dimmed and
- * does not open. The instrument is offered here rather than on the sheet over a song, which tunes
- * to what it is set to; the reference pitch is offered on both. While the microphone cannot be listened to, the display gives way
- * to a notice that is the page's first item ([TunerNoticeCard]) and scrolls with it, which costs a short window
- * nothing; its tones still play then.
+ * under the pill, at the same end, where the line is too narrow for both (`ToolInstrumentSetting`), and under the play
+ * circle whether it reads the strings or every note ([TunerModeToggle]); chromatic, the instrument is dimmed and does not
+ * open. Under them, scrolling where the window has no room for it, what is heard ([TunerDisplay]), as wide as a page of two
+ * sections like the Metronome tab's bar, and the strings it is played against ([TunerStringsSetting]). The instrument is offered here rather than on the sheet over a song, which tunes to what it is set to; the reference
+ * pitch is offered on both. While the microphone cannot be listened to, a notice stands in the display's place
+ * ([TunerNoticeCard]); its tones still play then.
  *
  * It listens while it is on screen and the app is in front ([TunerListeningEffect]) and nothing longer, keeping the
  * display on meanwhile, and asks for the microphone only as a tap opens it ([TunerAskOnOpenEffect]) or from the notice's
@@ -93,7 +86,6 @@ fun TunerScreen(
     modifier: Modifier = Modifier,
     holders: TunerHolders,
     layout: PageWidthLayout,
-    scrollPosition: ScrollPosition,
     contentPadding: PaddingValues,
 ) {
     // The state changes with every reading, thirty times a second, so it is handed down as a State for the display to
@@ -126,7 +118,8 @@ fun TunerScreen(
         consumeOpenedByTap = holders.tunerController::consumeOpenedByTap,
         ask = permission.request ?: holders.tunerController::requestMicrophone,
     )
-    val scrollState = rememberRetainedScrollState(scrollPosition)
+    // Not kept from the last visit, as the other tabs' is: the reading, at the top, is what the tab is opened for.
+    val scrollState = rememberScrollState()
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Tuner,
@@ -158,24 +151,22 @@ fun TunerScreen(
             isShown = userPreferences?.instrumentTuning != null,
             onModeSelected = { value -> holders.tunerController.updateTunerSettings { copy(mode = value) } },
         )
-        CenteredTunerDisplay(
-            isShown = notice == null,
-            layout = layout,
-            contentPadding = contentPadding,
-            state = state,
-            notation = notation,
-            referencePitch = config.referencePitch,
-        )
         SettingsPage(
             modifier = Modifier.weight(1f),
             sectionColumns = layout.sectionColumns,
             scrollState = scrollState,
             contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-            // As wide as the display above it, which the strings are centered under, and centered on the window as it is.
+            // Two columns, so that the meter is no longer than it can be read at, centered on the window with the strings under it.
             headerColumns = 2,
             isCentered = true,
-            // What stands in for the display, or says why it hears nothing, stands above the sections as the display does.
             header = {
+                TunerReading(
+                    modifier = Modifier.padding(top = TOOL_GROUP_GAP - PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),
+                    isShown = notice == null,
+                    state = state,
+                    notation = notation,
+                    referencePitch = config.referencePitch,
+                )
                 AnimatedSettingsRow(value = notice) { shownNotice ->
                     TunerNoticeCard(
                         notice = shownNotice,
@@ -199,33 +190,21 @@ fun TunerScreen(
     }
 }
 
-/**
- * The [TunerDisplay], shown while nothing stands in for it, as wide as the page under it and centered as it is, so that
- * the meter starts and ends where the rows it heads do.
- */
+/** The [TunerDisplay], shown while nothing stands in its place ([isShown]). */
 @Composable
-private fun ColumnScope.CenteredTunerDisplay(
+private fun TunerReading(
+    modifier: Modifier,
     isShown: Boolean,
-    layout: PageWidthLayout,
-    contentPadding: PaddingValues,
     state: State<TunerState>,
     notation: ChordNotation,
     referencePitch: Int,
 ) = AnimatedVisibility(
-    modifier = Modifier.align(Alignment.CenterHorizontally),
     visible = isShown,
     enter = fadeIn() + expandVertically(),
     exit = fadeOut() + shrinkVertically(),
 ) {
-    val layoutDirection = LocalLayoutDirection.current
     TunerDisplay(
-        modifier = Modifier
-            .padding(top = TOOL_GROUP_GAP)
-            .padding(contentPadding.only(start = true, end = true))
-            .widthIn(
-                max = layout.animatedPageMaxWidth(sections = 2) + contentPadding.calculateStartPadding(layoutDirection) +
-                    contentPadding.calculateEndPadding(layoutDirection),
-            ),
+        modifier = modifier,
         state = state,
         notation = notation,
         referencePitch = referencePitch,

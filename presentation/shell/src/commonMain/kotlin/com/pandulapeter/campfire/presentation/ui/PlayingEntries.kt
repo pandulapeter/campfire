@@ -66,7 +66,6 @@ internal fun EntryProviderScope<CampfireDestination>.playingEntries(
                 TunerScreen(
                     holders = viewModel.tunerHolders(),
                     layout = settingsLayout.value,
-                    scrollPosition = viewModel.navigator.tunerScrollPosition,
                     contentPadding = contentPadding.value,
                 )
             }
