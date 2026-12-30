@@ -231,8 +231,8 @@ class EditorSession(
      */
     internal fun unsavedDraft(): EditorDraft? {
         val draft = _editorDraft.value?.takeIf(::isUnsaved) ?: return reopening.draftToStore(unsaved = null)
-        val startingTextHash = songWriter.startingTextHash(editorKeyOf(draft.fileName))
-        return reopening.draftToStore(EditorDraft(fileName = draft.fileName, text = fileTextOf(draft.text), startingTextHash = startingTextHash))
+        val start = songWriter.startOf(editorKeyOf(draft.fileName))
+        return reopening.draftToStore(EditorDraft(fileName = draft.fileName, text = fileTextOf(draft.text), startingTextHash = start?.hash))
     }
 
     /**
@@ -384,13 +384,12 @@ class EditorSession(
      */
     private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else try {
         _isSavingSong.update { true }
-        val editorKey = editorKeyOf(fileName)
-        val startingTextHash = songWriter.startingTextHash(editorKey)
+        val start = songWriter.startOf(editorKeyOf(fileName))
         val fileText = songRenderer.fileTextOf(text, editorNotation, replacedFileText = songTextStore.songTexts.value[fileName])
         val writtenFileText = withContext(NonCancellable) {
             images.trackSave {
                 songTextStore.songWriteMutex.withLock {
-                    useCases.saveWithDraftImages(fileText) { kept -> kept.also { songWriter.write(editorKey, SongContent(fileName = fileName, text = it), startingTextHash) } }
+                    useCases.saveWithDraftImages(fileText) { kept -> kept.also { songWriter.write(start, SongContent(fileName = fileName, text = it)) } }
                 }
             }
         }
@@ -488,6 +487,7 @@ class EditorSession(
         val editorKeys = openEditors.mapTo(mutableSetOf()) { it.contentKey }
         val hasEditor = editorKeys.isNotEmpty()
         requests.onEditorsChanged(editorKeys)
+        songWriter.onEditorsChanged(editorKeys)
         reopening.onEditorsChanged(editorKeys)
         images.onEditorsChanged(hasEditor = hasEditor, wasEditorOnTop = previousTop is CampfireDestination.SongEditor) { hasUnsavedEditorText() || reopening.setAside.value != null }
         editorReturn.onBackStackChanged((previousTop as? CampfireDestination.SongEditor)?.fileName?.takeIf { !hasEditor && isSongShownOnTop(it) }, fields.retained, hasEditor)

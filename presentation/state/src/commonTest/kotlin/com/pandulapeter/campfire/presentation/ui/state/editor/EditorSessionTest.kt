@@ -1908,6 +1908,21 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a save still waiting as its song is opened again keeps the version written elsewhere meanwhile`() = runTest {
+        val fixture = editorOnSong()
+        fixture.songTextStore.songWriteMutex.lock()
+        save(fixture, "second")
+        fixture.session.leaveEditorWithoutSaving()
+        files["a.cho"] = "synced"
+        fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "synced") }
+        fixture.session.openEditor("a.cho")
+        fixture.session.onEditorTextChanged(EDITOR, "synced")
+        fixture.songTextStore.songWriteMutex.unlock()
+        runCurrent()
+        assertEquals(mapOf("a.cho" to "second", "a (2).cho" to "synced"), files.toMap())
+    }
+
+    @Test
     fun `a new song changed elsewhere after its first save keeps that version`() = runTest {
         val fixture = fixture()
         backStack += CampfireDestination.SongEditor.newSong()

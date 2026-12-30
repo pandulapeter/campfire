@@ -248,8 +248,6 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     private fun openEditor(pick: Int): EditorScreen? {
         if (top !is CampfireDestination.SongEditor) {
             openSong(pick) ?: return null
-            // A Save of another song ending under this one's typing would take the note of what that started from.
-            awaitDrawn("the last editor's text is written") { viewModel.editorSession.currentSaveJob?.isActive != true }
             awaitDeletion()
             // A rename ending under an open editor makes another editor of it, without what was typed.
             awaitDrawn("the song has its new name") { viewModel.songTextStore.songsBeingRenamed.value.isEmpty() }

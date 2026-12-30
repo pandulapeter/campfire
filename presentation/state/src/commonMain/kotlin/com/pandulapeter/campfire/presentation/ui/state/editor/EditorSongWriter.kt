@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlin.concurrent.Volatile
 
 /**
- * Writes the open editor's text into its song's file, and remembers the text of the file that the typing started from, by
+ * Writes an open editor's text into its song's file, and remembers the text of the file that its typing started from, by
  * which the write tells a version somebody else made meanwhile from the one it is meant to replace. That text follows the
  * file for as long as the editor holds just what the file does, and stays from the first change until a Save.
  */
@@ -28,41 +28,69 @@ internal class EditorSongWriter(
     private val messageSink: MessageSink,
 ) {
 
-    private class Start(val editorKey: String, hash: () -> String?) {
-        val hash by lazy(hash)
+    /**
+     * What the typing of one editor started from: one for as long as it is open, and past that for a Save of it still under
+     * way, so that another editor, of the same song too, has a start of its own. Read off the main thread too, as the
+     * draft is stored.
+     */
+    class Start {
+
+        @Volatile
+        private var started = Started(fileText = null) { null }
+
+        /** The text itself, null where nothing says or only its [hash] is known. */
+        val fileText get() = started.fileText
+
+        /** The [songTextHash] of the text, null where nothing says. */
+        val hash get() = started.hash
+
+        fun set(fileText: String?) {
+            started = Started(fileText) { fileText?.let(::songTextHash) }
+        }
+
+        fun setHash(hash: String?) {
+            started = Started(fileText = null) { hash }
+        }
+
+        private class Started(val fileText: String?, hash: () -> String?) {
+            val hash by lazy(hash)
+        }
     }
 
-    /** Read off the main thread too, as the draft is stored. */
+    /** By the editors' keys. */
     @Volatile
-    private var start: Start? = null
+    private var starts = emptyMap<String, Start>()
 
-    /** The [songTextHash] of the text the editor of [editorKey] started from, null where nothing says. */
-    fun startingTextHash(editorKey: String?) = start?.takeIf { it.editorKey == editorKey }?.hash
+    /** What the editor of [editorKey] started from, null where nothing was typed in one yet. */
+    fun startOf(editorKey: String?) = starts[editorKey]
 
     /** The text of [fileName]'s editor is about to change, [isUntouched] where it held what the file does just before or will just after. */
     fun onTextChanged(editorKey: String, fileName: String, isUntouched: Boolean) {
-        if (isUntouched || start?.editorKey != editorKey) onWritten(editorKey, songTextStore.songTexts.value[fileName])
+        if (isUntouched || editorKey !in starts) onWritten(editorKey, songTextStore.songTexts.value[fileName])
     }
 
     /** The editor's text is the file's, as [fileText], which is what any further typing starts from. */
-    fun onWritten(editorKey: String, fileText: String?) {
-        start = Start(editorKey) { fileText?.let(::songTextHash) }
-    }
+    fun onWritten(editorKey: String, fileText: String?) = open(editorKey).set(fileText)
 
     /** The editor was reopened on a draft of a previous run, typed over the text of [hash]. */
-    fun onRecovered(editorKey: String, hash: String?) {
-        start = Start(editorKey) { hash }
+    fun onRecovered(editorKey: String, hash: String?) = open(editorKey).setHash(hash)
+
+    private fun open(editorKey: String) = starts[editorKey] ?: Start().also { starts = starts + (editorKey to it) }
+
+    /** Only the editors of [editorKeys] are open now. */
+    fun onEditorsChanged(editorKeys: Set<String>) {
+        starts = starts.filterKeys { it in editorKeys }
     }
 
     /**
-     * Writes [content], saying where the version somebody else made was kept (`SongRepository.saveEditedSong`). The caller holds
-     * [SongTextStore.songWriteMutex], under which a save waited for has made its own text the one typed over;
-     * [startingTextHash] is for an editor that another one took the place of meanwhile.
+     * Writes [content], typed over what [start] says, saying where the version somebody else made was kept
+     * (`SongRepository.saveEditedSong`). The caller holds [SongTextStore.songWriteMutex], under which a save waited for has
+     * made its own text the one typed over.
      */
-    suspend fun write(editorKey: String?, content: SongContent, startingTextHash: String?) {
-        val copyName = saveEditedSong(content = content, startingTextHash = startingTextHash(editorKey) ?: startingTextHash)
+    suspend fun write(start: Start?, content: SongContent) {
+        val copyName = saveEditedSong(content = content, startingTextHash = start?.hash)
         songTextStore.holdWritten(fileName = content.fileName, text = content.text)
-        editorKey?.let { onWritten(it, content.text) }
+        start?.set(content.text)
         copyName?.let { messageSink.sendMessage(Message.OtherVersionKept(it)) }
     }
 }
