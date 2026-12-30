@@ -52,6 +52,7 @@ Olvasás kéz nélkül
 • Képek a dal oldalain, például a kotta fényképe, a PDF-ben is
 • Állítható szövegméret, félkövér dalszöveg, összecsukható részek, és minden dalhoz borítókép és linkek a felvételekhez
 • Akkordok a dalszöveg fölött vagy a szövegben, akár háttérrel, vagy kikapcsolva azoknak, akik csak énekelnek
+• Teljes képernyőn csak a dal és egy keskeny vezérlősáv marad
 • Csak olvasás módban egy véletlen kattintás sem írja át a dalt fellépés közben
 
 Transzponálás, akkordok és skálák

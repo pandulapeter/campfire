@@ -47,7 +47,7 @@ Leia sem usar as mãos
 • Tela do público: a letra da sua página, bem grande, numa TV ou projetor conectado
 • Melodias ABC desenhadas como partitura
 • Imagens nas páginas da música, e PDFs, gravações ou vídeos anexados
-• Texto ajustável, seções recolhíveis, capas e links de gravações
+• Texto ajustável, tela cheia, seções recolhíveis e links de gravações
 • Acordes acima da letra, dentro dela ou ocultos para quem canta
 • Somente leitura evita alterações sem querer no show
 

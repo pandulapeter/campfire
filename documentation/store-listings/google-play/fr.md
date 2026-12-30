@@ -47,7 +47,7 @@ Lecture mains libres
 • Écran du public : les paroles de ta page en grand, sur un téléviseur ou projecteur connecté
 • Airs ABC en partition
 • Images dans les pages, et PDF, enregistrements ou vidéos joints
-• Taille du texte réglable, sections repliables, pochettes et liens d'écoute
+• Taille du texte, plein écran, sections repliables et liens d'écoute
 • Accords au-dessus des paroles, dedans ou masqués pour chanter
 • Le mode Lecture seule protège d'un geste accidentel en concert
 

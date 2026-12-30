@@ -47,7 +47,7 @@ Freihändig lesen
 • Publikumsbildschirm: der Text deiner Seite groß auf verbundenem Fernseher oder Beamer
 • ABC-Melodien als Noten
 • Bilder auf den Songseiten, PDFs, Aufnahmen oder Videos als Anhang
-• Einstellbare Textgröße, einklappbare Abschnitte, Cover und Links zu Aufnahmen
+• Einstellbare Textgröße, Vollbild, einklappbare Abschnitte und Links zu Aufnahmen
 • Akkorde über dem Text, im Text oder ausgeblendet
 • „Nur lesen“ schützt Songs mitten im Set vor versehentlichem Tippen
 

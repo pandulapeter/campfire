@@ -52,6 +52,7 @@ Přines si své písně
 • Obrázky na stránkách písně, například fotka not
 • Nastavitelná velikost písma, tučný text, části, které můžeš sbalit, a u každé písně obal a odkazy na nahrávky
 • Akordy nad textem nebo přímo v něm, podle chuti i na pozadí, nebo vypnuté pro ty, kdo jen zpívají
+• Režim celé obrazovky nechá jen píseň a úzký proužek s ovládáním
 • Režim jen pro čtení: náhodné kliknutí nezmění píseň uprostřed vystoupení
 
 Transpozice, akordy a stupnice

@@ -47,7 +47,7 @@ Czytanie bez użycia rąk
 • Ekran dla publiczności: twoja strona dużymi literami na podłączonym telewizorze lub projektorze
 • Melodie ABC rysowane jako nuty
 • Obrazy na stronach piosenki oraz załączone PDF-y, nagrania i wideo
-• Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
+• Regulowany rozmiar tekstu, pełny ekran, zwijane sekcje i linki do nagrań
 • Akordy nad tekstem, w tekście albo ukryte dla wokalistów
 • Tryb tylko do odczytu: przypadkowe dotknięcie nie zmieni piosenki na scenie
 

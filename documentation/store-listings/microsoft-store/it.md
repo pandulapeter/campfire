@@ -52,6 +52,7 @@ Lettura a mani libere
 • Immagini sulle pagine di una canzone, come la foto di uno spartito, anche nel PDF
 • Dimensione del testo regolabile, testo in grassetto, sezioni da richiudere, e per ogni canzone la copertina e i link alle registrazioni
 • Accordi sopra il testo o al suo interno, su uno sfondo se vuoi, o disattivati per chi, nella stanza, canta soltanto
+• A schermo intero restano solo la canzone e una striscia sottile di comandi
 • La modalità Sola lettura evita che un clic accidentale modifichi una canzone in pieno concerto
 
 Trasposizione, accordi e scale

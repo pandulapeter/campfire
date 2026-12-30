@@ -20,7 +20,7 @@ Paste into the App Store Connect localization hu (macOS).
 ## Promotional text (170 characters max)
 
 ```
-Új a 6.3-ban: rajzolj a dalaidra, mutasd a szöveget egy második képernyőn, kövess megosztott listákat, állíts vissza törölt dalokat, és importálj MusicXML-kottát.
+Új a 6.3.1-ben: dalok teljes képernyőn, automatikus elrendezés, újratervezett beállítások, rendezési nevek címekhez és előadókhoz, és PDF más zenészeknek.
 ```
 
 ## Description (4,000 characters max)
@@ -43,7 +43,7 @@ Olvasás kéz nélkül
 • Közönségképernyő: az oldalad szövege nagyban, egy második képernyőn vagy ablakban
 • ABC-dallamok kottaként
 • Képek a dal oldalain, csatolt PDF-ek, felvételek vagy videók
-• Állítható szövegméret, összecsukható részek, borítókép, linkek a felvételekhez
+• Szövegméret, teljes képernyő, összecsukható részek, linkek a felvételekhez
 • Akkordok a szöveg fölött, a szövegben vagy az énekeseknek elrejtve
 • Csak olvasás módban egy véletlen kattintás sem írja át a dalt fellépés közben
 

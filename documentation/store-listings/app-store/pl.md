@@ -32,7 +32,7 @@ Teksty, setlisty i tuner
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 6.3: rysowanie na piosenkach, słowa na telewizorze lub projektorze (iOS 27), obserwowanie setlist, przywracanie usuniętych piosenek i import partytur MusicXML.
+Nowość w 6.3.1: piosenki na pełnym ekranie, układ automatyczny, przeprojektowane ustawienia, nazwy do sortowania i pliki PDF dla innych muzyków.
 ```
 
 ## Description (4,000 characters max)
@@ -55,7 +55,7 @@ Czytanie bez użycia rąk
 • Ekran dla publiczności: twoja strona dużymi literami na podłączonym telewizorze lub projektorze (iOS 27)
 • Melodie ABC rysowane jako nuty
 • Obrazy na stronach piosenki oraz załączone PDF-y, nagrania i wideo
-• Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
+• Regulowany rozmiar tekstu, pełny ekran, zwijane sekcje i linki do nagrań
 • Akordy nad tekstem, w tekście albo ukryte dla wokalistów
 • Tryb tylko do odczytu: przypadkowe dotknięcie nie zmieni piosenki na scenie
 

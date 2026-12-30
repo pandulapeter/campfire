@@ -30,7 +30,7 @@ Lyrics, setlists, and a tuner
 ## Promotional text (170 characters max)
 
 ```
-New in 6.3: draw on your songs, show lyrics on a TV or projector (iOS 27), follow shared setlists, restore deleted songs, and import MusicXML scores.
+New in 6.3.1: fullscreen songs, a layout that follows the window's width, redesigned settings, sort names for titles and artists, and PDFs for other players.
 ```
 
 ## Description (4,000 characters max)
@@ -53,7 +53,7 @@ Read hands-free
 • An audience screen: the lyrics on your page in large text, on a connected TV or projector (iOS 27)
 • ABC tunes drawn as sheet music
 • Pictures on a song's pages, and PDFs, recordings, or videos attached to it
-• Adjustable text size, foldable sections, cover art, and links to recordings
+• Adjustable text size, fullscreen mode, foldable sections, and links to recordings
 • Chords above the lyrics, inside them, or hidden for singers
 • Read only mode keeps a stray tap from changing a song mid-set
 
@@ -132,13 +132,12 @@ https://campfire-songbook.com/
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
-New in 6.3.0:
-• Draw on the song, in the menu of a song's page: a pen, a highlighter, and an eraser take the toolbar's place; Save writes the drawing into the song's file.
-• Audience screen, in the same menu, from iOS 27 and iPadOS 27 on: shows the page's lyrics large on an external display connected by cable or AirPlay, following the page; without one, it says how to connect one.
-• Follow, in the review a shared Dropbox or Google Drive link opens: the song or setlist stays read only and gets its sender's later changes. It needs a link somebody else shared.
-• Delete song, in a song's menu on the Songs screen: the message that follows offers Undo, and Settings → Library → Recently deleted restores it for 30 days.
-• Import files, in the New button's menu on the Songs screen, reads MusicXML scores too.
-• Settings → Song: Background behind chords, Show chords inline, and Chord distance.
+New in 6.3.1:
+• Fullscreen, in the toolbar of a song's page, or in its menu where the toolbar has no room: only the song and a slim strip of controls stay on screen; the button in the strip leaves it.
+• Settings → Song → Layout: Automatic shows pages in a wide window and one scrolling column in a narrow one.
+• Settings is a list of pages instead of a row of tabs, with Sync on a page of its own.
+• Title for sorting and Artist for sorting, in Edit song details: tap a song's title on its page, then the details in the "About the song" sheet.
+• Share or export, in a song's or setlist's menu: a PDF has its own instrument, tuning, and notation, under Chords and instrument.
 
 The microphone is used only by the Tuner tab (and the tuner sheet opened from a song), and is asked for only when the user taps the button on that page. It is listened to only while that page is on screen; nothing it hears is recorded, kept, or sent anywhere.
 

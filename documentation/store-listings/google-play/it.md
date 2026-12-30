@@ -47,7 +47,7 @@ Lettura a mani libere
 • Schermo per il pubblico: le parole della tua pagina, in grande, su TV o proiettore collegati
 • Melodie ABC come spartito
 • Immagini sulle pagine, e PDF, registrazioni o video allegati
-• Testo ridimensionabile, sezioni richiudibili, copertine e link alle registrazioni
+• Testo regolabile, schermo intero, sezioni richiudibili e link alle registrazioni
 • Accordi sopra o dentro il testo, o nascosti per chi canta
 • Sola lettura evita modifiche accidentali sul palco
 

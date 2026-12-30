@@ -52,6 +52,7 @@ Lectura con manos libres
 • Imágenes en las páginas de una canción, como una foto de la partitura, también en el PDF
 • Tamaño de texto ajustable, letra en negrita, secciones que puedes plegar, y portada y enlaces a grabaciones en cada canción
 • Acordes sobre la letra o dentro de ella, con un fondo si quieres, o desactivados para quienes en la sala solo cantan
+• A pantalla completa solo quedan la canción y una franja fina de controles
 • El modo Solo lectura evita que un clic accidental cambie una canción en pleno concierto
 
 Transposición, acordes y escalas

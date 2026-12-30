@@ -50,6 +50,7 @@ Read hands-free
 • Pictures on a song's pages, such as a photo of the sheet music, in the PDF too
 • Adjustable text size, bold lyrics, sections you can fold, and cover art and links to recordings with every song
 • Chords above the lyrics or inside them, on a background if you like, or switched off for the people in the room who only sing
+• Fullscreen mode leaves only the song and a slim strip of controls
 • Read only mode keeps a stray click from changing a song mid-set
 
 Transpose, chords, and scales

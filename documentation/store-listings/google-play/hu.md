@@ -47,7 +47,7 @@ Olvasás kéz nélkül
 • Közönségképernyő: az oldalad szövege nagyban, csatlakoztatott tévén vagy kivetítőn
 • ABC-dallamok kottaként
 • Képek a dal oldalain, csatolt PDF-ek, felvételek vagy videók
-• Állítható szövegméret, összecsukható részek, borítókép, linkek a felvételekhez
+• Szövegméret, teljes képernyő, összecsukható részek, linkek a felvételekhez
 • Akkordok a szöveg fölött, a szövegben vagy az énekeseknek elrejtve
 • Csak olvasás módban egy véletlen koppintás sem írja át a dalt fellépés közben
 

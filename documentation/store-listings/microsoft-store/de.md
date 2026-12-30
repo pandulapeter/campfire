@@ -52,6 +52,7 @@ Freihändig lesen
 • Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, auch im PDF
 • Einstellbare Textgröße, fetter Songtext, einklappbare Abschnitte sowie zu jedem Song Cover und Links zu Aufnahmen
 • Akkorde über dem Text oder im Text, auf Wunsch mit Hintergrund, oder abgeschaltet für alle im Raum, die nur singen
+• Im Vollbild bleiben nur der Song und ein schmaler Streifen mit Bedienelementen
 • Der Modus „Nur lesen“ verhindert, dass ein versehentlicher Klick mitten im Set einen Song ändert
 
 Transponieren, Akkorde und Tonleitern

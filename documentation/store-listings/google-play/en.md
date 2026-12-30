@@ -45,7 +45,7 @@ Read hands-free
 • An audience screen: the lyrics on your page in large text, on a connected TV or projector
 • ABC tunes drawn as sheet music
 • Pictures on a song's pages, and PDFs, recordings, or videos attached to it
-• Adjustable text size, foldable sections, cover art, and links to recordings
+• Adjustable text size, fullscreen mode, foldable sections, and links to recordings
 • Chords above the lyrics, inside them, or hidden for singers
 • Read only mode keeps a stray tap from changing a song mid-set
 

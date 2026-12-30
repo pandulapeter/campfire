@@ -32,7 +32,7 @@ Versuri, liste și acordor
 ## Promotional text (170 characters max)
 
 ```
-Nou în 6.3: desenează pe cântece, arată versurile pe TV sau proiector (iOS 27), urmărește liste partajate, restaurează cântece șterse și importă partituri MusicXML.
+Nou în 6.3.1: cântece pe ecran complet, dispunere automată, setări regândite, nume de sortare pentru titluri și artiști și PDF-uri pentru alți muzicieni.
 ```
 
 ## Description (4,000 characters max)
@@ -55,7 +55,7 @@ Citire cu mâinile pe instrument
 • Ecranul publicului: versurile paginii tale, cu litere mari, pe un televizor sau proiector conectat (iOS 27)
 • Melodii ABC ca partitură
 • Imagini în paginile cântecului și PDF-uri, înregistrări ori video atașate
-• Text reglabil, secțiuni pliabile, coperte și linkuri spre înregistrări
+• Text reglabil, ecran complet, secțiuni pliabile și linkuri la înregistrări
 • Acorduri deasupra versurilor, în ele sau ascunse, pentru vocaliști
 • Modul Doar citire: o atingere accidentală nu schimbă nimic în timpul setului
 

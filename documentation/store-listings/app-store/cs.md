@@ -32,7 +32,7 @@ Texty, setlisty a ladička
 ## Promotional text (170 characters max)
 
 ```
-Novinky ve verzi 6.3: kreslení do písní, text na televizi nebo projektoru (iOS 27), sledování sdílených setlistů, obnovení smazaných písní a import partitur MusicXML.
+Novinky ve verzi 6.3.1: písně na celou obrazovku, automatické rozvržení, přepracované nastavení, vlastní názvy pro řazení a PDF pro jiné hráče.
 ```
 
 ## Description (4,000 characters max)
@@ -55,7 +55,7 @@ Přines si své písně
 • Obrazovka pro publikum: text z tvé stránky velkým písmem na připojené televizi nebo projektoru (iOS 27)
 • Melodie ABC vykreslené jako noty
 • Obrázky na stránkách písně a přiložená PDF, nahrávky nebo videa
-• Nastavitelná velikost písma, sbalitelné části, obaly a odkazy na nahrávky
+• Velikost písma, celá obrazovka, sbalitelné části a odkazy na nahrávky
 • Akordy nad textem, v textu, nebo skryté pro zpěváky
 • Režim jen pro čtení: náhodné klepnutí nezmění píseň uprostřed vystoupení
 

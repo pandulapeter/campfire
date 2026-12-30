@@ -21,7 +21,7 @@ Paste into App Store Connect's nl-NL (Dutch) localization of the macOS version. 
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 6.3: teken op je nummers, toon de tekst op een tweede scherm, volg gedeelde setlists, herstel verwijderde nummers en importeer MusicXML-partituren.
+Nieuw in 6.3.1: nummers op volledig scherm, automatische indeling, vernieuwde instellingen, sorteernamen voor titels en artiesten en PDF's voor andere muzikanten.
 ```
 
 ## Description (4,000 characters max)
@@ -44,7 +44,7 @@ Handsfree lezen
 • Publieksscherm: de tekst van je pagina, groot, op een tweede scherm of in een venster
 • ABC-melodieën als bladmuziek
 • Afbeeldingen in een nummer, en PDF's, opnames of video's als bijlage
-• Instelbare tekstgrootte, inklapbare secties, albumhoezen en links naar opnames
+• Tekstgrootte, volledig scherm, inklapbare secties en links naar opnames
 • Akkoorden boven de songtekst, erin, of verborgen voor zangers
 • ‘Alleen lezen’ beschermt nummers midden in een set tegen een verdwaalde klik
 

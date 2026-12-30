@@ -53,6 +53,7 @@ Leia sem usar as mãos
 • Imagens nas páginas da música, como uma foto da partitura, também no PDF
 • Tamanho do texto ajustável, letra em negrito, seções que você pode recolher, e capa e links para gravações em cada música
 • Acordes acima da letra ou dentro dela, sobre um fundo se você quiser, ou desativados para quem na sala só canta
+• Em tela cheia ficam só a música e uma faixa fina de controles
 • O modo Somente leitura impede que um clique sem querer altere uma música no meio do show
 
 Transposição, acordes e escalas

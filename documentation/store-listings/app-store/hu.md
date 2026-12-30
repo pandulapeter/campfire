@@ -32,7 +32,7 @@ Dalszövegek, listák, hangoló
 ## Promotional text (170 characters max)
 
 ```
-Új a 6.3-ban: rajzolj a dalaidra, mutasd a szöveget tévén, kivetítőn (iOS 27), kövess megosztott listákat, állíts vissza törölt dalokat, és importálj MusicXML-kottát.
+Új a 6.3.1-ben: dalok teljes képernyőn, automatikus elrendezés, újratervezett beállítások, rendezési nevek címekhez és előadókhoz, és PDF más zenészeknek.
 ```
 
 ## Description (4,000 characters max)
@@ -55,7 +55,7 @@ Olvasás kéz nélkül
 • Közönségképernyő: az oldalad szövege nagyban, csatlakoztatott tévén vagy kivetítőn (iOS 27)
 • ABC-dallamok kottaként
 • Képek a dal oldalain, csatolt PDF-ek, felvételek vagy videók
-• Állítható szövegméret, összecsukható részek, borítókép, linkek a felvételekhez
+• Szövegméret, teljes képernyő, összecsukható részek, linkek a felvételekhez
 • Akkordok a szöveg fölött, a szövegben vagy az énekeseknek elrejtve
 • Csak olvasás módban egy véletlen koppintás sem írja át a dalt fellépés közben
 

@@ -47,7 +47,7 @@ Pridaj svoje piesne
 • Obrazovka pre publikum: slová zobrazenej strany veľkým písmom na pripojenom televízore či projektore
 • Melódie ABC vykreslené ako noty
 • Obrázky v piesni a priložené PDF, nahrávky či videá
-• Nastaviteľná veľkosť písma, zbaliteľné časti, obaly a odkazy na nahrávky
+• Veľkosť písma, celá obrazovka, zbaliteľné časti a odkazy na nahrávky
 • Akordy nad textom, v texte alebo skryté pre spevákov
 • Režim len na čítanie: náhodné ťuknutie nezmení pieseň počas hrania
 

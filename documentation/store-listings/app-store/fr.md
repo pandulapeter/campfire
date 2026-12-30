@@ -32,7 +32,7 @@ Chansons, setlists, accordeur
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 6.3 : dessins sur tes chansons, paroles sur téléviseur ou projecteur (iOS 27), setlists partagées à suivre, chansons supprimées à restaurer et import MusicXML.
+Nouveau en 6.3.1 : chansons en plein écran, mise en page automatique, réglages repensés, noms de tri pour titres et artistes, et PDF pour d'autres musiciens.
 ```
 
 ## Description (4,000 characters max)
@@ -55,7 +55,7 @@ Lecture mains libres
 • Écran du public : les paroles de ta page en grand, sur un téléviseur ou projecteur connecté (iOS 27)
 • Airs ABC en partition
 • Images dans les pages, et PDF, enregistrements ou vidéos joints
-• Taille du texte réglable, sections repliables, pochettes et liens d'écoute
+• Taille du texte, plein écran, sections repliables et liens d'écoute
 • Accords au-dessus des paroles, dedans ou masqués pour chanter
 • Le mode Lecture seule protège d'un geste accidentel en concert
 

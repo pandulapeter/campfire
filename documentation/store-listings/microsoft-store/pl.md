@@ -52,6 +52,7 @@ Czytanie bez użycia rąk
 • Obrazy na stronach piosenki, na przykład zdjęcie nut
 • Regulowany rozmiar tekstu, pogrubiony tekst, sekcje, które możesz zwinąć, a przy każdej piosence okładka i linki do nagrań
 • Akordy nad tekstem lub w tekście, z tłem, jeśli chcesz, albo wyłączone dla tych, którzy tylko śpiewają
+• Na pełnym ekranie zostaje tylko piosenka i wąski pasek sterowania
 • Tryb tylko do odczytu: przypadkowe kliknięcie nie zmieni piosenki w trakcie koncertu
 
 Transpozycja, akordy i skale

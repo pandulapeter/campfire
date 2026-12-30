@@ -47,7 +47,7 @@ Handsfree lezen
 • Publieksscherm: de tekst van je pagina groot op een aangesloten tv of beamer
 • ABC-melodieën als bladmuziek
 • Afbeeldingen in een nummer, en PDF's, opnames of video's als bijlage
-• Instelbare tekstgrootte, inklapbare secties, albumhoezen en links naar opnames
+• Tekstgrootte, volledig scherm, inklapbare secties en links naar opnames
 • Akkoorden boven de songtekst, erin, of verborgen voor zangers
 • ‘Alleen lezen’ beschermt nummers tijdens een set tegen een verdwaalde tik
 

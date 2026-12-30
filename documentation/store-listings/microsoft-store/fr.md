@@ -52,6 +52,7 @@ Lecture mains libres
 • Des images sur les pages d'une chanson, comme une photo de la partition, dans le PDF aussi
 • Taille du texte réglable, paroles en gras, sections repliables, et pour chaque chanson une pochette et des liens vers des enregistrements
 • Accords au-dessus des paroles ou dans le texte, sur un fond si tu veux, ou masqués pour celles et ceux qui ne font que chanter
+• En plein écran, il ne reste que la chanson et une fine bande de commandes
 • Le mode Lecture seule empêche un clic malencontreux de modifier une chanson en plein concert
 
 Transposition, accords et gammes

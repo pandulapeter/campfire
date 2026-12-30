@@ -21,7 +21,7 @@ review notes and App Sandbox information stay in `en.md`.
 ## Promotional text (170 characters max)
 
 ```
-Novità della 6.3: disegna sulle canzoni, mostra il testo su un secondo schermo, segui scalette condivise, ripristina canzoni eliminate e importa partiture MusicXML.
+Novità della 6.3.1: canzoni a schermo intero, layout automatico, impostazioni ridisegnate, nomi per ordinare titoli e artisti e PDF per altri musicisti.
 ```
 
 ## Description (4,000 characters max)
@@ -44,7 +44,7 @@ Lettura a mani libere
 • Schermo per il pubblico: le parole della tua pagina, in grande, su un secondo schermo o in una finestra
 • Melodie ABC come spartito
 • Immagini sulle pagine, e PDF, registrazioni o video allegati
-• Testo ridimensionabile, sezioni richiudibili, copertine e link alle registrazioni
+• Testo regolabile, schermo intero, sezioni richiudibili e link alle registrazioni
 • Accordi sopra o dentro il testo, o nascosti per chi canta
 • Sola lettura evita modifiche accidentali sul palco
 

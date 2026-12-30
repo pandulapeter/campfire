@@ -52,6 +52,7 @@ Pridaj svoje piesne
 • Obrázky na stranách piesne, napríklad fotka nôt, aj v PDF
 • Nastaviteľná veľkosť písma, tučný text, časti, ktoré môžeš zbaliť, a pri každej piesni obal a odkazy na nahrávky
 • Akordy nad textom alebo v ňom, voliteľne na pozadí, alebo vypnuté pre tých, ktorí len spievajú
+• Na celej obrazovke zostane len pieseň a úzky pás s ovládaním
 • Režim len na čítanie: náhodné kliknutie nezmení pieseň uprostred vystúpenia
 
 Transpozícia, akordy a stupnice

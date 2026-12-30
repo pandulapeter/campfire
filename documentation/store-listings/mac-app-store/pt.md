@@ -21,7 +21,7 @@ Paste into App Store Connect's pt-BR localization of the macOS version. The name
 ## Promotional text (170 characters max)
 
 ```
-Novo na 6.3: desenhe nas músicas, mostre a letra numa segunda tela, siga repertórios compartilhados, restaure músicas excluídas e importe partituras MusicXML.
+Novo na 6.3.1: músicas em tela cheia, layout automático, ajustes redesenhados, nomes para ordenar títulos e artistas e PDFs para outros músicos.
 ```
 
 ## Description (4,000 characters max)
@@ -44,7 +44,7 @@ Leia sem usar as mãos
 • Tela do público: a letra da sua página, bem grande, numa segunda tela ou numa janela
 • Melodias ABC desenhadas como partitura
 • Imagens nas páginas da música, e PDFs, gravações ou vídeos anexados
-• Texto ajustável, seções recolhíveis, capas e links de gravações
+• Texto ajustável, tela cheia, seções recolhíveis e links de gravações
 • Acordes acima da letra, dentro dela ou ocultos para quem canta
 • Somente leitura evita alterações sem querer no show
 

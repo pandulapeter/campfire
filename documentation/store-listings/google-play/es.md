@@ -47,7 +47,7 @@ Lectura con manos libres
 • Pantalla para el público: la letra de tu página, en grande, en un televisor o proyector conectado
 • Melodías ABC como partitura
 • Imágenes en las páginas de una canción, y PDF, grabaciones o videos adjuntos
-• Tamaño de texto ajustable, secciones plegables, portadas y enlaces a grabaciones
+• Tamaño de texto, pantalla completa, secciones plegables y enlaces a grabaciones
 • Acordes sobre la letra, dentro de ella u ocultos para cantantes
 • El modo Solo lectura evita que un toque por error cambie la canción
 

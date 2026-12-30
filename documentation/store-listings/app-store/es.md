@@ -33,7 +33,7 @@ Letras, repertorios y afinador
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 6.3: dibuja en tus canciones, muestra la letra en un televisor o proyector (iOS 27), sigue repertorios compartidos, restaura canciones e importa MusicXML.
+Novedad en 6.3.1: canciones a pantalla completa, disposición automática, ajustes rediseñados, nombres para ordenar títulos y artistas, y PDF para otros músicos.
 ```
 
 ## Description (4,000 characters max)
@@ -56,7 +56,7 @@ Lectura con manos libres
 • Pantalla para el público: la letra de tu página, en grande, en un televisor o proyector conectado (iOS 27)
 • Melodías ABC como partitura
 • Imágenes en las páginas de una canción, y PDF, grabaciones o videos adjuntos
-• Tamaño de texto ajustable, secciones plegables, portadas y enlaces a grabaciones
+• Tamaño de texto, pantalla completa, secciones plegables y enlaces a grabaciones
 • Acordes sobre la letra, dentro de ella u ocultos para cantantes
 • El modo Solo lectura evita que un toque por error cambie la canción
 

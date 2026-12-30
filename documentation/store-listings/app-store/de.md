@@ -33,7 +33,7 @@ Texte, Setlists und Stimmgerät
 ## Promotional text (170 characters max)
 
 ```
-Neu in 6.3: auf Songs zeichnen, Songtext auf Fernseher oder Beamer zeigen (ab iOS 27), geteilten Setlists folgen, gelöschte Songs wiederherstellen, MusicXML importieren.
+Neu in 6.3.1: Songs im Vollbild, automatisches Layout, neu gestaltete Einstellungen, Sortiernamen für Titel und Interpreten und PDFs für andere Musiker.
 ```
 
 ## Description (4,000 characters max)
@@ -56,7 +56,7 @@ Freihändig lesen
 • Publikumsbildschirm: der Text deiner Seite groß auf einem verbundenen Fernseher oder Beamer (ab iOS 27)
 • ABC-Melodien als Noten
 • Bilder auf den Songseiten, PDFs, Aufnahmen oder Videos als Anhang
-• Einstellbare Textgröße, einklappbare Abschnitte, Cover und Links zu Aufnahmen
+• Einstellbare Textgröße, Vollbild, einklappbare Abschnitte und Links zu Aufnahmen
 • Akkorde über dem Text, im Text oder ausgeblendet
 • „Nur lesen“ schützt Songs mitten im Set vor versehentlichem Tippen
 

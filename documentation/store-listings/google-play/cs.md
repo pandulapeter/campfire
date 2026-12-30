@@ -47,7 +47,7 @@ Přines si své písně
 • Obrazovka pro publikum: text z tvé stránky velkým písmem na připojené televizi nebo projektoru
 • Melodie ABC vykreslené jako noty
 • Obrázky na stránkách písně a přiložená PDF, nahrávky nebo videa
-• Nastavitelná velikost písma, sbalitelné části, obaly a odkazy na nahrávky
+• Velikost písma, celá obrazovka, sbalitelné části a odkazy na nahrávky
 • Akordy nad textem, v textu, nebo skryté pro zpěváky
 • Režim jen pro čtení: náhodné klepnutí nezmění píseň při vystoupení
 

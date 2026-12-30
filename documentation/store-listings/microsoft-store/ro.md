@@ -52,6 +52,7 @@ Citire cu mâinile pe instrument
 • Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și în PDF
 • Mărimea textului reglabilă, versuri îngroșate, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
 • Acorduri deasupra versurilor sau în interiorul lor, pe un fundal dacă vrei, ori ascunse pentru cei din încăpere care cântă doar din voce
+• Pe ecran complet rămân doar cântecul și o bandă îngustă de comenzi
 • Modul Doar citire nu lasă un clic accidental să schimbe un cântec în mijlocul concertului
 
 Transpunere, acorduri și game

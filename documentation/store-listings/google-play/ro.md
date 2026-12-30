@@ -47,7 +47,7 @@ Citire cu mâinile pe instrument
 • Ecranul publicului: versurile paginii tale, cu litere mari, pe un televizor sau proiector conectat
 • Melodii ABC ca partitură
 • Imagini în paginile cântecului și PDF-uri, înregistrări ori video atașate
-• Text reglabil, secțiuni pliabile, coperte și linkuri spre înregistrări
+• Text reglabil, ecran complet, secțiuni pliabile și linkuri la înregistrări
 • Acorduri deasupra versurilor, în ele sau ascunse, pentru vocaliști
 • Modul Doar citire: o atingere accidentală nu schimbă nimic în timpul setului
 

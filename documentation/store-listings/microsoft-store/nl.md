@@ -52,6 +52,7 @@ Handsfree lezen
 • Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, ook in de PDF
 • Instelbare tekstgrootte, vetgedrukte tekst, secties die je kunt inklappen, en bij elk nummer een albumhoes en links naar opnames
 • Akkoorden boven de songtekst of erin, desgewenst op een achtergrond, of uitgezet voor iedereen in de zaal die alleen zingt
+• Op volledig scherm blijven alleen het nummer en een smalle strook met knoppen over
 • ‘Alleen lezen’ voorkomt dat een verdwaalde klik midden in een set een nummer verandert
 
 Transponeren, akkoorden en toonladders

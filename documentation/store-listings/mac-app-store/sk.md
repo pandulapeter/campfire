@@ -21,7 +21,7 @@ Paste into App Store Connect's sk localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Novinky vo verzii 6.3: kreslenie do piesní, slová na druhej obrazovke, sledovanie zdieľaných setlistov, obnova odstránených piesní a import partitúr MusicXML.
+Novinky vo verzii 6.3.1: piesne na celú obrazovku, automatické rozloženie, prepracované nastavenia, vlastné názvy na zoradenie a PDF pre iných hráčov.
 ```
 
 ## Description (4,000 characters max)
@@ -44,7 +44,7 @@ Pridaj svoje piesne
 • Obrazovka pre publikum: slová zobrazenej strany veľkým písmom na druhej obrazovke alebo v okne
 • Melódie ABC vykreslené ako noty
 • Obrázky na stranách piesne a k nej priložené PDF, nahrávky či videá
-• Nastaviteľná veľkosť písma, zbaliteľné časti, obaly a odkazy na nahrávky
+• Veľkosť písma, celá obrazovka, zbaliteľné časti a odkazy na nahrávky
 • Akordy nad textom, v texte alebo skryté pre spevákov
 • Režim len na čítanie: náhodné kliknutie nezmení pieseň uprostred vystúpenia
 
