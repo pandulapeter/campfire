@@ -244,21 +244,25 @@ class SetlistsController(
 
     /**
      * Creating a setlist from a setlist picker - of one song, or of the songs ticked in the selection mode - where the
-     * only reason it is being created at that moment is that the songs should go into it.
+     * only reason it is being created at that moment is that the songs should go into it. A song that is gone from the
+     * library since the picker was opened is left out.
      */
     fun createSetlistWithSongs(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, songFileNames: List<String>) =
         messageSink.launchLibraryChange("create a setlist with songs") {
-            val entries = songFileNames.distinct().map { newSetlistEntry(it, userPreferences.value) }
+            val entries = songFileNames.distinct().listed().map { newSetlistEntry(it, userPreferences.value) }
             createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = entries)
         }
 
     /**
      * Adds every one of [songFileNames] the setlist does not name yet to its end, as one write: the selection's Choose
-     * setlists sheet, ticking a setlist for the songs. The ones it names already keep their places and their keys.
+     * setlists sheet, ticking a setlist for the songs. The ones it names already keep their places and their keys, and one
+     * gone from the library since the sheet was opened is left out.
      */
     fun addSongsToSetlist(songFileNames: List<String>, setlistFileName: String) = messageSink.launchLibraryChange("add ${songFileNames.size} songs to a setlist") {
-        updateEditableSetlist(setlistFileName) { it.withSongsAdded(songFileNames, userPreferences.value) } ?: messageSink.sendMessage(Message.OperationFailed)
+        updateEditableSetlist(setlistFileName) { it.withSongsAdded(songFileNames.listed(), userPreferences.value) } ?: messageSink.sendMessage(Message.OperationFailed)
     }
+
+    private fun List<String>.listed() = allSongs.value.mapTo(mutableSetOf()) { it.fileName }.let { listed -> filter { it in listed } }
 
     /** Takes back what the selection's sheet added to the setlist, and nothing else, see [addSongsToSetlist]. */
     fun takeSongsOutOfSetlist(songFileNames: Collection<String>, setlistFileName: String) = messageSink.launchLibraryChange("take ${songFileNames.size} songs out of a setlist") {

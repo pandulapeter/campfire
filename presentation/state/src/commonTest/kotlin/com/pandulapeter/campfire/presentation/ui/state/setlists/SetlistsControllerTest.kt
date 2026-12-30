@@ -14,6 +14,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.presentation.ui.LowercaseSearchText
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -60,6 +61,16 @@ class SetlistsControllerTest {
         controller.addSongToSetlist(songFileName = "d.cho", setlistFileName = gig.fileName)
         runCurrent()
         assertEquals(listOf("a.cho", "b.cho", "c.cho", "d.cho"), songsOf(gig.fileName))
+    }
+
+    @Test
+    fun `a song gone from the library while its selection’s sheet is open goes into no setlist`() = runTest {
+        val controller = controller()
+        controller.addSongsToSetlist(songFileNames = listOf("gone.cho", "d.cho"), setlistFileName = gig.fileName)
+        controller.createSetlistWithSongs(title = "New", description = "", date = gig.date, isCountdownShown = false, songFileNames = listOf("d.cho", "gone.cho"))
+        runCurrent()
+        assertEquals(listOf("a.cho", "b.cho", "c.cho", "d.cho"), songsOf(gig.fileName))
+        assertEquals(listOf("d.cho"), songsOf("new.setlist.json"))
     }
 
     @Test
@@ -250,6 +261,11 @@ class SetlistsControllerTest {
 
     private fun songsOf(fileName: String) = files[fileName]?.entries?.map { it.songFileName }
 
+    private fun song(fileName: String) = Song(
+        fileName = fileName, title = fileName, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
+        coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0L, size = 0L,
+    )
+
     private fun setlist(fileName: String, vararg songs: String, isArchived: Boolean = false) = Setlist(
         fileName = fileName,
         title = fileName.removeSuffix(".setlist.json"),
@@ -266,7 +282,7 @@ class SetlistsControllerTest {
         backStack = emptyList(),
         userPreferences = MutableStateFlow(null),
         setlists = files.setlists,
-        allSongs = MutableStateFlow(emptyList()),
+        allSongs = MutableStateFlow(listOf("a.cho", "b.cho", "c.cho", "d.cho").map(::song)),
         indexedSongs = indexedSongs,
         screenData = MutableStateFlow<DataState<ScreenData>>(DataState.Loading(null)),
         isImporting = MutableStateFlow(false),
