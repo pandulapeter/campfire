@@ -36,7 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalFallbackFontGenerati
  *
  * @param hasPartChoices Whether a score is engraved one part at a time; not on the editor's Visual pane, which is there
  * to show what is being written.
- * @param arrangement What the columns of the page are decided by, its width and text size aside.
+ * @param arrangement Which way the page is laid out: another one engraves the tunes anew.
  */
 @Composable
 internal fun rememberSongLyricsNotations(

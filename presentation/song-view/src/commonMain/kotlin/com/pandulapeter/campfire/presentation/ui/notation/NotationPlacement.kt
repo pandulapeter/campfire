@@ -97,7 +97,8 @@ internal class NotationPlacement {
             search = null
             isSettled = false
             lastWidth = rememberedWidth
-            if (arrangement != this.arrangement) {
+            // One still waited for is of the page as it was, and may be a width this one never asks for.
+            if (arrangement != this.arrangement || awaitedWidth != null) {
                 awaitedWidth = (rememberedWidth ?: narrowestWidth).coerceIn(narrowestWidth, maxOf(narrowestWidth, widestWidth)).takeIf { placedWidths.any { (tune, placed) -> tune in tunes && placed.engravedFor != null } }
                 this.arrangement = arrangement
             }

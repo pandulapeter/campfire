@@ -91,8 +91,8 @@ overwrite either.
 - **Perfetto**: `setprop persist.traced.enable 1` (reset to 0 after); the config goes on stdin (`perfetto --txt -c - -o
   /data/misc/perfetto-traces/t.pftrace`), a file in `/data/local/tmp` is denied. The trace processor is cached in
   `~/.local/share/perfetto/prebuilts`. The debug build emits Compose sections; R8 strips them from release.
-- **Driving pitfalls**: a fresh install asks the layout and the capo chord-name questions over a song until Confirmed,
-  and Back only dismisses them; answer both first or every other Back stays on the song. gfxinfo's histogram is too
+- **Driving pitfalls**: a fresh install asks the capo chord-name question over a song with a capo until Confirmed,
+  and Back only dismisses it; answer it first or every other Back stays on the song. gfxinfo's histogram is too
   coarse for an A/B comparison: compare `Choreographer#doFrame` durations from interleaved Perfetto runs. A device
   slows as it warms over a long session, so only interleaved runs compare.
 - Debuggable builds are never compiled ahead of time there (`compile -m speed` gives `quicken`): debug stutter is

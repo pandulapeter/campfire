@@ -156,7 +156,7 @@ fun SongLyrics(
     // App-wide per style set, so a song opened after another at this size finds what that one measured; read here, under
     // the screen's direction rather than the song's, as the measurer always was.
     val textMeasurements = rememberSongTextMeasurements(lyricsStyle, chordStyle, annotationStyle)
-    val arrangement = listOf(isSingleColumn, turnsByColumn, lineSpacing)
+    val arrangement = isSingleColumn to turnsByColumn
     val notations = rememberSongLyricsNotations(model, availableWidth, fontScale, hasPartChoices = onFoldToggled != null, arrangement = arrangement)
     val linePictureWidth = density.linePictureWidthOf(lyricsStyle, availableWidth - stepButtonInset - CARD_PADDING * 2)
     // Everything the height of a section depends on apart from its own content and the width it is measured at. Within
