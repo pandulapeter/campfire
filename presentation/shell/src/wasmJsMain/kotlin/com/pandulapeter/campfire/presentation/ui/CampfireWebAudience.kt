@@ -38,6 +38,7 @@ fun isAudienceDisplay(): Boolean = js("typeof window.campfireDisplay === 'string
 @Composable
 fun CampfireWebAudience() {
     ApplyLanguagePreference(AppLanguage.entries.firstOrNull { it.id == displayLanguage() })
+    PageLanguageEffect()
     var frame by remember { mutableStateOf<AudienceFrame?>(null) }
     var isScreenFilled by remember { mutableStateOf(false) }
     AudienceWindowContent(

@@ -58,9 +58,9 @@ import org.koin.compose.viewmodel.koinViewModel
  * the search of a list screen in place of the browser's find bar ([SearchShortcutEffect]). The browser's zoom shortcuts change the text size of the song details screen
  * instead of zooming the page ([BrowserZoomEffect]). Every screen has an address of its own, and the browser's
  * history follows the app's back stack ([BrowserHistoryEffect]). The browser's own toolbar is painted in the palette
- * the user chose ([BrowserThemeColorEffect]), and the favicon is the icon of that palette ([FaviconEffect]). A page the
- * browser takes the graphics from starts again ([GraphicsLossEffect]). The
- * on-screen keyboard is laid over the page and reported as an inset where the browser can say where it is
+ * the user chose ([BrowserThemeColorEffect]), the favicon is the icon of that palette ([FaviconEffect]), and the page is
+ * in the language the user chose ([PageLanguageEffect]). A page the browser takes the graphics from starts again
+ * ([GraphicsLossEffect]). The on-screen keyboard is laid over the page and reported as an inset where the browser can say where it is
  * ([ProvideKeyboardInsets]), rather than shortening the page under the app.
  */
 @Composable
@@ -146,6 +146,7 @@ fun CampfireWebApp(
     BrowserZoomEffect(viewModel)
     BrowserThemeColorEffect(viewModel)
     FaviconEffect(viewModel)
+    PageLanguageEffect()
     val importWork = koinInject<ImportWork>()
     LaunchedEffect(viewModel, importWork) {
         combine(
