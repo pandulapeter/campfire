@@ -11,7 +11,7 @@
 
 - `songTexts` holds only the texts of screens on the back stack, pruned once a navigation transition ends (a popped
   screen is still drawn while sliding). A sync run or rescan re-reads them all in one update. An untouched editor
-  follows its file (so saving it never writes the old version back); an editor with its own text whose file changed or
+  follows its file, a covered one as it is shown again (`EditorFileComparison`, so saving it never writes the old version back); an editor with its own text whose file changed or
   vanished has unsaved changes, keeps its text, and saving writes it back under its own name
   (`Message.EditedSongFileGone`). `onEditorClosed` leaves the draft alone while the editor is still on the stack, so a
   configuration change never loses it.

@@ -614,6 +614,9 @@ class NavigatorTest {
         navigator.updateBackStack { add(other) }
         navigator.closeScreensShowing("x.cho")
         assertEquals(listOf(CampfireDestination.Songs, other), navigator.backStack.toList())
+        navigator.updateBackStack { add(1, CampfireDestination.SongEditor(fileName = "x.cho")) }
+        navigator.closeScreensShowing("x.cho")
+        assertEquals(listOf(CampfireDestination.Songs, other), navigator.backStack.toList())
     }
 
     @Test

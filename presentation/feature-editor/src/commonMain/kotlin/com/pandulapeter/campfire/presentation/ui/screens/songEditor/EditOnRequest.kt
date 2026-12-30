@@ -25,8 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorTextEdit
 
 /**
  * Applies what the open editor is asked for ([EditorRequest]: what the metadata dialogs opened from its menu change, a
- * revert, the pictures its Image button kept and the files its Attach button kept, an attachment line in the header, where
- * Link writes its own) to the text being typed rather than to the file. It goes through the field's own editing rather than
+ * revert, the file's new text where nothing was typed, the pictures its Image button kept and the files its Attach button
+ * kept, an attachment line in the header, where Link writes its own) to the text being typed rather than to the file. It goes through the field's own editing rather than
  * through a new [TextFieldState], so that the change is one more step of the undo history and is written by Save together
  * with everything else typed.
  */

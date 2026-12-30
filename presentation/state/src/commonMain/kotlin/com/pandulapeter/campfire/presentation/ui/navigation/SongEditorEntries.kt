@@ -23,3 +23,14 @@ internal fun songEditorEntries(editor: CampfireDestination.SongEditor, isSongSho
     } else {
         listOf(CampfireDestination.SongDetails(songFileNames = listOf(editor.fileName), setlistFileName = null, initialIndex = 0), editor)
     }
+
+/**
+ * Opens [editor] with what [songEditorEntries] puts under it in place of any editor under other screens: there is only ever
+ * one, which the name of its file and the one unsaved text the app holds stand for. The covered one had nothing unsaved, or it
+ * would not have been covered, and its song's details screen stays where it was.
+ */
+internal fun MutableList<CampfireDestination>.openAsOnlyEditor(editor: CampfireDestination.SongEditor, isSongShownOnTop: Boolean) {
+    val entries = songEditorEntries(editor = editor.keyedApartFrom(filterIsInstance<CampfireDestination.SongEditor>()), isSongShownOnTop = isSongShownOnTop)
+    removeAll { it is CampfireDestination.SongEditor }
+    addAll(entries)
+}

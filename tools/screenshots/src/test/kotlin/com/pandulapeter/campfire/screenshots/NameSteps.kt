@@ -23,6 +23,12 @@ internal enum class NameAction(val weight: Int = 1) {
     SAVE(weight = 6),
     LEAVE(weight = 3),
 
+    /** A song's file opened from outside the app over an editor with everything saved: its own song's or another's. */
+    COVER_EDITOR(weight = 6),
+
+    /** The menu's Duplicate under another title, the copy given words of its own and saved. */
+    DUPLICATE(weight = 2),
+
     /** The details' form, which writes the header into the file; its name does not follow. */
     RETITLE(weight = 4),
 

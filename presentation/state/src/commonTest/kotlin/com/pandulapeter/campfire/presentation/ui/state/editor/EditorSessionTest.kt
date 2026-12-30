@@ -90,6 +90,7 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -1958,6 +1959,117 @@ class EditorSessionTest {
         runCurrent()
         assertTrue(files.isEmpty())
         assertEquals(emptyList(), fixture.messages)
+    }
+
+    /** The song [fileName] opened from outside the app over the editor, which has nothing unsaved and leaves the composition. */
+    private fun Fixture.coverWith(fileName: String) {
+        backStack += CampfireDestination.SongDetails(songFileNames = listOf(fileName), setlistFileName = null, initialIndex = 0)
+        session.onEditorClosed()
+    }
+
+    /** The editor on top shown with [text] in its field, which then takes what is asked of it; answers what the field holds. */
+    private fun Fixture.show(text: String): () -> String {
+        val editorKey = backStack.last().contentKey
+        var held = text
+        session.onEditorTextChanged(editorKey, held)
+        scope.launch {
+            session.requests.collectFor(editorKey) { request ->
+                held = (request as EditorTextEdit).edit(held)
+                session.onEditorTextChanged(editorKey, held)
+            }
+        }
+        return { held }
+    }
+
+    @Test
+    fun `a covered editor nothing was typed in takes the text its file has by the time it is shown again`() = runTest {
+        val fixture = editorOnSong()
+        fixture.session.startRecovery()
+        runCurrent()
+        fixture.coverWith("b.cho")
+        listOf("synced", "synced again").forEach { text ->
+            files["a.cho"] = text
+            fixture.songTextStore.updateSongTexts { it + ("a.cho" to text) }
+            runCurrent()
+        }
+        assertFalse(fixture.session.hasUnsavedEditorText())
+        backStack.removeAt(backStack.lastIndex)
+        val field = fixture.show("opened")
+        runCurrent()
+        assertEquals("synced again", field())
+        save(fixture, "synced again, typed")
+        runCurrent()
+        assertEquals(mapOf("a.cho" to "synced again, typed"), files.toMap())
+    }
+
+    @Test
+    fun `a covered editor whose song is changed and then renamed takes that song’s text rather than the one of its old name’s next song`() = runTest {
+        val fixture = editorOnSong()
+        fixture.session.startRecovery()
+        runCurrent()
+        fixture.coverWith("a.cho")
+        fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "retitled") }
+        runCurrent()
+        fixture.session.followSongRename("a.cho", "b.cho")
+        backStack.indices.forEach { backStack[it] = backStack[it].followingSongRename("a.cho", "b.cho") }
+        fixture.songTextStore.updateSongTexts { mapOf("b.cho" to "retitled", "a.cho" to "another song") }
+        backStack.removeAt(backStack.lastIndex)
+        val field = fixture.show("opened")
+        runCurrent()
+        assertEquals("retitled", field())
+    }
+
+    @Test
+    fun `what is typed before an uncovered editor has taken its file’s new text is saved beside that`() = runTest {
+        val fixture = editorOnSong()
+        fixture.coverWith("b.cho")
+        files["a.cho"] = "synced"
+        fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "synced") }
+        backStack.removeAt(backStack.lastIndex)
+        fixture.session.onEditorTextChanged(EDITOR, "opened")
+        save(fixture, "opened, typed")
+        runCurrent()
+        assertEquals(mapOf("a.cho" to "opened, typed", "a (2).cho" to "synced"), files.toMap())
+    }
+
+    @Test
+    fun `an editor opened over another is the only one left - of the same song renamed since too`() = runTest {
+        val fixture = editorOnSong("old header")
+        fixture.coverWith("a.cho")
+        files.remove("a.cho")
+        files["b.cho"] = "new header"
+        fixture.songTextStore.updateSongTexts { mapOf("b.cho" to "new header") }
+        fixture.session.followSongRename("a.cho", "b.cho")
+        backStack.indices.forEach { backStack[it] = backStack[it].followingSongRename("a.cho", "b.cho") }
+
+        fixture.session.openEditor("b.cho")
+        val editorKey = backStack.filterIsInstance<CampfireDestination.SongEditor>().single().contentKey
+        assertNotEquals(EDITOR, editorKey)
+        fixture.session.onEditorTextChanged(editorKey, "new header")
+        fixture.session.onEditorTextChanged(editorKey, "new header, typed")
+        fixture.session.saveSongContent(editorKey, "new header, typed")
+        runCurrent()
+        assertEquals(mapOf("b.cho" to "new header, typed"), files.toMap())
+        assertEquals(listOf<Message>(Message.SongSaved), fixture.messages)
+
+        fixture.coverWith("c.cho")
+        fixture.session.openEditor("c.cho")
+        assertEquals("c.cho", backStack.filterIsInstance<CampfireDestination.SongEditor>().single().fileName)
+    }
+
+    @Test
+    fun `the text of a covered editor whose file has gone is set aside as another song’s editor takes its place`() = runTest {
+        val fixture = editorOnSong()
+        fixture.session.startRecovery()
+        runCurrent()
+        fixture.coverWith("b.cho")
+        files.remove("a.cho")
+        fixture.songTextStore.updateSongTexts { mapOf("b.cho" to "other") }
+        fixture.session.openEditor("b.cho")
+        fixture.session.onEditorTextChanged(backStack.last().contentKey, "other")
+        fixture.session.storeEditorDraft()
+        assertEquals(listOf(EditorDraft("a.cho", "opened", isSetAside = true, startingTextHash = songTextHash("opened"))), storedDraft?.all?.toList())
+        assertFalse(fixture.session.hasUnsavedEditorText())
     }
 
     @Test

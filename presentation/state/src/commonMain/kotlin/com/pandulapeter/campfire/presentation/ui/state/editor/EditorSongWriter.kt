@@ -16,6 +16,11 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * Writes an open editor's text into its song's file, and remembers the text of the file that its typing started from, by
@@ -64,9 +69,9 @@ internal class EditorSongWriter(
     /** What the editor of [editorKey] started from, null where nothing was typed in one yet. */
     fun startOf(editorKey: String?) = starts[editorKey]
 
-    /** The text of [fileName]'s editor is about to change, [isUntouched] where it held what the file does just before or will just after. */
-    fun onTextChanged(editorKey: String, fileName: String, isUntouched: Boolean) {
-        if (isUntouched || editorKey !in starts) onWritten(editorKey, songTextStore.songTexts.value[fileName])
+    /** The text of [fileName]'s editor is about to change, [isInFile] where it held what the file does just before or will just after. */
+    fun onTextChanged(editorKey: String, fileName: String, isInFile: Boolean) {
+        if (isInFile || editorKey !in starts) onWritten(editorKey, songTextStore.songTexts.value[fileName])
     }
 
     /** The editor's text is the file's, as [fileText], which is what any further typing starts from. */
@@ -80,6 +85,23 @@ internal class EditorSongWriter(
     /** Only the editors of [editorKeys] are open now. */
     fun onEditorsChanged(editorKeys: Set<String>) {
         starts = starts.filterKeys { it in editorKeys }
+    }
+
+    private val _isSaving = MutableStateFlow(false)
+    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+
+    /** Runs [save], which answers whether the song's file now holds the text, saying one that failed. */
+    suspend fun saving(fileName: String, save: suspend () -> Boolean) = try {
+        _isSaving.update { true }
+        save()
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        println("Could not save the song \"$fileName\": ${exception.message}")
+        messageSink.sendFailure(exception, Message.SaveFailed)
+        false
+    } finally {
+        _isSaving.update { false }
     }
 
     /**

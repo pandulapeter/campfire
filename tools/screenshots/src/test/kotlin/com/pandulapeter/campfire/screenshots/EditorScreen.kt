@@ -19,13 +19,12 @@ import kotlinx.coroutines.launch
 
 /**
  * What the song editor's screen does for the text in its field while it is on top: reads the song's file into it, reports
- * every change of it, makes the edits asked of it, and follows the file for as long as nothing of its own is in it.
+ * every change of it, and makes the edits asked of it.
  */
 internal class EditorScreen(private val app: HeadlessApp, private val scope: CoroutineScope, private val editorKey: String) {
     private val session get() = app.viewModel.editorSession
     private var requests: Job? = null
     private var fileName: String? = null
-    private var fileText: String? = null
     private var reported: String? = null
 
     /** Null until the file has been read. */
@@ -48,11 +47,7 @@ internal class EditorScreen(private val app: HeadlessApp, private val scope: Cor
         if (requests == null) {
             session.fields.retain(editorKey, field)
             requests = scope.launch { session.requests.collectFor(editorKey) { request -> if (request is EditorTextEdit) type(request.edit(text.orEmpty())) } }
-            report()
         }
-        if (isAnotherFile) fileText = session.startingFileTextOf(destination.fileName) ?: current
-        if (current != null && fileText != null && current != fileText && text == fileText) field.setTextAndPlaceCursorAtEnd(current)
-        fileText = current
         report()
     }
 

@@ -82,8 +82,8 @@ internal class NameModel {
     /** Whether no song has the file [name] any more. */
     fun isGone(name: String) = songOf(name) == null
 
-    /** Whether [name] is what a song was called until a rename whose outcome has not been read back yet. */
-    fun isBeingRenamed(name: String) = songs.any { it.fileName == null && it.nameBefore == name }
+    /** Whether [name] is what a song was called until a rename whose outcome has not been read back yet, and no other has it since. */
+    fun isBeingRenamed(name: String) = songs.any { it.fileName == null && it.nameBefore == name } && songs.none { it.fileName == name }
 
     fun add(text: SongText, fileName: String? = null) = HeldSong(fileName, text).also {
         songs += it

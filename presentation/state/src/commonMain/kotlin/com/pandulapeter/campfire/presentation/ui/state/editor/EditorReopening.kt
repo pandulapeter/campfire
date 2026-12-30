@@ -100,6 +100,12 @@ class EditorReopening internal constructor(
         return true
     }
 
+    /** [draft], which no editor is left to hold, waits beside what is [setAside], stored with the text of the editor that takes its place. */
+    internal fun setAside(draft: EditorDraft) {
+        println("Editor: the text of a song whose file is gone is set aside")
+        changeHeld { held -> held + draft.copy(isSetAside = true) }
+    }
+
     /** The texts [setAside] of the song file [from] go on under the name it is renamed [to]. */
     fun followSongRename(from: String, to: String) {
         changeHeld { held -> held.map { if (it.fileName == from) it.copy(fileName = to) else it } }

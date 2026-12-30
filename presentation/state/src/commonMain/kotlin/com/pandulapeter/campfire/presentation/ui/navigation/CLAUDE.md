@@ -21,7 +21,9 @@
 - `SongDetails` is keyed by an `id` generated once per push, so a rename rewrites the entry without Navigation 3 taking
   it for a new one. `SongEditor`'s `contentKey` excludes `shouldStartInsideFirstSection` (how it opens, not which
   editor); a new song's editor is keyed by its `entryKey`, and one whose file is renamed under it takes its old name for
-  one, so that neither is a new editor sliding in, without what was typed.
+  one, so that neither is a new editor sliding in, without what was typed. **The stack holds one editor at most**
+  (`openAsOnlyEditor`): one covered by a song opened from outside goes as another is opened, its song's details screen
+  staying, since the unsaved text, its draft, and its field are each kept once and found by the file's name.
 - `ImportReport` carries nothing (one import at a time) and is never restored; `Message.ImportInterrupted` says so at
   the next start (`UnfinishedImportMark`, a preference, not saved state: every platform's process can end mid-import). A
   `SongDetails` with an `importPreview` is dropped on restore the same way.

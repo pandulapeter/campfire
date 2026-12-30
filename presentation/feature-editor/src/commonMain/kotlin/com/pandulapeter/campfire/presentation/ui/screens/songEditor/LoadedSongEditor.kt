@@ -130,7 +130,6 @@ internal fun LoadedSongEditor(
     val editorSong = editorSongOf(summary, destination)
     val latestEditorSong by rememberUpdatedState(editorSong)
     val songSheets = remember(dialogHost, songMetadataEditing, destination.contentKey) { EditorSongSheets(dialogHost, songMetadataEditing, destination.contentKey) { latestEditorSong } }
-    FollowFileWhileUntouched(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
     // The one way the file is ever written, reached from the app bar's button and from Ctrl / Cmd + S alike.
     val onSaveRequested = { if (hasUnsavedChanges) editorSession.saveSongContent(destination.contentKey, textFieldState.text.toString()) }
     // The editor opens on whichever of Text and Visual was last picked, or on Visual where the style picker's Edit backing

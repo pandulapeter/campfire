@@ -36,26 +36,30 @@ internal fun CampfireDestination.followingSongRename(from: String, to: String): 
 }
 
 /**
- * This editor about to be opened, under a key of its own where one of the [openEditors] has its key and another file: one
- * whose song was called [CampfireDestination.SongEditor.fileName] until it was renamed.
+ * This editor about to be opened, under a key that none of the [openEditors] has: what Navigation 3 kept for that one would
+ * otherwise be shown in this. The song may be the same, or another whose name one renamed under its editor had.
  */
 internal fun CampfireDestination.SongEditor.keyedApartFrom(openEditors: List<CampfireDestination.SongEditor>) =
-    if (openEditors.any { it.contentKey == contentKey && it.fileName != fileName }) copy(entryKey = Uuid.random().toString()) else this
+    if (openEditors.any { it.contentKey == contentKey }) copy(entryKey = Uuid.random().toString()) else this
 
 /**
  * Whether this destination shows the song file [fileName]: the editor open on it, or a details screen paging through
  * it.
  */
-internal fun CampfireDestination?.isShowingSong(fileName: String) = this is CampfireDestination.SongEditor && this.fileName == fileName ||
+internal fun CampfireDestination?.isShowingSong(fileName: String) = isEditorOf(fileName) ||
     this is CampfireDestination.SongDetails && fileName in songFileNames
 
 /**
  * Closes the screens showing the song file [fileName] that has just gone, top first: the editor goes before the details
- * screen underneath it, so both are checked rather than only the top one.
+ * screen underneath it, so both are checked rather than only the top one. The editor goes from under another screen too, its
+ * text being the deletion's by now, while a details screen there closes itself once it is shown.
  */
 fun Navigator.closeScreensShowing(fileName: String) {
     while (backStack.lastOrNull().isShowingSong(fileName)) popBackStack()
+    if (backStack.any { it.isEditorOf(fileName) }) updateBackStack { removeAll { it.isEditorOf(fileName) } }
 }
+
+private fun CampfireDestination?.isEditorOf(fileName: String) = this is CampfireDestination.SongEditor && this.fileName == fileName
 
 /**
  * Rewrites the editor of the new song to edit the file [fileName] its first Save has just written, in place, and puts

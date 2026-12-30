@@ -27,14 +27,13 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination.SongEditor.Companion.NEW_SONG_FILE_NAME
 import com.pandulapeter.campfire.presentation.ui.navigation.keyedApartFrom
-import com.pandulapeter.campfire.presentation.ui.navigation.songEditorEntries
+import com.pandulapeter.campfire.presentation.ui.navigation.openAsOnlyEditor
 import com.pandulapeter.campfire.presentation.ui.platform.UncaughtErrorWatch
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.rendering.writtenKeyOfText
 import com.pandulapeter.campfire.presentation.ui.state.PendingExit
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.state.asState
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -116,6 +115,7 @@ class EditorSession(
     val editorReturn = EditorReturn()
 
     private val songWriter = EditorSongWriter(songTextStore = songTextStore, saveEditedSong = useCases.saveEditedSong, messageSink = messageSink)
+    private val fileComparison = EditorFileComparison(songTextStore.songTexts, songWriter, editorKeyOf = ::editorKeyOf, fileNameOf = ::fileNameOf, editorTextOf = ::editorTextOf)
     private val draftStore = EditorDraftStore(saveEditorDraft = useCases.saveEditorDraft, unsavedDraft = { drawing.under(unsavedDraft()) }, computation = computation)
     val reopening = EditorReopening(scope = scope, errors = errors, store = draftStore::store)
     val drawing = DrawingDraft(songText = { songTextStore.songTexts.value[it] }, store = ::storeEditorDraft)
@@ -123,7 +123,7 @@ class EditorSession(
 
     /** True while the editor's text differs from what is on disk, which is what [navigateBack] asks before it leaves. */
     val hasUnsavedEditorChanges = combine(_editorDraft, songTextStore.songTexts) { draft, songTexts ->
-        draft != null && draft.text != songTexts[draft.fileName]?.let(::editorTextOf)
+        draft != null && fileComparison.isUnsaved(draft, songTexts)
     }.asState(scope, false)
 
     /** The last write of the editor's text (its Save action's or the `UnsavedChanges` dialog's), which closing the app waits for. */
@@ -134,8 +134,7 @@ class EditorSession(
     private var editorLeaveJob: Job? = null
 
     /** True while the editor's text is being written, which it shows in place of its "Saved" label. */
-    private val _isSavingSong = MutableStateFlow(false)
-    val isSavingSong: StateFlow<Boolean> = _isSavingSong.asStateFlow()
+    val isSavingSong get() = songWriter.isSaving
 
     /**
      * The notation the editor's field is written in, the reader's own: the file is converted out of the standard one
@@ -147,6 +146,7 @@ class EditorSession(
     fun openEditor(fileName: String, shouldStartInsideFirstSection: Boolean = false, addsBacking: Boolean = false, startLine: Int? = null) {
         if (backStack.lastOrNull() is CampfireDestination.SongEditor) return
         if (reopening.isHolding(fileName)) return dialogHost.showDialog(DialogType.SetAsideDraft)
+        letGoOfCovered()
         pushEditor(CampfireDestination.SongEditor(fileName, shouldStartInsideFirstSection, addsBacking = addsBacking, startLine = startLine))
     }
 
@@ -174,10 +174,12 @@ class EditorSession(
         // Nothing suspends from here to the stack's change, which holds the notation these are converted into.
         val draft = editorTextOf(fileDraft)
         val editor = CampfireDestination.SongEditor.newSong()
+        letGoOfCovered()
         _editorDraft.value = SongContent(fileName = NEW_SONG_FILE_NAME, text = draft)
         wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = wholePageFileDraft?.let(::editorTextOf), cutAfterLines = song.cutAfterLines)
         updateBackStack {
-            if (lastOrNull().let { it is CampfireDestination.SongEditor || it == CampfireDestination.ImportReport }) removeAt(lastIndex)
+            removeAll { it is CampfireDestination.SongEditor }
+            if (lastOrNull() == CampfireDestination.ImportReport) removeAt(lastIndex)
             add(editor)
         }
         fields.retain(editor.contentKey, TextFieldState(initialText = draft, initialSelection = placeholderTitleSelection(draft, pageSuggestion?.title?.ifBlank { null } ?: placeholderTitle)))
@@ -185,8 +187,15 @@ class EditorSession(
         return true
     }
 
-    private fun pushEditor(editor: CampfireDestination.SongEditor) = updateBackStack {
-        addAll(songEditorEntries(editor = editor.keyedApartFrom(openEditors), isSongShownOnTop = isSongShownOnTop(editor.fileName)))
+    private fun pushEditor(editor: CampfireDestination.SongEditor) = updateBackStack { openAsOnlyEditor(editor, isSongShownOnTop = isSongShownOnTop(editor.fileName)) }
+
+    /**
+     * Lets go of the text of a covered editor another is about to take the place of. It is only ever unsaved where its file
+     * has gone since, and then waits [reopening] as the only copy of the song.
+     */
+    private fun letGoOfCovered() {
+        _editorDraft.value?.takeIf(fileComparison::isUnsaved)?.let { reopening.setAside(draftOf(it)) }
+        _editorDraft.value = null
     }
 
     private val openEditors get() = backStack.filterIsInstance<CampfireDestination.SongEditor>()
@@ -203,8 +212,9 @@ class EditorSession(
     /** Reported by the editor on every change, see [_editorDraft]. Nothing is written here; [draftStore] follows it. */
     fun onEditorTextChanged(editorKey: String, text: String) {
         val draft = SongContent(fileName = fileNameOf(editorKey) ?: return, text = text)
-        songWriter.onTextChanged(editorKey = editorKey, fileName = draft.fileName, isUntouched = _editorDraft.value?.let { !isUnsaved(it) } ?: true || !isUnsaved(draft))
+        songWriter.onTextChanged(editorKey = editorKey, fileName = draft.fileName, isInFile = listOfNotNull(_editorDraft.value, draft).any(fileComparison::isInFile))
         _editorDraft.value = draft
+        followFile()
     }
 
     /**
@@ -214,9 +224,6 @@ class EditorSession(
      * asks, the way out of the editor included.
      */
     fun onEditorClosed() = _editorDraft.update { draft -> draft?.takeIf { openEditors.any { editor -> editor.fileName == it.fileName } } }
-
-    /** The text of the file [fileName] that its editor's typing started from, null where nothing says. */
-    fun startingFileTextOf(fileName: String) = songWriter.startOf(editorKeyOf(fileName))?.fileText
 
     /** What tells the draft on the device now from any other, for the screen's saved state to hold beside its own text. */
     val storedDraftMark get() = draftStore.mark
@@ -232,10 +239,10 @@ class EditorSession(
      * The unsaved text, else what is set aside ([reopening]). Stored as the file would hold it rather than as the field
      * shows it, so that it means the same chords whatever the notation is by the time it is reopened.
      */
-    internal fun unsavedDraft(): EditorDraft? {
-        val draft = _editorDraft.value?.takeIf(::isUnsaved) ?: return reopening.draftToStore(unsaved = null)
-        return reopening.draftToStore(EditorDraft(draft.fileName, text = fileTextOf(draft.text), startingTextHash = songWriter.startOf(editorKeyOf(draft.fileName))?.hash))
-    }
+    internal fun unsavedDraft(): EditorDraft? = reopening.draftToStore(unsaved = _editorDraft.value?.takeIf(fileComparison::isUnsaved)?.let(::draftOf))
+
+    private fun draftOf(content: SongContent) =
+        EditorDraft(content.fileName, text = fileTextOf(content.text), startingTextHash = songWriter.startOf(editorKeyOf(content.fileName))?.hash)
 
     /**
      * Brings the draft on the device in line with the editor now, rather than once typing rests: what a pause and the way out
@@ -275,7 +282,7 @@ class EditorSession(
     fun openSetAsideDraft() {
         val draft = reopening.setAside.value ?: return dialogHost.dismissSheet(DialogType.SetAsideDraft)
         scope.launch {
-            if (!reopen(draft) { dialogHost.visibleDialog.value == DialogType.SetAsideDraft && openEditors.isEmpty() }) openEditor(draft.fileName)
+            if (!reopen(draft) { dialogHost.visibleDialog.value == DialogType.SetAsideDraft && backStack.lastOrNull() !is CampfireDestination.SongEditor }) openEditor(draft.fileName)
             dialogHost.dismissSheet(DialogType.SetAsideDraft)
         }
     }
@@ -297,10 +304,11 @@ class EditorSession(
         fileText?.let { songTextStore.updateSongTexts { texts -> texts + (draft.fileName to it) } }
         // The draft is the editor's before the editor exists, so that nothing asking whether there is unsaved text in
         // the moments before it composes - a pause, the update gate - hears "no".
-        _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
-        val editor = if (isNewSong) CampfireDestination.SongEditor.newSong() else CampfireDestination.SongEditor(fileName = draft.fileName)
+        val editor = if (isNewSong) CampfireDestination.SongEditor.newSong() else CampfireDestination.SongEditor(fileName = draft.fileName).keyedApartFrom(openEditors)
         songWriter.onRecovered(editor.contentKey, draft.startingTextHash)
         reopening.onReopened(draft, editor.contentKey)
+        letGoOfCovered()
+        _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
         pushEditor(editor)
         // Taken by the editor as its field, see LoadedSongEditor, the same way a field it retained across a rotation is.
         fields.retain(editor.contentKey, TextFieldState(initialText = text))
@@ -384,7 +392,7 @@ class EditorSession(
      * failure is reported from here as [Message.SaveFailed], so that every way of saving says the same thing. [NonCancellable]
      * because the last save of an editing session can be started as the screen is going away, which cancels its scope.
      */
-    private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else saving(fileName) {
+    private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else songWriter.saving(fileName) {
         val start = songWriter.startOf(editorKeyOf(fileName))
         val fileText = songRenderer.fileTextOf(text, editorNotation, replacedFileText = songTextStore.songTexts.value[fileName])
         val written = withContext(NonCancellable) {
@@ -400,20 +408,6 @@ class EditorSession(
         written != null
     }
 
-    /** Runs [save], which answers whether the song's file now holds the text, saying one that failed. */
-    private suspend fun saving(fileName: String, save: suspend () -> Boolean) = try {
-        _isSavingSong.update { true }
-        save()
-    } catch (exception: CancellationException) {
-        throw exception
-    } catch (exception: Exception) {
-        println("Could not save the song \"$fileName\": ${exception.message}")
-        messageSink.sendFailure(exception, Message.SaveFailed)
-        false
-    } finally {
-        _isSavingSong.update { false }
-    }
-
     /**
      * The first Save of a song that has no file yet: the text written as it is, named by its header, and the editor going on
      * under the file's name in place, with the song's details screen put under it. A song with no title is not written, since
@@ -425,7 +419,7 @@ class EditorSession(
             messageSink.sendMessage(Message.NewSongUntitled)
             return false
         }
-        return saving(NEW_SONG_FILE_NAME) {
+        return songWriter.saving(NEW_SONG_FILE_NAME) {
             val (fileName, writtenFileText) = withContext(NonCancellable) {
                 songTextStore.songWriteMutex.withLock {
                     useCases.saveWithDraftImages(fileText) { kept ->
@@ -453,10 +447,13 @@ class EditorSession(
         if (writtenText != text) requests.ask(EditorTextEdit(editor.contentKey) { current -> if (current == text) writtenText else current })
     }
 
-    /** [hasUnsavedEditorChanges] as of this moment, for a decision taken right after a write rather than drawn. */
-    fun hasUnsavedEditorText() = _editorDraft.value?.let(::isUnsaved) == true
+    /** Has the open editor, a covered one once it is shown again, take the text its file has now where nothing was typed in it. */
+    private fun followFile() {
+        _editorDraft.value?.let(fileComparison::followingEdit)?.let(requests::ask)
+    }
 
-    private fun isUnsaved(draft: SongContent) = draft.text != songTextStore.songTexts.value[draft.fileName]?.let(::editorTextOf)
+    /** [hasUnsavedEditorChanges] as of this moment, for a decision taken right after a write rather than drawn. */
+    fun hasUnsavedEditorText() = _editorDraft.value?.let(fileComparison::isUnsaved) == true
 
     /** The text of a file as the editor shows it, see [SongRenderer.editorTextOf]. */
     private fun editorTextOf(fileText: String) = songRenderer.editorTextOf(fileText, editorNotation)
@@ -476,6 +473,7 @@ class EditorSession(
             editorDraftRecovery.complete(false)
             _isEditorDraftRecoveryPending.value = false
         }
+        launch { songTextStore.songTexts.collect { followFile() } }
         images.followEditorText(reopening.withTextsSetAside(_editorDraft.map { it?.text }))
         launch { draftStore.follow(merge(_editorDraft, songTextStore.songTexts, drawing.current).map {}) }
         hasUnsavedEditorChanges.collect { if (!it) draftStore.store() }
