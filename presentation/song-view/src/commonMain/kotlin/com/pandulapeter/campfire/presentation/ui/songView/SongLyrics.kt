@@ -277,7 +277,8 @@ private fun rememberSongUnits(
 ): SongUnits {
     // An engraved tune plays its bars, two a line, rather than a line a staff system; one still drawn as text a line a row.
     val systemLines = notations.systemLines
-    return remember(sections, foldedSections, canCutSections, systemLines) {
+    val areChordsInline = LocalChordsInline.current
+    return remember(sections, foldedSections, canCutSections, systemLines, areChordsInline) {
         SongUnits.of(
             sections = sections,
             isFolded = { section -> section is RenderSection.Lines && section.foldKey in foldedSections },
@@ -285,7 +286,7 @@ private fun rememberSongUnits(
                 slot.tune?.let { systemLines[it] }
                     ?.let { notationSlotLines(it, slot.slot, isLastSlot = slot.slot == slot.slotCount - 1) } ?: 1
             },
-            hiddenRows = { section -> hiddenRowsOf(section, foldedSections) },
+            hiddenRows = { section -> hiddenRowsOf(section, foldedSections, areChordsInline) },
         ) { section ->
             when (section) {
                 is RenderSection.Lines -> canCutSections && section.foldKey !in foldedSections
