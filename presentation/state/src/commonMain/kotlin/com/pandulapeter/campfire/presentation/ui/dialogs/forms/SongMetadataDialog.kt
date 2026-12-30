@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -124,10 +125,11 @@ fun SongMetadataDialog(
         },
         startButton = if (userPreferences?.isSongDetailsLookupEnabled == true) {
             {
+                val isClosing = LocalIsSheetClosing.current
                 CampfireIconButton(
                     icon = painterResource(Res.drawable.ic_manage_search),
                     label = stringResource(Res.string.song_details_lookup),
-                    onClick = { showSongDetailsLookup(dialog, values) },
+                    onClick = { if (!isClosing()) showSongDetailsLookup(dialog, values) },
                 )
             }
         } else {

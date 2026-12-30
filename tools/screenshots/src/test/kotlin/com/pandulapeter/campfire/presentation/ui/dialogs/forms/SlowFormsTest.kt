@@ -185,6 +185,8 @@ internal class SlowFormsTest {
         val add = onNode(hasContentDescription(string(Res.string.song_details_link_add)) and hasClickAction() and hasAnyAncestor(isDialog()))
         onNode(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
         add.performClick()
+        // As a screen reader presses it, and Enter or Space.
+        add.performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
         assertEquals(rows, onAllNodes(formField()).fetchSemanticsNodes().size)
         runOnIdle { written.complete(Unit) }

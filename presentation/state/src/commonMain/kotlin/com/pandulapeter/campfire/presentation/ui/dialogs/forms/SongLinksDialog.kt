@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.requestFocusWhenOpened
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -174,10 +175,11 @@ fun SongLinksDialog(
         },
         // Keep Add link compact so the header has room for the song and Save.
         startButton = {
+            val isClosing = LocalIsSheetClosing.current
             CampfireIconButton(
                 icon = painterResource(Res.drawable.ic_add),
                 label = stringResource(Res.string.song_details_link_add),
-                onClick = ::add,
+                onClick = { if (!isClosing()) add() },
             )
         },
         confirmButton = { close ->

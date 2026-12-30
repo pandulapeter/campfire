@@ -71,6 +71,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -144,10 +145,11 @@ fun SongAttachmentsDialog(
             }
         },
         startButton = {
+            val isClosing = LocalIsSheetClosing.current
             CampfireIconButton(
                 icon = painterResource(Res.drawable.ic_add),
                 label = stringResource(Res.string.song_details_attachment_add),
-                onClick = { songAttachmentEditing.pick(dialog.target, filePicker::pickAttachment) },
+                onClick = { if (!isClosing()) songAttachmentEditing.pick(dialog.target, filePicker::pickAttachment) },
             )
         },
         confirmButton = { close ->
