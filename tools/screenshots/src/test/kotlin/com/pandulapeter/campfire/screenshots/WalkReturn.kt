@@ -68,7 +68,10 @@ private fun AppTestScope.browsedRows(): List<Pair<String, Float>>? {
         viewModel.setlistsController.reorderingSetlistFileName == null &&
         !viewModel.songListState.songsSearch.isOpen.value && !viewModel.setlistsController.setlistsSearch.isOpen.value
     if (!isList || !isBrowsed) return null
-    return onAllNodes(hasClickAction() and hasAnyAncestor(hasScrollToIndexAction())).fetchSemanticsNodes().map { it.walkName() to it.positionInRoot.y }
+    // The list may keep a row it was scrolled past composed above its top, where none of it is seen.
+    return onAllNodes(hasClickAction() and hasAnyAncestor(hasScrollToIndexAction())).fetchSemanticsNodes()
+        .filterNot { it.boundsInRoot.isEmpty }
+        .map { it.walkName() to it.positionInRoot.y }
 }
 
 private const val SWIPE_MILLIS = 500L
