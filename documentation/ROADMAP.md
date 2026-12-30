@@ -74,9 +74,9 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
   size in time for the picture, but makes dragging the window's edge stutter. Once the fix is in, measure an edge drag
   with it on and off; if it is as smooth, switch it on, and on macOS have the bars and the song at their rest at once from
   `windowEnteringFullScreen` to `windowEnteredFullScreen` (and on the way out) instead of gliding (`ProvideWindowPhase`).
-- **Not reported yet**: on a Mac, Ctrl+K in a text field with the caret after trailing spaces closes the app
-  (`IllegalArgumentException`, "Expected lengthBeforeCursor and lengthAfterCursor to be non-negative"). Only a field that
-  holds its text as a value does it, one with a `TextFieldState` does not.
+- **Submitted, no target** ([CMP-11364]): on a Mac, Ctrl+K in a text field with the caret after trailing spaces closes the
+  app (`IllegalArgumentException`, "Expected lengthBeforeCursor and lengthAfterCursor to be non-negative"). Only a field
+  that holds its text as a value does it, one with a `TextFieldState` does not.
 - **Submitted, no target** ([Google 601553069]): a composable that returns early from what an inline call is made on
   crashes (`Start/end imbalance`) where that call's lambda is composable, as in
   `ifEmpty { return }.map { stringResource(it.label) }`. The one entry here that is worked around, on the owner's word: it
@@ -104,5 +104,6 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 [CMP-11349]: https://youtrack.jetbrains.com/issue/CMP-11349
 [CMP-11358]: https://youtrack.jetbrains.com/issue/CMP-11358
 [CMP-11359]: https://youtrack.jetbrains.com/issue/CMP-11359
+[CMP-11364]: https://youtrack.jetbrains.com/issue/CMP-11364
 [Google 600040408]: https://issuetracker.google.com/issues/600040408
 [Google 601553069]: https://issuetracker.google.com/issues/601553069
