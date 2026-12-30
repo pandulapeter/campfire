@@ -130,6 +130,24 @@ class NotationPlacementTest {
     }
 
     @Test
+    fun `another arrangement of the page starts from the narrowest column whatever the one before placed`() {
+        val placement = NotationPlacement()
+        fun widthIn(arrangement: String, rememberedWidth: Int? = null) =
+            placement.widthFor(tunes, narrowestWidth = 300, widestWidth = 2_000, availableWidth = 2_000, unitSize = 2f, rememberedWidth = rememberedWidth, arrangement = arrangement)
+        widthIn("one column")
+        placement.place(first, widthPx = 1_600, engravedFor = 300)
+        assertEquals(800, widthIn("one column"))
+        placement.place(first, widthPx = 1_600, engravedFor = 800)
+        assertEquals(800, widthIn("one column"))
+
+        assertEquals(300, widthIn("pages"))
+        assertEquals(300, widthIn("pages"))
+        placement.place(first, widthPx = 700, engravedFor = 300)
+        assertEquals(350, widthIn("pages"))
+        assertEquals(800, widthIn("one column", rememberedWidth = 800))
+    }
+
+    @Test
     fun `a column narrower than the narrowest is engraved for the narrowest`() {
         val placement = NotationPlacement()
         placement.place(first, widthPx = 100)

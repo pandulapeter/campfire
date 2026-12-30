@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalFallbackFontGenerati
  *
  * @param hasPartChoices Whether a score is engraved one part at a time; not on the editor's Visual pane, which is there
  * to show what is being written.
+ * @param arrangement What the columns of the page are decided by, its width and text size aside.
  */
 @Composable
 internal fun rememberSongLyricsNotations(
@@ -43,6 +44,7 @@ internal fun rememberSongLyricsNotations(
     availableWidth: Dp,
     fontScale: Float,
     hasPartChoices: Boolean,
+    arrangement: Any,
 ): SongNotations {
     val density = LocalDensity.current
     val localTextStyle = LocalTextStyle.current
@@ -78,5 +80,6 @@ internal fun rememberSongLyricsNotations(
         songTitle = model.song.metadata.title,
         painting = notationPainting,
         partChoices = partChoices,
+        arrangement = arrangement,
     )
 }

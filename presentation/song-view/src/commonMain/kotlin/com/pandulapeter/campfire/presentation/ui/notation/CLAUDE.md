@@ -52,7 +52,8 @@ and ignores `<style>`, and abc2svg writes every music symbol as text in its musi
   placed (folded) it is first engraved for the narrowest column the page can have (never scaled down); then again for
   where the layout put it, arriving as data, never wider than the widest column. A layout swinging back to a width engraved before (a column that steps with the tune's height)
   is settled by a bounded search (`BoundarySearch`) on the widest that fits, unscaled. Settled, it follows a narrower
-  column down, never back up. A tune asks its column for the widest page, so no column narrows to
+  column down, never back up. Another arrangement of the page (pages, a strip, one column) starts over: a tune filling
+  the only column would hold a wide one in pages too, and a song switched to them would not look as it opens in them. A tune asks its column for the widest page, so no column narrows to
   it, and for the narrowest as its least width, so a strip gives it its own column. Where a song was placed is kept
   app-wide, so a song opened again is engraved for its column on its first frame. The staff grows with the lyrics' text
   size (the PDF's by the same rule). Each tune is keyed by only what its engraving reads, so a tune nothing it reads

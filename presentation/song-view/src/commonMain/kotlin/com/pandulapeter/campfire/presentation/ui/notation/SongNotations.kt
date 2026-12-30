@@ -276,6 +276,7 @@ internal fun rememberSongNotations(
     songTitle: String?,
     painting: NotationPainting,
     partChoices: NotationPartChoices?,
+    arrangement: Any?,
 ): SongNotations {
     val renderer = LocalAbcRenderer.current
     val cache = LocalNotationCache.current
@@ -291,7 +292,7 @@ internal fun rememberSongNotations(
     } else {
         NotationRequest(tunes, narrowestWidth, availableWidth, unitSize, chords.forTune(facts.hasTabVoice), songTitle.takeIf { facts.namesSongTitle }, painting, parts, facts)
     }
-    val request = base?.let { it.copy(width = placement.widthFor(tunes, it.width, widestWidth ?: it.width, availableWidth, unitSize, rememberedWidth = cache?.placedWidthFor(it))) }
+    val request = base?.let { it.copy(width = placement.widthFor(tunes, it.width, widestWidth ?: it.width, availableWidth, unitSize, rememberedWidth = cache?.placedWidthFor(it, arrangement), arrangement = arrangement)) }
     val isPlacementUnknown = placement.isGuessing
     // A song whose tunes were all rendered before at this width, size, and transposition is notation on its first frame.
     var rendered by remember(renderer) { mutableStateOf(request?.let { cache?.renderedFor(it) } ?: RenderedNotations.NONE) }
@@ -348,7 +349,7 @@ internal fun rememberSongNotations(
         )
         // Only a rendering that landed is remembered, never each frame of a pinch or a resize, whose every page would
         // put an entry of its own into the app-wide cache and push out where the other songs were placed.
-        if (request.width != base.width) cache?.rememberPlacedWidth(base, request.width)
+        if (request.width != base.width) cache?.rememberPlacedWidth(base, arrangement, request.width)
     }
     val maxWidth = (widestWidth ?: narrowestWidth ?: 0) * unitSize
     val minWidth = (narrowestWidth ?: 0) * unitSize

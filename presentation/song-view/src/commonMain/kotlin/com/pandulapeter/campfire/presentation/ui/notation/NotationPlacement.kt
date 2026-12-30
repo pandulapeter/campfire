@@ -40,6 +40,10 @@ internal class NotationPlacement {
 
     private var placedWidths by mutableStateOf(emptyMap<AbcTune, Placed>())
     private var context: Any? = null
+    private var arrangement: Any? = null
+
+    /** The width whose placement is waited for since the page's arrangement changed: any other is of the one before. */
+    private var awaitedWidth: Int? = null
     private val engravedWidths = mutableSetOf<Int>()
 
     /** [engravedWidths] in the order engraved, a width repeated at once counted once, which tells a swing's widths. */
@@ -70,9 +74,21 @@ internal class NotationPlacement {
      * whose narrowest column holds [narrowestWidth] units and widest [widestWidth], starting from [rememberedWidth] (what
      * the song was last placed at, on this page at this size) where nothing has been placed yet. Never outside the two
      * columns' widths, but where the page is narrower than the narrowest column: both are then the page's.
+     *
+     * Another [arrangement] of the page (one column, pages, a strip) starts over too, from [rememberedWidth] or the
+     * narrowest column: a tune that fills the only column of one can hold a wide column of the next as well, and would
+     * keep it there though the song opened that way has two.
      */
-    fun widthFor(tunes: Set<AbcTune>, narrowestWidth: Int, widestWidth: Int, availableWidth: Int, unitSize: Float, rememberedWidth: Int?): Int {
-        val context = listOf(narrowestWidth, widestWidth, availableWidth, unitSize)
+    fun widthFor(
+        tunes: Set<AbcTune>,
+        narrowestWidth: Int,
+        widestWidth: Int,
+        availableWidth: Int,
+        unitSize: Float,
+        rememberedWidth: Int?,
+        arrangement: Any? = null,
+    ): Int {
+        val context = listOf(narrowestWidth, widestWidth, availableWidth, unitSize, arrangement)
         if (context != this.context) {
             this.context = context
             engravedWidths.clear()
@@ -81,9 +97,14 @@ internal class NotationPlacement {
             search = null
             isSettled = false
             lastWidth = rememberedWidth
+            if (arrangement != this.arrangement) {
+                awaitedWidth = (rememberedWidth ?: narrowestWidth).coerceIn(narrowestWidth, maxOf(narrowestWidth, widestWidth)).takeIf { placedWidths.any { (tune, placed) -> tune in tunes && placed.engravedFor != null } }
+                this.arrangement = arrangement
+            }
         }
         fun unitsOf(placed: Placed) = (placed.widthPx / unitSize).toInt().coerceAtLeast(narrowestWidth)
         val shown = placedWidths.filterKeys { it in tunes }.values
+        if (shown.any { it.engravedFor == awaitedWidth }) awaitedWidth = null
         shown.mapNotNull { placed -> placed.engravedFor?.let { it to unitsOf(placed) } }
             .groupBy(keySelector = { it.first }, valueTransform = { it.second })
             .forEach { (engraved, units) -> placedFor[engraved] = units.min() }
@@ -97,7 +118,7 @@ internal class NotationPlacement {
                 isSettled = true
             }
         }
-        val width = search?.probe ?: when {
+        val width = awaitedWidth ?: search?.probe ?: when {
             // A placement of another engraving than the one settled on is one the layout has not yet replaced.
             isSettled -> minOf(settledWidth, shown.filter { it.engravedFor == null || it.engravedFor == settledWidth }.minOfOrNull(::unitsOf) ?: settledWidth)
                 .also { settledWidth = it }
