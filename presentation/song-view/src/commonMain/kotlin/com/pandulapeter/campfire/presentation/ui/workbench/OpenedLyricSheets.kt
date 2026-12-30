@@ -41,6 +41,10 @@ internal class OpenedLyricSheets {
     var picture by mutableStateOf<Int?>(null)
     var chord by mutableStateOf<LyricChordPlace?>(null)
         private set
+
+    /** Whether [chord] was removed by its sheet, which is sliding out: its place then names the next chord of the line, or none. */
+    var isChordRemoved by mutableStateOf(false)
+        private set
     var chordSheetTop by mutableStateOf<Float?>(null)
     var chordSheetCovered by mutableFloatStateOf(0f)
         private set
@@ -51,6 +55,7 @@ internal class OpenedLyricSheets {
     /** The chord sheet opened on [place], or closed where it is null. */
     fun chordOpened(place: LyricChordPlace?) {
         chord = place
+        isChordRemoved = false
         if (place == null) {
             chordSheetTop = null
             chordSheetCovered = 0f
@@ -63,14 +68,19 @@ internal class OpenedLyricSheets {
         typedAt = place
     }
 
+    /** The chord the sheet is open on removed by it, the sheet closing. */
+    fun chordRemoved() {
+        isChordRemoved = true
+    }
+
     /** The chord sheet closed: the place typing goes on at, where it was opened from the line typed into. */
     fun chordClosed(): LyricChordPlace? {
         chordOpened(null)
         return typedAt.also { typedAt = null }
     }
 
-    /** The place the chord sheet is open on, for its line to mark. */
-    fun pickedPlace() = chord?.let { place ->
+    /** The place the chord sheet is open on, for its line to mark, null once its chord is removed. */
+    fun pickedPlace() = chord?.takeUnless { isChordRemoved }?.let { place ->
         PickedChordPlace(place = place, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
     }
 

@@ -198,7 +198,7 @@ internal fun VisualSongHost(
         LocalBackingFollower provides follower,
         LocalVisualBackingFollow provides pageFollow,
         LocalPartJumps provides jumps,
-        LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
+        LocalPickedChordPlace provides remember(sheets.chord, sheets.isChordRemoved) { sheets.pickedPlace() },
         LocalVisualPage provides sectionDragScroll,
         LocalSongPress provides press,
         LocalIsBarsOffered provides isBackingShown,

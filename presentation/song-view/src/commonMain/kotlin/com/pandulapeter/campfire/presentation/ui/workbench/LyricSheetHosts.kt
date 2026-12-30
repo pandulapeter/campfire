@@ -52,6 +52,7 @@ internal fun LyricSheetHosts(
     )
     LyricChordSheetHost(
         opened = sheets.chord,
+        isRemoved = { sheets.isChordRemoved },
         parts = parts.parts,
         grids = lane?.sections.orEmpty(),
         key = reading.key,
@@ -60,6 +61,7 @@ internal fun LyricSheetHosts(
         changeText = edits::changeLine,
         changeTextMerged = edits::changeLineMerged,
         onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.takeIf { lyricsAt(parts.parts, it.line) != null }?.let { editing.start(it.line, it.position) } },
+        onRemoved = sheets::chordRemoved,
         onTopMoved = { sheets.chordSheetTop = it },
         isLineRightToLeft = reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT,
     )

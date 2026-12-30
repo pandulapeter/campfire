@@ -26,6 +26,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -36,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar_bass
 import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
@@ -164,6 +166,22 @@ internal class EditorVisualChordPickerTest {
         assertEquals(otherName, markedName, absoluteTolerance = 0.01f, "The marked chord's name is dulled.")
     }
 
+    @Test
+    fun `no other chord is marked while the sheet of a removed one slides out`() = runPickerTest {
+        onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        val remove = hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(remove).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        onNode(remove).performClick()
+        repeat(FRAMES_INTO_CLOSING) { mainClock.advanceTimeByFrame() }
+        val marked = runWithoutImplicitWait { longestMarkedRun("Paper boat on the [Em]river") }
+        val isSheetShown = onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty()
+        mainClock.autoAdvance = true
+        assertTrue(isSheetShown, "The sheet has closed before the line was looked at.")
+        assertEquals(0, marked.count(), "The chord after the one removed is marked: $marked")
+    }
+
     private fun Color.distanceTo(other: Color) = abs(red - other.red) + abs(green - other.green) + abs(blue - other.blue)
 
     /**
@@ -271,6 +289,7 @@ internal class EditorVisualChordPickerTest {
         const val MARK_ROOM = 5
         const val MARK_WIDTH = 15
         const val GAP_WIDTH = 4
+        const val FRAMES_INTO_CLOSING = 4
         const val MARK_MOVED = 8
         val LONG_SONG by lazy { SONG + (1..40).joinToString("\n", prefix = "\n{start_of_bridge}\n", postfix = "\n{end_of_bridge}\n") { "Ember number $it" } }
         val SONG = """
