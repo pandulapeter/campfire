@@ -58,8 +58,10 @@ dependencies {
     implementation(libs.kotlin.serialization.json)
     testImplementation(kotlin("test"))
     testImplementation(project(":data:formats"))
+    testImplementation(project(":libs:audio-session"))
     testImplementation(project(":libs:chord-sheet"))
     testImplementation(project(":libs:testing"))
+    testImplementation(project(":libs:tuner:implementation"))
     testImplementation(project(":data:source:local:api"))
     testImplementation(libs.androidx.navigation3.ui)
     // A test reads the app's own color schemes (a screen's background, which a halo tints).
@@ -76,9 +78,10 @@ kotlin {
 // The tool is a friend of :presentation and every module it is split into, so a shot can reach the state the screens
 // keep internal (a list's scroll position, the filter's codes) rather than the app's API being widened for a tool no
 // build ships; and of the click's engine, whose mixed samples the promo video's music is written from.
+// The tests are friends of the tuner's engine and the audio session too, which they run over outputs of their own.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-    val friendDirectories = listOf("presentation", "libs/metronome/implementation").map { rootProject.file(it).invariantSeparatorsPath + "/" }
-    val friends = configurations.compileClasspath.map { classpath -> classpath.files.filter { file -> friendDirectories.any(file.invariantSeparatorsPath::startsWith) } }
+    val friendDirectories = listOf("presentation", "libs/audio-session", "libs/metronome/implementation", "libs/tuner/implementation").map { rootProject.file(it).invariantSeparatorsPath + "/" }
+    val friends = configurations.testCompileClasspath.map { classpath -> classpath.files.filter { file -> friendDirectories.any(file.invariantSeparatorsPath::startsWith) } }
     compilerOptions.freeCompilerArgs.addAll(friends.map { files -> files.map { "-Xfriend-paths=${it.absolutePath}" } })
 }
 
@@ -169,6 +172,7 @@ tasks.test {
     val walkSteps = project.property(if (isLongWalk) "campfire.randomWalk.longSteps" else "campfire.randomWalk.steps").toString()
     systemProperty("campfire.randomWalk.seed", walkSeed)
     systemProperty("campfire.randomWalk.steps", walkSteps)
+    systemProperty("campfire.soundSequences", project.property("campfire.soundSequences").toString())
     // Before the tests rather than in them: a walk stopped by the task's timeout still leaves its seed in the log.
     // Not by the part without the walk, whose seed is another one and would replay nothing.
     if (part != "rest") doFirst { logger.lifecycle("The random walk starts from seed $walkSeed and takes $walkSteps steps.") }
