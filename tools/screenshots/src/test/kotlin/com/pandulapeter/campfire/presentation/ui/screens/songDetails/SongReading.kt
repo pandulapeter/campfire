@@ -68,7 +68,7 @@ internal fun AppTestScope.unreadWithPedal(): List<String> {
     return listOf("The song has not ended after $MAX_PRESSES presses.")
 }
 
-private fun SemanticsNode.scrollRange(): ScrollAxisRange? =
+internal fun SemanticsNode.scrollRange(): ScrollAxisRange? =
     config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) ?: config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)
 
 /** How far down from its top something was seen without a gap in these spans of it. */

@@ -9,7 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_cut
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
+import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.chordCellsOf
@@ -22,12 +27,16 @@ import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
  * The sections [SongLyrics] shows of [model]: its own, the diagrams its `{chord}`s ask for drawn as [chordDiagrams] says,
  * in the song's chords' shapes. Song details draws the song's chords and scales in its dock, so the song starts at its
  * first line.
+ *
+ * A song too long to be laid out whole (see [LayoutBudget]) ends in a comment saying so: the file is whole, and the editor
+ * shows it all. It is a section as any other is, so that it is read where the song stops however it is turned, and stepped to.
  */
 @Composable
 internal fun rememberShownSections(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<RenderSection> {
-    if (model.sections.none { it is RenderSection.Chords }) return model.sections
+    val cutNotice = if (model.isCut) RenderSection.Comment(text = stringResource(Res.string.song_details_cut), style = CommentStyle.PLAIN) else null
+    if (cutNotice == null && model.sections.none { it is RenderSection.Chords }) return model.sections
     val cells = rememberChordCells(model, chordDiagrams)
-    return remember(model.sections, cells) { withPlacedDiagrams(model.sections, cells) }
+    return remember(model.sections, cells, cutNotice) { withPlacedDiagrams(model.sections, cells) + listOfNotNull(cutNotice) }
 }
 
 /**
