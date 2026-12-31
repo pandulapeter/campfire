@@ -28,6 +28,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.AccessDeniedException
 import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.DirectoryIteratorException
 import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
@@ -152,6 +153,9 @@ internal class JvmFileStorage(
         } catch (_: NoSuchFileException) {
             emptyList()
         } catch (exception: IOException) {
+            throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".", exception)
+        } catch (exception: DirectoryIteratorException) {
+            // One that fails part of the way through, which is no IOException.
             throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".", exception)
         }
     }
