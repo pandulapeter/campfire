@@ -581,8 +581,10 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         val name = checkNotNull(song.fileName)
         val setlist = details.setlistFileName
         val entry = setlist?.let { fileName -> model.setlists.firstOrNull { it.fileName == fileName }?.entryOf(song) ?: return false }
-        // Nothing is written over a file whose text on screen is an older one.
-        awaitDrawn("the song is shown as its file is") { viewModel.songTextStore.songTexts.value[name]?.let(SongText::of) == song.text }
+        // Nothing is written over a file whose text on screen, or whose tempo in the library, is an older one.
+        awaitDrawn("the song is shown and listed as its file is") {
+            viewModel.songTextStore.songTexts.value[name]?.let(SongText::of) == song.text && listedSong(song)?.tempo == song.text.savedTempo
+        }
         if (pick % 3 != 0) {
             if (listedSong(song)?.canUpdateFileName == false && retitleFile(song, pick / 3)) settle()
             if (renameFile(song, pick)) countOf(SAVED_TO_SONG_IN_RENAME)
