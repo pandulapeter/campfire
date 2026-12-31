@@ -607,6 +607,8 @@ internal class SongDrawingTest {
         val line = firstLine()
         startDrawing()
         drawOver(line)
+        // Windows has no folder that refuses a write, but refuses to replace a file somebody holds open.
+        val heldOpen = songFile().inputStream()
         songsFolder.setWritable(false)
         try {
             tap(hasContentDescription(string(Res.string.save)))
@@ -621,6 +623,7 @@ internal class SongDrawingTest {
             onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
         } finally {
             songsFolder.setWritable(true)
+            heldOpen.close()
         }
         assertFalse(MARK in songFile().readText())
         startDrawing()

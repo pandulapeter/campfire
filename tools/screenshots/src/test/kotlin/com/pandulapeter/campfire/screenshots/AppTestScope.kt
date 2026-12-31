@@ -68,6 +68,9 @@ import org.jetbrains.compose.resources.StringResource
 import java.awt.Canvas
 import java.io.File
 import java.io.IOException
+import java.nio.file.FileSystemException
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import kotlin.math.roundToInt
 
 /**
@@ -188,10 +191,26 @@ internal class AppTestScope(
     val library get() = File(dataDirectory, "library")
 
     /** The preferences document as it is on disk. */
-    fun storedPreferences() = Json.parseToJsonElement(File(dataDirectory, "preferences/preferences.json").readText()).jsonObject
+    fun storedPreferences() = Json.parseToJsonElement(File(dataDirectory, "preferences/preferences.json").readTextWhileWritten()).jsonObject
 
     /** The setlist file [fileName] as it is on disk. */
-    fun storedSetlist(fileName: String) = Json.parseToJsonElement(File(library, "setlists/$fileName").readText()).jsonObject
+    fun storedSetlist(fileName: String) = Json.parseToJsonElement(File(library, "setlists/$fileName").readTextWhileWritten()).jsonObject
+
+    /**
+     * The text of a file the app may be replacing at this moment, which Windows refuses to open for as long as that takes.
+     * Opened so that it never refuses the app's replacing it in turn, as [File.readText] would.
+     */
+    private fun File.readTextWhileWritten(): String {
+        repeat(DENIED_READS) {
+            try {
+                return Files.readString(toPath())
+            } catch (exception: FileSystemException) {
+                if (exception is NoSuchFileException) throw exception
+                Thread.sleep(DENIED_READ_DELAY_MILLIS)
+            }
+        }
+        return Files.readString(toPath())
+    }
 
     /** A back as the desktop's Escape, Android's back button, and the browser's Back send it, at once and whole. */
     fun pressBack() {
@@ -391,3 +410,7 @@ internal class AppTestScope(
         !viewModel.editorSession.isSavingSong.value && !viewModel.editorSession.hasUnsavedEditorText()
     }
 }
+
+/** Longer in all than replacing a small file takes. */
+private const val DENIED_READS = 20
+private const val DENIED_READ_DELAY_MILLIS = 10L
