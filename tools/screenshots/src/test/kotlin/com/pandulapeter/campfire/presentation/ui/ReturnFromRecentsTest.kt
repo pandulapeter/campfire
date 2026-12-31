@@ -55,6 +55,16 @@ internal class ReturnFromRecentsTest {
         assertEquals(left, shownSongs())
     }
 
+    /** Where the list stood is among what the screens save, so without that the list starts as one just opened does. */
+    @Test
+    fun `the songs list is at its top without what the screens saved`() = runAppTest(libraryFiles = songFiles) {
+        val top = shownSongs()
+        onNode(hasScrollToIndexAction()).performScrollToIndex(LIST_INDEX)
+        waitForIdle()
+        returnFromRecents(areScreensSaved = false)
+        assertEquals(top, shownSongs())
+    }
+
     @Test
     fun `the setlists list is where it was`() = runAppTest(libraryFiles = songFiles + setlistFile(LONG_SETLIST)) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -25,8 +26,9 @@ import kotlinx.coroutines.launch
 /**
  * Has the system end the app in the background and the user go back to it from Recents, and fails where that is not what they
  * left: the screen, the unsaved text of its editor, the form sheet over it, and, on a main list as it is browsed, the rows
- * in sight, the list swiped up first, as one that comes back at its top says nothing where it was left there. An import on
- * screen ends with the process, which leaves the screen under it.
+ * in sight, the list swiped up first, as one that comes back at its top says nothing where it was left there. Where a list
+ * stood is among what the screens save, so without that it is to be at its top. An import on screen ends with the process,
+ * which leaves the screen under it.
  *
  * @param areScreensSaved See [AppTestScope.kill].
  */
@@ -56,8 +58,14 @@ internal fun AppTestScope.returnFromRecents(areScreensSaved: Boolean) {
     check(restoredText == typed) { "The editor was left with the unsaved text $typed, and came back from Recents with $restoredText" }
     val restoredSheet = savedDialogOf(viewModel.dialogHost.openDialogs.value)
     check(restoredSheet == sheet) { "The app was left with the sheet $sheet, and came back from Recents with $restoredSheet" }
+    if (rows == null) return
     val restoredRows = browsedRows()
-    check(rows == null || restoredRows == rows) { "The list was left at $rows, and came back from Recents at $restoredRows" }
+    if (!areScreensSaved) {
+        val scrolled = onNode(hasScrollToIndexAction()).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        check(scrolled == 0f) { "The list started anew scrolled by $scrolled, at $restoredRows, after a return from Recents without what the screens saved" }
+        return
+    }
+    check(restoredRows == rows) { "The list was left at $rows, and came back from Recents at $restoredRows" }
 }
 
 /** Whether anything the user asked to have written, the editor's text included, is not written yet. */
