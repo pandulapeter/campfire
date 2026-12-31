@@ -366,6 +366,8 @@ private fun AppTestScope.pickKey(random: Random): String? {
         val chip = walkTargets(emptySet(), emptySet(), open).firstOrNull() ?: return null
         onNode(nodeWithId(chip.id)).performTouchInput { click() }
         waitForIdle()
+        // The chip may be the song's under another sheet, which then has the press.
+        if (viewModel.dialogHost.visibleDialog.value !is DialogType.Playing) return null
     }
     val keys = onAllNodes(isSelectable() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().ifEmpty { return null }
     val key = keys.random(random)

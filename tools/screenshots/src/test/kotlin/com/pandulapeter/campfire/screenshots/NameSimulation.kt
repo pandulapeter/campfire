@@ -27,9 +27,10 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.playing.SEMITONES_PER_OCTAVE
 import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
-import com.pandulapeter.campfire.presentation.ui.playing.pickKey
 import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
+import com.pandulapeter.campfire.presentation.ui.songView.firstSection.pickKeyChoice
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -532,6 +533,23 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         return true
     }
 
+    /** Picks a key as the Playing sheet does, and answers the transposition that has [song] sound in it, null for a song without chords. */
+    private fun pickKey(pick: Int, name: String, setlist: String?, song: HeldSong, plays: Plays): Int? {
+        if (song.text.version == null) return null
+        // The keys are offered once the song's own is known, by its chords.
+        awaitDrawn("the song is shown in the key of its file") { viewModel.songTextStore.songTexts.value[name]?.let(SongText::of)?.key == song.text.key }
+        val key = pick.mod(SEMITONES_PER_OCTAVE)
+        viewModel.overrides.pickKeyChoice(
+            songRenderer = viewModel.songRenderer,
+            song = viewModel.libraryState.songsByFileName.value[name] ?: return null,
+            setlistFileName = setlist,
+            index = key,
+            spelling = UserPreferences.ChordSpelling.Default,
+            inferredKeys = viewModel.songTextStore.inferredKeys.keys,
+        )
+        return wrapTransposition(key - song.text.key - (plays.capo ?: 0))
+    }
+
     private fun retitle(target: SongEditTarget, from: String, to: String) = ChordProMetadataFields.Field.TITLE.let { field ->
         viewModel.songMetadataEditing.setSongMetadata(target, values = mapOf(field to to), offeredValues = mapOf(field to from))
     }
@@ -557,7 +575,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.TEMPO -> plays.copy(tempo = 60 + pick % 50).also { overrides.setTempo(name, setlist, checkNotNull(it.tempo)) }
             NameAction.CAPO -> plays.copy(capo = 1 + pick % 5).also { overrides.stepCapo(name, setlist, checkNotNull(it.capo) - (plays.capo ?: 0)) }
             NameAction.TRANSPOSE -> plays.copy(transposition = wrapTransposition(plays.transposition + 1)).also { overrides.stepTransposition(name, setlist, 1) }
-            NameAction.PICK_KEY -> plays.copy(transposition = wrapTransposition(pick)).also { picked -> overrides.pickKey(name, setlist) { _, _ -> picked.transposition } }
+            NameAction.PICK_KEY -> plays.copy(transposition = pickKey(pick, name, setlist, song, plays) ?: return false)
             else -> Plays().also {
                 overrides.resetTempo(name, setlist)
                 overrides.resetCapo(name, setlist)

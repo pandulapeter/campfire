@@ -17,11 +17,11 @@ import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
  * What tells one text of a song from every other: [version] is in its lyrics and made once, null in a song just created.
  *
  * @param savedTempo The one Save to song wrote, null for any other.
- * @param key What the one chord is, in semitones over C.
+ * @param key The major key its chords are in, and what the first of them is, in semitones over C.
  */
 internal data class SongText(val title: String, val version: Int?, val savedTempo: Int? = null, val key: Int = 0) {
 
-    fun written() = "{title: $title}\n${savedTempo?.let { "{tempo: $it}\n" }.orEmpty()}\n[${CHORDS[key]}]Version $version of these words\n"
+    fun written() = "{title: $title}\n${savedTempo?.let { "{tempo: $it}\n" }.orEmpty()}\n[${CHORDS[key]}]Version $version of these words\n${CADENCE.joinToString(" ") { "[${CHORDS[(key + it).mod(CHORDS.size)]}]" }}\n"
 
     fun transposed(semitones: Int) = copy(key = (key + semitones).mod(CHORDS.size))
 
@@ -38,6 +38,9 @@ internal data class SongText(val title: String, val version: Int?, val savedTemp
 
         private val CHORDS = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
         private val FLATS = listOf("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+
+        /** Chords no key but the first one's holds, in semitones over it, for the app to find that key by. */
+        private val CADENCE = listOf(5, 7, 0)
         private val CHORD = Regex("""\[([A-G][#b]?)\]""")
         private val TEMPO = Regex("""\{tempo: *(\d+)\}""")
         private val TITLE = Regex("""\{title: *([^}]*)\}""")

@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_capo_increa
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_key
 import com.pandulapeter.campfire.presentation.resources.song_details_key_sounding
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.openSong
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -96,6 +97,28 @@ internal class KeyPickerTest {
     }
 
     @Test
+    fun `a key picked right after Move to song file is counted from the chords moved, in a song that names no key`() = runAppTest(
+        libraryFiles = mapOf(KEYLESS to "{title: $KEYLESS_TITLE}\n\n[Am]We walked [Dm]along the [E]river [Am]home\n".encodeToByteArray()),
+    ) {
+        openSong(KEYLESS_TITLE)
+        openPlayingSheet()
+        waitUntil { onAllNodes(key("Am")).fetchSemanticsNodes().isNotEmpty() }
+        tap(key("Em"))
+        waitUntil { isSelected("Em") }
+        // Before the chords found in the file are the moved ones.
+        mainClock.autoAdvance = false
+        onNode(hasText(string(Res.string.song_details_overrides_move)) and hasClickAction()).performTouchInput { click() }
+        onNode(key("Dm")).performTouchInput { click() }
+        mainClock.autoAdvance = true
+        waitForLibrary { "[Em]We walked" in File(library, KEYLESS).readText() }
+        waitUntil { isSelected("Dm") }
+        waitUntil { stepperReads("-2 · Dm") }
+        tap(key("Am"))
+        waitUntil { stepperReads("+5 · Am") }
+        onNode(key("Am")).assertIsSelected()
+    }
+
+    @Test
     fun `every control of the sheet is reached on the smallest phone on its side and at the largest text`() {
         for ((window, textScale) in listOf(TestWindow.PHONE_ON_ITS_SIDE to 1f, TestWindow.PHONE to 2f, TestWindow.PHONE_ON_ITS_SIDE to 2f)) {
             runAppTest(window = window, appearance = TestAppearance(textScale = textScale)) {
@@ -128,5 +151,7 @@ internal class KeyPickerTest {
 }
 
 private const val SETLIST = "campfire_tests-an_evening_by_the_fire.setlist.json"
+private const val KEYLESS = "songs/campfire_tests-the_river_home.cho"
+private const val KEYLESS_TITLE = "The River Home"
 private const val RISING_SUN = "traditional_american-house_of_the_rising_sun.cho"
 private const val RISING_SUN_TITLE = "House of the Rising Sun"

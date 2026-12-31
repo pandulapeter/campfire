@@ -67,7 +67,7 @@ class SongKeyChoicesTest {
     }
 
     @Test
-    fun `what only starts like a key is offered none`() = listOf("G/Em", "C/Am", "Drop D", "Am, C", "Capo 2", "Bright", "Bes").forEach { key ->
+    fun `what only starts like a key is offered none`() = listOf("G/Em", "C/Am", "F#/Gb", "Db/C#", "Drop D", "Am, C", "Capo 2", "Bright", "Bes").forEach { key ->
         assertEquals(emptyList(), choicesOf(song(key = key)), key)
     }
 

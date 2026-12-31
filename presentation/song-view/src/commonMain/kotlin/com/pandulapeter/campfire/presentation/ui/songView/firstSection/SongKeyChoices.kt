@@ -37,7 +37,7 @@ data class SongKeyChoice(val key: String, val transposition: Int)
  * keys that sound, the [pitchCapo] counted in, whichever way the reader has the chords named: a singer asks for a key by
  * its pitch, and picking a capoed song's shapes instead would have the band play it that many semitones too high. Each
  * transposition is the nearest way there, as the stepper's own range is. Empty where the song is in no key anybody knows, or
- * where what its file writes for one is not moved as a key is (`G/Em`, `Drop D`, `Capo 2`), so that the names would lie.
+ * where what its file writes for one is not moved as a key is (`G/Em`, `F#/Gb`, `Drop D`, `Capo 2`), so that the names would lie.
  *
  * @param inferredKey The key the song's chords were found in, for a file that names none.
  */
@@ -51,7 +51,9 @@ internal fun songKeyChoicesOf(
     // As renderKey names it: an inferred key was found after the file's own {transpose}, a written one stands before it.
     val writtenKey = song.chordsKey
     val key = writtenKey ?: inferredKey?.takeIf { song.key.isNullOrBlank() } ?: return emptyList()
-    if (!ChordProTransposer.isMovableKey(SongKeys.nameOf(key))) return emptyList()
+    val keyName = SongKeys.nameOf(key)
+    // Two names of a key are moved as a chord over a bass note is, both to one name (`C/C`).
+    if ('/' in keyName || !ChordProTransposer.isMovableKey(keyName)) return emptyList()
     val name = SongKeys.standardNameOf(key).replace('♯', '#').replace('♭', 'b')
     val root = rootIndexIn(libraryKeys(UserPreferences.Accidentals.ORIGINAL), name) ?: return emptyList()
     val soundingRoot = root + (if (writtenKey == null) 0 else song.transpose) + pitchCapo

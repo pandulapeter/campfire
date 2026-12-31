@@ -84,10 +84,12 @@ fun PlayingSheet(
     val playingOverrides by overrides.playingOverrides.collectAsStateWithLifecycle()
     val inferredKeys by songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
     val playback = songPlaybackOf(song = song, setlistFileName = dialog.setlistFileName, overrides = playingOverrides)
+    // One reading for the stepper and the keys, so that neither is behind the other once the song's file is written.
+    val reading = playingOverrides.readingOf(song)
     val controls = rememberSongPlayingControls(
         overrides = overrides,
         songRenderer = songRenderer,
-        song = song,
+        song = reading,
         setlistFileName = dialog.setlistFileName,
         playback = playback,
         userPreferences = userPreferences,
@@ -100,7 +102,7 @@ fun PlayingSheet(
     val spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val keyChoices = rememberSongKeyChoices(
         songRenderer = songRenderer,
-        song = playingOverrides.readingOf(song),
+        song = reading,
         playback = playback,
         spelling = spelling,
         inferredKey = inferredKeys[song.fileName],
