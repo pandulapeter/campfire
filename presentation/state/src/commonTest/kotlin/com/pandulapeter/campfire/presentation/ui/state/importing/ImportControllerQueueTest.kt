@@ -9,6 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
+import com.pandulapeter.campfire.domain.api.follow.CheckFollowedLinksUseCase
+import com.pandulapeter.campfire.domain.api.follow.FollowSharedLinkUseCase
+import com.pandulapeter.campfire.domain.api.follow.SetOpenFollowedLinksUseCase
+import com.pandulapeter.campfire.domain.api.follow.StageFollowedCopyUseCase
+import com.pandulapeter.campfire.domain.api.follow.UnfollowLinkUseCase
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksUseCases
+import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
+import kotlinx.coroutines.flow.emptyFlow
+import kotlin.time.Duration.Companion.minutes
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
@@ -150,6 +159,7 @@ class ImportControllerQueueTest {
 
     /** Held open by a test, so that a preparation or a write is still running when it clears the view model. */
     private var prepareGate: CompletableDeferred<Unit>? = null
+    private lateinit var useCases: ImportUseCases
     private var writeGate: CompletableDeferred<Unit>? = null
 
     /** Run as a preparation ends however it ends, as the staging a cancelled one leaves is deleted. */
@@ -253,7 +263,7 @@ class ImportControllerQueueTest {
 
                     override suspend fun documentScoresOf(lines: List<PageLine>): List<PageLineScores>? = null
                 },
-            ),
+            ).also { useCases = it },
             unfinishedImportMark = storedPreferences.unfinishedImportMark(),
         ).also { it.minimumLoading = Duration.ZERO }
         dialogHost = DialogHost(viewScope)
@@ -957,7 +967,7 @@ class ImportControllerQueueTest {
             // The copy is there for as long as it takes to keep it.
             assertTrue(deletedStaging.isEmpty())
             followed += link to copy
-            LibraryItemToOpen.Setlist("followed:key/gig.setlist.json", isArchived = false)
+            FollowedItem(LibraryItemToOpen.Setlist("followed:key/gig.setlist.json", isArchived = false))
         }
         settle()
         assertEquals(listOf(sharedLink to stagedFromMemory.single()), followed)
@@ -980,6 +990,52 @@ class ImportControllerQueueTest {
         controller.confirmImport()
         settle()
         assertEquals(1, importCount)
+    }
+
+    @Test
+    fun `a link followed is not said to have failed where the lists are slow to hold it`() = runTest {
+        reviewSharedSetlist()
+        val following = SharedLinkFollowing(
+            scope = backgroundScope,
+            useCases = FollowedLinksUseCases(
+                follow = object : FollowSharedLinkUseCase {
+                    override suspend fun invoke(link: SharedLink.CloudCopy, file: StagedFile) = true
+                },
+                unfollow = object : UnfollowLinkUseCase {
+                    override suspend fun invoke(key: String) = Unit
+                },
+                check = object : CheckFollowedLinksUseCase {
+                    override suspend fun invoke(keys: Set<String>?) = Unit
+                },
+                setOpen = object : SetOpenFollowedLinksUseCase {
+                    override suspend fun invoke(keys: Set<String>) = Unit
+                },
+                stageCopy = object : StageFollowedCopyUseCase {
+                    override suspend fun invoke(key: String): StagedFile? = null
+                },
+            ),
+            downloads = useCases,
+            userPreferences = emptyFlow(),
+            shares = emptyFlow(),
+            setlists = MutableStateFlow(emptyList()),
+            songsByFileName = MutableStateFlow(emptyMap()),
+            importController = controller,
+            awaitNothingInTheWay = {},
+            openLibraryItem = { error("Nothing is there to open.") },
+            showDialog = {},
+            messageSink = messageSink,
+        )
+
+        following.follow(sharedLink)
+        advanceTimeBy(1.minutes)
+        assertTrue(messageSink.messageQueue.value.isEmpty())
+
+        following.followReview()
+        advanceTimeBy(1.minutes)
+        settle()
+        assertTrue(messageSink.messageQueue.value.isEmpty())
+        assertNull(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport !in backStack)
     }
 
     @Test

@@ -468,21 +468,21 @@ class ImportController(
 
     /**
      * The review's Follow: the shared copy it is of goes to [follow] rather than into the library, and what that answers
-     * with is opened in the review's place; the review is back, saying so, where it answers with nothing.
+     * with is opened in its place, once it is listed; the review is back, saying so, where it answers with nothing.
      */
-    fun followReview(follow: suspend (link: SharedLink.CloudCopy, copy: StagedFile) -> LibraryItemToOpen?) {
+    fun followReview(follow: suspend (link: SharedLink.CloudCopy, copy: StagedFile) -> FollowedItem?) {
         val review = reportState.report as? ImportReport.Review ?: return
         val link = review.followableLink ?: return
         val copy = activeRequest?.stagedSharedCopy ?: return
         val (request, parts) = claimReview() ?: return
         scope.launch {
-            val item = try {
+            val followed = try {
                 follow(link, copy)
             } finally {
                 _isImporting.update { false }
             }
             when {
-                item != null -> giveWayTo(item, isReported = true)
+                followed != null -> giveWayTo(followed.item, isReported = true)
                 reportState.isOnBackStack -> restorePreview(review, request, parts, Message.FollowFailed)
                 else -> {
                     reportState.report = null
@@ -611,11 +611,11 @@ class ImportController(
         }
     }
 
-    /** Opens [item] in the import's place, and in that of its screen where it was put up for it ([isReported]). */
-    private fun giveWayTo(item: LibraryItemToOpen, isReported: Boolean) {
+    /** Opens [item], where there is one, in the import's place, and in that of its screen where it was put up for it ([isReported]). */
+    private fun giveWayTo(item: LibraryItemToOpen?, isReported: Boolean) {
         val leaveReport = if (isReported) reportState.handOver() else null
         scope.launch {
-            val isReady = awaitReadyToOpen(item, songLookup, reportState, backStack)
+            val isReady = item != null && awaitReadyToOpen(item, songLookup, reportState, backStack)
             // In one step, so that the import screen gives way to the item rather than leaving before it arrives.
             leaveReport?.invoke()
             if (isReady) openLibraryItem(item)

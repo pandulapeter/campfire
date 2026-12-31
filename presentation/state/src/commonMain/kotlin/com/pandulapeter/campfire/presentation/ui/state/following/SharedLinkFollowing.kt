@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportControlle
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportUseCases
 import com.pandulapeter.campfire.presentation.ui.state.importing.LibraryItemToOpen
+import com.pandulapeter.campfire.presentation.ui.state.importing.FollowedItem
 import com.pandulapeter.campfire.presentation.ui.state.importing.SONG_LOOKUP_TIMEOUT
 import com.pandulapeter.campfire.presentation.ui.state.importing.importSharedLink
 import com.pandulapeter.campfire.presentation.ui.state.importing.stage
@@ -130,7 +131,7 @@ class SharedLinkFollowing(
 
     /** Follows [link] whose import is over, downloading its copy again, and opens what it brought. */
     fun follow(link: SharedLink.CloudCopy) = scope.launch {
-        val item = try {
+        val followed = try {
             when (val download = downloads.downloadSharedLink(link) { _, _ -> }) {
                 is ImportDownload.File -> {
                     val copy = download.staged ?: downloads.receiveImportArchive.stage(download.bytes)
@@ -148,7 +149,7 @@ class SharedLinkFollowing(
             println("Following: could not download the link: ${exception.message}")
             null
         }
-        if (item == null) {
+        if (followed == null) {
             messageSink.sendMessage(Message.FollowFailed)
         } else {
             awaitNothingInTheWay()
@@ -156,10 +157,11 @@ class SharedLinkFollowing(
         }
     }
 
-    private suspend fun follow(link: SharedLink.CloudCopy, copy: StagedFile): LibraryItemToOpen? {
+    /** Null where [link] could not be followed, which one the lists are slow to hold is not. */
+    private suspend fun follow(link: SharedLink.CloudCopy, copy: StagedFile): FollowedItem? {
         val isFollowed = useCases.follow(link, copy)
         println("Following: " + if (isFollowed) "follow a ${link.kind.name.lowercase()}" else "the link could not be followed")
-        return if (isFollowed) awaitItem(link) else null
+        return if (isFollowed) FollowedItem(awaitItem(link)) else null
     }
 
     /** What the followed [link] brought, once the lists hold it; null should it never get there. */
