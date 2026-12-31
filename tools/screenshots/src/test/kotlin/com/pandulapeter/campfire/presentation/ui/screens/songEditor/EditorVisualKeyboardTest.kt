@@ -157,9 +157,32 @@ internal class EditorVisualKeyboardTest {
 
     @Test
     fun `the caret of a tune taller than the room stays above the keyboard as it moves and as something is typed`() = runKeyboardTest(TALL_TUNE_SONG) {
-        val label = string(Res.string.visual_edit_source)
-        startTyping(SemanticsMatcher("an item typed as written") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label })
+        startTyping(typedAsWritten())
         assertCaretFollowed(offsets = listOf(TALL_TUNE.length / 2, TALL_TUNE.length, TALL_TUNE.length * 3 / 4, 40))
+    }
+
+    @Test
+    fun `a caret deep in a line or a tune taller than the room is above the keyboard once the phone is turned and back`() {
+        listOf(TALL_LINE_SONG to hasContentDescription(TALL_LINE), TALL_TUNE_SONG to null).forEach { (song, line) ->
+            runKeyboardTest(song) {
+                startTyping(line ?: typedAsWritten())
+                val length = onNode(typedField).fetchSemanticsNode().textLayout.layoutInput.text.length
+                listOf(length / 2, length * 3 / 4, length).forEach { offset ->
+                    onNode(typedField).performTextInputSelection(TextRange(offset))
+                    assertCaretInRoom("moved to $offset")
+                    TURNS.forEach { (window, keyboard) ->
+                        resizeWindow(window.width, window.height)
+                        keyboardHeight = keyboard
+                        assertCaretInRoom("at $offset once the window is ${window.height} tall")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun AppTestScope.typedAsWritten(): SemanticsMatcher {
+        val label = string(Res.string.visual_edit_source)
+        return SemanticsMatcher("an item typed as written") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
     }
 
     /** Moves the caret of the field typed into to each of the [offsets] and types there, on a phone upright, then on its side. */
@@ -310,6 +333,7 @@ internal class EditorVisualKeyboardTest {
         const val REST_MILLIS = 1_000L
         val KEYBOARD_HEIGHT = 310.dp
         val TURNED_KEYBOARD_HEIGHT = 200.dp
+        val TURNS = listOf(TestWindow.PHONE_ON_ITS_SIDE to TURNED_KEYBOARD_HEIGHT, TestWindow.PHONE to KEYBOARD_HEIGHT)
         const val TITLE = "Campfire visual keyboard test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_keyboard.cho"
         const val LINES = 16

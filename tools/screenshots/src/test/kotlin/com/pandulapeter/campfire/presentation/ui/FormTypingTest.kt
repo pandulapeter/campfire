@@ -429,7 +429,7 @@ internal class FormTypingTest {
         val SEARCHED = mapOf(CampfireDestination.Songs to Res.string.songs_search, CampfireDestination.Setlists to Res.string.setlists_search)
 
         /** Dialogs asking something over a screen whose fields are typed into on their own. */
-        val OVER_FIELDS = listOf(DialogType.UnsavedChanges, DialogType.RevertChanges)
+        val OVER_FIELDS = listOf(DialogType.UnsavedChanges, DialogType.RevertChanges, DialogType.UseWholePage)
 
         /** What a file may say that its fields would not take. */
         val REFUSED_VALUES = mapOf(Field.YEAR to "c. 1969", Field.TEMPO to "c. 120", Field.DURATION to "about 4:28", Field.KEY to "H or so")
