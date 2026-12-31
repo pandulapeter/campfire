@@ -370,8 +370,16 @@ internal class SongGridSearch(
         fun withUnwrappedColumns(wider: SegmentLayout): SegmentLayout {
             val counts = narrowColumnCountFor(totalWidth) + 1..unwrappedColumnCountFor(totalWidth).coerceAtMost(unitCount)
             if (wider.pageCount <= 1 || counts.isEmpty()) return wider
-            wholeIn(counts)?.let { return it }
-            return counts.map { magazine(it).scored() }.minWith(compareBy({ it.pageCount }, { it.score })).takeIf { it.pageCount < wider.pageCount }?.laidOut() ?: wider
+            // Nothing wraps in any of them, so more columns never take more pages, and the search ends at the first count that does.
+            var best = magazine(counts.last).scored()
+            if (best.pageCount >= wider.pageCount) return wider
+            if (best.pageCount == 1) wholeIn(counts)?.let { return it }
+            for (columnCount in counts.last - 1 downTo counts.first) {
+                val candidate = magazine(columnCount).scored()
+                if (candidate.pageCount > best.pageCount) break
+                if (candidate.score <= best.score) best = candidate
+            }
+            return best.laidOut()
         }
 
         // A width with room for one column is stepped through a page at a time, the pages filled the way the rows of

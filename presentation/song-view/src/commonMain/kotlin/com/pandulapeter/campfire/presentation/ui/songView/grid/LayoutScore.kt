@@ -34,9 +34,9 @@ class LayoutScoring(
     val sectionStarts: IntArray,
     lineHeight: Int,
     lineCount: (unit: Int) -> Int,
-    private val isStanzaBreakBefore: (unit: Int) -> Boolean,
+    isStanzaBreakBefore: (unit: Int) -> Boolean,
     pageHeight: Int = 0,
-    private val isKeptWithNext: (section: Int) -> Boolean = { false },
+    isKeptWithNext: (section: Int) -> Boolean = { false },
 ) {
 
     val unitCount = sectionStarts.last()
@@ -56,6 +56,15 @@ class LayoutScoring(
     private val strandedPenalty = STUB_PENALTY + 2 * stubPenalty + turnPenalty
     private val lineSums = IntArray(unitCount + 1).also { sums -> for (unit in 0 until unitCount) sums[unit + 1] = sums[unit] + lineCount(unit) }
 
+    // Asked for by every column tried, and there are thousands to a search, so what a caller answers is asked of it once.
+    private val isSectionKeptWithNext = BooleanArray(sectionStarts.size - 1, isKeptWithNext)
+    private val cutCosts = DoubleArray(unitCount) { unit ->
+        val section = unitSections[unit]
+        val sectionLines = linesOf(sectionStarts[section], sectionStarts[section + 1])
+        val cut = if (isStanzaBreakBefore(unit)) STANZA_CUT_PENALTY else CUT_PENALTY
+        cut + if (sectionLines in 1..SHORT_SECTION_LINES) SHORT_SECTION_PENALTY else 0.0
+    }
+
     /** Whether [unit] starts a section, the end of the song counting as one. */
     fun isSectionStart(unit: Int) = unit >= unitCount || sectionStarts[unitSections[unit]] == unit
 
@@ -70,12 +79,7 @@ class LayoutScoring(
     }
 
     /** What cutting a section in front of [unit] costs, on top of what its pieces do. */
-    fun cutCost(unit: Int): Double {
-        val section = unitSections[unit]
-        val sectionLines = linesOf(sectionStarts[section], sectionStarts[section + 1])
-        val cut = if (isStanzaBreakBefore(unit)) STANZA_CUT_PENALTY else CUT_PENALTY
-        return cut + if (sectionLines in 1..SHORT_SECTION_LINES) SHORT_SECTION_PENALTY else 0.0
-    }
+    fun cutCost(unit: Int) = cutCosts[unit]
 
     /**
      * What a column holding the units from [from] until [end] costs for the pieces it holds of sections cut elsewhere,
@@ -108,7 +112,7 @@ class LayoutScoring(
     fun strandedCost(unit: Int) = if (isStrandedBefore(unit)) strandedPenalty else 0.0
 
     /** Whether a column ending in front of [unit], which starts a section, leaves a section kept with its next at its foot. */
-    fun isStrandedBefore(unit: Int) = unit in 1 until unitCount && isKeptWithNext(unitSections[unit - 1])
+    fun isStrandedBefore(unit: Int) = unit in 1 until unitCount && isSectionKeptWithNext[unitSections[unit - 1]]
 
     /**
      * What a column of a page that is not the song's last costs for ending [empty] pixels short of the screen: by the

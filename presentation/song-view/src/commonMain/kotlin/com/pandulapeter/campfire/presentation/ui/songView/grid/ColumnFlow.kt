@@ -19,13 +19,15 @@ package com.pandulapeter.campfire.presentation.ui.songView.grid
 internal class ColumnFlow(
     private val scoring: LayoutScoring,
     private val heights: IntArray,
-    private val isCuttableBefore: (unit: Int) -> Boolean,
+    isCuttableBefore: (unit: Int) -> Boolean,
     private val piecePadding: IntArray,
     private val sectionGap: Int,
 ) {
 
+    private val breaks = BooleanArray(heights.size) { scoring.isSectionStart(it) || isCuttableBefore(it) && heights[it] > 0 }
+
     /** Whether a column may start at [unit]: a section starts there, or the section may be cut in front of it. */
-    fun isBreak(unit: Int) = scoring.isSectionStart(unit) || isCuttableBefore(unit) && heights[unit] > 0
+    fun isBreak(unit: Int) = unit >= breaks.size || breaks[unit]
 
     /**
      * Every place a column starting at a unit from [from] until [until] may end, no further than [until], and how tall
@@ -167,8 +169,10 @@ internal class ColumnFlow(
      */
     fun evenOut(from: Int, until: Int, columnCount: Int, maxCap: Int, lineHeight: Int): ColumnPlacement? {
         fun settingUnder(cap: Int) = program(choices(from, until, cap), until, columnCount..columnCount, paidColumns = columnCount, cap = cap)
-        if (settingUnder(maxCap) == null) return null
-        var tooLow = 0
+        // One of the columns is at least as tall as what it takes to share the units out evenly.
+        val leastHeight = ((from until until).sumOf { heights[it].toLong() } + columnCount - 1) / columnCount
+        if (leastHeight > maxCap || settingUnder(maxCap) == null) return null
+        var tooLow = (leastHeight.toInt() - 1).coerceAtLeast(0)
         var enough = maxCap
         while (enough - tooLow > 1) {
             val cap = tooLow + (enough - tooLow) / 2
