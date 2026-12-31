@@ -630,9 +630,9 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         if (!openInSetlist(pick)) return false
         settle()
         val details = top as? CampfireDestination.SongDetails ?: return false
-        val setlist = model.setlists.first { it.fileName == details.setlistFileName }
+        // The lists it was opened from may be a moment behind: the setlist just deleted, or the song just taken out of it.
+        val setlist = model.setlists.firstOrNull { it.fileName == details.setlistFileName } ?: return false
         val name = navigator.currentSongFileName(details) ?: return false
-        // The list the song was opened from may be a moment behind the one it was just taken out of.
         val entry = setlist.entries.firstOrNull { (it.song?.fileName ?: it.name) == name } ?: return false
         val old = checkNotNull(setlist.fileName)
         val movedSong = entry.song?.takeIf { pick / 4 % 2 == 0 && it.text.version != null }
