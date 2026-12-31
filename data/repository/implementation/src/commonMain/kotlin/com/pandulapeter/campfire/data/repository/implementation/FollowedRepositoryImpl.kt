@@ -223,19 +223,23 @@ internal class FollowedRepositoryImpl(
             changes.withLock {
                 // Unfollowed while its new version was arriving.
                 if (linkOf(link.key) == null) return@withLock
-                val isWaiting = link.key in openKeys.value
-                val taken = file?.let { followedLocalSource.take(key = link.key, kind = link.link.kind, file = it, isWaiting = isWaiting) } ?: FollowedTake.Unreadable
-                logger.log("A followed link’s new version: ${taken::class.simpleName}.")
-                val isKept = taken is FollowedTake.Taken || taken == FollowedTake.Same
-                val version = if (isKept) keptVersionOf(link.link, link.key, answered = answer) else answer.value
-                if (!isKept) refusedVersions.update { it + (link.key to answer.value) }
-                if (taken is FollowedTake.Taken && !isWaiting) putInPlace(link.key, taken.bundle)
-                updateLink(link.key) {
-                    it.answered().copy(
-                        version = version,
-                        updatedAtEpochMillis = if (taken is FollowedTake.Taken) now() else it.updatedAtEpochMillis,
-                        needsNewerCampfire = taken == FollowedTake.FromNewerVersion,
-                    )
+                // Whole once it begins, or a screen that let go of the link meanwhile would leave the new version in its file
+                // and the one before on every screen, with nothing left to download.
+                withContext(NonCancellable) {
+                    val isWaiting = link.key in openKeys.value
+                    val taken = file?.let { followedLocalSource.take(key = link.key, kind = link.link.kind, file = it, isWaiting = isWaiting) } ?: FollowedTake.Unreadable
+                    logger.log("A followed link’s new version: ${taken::class.simpleName}.")
+                    val isKept = taken is FollowedTake.Taken || taken == FollowedTake.Same
+                    val version = if (isKept) keptVersionOf(link.link, link.key, answered = answer) else answer.value
+                    if (!isKept) refusedVersions.update { it + (link.key to answer.value) }
+                    if (taken is FollowedTake.Taken && !isWaiting) putInPlace(link.key, taken.bundle)
+                    updateLink(link.key) {
+                        it.answered().copy(
+                            version = version,
+                            updatedAtEpochMillis = if (taken is FollowedTake.Taken) now() else it.updatedAtEpochMillis,
+                            needsNewerCampfire = taken == FollowedTake.FromNewerVersion,
+                        )
+                    }
                 }
             }
         } finally {

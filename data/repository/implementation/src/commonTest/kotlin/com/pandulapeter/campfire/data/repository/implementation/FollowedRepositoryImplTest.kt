@@ -185,6 +185,20 @@ class FollowedRepositoryImplTest {
     }
 
     @Test
+    fun `a new version taken as its check is cancelled is shown all the same`() = runTest {
+        val repository = repository()
+        repository.follow(LINK, web.stagedFile())
+        web.served = "two"
+        local.takeMillis = MINUTE
+
+        val check = launch { repository.check() }
+        advanceTimeBy(1)
+        check.cancelAndJoin()
+        assertEquals("two", repository.shownTitle())
+        assertEquals("two", preferences.links.single().version)
+    }
+
+    @Test
     fun `a dead link keeps its content and is said to be dead only after failing again a day later`() = runTest {
         val repository = repository()
         repository.follow(LINK, web.stagedFile())
@@ -389,6 +403,7 @@ class FollowedRepositoryImplTest {
         val kept = mutableMapOf<String, String>()
         val waiting = mutableMapOf<String, String>()
         var canReadNewer = false
+        var takeMillis = 0L
 
         override suspend fun load(key: String) = kept[key]?.let(::bundleOf)
 
@@ -398,6 +413,8 @@ class FollowedRepositoryImplTest {
             "newer" if !canReadNewer -> FollowedTake.FromNewerVersion
             else -> {
                 (if (isWaiting) waiting else kept)[key] = content
+                // As a cancellable dispatch back from the thread the file was written on.
+                delay(takeMillis)
                 FollowedTake.Taken(bundleOf(content))
             }
         }
