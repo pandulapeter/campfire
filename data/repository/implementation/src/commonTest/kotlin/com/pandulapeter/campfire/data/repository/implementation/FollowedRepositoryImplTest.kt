@@ -253,6 +253,42 @@ class FollowedRepositoryImplTest {
     }
 
     @Test
+    fun `a link closed while another change is under way shows its new version though its screen goes before that ends`() = runTest {
+        val repository = repository()
+        repository.follow(LINK, web.stagedFile())
+        repository.setOpen(setOf(KEY))
+        web.served = "two"
+        local.takeMillis = MINUTE
+
+        val checking = launch { repository.check() }
+        advanceTimeBy(1)
+        val closing = launch { repository.setOpen(emptySet()) }
+        advanceTimeBy(1)
+        closing.cancelAndJoin()
+        checking.join()
+        assertEquals("two", repository.shownTitle())
+    }
+
+    @Test
+    fun `a link closed while the links are first read shows its new version`() = runTest {
+        repository().let {
+            it.follow(LINK, web.stagedFile())
+            it.setOpen(setOf(KEY))
+            web.served = "two"
+            it.check()
+        }
+
+        val restored = repository()
+        restored.setOpen(setOf(KEY))
+        local.loadMillis = MINUTE
+        val reading = launch { restored.loadIfNeeded() }
+        advanceTimeBy(1)
+        restored.setOpen(emptySet())
+        reading.join()
+        assertEquals("two", restored.shownTitle())
+    }
+
+    @Test
     fun `a version left waiting shows at the next start unless the link is still open`() = runTest {
         repository().let {
             it.follow(LINK, web.stagedFile())
@@ -409,8 +445,9 @@ class FollowedRepositoryImplTest {
         var canReadNewer = false
         var takeMillis = 0L
         var promoteMillis = 0L
+        var loadMillis = 0L
 
-        override suspend fun load(key: String) = kept[key]?.let(::bundleOf)
+        override suspend fun load(key: String) = kept[key]?.let(::bundleOf).also { delay(loadMillis) }
 
         override suspend fun take(key: String, kind: SharedLinkKind, file: StagedFile, isWaiting: Boolean) = when (val content = file.name) {
             waiting[key] ?: kept[key] -> FollowedTake.Same

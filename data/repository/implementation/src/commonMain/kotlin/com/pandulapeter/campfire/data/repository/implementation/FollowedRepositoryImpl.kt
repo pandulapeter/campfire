@@ -258,10 +258,13 @@ internal class FollowedRepositoryImpl(
     override suspend fun setOpen(keys: Set<String>) {
         val closed = openKeys.value - keys
         openKeys.value = keys
-        if (closed.isEmpty() || bundles.value == null) return
-        changes.withLock {
-            // Whole once it begins, as [download] is: a version put in place and not shown is not waiting any more.
-            withContext(NonCancellable) {
+        if (closed.isEmpty()) return
+        // To its end from here on, the wait for its turn included, as nothing asks for these links' versions again: a
+        // version put in place and not shown is not waiting any more, and one read as open is shown by nobody else.
+        withContext(NonCancellable) {
+            changes.withLock {
+                // Not read yet, which puts what waits in place itself.
+                if (bundles.value == null) return@withLock
                 closed.filterNot { it in openKeys.value }.forEach { key ->
                     quietly("put a followed link’s new version in place") {
                         if (linkOf(key) != null && followedLocalSource.promote(key)) {
