@@ -415,7 +415,8 @@ class AudienceWindowTest {
 
     private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP } as ComposeWindow?
 
-    private fun focusedTitle() = (KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow as? Frame)?.title
+    /** The window of the test before keeps the focus for a moment after it was closed, and its title is this one's too. */
+    private fun focusedTitle() = (KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow as? Frame)?.takeIf { it.isDisplayable }?.title
 
     private fun waitUntil(what: String, condition: () -> Boolean) {
         val end = System.nanoTime() + WAIT * 1_000_000
