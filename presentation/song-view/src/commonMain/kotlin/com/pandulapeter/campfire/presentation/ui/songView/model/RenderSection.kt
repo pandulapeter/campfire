@@ -136,13 +136,16 @@ sealed interface RenderSection {
 
     /**
      * A comment between two sections, or one inside a section as one of its [SectionPart]s, its [text] without the
-     * markup that gave it its [formatting].
+     * markup that gave it its [formatting]. One that [isCutNotice] is none of the song's: it ends one too long to be laid
+     * out whole (see [LayoutBudget]) and says so to its reader alone, so it is on no page of the audience's and counts for
+     * nothing in how the song is set.
      */
     @Immutable
     data class Comment(
         val text: String,
         val style: CommentStyle,
         val formatting: List<ChordProLine.Lyrics.Formatting> = emptyList(),
+        val isCutNotice: Boolean = false,
     ) : RenderSection, SectionPart
 
     /**

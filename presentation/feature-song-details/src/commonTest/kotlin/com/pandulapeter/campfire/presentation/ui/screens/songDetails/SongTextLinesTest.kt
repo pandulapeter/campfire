@@ -70,6 +70,15 @@ class SongTextLinesTest {
     }
 
     @Test
+    fun `a comment after the last section is the last line of lyrics above it and one further up the first below it`() {
+        val song = "{comment: Slowly}\n\n[C]One\nTwo\n\n{comment: The end}\n\n{comment: Really}"
+        listOf(true, false).forEach { showsChords ->
+            val rows = rowsOf(showsChords, song)
+            assertEquals(listOf(2, 2, 3, 3, 3), rows.pieces.map { writtenLineOf(song, rows.sections, it, showsChords, SIZES) })
+        }
+    }
+
+    @Test
     fun `a caret in the header is the first piece and one on a blank line the last line of lyrics before it`() {
         val rows = rowsOf(showsChords = true)
         assertEquals(rows.pieces.first(), pieceOfWrittenLine(SONG, rows, line = 0, showsChords = true, SIZES))

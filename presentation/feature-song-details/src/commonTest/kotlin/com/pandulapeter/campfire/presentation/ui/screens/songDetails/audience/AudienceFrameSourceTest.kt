@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
@@ -134,6 +135,19 @@ internal class AudienceFrameSourceTest {
         val second = frameOf(SONG, performerHasChords = false, areChordsShown = false) { shownOf(it, "Verse", 1..1) }
         assertEquals(listOf(section("Verse", "First line")), first.sections)
         assertEquals(listOf(section("Verse", "Second line")), second.sections)
+    }
+
+    @Test
+    fun `the notice of a song cut short is the performer’s alone and moves nothing of the song to another page`() {
+        val inputs = inputsOf("One\n\n{comment: Slowly}\n\nTwo", performerHasChords = true)
+        val sections = buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections + RenderSection.Comment("Too long", CommentStyle.PLAIN, isCutNotice = true)
+        fun textsOf(shown: List<ShownItems>, areChordsShown: Boolean): List<String> {
+            val source = AudienceSource("Song", artist = "", inputs, sections, shown, isRightToLeft = false, isFirstPage = false, playedSection = null)
+            return textsOf(frames.frameOf(source, AudienceLook().let { it.copy(settings = it.settings.copy(areChordsShown = areChordsShown)) }))
+        }
+        assertEquals(listOf("One", "Slowly"), textsOf(everything(sections).take(2), areChordsShown = true))
+        assertEquals(listOf("Two"), textsOf(everything(sections).drop(2), areChordsShown = true))
+        assertEquals(listOf("Two"), textsOf(everything(sections).drop(2), areChordsShown = false))
     }
 
     @Test

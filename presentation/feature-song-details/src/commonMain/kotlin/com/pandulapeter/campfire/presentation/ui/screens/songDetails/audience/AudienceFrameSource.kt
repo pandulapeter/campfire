@@ -25,16 +25,18 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
     fun frameOf(source: AudienceSource, look: AudienceLook): AudienceFrame {
         val model = if (look.settings.areChordsShown) source.inputs?.let { chordedModelOf(it.forTheBand()) } else null
         val withChords = if (look.settings.areChordsShown) model?.sections.orEmpty() else null
-        val sections = withChords ?: source.sections
-        val isSameLayout = withChords == null || source.sections.isLaidOutAs(withChords)
-        val shown = if (isSameLayout) source.shown else shownWithChords(source.sections, sections, source.shown)
+        // The last of the page's sections, so that every other keeps its place without it.
+        val written = source.sections.filterNot { it is RenderSection.Comment && it.isCutNotice }
+        val sections = withChords ?: written
+        val isSameLayout = withChords == null || written.isLaidOutAs(withChords)
+        val shown = if (isSameLayout) source.shown else shownWithChords(written, sections, source.shown)
         val placed = audienceSectionsOf(
             sections = sections,
             shown = shown,
             settings = look.settings,
             runChords = AudienceRunChords(spelling = model?.notationChords ?: NotationChordSpelling.AS_WRITTEN, source = source),
         )
-        val played = source.playedSection?.let { if (isSameLayout) it else sectionWithChords(source.sections, sections, it) }
+        val played = source.playedSection?.let { if (isSameLayout) it else sectionWithChords(written, sections, it) }
         return AudienceFrame(
             title = source.title,
             artist = source.artist,

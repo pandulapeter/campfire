@@ -108,6 +108,12 @@ internal class SongUnits(
     /** Whether the section at [section] holds a picture or a tune, which a narrower column draws smaller or in more systems. */
     fun isDrawn(section: Int) = isDrawnSection.getOrElse(section) { false }
 
+    /** Whether the last section is the notice of a song cut short ([RenderSection.Comment.isCutNotice]); set as the units are made. */
+    internal var endsInCutNotice = false
+
+    /** How many of the sections are the song's own. */
+    val writtenSectionCount get() = sectionStarts.size - 1 - if (endsInCutNotice) 1 else 0
+
     /**
      * Whether the section at [section] is a change of tempo or time signature, which never shares a row: it says how
      * what is under it is played.
@@ -196,6 +202,7 @@ internal class SongUnits(
                 startsWithBackingOffer = sections.firstOrNull() is RenderSection.BackingOffer,
             ).apply {
                 this.hiddenRows = IntArray(sections.size) { hiddenRows(sections[it]) }
+                endsInCutNotice = (sections.lastOrNull() as? RenderSection.Comment)?.isCutNotice == true
                 isDrawnSection = BooleanArray(sections.size) { index ->
                     val section = sections[index]
                     section is RenderSection.Image || section is RenderSection.Lines && section.sectionItems.any { it is SectionItem.RunSlot && it.tune != null }

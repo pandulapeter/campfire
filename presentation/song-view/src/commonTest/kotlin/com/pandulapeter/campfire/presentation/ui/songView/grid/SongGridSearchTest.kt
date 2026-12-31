@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.grid
 
+import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -142,6 +145,73 @@ class SongGridSearchTest {
         assertEquals(3, narrowLines.columnCounts.max())
         val wideLines = search(song(count = 9, lines = 4, lineWidth = 350), spec(availableHeight = 700)).decide(settledWidth = 1_000).grid
         assertTrue(wideLines.columnCounts.all { it <= 2 })
+    }
+
+    @Test
+    fun `of the columns as narrow as the widest line those of the fewest pages and then of the lowest score are taken`() {
+        val random = Random(1)
+        var takenCount = 0
+        repeat(2_000) {
+            val widest = random.nextInt(80, 280)
+            val sections = List(random.nextInt(1, 24)) { List(random.nextInt(1, 16)) { listOf(random.nextInt(40, widest + 1)) } }
+            val spec = spec(availableHeight = random.nextInt(200, 1_000))
+            val width = random.nextInt(600, 2_600)
+            val units = songUnitsOf(sections)
+            val metrics = FakeSectionMetrics(unitLinesOf(sections))
+            val scoring = LayoutScoring(units.sectionStarts, 2 * spec.lyricsLineHeight, { units.lineCount[it] }, { false }, pageHeight = spec.maxRowHeight)
+            val padding = IntArray(sections.size)
+            fun rankOf(grid: SectionGrid): Pair<Int, Double> {
+                // Nothing wraps in any column wide enough for the widest line, so every unit is as tall as it is written.
+                val heights = IntArray(units.unitSections.size) { metrics.height(it, widest) }
+                return grid.pageCount(heights, spec.sectionGap, spec.maxRowHeight, units.unitSections, padding) to grid.score(heights, scoring, padding, spec.sectionGap, spec.maxRowHeight) { 0 }
+            }
+            val wider = SongGridSearch(units, metrics, spec.copy(leastColumnWidth = spec.narrowColumnWidth)).searchGrid(width)
+            val taken = SongGridSearch(units, metrics, spec).searchGrid(width)
+            fun mostColumnsOf(columnWidth: Int) = (width + spec.columnGap) / (columnWidth + spec.columnGap)
+            val leastWidth = maxOf(spec.leastColumnWidth, metrics.widestOf(units))
+            val narrow = (mostColumnsOf(spec.narrowColumnWidth) + 1..mostColumnsOf(leastWidth).coerceAtMost(units.unitSections.size)).map { columnCount ->
+                rankOf(
+                    flowLikeAMagazine(
+                        sectionStarts = units.sectionStarts,
+                        columnCount = columnCount,
+                        heightAt = { unit, _ -> metrics.height(unit, widest) },
+                        isCuttableBefore = { units.isCuttableBefore[it] },
+                        piecePadding = padding,
+                        sectionGap = spec.sectionGap,
+                        maxRowHeight = spec.maxRowHeight,
+                        lineHeight = 2 * spec.lyricsLineHeight,
+                        lineCount = { units.lineCount[it] },
+                        isStanzaBreakBefore = { false },
+                    ),
+                )
+            }
+            val best = narrow.minWithOrNull(compareBy({ it.first }, { it.second }))
+            if (wider.pageCount > 1 && best != null && best.first < wider.pageCount) {
+                takenCount++
+                assertEquals(best.first, taken.pageCount, "Song $it")
+                // Read whole on one page, its sections are kept whole where they can be.
+                if (best.first > 1) assertEquals(best.second, rankOf(taken.searched.grid).second, "Song $it")
+            } else {
+                assertEquals(wider.pageCount, taken.pageCount, "Song $it")
+            }
+        }
+        assertTrue(takenCount > 100, "Only $takenCount of the songs were set in columns as narrow as their widest line.")
+    }
+
+    private fun FakeSectionMetrics.widestOf(units: SongUnits) = units.unitSections.indices.maxOf(::maxWidth)
+
+    @Test
+    fun `the notice of a song cut short neither widens its narrowest columns nor counts among its sections`() {
+        fun gridOf(sectionCount: Int, hasNotice: Boolean): SectionGrid {
+            val sections = song(sectionCount, lines = 4, lineWidth = 150) + if (hasNotice) listOf(listOf(listOf(900))) else emptyList()
+            val units = songUnitsOf(sections, wordlessSections = setOf(sectionCount)).apply { endsInCutNotice = hasNotice }
+            return SongGridSearch(units, FakeSectionMetrics(unitLinesOf(sections)), spec(availableHeight = 500)).decide(settledWidth = 1_300).grid
+        }
+        for (sectionCount in listOf(40, MAX_CUT_SECTION_COUNT)) {
+            val fullest = gridOf(sectionCount, hasNotice = false).columnCounts.max()
+            assertTrue(fullest > (1_300 + SECTION_GAP) / (288 + SECTION_GAP))
+            assertEquals(fullest, gridOf(sectionCount, hasNotice = true).columnCounts.max())
+        }
     }
 
     @Test

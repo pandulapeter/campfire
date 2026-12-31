@@ -186,7 +186,7 @@ fun SongLyrics(
                     narrowColumnWidth = NARROW_COLUMN_WIDTH * fontScale,
                     maxColumnWidth = MAX_COLUMN_WIDTH * fontScale,
                     columnGap = COLUMN_GAP,
-                    sectionGap = leastSectionGapOf(isPaged = !isSingleColumn && sections.size <= MAX_CUT_SECTION_COUNT),
+                    sectionGap = leastSectionGapOf(isPaged = !isSingleColumn && units.writtenSectionCount <= MAX_CUT_SECTION_COUNT),
                     rowGap = ROW_GAP,
                     availableHeight = availableHeight,
                     maxRowHeight = availableHeight,

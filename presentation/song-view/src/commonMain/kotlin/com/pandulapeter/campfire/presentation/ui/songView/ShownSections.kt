@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
  */
 @Composable
 internal fun rememberShownSections(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<RenderSection> {
-    val cutNotice = if (model.isCut) RenderSection.Comment(text = stringResource(Res.string.song_details_cut), style = CommentStyle.PLAIN) else null
+    val cutNotice = if (model.isCut) RenderSection.Comment(text = stringResource(Res.string.song_details_cut), style = CommentStyle.PLAIN, isCutNotice = true) else null
     if (cutNotice == null && model.sections.none { it is RenderSection.Chords }) return model.sections
     val cells = rememberChordCells(model, chordDiagrams)
     return remember(model.sections, cells, cutNotice) { withPlacedDiagrams(model.sections, cells) + listOfNotNull(cutNotice) }

@@ -18,6 +18,9 @@ import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
+import com.pandulapeter.campfire.presentation.resources.song_details_next_section
+import com.pandulapeter.campfire.presentation.resources.song_details_next_song
+import com.pandulapeter.campfire.presentation.resources.song_details_scroll_down
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
@@ -25,6 +28,7 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.show
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,7 +36,7 @@ import kotlin.test.assertTrue
 /**
  * A song read whole has no buttons that step through it, so none are left room for: the same songs are read whole turned
  * by the page, whose buttons stand beside the song, and by the column, whose buttons stand under it, and all of such a
- * song is on the screen. Asked of the demo songs and of songs of ever more lines, some of which only just fit.
+ * song is on the screen. Asked of songs of ever more lines, some of which only just fit.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class WholeSongTest {
@@ -66,9 +70,11 @@ internal class WholeSongTest {
             // Its columns are set again once the page rests, so for these frames they may be too tall for it.
             mainClock.autoAdvance = false
             runOnUiThread { viewModel.preferencesController.changeUserPreferences { copy(areChordDiagramsEnabled = true) } }
+            val nextSongButtons = countOf(Res.string.song_details_next_song)
             repeat(60) { frame ->
                 mainClock.advanceTimeByFrame()
                 assertTrue(!hasSteps(), "The step buttons are over $file in frame $frame of its chord diagrams arriving.")
+                assertTrue(countOf(Res.string.song_details_next_song) == nextSongButtons, "The button does not go on to the next song from $file in frame $frame of its chord diagrams arriving.")
             }
             mainClock.autoAdvance = true
             waitForIdle()
@@ -76,23 +82,36 @@ internal class WholeSongTest {
         assertTrue(wholeCount > 1, "$wholeCount of the songs are read whole.")
     }
 
-    private fun AppTestScope.hasSteps() = listOf(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), hasContentDescription(string(Res.string.song_details_next_page)))
-        .any { onAllNodes(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun AppTestScope.hasSteps() = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() ||
+        listOf(Res.string.song_details_next_page, Res.string.song_details_next_section, Res.string.song_details_scroll_down).any { countOf(it) > 0 }
+
+    private fun AppTestScope.countOf(description: StringResource) = onAllNodes(hasContentDescription(string(description)), useUnmergedTree = true).fetchSemanticsNodes().size
 
     private fun assertSameWholeSongs(window: TestWindow) = runAppTest(window = window, libraryFiles = songs.mapKeys { "songs/${it.key}" }) {
         // The button that plays a backing is there whatever the song, and has a room of its own. The dock's chord diagrams are
         // taller for a song turned by the page (dockBudgetOf), which would leave the two songs pages of different heights.
         val preferences = checkNotNull(viewModel.preferencesController.userPreferences.value).copy(areBackingTracksEnabled = false, areChordDiagramsEnabled = false)
-        val files = songs.keys + DEMO_SONGS
+        val files = songs.keys.toList()
         val whole = listOf(UserPreferences.MIN_FONT_SCALE, UserPreferences.DEFAULT_FONT_SCALE, UserPreferences.MAX_FONT_SCALE).map { fontScale ->
             val (byPage, byColumn) = listOf(PageTurn.PAGE, PageTurn.COLUMN).map { pageTurn ->
                 show(preferences.copy(pageTurn = pageTurn, fontScale = fontScale), textScale = 1f)
-                files.filter { isReadWhole(it) }
+                if (System.getProperty(SWEEP).toBoolean()) (files + DEMO_SONGS).filter { isReadWhole(it) } else files.take(wholeCountOf(files))
             }
             assertEquals(byColumn, byPage, "Read whole by the column and by the page at text size $fontScale.")
             byPage
         }
         assertTrue(whole.any { it.isNotEmpty() && it.size < files.size }, "Every song or none is read whole at each text size, so nothing is told apart: $whole")
+    }
+
+    /** How many of [files], each longer than the one before it, are read whole, from the few of them it takes to find the last. */
+    private fun AppTestScope.wholeCountOf(files: List<String>): Int {
+        var whole = 0
+        var stepped = files.size
+        while (whole < stepped) {
+            val middle = (whole + stepped) / 2
+            if (isReadWhole(files[middle])) whole = middle + 1 else stepped = middle
+        }
+        return whole
     }
 
     /** Opens the song of [file] and answers whether nothing of it is left to step to, having checked that all of it is on screen then. */
@@ -115,6 +134,9 @@ internal class WholeSongTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+
+        /** Whether every song is opened at every size, rather than the few on either side of the last one read whole. */
+        const val SWEEP = "campfire.wholeSongSweep"
         val DEMO_SONGS = listOf(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE)
 
         /** By file name, four verses of ever more lines, set in as few columns as hold them. */

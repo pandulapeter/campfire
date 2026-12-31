@@ -30,12 +30,8 @@ internal class SongStepper(
     private val scrollState: ScrollState,
     val flingBehavior: RowSnapFlingBehavior,
 ) {
-    private val previous = derivedStateOf {
-        previousStepTarget(scrollState.value, flingBehavior.rows, scrollState.viewportSize, flingBehavior.readingWindow, scrollState.maxValue)
-    }
-    private val next = derivedStateOf {
-        nextStepTarget(scrollState.value, flingBehavior.rows, scrollState.viewportSize, flingBehavior.readingWindow, scrollState.maxValue)
-    }
+    private val previous = derivedStateOf { stepTargetFrom(scrollState.value, direction = -1) }
+    private val next = derivedStateOf { stepTargetFrom(scrollState.value, direction = 1) }
 
     val isSteppedByRow get() = flingBehavior.rows.isSteppedByRow
 
@@ -162,6 +158,8 @@ internal class SongStepper(
 
     private fun stepTargetFrom(from: Int, direction: Int): Int? {
         val rows = flingBehavior.rows
+        // Not even for the frames it scrolls while the dock grows: a press then goes on to the next song, as before and after.
+        if (rows.isReadWhole) return null
         val viewport = scrollState.viewportSize
         val window = flingBehavior.readingWindow
         return if (direction < 0) previousStepTarget(from, rows, viewport, window, scrollState.maxValue) else nextStepTarget(from, rows, viewport, window, scrollState.maxValue)

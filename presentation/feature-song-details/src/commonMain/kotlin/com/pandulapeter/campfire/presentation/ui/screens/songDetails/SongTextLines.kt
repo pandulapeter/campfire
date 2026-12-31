@@ -36,13 +36,17 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.showsWithoutChor
 /**
  * The written line of [text] the [piece] of the page shows, laid out from [sections]: its first line of lyrics, or the
  * first line of its block where it shows none; a piece of no block (the dock's Chords or Scales, a picture, a comment
- * between sections) is the first line of the next section that has one. Null where none does.
+ * between sections) is the first line of the next section that has one, or, with none after it, where the page ends: the
+ * last line of lyrics of the last one before it. Null where no section has one.
  */
 internal fun writtenLineOf(text: String, sections: List<RenderSection>, piece: SongPiece, showsChords: Boolean, imageSizes: Map<String, SongImageSize>): Int? {
-    val (index, section) = sections.withIndex().drop(piece.section).firstNotNullOfOrNull { (index, section) ->
-        (section as? RenderSection.Lines)?.takeIf { it.block != null }?.let { index to it }
-    } ?: return null
-    val shownLyric = if (index == piece.section) section.lyricIndexIn(piece.items) else null
+    val written = sections.withIndex().mapNotNull { (index, section) -> (section as? RenderSection.Lines)?.takeIf { it.block != null }?.let { index to it } }
+    val (index, section) = written.firstOrNull { (index, _) -> index >= piece.section } ?: written.lastOrNull() ?: return null
+    val shownLyric = when {
+        index == piece.section -> section.lyricIndexIn(piece.items)
+        index < piece.section -> section.sectionItems.indices.count { section.sectionItems.isLyricAt(it) }.takeIf { it > 0 }?.minus(1)
+        else -> null
+    }
     val song = ChordProParser.parse(text).withPictureSizes(imageSizes)
     val (block, lyric) = blockLyricOf(song, checkNotNull(section.block), shownLyric, showsChords)
     val songBlocks = ChordProSongBlocks.blocksOf(text)

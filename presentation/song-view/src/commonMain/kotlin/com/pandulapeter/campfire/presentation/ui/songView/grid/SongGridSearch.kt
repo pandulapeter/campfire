@@ -89,6 +89,9 @@ internal class SongGridSearch(
     val piecePadding = IntArray(sectionCount) { if (units.cardStarts[it] >= 0) spec.cardPadding else 0 }
     private val lineHeightPx = 2 * spec.lyricsLineHeight
     private val isPagedBySections = spec.isSingleColumn
+
+    // Never the editor's Visual pane, nor a songbook.
+    private val canCutSections = spec.canCutSections && units.writtenSectionCount <= MAX_CUT_SECTION_COUNT
     private fun widthColumnCountFor(totalWidth: Int) = if (isPagedBySections) {
         1
     } else {
@@ -96,22 +99,23 @@ internal class SongGridSearch(
     }
     // Columns narrower than a readable one are only ever set where a song is cut into pages, since that is where they
     // can save one.
-    private fun narrowColumnCountFor(totalWidth: Int) = if (isPagedBySections || !spec.canCutSections || sectionCount > MAX_CUT_SECTION_COUNT) {
+    private fun narrowColumnCountFor(totalWidth: Int) = if (isPagedBySections || !canCutSections) {
         widthColumnCountFor(totalWidth)
     } else {
         maxOf(widthColumnCountFor(totalWidth), (totalWidth + columnGapPx) / (spec.narrowColumnWidth + columnGapPx))
     }
 
     // How many columns there is room for where they may be as narrow as the song's widest line. The first section that needs
-    // a narrow column ends the search for it, so a song of longer lines is not measured for this.
+    // a narrow column ends the search for it, so a song of longer lines is not measured for this. The notice of a song cut
+    // short is a sentence, which wraps as one does.
     private fun unwrappedColumnCountFor(totalWidth: Int): Int {
         val narrowColumnCount = narrowColumnCountFor(totalWidth)
-        if (isPagedBySections || !spec.canCutSections || sectionCount > MAX_CUT_SECTION_COUNT) return narrowColumnCount
+        if (isPagedBySections || !canCutSections) return narrowColumnCount
         return maxOf(narrowColumnCount, (totalWidth + columnGapPx) / (unwrappedColumnWidthPx + columnGapPx))
     }
     private val unwrappedColumnWidthPx by lazy(LazyThreadSafetyMode.NONE) {
         var widest = spec.leastColumnWidth
-        for (unit in 0 until unitCount) {
+        for (unit in 0 until units.sectionStarts[units.writtenSectionCount]) {
             if (units.isDrawn(units.unitSections[unit])) widest = spec.narrowColumnWidth
             if (widest >= spec.narrowColumnWidth) break
             widest = maxOf(widest, maxWidthOf(unit))
@@ -132,7 +136,7 @@ internal class SongGridSearch(
     // pasted without its line breaks is one line), and never where nothing is cut either (the editor's Visual pane, a
     // songbook): a column there would move sideways as its longest line is typed.
     private val maxColumnWidthPx by lazy(LazyThreadSafetyMode.NONE) {
-        if (!spec.canCutSections || sectionCount > MAX_CUT_SECTION_COUNT) {
+        if (!canCutSections) {
             spec.maxColumnWidth
         } else {
             val widestLine = (0 until unitCount).maxOfOrNull { if (units.lineCount[it] > 0) maxWidthOf(it) else 0 } ?: 0
@@ -370,7 +374,7 @@ internal class SongGridSearch(
         fun withUnwrappedColumns(wider: SegmentLayout): SegmentLayout {
             val counts = narrowColumnCountFor(totalWidth) + 1..unwrappedColumnCountFor(totalWidth).coerceAtMost(unitCount)
             if (wider.pageCount <= 1 || counts.isEmpty()) return wider
-            // Nothing wraps in any of them, so more columns never take more pages, and the search ends at the first count that does.
+            // No line of the song wraps in any of them, so more columns never take more pages, and the search ends at the first count that does.
             var best = magazine(counts.last).scored()
             if (best.pageCount >= wider.pageCount) return wider
             if (best.pageCount == 1) wholeIn(counts)?.let { return it }
@@ -384,7 +388,7 @@ internal class SongGridSearch(
 
         // A width with room for one column is stepped through a page at a time, the pages filled the way the rows of
         // several columns are below, so that a step turns a screen of the song rather than a section of it.
-        if (spec.canCutSections && availableHeightPx > 0 && readableColumnCount == 1 && sectionCount <= MAX_CUT_SECTION_COUNT) {
+        if (canCutSections && availableHeightPx > 0 && readableColumnCount == 1) {
             val halfColumnWidth = columnWidthFor(totalWidth, 2)
             val paged = flowIntoPages(
                 sectionStarts = units.sectionStarts,
@@ -422,7 +426,7 @@ internal class SongGridSearch(
         // the song that way, and every page saved is one the reader does not have to turn.
         val cutColumnCount = readableColumnCount.coerceAtMost(unitCount)
         if (isReadWithoutStepping(searched.fits, searched.grid.pageCount)) return searched.laidOut(pageCount = 1)
-        if (!spec.canCutSections || availableHeightPx <= 0 || sectionCount > MAX_CUT_SECTION_COUNT) return searched.laidOut()
+        if (!canCutSections || availableHeightPx <= 0) return searched.laidOut()
         // The sections whole first, so that they keep a full tie: a song whose sections fill the columns as they are is
         // not cut to look the same. Then every count of columns, the most first, a narrower count being taken only
         // where its wider columns, which wrap less, score better.
@@ -458,7 +462,7 @@ internal class SongGridSearch(
     // The strip of the readable columns the width has room for, or of narrower ones where their lines mostly fit them, as
     // all do in the narrowest, and that saves a step (see fitsNarrowColumns). Null where the song cannot be one, and is paged instead.
     fun stripFor(totalWidth: Int): SectionGrid? {
-        if (!spec.canCutSections || availableHeightPx <= 0 || isPagedBySections || sectionCount > MAX_CUT_SECTION_COUNT || unitCount == 0) return null
+        if (!canCutSections || availableHeightPx <= 0 || isPagedBySections || unitCount == 0) return null
         val readableColumnCount = widthColumnCountFor(totalWidth)
         var best = stripOf(totalWidth, readableColumnCount) ?: return null
         fun SectionGrid.stepCount() = columnCounts[0] - stripColumns
