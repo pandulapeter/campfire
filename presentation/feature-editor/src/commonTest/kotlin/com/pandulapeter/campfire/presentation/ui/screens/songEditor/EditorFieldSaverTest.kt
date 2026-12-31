@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,11 +19,12 @@ import kotlin.test.assertTrue
 
 class EditorFieldSaverTest {
 
-    private fun saver(isSettled: (String, Int?) -> Boolean = { _, _ -> false }, recovered: (savedMark: Int?) -> TextFieldState?) = EditorFieldSaver(
+    private fun saver(isSettled: (String, Int?, Boolean) -> Boolean = { _, _, _ -> false }, recovered: (savedMark: Int?) -> TextFieldState?) = EditorFieldSaver(
         retain = {},
         retained = { null },
         recovered = recovered,
         draftMark = { MARK },
+        isUnsaved = { it != "untouched" },
         isSettled = isSettled,
         fileText = { "file" },
     )
@@ -59,10 +61,19 @@ class EditorFieldSaverTest {
 
     @Test
     fun `a short document saved or discarded after its state was opens on the file`() {
-        val field = saver(isSettled = { text, mark -> text == "short" && mark == MARK }, recovered = { null }).restore(listOf("short", 1, 9, MARK))
+        val field = saver(isSettled = { text, mark, wasUnsaved -> wasUnsaved && text == "short" && mark == MARK }, recovered = { null }).restore(listOf("short", 1, 9, MARK))
         assertEquals("file", field.textFieldState.text.toString())
         assertEquals(TextRange(1, 4), field.textFieldState.selection)
         assertFalse(field.isDraftLost)
+    }
+
+    @Test
+    fun `a short document nothing was typed in as its state was saved opens on the file`() {
+        val saver = saver(isSettled = { _, _, wasUnsaved -> !wasUnsaved }, recovered = { null })
+        val texts = listOf("untouched", "typed").map { text ->
+            saver.restore(with(saver) { SaverScope { true }.save(EditorField(TextFieldState(text))) }).textFieldState.text.toString()
+        }
+        assertEquals(listOf("file", "typed"), texts)
     }
 
     private companion object {

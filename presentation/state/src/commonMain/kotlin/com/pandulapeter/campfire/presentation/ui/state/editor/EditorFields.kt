@@ -11,8 +11,12 @@ package com.pandulapeter.campfire.presentation.ui.state.editor
 
 import androidx.compose.foundation.text.input.TextFieldState
 
-/** The open editor's field, kept for its screen by the editor's `CampfireDestination.contentKey`, until no editor [isOpen]. */
-class EditorFields internal constructor(private val isOpen: (editorKey: String) -> Boolean) {
+/**
+ * The open editor's field, kept for its screen by the editor's `CampfireDestination.contentKey`, until no editor [isOpen].
+ *
+ * @param isUnsaved Whether a text of the editor would be lost with it: not one nothing was typed in, while its file is there.
+ */
+class EditorFields internal constructor(private val isOpen: (editorKey: String) -> Boolean, val isUnsaved: (editorKey: String, text: String) -> Boolean) {
 
     /**
      * The field as the screen last saved it. The screen's saved state only holds the text, and not even that for a long

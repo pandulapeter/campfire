@@ -84,18 +84,20 @@ internal class EditorField(
  * through here as well - and the view model lives through those, so the field itself is handed to it ([retain]) and
  * taken back as it is, undo history included and however long. A new process gets the text and the caret, or the draft
  * on the device where that is newer, or for a long document that draft ([recovered]), or failing that the file, which is
- * also what it gets where the text was saved or discarded after the state was ([isSettled]).
+ * also what it gets where nothing was typed in the text, or it was saved or discarded after the state was ([isSettled]).
  *
  * @param recovered The draft the last process left, null where it is the one the mark names.
  * @param draftMark What names the draft on the device now, saved beside the text to tell which of the two is newer.
- * @param isSettled Whether the text saved beside a mark is certain to have been saved or discarded since.
+ * @param isUnsaved Whether anything would be lost with a text, saved beside it.
+ * @param isSettled Whether nothing is certain to be lost by showing the file in place of the text saved beside a mark.
  */
 internal class EditorFieldSaver(
     private val retain: (TextFieldState) -> Unit,
     private val retained: () -> TextFieldState?,
     private val recovered: (savedMark: Int?) -> TextFieldState?,
     private val draftMark: () -> Int,
-    private val isSettled: (text: String, savedMark: Int?) -> Boolean,
+    private val isUnsaved: (text: String) -> Boolean,
+    private val isSettled: (text: String, savedMark: Int?, wasUnsaved: Boolean) -> Boolean,
     private val fileText: () -> String,
 ) : Saver<EditorField, Any> {
 
@@ -104,10 +106,10 @@ internal class EditorFieldSaver(
         retain(textFieldState)
         val text = textFieldState.text.toString()
         return if (text.length <= LONG_DOCUMENT_LENGTH) {
-            listOf(text, textFieldState.selection.start, textFieldState.selection.end, draftMark())
+            listOf(text, textFieldState.selection.start, textFieldState.selection.end, draftMark(), isUnsaved(text))
         } else {
             // Whether there was anything to lose, so that an untouched long file does not come back with an apology.
-            listOf(text != fileText())
+            listOf(isUnsaved(text))
         }
     }
 
@@ -120,8 +122,8 @@ internal class EditorFieldSaver(
         } else {
             val savedText = saved[0] as String
             val savedMark = saved.getOrNull(3) as Int?
-            val text = recovered(savedMark)?.text?.toString() ?: if (isSettled(savedText, savedMark)) {
-                println("Editor: the text of the saved state was saved or discarded since, the file is shown")
+            val text = recovered(savedMark)?.text?.toString() ?: if (isSettled(savedText, savedMark, saved.getOrNull(4) as Boolean? ?: true)) {
+                println("Editor: the text of the saved state was never typed in, or was saved or discarded since, the file is shown")
                 fileText()
             } else {
                 savedText

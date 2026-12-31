@@ -1478,6 +1478,23 @@ class EditorSessionTest {
         assertFalse(isSettledOnReturn(text, mark, CampfireDestination.SongEditor.newSong()))
     }
 
+    @Test
+    fun `a text nothing was typed in gives way to its file on the return but not to a file that is gone`() = runTest {
+        files["a.cho"] = "[C]One"
+        val isUnsaved = mutableListOf<Boolean>()
+        startEditing("[C]Two") {
+            isUnsaved += session.fields.isUnsaved(editorKey, "[C]One")
+            isUnsaved += session.fields.isUnsaved(editorKey, "[C]Two")
+            session.saveSongContent(editorKey, "[C]Two")
+            advanceTimeBy(3.seconds)
+            isUnsaved += session.fields.isUnsaved(editorKey, "[C]Two")
+        }
+        assertEquals(listOf(false, true, false), isUnsaved)
+        assertTrue(isSettledOnReturn("[C]One", mark = 0, wasUnsaved = false))
+        files.remove("a.cho")
+        assertFalse(isSettledOnReturn("[C]One", mark = 0, wasUnsaved = false))
+    }
+
     /** A run in which a.cho is opened and has [text] typed into it. */
     private suspend fun TestScope.startEditing(text: String, goOn: suspend Fixture.() -> Unit) {
         storedDraft = null
@@ -1492,13 +1509,13 @@ class EditorSessionTest {
     }
 
     /** Whether a process brought back on [editor] shows the file over the [text] its screen saved beside [mark]. */
-    private suspend fun TestScope.isSettledOnReturn(text: String, mark: Int, editor: CampfireDestination.SongEditor = CampfireDestination.SongEditor(fileName = "a.cho")): Boolean {
+    private suspend fun TestScope.isSettledOnReturn(text: String, mark: Int, editor: CampfireDestination.SongEditor = CampfireDestination.SongEditor(fileName = "a.cho"), wasUnsaved: Boolean = true): Boolean {
         var isSettled = false
         backStack += editor
         start {
             songTextStore.loadSongContent(editor.fileName)
             runCurrent()
-            isSettled = session.isSettled(editor.contentKey, text, mark)
+            isSettled = session.isSettled(editor.contentKey, text, mark, wasUnsaved)
         }
         return isSettled
     }

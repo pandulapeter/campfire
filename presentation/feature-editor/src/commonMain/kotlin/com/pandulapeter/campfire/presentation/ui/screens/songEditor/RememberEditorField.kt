@@ -40,7 +40,8 @@ internal fun rememberEditorField(
                 retained = { editorSession.fields.retained(destination.contentKey) },
                 recovered = { savedMark -> editorSession.fields.recovered(destination.contentKey, savedMark) },
                 draftMark = editorSession::storedDraftMark,
-                isSettled = { text, savedMark -> editorSession.isSettled(destination.contentKey, text, savedMark) },
+                isUnsaved = { text -> editorSession.fields.isUnsaved(destination.contentKey, text) },
+                isSettled = { text, savedMark, wasUnsaved -> editorSession.isSettled(destination.contentKey, text, savedMark, wasUnsaved) },
                 fileText = { fileText },
             )
         },

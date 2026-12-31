@@ -119,7 +119,7 @@ class EditorSession(
     private val draftStore = EditorDraftStore(saveEditorDraft = useCases.saveEditorDraft, unsavedDraft = { drawing.under(unsavedDraft()) }, computation = computation)
     val reopening = EditorReopening(scope = scope, errors = errors, store = draftStore::store)
     val drawing = DrawingDraft(songText = { songTextStore.songTexts.value[it] }, store = ::storeEditorDraft)
-    val fields = EditorFields(isOpen = { fileNameOf(it) != null })
+    val fields = EditorFields(isOpen = { fileNameOf(it) != null }, isUnsaved = { key, text -> fileNameOf(key)?.let { fileComparison.isUnsaved(SongContent(it, text)) } != false })
 
     /** True while the editor's text differs from what is on disk, which is what [navigateBack] asks before it leaves. */
     val hasUnsavedEditorChanges = combine(_editorDraft, songTextStore.songTexts) { draft, songTexts ->
@@ -229,9 +229,9 @@ class EditorSession(
     /** What tells the draft on the device now from any other, for the screen's saved state to hold beside its own text. */
     val storedDraftMark get() = draftStore.mark
 
-    /** Whether [text], saved with the screen beside [savedMark], was saved or discarded since, the song's file being there to show ([EditorDraftStore.hasLetGoOf]). */
-    fun isSettled(editorKey: String, text: String, savedMark: Int?) = fileNameOf(editorKey)?.takeIf { it in songTextStore.songTexts.value }
-        ?.let { draftStore.hasLetGoOf(SongContent(fileName = it, text = fileTextOf(text)), savedMark) } == true
+    /** Whether the song's file is there to show in place of [text], saved with the screen beside [savedMark]: nothing was typed in it, or it was saved or discarded since ([EditorDraftStore.hasLetGoOf]). */
+    fun isSettled(editorKey: String, text: String, savedMark: Int?, wasUnsaved: Boolean) = fileNameOf(editorKey)?.takeIf { it in songTextStore.songTexts.value }
+        ?.let { !wasUnsaved || draftStore.hasLetGoOf(SongContent(fileName = it, text = fileTextOf(text)), savedMark) } == true
 
     /** Reported by the editor when it came back from a saved state that could not hold its unsaved text. */
     fun onEditorDraftLost() = messageSink.sendMessage(Message.EditorDraftLost)
