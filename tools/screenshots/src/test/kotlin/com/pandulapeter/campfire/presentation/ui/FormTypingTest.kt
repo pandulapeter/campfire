@@ -318,14 +318,22 @@ internal class FormTypingTest {
             var undone = 0
             repeat(times) {
                 val text = shown()
-                app.pressKeyAtOnce(Key.Z, isCtrlPressed = true)
+                undo()
                 app.waitForIdle()
                 if (shown() != text) undone++
             }
-            repeat(undone) { app.pressKeyAtOnce(Key.Y, isCtrlPressed = true) }
-            app.waitForIdle()
+            // Each drawn before the next, since a field given a TextFieldValue never reports an edit that takes it back to the text last drawn.
+            repeat(undone) {
+                redo()
+                app.waitForIdle()
+            }
             assertEquals(before, shown(), "$label after $trail, then $undone undone and redone")
         }
+
+        /** Compose's fields hear the keys of the computer the test runs on, whatever it impersonates. */
+        private fun undo() = app.pressKeyAtOnce(Key.Z, isCtrlPressed = !IS_MAC, isMetaPressed = IS_MAC)
+
+        private fun redo() = app.pressKeyAtOnce(Key.Z, isCtrlPressed = !IS_MAC, isMetaPressed = IS_MAC, isShiftPressed = true)
 
         /** A frame between two letters, sometimes. */
         private fun drawNowAndThen() {
@@ -405,6 +413,7 @@ internal class FormTypingTest {
     }
 
     private companion object {
+        val IS_MAC = System.getProperty("os.name").startsWith("Mac")
         const val SEEDS = "campfire.typingSequences"
         const val RUNS = 1
         const val SHORTEST_LIMIT = 16

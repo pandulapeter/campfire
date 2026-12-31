@@ -299,8 +299,10 @@ internal class AppTestScope(
 
     /** [key] pressed and let go of at once, as [typeCharacter] types. */
     @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
-    fun pressKeyAtOnce(key: Key, isCtrlPressed: Boolean = false) = runOnUiThread {
-        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { type -> test.scene.sendKeyEvent(KeyEvent(key = key, type = type, isCtrlPressed = isCtrlPressed)) }
+    fun pressKeyAtOnce(key: Key, isCtrlPressed: Boolean = false, isMetaPressed: Boolean = false, isShiftPressed: Boolean = false) = runOnUiThread {
+        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { type ->
+            test.scene.sendKeyEvent(KeyEvent(key = key, type = type, isCtrlPressed = isCtrlPressed, isMetaPressed = isMetaPressed, isShiftPressed = isShiftPressed))
+        }
     }
 
     /**
