@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -268,10 +269,17 @@ private fun AppTestScope.pressTarget(target: SemanticsNode, millis: Long, random
     if (isFirst && hasEndedTyping && !hasScrolled && isMostlyShown && end?.contains(start.center) == false) error("${target.walkName()} moved from $start to $end as the press on it ended the typing, so it heard no click")
 }
 
-/** Where Compose still takes a press on this node for one: all of it, cut off or not, and for a finger the touch target around it. */
+/**
+ * Where Compose still takes a press on this node for one: all of it, cut off or not, and for a finger the touch target around it.
+ * Not by the node's `positionInWindow`, which answers from offsets Compose keeps and can miss a move: a control under a text
+ * that crossfaded into a shorter one is drawn and pressed at its new place, and said to be at the old one until it is next moved.
+ */
 private fun SemanticsNode.pressedArea(isDesktop: Boolean): Rect {
-    val reach = if (isDesktop) Offset.Zero else Offset((TOUCH_TARGET - size.width).coerceAtLeast(0f) / 2, (TOUCH_TARGET - size.height).coerceAtLeast(0f) / 2)
-    return Rect(positionInWindow - reach, positionInWindow + Offset(size.width.toFloat(), size.height.toFloat()) + reach)
+    val area = (layoutInfo.getModifierInfo().map { it.coordinates } + layoutInfo.coordinates).first { it.size == size }.boundsInWindow(clipBounds = false)
+    if (isDesktop) return area
+    val across = (TOUCH_TARGET - size.width).coerceAtLeast(0f) / 2
+    val down = (TOUCH_TARGET - size.height).coerceAtLeast(0f) / 2
+    return Rect(left = area.left - across, top = area.top - down, right = area.right + across, bottom = area.bottom + down)
 }
 
 private fun AppTestScope.scrollPositions() = onAllNodes(hasScrollAction()).fetchSemanticsNodes().map { node ->
