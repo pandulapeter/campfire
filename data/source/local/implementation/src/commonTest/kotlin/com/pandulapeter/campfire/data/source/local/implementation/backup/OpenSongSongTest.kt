@@ -70,6 +70,18 @@ class OpenSongSongTest {
     }
 
     @Test
+    fun `a numbered lyric line broken in two is the lyric of its verse alone`() {
+        listOf("\u000B", "\u0085", "\u2028", "\u2029", "\n").forEach { lineBreak ->
+            val lyrics = "[V]\n.G           D\n1Down by the river${lineBreak}we sang${lineBreak}all night\n2Over in the meadow\n.C\nOh river\n And on"
+
+            val text = OpenSongSong.read(song(lyrics), "x")!!
+
+            assertTrue("{start_of_verse: Verse 1}\n[G]Down by the [D]river\nwe sang\nall night\n[C]Oh river\nAnd on\n{end_of_verse}" in text, text)
+            assertTrue("{start_of_verse: Verse 2}\n[G]Over in the [D]meadow\n[C]Oh river\nAnd on\n{end_of_verse}" in text, text)
+        }
+    }
+
+    @Test
     fun `comments and line breaks are kept`() {
         val text = OpenSongSong.read(song("[V1]\n;Slowly\n Down by the river||we sang\n---\n Until morning"), "x")!!
 

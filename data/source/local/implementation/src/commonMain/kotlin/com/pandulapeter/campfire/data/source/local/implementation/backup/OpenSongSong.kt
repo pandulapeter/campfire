@@ -23,8 +23,8 @@ import com.pandulapeter.campfire.pageSong.textLinesOf
  * Reads one song of OpenSong, the XML file (usually without an extension) that OpenSong and OpenSongApp keep each song
  * in, and that OpenSongApp's `.osb` backup is a zip archive of. Its `<lyrics>` are a text of their own: `[V1]` opens a
  * section, a line starting with `.` is a chord row over the lyric line under it, one starting with a space is a lyric
- * line, one starting with a digit is the lyric of that verse sharing the chord rows above it, one starting with `;` a
- * comment, `||` and `|` are line and column breaks, and `---` ends a slide.
+ * line, one starting with a digit is the lyric of that verse sharing the chord rows above it (a line with no marker under
+ * it goes on with it), one starting with `;` a comment, `||` and `|` are line and column breaks, and `---` ends a slide.
  *
  * An OpenLyrics document has a root `song` and `lyrics` too, but its lyrics are elements: [OpenLyricsSong] reads it.
  */
@@ -101,8 +101,12 @@ internal object OpenSongSong {
                 block.clear()
                 chordRows.clear()
             }
+            // The verse of the numbered lyric right above.
+            var verseAbove: Int? = null
             for (line in lines) {
                 val number = line.firstOrNull()?.digitToIntOrNull()
+                val above = verseAbove
+                verseAbove = number
                 when {
                     line.isBlank() || line.trim() == "---" -> endBlock()
                     line.startsWith(';') -> {
@@ -116,8 +120,13 @@ internal object OpenSongSong {
                         block += line.drop(1).trimEnd()
                     }
                     number != null -> if (number == verse) block += lyric(line.drop(1))
-                    // A hand-written file leaves out the space a lyric line starts with.
-                    else -> block += lyric(if (line.startsWith(' ')) line.drop(1) else line)
+                    line.startsWith(' ') -> block += lyric(line.drop(1))
+                    // A line with no marker is the rest of a numbered lyric broken in two, or a lyric whose space a
+                    // hand-written file leaves out.
+                    else -> {
+                        verseAbove = above
+                        if (above == null || above == verse) block += lyric(line)
+                    }
                 }
             }
             endBlock()
