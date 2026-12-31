@@ -15,8 +15,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.localization.AppLocale
 import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
@@ -75,6 +79,41 @@ internal fun AppTestScope.walkTargets(avoided: Set<String>, avoidedNames: Set<St
     val inLayer = onAllNodes(pressable and hasAnyAncestor(isDialog() or isPopup())).fetchSemanticsNodes()
     return inLayer.ofTopLayer().ifEmpty { onAllNodes(pressable).fetchSemanticsNodes() }
 }
+
+/**
+ * The field that what is typed goes into, on a keyboard or on the screen's, null where none does. Each dialog and popup keeps a
+ * focus of its own, so a field stays focused under the sheet opened over it, which has the keys from then on, a field of its own
+ * focused or not.
+ */
+internal fun AppTestScope.typedField(): SemanticsNode? {
+    val layers = onAllNodes(isRoot()).fetchSemanticsNodes().map { it.id }
+    val topDialog = onAllNodes(isDialog()).fetchSemanticsNodes().maxOfOrNull { layers.indexOf(it.rootId()) } ?: 0
+    return focusedFields().filter { layers.indexOf(it.rootId()) >= topDialog }.ofTopLayer().singleOrNull()
+}
+
+/**
+ * Types [text] at once where the platform's keyboard is attached, and fails where a field under [typedField] takes it instead. That
+ * field may refuse the text, being full or for numbers only, and a covered one may change with it, being about the same song.
+ */
+internal fun AppTestScope.typeIntoField(text: String) {
+    val field = checkNotNull(typedField()) { "No field is typed into." }
+    val before = focusedFields().associate { it.id to it.text() }
+    if (inputMethod.options == null) {
+        // Compose attaches no keyboard to a field whose covering sheet had one and closed, until it is focused again.
+        onNode(nodeWithId(field.id)).performTextInput(text)
+    } else {
+        runOnIdle { inputMethod.type(committed = text) }
+        waitForIdle()
+    }
+    val after = onAllNodes(hasSetTextAction()).fetchSemanticsNodes().associate { it.id to it.text() }
+    val hasTaken = field.id !in after || after[field.id] != before[field.id]
+    val others = before.keys.filter { it != field.id && it in after && after[it] != before[it] }
+    check(hasTaken || others.isEmpty()) { "What was typed into ${field.walkName()} went into another field with the focus, which now has ${others.map { after[it] }}." }
+}
+
+private fun AppTestScope.focusedFields() = onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes()
+
+private fun SemanticsNode.text() = config.getOrNull(SemanticsProperties.EditableText)?.text
 
 /** Those of the layer opened last, whose nodes are listed after those of the layers it covers. */
 private fun List<SemanticsNode>.ofTopLayer() = lastOrNull()?.rootId()?.let { top -> filter { it.rootId() == top } }.orEmpty()

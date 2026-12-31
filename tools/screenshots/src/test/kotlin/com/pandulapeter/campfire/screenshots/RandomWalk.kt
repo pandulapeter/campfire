@@ -26,7 +26,6 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -289,11 +288,10 @@ private fun AppTestScope.isTyping() = onAllNodes(hasSetTextAction() and isFocuse
 
 /**
  * Types at the caret of the field that has the focus, or selects, cuts, copies, pastes, undoes, or redoes there, and says
- * which; null where no field has it.
+ * which; null where no field has it in the window on top ([typedField]).
  */
 private fun AppTestScope.type(random: Random): String? {
-    val focused = hasSetTextAction() and isFocused()
-    val field = onAllNodes(focused).fetchSemanticsNodes().firstOrNull() ?: return null
+    val field = typedField() ?: return null
     val node = onNode(nodeWithId(field.id))
     val name = field.walkName()
     fun text() = onAllNodes(nodeWithId(field.id)).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.EditableText)?.text
@@ -338,13 +336,13 @@ private fun AppTestScope.type(random: Random): String? {
         3 -> listOf(KeyShortcut.UNDO, KeyShortcut.REDO).random(random).let { shortcut ->
             pressShortcut(shortcut)
             // Typing on where it left the caret, in whatever field has it now: the Visual pane's lines are drawn anew by it.
-            val isTypedAfter = random.nextBoolean() && onAllNodes(focused).fetchSemanticsNodes().isNotEmpty()
-            if (isTypedAfter) onNode(focused).performTextInput(TYPED_TEXTS[random.nextInt(TYPED_TEXTS.size)])
+            val isTypedAfter = random.nextBoolean() && typedField() != null
+            if (isTypedAfter) typeIntoField(TYPED_TEXTS[random.nextInt(TYPED_TEXTS.size)])
             "$shortcut in $name" + if (isTypedAfter) ", then typing" else ""
         }
         else -> {
             val index = random.nextInt(TYPED_TEXTS.size)
-            node.performTextInput(TYPED_TEXTS[index])
+            typeIntoField(TYPED_TEXTS[index])
             "type text $index into $name"
         }
     }
