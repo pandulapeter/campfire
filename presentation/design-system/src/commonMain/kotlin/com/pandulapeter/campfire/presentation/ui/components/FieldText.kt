@@ -63,13 +63,13 @@ private fun typedRange(before: String, text: String, caret: Int): TextRange {
 val FieldTextSaver = Saver<TextFieldValue, String>(save = { it.text }, restore = { TextFieldValue(it) })
 
 /**
- * What a field shows whose text its caller holds as [value]: the selection is the field's own, [selection] as it opens. It
- * holds what was typed since the last frame too, which [value] does not yet. A text changed elsewhere, cleared or looked
- * up, has the caret at its end.
+ * What a field shows whose text its caller holds as [value]: the selection is the field's own, [selection] as it opens and
+ * as its text is changed elsewhere, cleared or looked up. It holds what was typed since the last frame too, which [value]
+ * does not yet.
  */
 @Composable
 fun rememberFieldValue(value: String, selection: TextRange = TextRange(value.length)): MutableState<TextFieldValue> {
     val fieldValue = remember { mutableStateOf(TextFieldValue(value, selection)) }
-    if (fieldValue.value.text != value) fieldValue.value = TextFieldValue(value, TextRange(value.length))
+    if (fieldValue.value.text != value) fieldValue.value = TextFieldValue(value, selection)
     return fieldValue
 }

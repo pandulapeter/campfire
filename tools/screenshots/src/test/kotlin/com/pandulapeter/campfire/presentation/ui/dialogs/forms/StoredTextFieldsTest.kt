@@ -27,11 +27,14 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.fillSongMetadata
+import com.pandulapeter.campfire.presentation.ui.showSongDetailsLookup
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -85,6 +88,29 @@ internal class StoredTextFieldsTest {
         assertEquals("4285", textOf(duration))
         typeInto(duration, at = 1, words = "7")
         assertEquals("42857", textOf(duration))
+    }
+
+    @Test
+    fun `what the lookup fills into the form is shown from its start`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n\nWords\n".encodeToByteArray()),
+    ) {
+        val song = viewModel.libraryState.allSongs.value.single { it.title == TITLE }
+        runBlocking { viewModel.songTextStore.loadSongContent(song.fileName).join() }
+        runOnIdle { viewModel.songMetadataEditing.showSongMetadataDialog(song, SongEditTarget.File(song.fileName)) }
+        waitForIdle()
+        mainClock.advanceTimeBy(SHEET_OPENING_MILLIS)
+        val form = viewModel.dialogHost.visibleDialog.value as DialogType.SongMetadata
+        runOnIdle { viewModel.showSongDetailsLookup(form, form.values) }
+        waitForIdle()
+        runOnIdle {
+            val lookup = viewModel.dialogHost.visibleDialog.value as DialogType.SongDetailsLookup
+            viewModel.fillSongMetadata(lookup, form.values + (ChordProMetadataFields.Field.ALBUM to LONG_TITLE))
+            viewModel.dialogHost.dismissSheet(lookup)
+        }
+        waitForIdle()
+        mainClock.advanceTimeBy(SHEET_OPENING_MILLIS)
+        val album = onAllNodes(formField).fetchSemanticsNodes().indexOfFirst { it.config[SemanticsProperties.InputText].text == LONG_TITLE }
+        assertShownFromItsStart(field = album)
     }
 
     @Test
