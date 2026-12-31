@@ -27,6 +27,9 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
+- **Private notes on a followed song**: notes, pictures, and drawings of the reader's own on a song followed through a
+  shared link, kept apart from the sender's copy, so that the sender's changes still arrive. An idea so far: how they
+  stay in place as the song changes under them is open.
 - **Column editing in the editor**, on the desktop and desktop browsers: a column of a tab selected, typed over, copied,
   and pasted at once, and carets added by a click. Waits for the web's typing fix under Blocked.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
