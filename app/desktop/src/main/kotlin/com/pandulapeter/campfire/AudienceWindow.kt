@@ -221,11 +221,13 @@ private fun CoveredScreen(controller: AudienceController, screenId: String, titl
         init = { window -> window.background = Color.BLACK },
     ) {
         LaunchedEffect(window) {
+            window.coverScreenToThePixel()
             // The system rearranges windows as screens come, go, and change their size, and tells none of them.
             while (true) {
                 delay(1.seconds)
                 val current = screenBounds(screenId)
                 if (current == null) controller.onTargetGone() else if (window.bounds != current) window.bounds = current
+                window.coverScreenToThePixel()
             }
         }
         PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = onLeave, onClose = controller::stop)
@@ -279,6 +281,16 @@ private fun PassKeysToApp(window: ComposeWindow, appWindow: ComposeWindow?, esca
         focusManager.addKeyEventDispatcher(dispatcher)
         onDispose { focusManager.removeKeyEventDispatcher(dispatcher) }
     }
+}
+
+/**
+ * AWT's bounds are in whole units of the display's scaling, which at some of them end a line of pixels short of the screen on
+ * Windows, or past it.
+ */
+private fun ComposeWindow.coverScreenToThePixel() {
+    if (!WindowsHelper.isLoaded) return
+    WindowsHelper.fillScreen(windowHandle, isFilled = true)
+    WindowsHelper.coverScreen(windowHandle)
 }
 
 private val Window.screenId get() = graphicsConfiguration?.device?.iDstring
