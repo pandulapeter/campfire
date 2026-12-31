@@ -33,7 +33,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.selectAll
-import androidx.compose.foundation.text.input.setTextAndSelectAll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,13 +41,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -121,24 +117,12 @@ internal fun StepperField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val state = rememberTextFieldState(entry.number.toString())
-    val latestEntry by rememberUpdatedState(entry)
-    var isFocused by remember { mutableStateOf(false) }
+    val typing = remember(state) { StepperTyping(state, entry) }
+    val isFocused = typing.isFocused
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
-    var numberAtFocus by remember { mutableIntStateOf(entry.number) }
-    // Not over a number typed that is the value: that is the typing having set it, and selecting it would have the next
-    // digit replace it (30 on the way to 300).
-    LaunchedEffect(entry.number) {
-        if (state.text.toString().toIntOrNull() != entry.number) state.setTextAndSelectAll(entry.number.toString())
-    }
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect { text ->
-            val current = latestEntry
-            val typed = typedNumber(text, current.range)
-            if (isFocused && typed != null && typed != current.number) current.onEntered(typed)
-        }
-    }
-    if (isFocused) EndsTypingWhenLeft(pillBounds = pillBounds, state = state, entry = { latestEntry })
+    typing.KeepWithNumber(entry)
+    if (isFocused) EndsTypingWhenLeft(pillBounds = pillBounds, onLeft = typing::settle)
     val colorScheme = MaterialTheme.colorScheme
     val color = stepperFieldColor(
         isDefault = isDefault,
@@ -164,25 +148,12 @@ internal fun StepperField(
                 .focusRequester(focusRequester)
                 // As wide as its text: a text field is otherwise as wide as it is let be, which would stretch the pill.
                 .width(IntrinsicSize.Max)
-                .onFocusChanged { focusState ->
-                    if (focusState.isFocused == isFocused) return@onFocusChanged
-                    isFocused = focusState.isFocused
-                    if (focusState.isFocused) {
-                        numberAtFocus = latestEntry.number
-                        // The number is there to be typed over rather than edited a digit at a time. This covers Tab; a
-                        // press places its caret once it is released, which selectsAllOnRelease answers.
-                        state.edit { selectAll() }
-                    } else {
-                        state.endTyping(latestEntry)
-                    }
-                }
-                .selectsAllOnRelease(state = state, isFocused = { isFocused }, coroutineScope = coroutineScope)
+                .onFocusChanged { typing.onFocusChanged(it.isFocused) }
+                .selectsAllOnRelease(state = state, isFocused = typing::isFocused, coroutineScope = coroutineScope)
                 .stepperFieldKeys(
-                    state = state,
-                    entry = { latestEntry },
+                    onStep = typing::step,
                     onEscape = {
-                        val current = latestEntry
-                        if (numberAtFocus != current.number) current.onEntered(numberAtFocus)
+                        typing.revert()
                         focusManager.clearFocus()
                     },
                 )
@@ -255,15 +226,14 @@ private fun stepperFieldColor(
 @Composable
 private fun EndsTypingWhenLeft(
     pillBounds: () -> Rect,
-    state: TextFieldState,
-    entry: () -> StepperEntry,
+    onLeft: () -> Unit,
 ) {
     val overlayState = LocalOverlayState.current
     val focusManager = LocalFocusManager.current
     val onEnd = {
         // Set here rather than left to the focus being lost, which may be heard only after what ended the typing (a save)
         // has read the value.
-        state.endTyping(entry())
+        onLeft()
         focusManager.clearFocus()
     }
     DisposableEffect(overlayState) {
@@ -367,22 +337,11 @@ private fun Modifier.selectsAllOnRelease(
 }
 
 /**
- * Ends the typing into the field: a number past [entry]'s range is taken as its nearest end, since otherwise the prefix
- * the typing set on the way (45 of 450) would stay, which is no number anybody typed; the field then shows the value.
- */
-private fun TextFieldState.endTyping(entry: StepperEntry) {
-    val clamped = text.toString().toIntOrNull()?.coerceIn(entry.range)
-    if (clamped != null && clamped != entry.number) entry.onEntered(clamped)
-    setTextAndSelectAll((clamped ?: entry.number).toString())
-}
-
-/**
  * Escape, Up, and Down as the focused field answers them, see [StepperField]. Taken in the preview pass, before the text
  * field itself, which would move the caret with the arrows.
  */
 private fun Modifier.stepperFieldKeys(
-    state: TextFieldState,
-    entry: () -> StepperEntry,
+    onStep: (delta: Int) -> Unit,
     onEscape: () -> Unit,
 ) = onPreviewKeyEvent { keyEvent ->
     when (keyEvent.key) {
@@ -394,12 +353,7 @@ private fun Modifier.stepperFieldKeys(
         }
         // Written into the field, which sets it the way a typed number is set.
         Key.DirectionUp, Key.DirectionDown -> {
-            if (keyEvent.type == KeyEventType.KeyDown) {
-                val current = entry()
-                val base = typedNumber(state.text, current.range) ?: current.number
-                val delta = if (keyEvent.key == Key.DirectionUp) 1 else -1
-                state.setTextAndSelectAll((base + delta).coerceIn(current.range).toString())
-            }
+            if (keyEvent.type == KeyEventType.KeyDown) onStep(if (keyEvent.key == Key.DirectionUp) 1 else -1)
             true
         }
         else -> false

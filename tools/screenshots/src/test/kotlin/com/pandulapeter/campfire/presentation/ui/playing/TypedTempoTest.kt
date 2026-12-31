@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.playing
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -27,6 +28,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -34,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_BUTTON_LENGTH
@@ -131,6 +135,48 @@ internal class TypedTempoTest {
     }
 
     @Test
+    fun `a step back to the number typed before is shown in the field`() = runAppTest {
+        openSongTempo()
+        typeTempo("132")
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)))
+        tempoField().assertTextEquals("133")
+        tap(hasContentDescription(string(Res.string.song_details_tempo_decrease)))
+        assertEquals("132", tempo())
+        tempoField().assertTextEquals("132")
+    }
+
+    @Test
+    fun `digits typed and taken back within a frame leave the tempo at what the field shows`() = runAppTest {
+        openSongTempo()
+        typeTempo("30")
+        typeAtOnce("0", Key.Backspace)
+        assertEquals(listOf("30", "30"), listOf(tempo(), textOfField()))
+        tempoField().performTextInputSelection(TextRange(0, 2))
+        typeAtOnce("565")
+        assertEquals(listOf("56", "565"), listOf(tempo(), textOfField()), "The last number of the range on the way.")
+    }
+
+    @Test
+    fun `Escape and Reset over a number half typed or out of the range or of this very frame put back theirs`() = runAppTest {
+        openSongTempo()
+        listOf("1", "999", "132").forEach { digits ->
+            typeTempo("100")
+            tempoField().performKeyInput { pressKey(Key.Enter) }
+            tap(tempoFieldMatcher())
+            typeAtOnce(digits, Key.Escape)
+            assertEquals(listOf("100", "100"), listOf(tempo(), textOfField()), "Escape over $digits.")
+
+            tap(tempoFieldMatcher())
+            val reset = onNode(hasContentDescription(string(Res.string.song_details_tempo_reset)) and hasClickAction())
+            val press = checkNotNull(reset.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            digits.forEach(::typeCharacter)
+            runOnUiThread { press() }
+            waitForIdle()
+            assertEquals(listOf(FILE_TEMPO, FILE_TEMPO), listOf(tempo(), textOfField()), "Reset over $digits.")
+        }
+    }
+
+    @Test
     fun `a click on the tempo selects the number so that typing replaces it`() = runAppTest {
         openSongTempo()
         scrollIntoView(tempoFieldMatcher())
@@ -175,6 +221,14 @@ internal class TypedTempoTest {
         tempoField().performTextInput(digits)
         waitForIdle()
     }
+
+    private fun AppTestScope.typeAtOnce(digits: String, key: Key? = null) {
+        digits.forEach(::typeCharacter)
+        if (key != null) pressKeyAtOnce(key)
+        waitForIdle()
+    }
+
+    private fun AppTestScope.textOfField() = tempoField().fetchSemanticsNode().config[SemanticsProperties.InputText].text
 
     /** Types [digits] after what the focused field holds. */
     private fun AppTestScope.typeMore(digits: String) {

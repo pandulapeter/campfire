@@ -50,6 +50,10 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performTextReplacement
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
+import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch_reset
 import kotlin.test.assertTrue
 
 /**
@@ -65,7 +69,7 @@ import kotlin.test.assertTrue
  * A field opened on a text longer than anybody may type there loses nothing of it, and takes no more than was taken out.
  *
  * What is lost where a second edit comes before the next frame, a Backspace putting back the very text and caret last drawn (which
- * Compose does not report) or a third digit leaving the range of a stepper, is known and not typed here (`eraseSome`, `typeDigits`).
+ * Compose does not report), is known and not typed here (`eraseSome`).
  */
 internal class FormTypingTest {
 
@@ -333,22 +337,69 @@ internal class FormTypingTest {
             drawn = text to caret
         }
 
+        /**
+         * Digits typed from the same start with a frame between any two and with none. In a stepper they are mixed with Backspace and
+         * the arrows, Escape then puts back the number it was focused at, and Reset over whatever is typed the one it resets to.
+         */
         private fun typeDigits(label: String): String {
-            val typed = List(random.nextInt(1, 4)) { random.nextInt(10) }
+            val start = shown()
+            val field = app.onNode(hasSetTextAction() and isFocused())
+            val name = field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)
+            if (name == null) return typeKeys(label, start, List(random.nextInt(1, 4)) { DIGITS.random(random) })
+            fun keys() = List(random.nextInt(1, 6)) { if (random.nextInt(3) == 0) STEPPER_KEYS.random(random) else DIGITS.random(random) }
+            val keys = keys()
+            typeKeys(label, start, keys)
+            app.pressKeyAtOnce(Key.Escape)
+            app.waitForIdle()
+            val stepper = app.onNode(hasSetTextAction() and hasContentDescription(name.single()))
+            assertEquals(start, stepper.fetchSemanticsNode().text(), "$label with $keys typed and Escape")
+
+            fun focusChanged() = stepper.performSemanticsAction(SemanticsActions.RequestFocus).also {
+                app.waitForIdle()
+                app.pressKeyAtOnce(if (random.nextBoolean()) Key.DirectionUp else Key.DirectionDown)
+                app.waitForIdle()
+            }
+            focusChanged()
+            val reset = hasClickAction() and RESET_LABELS.map { hasContentDescription(app.string(it)) }.reduce { any, one -> any or one }
+            if (app.onAllNodes(reset).fetchSemanticsNodes().isEmpty()) return shown()
+            fun resetAfter(keys: List<Key>): String {
+                val press = checkNotNull(app.onAllNodes(reset).onFirst().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+                keys.forEach(::press)
+                app.runOnUiThread { press() }
+                app.waitForIdle()
+                return stepper.fetchSemanticsNode().text()
+            }
+            val default = resetAfter(emptyList())
+            focusChanged()
+            val typed = keys()
+            assertEquals(default, resetAfter(typed), "$label with $typed typed and Reset")
+            return default
+        }
+
+        private fun press(key: Key) {
+            val digit = DIGITS.indexOf(key)
+            when {
+                digit < 0 -> app.pressKeyAtOnce(key)
+                isDesktop -> app.typeCharacter(digit.digitToChar())
+                else -> app.runOnUiThread { app.inputMethod.type(committed = "$digit") }
+            }
+        }
+
+        private fun typeKeys(label: String, start: String, keys: List<Key>): String {
             fun type(settle: () -> Unit): String {
+                app.onNode(hasSetTextAction() and isFocused()).performTextReplacement(start)
+                app.waitForIdle()
                 app.onNode(hasSetTextAction() and isFocused()).performTextInputSelection(TextRange(0, shown().length))
                 app.waitForIdle()
-                typed.forEachIndexed { index, digit ->
-                    // StepperField puts back a number two digits made where the third makes one out of its range within the same frame.
-                    if (index == 2) app.waitForIdle()
-                    if (isDesktop) app.typeCharacter(digit.digitToChar()) else app.runOnUiThread { app.inputMethod.type(committed = "$digit") }
+                keys.forEach { key ->
+                    press(key)
                     settle()
                 }
                 app.waitForIdle()
                 return shown()
             }
             val fast = type(settle = {})
-            assertEquals(type(settle = app::waitForIdle), fast, "$label with $typed typed at once")
+            assertEquals(type(settle = app::waitForIdle), fast, "$label with $keys typed at once")
             return fast
         }
     }
@@ -358,6 +409,10 @@ internal class FormTypingTest {
         const val RUNS = 1
         const val SHORTEST_LIMIT = 16
         const val LONGEST_WORD = 8
+
+        val DIGITS = listOf(Key.Zero, Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
+        val STEPPER_KEYS = listOf(Key.Backspace, Key.DirectionUp, Key.DirectionDown)
+        val RESET_LABELS = listOf(Res.string.song_details_tempo_reset, Res.string.tuner_reference_pitch_reset)
 
         /** Fewer would be a field no longer found rather than one gone. */
         const val FEWEST_FIELDS = 15

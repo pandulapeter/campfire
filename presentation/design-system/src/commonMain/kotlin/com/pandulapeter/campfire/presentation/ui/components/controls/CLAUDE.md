@@ -28,7 +28,8 @@
   are tried a step at a time while their effect is watched.
 - `StepperField` sets every keystroke that leaves a number in range, with no confirm key; one outside is drawn in the
   error color and sets nothing, never clamped (415..466 is typed through 4 and 44). A tap on its value starts typing, so
-  only the icon resets it. A unit (` Hz`) is drawn beside the field, so only digits are selected.
+  only the icon resets it, and Escape puts back the number it was tapped at. A unit (` Hz`) is drawn beside the field, so
+  only digits are selected. What was handed over is followed in `StepperTyping`: the number comes back a frame late.
 - A focused field counts in `OverlayState.isValueBeingTyped`, so the song's keys leave it alone; it is no overlay to the
   back stack or the web's history. **A press anywhere outside its pill ends typing** (`CampfireApp`'s root, and a
   sheet's own, `endingValueTypingOnPress`, whose presses never reach the root's; heard in the initial pass, ended in the
