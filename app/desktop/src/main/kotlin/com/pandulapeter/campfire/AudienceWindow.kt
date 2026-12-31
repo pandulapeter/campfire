@@ -266,7 +266,7 @@ private fun ComposeWindow.coverScreenToThePixel() {
     WindowsHelper.coverScreen(windowHandle)
 }
 
-private val Window.screenId get() = graphicsConfiguration?.device?.iDstring
+internal val Window.screenId get() = graphicsConfiguration?.device?.iDstring
 
 private fun screenBounds(id: String) = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
     .firstOrNull { it.iDstring == id }

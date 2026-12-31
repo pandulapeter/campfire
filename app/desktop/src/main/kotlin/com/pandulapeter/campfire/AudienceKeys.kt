@@ -94,7 +94,7 @@ private fun listenerOf(event: KeyEvent, audience: AudienceKeyWindow, appWindow: 
  * app is minimized. Asked at every press, since both windows move. On Wayland no window knows its screen, so there it always does.
  */
 private fun Window.hides(app: ComposeWindow) = isWayland || !app.isShowing || app.extendedState and Frame.ICONIFIED != 0 ||
-    graphicsConfiguration?.device == app.graphicsConfiguration?.device
+    screenId == app.screenId
 
 private fun ComposeWindow.hear(event: KeyEvent) {
     val target = mostRecentFocusOwner ?: this
