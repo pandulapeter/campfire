@@ -57,8 +57,14 @@ internal fun PassKeysToAppEffect(keys: AudienceKeys, appWindow: ComposeWindow?, 
         }
         true
     }
+    // The app itself forgets what it holds as its window loses the focus.
+    val focusListener = whenFocusLeavesProgram { keys.releaseForApp() }
     focusManager.addKeyEventDispatcher(dispatcher)
-    onDispose { focusManager.removeKeyEventDispatcher(dispatcher) }
+    appWindow?.addWindowFocusListener(focusListener)
+    onDispose {
+        focusManager.removeKeyEventDispatcher(dispatcher)
+        appWindow?.removeWindowFocusListener(focusListener)
+    }
 }
 
 /**
