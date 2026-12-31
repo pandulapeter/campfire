@@ -187,7 +187,8 @@ private fun PagerButtonRow(
                     setlistSlots = setlistSlots,
                     currentPage = currentPage,
                     pageCount = pageCount,
-                    onClick = onPositionClicked,
+                    // The second tap of a double tap on the next song's prompt lands here as the prompt goes.
+                    onClick = onPositionClicked?.let { { if (!transition.isRunning) it() } },
                 )
             } else {
                 NextSongPrompt(
@@ -228,7 +229,7 @@ private fun SetlistPosition(
         onClickLabel = stringResource(Res.string.song_details_open_setlist_songs),
         onClick = onClick,
     ) {
-        Box(modifier = Modifier.padding(horizontal = DOCK_CHIP_PADDING), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.padding(horizontal = if (onClick == null) 0.dp else DOCK_CHIP_PADDING), contentAlignment = Alignment.Center) {
             NamedSetlistPosition(setlistTitle = setlistTitle, setlistSlots = setlistSlots, currentPage = currentPage, pageCount = pageCount)
         }
     }
@@ -267,6 +268,8 @@ private fun NamedSetlistPosition(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     },
@@ -358,6 +361,6 @@ private val POSITION_PILL_MIN_HEIGHT = 32.dp
 
 /**
  * The least room the pager bar's buttons and label keep beside the dock's controls it holds: the two buttons and about
- * a short setlist name with the song's place in it.
+ * a short setlist name with the song's place in it, in their pill.
  */
-internal val SETLIST_CONTROLS_MIN_WIDTH = 200.dp
+internal val SETLIST_CONTROLS_MIN_WIDTH = 200.dp + DOCK_CHIP_PADDING * 2

@@ -249,7 +249,7 @@ fun SongDetailsScreen(
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
                     CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls, LocalSongDrawingMode provides drawingMode, LocalSongFullscreenStage provides fullscreen) {
                         SongDetailsPager(
-                            modifier = Modifier.fillMaxSize().turningToPickedSong(holders.navigator.setlistJump, destination, songs, pagerState),
+                            modifier = Modifier.fillMaxSize().turningToPickedSong(holders.navigator.setlistJump, destination, songs, pagerState, dock.steppers),
                             contentPadding = songPadding,
                             songTextStore = holders.songTextStore,
                             songTexts = songTexts,
@@ -287,7 +287,7 @@ fun SongDetailsScreen(
             DockSidePanel(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = contentPadding, targetPage = pagerState.targetPage, hasPagerBar = hasPagerControls)
         }
         if (hasPagerControls) PagerBarOutsideFullscreen(fullscreen) {
-            SetlistPagerBar(modifier = Modifier.restsWhileDrawing(isDrawing), setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome, onPositionClicked = destination.setlistFileName?.takeIf { canPage && !isImportPreview }?.let { { holders.dialogHost.showDialog(DialogType.SetlistSongs(it)) } })
+            SetlistPagerBar(modifier = Modifier.restsWhileDrawing(isDrawing), setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome, onPositionClicked = setlist?.fileName?.takeIf { canPage && !isImportPreview }?.let { { holders.dialogHost.showDialog(DialogType.SetlistSongs(it)) } })
         }
     }
 }

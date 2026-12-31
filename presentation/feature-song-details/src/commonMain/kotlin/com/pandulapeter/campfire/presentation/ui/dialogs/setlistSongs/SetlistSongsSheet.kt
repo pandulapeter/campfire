@@ -73,7 +73,8 @@ fun SetlistSongsSheet(
     val setlist = setlists.firstOrNull { it.fileName == dialog.setlistFileName }
     val songs = rememberLibrarySongs(destination, songLookup, songsBeingRenamed).orEmpty()
     val slots = remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, songs.map { song -> song.fileName }) } }
-    val currentSongFileName = navigator.currentSongFileName(destination)
+    // The one a turn still under way goes to, else the one on screen.
+    val currentSongFileName = navigator.setlistJump.request?.takeIf { it.songDetailsId == destination.id }?.songFileName ?: navigator.currentSongFileName(destination)
     CampfireBottomSheet(
         title = setlist?.title.orEmpty(),
         onDismiss = onDismiss,

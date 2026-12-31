@@ -109,7 +109,7 @@ class DialogHostTest {
             host.closeWithSetlist(setlist.fileName)
             return host.visibleDialog.value
         }
-        listOf(DialogType.SongPicker(setlist), DialogType.SetlistDate(setlist), DialogType.DeleteSetlist(setlist), DialogType.RemoveSongFromSetlist("a.cho", "A", setlist.fileName))
+        listOf(DialogType.SongPicker(setlist), DialogType.SetlistDate(setlist), DialogType.DeleteSetlist(setlist), DialogType.RemoveSongFromSetlist("a.cho", "A", setlist.fileName), DialogType.SetlistSongs(setlist.fileName))
             .forEach { assertNull(leftOf(it)) }
         listOf(DialogType.EditSetlist(setlist), DialogType.DuplicateSetlist(setlist), DialogType.Playing(song, setlist.fileName))
             .forEach { assertEquals(it, leftOf(it)) }
