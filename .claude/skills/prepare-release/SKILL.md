@@ -97,10 +97,15 @@ them. If a change has no effect a user could notice, it is not in the notes.
    widgets) or left out, and the GitHub notes may add where it applies.
 
 7. **Draft the changelog in English and have the user approve it in the conversation.** Write the bullets by
-   **Writing the changelog** below: at most six, each a bold headline and a one-sentence description, sorted by
+   **Writing the changelog** below: at most six, each a bold headline and one to three short sentences, sorted by
    importance. Before writing, take the cluster table from step 3, rank it by **Writing the changelog**'s three
    questions, and check that the six (or fewer) that made it are the ones a user would miss most, that no two of them
    are about the same area, and that none claims more than the app does.
+
+   **Then have it read by somebody who has not seen the release**: a fresh agent, given only the bullets and the stores'
+   block, and told that it is a musician who uses the last version and knows nothing of what is new. It says in its own
+   words what each bullet means and what they would look for in the app, and which words made them read twice. Whatever
+   it gets wrong or has to guess is rewritten, and read again by another one, before the user sees it.
 
    Show the user, in the reply itself (not in a file):
    - the bullets as the dialog shows them, ranked, each `**Headline**` and its description, with its word count;
@@ -256,8 +261,8 @@ them. If a change has no effect a user could notice, it is not in the notes.
 ## Writing the changelog
 
 The in-app message, the GitHub notes and the stores' block are one changelog in three formats: the same
-bullets, in the same order, with the same wording (the stores' block may drop bullets to fit, never reword
-them longer). These rules apply to all three, but for the GitHub notes' licence to name platforms (Style — the GitHub
+bullets, in the same order, with the same wording (the stores' block drops bullets and second sentences to fit, and
+never rewords them longer). These rules apply to all three, but for the GitHub notes' licence to name platforms (Style — the GitHub
 release body).
 
 **Six bullets at most**, however big the release. A patch has one to three. When there are more than six
@@ -267,7 +272,9 @@ nowhere. Never pad a small release up to six: six is a ceiling, not a budget to 
 more Settings row, a sharing option) or a change only one platform's few users meet (a Linux package format) gets no
 bullet, even with room left; four strong bullets beat six where the last two dilute them.
 
-**Each bullet is a headline and one sentence.**
+**Each bullet is a headline and one to three short sentences.** The test of every one is that a musician who has not
+seen the change understands it at the first reading, for even the owner, who knows the release, could not decipher notes
+written as keywords set side by side.
 - The **headline** names the change in at most six words, the way the app names it (a Settings row, a menu
   entry, a screen): `Export a setlist as a zip`, not `Better sharing`. A change to how something looks is
   named by the thing in words any user knows (`Improved tab appearance`), and the description says what it looks
@@ -280,10 +287,19 @@ bullet, even with room left; four strong bullets beat six where the last two dil
 - **An area that improved in many small ways is named as the area** (`PDF import improvements`), and its
   description names what now comes through, without words that promise completeness (`whole`, `intact`,
   `exactly`, `as it was`): a round trip that is better but not lossless must not read as lossless.
-- The **description** is one sentence of **at most 25 words** (about 160 characters): what is different now,
-  then what that lets the user do or spares them — the concrete benefit, not an adjective. Add where to find it
-  only when it is not obvious from the headline, and only if it fits the limit. Count the words of every
-  description before writing it out; one over 25 is rewritten, not kept.
+- The **description** is made of **whole sentences, each with a subject and a verb and each about one change**: what is
+  different now, then what that lets the user do or spares them — the concrete benefit, not an adjective. None is
+  longer than 25 words, and a bullet has 45 at most. Never a list of nouns after a colon, a clause hung on with "and",
+  or a sentence that needs another one to make sense. Say what a new thing is before saying how it behaves, and use no
+  name the app gives it (`the Automatic layout`) without saying what it does.
+- **Changes that belong together share a bullet under a plain name for what they have in common, with a sentence for
+  each.** Two that only happen to be on the same screen are two bullets, or one of them is left out: a headline that
+  needs an "and" between two different features is the sign. The owner's own pair:
+  - Wrong: `Closer columns and an automatic layout: Columns and sections stay close together, and the new Automatic
+    layout picks pages or one scrolling column by the window's width.`
+  - Right: `Song layout improvements: A new option lets the app switch between pages and continuous scrolling by itself,
+    depending on the size of the window. The gaps between sections and columns are smaller, so more of the song fits
+    on the screen.`
 
 **Say what changed and why it is better — no more, no less.**
 - Describe the change as a fact a user can check in the app: `Songs now open where you left off.` A claim
@@ -295,7 +311,7 @@ bullet, even with room left; four strong bullets beat six where the last two dil
 - **No vague bullets either**: never `various improvements`, `bug fixes and performance improvements`,
   `minor tweaks`, `polish`. A fix is described by what used to go wrong and no longer does:
   `Imported Word documents no longer lose their last page.` If that cannot be said in one sentence, the fix
-  does not get a bullet.
+  is left out.
 - **Don't undersell**: a change that alters how people use the app every day is said plainly at the top,
   with its real benefit, not buried as `small improvements to the editor`. A new capability is called new.
 - Address the user as `you` where it reads naturally; no `we`, no developer vocabulary, no version numbers.
@@ -335,7 +351,7 @@ Mirror the existing releases:
 - **A flat list of `-` bullets.** No sections, no grouping by type, no "Bug fixes" / "Features"
   headings.
 - **The bullets of Writing the changelog**, at most six, in the same order and words as the in-app message,
-  each `- **Headline**: description.` — the headline with no trailing period, the description one sentence.
+  each `- **Headline**: Description.` — the headline with no trailing period, the description in whole sentences.
 - **They may say more than the in-app message**: the GitHub notes alone may name the platforms a change is limited
   to (`Shuffle works on Android, and deleted songs no longer linger on Android 12 and older.`) and add a detail the
   message has no room for, the headline and the rest of the sentence staying the message's.
@@ -388,23 +404,26 @@ all of them are always written:
   Store read the same block as the "What's New" of the version submitted for review, and the Microsoft Store
   as the "What's new in this version" of its submission — so nothing in it may
   be about one store, assume one platform, or name one (Writing the changelog). The
-  release's bullets, trimmed to the ones a store visitor would care about, in the same voice as the
-  GitHub notes, one per line as `- Headline: description.` (the same six-at-most bullets, without the bold).
+  release's bullets, only the ones a store visitor would care about most, in the same voice as the GitHub notes, one
+  per line as `- Headline: Description.` (without the bold). **Each keeps whole sentences**: what does not fit is the
+  least important bullet, which is dropped, or a bullet's second sentence, never the verbs. Three bullets that are
+  understood beat six that are not. Keep the English under about 400 characters, since every translation is longer.
 - **A `whats-new` block for every other language of the app**, right after the English one, in the order of the
   `values-*` folders by code (list them as step 8 does, never from memory), each named by its folder's code. **A block is named by the language alone, never with a country** (`fr`, not `fr-FR`):
   `release_description.py` stops a release whose tag names one, and each store's script fills in every locale of that
   language the store has (Play's `fr-FR` and `fr-CA`, Apple's plain `ro`). Each is that language's store notes,
   passed to the stores exactly as the English block is: the same bullets as the English block, in the same order,
   each one's headline the in-app message's headline in that language (step 8's `whats_new_message`) and its
-  description condensed from that message's sentence the way the English block condenses the English one, in the
+  description the same sentences as the English block keeps, in the
   language's own punctuation (French puts a space before the colon). Every rule of this section holds for each block,
-  the 500 characters included: languages run longer than English, so tighten the wording (never drop a bullet the
-  English block keeps) and count each block with a real interpreter. The blocks are shown with their counts in step
+  the 500 characters and the whole sentences included: where a language does not fit, the English block is shortened by a
+  bullet or a sentence and every other with it, so that all say the same; count each block with a real interpreter. The blocks are shown with their counts in step
   11's report. `release_description.py` stops a release with a block in a language the app does not have, and a
   language without a block gets the English.
 - **500 characters at most**, newlines included — Play's limit, the tightest of the stores. Check it with
   a real interpreter (e.g. Python's `len()` on the text between the comment's first line and its `-->`),
-  not by eyeballing it, and report the count back. Shorten wording before dropping a bullet.
+  not by eyeballing it, and report the count back. Over the limit, drop a bullet or a sentence (in every language alike)
+  rather than squeeze the wording into keywords.
 - **An empty block is allowed** for a small release with no notes, but then every store gets the visible release notes
   with their markdown and HTML (the store badges) stripped, or "Bug fixes and improvements." where there are none (`release_description.py`'s
   fallback); say so when reporting back.
