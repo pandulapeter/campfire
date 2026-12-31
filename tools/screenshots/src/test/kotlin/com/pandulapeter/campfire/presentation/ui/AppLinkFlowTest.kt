@@ -241,12 +241,13 @@ internal class AppLinkFlowTest {
     }
 
     private fun AppTestScope.awaitSong(fileName: String) {
-        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.isSongShownOnTop(fileName) }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { runOnUiThread { viewModel.navigator.isSongShownOnTop(fileName) } }
         waitForIdle()
     }
 
+    /** Reads the back stack on the app's own thread, which empties it for a moment as it follows a link. */
     private fun AppTestScope.awaitTop(isExpected: (CampfireDestination) -> Boolean) {
-        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.lastOrNull()?.let(isExpected) == true }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { runOnUiThread { viewModel.navigator.backStack.lastOrNull()?.let(isExpected) == true } }
         waitForIdle()
     }
 
