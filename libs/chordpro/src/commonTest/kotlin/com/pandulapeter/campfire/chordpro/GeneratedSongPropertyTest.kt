@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import com.pandulapeter.campfire.testing.HardName
@@ -107,6 +108,29 @@ internal class GeneratedSongPropertyTest {
     }
 
     @Test
+    fun `a generated text reads the same to every player in German and once it is converted back`() = forEachGenerated { text ->
+        val german = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.GERMAN)
+        val back = ChordProNotation.convertText(german, ChordNotation.GERMAN, ChordNotation.STANDARD)
+        // Only an `H` in what everyone may read says that a file is German; without one its `B` is read as it stands.
+        val versions = listOfNotNull(back, german.takeIf { ChordProNotation.isGermanNotated(ChordProParser.parseAsWritten(it)) })
+        for (player in PLAYERS) {
+            val expected = pitches(ChordProParser.parse(ChordProConditionals.resolved(text, player)))
+            versions.forEach { assertEquals(expected, pitches(ChordProParser.parse(ChordProConditionals.resolved(it, player))), "To $player:\n$it") }
+        }
+    }
+
+    @Test
+    fun `transposing a generated text moves the key and every chord of every player`() = forEachGenerated { text ->
+        val moved = ChordProTransposer.transposeText(text, 3)
+        for (player in PLAYERS) {
+            val expected = pitches(ChordProParser.parse(ChordProConditionals.resolved(text, player))).map { chord ->
+                chord?.let { it.copy(root = (it.root + 3).mod(12), bass = it.bass?.let { bass -> (bass + 3).mod(12) }) }
+            }
+            assertEquals(expected, pitches(ChordProParser.parse(ChordProConditionals.resolved(moved, player))), "To $player:\n$moved")
+        }
+    }
+
+    @Test
     fun `a generated text told to be in the standard notation by its lines converts to itself in every notation it is typed in`() = forEachGenerated { text ->
         for (written in listOf(text) + listOf(ChordNotation.GERMAN, ChordNotation.LATIN).map { ChordProNotation.convertText(text, ChordNotation.STANDARD, it) }) {
             if (ChordProNotation.isWrittenInStandard(written, ChordProLineScanner.read(written).toList())) {
@@ -128,7 +152,7 @@ internal class GeneratedSongPropertyTest {
         repeat(nextInt(1, 7)) { addAll(nextPart(isWellFormed)) }
     }
 
-    private fun Random.nextHeaderLine() = when (nextInt(12)) {
+    private fun Random.nextHeaderLine() = when (nextInt(13)) {
         0 -> "{title: ${nextWords()}}"
         1 -> "{artist: ${nextWords()}}"
         2 -> "{key: ${nextKey()}}"
@@ -140,10 +164,11 @@ internal class GeneratedSongPropertyTest {
         8 -> "{transpose: ${nextInt(-5, 6)}}"
         9 -> "{define: ${nextChord()} base-fret 1 frets x 3 2 0 1 0}"
         10 -> "{subtitle: ${nextWords()}}"
+        11 -> "{key${nextSelector()}: ${listOf("B", "Bb", nextKey())[nextInt(3)]}}"
         else -> "{meta: album ${nextWords()}}"
     }
 
-    private fun Random.nextPart(isWellFormed: Boolean): List<String> = when (nextInt(17)) {
+    private fun Random.nextPart(isWellFormed: Boolean): List<String> = when (nextInt(18)) {
         0, 1 -> nextSection("verse")
         2 -> nextSection("chorus")
         3 -> nextSection("bridge")
@@ -162,6 +187,11 @@ internal class GeneratedSongPropertyTest {
         10 -> listOf("")
         11 -> if (isWellFormed) listOf("") else listOf(if (nextInt(3) == 0) HARD_LINES.random(this) else ODD_LINES[nextInt(ODD_LINES.size)])
         12 -> nextLibraryFileLines()
+        13 -> when (nextInt(3)) {
+            0 -> listOf("{comment${nextSelector()}: ${nextLyrics()}}")
+            1 -> listOf("{start_of_grid${nextSelector()}}", "| ${nextChord()} . | ${nextChord()} . |", "{end_of_grid}")
+            else -> listOf("{start_of_verse${nextSelector()}}", nextLyrics(), "{end_of_verse}")
+        }
         else -> List(nextInt(1, 4)) { nextLyrics() }
     }
 
@@ -208,6 +238,8 @@ internal class GeneratedSongPropertyTest {
             if (nextBoolean()) append(' ')
         }
     }
+
+    private fun Random.nextSelector() = "-" + listOf("guitar", "ukulele")[nextInt(2)] + if (nextInt(3) == 0) "!" else ""
 
     private fun Random.nextWords() = List(nextInt(1, 4)) { WORDS[nextInt(WORDS.size)] }.joinToString(" ")
 
@@ -257,6 +289,7 @@ internal class GeneratedSongPropertyTest {
         }
 
     private companion object {
+        val PLAYERS = listOf(emptyList(), listOf("guitar"), listOf("ukulele"))
         val SEEDS = 1..4
         const val ITERATIONS = 100
         val NOTES = listOf("C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B")

@@ -58,6 +58,16 @@ class ChordProConditionalsTest {
     }
 
     @Test
+    fun `a German file is read in its notation once where a key and a comment are written for one instrument`() {
+        val text = "{key-guitar: H}\n{key-ukulele: B}\n{comment-guitar: End on [B]}\n[H]One [E]two [B]three\n{start_of_verse-ukulele}\n[H7]Four\n{end_of_verse}"
+        val guitar = ChordProParser.parse(ChordProConditionals.resolved(text, listOf("guitar")))
+        assertEquals("B", guitar.metadata.key)
+        assertEquals(setOf("B", "E", "Bb"), ChordProChords.namesIn(guitar).toSet())
+        assertEquals("{comment: End on [Bb]}", ChordProConditionals.resolved(text, listOf("guitar")).lines()[2])
+        assertEquals("Bb", ChordProParser.parse(ChordProConditionals.resolved(text, ukulele)).metadata.key)
+    }
+
+    @Test
     fun `a file with no German chord keeps its B whatever is left out`() {
         val text = "[B]One [E]two\n{start_of_tab-guitar}\ne|--2h3--|\nB|--4----|\n{end_of_tab}\n{start_of_verse-guitar}\n[Chorus]Oh [B]three\n{end_of_verse}"
         assertEquals("[B]One [E]two\n#\n#\n#\n#\n#\n#\n#", ChordProConditionals.resolved(text, ukulele))
