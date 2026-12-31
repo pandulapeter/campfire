@@ -45,7 +45,8 @@ class AndroidMidiPortsTest {
         val output = waitFor { outputs().firstOrNull { it.name == NAME } }
         assertEquals(MidiOpening.Failed(MidiFailure.Missing), ports.open(output.copy(name = "Not $NAME")))
         assertSoundArrives(steps)
-        val port = assertIs<MidiOpening.Opened>(ports.open(output)).port
+        // The sound's own port is let go a moment after it is sent, which only the sender waits for.
+        val port = waitFor { ports.open(output) as? MidiOpening.Opened }.port
         try {
             setDeviceEnabled(false)
             waitFor { true.takeIf { outputs().none { it.name == NAME } } }

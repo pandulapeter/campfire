@@ -48,10 +48,10 @@ internal class AndroidMidiPorts(
 
     override suspend fun requestAccess() = true
 
-    override suspend fun outputs(): MidiListing = MidiListing.Found(devices().flatMap { it.outputs() })
+    override suspend fun outputs(): MidiListing = MidiListing.Found(listed().map { (_, output) -> output })
 
     override suspend fun open(output: MidiOutput): MidiOpening {
-        val info = devices().firstOrNull { output in it.outputs() } ?: return MidiOpening.Failed(MidiFailure.Missing)
+        val (info, _) = listed().firstOrNull { (_, listed) -> listed == output } ?: return MidiOpening.Failed(MidiFailure.Missing)
         val opened = CompletableDeferred<MidiDevice?>()
         try {
             manager.openDevice(info, opened::complete, Handler(Looper.getMainLooper()))
@@ -76,6 +76,12 @@ internal class AndroidMidiPorts(
         !isSupported -> emptyList()
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> manager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM)
         else -> @Suppress("DEPRECATION") manager.devices.asList()
+    }
+
+    /** The outputs in the order their devices were connected in, which is what tells two of one name apart. */
+    private fun listed(): List<Pair<MidiDeviceInfo, MidiOutput>> {
+        val listed = devices().sortedBy { it.id }.flatMap { info -> info.outputs().map { info to it } }
+        return listed.map { (_, output) -> output.name }.numberedWhereAlike().zip(listed) { name, (info, output) -> info to output.copy(name = name) }
     }
 
     private fun MidiDeviceInfo.outputs(): List<MidiOutput> {

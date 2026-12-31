@@ -54,13 +54,13 @@ internal class WebMidiPorts : MidiPorts {
             }
         }
         return MidiListing.Found(
-            connectedOutputs().mapIndexed { index, output -> MidiOutput(name = output.name.orEmpty(), handle = index) },
+            connectedOutputs().mapIndexed { index, (name, _) -> MidiOutput(name = name, handle = index) },
         )
     }
 
     override suspend fun open(output: MidiOutput): MidiOpening {
         if (access == null) return MidiOpening.Failed(MidiFailure.NotAllowed)
-        val found = connectedOutputs().getOrNull(output.handle)?.takeIf { it.name.orEmpty() == output.name }
+        val (_, found) = connectedOutputs().getOrNull(output.handle)?.takeIf { (name, _) -> name == output.name }
             ?: return MidiOpening.Failed(MidiFailure.Missing)
         return webMidiFailureOf(openOutput(found).await())?.let(MidiOpening::Failed) ?: MidiOpening.Opened(Port(found))
     }
@@ -68,7 +68,11 @@ internal class WebMidiPorts : MidiPorts {
     /** The name of the browser's error, empty once there is an [access]. */
     private suspend fun request(): String = requestWebMidiAccess().await<WebMidiAnswer>().also { access = it.access }.error
 
-    private fun connectedOutputs() = access?.let(::connectedOutputsOf)?.toList().orEmpty()
+    /** Each with its name, numbered since Chrome on Android gives every port of a device the same. */
+    private fun connectedOutputs(): List<Pair<String, WebMidiOutput>> {
+        val outputs = access?.let(::connectedOutputsOf)?.toList().orEmpty()
+        return outputs.map { it.name.orEmpty() }.numberedWhereAlike().zip(outputs)
+    }
 
     private class Port(private val output: WebMidiOutput) : MidiPort {
 

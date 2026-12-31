@@ -16,6 +16,9 @@ import com.pandulapeter.campfire.midi.api.model.MidiListing
 import com.pandulapeter.campfire.midi.api.model.MidiMessage
 import com.pandulapeter.campfire.midi.api.model.MidiOpening
 import com.pandulapeter.campfire.midi.api.model.MidiOutput
+import com.pandulapeter.campfire.midi.api.model.MidiSending
+import com.pandulapeter.campfire.midi.api.model.MidiStep
+import com.pandulapeter.campfire.midi.api.model.MidiTarget
 import kotlinx.coroutines.test.runTest
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.test.AfterTest
@@ -102,6 +105,18 @@ class WebMidiPortsTest {
     }
 
     @Test
+    fun `each of two outputs of one name can be picked`() = runTest {
+        setWebMidi(isGranted = true, isAllowedWhenAsked = true)
+        addWebMidiOutput()
+        val midi = MidiImpl(WebMidiPorts())
+        assertEquals(MidiListing.Found(listOf(OUTPUT, MidiOutput(name = "Synth 2", handle = 1))), midi.outputs())
+        assertEquals(MidiSending.Sent, midi.send(sender = "synth", target = MidiTarget("Synth 2"), steps = listOf(MidiStep(MESSAGE))))
+        assertEquals("second C0 5", webMidiCalls())
+        assertEquals(MidiSending.Sent, midi.send(sender = "synth", target = MidiTarget("Synth"), steps = listOf(MidiStep(MESSAGE))))
+        assertEquals("second C0 5 open C0 5", webMidiCalls())
+    }
+
+    @Test
     fun `an output another program holds is in use`() = runTest {
         setWebMidi(isGranted = true, isAllowedWhenAsked = true)
         val ports = WebMidiPorts()
@@ -129,11 +144,12 @@ private fun installWebMidi(): Unit = js(
             send: function (bytes) { Array.from(bytes).forEach(function (byte) { fake.calls.push(byte.toString(16).toUpperCase()); }); },
             close: function () { fake.calls.push('close'); return Promise.resolve(fake.output); },
         };
+        fake.outputs = [fake.output];
         Object.defineProperty(navigator, 'requestMIDIAccess', { configurable: true, value: function () {
             fake.requests++;
             if (fake.requestError) return Promise.reject(new DOMException('', fake.requestError));
             if (!fake.isGranted && !fake.isAllowed) return Promise.reject(new DOMException('', 'NotAllowedError'));
-            return Promise.resolve({ outputs: new Map([[fake.output.id, fake.output]]) });
+            return Promise.resolve({ outputs: new Map(fake.outputs.map(function (output) { return [output.id, output]; })) });
         } });
         Object.defineProperty(navigator, 'permissions', { configurable: true, value: {
             query: function () { return Promise.resolve({ state: fake.isGranted ? 'granted' : 'prompt' }); },
@@ -167,6 +183,18 @@ private fun setWebMidiOutput(state: String, openingError: String): Unit = js(
 )
 
 private fun setWebMidiRequestError(error: String): Unit = js("{ window.__fakeMidi.requestError = error; }")
+
+/** Another output of the first one's name, which only notes that it was opened and closes in silence. */
+private fun addWebMidiOutput(): Unit = js(
+    """{
+        var fake = window.__fakeMidi;
+        fake.outputs.push(Object.assign({}, fake.output, {
+            id: 'a2',
+            open: function () { fake.calls.push('second'); return Promise.resolve(); },
+            close: function () { return Promise.resolve(); },
+        }));
+    }"""
+)
 
 private fun requestCount(): Int = js("window.__fakeMidi.requests")
 
