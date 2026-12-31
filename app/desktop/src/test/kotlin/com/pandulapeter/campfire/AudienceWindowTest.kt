@@ -81,7 +81,7 @@ class AudienceWindowTest {
                     onPreviewKeyEvent = { event ->
                         keysOfApp += event.key.nativeKeyCode
                         if (event.type == KeyEventType.KeyDown) pressesOfApp += event.key.nativeKeyCode
-                        true
+                        !isSheetOpen
                     },
                 ) {
                     LaunchedEffect(window) { appWindow = window }
@@ -231,10 +231,24 @@ class AudienceWindowTest {
     }
 
     @Test
+    fun `the focus stays with the app as the audience's window opens over another screen until it is picked again`() {
+        assumeTrue(!isMacOs && !isWindows, "Only X11 is asked to")
+        val screen = otherScreen()
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        controller.present(screen.toAudienceTarget())
+        waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
+        waitForMacAnimation()
+        Thread.sleep(1_000)
+        assertEquals(APP, onEventThread(::focusedTitle))
+        controller.present(screen.toAudienceTarget())
+        waitUntil("the audience's window has the focus") { focusedTitle() == audienceWindow()?.title }
+    }
+
+    @Test
     fun `a key does over the audience's window what it does over the app's wherever the two are`() {
+        waitUntil("the app has the focus") { focusedTitle() == APP }
         val screens = listOf(onEventThread { appWindow().graphicsConfiguration.device }, otherScreen())
         val random = Random(SEED)
-        waitUntil("the app has the focus") { focusedTitle() == APP }
         val steps = mutableListOf<String>()
         repeat(STEPS) {
             when (random.nextInt(5)) {
@@ -315,9 +329,11 @@ class AudienceWindowTest {
      * As a person brings the app's window back, by input of the system's own: Windows gives the foreground to a window a
      * program asks for only while that program is starting or has just been given input, which a posted event is not. Asked
      * for too, for an X server with no window manager to focus a window clicked. On top for as long as the click takes, which
-     * would otherwise go to a program in front of it: Windows opens the windows of a build in the background behind that.
+     * would otherwise go to a program in front of it: Windows opens the windows of a build in the background behind that. Without
+     * the click on macOS, which asks the user before a program may send one.
      */
     private fun clickAppWindow() {
+        if (isMacOs) return onEventThread { appWindow().raise() }
         val app = onEventThread { Frame.getFrames().first { it.isShowing && it.title == APP } }
         onEventThread { app.isAlwaysOnTop = true }
         val point = onEventThread { Point(app.x + app.width / 2, app.y + app.insets.top + 8) }
@@ -330,7 +346,7 @@ class AudienceWindowTest {
         onEventThread {
             app.isAlwaysOnTop = false
             app.toFront()
-            app.requestFocus()
+            app.requestFocusWithin()
         }
     }
 

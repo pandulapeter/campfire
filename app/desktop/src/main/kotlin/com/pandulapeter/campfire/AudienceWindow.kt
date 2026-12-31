@@ -90,12 +90,26 @@ private class AudienceWindowPlace {
     var target: AudienceTarget? = null
     var pickCount = 0
         private set
+    private var hasOpened = false
     val keys = AudienceKeys()
     var keyWindow: AudienceKeyWindow? = null
 
     fun pick(target: AudienceTarget) {
         this.target = target
         pickCount++
+        hasOpened = false
+    }
+
+    /**
+     * Readies [window], about to open over [screenId], or anywhere for null. One the user has picked another screen than the
+     * app's for leaves the focus where it is: they go on in the app. One that takes the place of another on the way in or out
+     * of a full screen was asked for over the audience's window itself, and has the focus as that had. Not asked of macOS, which
+     * gives it to either window whatever it is asked, nor of Windows, where it is not proven.
+     */
+    fun open(window: ComposeWindow, screenId: String?, appWindow: ComposeWindow?) {
+        window.background = Color.BLACK
+        window.isAutoRequestFocus = isMacOs || isWindows || hasOpened || screenId == null || appWindow == null || screenId == appWindow.screenId
+        hasOpened = true
     }
 }
 
@@ -132,7 +146,7 @@ private fun AudienceWindow(
         state = state,
         title = title,
         icon = icon,
-        init = { window -> window.background = Color.BLACK },
+        init = { window -> place.open(window, screenId = pickedScreenId, appWindow = appWindow) },
     ) {
         val isFilled = rememberIsFullscreen(window = window, windowState = state)
         fun onFilledScreen() {
@@ -196,7 +210,7 @@ private fun CoveredScreen(controller: AudienceController, screenId: String, titl
         icon = icon,
         decoration = WindowDecoration.Undecorated(resizerThickness = 0.dp),
         resizable = false,
-        init = { window -> window.background = Color.BLACK },
+        init = { window -> place.open(window, screenId = screenId, appWindow = appWindow) },
     ) {
         LaunchedEffect(window) {
             window.coverScreenToThePixel()

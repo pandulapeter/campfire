@@ -51,6 +51,8 @@ internal fun SwitchFullScreenWindowsEffect(window: ComposeWindow, appWindow: Com
 /** Brings the window in front of the others, out of the Dock or the taskbar too, where [Frame.toFront] alone leaves it. */
 internal fun ComposeWindow.raise() {
     if (extendedState and Frame.ICONIFIED != 0) extendedState = extendedState and Frame.ICONIFIED.inv()
+    // The audience's window may have opened without (AudienceWindow), which toFront goes by too.
+    isAutoRequestFocus = true
     toFront()
     requestFocusWithin()
 }
