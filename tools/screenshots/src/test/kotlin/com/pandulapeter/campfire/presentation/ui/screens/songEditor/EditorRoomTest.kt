@@ -11,25 +11,39 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.song_editor_chord_lines_above
+import com.pandulapeter.campfire.presentation.resources.song_editor_keep_chord_lines
+import com.pandulapeter.campfire.presentation.resources.song_editor_keep_cropped
+import com.pandulapeter.campfire.presentation.resources.song_editor_page_cropped
 import com.pandulapeter.campfire.presentation.resources.song_editor_hide_quick_buttons
 import com.pandulapeter.campfire.presentation.resources.song_editor_show_quick_buttons
+import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.KEYBOARD_HEIGHT
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.breaksAWord
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -38,7 +52,8 @@ import kotlin.test.assertTrue
  * as the editor opens and up while it is typed into, the text field shows at least [MIN_VISIBLE_LINES] of its own lines
  * between the controls above it and the window's bottom or the keyboard. Five lines is the least that still reads as a
  * place to write a song, a verse and the chords over it, rather than a strip under the controls. Above a sideways
- * phone's keyboard the control row gives way, its quick buttons chevron staying in the title row.
+ * phone's keyboard the control row gives way, its quick buttons chevron staying in the title row. An offer over the song
+ * waits where it would leave less than three lines.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorRoomTest {
@@ -93,6 +108,76 @@ internal class EditorRoomTest {
         waitUntil { onAllNodes(paneChoice or playButton).fetchSemanticsNodes().size == 2 }
     }
 
+    @Test
+    fun `an offer over the song leaves it three lines and keeps its X in reach at every text size in every language`() = APP_LANGUAGES.forEach { language ->
+        listOf(1f, 1.3f, 2f).forEach { textScale ->
+            runAppTest(window = TestWindow.PHONE, appearance = TestAppearance(language = language, textScale = textScale)) {
+                openNewSongWithOffers()
+                val case = "In $language at a text size of $textScale"
+                val field = hasSetTextAction()
+                assertRoomUnderOffers(field, textScale, case)
+                keyboardHeight = KEYBOARD_HEIGHT
+                assertRoomUnderOffers(field, textScale, "$case with the keyboard up")
+                resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
+                keyboardHeight = SIDEWAYS_KEYBOARD_HEIGHT
+                assertRoomUnderOffers(field, textScale, "$case on its side with the keyboard up")
+                keyboardHeight = 0.dp
+                assertRoomUnderOffers(field, textScale, "$case on its side")
+                resizeWindow(TestWindow.PHONE.width, TestWindow.PHONE.height)
+                waitForIdle()
+                tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
+                val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyDescendant(hasText(NEW_SONG_TITLE))
+                assertRoomUnderOffers(page, textScale, "$case on Visual")
+                // Whichever waited for room has it once the one over it is put away.
+                OFFERS.forEach { (words, dismissal) ->
+                    assertTrue(isShown(words), "$case, \"${string(words)}\" is not shown.")
+                    tap(hasContentDescription(string(dismissal)) and hasClickAction())
+                    waitUntil { !isShown(words) }
+                }
+            }
+        }
+    }
+
+    /** Opens a new song from a page the import cropped, with chords typed over a lyric of it, its caret back at its start. */
+    private fun AppTestScope.openNewSongWithOffers() {
+        runOnIdle { viewModel.pastedSongController.newSongFromText(NEW_SONG) }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        val field = onNode(hasSetTextAction())
+        field.performTextInputSelection(TextRange(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length))
+        field.performTextInput(CHORDS_ABOVE)
+        field.performTextInputSelection(TextRange.Zero)
+        waitForIdle()
+        // Any typing takes the offer of the whole page away, so it is made after it.
+        val draft = checkNotNull(viewModel.editorSession.editorDraft.value).text
+        runOnIdle {
+            viewModel.editorSession.wholePage.offer(
+                editorKey = viewModel.navigator.backStack.last().contentKey,
+                draft = draft,
+                wholePageDraft = "$draft\nThe rest of the page",
+                cutAfterLines = null,
+            )
+        }
+        waitUntil(timeoutMillis = 10_000) { isShown(OFFERS.keys.first()) }
+    }
+
+    private fun AppTestScope.isShown(words: StringResource) =
+        onAllNodes(hasText(string(words))).fetchSemanticsNodes().any { it.layoutInfo.isPlaced && it.boundsInRoot.height > 0f }
+
+    /** Checks what the offers shown leave of [pane] over the keyboard, and that each is whole. */
+    private fun AppTestScope.assertRoomUnderOffers(pane: SemanticsMatcher, textScale: Float, case: String) {
+        waitForIdle()
+        val shown = OFFERS.filterKeys { isShown(it) }
+        if (shown.isEmpty()) return
+        val bounds = onNode(pane).fetchSemanticsNode().boundsInRoot
+        val room = minOf(bounds.bottom, windowSize.height - keyboardHeight.value) - bounds.top
+        assertTrue(room >= MIN_LINES_UNDER_OFFERS * 24 * textScale, "$case, the offers leave the song $room dp.")
+        shown.forEach { (words, dismissal) ->
+            val dismiss = onNode(hasContentDescription(string(dismissal)) and hasClickAction()).fetchSemanticsNode()
+            assertTrue(dismiss.boundsInRoot.width >= 40f && dismiss.boundsInRoot.height >= 40f, "$case, the X is seen only at ${dismiss.boundsInRoot}.")
+            assertTrue(!textLayout(hasText(string(words))).breaksAWord, "$case, \"${string(words)}\" is broken in the middle of a word.")
+        }
+    }
+
     /** Checks that the field's part the window shows over the keyboard is at least [MIN_VISIBLE_LINES] of its lines tall. */
     private fun AppTestScope.assertRoomForText(case: String) {
         val field = onNode(hasSetTextAction()).fetchSemanticsNode()
@@ -105,6 +190,16 @@ internal class EditorRoomTest {
 }
 
 private const val MIN_VISIBLE_LINES = 5
+private const val MIN_LINES_UNDER_OFFERS = 3
+private const val NEW_SONG_TITLE = "Campfire offers test"
+private val NEW_SONG = "{title: $NEW_SONG_TITLE}\n\n" + (1..40).joinToString("\n") { "[G]Paper boat number $it" }
+private const val CHORDS_ABOVE = "\n\n[Am]        [E]\nDown by the river\n"
+
+/** What each offer says, by what puts it away, from the top one down. */
+private val OFFERS = mapOf(
+    Res.string.song_editor_page_cropped to Res.string.song_editor_keep_cropped,
+    Res.string.song_editor_chord_lines_above to Res.string.song_editor_keep_chord_lines,
+)
 private val SIDEWAYS_KEYBOARD_HEIGHT = 180.dp
 
 /** What Firefox for Android leaves of the page over its keyboard on the smallest phone on its side. */
