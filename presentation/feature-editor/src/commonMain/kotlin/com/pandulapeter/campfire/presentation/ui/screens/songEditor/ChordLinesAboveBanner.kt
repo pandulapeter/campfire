@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.presentation.ui.chordProField.replaceAll
 import com.pandulapeter.campfire.presentation.ui.chordProField.LONG_DOCUMENT_LENGTH
 import androidx.compose.foundation.layout.ColumnScope
@@ -41,6 +42,7 @@ internal fun ColumnScope.ChordLinesAboveBanner(
     text: State<String>,
     textFieldState: TextFieldState,
     contentPadding: PaddingValues,
+    songRoom: TextUnit,
     isCompact: Boolean,
     isUnderToolbar: Boolean,
 ) {
@@ -61,6 +63,7 @@ internal fun ColumnScope.ChordLinesAboveBanner(
             isDismissed = true
         },
         contentPadding = contentPadding,
+        songRoom = songRoom,
         isCompact = isCompact,
         isUnderToolbar = isUnderToolbar,
     )

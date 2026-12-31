@@ -21,8 +21,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextInputSelection
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -39,6 +37,8 @@ import com.pandulapeter.campfire.screenshots.KEYBOARD_HEIGHT
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.breaksAWord
+import com.pandulapeter.campfire.screenshots.editedText
+import com.pandulapeter.campfire.screenshots.openCroppedPage
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -53,7 +53,7 @@ import kotlin.test.assertTrue
  * between the controls above it and the window's bottom or the keyboard. Five lines is the least that still reads as a
  * place to write a song, a verse and the chords over it, rather than a strip under the controls. Above a sideways
  * phone's keyboard the control row gives way, its quick buttons chevron staying in the title row. An offer over the song
- * waits where it would leave less than three lines.
+ * waits where it would leave less than three lines to type into, or one to read, and is not lost by it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorRoomTest {
@@ -109,26 +109,24 @@ internal class EditorRoomTest {
     }
 
     @Test
-    fun `an offer over the song leaves it three lines and keeps its X in reach at every text size in every language`() = APP_LANGUAGES.forEach { language ->
+    fun `the offers over a cropped page show themselves and lines of the song at every text size in every language`() = APP_LANGUAGES.forEach { language ->
         listOf(1f, 1.3f, 2f).forEach { textScale ->
             runAppTest(window = TestWindow.PHONE, appearance = TestAppearance(language = language, textScale = textScale)) {
-                openNewSongWithOffers()
+                openCroppedPage(text = NEW_SONG, wholePage = "$NEW_SONG\nThe rest of the page", title = NEW_SONG_TITLE)
                 val case = "In $language at a text size of $textScale"
-                val field = hasSetTextAction()
-                assertRoomUnderOffers(field, textScale, case)
+                assertRoomUnderOffers(case)
                 keyboardHeight = KEYBOARD_HEIGHT
-                assertRoomUnderOffers(field, textScale, "$case with the keyboard up")
+                assertRoomUnderOffers("$case with the keyboard up", isSeen = textScale == 1f)
                 resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
                 keyboardHeight = SIDEWAYS_KEYBOARD_HEIGHT
-                assertRoomUnderOffers(field, textScale, "$case on its side with the keyboard up")
+                assertRoomUnderOffers("$case on its side with the keyboard up", isSeen = textScale == 1f)
                 keyboardHeight = 0.dp
-                assertRoomUnderOffers(field, textScale, "$case on its side")
-                resizeWindow(TestWindow.PHONE.width, TestWindow.PHONE.height)
-                waitForIdle()
+                assertRoomUnderOffers("$case on its side")
                 tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
-                val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyDescendant(hasText(NEW_SONG_TITLE))
-                assertRoomUnderOffers(page, textScale, "$case on Visual")
-                // Whichever waited for room has it once the one over it is put away.
+                assertRoomUnderOffers("$case on its side on Visual", isVisual = true)
+                resizeWindow(TestWindow.PHONE.width, TestWindow.PHONE.height)
+                assertRoomUnderOffers("$case on Visual", isVisual = true)
+                // The second has the room it may have waited for once the first is put away.
                 OFFERS.forEach { (words, dismissal) ->
                     assertTrue(isShown(words), "$case, \"${string(words)}\" is not shown.")
                     tap(hasContentDescription(string(dismissal)) and hasClickAction())
@@ -138,39 +136,43 @@ internal class EditorRoomTest {
         }
     }
 
-    /** Opens a new song from a page the import cropped, with chords typed over a lyric of it, its caret back at its start. */
-    private fun AppTestScope.openNewSongWithOffers() {
-        runOnIdle { viewModel.pastedSongController.newSongFromText(NEW_SONG) }
-        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        val field = onNode(hasSetTextAction())
-        field.performTextInputSelection(TextRange(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length))
-        field.performTextInput(CHORDS_ABOVE)
-        field.performTextInputSelection(TextRange.Zero)
-        waitForIdle()
-        // Any typing takes the offer of the whole page away, so it is made after it.
-        val draft = checkNotNull(viewModel.editorSession.editorDraft.value).text
-        runOnIdle {
-            viewModel.editorSession.wholePage.offer(
-                editorKey = viewModel.navigator.backStack.last().contentKey,
-                draft = draft,
-                wholePageDraft = "$draft\nThe rest of the page",
-                cutAfterLines = null,
-            )
+    @Test
+    fun `a page cropped says so above a larger phone’s keyboard on its side`() = runAppTest(window = TestWindow(width = 844.dp, height = 390.dp)) {
+        openCroppedPage(text = NEW_SONG, wholePage = "$NEW_SONG\nThe rest of the page", title = NEW_SONG_TITLE)
+        keyboardHeight = 200.dp
+        assertRoomUnderOffers("On a larger phone's side")
+    }
+
+    @Test
+    fun `an offer with no room while the title is typed is there after it`() = listOf(TestWindow.PHONE to KEYBOARD_HEIGHT, TestWindow.PHONE_ON_ITS_SIDE to SIDEWAYS_KEYBOARD_HEIGHT).forEach { (window, keyboard) ->
+        runAppTest(window = window, appearance = TestAppearance(textScale = 2f)) {
+            openCroppedPage(text = NEW_SONG, wholePage = "$NEW_SONG\nThe rest of the page", title = NEW_SONG_TITLE)
+            val cropped = OFFERS.keys.first()
+            keyboardHeight = keyboard
+            waitUntil { !isShown(cropped) }
+            onNode(hasSetTextAction()).performTextInput("My own title")
+            waitForIdle()
+            assertTrue("{title: My own title}" in editedText(), editedText())
+            keyboardHeight = 0.dp
+            waitUntil { isShown(cropped) }
         }
-        waitUntil(timeoutMillis = 10_000) { isShown(OFFERS.keys.first()) }
     }
 
     private fun AppTestScope.isShown(words: StringResource) =
         onAllNodes(hasText(string(words))).fetchSemanticsNodes().any { it.layoutInfo.isPlaced && it.boundsInRoot.height > 0f }
 
-    /** Checks what the offers shown leave of [pane] over the keyboard, and that each is whole. */
-    private fun AppTestScope.assertRoomUnderOffers(pane: SemanticsMatcher, textScale: Float, case: String) {
+    /** Checks what the offers shown leave of the pane over the keyboard, that each is whole, and that the first is there where it [isSeen]. */
+    private fun AppTestScope.assertRoomUnderOffers(case: String, isSeen: Boolean = true, isVisual: Boolean = false) {
         waitForIdle()
         val shown = OFFERS.filterKeys { isShown(it) }
-        if (shown.isEmpty()) return
+        assertTrue(!isSeen || OFFERS.keys.first() in shown, "$case, nothing says that the page was cropped.")
+        val pane = if (isVisual) SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyDescendant(hasText(NEW_SONG_TITLE)) else hasSetTextAction()
         val bounds = onNode(pane).fetchSemanticsNode().boundsInRoot
         val room = minOf(bounds.bottom, windowSize.height - keyboardHeight.value) - bounds.top
-        assertTrue(room >= MIN_LINES_UNDER_OFFERS * 24 * textScale, "$case, the offers leave the song $room dp.")
+        val lineHeight = if (isVisual) 24 * onNode(pane).fetchSemanticsNode().layoutInfo.density.fontScale else textLayout(pane).run { getLineBottom(0) - getLineTop(0) }
+        val lines = if (keyboardHeight > 0.dp) MIN_LINES_TYPED_UNDER_OFFERS else MIN_LINES_UNDER_OFFERS
+        // The values pinned over the Visual pane's page take most of a single line's room.
+        assertTrue(shown.isEmpty() || room >= lines * lineHeight || isVisual && room > 0f, "$case, the offers leave the song $room dp, its lines $lineHeight apart.")
         shown.forEach { (words, dismissal) ->
             val dismiss = onNode(hasContentDescription(string(dismissal)) and hasClickAction()).fetchSemanticsNode()
             assertTrue(dismiss.boundsInRoot.width >= 40f && dismiss.boundsInRoot.height >= 40f, "$case, the X is seen only at ${dismiss.boundsInRoot}.")
@@ -190,10 +192,10 @@ internal class EditorRoomTest {
 }
 
 private const val MIN_VISIBLE_LINES = 5
-private const val MIN_LINES_UNDER_OFFERS = 3
+private const val MIN_LINES_UNDER_OFFERS = 1
+private const val MIN_LINES_TYPED_UNDER_OFFERS = 3
 private const val NEW_SONG_TITLE = "Campfire offers test"
-private val NEW_SONG = "{title: $NEW_SONG_TITLE}\n\n" + (1..40).joinToString("\n") { "[G]Paper boat number $it" }
-private const val CHORDS_ABOVE = "\n\n[Am]        [E]\nDown by the river\n"
+private val NEW_SONG = (1..40).joinToString("\n") { "[G]Paper boat number $it" } + "\n\n[Am]        [E]\nDown by the river"
 
 /** What each offer says, by what puts it away, from the top one down. */
 private val OFFERS = mapOf(

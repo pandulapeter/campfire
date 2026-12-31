@@ -1396,6 +1396,7 @@
         <item quantity="other">Nach %1$d Zeilen abgeschnitten</item>
     </plurals>
     <string name="song_editor_use_whole_page">Ganze Seite verwenden</string>
+    <string name="song_editor_use_whole_page_confirmation">Die ganze Seite ersetzt den Song im Editor mit allem, was du daran geändert hast. Rückgängig bringt ihn zurück.</string>
     <string name="song_editor_keep_cropped">Nur den Song behalten</string>
     <string name="song_editor_chord_lines_above">Akkorde über dem Text</string>
     <string name="song_editor_move_chords_into_lyrics">In den Text setzen</string>

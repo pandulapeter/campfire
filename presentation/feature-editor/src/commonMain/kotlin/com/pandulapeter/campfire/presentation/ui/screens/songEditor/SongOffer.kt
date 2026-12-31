@@ -30,11 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.times
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionContent
+import com.pandulapeter.campfire.presentation.ui.chordProField.COMPACT_TYPING_LINE_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.only
 import kotlinx.coroutines.flow.filterNotNull
@@ -51,7 +54,7 @@ import kotlin.math.roundToInt
  * toolbar, whose own bottom padding already matches the gap below the card, [isUnderToolbar] takes the gap above it, so the
  * card sits as far from the buttons as from the pane under it.
  *
- * It waits, unseen, while it would leave the song under it less than [SONG_ROOM] ([leavingRoomForSong]).
+ * It waits, unseen, while it would leave the song under it less than [songRoom] ([leavingRoomForSong]).
  */
 @Composable
 internal fun ColumnScope.SongOffer(
@@ -62,6 +65,7 @@ internal fun ColumnScope.SongOffer(
     dismissal: String,
     onDismiss: () -> Unit,
     contentPadding: PaddingValues,
+    songRoom: TextUnit,
     isCompact: Boolean,
     isUnderToolbar: Boolean,
 ) {
@@ -70,7 +74,7 @@ internal fun ColumnScope.SongOffer(
     AnimatedVisibility(visible = isOffered) {
         Surface(
             modifier = Modifier
-                .leavingRoomForSong(contentPadding)
+                .leavingRoomForSong(songRoom, contentPadding)
                 .fillMaxWidth()
                 .padding(contentPadding.only(start = true, end = true))
                 .padding(start = 16.dp, end = 16.dp, top = topGap, bottom = gap),
@@ -95,11 +99,11 @@ internal fun ColumnScope.SongOffer(
 
 /**
  * Folds the card away while the height its column has left for it and the song, over the bottom inset of [contentPadding]
- * (the keyboard, under which the panes run on), would leave the song less than [SONG_ROOM]. The card is measured as tall as
+ * (the keyboard, under which the panes run on), would leave the song less than [songRoom]. The card is measured as tall as
  * it is all the while, so that it comes back as soon as there is room for it.
  */
 @Composable
-private fun Modifier.leavingRoomForSong(contentPadding: PaddingValues): Modifier {
+private fun Modifier.leavingRoomForSong(songRoom: TextUnit, contentPadding: PaddingValues): Modifier {
     var hasRoom by remember { mutableStateOf<Boolean?>(null) }
     val shown = remember { Animatable(1f) }
     LaunchedEffect(shown) {
@@ -112,7 +116,7 @@ private fun Modifier.leavingRoomForSong(contentPadding: PaddingValues): Modifier
     }
     return clipToBounds().layout { measurable, constraints ->
         val card = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        hasRoom = constraints.maxHeight - contentPadding.calculateBottomPadding().roundToPx() - card.height >= SONG_ROOM.roundToPx()
+        hasRoom = constraints.maxHeight - contentPadding.calculateBottomPadding().roundToPx() - card.height >= songRoom.roundToPx()
         layout(card.width, (card.height * shown.value).roundToInt()) {
             if (shown.value > 0f) card.place(0, 0)
         }
@@ -120,7 +124,10 @@ private fun Modifier.leavingRoomForSong(contentPadding: PaddingValues): Modifier
 }
 
 /**
- * The least an offer leaves of the song it is about: four lines of the Text pane, or the values pinned over the Visual one
- * with a line and its chords under them.
+ * The least an offer leaves of the song it is about. Over a keyboard ([isTyping]) that is four lines of the Text pane
+ * ([isFieldShown]) as it is typed into ([isCompact]), or the values pinned over the Visual one with a line and its chords
+ * under them. With the keyboard down one line does, the song being scrolled rather than typed into, since there is no other
+ * time the offer could wait for.
  */
-private val SONG_ROOM = 96.sp
+internal fun roomUnderOffers(isTyping: Boolean, isFieldShown: Boolean, isCompact: Boolean) =
+    (if (isTyping) 4 else 1) * if (isFieldShown && isCompact) COMPACT_TYPING_LINE_HEIGHT else 24.sp

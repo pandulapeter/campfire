@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.TextUnit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -27,13 +28,14 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.WholePageOffer
 /**
  * **Use the whole page**, under the editor's bar while [offer] stands: a new song from a page whose clutter the import
  * cropped, saying so where the page model read only part of it (`WholePageOffer.cutAfterLines`). It is there from the
- * editor's first frame, since the offer is made before the editor opens, and slides away once used, dismissed, or the
- * text is edited.
+ * editor's first frame, since the offer is made as the editor opens, and slides away once used or dismissed.
  */
 @Composable
 internal fun ColumnScope.WholePageBanner(
     offer: WholePageOffer,
+    onUse: () -> Unit,
     contentPadding: PaddingValues,
+    songRoom: TextUnit,
     isCompact: Boolean,
     isUnderToolbar: Boolean,
 ) {
@@ -43,10 +45,11 @@ internal fun ColumnScope.WholePageBanner(
         isOffered = wholePageDraft != null,
         text = cutAfterLines?.let { pluralTextResource(Res.plurals.song_editor_page_cut, it, it.grouped()) } ?: stringResource(Res.string.song_editor_page_cropped),
         action = stringResource(Res.string.song_editor_use_whole_page),
-        onAction = offer::use,
+        onAction = onUse,
         dismissal = stringResource(Res.string.song_editor_keep_cropped),
         onDismiss = offer::dismiss,
         contentPadding = contentPadding,
+        songRoom = songRoom,
         isCompact = isCompact,
         isUnderToolbar = isUnderToolbar,
     )

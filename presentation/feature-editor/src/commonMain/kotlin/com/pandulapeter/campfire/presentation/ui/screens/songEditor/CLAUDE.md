@@ -63,7 +63,7 @@ key leaves numbers nothing to count from.
 - **Chords above the lyrics** are offered by a card, **asked, never done** (not after a paste either): an indented row of
   chords may be an instrumental bar. Prettify moves them too, so a closed card is never the only way. The card does not
   look past 50,000 characters.
-- **An offer over the song waits, unseen, while it would leave the song under four lines** (`SongOffer`), the keyboard's
+- **An offer over the song waits, unseen, while it would leave too little of the song** (`roomUnderOffers`), the keyboard's
   room counted, and is back once there is room; its X never gives way to its words.
 
 ## The field and panes
@@ -141,4 +141,6 @@ key leaves numbers nothing to count from.
   disk at once (it is then the only copy of an iOS share).
 - Always unsaved, so Close asks; Discard leaves nothing behind. **Save needs a title** (a kept placeholder is one);
   Revert is off.
-- **Use the whole page**: any change of the text takes the card away for good. Nothing of it is kept past the process.
+- **Use the whole page** stands through typing and saving, as its card may have had no room until then; over a changed
+  text it asks first and replaces all of it: never a merge of the two, which has to guess (one of them transposed, chords
+  moved). Nothing of it is kept past the process.

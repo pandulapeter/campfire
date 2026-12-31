@@ -14,18 +14,31 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.presentation.ui.state.editor.WholePageOffer
 
-/** The cards under the editor's bar offering to rewrite the text: [WholePageBanner] and [ChordLinesAboveBanner]. */
+/**
+ * The cards under the editor's bar offering to rewrite the text: [WholePageBanner] and [ChordLinesAboveBanner].
+ * [onWholePageAskedAbout] asks before the whole page takes the place of a text changed since it opened.
+ */
 @Composable
 internal fun ColumnScope.EditorBanners(
     wholePage: WholePageOffer,
+    onWholePageAskedAbout: () -> Unit,
     text: State<String>,
     textFieldState: TextFieldState,
     contentPadding: PaddingValues,
+    songRoom: TextUnit,
     isCompact: Boolean,
     isUnderToolbar: Boolean,
 ) {
-    WholePageBanner(wholePage, contentPadding, isCompact = isCompact, isUnderToolbar = isUnderToolbar)
-    ChordLinesAboveBanner(text, textFieldState, contentPadding, isCompact = isCompact, isUnderToolbar = isUnderToolbar)
+    WholePageBanner(
+        offer = wholePage,
+        onUse = { if (wholePage.isAsRead(textFieldState.text.toString())) wholePage.use() else onWholePageAskedAbout() },
+        contentPadding = contentPadding,
+        songRoom = songRoom,
+        isCompact = isCompact,
+        isUnderToolbar = isUnderToolbar,
+    )
+    ChordLinesAboveBanner(text, textFieldState, contentPadding, songRoom, isCompact = isCompact, isUnderToolbar = isUnderToolbar)
 }

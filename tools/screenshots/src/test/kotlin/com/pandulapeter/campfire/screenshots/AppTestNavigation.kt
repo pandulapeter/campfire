@@ -21,6 +21,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
@@ -30,9 +31,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
+import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
@@ -41,17 +43,20 @@ import com.pandulapeter.campfire.presentation.resources.scales
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.setlists_edit_details
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_playing
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_duration
 import com.pandulapeter.campfire.presentation.resources.song_details_metadata_edit
+import com.pandulapeter.campfire.presentation.resources.song_editor_page_cropped
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.resources.tuner
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 
 /**
@@ -253,3 +258,20 @@ internal val KEYBOARD_HEIGHT = 310.dp
 private const val MAX_ONBOARDING_PAGES = 10
 
 private const val DOUBLE_TAP_MILLIS = 600L
+
+/** Opens the editor on [text] as a pasted page the import cropped to it does, its title selected, offering [wholePage]. */
+internal fun AppTestScope.openCroppedPage(text: String, wholePage: String, title: String) {
+    val song = ImportPlan.SongEntry(
+        fileName = "cropped.cho",
+        text = text,
+        status = ImportPlan.Status.NEW,
+        sourceFileName = "Pasted.txt",
+        wholePageText = wholePage,
+        pageTitle = title,
+    )
+    runOnIdle { viewModel.viewModelScope.launch { viewModel.editorSession.openNewSongEditor(song, suggestion = null) } }
+    waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(string(Res.string.song_editor_page_cropped))).fetchSemanticsNodes().isNotEmpty() }
+}
+
+/** What the editor's text field holds. */
+internal fun AppTestScope.editedText() = onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsProperties.EditableText].text

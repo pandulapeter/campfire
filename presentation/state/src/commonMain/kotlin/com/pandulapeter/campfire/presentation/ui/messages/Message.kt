@@ -90,6 +90,9 @@ sealed interface Message {
     /** The editor's Save wrote the song: its button only fades, which says too little. */
     data object SongSaved : Message
 
+    /** The page a song just saved for the first time was pasted from was cropped, [cutAfterLines] where the page model read no further (`WholePageOffer`). */
+    data class PageCropped(val cutAfterLines: Int?) : Message
+
     /** The file of the song in the editor is no longer there; the editor's text is, and saving writes it back. */
     data object EditedSongFileGone : Message
 

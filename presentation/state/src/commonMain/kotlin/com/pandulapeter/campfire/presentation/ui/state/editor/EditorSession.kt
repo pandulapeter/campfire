@@ -109,7 +109,7 @@ class EditorSession(
     /** What is asked of the open editor, the pictures and files [images] keeps for it included. */
     val requests = images.requests
 
-    val wholePage = WholePageOffer(scope = scope, editorDraft = editorDraft, emitEdit = { requests.ask(it) })
+    val wholePage = WholePageOffer(scope = scope, emitEdit = { requests.ask(it) })
 
     /** The line song details shows the song at once the editor that saved it is left, see [EditorReturn]. */
     val editorReturn = EditorReturn()
@@ -158,8 +158,7 @@ class EditorSession(
      * artist, or placeholders, for what it does not declare, the title selected to be typed over. It replaces an editor on top
      * (nothing unsaved: the import queue waits that out) or the import screen it was read under. The draft goes to disk at once, as
      * the only copy of a share the iOS share extension's inbox lets go of. False, opening nothing, where every picture was refused. A
-     * page's text the import cropped offers its whole page ([WholePageOffer]), which keeps its header lines and so is suggested only
-     * the subject's title; the crop's song takes the title and artist those lines name first ([ImportPlan.SongEntry.pageTitle]).
+     * cropped page offers its whole one ([WholePageOffer]), which keeps the header lines the crop's song is named by ([ImportPlan.SongEntry.pageTitle]).
      */
     suspend fun openNewSongEditor(song: ImportPlan.SongEntry, suggestion: PageTitle?): Boolean {
         val isPictureSong = song.isPictureSong
@@ -176,12 +175,12 @@ class EditorSession(
         val editor = CampfireDestination.SongEditor.newSong()
         letGoOfCovered()
         _editorDraft.value = SongContent(fileName = NEW_SONG_FILE_NAME, text = draft)
-        wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = wholePageFileDraft?.let(::editorTextOf), cutAfterLines = song.cutAfterLines)
         updateBackStack {
             removeAll { it is CampfireDestination.SongEditor }
             if (lastOrNull() == CampfireDestination.ImportReport) removeAt(lastIndex)
             add(editor)
         }
+        wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = wholePageFileDraft?.let(::editorTextOf), cutAfterLines = song.cutAfterLines)
         fields.retain(editor.contentKey, TextFieldState(initialText = draft, initialSelection = placeholderTitleSelection(draft, pageSuggestion?.title?.ifBlank { null } ?: placeholderTitle)))
         draftStore.store()
         return true
@@ -435,6 +434,7 @@ class EditorSession(
             // What was typed meanwhile is the file's from here on: a copy still of a new song would be saved as a second one.
             scope.launch { draftStore.store() }
             editorReturn.onSaved(fileName)
+            wholePage.messageAtSave()?.let(messageSink::sendMessage)
             true
         }
     }
@@ -486,6 +486,7 @@ class EditorSession(
         val editorKeys = openEditors.mapTo(mutableSetOf()) { it.contentKey }
         val hasEditor = editorKeys.isNotEmpty()
         requests.onEditorsChanged(editorKeys)
+        wholePage.onEditorsChanged(editorKeys)
         songWriter.onEditorsChanged(editorKeys)
         reopening.onEditorsChanged(editorKeys)
         images.onEditorsChanged(hasEditor = hasEditor, wasEditorOnTop = previousTop is CampfireDestination.SongEditor) { hasUnsavedEditorText() || reopening.setAside.value != null }

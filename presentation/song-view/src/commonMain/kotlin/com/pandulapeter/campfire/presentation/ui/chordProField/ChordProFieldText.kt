@@ -111,6 +111,9 @@ internal fun ChordProFieldText(
     }
 }
 
+/** The height of a line typed into in a short window, see [fieldTextStyle]. */
+val COMPACT_TYPING_LINE_HEIGHT = 18.sp
+
 /** What the user puts into the field: a typed bracket paired, a pasted chord sheet formatted. */
 private val FieldInput = BracketPairing.then(PastedTextFormatting)
 
@@ -127,7 +130,7 @@ private val FieldInput = BracketPairing.then(PastedTextFormatting)
 private fun fieldTextStyle(isCompactTyping: Boolean, isRightToLeft: Boolean): TextStyle {
     val bodyLarge = MaterialTheme.typography.bodyLarge
     return bodyLarge.copy(
-        lineHeight = if (isCompactTyping) 18.sp else bodyLarge.lineHeight,
+        lineHeight = if (isCompactTyping) COMPACT_TYPING_LINE_HEIGHT else bodyLarge.lineHeight,
         fontFamily = LocalMonospaceFontFamily.current,
         color = MaterialTheme.colorScheme.onSurface,
         textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,

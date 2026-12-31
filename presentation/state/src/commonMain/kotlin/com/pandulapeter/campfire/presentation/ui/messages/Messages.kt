@@ -21,6 +21,8 @@ import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_editor_page_cut
+import com.pandulapeter.campfire.presentation.resources.song_editor_page_cropped
 import com.pandulapeter.campfire.presentation.resources.audience_screen_gone
 import com.pandulapeter.campfire.presentation.resources.audience_window_blocked
 import com.pandulapeter.campfire.presentation.resources.both_versions_kept
@@ -260,6 +262,7 @@ private fun messageText(current: Message?): String? =
         Message.AudienceScreenGone -> stringResource(Res.string.audience_screen_gone)
         Message.AudienceWindowBlocked -> stringResource(Res.string.audience_window_blocked)
         Message.SongExported, Message.SongSaved -> stringResource(Res.string.export_song_saved)
+        is Message.PageCropped -> current.cutAfterLines?.let { pluralTextResource(Res.plurals.song_editor_page_cut, it, it.grouped()) } ?: stringResource(Res.string.song_editor_page_cropped)
         Message.SongsExported -> stringResource(Res.string.export_songs_saved)
         Message.SetlistExported -> stringResource(Res.string.export_setlist_saved)
         Message.LibraryExported -> stringResource(Res.string.export_library_saved)
@@ -294,14 +297,7 @@ private fun messageText(current: Message?): String? =
         Message.MoveToSongFileUndoGone -> stringResource(Res.string.song_details_move_undo_gone)
         Message.SongFileNotWritten -> stringResource(Res.string.song_details_song_file_not_written)
         Message.StorageFull -> stringResource(Res.string.error_storage_full)
-        is Message.ImageNotAdded -> stringResource(
-            when (current.reason) {
-                ImageRefusal.TOO_LARGE -> Res.string.song_image_refused_too_large
-                ImageRefusal.TOO_MANY_PIXELS -> Res.string.song_image_refused_too_many_pixels
-                ImageRefusal.UNSUPPORTED_FORMAT -> Res.string.song_image_refused_format
-                ImageRefusal.NOT_AN_IMAGE -> Res.string.song_image_refused_not_image
-            }
-        )
+        is Message.ImageNotAdded -> stringResource(imageRefusalText(current.reason))
         Message.ImageCouldNotBeRead -> pluralTextResource(Res.plurals.import_files_not_read, 1, 1.grouped())
         Message.ImageTooLargeToRead -> stringResource(Res.string.song_image_refused_too_large_to_read)
         is Message.AttachmentNotAdded -> stringResource(
@@ -370,6 +366,13 @@ private fun stopSharingFailureText(reason: SharingFailure, provider: SyncProvide
     SharingFailure.SCOPE_MISSING -> providerString(provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
     SharingFailure.AUTHORIZATION -> providerString(provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
     else -> if (isEverything) Res.string.share_stop_all_failed else Res.string.share_stop_failed
+}
+
+private fun imageRefusalText(reason: ImageRefusal) = when (reason) {
+    ImageRefusal.TOO_LARGE -> Res.string.song_image_refused_too_large
+    ImageRefusal.TOO_MANY_PIXELS -> Res.string.song_image_refused_too_many_pixels
+    ImageRefusal.UNSUPPORTED_FORMAT -> Res.string.song_image_refused_format
+    ImageRefusal.NOT_AN_IMAGE -> Res.string.song_image_refused_not_image
 }
 
 /** What a change of a share's drawings that failed says: why, where Share has words for it. */

@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_editor_revert
 import com.pandulapeter.campfire.presentation.resources.song_editor_revert_confirmation
+import com.pandulapeter.campfire.presentation.resources.song_editor_use_whole_page
+import com.pandulapeter.campfire.presentation.resources.song_editor_use_whole_page_confirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.PictureLinkSheet
@@ -31,6 +33,18 @@ internal fun EditorDialog(
             confirmLabel = stringResource(Res.string.song_editor_revert),
             onDismiss = viewModel.dialogHost::dismissDialog,
             onConfirm = viewModel.editorSession::revertEditorChanges,
+        )
+
+        DialogType.UseWholePage -> ConfirmationDialog(
+            title = stringResource(Res.string.song_editor_use_whole_page),
+            text = stringResource(Res.string.song_editor_use_whole_page_confirmation),
+            confirmLabel = stringResource(Res.string.song_editor_use_whole_page),
+            onDismiss = viewModel.dialogHost::dismissDialog,
+            onConfirm = {
+                viewModel.dialogHost.dismissDialog()
+                viewModel.editorSession.wholePage.use()
+            },
+            isDestructive = false,
         )
 
         is DialogType.PictureLink -> PictureLinkSheet(

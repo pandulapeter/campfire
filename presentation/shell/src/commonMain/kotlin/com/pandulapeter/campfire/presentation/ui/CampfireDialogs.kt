@@ -309,7 +309,7 @@ private fun CampfireDialog(
             onDismiss = dismissSheet,
         )
 
-        DialogType.RevertChanges, is DialogType.PictureLink -> EditorDialog(viewModel = viewModel, dialog = dialog)
+        DialogType.RevertChanges, DialogType.UseWholePage, is DialogType.PictureLink -> EditorDialog(viewModel = viewModel, dialog = dialog)
 
         is DialogType.ConfirmImportReplace -> ConfirmationDialog(
             title = pluralTextResource(Res.plurals.import_replace_title, dialog.count, dialog.count.grouped()),

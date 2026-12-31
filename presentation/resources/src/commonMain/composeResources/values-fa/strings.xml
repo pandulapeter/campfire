@@ -1406,6 +1406,7 @@
         <item quantity="other">پس از %1$d خط بریده شد</item>
     </plurals>
     <string name="song_editor_use_whole_page">استفاده از کل صفحه</string>
+    <string name="song_editor_use_whole_page_confirmation">کل صفحه جای آهنگ درون ویرایشگر را می‌گیرد، همراه با هر چه در آن تغییر داده‌اید. واگرد آن را برمی‌گرداند.</string>
     <string name="song_editor_keep_cropped">فقط آهنگ بماند</string>
     <string name="song_editor_chord_lines_above">آکوردها بالای متن</string>
     <string name="song_editor_move_chords_into_lyrics">انتقال به درون متن</string>

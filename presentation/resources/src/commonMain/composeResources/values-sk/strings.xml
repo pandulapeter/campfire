@@ -1455,6 +1455,7 @@
         <item quantity="other">Orezané po %1$d riadkoch</item>
     </plurals>
     <string name="song_editor_use_whole_page">Použiť celú stránku</string>
+    <string name="song_editor_use_whole_page_confirmation">Celá stránka nahradí pieseň v editore aj so všetkým, čo je v nej zmenené. Vrátiť späť ju obnoví.</string>
     <string name="song_editor_keep_cropped">Ponechať len pieseň</string>
     <string name="song_editor_chord_lines_above">Akordy nad textom</string>
     <string name="song_editor_move_chords_into_lyrics">Vložiť do textu</string>

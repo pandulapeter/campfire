@@ -377,6 +377,9 @@ sealed interface DialogType {
     /** Asked before the editor throws away everything typed since the last save, see `EditorSession.revertEditorChanges`. */
     data object RevertChanges : DialogType
 
+    /** Asked before the whole page takes the place of a cropped one edited since, see `WholePageOffer`. */
+    data object UseWholePage : DialogType
+
     /**
      * The editor's Image menu's From a link: the address of a picture to download and write into the editor of
      * [editorKey] at [place], as a picked one is (`EditorImages.downloadImage`).

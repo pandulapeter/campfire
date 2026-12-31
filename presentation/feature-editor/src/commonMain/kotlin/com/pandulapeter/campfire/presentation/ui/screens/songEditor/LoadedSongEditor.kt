@@ -246,7 +246,7 @@ internal fun LoadedSongEditor(
                 }
             },
         )
-        EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
+        EditorBanners(editorSession.wholePage, { dialogHost.showDialog(DialogType.UseWholePage) }, text, textFieldState, contentPadding, roomUnderOffers(isKeyboardVisible, panes.isFieldShown, isTypingInShortWindow), isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             EditorTextPane(
                 modifier = paneModifier,

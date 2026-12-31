@@ -1406,6 +1406,7 @@
         <item quantity="other">Cut after %1$d lines</item>
     </plurals>
     <string name="song_editor_use_whole_page">Use the whole page</string>
+    <string name="song_editor_use_whole_page_confirmation">The whole page takes the place of the song in the editor, with everything you have changed in it. Undo brings it back.</string>
     <string name="song_editor_keep_cropped">Keep only the song</string>
     <string name="song_editor_chord_lines_above">Chords above the lyrics</string>
     <string name="song_editor_move_chords_into_lyrics">Move into lyrics</string>

@@ -1396,6 +1396,7 @@
         <item quantity="other">Tagliato dopo %1$d righe</item>
     </plurals>
     <string name="song_editor_use_whole_page">Usa l\'intera pagina</string>
+    <string name="song_editor_use_whole_page_confirmation">L\'intera pagina sostituirà la canzone nell\'editor, con tutto ciò che hai modificato. Annulla la ripristina.</string>
     <string name="song_editor_keep_cropped">Mantieni solo la canzone</string>
     <string name="song_editor_chord_lines_above">Accordi sopra il testo</string>
     <string name="song_editor_move_chords_into_lyrics">Sposta nel testo</string>

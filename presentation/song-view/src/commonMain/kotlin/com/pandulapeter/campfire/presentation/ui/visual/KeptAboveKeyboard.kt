@@ -180,9 +180,6 @@ private class PlacedField(
         return bounds.translate(field.localBoundingBoxOf(child, clipBounds = false).topLeft)
     }
 
-    /** Whether [bounds] in the field reach from its top to its bottom. */
-    fun isWhole(bounds: Rect?) = bounds == null || bounds.height >= (coordinates?.size?.height ?: 0)
-
     /** The field's height in pixels with what stands under it down to [below] in the window. */
     fun heightWithActions(): Float {
         val field = coordinates?.takeIf { it.isAttached } ?: return 0f
@@ -211,8 +208,9 @@ private class CaretAboveKeyboardNode(var placed: PlacedField) : Modifier.Node(),
 
     override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
         val bounds = { boundsProvider()?.let { placed.boundsOf(childCoordinates, it) } }
-        // The whole field is asked for as it takes the focus, which says nothing of the caret.
-        if (!placed.isWhole(bounds())) placed.caret = bounds
+        // All of what is typed into is asked for as it takes the focus, which says nothing of the caret.
+        val asked = boundsProvider()
+        if (asked != null && asked.height < childCoordinates.size.height) placed.caret = bounds
         bringIntoView { bounds()?.let(placed::withRoomUnder) }
     }
 }

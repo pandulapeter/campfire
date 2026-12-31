@@ -1396,6 +1396,7 @@
         <item quantity="other">Cortado tras %1$d líneas</item>
     </plurals>
     <string name="song_editor_use_whole_page">Usar la página completa</string>
+    <string name="song_editor_use_whole_page_confirmation">La página completa sustituirá a la canción en el editor, con todo lo que hayas cambiado en ella. Deshacer la recupera.</string>
     <string name="song_editor_keep_cropped">Conservar solo la canción</string>
     <string name="song_editor_chord_lines_above">Acordes sobre la letra</string>
     <string name="song_editor_move_chords_into_lyrics">Pasar a la letra</string>

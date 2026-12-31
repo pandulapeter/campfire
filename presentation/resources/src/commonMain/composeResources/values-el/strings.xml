@@ -1396,6 +1396,7 @@
         <item quantity="other">Κόπηκε μετά από %1$d γραμμές</item>
     </plurals>
     <string name="song_editor_use_whole_page">Χρήση όλης της σελίδας</string>
+    <string name="song_editor_use_whole_page_confirmation">Ολόκληρη η σελίδα θα αντικαταστήσει το τραγούδι στον επεξεργαστή, μαζί με ό,τι έχεις αλλάξει σε αυτό. Η Αναίρεση το επαναφέρει.</string>
     <string name="song_editor_keep_cropped">Μόνο το τραγούδι</string>
     <string name="song_editor_chord_lines_above">Συγχορδίες πάνω από τους στίχους</string>
     <string name="song_editor_move_chords_into_lyrics">Μεταφορά στους στίχους</string>

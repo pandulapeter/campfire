@@ -636,15 +636,31 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a cropped page offers its whole page until the text is edited`() = runTest {
+    fun `a cropped page offers its whole page through typing and saving until its editor is left`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor(croppedPage(), null)
         runCurrent()
         assertEquals("{title: New song}\n{artist: Unknown artist}\n{key: G}\nMenu\n[G]Hello", fixture.session.wholePage.wholePageDraft.value)
-        fixture.session.onEditorTextChanged(editorKey, "{title: Riverlight}\n[G]Hello")
+        val typed = "{title: Riverlight}\n{artist: Unknown artist}\n{key: G}\n[G]Hello"
+        fixture.session.onEditorTextChanged(editorKey, typed)
+        fixture.session.saveSongContent(editorKey, typed)
         runCurrent()
-        assertNull(fixture.session.wholePage.wholePageDraft.value)
-        fixture.session.onEditorTextChanged(editorKey, "{title: New song}\n{artist: Unknown artist}\n{key: G}\n[G]Hello")
+        assertNotNull(fixture.session.wholePage.wholePageDraft.value)
+        assertEquals(listOf(Message.PageCropped(cutAfterLines = null), Message.SongSaved), fixture.messages)
+        assertFalse(fixture.session.wholePage.isAsRead(typed))
+        val edits = answered<EditorTextEdit>(fixture)
+        fixture.session.wholePage.use()
+        runCurrent()
+        assertEquals("{title: New song}\n{artist: Unknown artist}\n{key: G}\nMenu\n[G]Hello", edits.single().edit(typed))
+    }
+
+    @Test
+    fun `the whole page is no longer offered once its editor is left`() = runTest {
+        val fixture = fixture()
+        fixture.session.openNewSongEditor(croppedPage(), null)
+        runCurrent()
+        val editor = backStack.removeAt(backStack.lastIndex)
+        fixture.session.onBackStackChanged(previousTop = editor)
         runCurrent()
         assertNull(fixture.session.wholePage.wholePageDraft.value)
     }

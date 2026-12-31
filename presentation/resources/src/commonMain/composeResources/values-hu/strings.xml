@@ -1395,6 +1395,7 @@
         <item quantity="other">%1$d sor után levágva</item>
     </plurals>
     <string name="song_editor_use_whole_page">A teljes oldal használata</string>
+    <string name="song_editor_use_whole_page_confirmation">A teljes oldal a szerkesztőben lévő dal helyére kerül, mindennel együtt, amit módosítottál benne. A Visszavonás visszahozza.</string>
     <string name="song_editor_keep_cropped">Csak a dal megtartása</string>
     <string name="song_editor_chord_lines_above">Akkordok a szöveg fölött</string>
     <string name="song_editor_move_chords_into_lyrics">Beírás a szövegbe</string>
