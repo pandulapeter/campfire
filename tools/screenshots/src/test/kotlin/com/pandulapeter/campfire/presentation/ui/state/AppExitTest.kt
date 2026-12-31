@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -24,7 +22,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
@@ -50,6 +47,7 @@ import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.TestAppearance
+import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -171,7 +169,7 @@ internal class AppExitTest {
         waitForIdle()
         onNodeWithText(string(Res.string.song_editor_unsaved_changes)).assertExists()
         assertEquals(0, exits)
-        onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForIdle()
         assertEquals(1, exits)
         assertEquals(0, cancellations)
@@ -200,7 +198,7 @@ internal class AppExitTest {
         var cancellations = 0
         runOnIdle { viewModel.appExitController.requestExit(onExit = { exits++ }, onCancelled = { cancellations++ }) }
         waitForIdle()
-        onNode(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary { TYPED_TEXT in File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() }
         waitUntil(timeoutMillis = 10_000) { exits == 1 }
         onAllNodesWithText(string(Res.string.song_editor_unsaved_changes)).assertCountEquals(0)
@@ -215,7 +213,7 @@ internal class AppExitTest {
         var cancellations = 0
         runOnIdle { viewModel.appExitController.requestExit(onExit = { exits++ }, onCancelled = { cancellations++ }) }
         waitForIdle()
-        onNode(hasText(string(Res.string.cancel)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.cancel)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForIdle()
         assertEquals(0, exits)
         assertEquals(1, cancellations)
@@ -227,7 +225,7 @@ internal class AppExitTest {
         assertEquals(0, exits)
         assertEquals(2, cancellations)
         onNodeWithText(string(Res.string.song_editor_unsaved_changes)).assertExists()
-        onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForIdle()
         assertEquals(1, secondExits)
         assertEquals(0, exits)
@@ -475,11 +473,6 @@ internal class AppExitTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-    }
-
-    private fun AppTestScope.tap(matcher: SemanticsMatcher) {
-        onNode(matcher).performTouchInput { click() }
-        waitForIdle()
     }
 
     private fun AppTestScope.typeLine() {

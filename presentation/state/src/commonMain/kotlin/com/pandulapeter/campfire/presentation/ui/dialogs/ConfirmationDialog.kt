@@ -17,11 +17,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.DialogProperties
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.ui.components.DialogText
 import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
+import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.isPastDoubleTap
 
 @Composable
 fun ConfirmationDialog(
@@ -36,8 +40,11 @@ fun ConfirmationDialog(
     extraContent: (@Composable () -> Unit)? = null,
 ) {
     CloseWhenRequested(onDismiss)
+    val isPastDoubleTap = isPastDoubleTap()
     AlertDialog(
+        modifier = if (isPastDoubleTap) Modifier else Modifier.ignoresPresses(),
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = isPastDoubleTap),
         title = { DialogTitle(title) },
         text = { DialogText(text) { extraContent?.invoke() } },
         confirmButton = {

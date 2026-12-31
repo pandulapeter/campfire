@@ -66,6 +66,7 @@ import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.ByteArrayOutputStream
@@ -158,7 +159,7 @@ internal class ImportReviewTest {
         onNodeWithText(string(Res.string.import_review_name_taken_counts, 1, 0)).assertExists()
         onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
         onNodeWithText(pluralString(Res.plurals.import_replace_title, 1)).assertExists()
-        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary { NEW_SONG in songFileNames() && libraryContents()[HOUSE_OF_THE_RISING_SUN] == resourceText("songs/$COLLISION") }
         assertEquals(
             before + mapOf(
@@ -176,7 +177,7 @@ internal class ImportReviewTest {
         onAllNodesWithText(string(Res.string.import_conflicts_keep_both)).onFirst().performClick()
         onNodeWithText(string(Res.string.import_conflicts_replace)).performClick()
         onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
-        onNode(hasText(string(Res.string.cancel)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.cancel)) and hasClickAction() and hasAnyAncestor(isDialog()))
         onAllNodesWithText(string(Res.string.import_conflicts_replace)).onFirst().performClick()
         onNodeWithText(string(Res.string.import_conflicts_keep_both)).performClick()
         onNodeWithText(string(Res.string.import_review_name_taken_counts, 0, 1)).assertExists()
@@ -286,7 +287,7 @@ internal class ImportReviewTest {
         onNode(hasText(row) and hasClickAction()).performClick()
         waitForIdle()
         onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).onLast().performTextInput("Sing")
-        onNode(hasText("Singalong") and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText("Singalong") and hasClickAction() and hasAnyAncestor(isDialog()))
         onAllNodes(hasContentDescription(string(Res.string.close)) and hasAnyAncestor(isDialog())).onLast().performClick()
         waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
         assertTrue(onAllNodesWithText("Singalong", substring = true).fetchSemanticsNodes().isNotEmpty(), "The tag picked is not on the tile.")

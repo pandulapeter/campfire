@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.window.DialogProperties
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
@@ -39,6 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.components.TooltipPlacement
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
+import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.isPastDoubleTap
 
 /**
  * Asked when the editor is left with text in it that has not been written yet. Three answers rather than the usual
@@ -60,14 +63,17 @@ fun UnsavedChangesDialog(
     // with, would go unheard.
     val focusRequester = remember { FocusRequester() }
     CloseWhenRequested(onCancel)
+    val isPastDoubleTap = isPastDoubleTap()
     // Below its button, over the scrim, as the dialog's own text is right above the buttons.
     CompositionLocalProvider(LocalTooltipPlacement provides TooltipPlacement.BELOW) {
         AlertDialog(
             modifier = Modifier
                 .saveShortcut { if (!isSaving) onSave() }
                 .focusRequester(focusRequester)
-                .focusTarget(),
+                .focusTarget()
+                .then(if (isPastDoubleTap) Modifier else Modifier.ignoresPresses()),
             onDismissRequest = onCancel,
+            properties = DialogProperties(dismissOnClickOutside = isPastDoubleTap),
             title = {
                 // Here rather than next to the requester: on Android the dialog's content is composed a frame after the
                 // composition that shows it, and a request made from there finds no target yet.

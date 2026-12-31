@@ -18,7 +18,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -42,6 +41,7 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -253,7 +253,7 @@ internal class AppLinkFlowTest {
 
     private fun AppTestScope.answer(question: String, answer: String) {
         waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(question)).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasText(answer) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(answer) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForIdle()
     }
 

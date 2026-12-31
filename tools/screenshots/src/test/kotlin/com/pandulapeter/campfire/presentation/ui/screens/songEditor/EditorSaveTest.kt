@@ -151,7 +151,7 @@ internal class EditorSaveTest {
         openEditor()
         typeLine()
         onNodeWithContentDescription(string(Res.string.close)).performClick()
-        onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForIdle()
         // A write goes to the disk off the main thread, so a song created afterwards is what tells that a save of the
         // discarded text would have arrived by now.

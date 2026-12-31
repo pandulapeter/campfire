@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onFirst
@@ -68,6 +69,8 @@ internal fun suggestedChord(name: String) = hasText(name.isolatedLeftToRight()) 
  * and a row added to a sheet pushes the controls under it there.
  */
 internal fun AppTestScope.tap(matcher: SemanticsMatcher) {
+    // What has just come up takes a press for the second of a double tap.
+    if (onAllNodes(matcher and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()) mainClock.advanceTimeBy(DOUBLE_TAP_MILLIS)
     scrollIntoView(matcher)
     onNode(matcher).performTouchInput { click() }
     waitForIdle()
@@ -248,3 +251,5 @@ internal val KEYBOARD_HEIGHT = 310.dp
 
 /** More pages than the onboarding has with every one of them shown, so that a Next that does nothing fails rather than loops. */
 private const val MAX_ONBOARDING_PAGES = 10
+
+private const val DOUBLE_TAP_MILLIS = 600L

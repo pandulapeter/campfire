@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.hover
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -89,7 +90,7 @@ internal class EditorImagesTest {
         openEditor()
         insertPicture()
         onNodeWithContentDescription(string(Res.string.close)).performClick()
-        onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary { !draftImage().exists() }
         assertFalse(libraryImage().exists(), "A discarded picture reached the library.")
         assertEquals(demoSongText(HOUSE_OF_THE_RISING_SUN), houseSong())

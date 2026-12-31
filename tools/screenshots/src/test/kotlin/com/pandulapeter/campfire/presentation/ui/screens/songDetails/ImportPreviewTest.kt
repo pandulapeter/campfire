@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.coroutines.runBlocking
 import org.koin.core.context.GlobalContext
@@ -171,7 +172,7 @@ internal class ImportPreviewTest {
         // Stacked, they still work: Replace, once confirmed, takes the library's song's place.
         onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction()).performClick()
         waitForText(pluralString(Res.plurals.import_replace_title, 1))
-        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary { File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
     }
 
@@ -204,7 +205,7 @@ internal class ImportPreviewTest {
         // The preview's button is the review's Import, which goes back to the review and asks about the replace there.
         onNode(hasText(reviewImport) and hasClickAction()).performClick()
         waitForText(pluralString(Res.plurals.import_replace_title, 1))
-        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary { NEW_SONG in songFileNames() && File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
     }
 
@@ -228,13 +229,13 @@ internal class ImportPreviewTest {
         onNode(include).assertIsOff()
         onNode(include).performClick()
         onNode(include).assertIsOn()
-        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and !hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and !hasAnyAncestor(isDialog()))
         onNode(hasText(string(Res.string.import_conflicts_replace)) and isSelected()).assertExists()
         assertEquals(original, File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText())
 
         onNode(hasText(reviewImport) and hasClickAction()).performClick()
         waitForText(pluralString(Res.plurals.import_replace_title, 1))
-        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary { NEW_SONG in songFileNames() && File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
         assertTrue(NUMBERED_COLLISION !in songFileNames())
     }

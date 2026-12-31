@@ -65,6 +65,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
@@ -267,7 +268,7 @@ internal class ImportFlowTest {
         assertEquals(before, songFileNames())
         pressBack()
         waitForText(string(Res.string.song_editor_unsaved_changes))
-        onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction()).performClick()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithText(string(Res.string.song_editor_unsaved_changes)).fetchSemanticsNodes().isEmpty() }
         assertEquals(before, songFileNames())
 

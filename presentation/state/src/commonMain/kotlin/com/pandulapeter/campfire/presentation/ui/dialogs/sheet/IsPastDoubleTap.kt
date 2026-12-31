@@ -18,8 +18,9 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 
 /**
- * Whether a press can no longer be the second of a double tap or click on what opened the sheet this is called in, which
- * would close it from the scrim before it was ever seen, or pick whatever slid under the pointer. Measured by the time such
+ * Whether a press can no longer be the second of a double tap or click on what opened the sheet or question this is called
+ * in, which would close it from the scrim before it was ever seen, or pick whatever came up under the pointer: the Delete of
+ * a question nobody has read. Measured by the time such
  * a press takes rather than by the sheet's own slide, whose spring runs on for a third of a second after it looks still.
  */
 @Composable
