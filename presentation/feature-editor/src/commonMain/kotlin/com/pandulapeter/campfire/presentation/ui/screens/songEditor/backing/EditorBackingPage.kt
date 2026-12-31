@@ -102,6 +102,7 @@ internal fun EditorBackingPage(
     // that has not rested yet included; the editor follows the field from then on (FollowFieldAndStopWithEditor).
     remember(backing) { backing.followField() }
     if (isBackingShown) BackingHosts(backing = backing, controller = controller)
+    val offer = if (isBackingShown) rememberAddBackingOffer(backing) else null
     val preferences by userPreferences.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalTypingEndFocus provides backing.typingEndFocus,
@@ -139,7 +140,8 @@ internal fun EditorBackingPage(
                 tempo = null,
                 contentPadding = contentPadding,
                 pageLead = { padding -> EditorSongHeading(session = session, onEdit = if (preferences.isReadOnlyInEffect) null else songSheets::openDetails, contentPadding = padding) },
-                chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
+                chartLead = { if (offer?.isAtHead == true) AddBackingCard(backing = backing, offer = offer) },
+                chartTail = { if (offer?.isAtHead == false) AddBackingCard(backing = backing, offer = offer) },
                 takeStartPart = backing::takeStartPart,
             )
         }
@@ -174,17 +176,21 @@ private fun BackingHosts(
 }
 
 /**
- * Add backing to every section offered at the head of the chart, never done by itself: a line saying backing can be made
- * of the song's chords and a button doing it, one undo step, while the song has chords and no grid
- * ([isAddBackingOfferedFor], read from the draft). It goes once the song has a grid. The editor opened to add
+ * Add backing to every section, never done by itself: whether it is offered ([isOffered], while the song has chords and no
+ * grid, [isAddBackingOfferedFor], read from the draft), what the grids it makes are named ([labels]), and where the offer
+ * stands ([isAtHead]): over the chart in a song that had it as the pane opened, else at the chart's end, since one coming
+ * with the first chord added would push the line it was added to away from under the player's hand.
+ */
+private class AddBackingOffer(val isOffered: Boolean, val labels: List<String>, val isAtHead: Boolean)
+
+/**
+ * The [AddBackingOffer] of the draft of [backing]. The editor opened to add
  * backing (song details' offer, the player's own request) does it once the draft has its first text, where that text
  * has a section waiting for one, a grid in the song or not (song details offers the rest of a backing too): the draft
  * is unsaved, which a message says, since the player wrote nothing yet, and Undo takes it back.
  */
 @Composable
-private fun AddBackingOffer(
-    backing: EditorBacking,
-) {
+private fun rememberAddBackingOffer(backing: EditorBacking): AddBackingOffer {
     val draft = backing.session.draft
     val read by draft.text.collectAsStateWithLifecycle()
     val names = rememberDefaultSectionLabels()
@@ -210,16 +216,25 @@ private fun AddBackingOffer(
             println("Visual backing not added from song details: nothing to back")
         }
     }
-    AnimatedVisibility(
-        visible = isOffered,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
-        LaunchedEffect(Unit) { backing.noteAddBackingOffered() }
-        SuggestionCard(
-            text = stringResource(Res.string.backing_add_everywhere_suggestion),
-            action = stringResource(Res.string.backing_add_everywhere),
-            onAction = { backing.addBackingEverywhere(labels) },
-        )
-    }
+    // Null while the draft is still loading, which says nothing yet about the song's chords.
+    val isAtHead = remember(backing, read == null) { isOffered }
+    return AddBackingOffer(isOffered = isOffered, labels = labels, isAtHead = isAtHead)
+}
+
+/** The card of [offer], where it stands: a line saying backing can be made of the song's chords and a button doing it, one undo step. */
+@Composable
+private fun AddBackingCard(
+    backing: EditorBacking,
+    offer: AddBackingOffer,
+) = AnimatedVisibility(
+    visible = offer.isOffered,
+    enter = fadeIn() + expandVertically(),
+    exit = fadeOut() + shrinkVertically(),
+) {
+    LaunchedEffect(Unit) { backing.noteAddBackingOffered() }
+    SuggestionCard(
+        text = stringResource(Res.string.backing_add_everywhere_suggestion),
+        action = stringResource(Res.string.backing_add_everywhere),
+        onAction = { backing.addBackingEverywhere(offer.labels) },
+    )
 }

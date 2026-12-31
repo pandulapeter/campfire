@@ -102,7 +102,8 @@ key leaves numbers nothing to count from.
   line is counted from the end (`fieldLineOf`), since a built-in style named by id is a copy in the draft's header.
 - **Add backing to every section** is offered to a song with chords and no grid, never done by itself: the player came
   to edit the song. Opened from song details' backing offer it is done once, the player's own request, never in the
-  address, for a song with a grid too: that offer is also for a backing that leaves sections out.
+  address, for a song with a grid too: that offer is also for a backing that leaves sections out. An offer that comes
+  while the song is edited stands at the chart's end, never at its head, where it would push the line edited away.
 - **With the Backing tracks off** the pane is the chart alone, nothing playing or lit. Only hidden: the file is the same
   whichever way the switch stands.
 

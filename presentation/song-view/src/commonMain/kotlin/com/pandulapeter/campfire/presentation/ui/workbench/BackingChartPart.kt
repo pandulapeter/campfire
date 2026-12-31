@@ -50,8 +50,8 @@ import kotlinx.coroutines.flow.StateFlow
  * ([isSong]) there is no key pill, the song editor's own stepper above the page being the song's key, and the sections
  * keep their order, and the heading waits for a grid, the song's words being no chart; without the backing
  * ([isBackingShown]) nothing is lit, nothing playing, and no heading: the page is the song alone, with nothing of a chart
- * beside it to tell apart. The [lead] heads the sections: the song editor's offer of Chart
- * from chords. Only the Backing screen has Replace the chart… ([onReplace], [ChartReplaceButton]), and a title that pins
+ * beside it to tell apart. The [lead] heads the sections, as the song editor's offer of Add backing
+ * to every section, and the [tail] ends them. Only the Backing screen has Replace the chart… ([onReplace], [ChartReplaceButton]), and a title that pins
  * ([pinnedTitle]). While read only mode locks the draft ([isLocked]) a chart is still taken to play, nothing else changed.
  */
 @Composable
@@ -68,6 +68,7 @@ internal fun BackingChartPart(
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     lead: @Composable () -> Unit,
+    tail: @Composable () -> Unit,
     onReplace: (() -> Unit)?,
     tempo: (@Composable () -> Unit)?,
     pinnedTitle: PinnedPartTitleState? = null,
@@ -110,6 +111,7 @@ internal fun BackingChartPart(
             isBackingShown = isBackingShown,
             isLocked = isLocked,
         )
+        tail()
     }
 }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_bar_bass
 import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -114,6 +115,23 @@ internal class EditorVisualChordPickerTest {
         val sheetTop = onNode(hasContentDescription(string(Res.string.close)) and inSheet).fetchSemanticsNode().boundsInRoot.top
         val isUnderBar = bounds.top > onNode(hasText(string(Res.string.backing_view_visual)) and !inSheet).fetchSemanticsNode().boundsInRoot.bottom
         assertTrue(isUnderBar && bounds.bottom <= sheetTop, "The line is at $bounds with the sheet from $sheetTop.")
+    }
+
+    @Test
+    fun `the offer of backing coming with a song’s first chord pushes the line it is added to nowhere`() = runPickerTest(
+        song = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$SECOND_VERSE_WORDS\n{end_of_verse}\n",
+        window = TestWindow.PHONE,
+        drawn = SECOND_VERSE_WORDS,
+    ) {
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        tap(pickerChord("G") and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val offer = hasText(string(Res.string.backing_add_everywhere_suggestion))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer).fetchSemanticsNodes().isNotEmpty() }
+        val line = onNode(hasContentDescription("[G]$SECOND_VERSE_WORDS")).fetchSemanticsNode().boundsInRoot
+        val offered = onNode(offer).fetchSemanticsNode().positionInRoot.y
+        assertTrue(offered > line.bottom, "The offer is at $offered over the line at $line.")
     }
 
     @Test

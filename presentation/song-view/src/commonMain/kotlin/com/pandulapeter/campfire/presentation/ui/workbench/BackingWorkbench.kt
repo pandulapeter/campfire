@@ -79,7 +79,9 @@ import kotlin.math.roundToInt
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
  * only) the page is the chart alone, the song edited as it is drawn: no style or tempo, and nothing of the chart's backing.
  * The [pageLead] starts the page, over its styles and its chart (the song editor's title and artist), and scrolls with it.
- * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section, the Backing screen's note that its draft is no song's).
+ * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section, the Backing screen's
+ * note that its draft is no song's), and the [chartTail] ends the chart, for what comes while the song is edited and
+ * may push nothing of it away.
  * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
  * panel ([SongStylePanel]). A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
  * Read only mode, where [onLockClicked] is given (the Backing screen's), locks the draft: it is played, mixed, and given
@@ -100,6 +102,7 @@ fun BackingWorkbench(
     contentPadding: PaddingValues,
     pageLead: @Composable (contentPadding: PaddingValues) -> Unit = {},
     chartLead: @Composable () -> Unit = {},
+    chartTail: @Composable () -> Unit = {},
     takeStartPart: () -> Int? = { null },
     onLockClicked: (() -> Unit)? = null,
 ) {
@@ -150,6 +153,7 @@ fun BackingWorkbench(
             contentPadding = padding,
             pageLead = pageLead,
             chartLead = chartLead,
+            chartTail = chartTail,
             songHead = songHead,
             onChartReplace = onChartReplace,
             pinnedTitles = pinnedTitles,
@@ -270,6 +274,7 @@ private fun BackingVisualPage(
     contentPadding: PaddingValues,
     pageLead: @Composable (contentPadding: PaddingValues) -> Unit,
     chartLead: @Composable () -> Unit,
+    chartTail: @Composable () -> Unit,
     songHead: (@Composable () -> Unit)?,
     onChartReplace: (() -> Unit)?,
     pinnedTitles: PinnedPartTitles?,
@@ -328,6 +333,7 @@ private fun BackingVisualPage(
             userPreferences = userPreferences,
             contentPadding = contentPadding.only(start = true, end = true),
             lead = chartLead,
+            tail = chartTail,
             onReplace = onChartReplace,
             tempo = tempo?.let { { it(reading) } },
             pinnedTitle = pinnedTitles?.chart,
