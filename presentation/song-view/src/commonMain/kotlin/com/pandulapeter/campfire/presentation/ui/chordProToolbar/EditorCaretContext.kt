@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordSuggestions
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 
@@ -83,7 +84,8 @@ internal sealed interface EditorCaretContext {
  * What [caret] stands in within [text] (the field's, written in [notation]), most specific first: a value of a backing
  * directive, a chord, a backing directive's line, a grid's row, else [EditorCaretContext.Content]. The backing's
  * contexts are offered only where [isBackingShown] (the Backing tracks switch), since a switch only hides; a `{time}`'s
- * meter, a chord, and a grid's rows are the song's own. A chord nothing is suggested for leaves the content row.
+ * meter, a chord, and a grid's rows are the song's own. A chord nothing is suggested for leaves the content
+ * row, as does a heading in brackets (`[Verse 1]`), which a chord picked would replace.
  */
 internal fun editorCaretContextOf(text: String, caret: Int, isBackingShown: Boolean, notation: ChordNotation): EditorCaretContext {
     val directive = ChordProCaretDirectives.at(text, caret)
@@ -92,7 +94,7 @@ internal fun editorCaretContextOf(text: String, caret: Int, isBackingShown: Bool
         if (directive.kind == Kind.TIME && part != null) return EditorCaretContext.Meter
         if (isBackingShown) backingContextOf(text, caret, directive, part?.name, isInPart = part != null)?.let { return it }
     }
-    ChordProCaretChords.at(text, caret)?.let { chord ->
+    ChordProCaretChords.at(text, caret)?.takeIf { ChordSheetSectionLabels.headingOf("[${text.substring(it.start, it.end)}]", startsParagraph = true) == null }?.let { chord ->
         val suggestions = chordSuggestionsOf(text, chord, notation)
         if (suggestions.isNotEmpty()) return EditorCaretContext.Chord(suggestions)
     }

@@ -33,6 +33,17 @@ class EditorCaretContextTest {
     }
 
     @Test
+    fun `a heading in brackets gives the content row and a chord in them its suggestions`() {
+        listOf("", "\n[G]Paper [C]boat").forEach { song ->
+            listOf("[Verse 1¦]", "[Cho¦rus]", "[¦Bridge]", "[Intro¦]").forEach { assertEquals(EditorCaretContext.Content, contextOf("$it$song"), it) }
+        }
+        assertIs<EditorCaretContext.Chord>(contextOf("[¦]"))
+        listOf("A", "B", "C", "D", "E", "F", "G", "Bb", "Bri", "Am", "Dm7", "Csus4", "G/B").forEach {
+            assertIs<EditorCaretContext.Chord>(contextOf("[$it¦]Lanterns\n[G]Paper [Em]boat"), it)
+        }
+    }
+
+    @Test
     fun `a grid’s row gives its kind`() {
         assertEquals(EditorCaretContext.GridRow(ChordProGridRows.Kind.CHORDS), contextOf("{start_of_grid}\n| G ¦|\n{end_of_grid}"))
     }
