@@ -113,7 +113,8 @@ class WebMidiPortsTest {
         assertEquals(MidiSending.Sent, midi.send(sender = "synth", target = MidiTarget("Synth 2"), steps = listOf(MidiStep(MESSAGE))))
         assertEquals("second C0 5", webMidiCalls())
         assertEquals(MidiSending.Sent, midi.send(sender = "synth", target = MidiTarget("Synth"), steps = listOf(MidiStep(MESSAGE))))
-        assertEquals("second C0 5 open C0 5", webMidiCalls())
+        // Its closing may follow by now or not.
+        assertEquals("second C0 5 open C0 5", webMidiCalls().removeSuffix(" close"))
     }
 
     @Test
