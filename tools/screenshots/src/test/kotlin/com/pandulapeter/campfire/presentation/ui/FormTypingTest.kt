@@ -27,6 +27,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
+import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cover_art_address_mode
@@ -57,8 +59,13 @@ import kotlin.test.assertTrue
  * with its Redo, held against the text as a plain string, and still there once the screen is put back from its saved state. A field of
  * digits holds what the same digits typed one by one, each settled, leave in it.
  *
- * What is lost where a second edit comes before the next frame, a Backspace taking back the letter just typed or a third digit
- * leaving the range of a stepper, is known and not typed here (`eraseSome`, `typeDigits`).
+ * A caret moved, or a word a keyboard takes up, changes nothing, least of all a year, a tempo, or a duration of the file's that nobody
+ * could type there.
+ *
+ * A field opened on a text longer than anybody may type there loses nothing of it, and takes no more than was taken out.
+ *
+ * What is lost where a second edit comes before the next frame, a Backspace putting back the very text and caret last drawn (which
+ * Compose does not report) or a third digit leaving the range of a stepper, is known and not typed here (`eraseSome`, `typeDigits`).
  */
 internal class FormTypingTest {
 
@@ -73,7 +80,7 @@ internal class FormTypingTest {
             val isDesktop = platform == ImpersonatedPlatform.WINDOWS
             val typist = Typist(this, Random(seed), isDesktop)
             // Every other place, the rest being the other platform's, and the other way round with the next seed.
-            val places = fieldPlaces().filterIndexed { index, _ -> (index + seed) % 2 == 0L == isDesktop }
+            val places = fieldPlaces().filterIndexed { index, place -> place.isTypedOnBoth || (index + seed) % 2 == 0L == isDesktop }
             val typedInto = places.flatMap { place ->
                 goTo(place)
                 val fields = onAllNodes(place.fields)
@@ -84,7 +91,7 @@ internal class FormTypingTest {
                     fields[index].performSemanticsAction(SemanticsActions.RequestFocus)
                     waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { inputMethod.options != null && fields.fetchSemanticsNodes()[index].config[SemanticsProperties.Focused] }
                     if (inputMethod.options?.keyboardType != KeyboardType.Number) texts += index
-                    typist.typeInto(label)
+                    typist.typeInto(label, place.isFull)
                 }.filterKeys { it in texts }
                 fun shown() = held.keys.associateWith { fields.fetchSemanticsNodes().getOrNull(it)?.text() }
                 assertEquals(held, shown(), "${place.name}, seed $seed: a field changed as another was typed into")
@@ -99,8 +106,8 @@ internal class FormTypingTest {
     /** What the field holds, which for a duration is less than it shows. */
     private fun SemanticsNode.text() = config[SemanticsProperties.InputText].text
 
-    /** A place with fields, which [open] brings up once the [stop] is open. */
-    private class FieldPlace(val stop: ScreenTourStop, val name: String = stop.name.orEmpty(), val open: AppTestScope.() -> Unit = {}) {
+    /** A place with fields, which [open] brings up once the [stop] is open, each past its limit already where it [isFull]. One [isTypedOnBoth] is on every platform with every seed. */
+    private class FieldPlace(val stop: ScreenTourStop, val name: String = stop.name.orEmpty(), val isFull: Boolean = false, val isTypedOnBoth: Boolean = isFull, val open: AppTestScope.() -> Unit = {}) {
 
         /** Those of a dialog alone: under it is the screen's own, which is another place. */
         val fields = if (stop.dialog == null) hasSetTextAction() else hasSetTextAction() and hasAnyAncestor(isDialog())
@@ -117,6 +124,17 @@ internal class FormTypingTest {
             } +
             stops.filter { it.dialog is DialogType.CoverArtSearch }.map { stop ->
                 FieldPlace(stop, name = "cover address", open = { tap(hasText(string(Res.string.cover_art_address_mode)) and hasClickAction()) })
+            } +
+            stops.map { it.dialog }.filterIsInstance<DialogType.EditSetlist>().map {
+                val dialog = DialogType.EditSetlist(it.setlist.copy(title = OVER_LONG_TEXT, description = OVER_LONG_TEXT))
+                FieldPlace(ScreenTourStop(listOf(CampfireDestination.Setlists), dialog), name = "over-long details", isFull = true)
+            } +
+            stops.mapNotNull { stop ->
+                when (val dialog = stop.dialog) {
+                    is DialogType.SongMetadata -> dialog.copy(values = REFUSED_VALUES)
+                    is DialogType.SongPlaying -> dialog.copy(values = REFUSED_VALUES)
+                    else -> null
+                }?.let { FieldPlace(ScreenTourStop(stop.stack, it), name = "${stop.name}, refused values", isTypedOnBoth = true) }
             } +
             FieldPlace(ScreenTourStop(listOf(CampfireDestination.Songs)), name = "import review", open = {
                 runOnIdle { viewModel.importController.importFiles(screenTourImport.map { (name, text) -> ImportedFile(name = name, bytes = text.encodeToByteArray()) }) }
@@ -147,23 +165,28 @@ internal class FormTypingTest {
         private var text = ""
         private var caret = TextRange.Zero
 
-        /** The text as of the last frame. */
-        private var drawn = ""
+        /** The text and the caret as of the last frame. */
+        private var drawn = "" to TextRange.Zero
+
+        /** How long the text may get, which only a field that is full comes to. */
+        private var limit = Int.MAX_VALUE
         private val trail = mutableListOf<String>()
 
         /** Answers what the field called [label] holds at the end, having compared it after every run of typing. */
-        fun typeInto(label: String): String {
+        fun typeInto(label: String, isFull: Boolean): String {
+            moveCaret(label)
             val options = checkNotNull(app.inputMethod.options)
             if (options.keyboardType == KeyboardType.Number) return typeDigits(label)
             text = shown()
-            drawn = text
+            limit = if (isFull) text.length else Int.MAX_VALUE
+            draw()
             trail.clear()
-            // No field is cut before this: what is typed past a limit has tests of its own.
+            // No field that is not full is cut before this.
             val longest = maxOf(SHORTEST_LIMIT, text.length + LONGEST_WORD)
             repeat(RUNS) {
                 placeCaret()
                 repeat(random.nextInt(1, 5)) {
-                    if (text.length - caret.length + LONGEST_WORD <= longest) typeSome(options.capitalization == KeyboardCapitalization.Characters) else eraseSome()
+                    if (isFull || text.length - caret.length + LONGEST_WORD <= longest) typeSome(options.capitalization == KeyboardCapitalization.Characters) else eraseSome()
                     if (random.nextInt(3) == 0) eraseSome()
                 }
                 draw()
@@ -175,11 +198,29 @@ internal class FormTypingTest {
 
         private fun shown() = app.onNode(hasSetTextAction() and isFocused()).fetchSemanticsNode().text()
 
+        /** To the end, to the start, and a letter on, by the keyboard's arrow, or with the text taken up by a phone's keyboard. */
+        private fun moveCaret(label: String) {
+            val stored = shown()
+            listOf(stored.length, 0).forEach {
+                app.onNode(hasSetTextAction() and isFocused()).performTextInputSelection(TextRange(it))
+                app.waitForIdle()
+            }
+            if (isDesktop) {
+                app.pressKeyAtOnce(Key.DirectionRight)
+            } else {
+                app.runOnUiThread { app.inputMethod.compose(0, stored.length) }
+                app.waitForIdle()
+                app.runOnUiThread { app.inputMethod.finishComposing() }
+            }
+            app.waitForIdle()
+            assertEquals(stored, shown(), "$label with only its caret moved")
+        }
+
         private fun placeCaret() {
             val (from, to) = List(2) { boundaries().random(random) }.sorted()
             caret = if (random.nextInt(3) == 0) TextRange(from, to) else TextRange(if (random.nextInt(2) == 0) text.length else to)
             app.onNode(hasSetTextAction() and isFocused()).performTextInputSelection(caret)
-            app.waitForIdle()
+            draw()
             trail += "caret at $caret"
         }
 
@@ -189,6 +230,22 @@ internal class FormTypingTest {
         private fun typeSome(isInCapitals: Boolean) {
             val word = WORDS.random(random).let { if (isInCapitals) it.uppercase() else it }.take(LONGEST_WORD)
             when {
+                // A field at its limit ends the composition of what it refuses, after which a keyboard starts anew.
+                !hasRoomFor(word) -> {
+                    app.runOnUiThread { app.inputMethod.type(committed = word) }
+                    insert(word)
+                    trail += "$word past the limit"
+                }
+                !isDesktop && !caret.collapsed && random.nextInt(2) == 0 -> {
+                    // What is selected typed again and a letter more, which is taken back: the text drawn, with another caret.
+                    val again = text.substring(caret.min, caret.max)
+                    app.runOnUiThread {
+                        app.inputMethod.type(committed = again + "x")
+                        app.inputMethod.deleteBackwards()
+                    }
+                    insert(again)
+                    trail += "$again again"
+                }
                 random.nextInt(4) == 0 -> {
                     val (accent, letter) = DEAD_KEYS.random(random).let { if (isInCapitals) it.first to it.second.uppercase() else it }
                     app.runOnUiThread { app.inputMethod.type(composing = accent) }
@@ -211,7 +268,7 @@ internal class FormTypingTest {
                         app.runOnUiThread { app.inputMethod.type(composing = word.take(length)) }
                         if (random.nextInt(4) == 0) {
                             app.waitForIdle()
-                            drawn = text.replaceRange(caret.min, caret.max, word.take(length))
+                            drawn = text.replaceRange(caret.min, caret.max, word.take(length)) to TextRange(caret.min + length)
                         }
                     }
                     app.runOnUiThread { app.inputMethod.type(committed = word) }
@@ -222,9 +279,15 @@ internal class FormTypingTest {
             drawNowAndThen()
         }
 
+        private fun hasRoomFor(typed: String) = typed.length <= limit - (text.length - caret.length)
+
         private fun insert(typed: String) {
-            text = text.replaceRange(caret.min, caret.max, typed)
-            caret = TextRange(caret.min + typed.length)
+            val isWhole = hasRoomFor(typed)
+            val kept = if (isWhole) typed else typed.take(Graphemes.clusterStart(typed, limit - (text.length - caret.length)))
+            text = text.replaceRange(caret.min, caret.max, kept)
+            caret = TextRange(caret.min + kept.length)
+            // Until the next frame a Backspace would take back what was refused.
+            if (!isWhole) draw()
         }
 
         private fun eraseSome() {
@@ -235,8 +298,8 @@ internal class FormTypingTest {
             val from = if (caret.collapsed) caret.min - 1 else caret.min
             val left = text.removeRange(from, caret.max)
             // Compose's key handling reads a Backspace against the text last drawn, and a field given a TextFieldValue never reports an
-            // edit that takes it back to the one last drawn, nor does SongMetadataField.
-            if (isDesktop || left == drawn) draw()
+            // edit that takes it back to the one last drawn.
+            if (isDesktop || left to TextRange(from) == drawn) draw()
             if (isDesktop) app.pressKeyAtOnce(Key.Backspace) else app.runOnUiThread { app.inputMethod.deleteBackwards() }
             text = left
             caret = TextRange(from)
@@ -267,7 +330,7 @@ internal class FormTypingTest {
 
         private fun draw() {
             app.waitForIdle()
-            drawn = text
+            drawn = text to caret
         }
 
         private fun typeDigits(label: String): String {
@@ -303,6 +366,12 @@ internal class FormTypingTest {
 
         /** Dialogs asking something over a screen whose fields are typed into on their own. */
         val OVER_FIELDS = listOf(DialogType.UnsavedChanges, DialogType.RevertChanges)
+
+        /** What a file may say that its fields would not take. */
+        val REFUSED_VALUES = mapOf(Field.YEAR to "c. 1969", Field.TEMPO to "c. 120", Field.DURATION to "about 4:28", Field.KEY to "H or so")
+
+        /** Longer than a setlist's title and description may be typed. */
+        val OVER_LONG_TEXT = (1..70).joinToString(" ") { "word$it" }
 
         /** Words of the app's languages, with letters composed and decomposed, from the left and from the right. */
         val WORDS = listOf(
