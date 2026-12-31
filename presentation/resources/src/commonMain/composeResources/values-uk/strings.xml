@@ -1584,6 +1584,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Попередня пісня</string>
     <string name="song_details_next_song">Наступна пісня</string>
+    <string name="song_details_open_setlist_songs">Показати пісні сетлиста</string>
     <string name="song_details_previous_page">Попередня сторінка</string>
     <string name="song_details_next_page">Наступна сторінка</string>
     <string name="song_details_previous_section">Попередня частина</string>

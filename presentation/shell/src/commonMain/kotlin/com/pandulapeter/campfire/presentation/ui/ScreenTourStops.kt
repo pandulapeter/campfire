@@ -86,6 +86,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.ChordNames(capo = 0) to overSong,
         DialogType.Playing(song = song, setlistFileName = null) to overSong,
         DialogType.Tempo(song = song, setlistFileName = null) to overSong,
+        DialogType.SetlistSongs(setlistFileName = setlist.fileName) to listOf(CampfireDestination.SongDetails(songFileNames = setlist.entries.map { it.songFileName }, setlistFileName = setlist.fileName, initialIndex = 0)),
         DialogType.Tuner to overSong,
         DialogType.AudienceScreen to overSong,
         DialogType.SongTags(song = song, target = target) to overSong,

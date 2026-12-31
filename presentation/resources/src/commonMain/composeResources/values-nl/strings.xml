@@ -1522,6 +1522,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>
     <string name="song_details_next_song">Volgend nummer</string>
+    <string name="song_details_open_setlist_songs">De nummers van de setlist tonen</string>
     <string name="song_details_previous_page">Vorige pagina</string>
     <string name="song_details_next_page">Volgende pagina</string>
     <string name="song_details_previous_section">Vorige sectie</string>

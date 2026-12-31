@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.ChordReferen
 import com.pandulapeter.campfire.presentation.ui.dialogs.scales.ScaleSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.ChordShapeSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.playing.PlayingSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.setlistSongs.SetlistSongsSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.playing.TempoSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.InstrumentSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.NotationSheet
@@ -196,7 +197,7 @@ private fun CampfireDialog(
 
         is DialogType.SongInfo -> SongInfoDialog(viewModel = viewModel, dialog = dialog, onDismiss = dismissSheet, urlOpener = urlOpener)
 
-        is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo -> SongPlayingSheets(viewModel = viewModel, dialog = dialog)
+        is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo, is DialogType.SetlistSongs -> SongPlayingSheets(viewModel = viewModel, dialog = dialog)
 
         is DialogType.ChordReference -> ChordReferenceSheet(preferencesController, viewModel.metronomeController.phrasePlayer, dialogHost, dialog)
 
@@ -357,7 +358,7 @@ private fun SongFiltersDialog(viewModel: CampfireViewModel) = SongFiltersSheet(
     onDismiss = { viewModel.dialogHost.dismissSheet(DialogType.SongFilters) },
 )
 
-/** The sheets about how a song is played where it is read: one of its chords, its Playing sheet, and its Tempo sheet. */
+/** The sheets a song is read with: one of its chords, its Playing and its Tempo sheet, and the songs of its setlist. */
 @Composable
 private fun SongPlayingSheets(
     viewModel: CampfireViewModel,
@@ -395,6 +396,7 @@ private fun SongPlayingSheets(
             onTunerClicked = viewModel::openTunerSheet,
             dialog = dialog,
         )
+        is DialogType.SetlistSongs -> SetlistSongsSheet(viewModel.navigator, viewModel.libraryState, viewModel.songTextStore, viewModel.dialogHost, dialog)
         else -> Unit
     }
 }

@@ -1522,6 +1522,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>
     <string name="song_details_next_song">Επόμενο τραγούδι</string>
+    <string name="song_details_open_setlist_songs">Εμφάνιση των τραγουδιών της setlist</string>
     <string name="song_details_previous_page">Προηγούμενη σελίδα</string>
     <string name="song_details_next_page">Επόμενη σελίδα</string>
     <string name="song_details_previous_section">Προηγούμενο μέρος</string>

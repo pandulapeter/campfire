@@ -230,6 +230,11 @@ sealed interface DialogType {
         override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
     }
 
+    /** The songs of the setlist [setlistFileName] being read, opened from its place in song details' pager bar to go to another of them. */
+    data class SetlistSongs(override val setlistFileName: String) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
+
     /**
      * The tuner over the song being read, opened from the Playing sheet, the song's tuner button where the dock has no key
      * chip, or its overflow menu; it listens while it is up.

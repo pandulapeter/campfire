@@ -1580,6 +1580,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Předchozí píseň</string>
     <string name="song_details_next_song">Další píseň</string>
+    <string name="song_details_open_setlist_songs">Zobrazit písně setlistu</string>
     <string name="song_details_previous_page">Předchozí stránka</string>
     <string name="song_details_next_page">Další stránka</string>
     <string name="song_details_previous_section">Předchozí část</string>

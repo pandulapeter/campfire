@@ -22,6 +22,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   restores its page index onto the wrong song over a partial batch. Once every song it names is gone from a read
   library, the screen closes itself.
 - The pager bar numbers by place in the setlist, missing entries included; pages are only the songs that exist.
+- **The bar's place opens the setlist's songs, and a song picked there is faded to**, never paged through: gliding would
+  lay out every song on the way. Where the bar rests (drawing) or is hidden (fullscreen) nothing else opens them.
 - **In a setlist a step leaves a song's end only on the next press**, unless Confirm the next song is off: the first
   turns the pager bar to name the next song; going back, scrolling up, or another song forgets it. A press while the
   step reaching the end still moves is not that first one. The bar's buttons, swipes, and Shift + an arrow do not ask.

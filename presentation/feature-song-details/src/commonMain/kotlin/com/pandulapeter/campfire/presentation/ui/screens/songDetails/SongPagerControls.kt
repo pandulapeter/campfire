@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -60,10 +61,14 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_next
 import com.pandulapeter.campfire.presentation.resources.ic_previous
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
+import com.pandulapeter.campfire.presentation.resources.song_details_open_setlist_songs
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_song
 import com.pandulapeter.campfire.presentation.resources.song_details_song_position
 import com.pandulapeter.campfire.presentation.resources.song_details_step_again
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.ControlPillFrame
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DOCK_CHIP_PADDING
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockControlPill
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockEndsLayout
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.dockRowHeight
 import org.jetbrains.compose.resources.painterResource
@@ -80,6 +85,8 @@ import org.jetbrains.compose.resources.painterResource
  *   pages are numbered by themselves.
  * @param currentPage The song on screen, which is what the label names.
  * @param targetPage The song the pager is on its way to, which is what decides whether there is anywhere left to step.
+ * @param onPositionClicked Opens the songs of the setlist to go to another of them, from their name and place, which are
+ *   then a pill; null where there is no other to go to.
  * @param nextSongTitle The title of the next song while a step to it waits for its confirmation, else null.
  * @param start What stands before the buttons (the dock's instrument card, where it has nothing beside it in the dock),
  *   cut short where the buttons and the label would otherwise have less than [SETLIST_CONTROLS_MIN_WIDTH].
@@ -95,6 +102,7 @@ internal fun SongPagerControls(
     pageCount: Int,
     contentPadding: PaddingValues,
     nextSongTitle: String?,
+    onPositionClicked: (() -> Unit)?,
     onStep: (Int) -> Unit,
     onConfirmNextSong: () -> Unit,
     start: @Composable () -> Unit,
@@ -126,6 +134,7 @@ internal fun SongPagerControls(
                 targetPage = targetPage,
                 pageCount = pageCount,
                 nextSongTitle = nextSongTitle,
+                onPositionClicked = onPositionClicked,
                 onStep = onStep,
                 onConfirmNextSong = onConfirmNextSong,
             )
@@ -147,6 +156,7 @@ private fun PagerButtonRow(
     targetPage: Int,
     pageCount: Int,
     nextSongTitle: String?,
+    onPositionClicked: (() -> Unit)?,
     onStep: (Int) -> Unit,
     onConfirmNextSong: () -> Unit,
 ) {
@@ -177,6 +187,7 @@ private fun PagerButtonRow(
                     setlistSlots = setlistSlots,
                     currentPage = currentPage,
                     pageCount = pageCount,
+                    onClick = onPositionClicked,
                 )
             } else {
                 NextSongPrompt(
@@ -197,7 +208,8 @@ private fun PagerButtonRow(
 
 /**
  * The setlist's name and the current song's place in it. Only the name gives way, and at last leaves with the separator
- * ([NameBeforeNote]): the position is short and always worth showing in full.
+ * ([NameBeforeNote]): the position is short and always worth showing in full. A pill of the dock's where it opens the
+ * setlist's songs ([onClick]), as high as its text, which the largest text sizes make nearly as high as the bar.
  */
 @Composable
 private fun SetlistPosition(
@@ -205,41 +217,60 @@ private fun SetlistPosition(
     setlistSlots: SetlistSlots?,
     currentPage: Int,
     pageCount: Int,
+    onClick: (() -> Unit)?,
 ) = Box(
     modifier = Modifier.fillMaxSize(),
     contentAlignment = Alignment.Center,
 ) {
-    NameBeforeNote(
-        name = {
-            if (setlistTitle != null) {
-                Text(
-                    text = setlistTitle,
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        },
-        separator = { if (setlistTitle != null) Separator(color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        note = { isNameLeftOut ->
-            AnimatedContent(
-                targetState = currentPage,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-            ) { page ->
-                val text = songPositionText(setlistSlots, page, pageCount)
-                val separator = listSeparator()
-                Text(
-                    modifier = Modifier.semantics { if (setlistTitle != null && isNameLeftOut()) contentDescription = setlistTitle + separator + text },
-                    text = text,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        },
-    )
+    DockControlPill(
+        modifier = Modifier.heightIn(min = POSITION_PILL_MIN_HEIGHT),
+        frame = if (onClick == null) ControlPillFrame.NONE else ControlPillFrame.TONAL,
+        onClickLabel = stringResource(Res.string.song_details_open_setlist_songs),
+        onClick = onClick,
+    ) {
+        Box(modifier = Modifier.padding(horizontal = DOCK_CHIP_PADDING), contentAlignment = Alignment.Center) {
+            NamedSetlistPosition(setlistTitle = setlistTitle, setlistSlots = setlistSlots, currentPage = currentPage, pageCount = pageCount)
+        }
+    }
 }
+
+/** The name with the place after it, which a pill of the dock's or the bar alone holds. */
+@Composable
+private fun NamedSetlistPosition(
+    setlistTitle: String?,
+    setlistSlots: SetlistSlots?,
+    currentPage: Int,
+    pageCount: Int,
+) = NameBeforeNote(
+    name = {
+        if (setlistTitle != null) {
+            Text(
+                text = setlistTitle,
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    },
+    separator = { if (setlistTitle != null) Separator(color = MaterialTheme.colorScheme.onSurfaceVariant) },
+    note = { isNameLeftOut ->
+        AnimatedContent(
+            targetState = currentPage,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+        ) { page ->
+            val text = songPositionText(setlistSlots, page, pageCount)
+            val separator = listSeparator()
+            Text(
+                modifier = Modifier.semantics { if (setlistTitle != null && isNameLeftOut()) contentDescription = setlistTitle + separator + text },
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    },
+)
 
 /** The place of [page] in the setlist ([setlistSlots]), or among the [pageCount] pages where not every one of them has one. */
 @Composable
@@ -321,6 +352,9 @@ private const val LABEL_SEPARATOR = "·"
 private const val HINT_ALPHA = 0.8f
 
 private val PAGER_CONTROLS_HEIGHT = 48.dp
+
+/** As high as the dock's chips. */
+private val POSITION_PILL_MIN_HEIGHT = 32.dp
 
 /**
  * The least room the pager bar's buttons and label keep beside the dock's controls it holds: the two buttons and about

@@ -249,7 +249,7 @@ fun SongDetailsScreen(
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
                     CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls, LocalSongDrawingMode provides drawingMode, LocalSongFullscreenStage provides fullscreen) {
                         SongDetailsPager(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().turningToPickedSong(holders.navigator.setlistJump, destination, songs, pagerState),
                             contentPadding = songPadding,
                             songTextStore = holders.songTextStore,
                             songTexts = songTexts,
@@ -287,7 +287,7 @@ fun SongDetailsScreen(
             DockSidePanel(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = contentPadding, targetPage = pagerState.targetPage, hasPagerBar = hasPagerControls)
         }
         if (hasPagerControls) PagerBarOutsideFullscreen(fullscreen) {
-            SetlistPagerBar(modifier = Modifier.restsWhileDrawing(isDrawing), setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome)
+            SetlistPagerBar(modifier = Modifier.restsWhileDrawing(isDrawing), setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome, onPositionClicked = destination.setlistFileName?.takeIf { canPage && !isImportPreview }?.let { { holders.dialogHost.showDialog(DialogType.SetlistSongs(it)) } })
         }
     }
 }
@@ -345,6 +345,7 @@ private fun SetlistPagerBar(
     contentPadding: PaddingValues,
     dock: SongDockState,
     metronome: DockMetronome,
+    onPositionClicked: (() -> Unit)?,
 ) = SongPagerControls(
     modifier = modifier
         .clip(
@@ -366,6 +367,7 @@ private fun SetlistPagerBar(
     pageCount = songs.size,
     contentPadding = contentPadding,
     nextSongTitle = nextSongTitleOf(songs, pagerState, steps),
+    onPositionClicked = onPositionClicked,
     onStep = steps.pageStepper::step,
     onConfirmNextSong = { steps.stepForward(null) },
     start = { DockPagerBarCard(dock = dock, targetPage = pagerState.targetPage) },

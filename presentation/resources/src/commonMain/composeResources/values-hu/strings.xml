@@ -1521,6 +1521,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>
     <string name="song_details_next_song">Következő dal</string>
+    <string name="song_details_open_setlist_songs">A lista dalainak megjelenítése</string>
     <string name="song_details_previous_page">Előző oldal</string>
     <string name="song_details_next_page">Következő oldal</string>
     <string name="song_details_previous_section">Előző rész</string>

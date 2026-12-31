@@ -1526,6 +1526,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>
     <string name="song_details_next_song">Chanson suivante</string>
+    <string name="song_details_open_setlist_songs">Afficher les chansons de la setlist</string>
     <string name="song_details_previous_page">Page précédente</string>
     <string name="song_details_next_page">Page suivante</string>
     <string name="song_details_previous_section">Section précédente</string>

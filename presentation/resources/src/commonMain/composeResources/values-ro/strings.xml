@@ -1584,6 +1584,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>
     <string name="song_details_next_song">Cântecul următor</string>
+    <string name="song_details_open_setlist_songs">Afișează cântecele din listă</string>
     <string name="song_details_previous_page">Pagina anterioară</string>
     <string name="song_details_next_page">Pagina următoare</string>
     <string name="song_details_previous_section">Secțiunea anterioară</string>

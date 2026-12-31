@@ -1522,6 +1522,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canzone precedente</string>
     <string name="song_details_next_song">Canzone successiva</string>
+    <string name="song_details_open_setlist_songs">Mostra le canzoni della scaletta</string>
     <string name="song_details_previous_page">Pagina precedente</string>
     <string name="song_details_next_page">Pagina successiva</string>
     <string name="song_details_previous_section">Sezione precedente</string>

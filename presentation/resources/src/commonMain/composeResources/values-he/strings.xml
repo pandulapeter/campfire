@@ -1582,6 +1582,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">השיר הקודם</string>
     <string name="song_details_next_song">השיר הבא</string>
+    <string name="song_details_open_setlist_songs">הצגת השירים בסט־ליסט</string>
     <string name="song_details_previous_page">העמוד הקודם</string>
     <string name="song_details_next_page">העמוד הבא</string>
     <string name="song_details_previous_section">הקטע הקודם</string>

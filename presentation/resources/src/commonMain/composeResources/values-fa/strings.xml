@@ -1532,6 +1532,7 @@
     <!-- Song details screen -->
     <string name="song_details_previous_song">آهنگ قبلی</string>
     <string name="song_details_next_song">آهنگ بعدی</string>
+    <string name="song_details_open_setlist_songs">نمایش آهنگ‌های فهرست اجرا</string>
     <string name="song_details_previous_page">صفحهٔ قبلی</string>
     <string name="song_details_next_page">صفحهٔ بعدی</string>
     <string name="song_details_previous_section">بخش قبلی</string>

@@ -42,6 +42,6 @@ fun DialogHost.followSetlistRename(from: String, to: String) = openDialogs.value
  * on Save that it could not be written; so does a song's sheet, whose song is still there.
  */
 fun DialogHost.closeWithSetlist(fileName: String) = openDialogs.value.filter { dialog ->
-    val isAboutSetlistAlone = dialog is DialogType.SongPicker || dialog is DialogType.SetlistDate || dialog is DialogType.DeleteSetlist || dialog is DialogType.RemoveSongFromSetlist
+    val isAboutSetlistAlone = dialog is DialogType.SongPicker || dialog is DialogType.SetlistDate || dialog is DialogType.DeleteSetlist || dialog is DialogType.SetlistSongs || dialog is DialogType.RemoveSongFromSetlist
     isAboutSetlistAlone && dialog.setlistFileName == fileName
 }.forEach(::dismissSheet)

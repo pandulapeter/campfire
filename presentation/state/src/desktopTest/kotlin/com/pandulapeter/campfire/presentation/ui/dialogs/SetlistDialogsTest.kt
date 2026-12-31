@@ -64,6 +64,7 @@ class SetlistDialogsTest {
         DialogType.ChordShape(song, OLD, "Am"),
         DialogType.Playing(song, OLD),
         DialogType.Tempo(song, OLD),
+        DialogType.SetlistSongs(OLD),
         DialogType.SongPlaying(song, OLD, SongEditTarget.File(song.fileName), emptyMap()),
     )
 
