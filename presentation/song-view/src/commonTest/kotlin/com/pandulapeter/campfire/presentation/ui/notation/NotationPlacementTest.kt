@@ -19,7 +19,7 @@ class NotationPlacementTest {
     private val tunes = setOf(first, second)
 
     private fun NotationPlacement.width(rememberedWidth: Int? = null, availableWidth: Int = 2_000, unitSize: Float = 2f, widestWidth: Int = 2_000) =
-        widthFor(tunes, narrowestWidth = 300, widestWidth = widestWidth, availableWidth = availableWidth, unitSize = unitSize, rememberedWidth = rememberedWidth)
+        widthFor(tunes, narrowestWidth = 300, widestWidth = widestWidth, availableWidth = availableWidth, unitSize = unitSize, remembered = rememberedWidth?.let { PlacedNotationWidth(it, isSettled = false) })
 
     @Test
     fun `tunes not yet placed are engraved for the narrowest column or for where the song was placed before`() {
@@ -116,6 +116,19 @@ class NotationPlacementTest {
     }
 
     @Test
+    fun `a song opened again stays at the width it had settled on whatever wider column it is placed in`() {
+        val placement = NotationPlacement()
+        val remembered = PlacedNotationWidth(400, isSettled = true)
+        fun width() = placement.widthFor(tunes, narrowestWidth = 300, widestWidth = 2_000, availableWidth = 2_000, unitSize = 2f, remembered = remembered)
+        assertEquals(400, width())
+        placement.place(first, widthPx = 1_000, engravedFor = 400)
+
+        assertEquals(400, width())
+        placement.place(first, widthPx = 700, engravedFor = 400)
+        assertEquals(350, width())
+    }
+
+    @Test
     fun `a new page width follows the placement again`() {
         val placement = NotationPlacement()
         placement.width()
@@ -133,7 +146,7 @@ class NotationPlacementTest {
     fun `another arrangement of the page starts from the narrowest column whatever the one before placed`() {
         val placement = NotationPlacement()
         fun widthIn(arrangement: String, rememberedWidth: Int? = null) =
-            placement.widthFor(tunes, narrowestWidth = 300, widestWidth = 2_000, availableWidth = 2_000, unitSize = 2f, rememberedWidth = rememberedWidth, arrangement = arrangement)
+            placement.widthFor(tunes, narrowestWidth = 300, widestWidth = 2_000, availableWidth = 2_000, unitSize = 2f, remembered = rememberedWidth?.let { PlacedNotationWidth(it, isSettled = false) }, arrangement = arrangement)
         widthIn("one column")
         placement.place(first, widthPx = 1_600, engravedFor = 300)
         assertEquals(800, widthIn("one column"))
@@ -151,7 +164,7 @@ class NotationPlacementTest {
     fun `a page resized before its new arrangement placed anything waits for the width it now asks for`() {
         val placement = NotationPlacement()
         fun widthIn(arrangement: String, narrowestWidth: Int, rememberedWidth: Int? = null) =
-            placement.widthFor(tunes, narrowestWidth, widestWidth = narrowestWidth * 2, availableWidth = 2_000, unitSize = 2f, rememberedWidth = rememberedWidth, arrangement = arrangement)
+            placement.widthFor(tunes, narrowestWidth, widestWidth = narrowestWidth * 2, availableWidth = 2_000, unitSize = 2f, remembered = rememberedWidth?.let { PlacedNotationWidth(it, isSettled = false) }, arrangement = arrangement)
         widthIn("one column", narrowestWidth = 300)
         placement.place(first, widthPx = 1_000, engravedFor = 300)
         assertEquals(600, widthIn("pages", narrowestWidth = 300, rememberedWidth = 600))

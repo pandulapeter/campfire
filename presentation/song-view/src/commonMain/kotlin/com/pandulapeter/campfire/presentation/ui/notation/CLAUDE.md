@@ -54,8 +54,9 @@ and ignores `<style>`, and abc2svg writes every music symbol as text in its musi
   is settled by a bounded search (`BoundarySearch`) on the widest that fits, unscaled. Settled, it follows a narrower
   column down, never back up. Another arrangement of the page (pages, a strip, one column) starts over: a tune filling
   the only column would hold a wide one in pages too, and a song switched to them would not look as it opens in them. A tune asks its column for the widest page, so no column narrows to
-  it, and for the narrowest as its least width, so a strip gives it its own column. Where a song was placed is kept
-  app-wide, so a song opened again is engraved for its column on its first frame. The staff grows with the lyrics' text
+  it, and for the narrowest as its least width, so a strip gives it its own column. Where a song came to rest is kept
+  app-wide, by the page's height too and with whether a search ended there, so a song opened again is engraved for its
+  column on its first frame and never searches again in view. The staff grows with the lyrics' text
   size (the PDF's by the same rule). Each tune is keyed by only what its engraving reads, so a tune nothing it reads
   changed keeps its rendering; a width or size alone waits 300 ms for the resize or pinch to settle. All tunes arrive at once, so sections are measured
   again once. A rendering replacing one the reader changed cross-fades with it (fading in from nothing would blink the
@@ -65,7 +66,8 @@ and ignores `<style>`, and abc2svg writes every music symbol as text in its musi
   rendering that also re-renders a tune is the reader's change and is animated whole. A failed tune is remembered per
   key (the last 64) and drawn as text without rendering again.
 - **A song opened with a tune not engraved yet is kept out of sight until its staves stand** (`NotationEntry.kt`), for
-  300 ms at most, after which its text is shown and replaced as they arrive. Decided in its first composition and never
+  300 ms at most, after which its text is shown and replaced as they arrive; once engraved, until their column is found,
+  1 s at most, since each step of that search may change the page's number of columns. Decided in its first composition and never
   again; a song without such a tune is not held for a frame. Engravings are kept in memory only, never on the device: a
   store would do nothing for a first open.
 - **A tune whose text changed is drawn as the staff it replaced** (paired in order where as many left as came) until its

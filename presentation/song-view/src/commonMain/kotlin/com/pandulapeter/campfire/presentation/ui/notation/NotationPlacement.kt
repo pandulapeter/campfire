@@ -53,7 +53,10 @@ internal class NotationPlacement {
     private val placedFor = mutableMapOf<Int, Int>()
     private var search: BoundarySearch? = null
     private var lastWidth: Int? = null
-    private var isSettled = false
+
+    /** Whether the tunes stay at the width they have, which ended a swing, whatever wider column the layout gives them. */
+    var isSettled = false
+        private set
     private var settledWidth = 0
 
     /** Whether the last [widthFor] knew nothing of where the tunes go, and answered the narrowest column only for that. */
@@ -71,11 +74,12 @@ internal class NotationPlacement {
 
     /**
      * The page width, in SVG units of [unitSize] pixels, to engrave [tunes] for on a page [availableWidth] pixels wide
-     * whose narrowest column holds [narrowestWidth] units and widest [widestWidth], starting from [rememberedWidth] (what
-     * the song was last placed at, on this page at this size) where nothing has been placed yet. Never outside the two
+     * whose narrowest column holds [narrowestWidth] units and widest [widestWidth], starting from [remembered] (where
+     * the song last came to rest, on this page at this size) where nothing has been placed yet: one the tunes had settled
+     * on is settled on again, or the swing it ended would be gone through anew. Never outside the two
      * columns' widths, but where the page is narrower than the narrowest column: both are then the page's.
      *
-     * Another [arrangement] of the page (one column, pages, a strip) starts over too, from [rememberedWidth] or the
+     * Another [arrangement] of the page (one column, pages, a strip) starts over too, from [remembered] or the
      * narrowest column: a tune that fills the only column of one can hold a wide column of the next as well, and would
      * keep it there though the song opened that way has two.
      */
@@ -85,7 +89,7 @@ internal class NotationPlacement {
         widestWidth: Int,
         availableWidth: Int,
         unitSize: Float,
-        rememberedWidth: Int?,
+        remembered: PlacedNotationWidth?,
         arrangement: Any? = null,
     ): Int {
         val context = listOf(narrowestWidth, widestWidth, availableWidth, unitSize, arrangement)
@@ -95,11 +99,12 @@ internal class NotationPlacement {
             engravedOrder.clear()
             placedFor.clear()
             search = null
-            isSettled = false
-            lastWidth = rememberedWidth
+            isSettled = remembered?.isSettled == true
+            settledWidth = remembered?.width ?: 0
+            lastWidth = remembered?.width
             // One still waited for is of the page as it was, and may be a width this one never asks for.
             if (arrangement != this.arrangement || awaitedWidth != null) {
-                awaitedWidth = (rememberedWidth ?: narrowestWidth).coerceIn(narrowestWidth, maxOf(narrowestWidth, widestWidth)).takeIf { placedWidths.any { (tune, placed) -> tune in tunes && placed.engravedFor != null } }
+                awaitedWidth = (remembered?.width ?: narrowestWidth).coerceIn(narrowestWidth, maxOf(narrowestWidth, widestWidth)).takeIf { placedWidths.any { (tune, placed) -> tune in tunes && placed.engravedFor != null } }
                 this.arrangement = arrangement
             }
         }
@@ -142,3 +147,6 @@ internal class NotationPlacement {
 
     private data class Placed(val widthPx: Int, val engravedFor: Int?)
 }
+
+/** The page width the tunes of a song came to rest at, and whether by ending a swing ([NotationPlacement.isSettled]). */
+data class PlacedNotationWidth(val width: Int, val isSettled: Boolean)

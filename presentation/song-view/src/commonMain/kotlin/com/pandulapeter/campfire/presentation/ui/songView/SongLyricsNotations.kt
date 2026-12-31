@@ -45,6 +45,7 @@ internal fun rememberSongLyricsNotations(
     fontScale: Float,
     hasPartChoices: Boolean,
     arrangement: Any,
+    availableHeight: Dp,
 ): SongNotations {
     val density = LocalDensity.current
     val localTextStyle = LocalTextStyle.current
@@ -81,5 +82,6 @@ internal fun rememberSongLyricsNotations(
         painting = notationPainting,
         partChoices = partChoices,
         arrangement = arrangement,
+        availableHeight = availableHeight,
     )
 }

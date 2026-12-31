@@ -109,20 +109,21 @@ class NotationCache(
     }
 
     /**
-     * The page width a song's tunes were last engraved for where the layout placed them ([NotationPlacement]), by the
-     * request engraving them for the narrowest column and the page's arrangement, so that a song opened again is engraved for its column on its
-     * first frame rather than for the narrowest one and then again. Written once a rendering for it has landed, never
+     * The page width a song's tunes last came to rest at where the layout placed them ([NotationPlacement]), by the
+     * request engraving them for the narrowest column and the page they were placed on (its arrangement and height, which
+     * decide its columns), so that a song opened again is engraved for its column on its
+     * first frame rather than for the narrowest one and then again. Written once the layout has kept a rendering for it, never
      * while composing: every frame of a pinch or a resize is a request of its own. As many songs as tunes are kept.
      */
-    private val placedWidths = LinkedHashMap<Pair<NotationRequest, Any?>, Int>()
+    private val placedWidths = LinkedHashMap<Pair<NotationRequest, Any?>, PlacedNotationWidth>()
 
-    fun placedWidthFor(narrowestRequest: NotationRequest, arrangement: Any?): Int? {
-        val key = narrowestRequest to arrangement
+    fun placedWidthFor(narrowestRequest: NotationRequest, page: Any?): PlacedNotationWidth? {
+        val key = narrowestRequest to page
         return placedWidths.remove(key)?.also { placedWidths[key] = it }
     }
 
-    fun rememberPlacedWidth(narrowestRequest: NotationRequest, arrangement: Any?, width: Int) {
-        val key = narrowestRequest to arrangement
+    fun rememberPlacedWidth(narrowestRequest: NotationRequest, page: Any?, width: PlacedNotationWidth) {
+        val key = narrowestRequest to page
         placedWidths.remove(key)
         placedWidths[key] = width
         if (placedWidths.size > maxTunes) placedWidths.remove(placedWidths.keys.first())

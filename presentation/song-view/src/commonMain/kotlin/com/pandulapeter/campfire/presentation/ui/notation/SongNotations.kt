@@ -80,6 +80,9 @@ internal class SongNotations(
      */
     val isAwaited: Boolean get() = awaited?.value == true
 
+    /** Whether any tune is drawn as its staff, so that one still awaited is only looking for its column. */
+    val hasStaves: Boolean get() = rendered.renderings.isNotEmpty()
+
     /** What the run of [tune] (null for a run that is no tune) is drawn as, or null where it is drawn as text. */
     fun of(tune: AbcTune?): NotationRun? {
         val abcTune = tune ?: return null
@@ -263,7 +266,8 @@ internal fun notationPageWidth(availableWidth: Dp, columnWidth: Dp, cardPadding:
  * A width or a unit size alone changes on every frame of a window being resized or a pinch, while the systems before
  * it are scaled to follow, so it is rendered only once it has stopped changing ([RERENDER_DELAY_MILLIS]); a new tune
  * or a new transposition is rendered at once, and so are the tunes placed at another width than they were engraved for,
- * which arrive as data (placed at once, not cross-faded): the layout settling, not something the reader did.
+ * which arrive as data (placed at once, not cross-faded): the layout settling, not something the reader did. Where they
+ * come to rest is remembered for this [arrangement] of the page at its [availableHeight], which decides its columns too.
  */
 @Composable
 internal fun rememberSongNotations(
@@ -277,6 +281,7 @@ internal fun rememberSongNotations(
     painting: NotationPainting,
     partChoices: NotationPartChoices?,
     arrangement: Any?,
+    availableHeight: Dp,
 ): SongNotations {
     val renderer = LocalAbcRenderer.current
     val cache = LocalNotationCache.current
@@ -292,7 +297,8 @@ internal fun rememberSongNotations(
     } else {
         NotationRequest(tunes, narrowestWidth, availableWidth, unitSize, chords.forTune(facts.hasTabVoice), songTitle.takeIf { facts.namesSongTitle }, painting, parts, facts)
     }
-    val request = base?.let { it.copy(width = placement.widthFor(tunes, it.width, widestWidth ?: it.width, availableWidth, unitSize, rememberedWidth = cache?.placedWidthFor(it, arrangement), arrangement = arrangement)) }
+    val page by rememberUpdatedState(arrangement to availableHeight)
+    val request = base?.let { it.copy(width = placement.widthFor(tunes, it.width, widestWidth ?: it.width, availableWidth, unitSize, remembered = cache?.placedWidthFor(it, page), arrangement = arrangement)) }
     val isPlacementUnknown = placement.isGuessing
     // A song whose tunes were all rendered before at this width, size, and transposition is notation on its first frame.
     var rendered by remember(renderer) { mutableStateOf(request?.let { cache?.renderedFor(it) } ?: RenderedNotations.NONE) }
@@ -348,8 +354,11 @@ internal fun rememberSongNotations(
             arrivingTunes = if (isOnlyPlaced) renderings.keys else arrivingTunesOf(previous = rendered.renderings.keys, rendered = renderings.keys, rerendered = rerenderedTunes),
         )
         // Only a rendering that landed is remembered, never each frame of a pinch or a resize, whose every page would
-        // put an entry of its own into the app-wide cache and push out where the other songs were placed.
-        if (request.width != base.width) cache?.rememberPlacedWidth(base, arrangement, request.width)
+        // put an entry of its own into the app-wide cache and push out where the other songs were placed. Nor is a step of
+        // a swing, which the layout answers with another request, cancelling this: a song left halfway through one would
+        // open again in the middle of it, in full view, since its staves are kept.
+        repeat(REST_FRAMES) { withFrameNanos { } }
+        if (request.width != base.width || placement.isSettled) cache?.rememberPlacedWidth(base, page, PlacedNotationWidth(request.width, placement.isSettled))
     }
     val maxWidth = (widestWidth ?: narrowestWidth ?: 0) * unitSize
     val minWidth = (narrowestWidth ?: 0) * unitSize
@@ -433,3 +442,6 @@ internal fun List<ChordProLine>.abcTune(): String? {
 private const val ABC_ENVIRONMENT = "abc"
 private const val RERENDER_DELAY_MILLIS = 300L
 private const val PLACEMENT_FRAMES = 2
+
+/** The frame a rendering is laid out in, the one that asks for another width, and one more, by which this one is cancelled. */
+private const val REST_FRAMES = 3

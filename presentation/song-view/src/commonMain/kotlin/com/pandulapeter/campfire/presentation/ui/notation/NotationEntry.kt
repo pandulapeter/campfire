@@ -28,7 +28,8 @@ import androidx.compose.ui.graphics.graphicsLayer
  * Decided once, by [SongNotations.isAwaited] of its [notations] in the composition the song opens in: a song with no tune, or
  * with every tune kept ([NotationCache]), is never held, and one on screen is never hidden again, whatever is engraved
  * later. Engravings that take longer than [MAX_HOLD_NANOS] are not waited for: the song then shows their text, and the
- * staves replace it as they arrive.
+ * staves replace it as they arrive. Once there are staves, what is still engraved is the column they fill, each step of
+ * which may set the page in another number of columns, so that is waited out, up to [MAX_COLUMN_SEARCH_NANOS].
  */
 @Composable
 internal fun Modifier.appearingOnceEngraved(notations: SongNotations): Modifier {
@@ -42,7 +43,7 @@ internal fun Modifier.appearingOnceEngraved(notations: SongNotations): Modifier 
         var elapsed = 0L
         // A staff that landed may be given another column by the layout it changed, which asks for it again a frame later.
         var settledFrames = 0
-        while (settledFrames < SETTLED_FRAMES && elapsed < MAX_HOLD_NANOS) {
+        while (settledFrames < SETTLED_FRAMES && elapsed < if (latestNotations.hasStaves) MAX_COLUMN_SEARCH_NANOS else MAX_HOLD_NANOS) {
             elapsed = withFrameNanos { it } - start
             settledFrames = if (latestNotations.isAwaited) 0 else settledFrames + 1
         }
@@ -53,4 +54,7 @@ internal fun Modifier.appearingOnceEngraved(notations: SongNotations): Modifier 
 
 /** About as long as the enter transition, under which a page still empty reads as the screen arriving. */
 private const val MAX_HOLD_NANOS = 300_000_000L
+
+/** Room for every engraving of a search for the widest column ([MAX_BOUNDARY_PROBES]), a few frames each. */
+private const val MAX_COLUMN_SEARCH_NANOS = 1_000_000_000L
 private const val SETTLED_FRAMES = 2

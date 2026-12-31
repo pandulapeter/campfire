@@ -157,7 +157,7 @@ fun SongLyrics(
     // the screen's direction rather than the song's, as the measurer always was.
     val textMeasurements = rememberSongTextMeasurements(lyricsStyle, chordStyle, annotationStyle)
     val arrangement = isSingleColumn to turnsByColumn
-    val notations = rememberSongLyricsNotations(model, availableWidth, fontScale, hasPartChoices = onFoldToggled != null, arrangement = arrangement)
+    val notations = rememberSongLyricsNotations(model, availableWidth, fontScale, hasPartChoices = onFoldToggled != null, arrangement = arrangement, availableHeight = availableHeight)
     val linePictureWidth = density.linePictureWidthOf(lyricsStyle, availableWidth - stepButtonInset - CARD_PADDING * 2)
     // Everything the height of a section depends on apart from its own content and the width it is measured at. Within
     // one of these the sizes of a section are reused by content, so an edit or a transposition only measures the
