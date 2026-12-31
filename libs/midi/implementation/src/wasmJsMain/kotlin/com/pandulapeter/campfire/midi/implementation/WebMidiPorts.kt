@@ -28,7 +28,10 @@ import kotlin.js.toJsArray
 import kotlin.js.toJsNumber
 import kotlin.js.toList
 
-/** The outputs of a browser that has Web MIDI, which asks the user before it gives any. */
+/**
+ * The outputs of a browser that has Web MIDI, which asks the user before it gives any. Known by their names alone: the ID a
+ * browser gives one is no identity, being its place in a list in Chrome on Windows and Android.
+ */
 @Single
 internal class WebMidiPorts : MidiPorts {
 
@@ -51,13 +54,13 @@ internal class WebMidiPorts : MidiPorts {
             }
         }
         return MidiListing.Found(
-            connectedOutputs().mapIndexed { index, output -> MidiOutput(name = output.name.orEmpty(), handle = index, uniqueId = output.id) },
+            connectedOutputs().mapIndexed { index, output -> MidiOutput(name = output.name.orEmpty(), handle = index) },
         )
     }
 
     override suspend fun open(output: MidiOutput): MidiOpening {
         if (access == null) return MidiOpening.Failed(MidiFailure.NotAllowed)
-        val found = connectedOutputs().firstOrNull { it.id == output.uniqueId && it.name.orEmpty() == output.name }
+        val found = connectedOutputs().getOrNull(output.handle)?.takeIf { it.name.orEmpty() == output.name }
             ?: return MidiOpening.Failed(MidiFailure.Missing)
         return webMidiFailureOf(openOutput(found).await())?.let(MidiOpening::Failed) ?: MidiOpening.Opened(Port(found))
     }

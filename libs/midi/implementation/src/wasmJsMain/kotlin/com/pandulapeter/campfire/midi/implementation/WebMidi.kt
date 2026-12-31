@@ -30,7 +30,6 @@ internal external interface WebMidiAnswer : JsAny {
 
 /** The browser's `MIDIOutput`. */
 internal external interface WebMidiOutput : JsAny {
-    val id: String
     val name: String?
 }
 

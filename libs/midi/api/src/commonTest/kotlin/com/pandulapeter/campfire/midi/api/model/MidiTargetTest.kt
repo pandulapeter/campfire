@@ -56,4 +56,13 @@ class MidiTargetTest {
 
     private fun MidiTarget.namesIn(vararg names: String) =
         findIn(names.mapIndexed { index, name -> MidiOutput(name, handle = index) }).map(MidiOutput::name)
+
+    @Test
+    fun `the code Android gives a device at each plugging in is no part of its name`() {
+        val target = MidiTarget("KORG Pa1000#417 MIDI 1.0 Port 1")
+        val outputs = listOf(MidiOutput("KORG Pa1000#902 MIDI 1.0 Port 1", handle = 0), MidiOutput("KORG Pa1000#902 MIDI 1.0 Port 2", handle = 1))
+        assertEquals(listOf(outputs[0]), target.findIn(outputs))
+        assertEquals("KORG Pa1000 MIDI 1.0", MidiTarget("KORG Pa1000#417 MIDI 1.0").plainName)
+        assertEquals("Synth #123", MidiTarget("Synth #123").plainName)
+    }
 }

@@ -53,7 +53,12 @@ internal class AndroidMidiPorts(
     override suspend fun open(output: MidiOutput): MidiOpening {
         val info = devices().firstOrNull { output in it.outputs() } ?: return MidiOpening.Failed(MidiFailure.Missing)
         val opened = CompletableDeferred<MidiDevice?>()
-        manager.openDevice(info, opened::complete, Handler(Looper.getMainLooper()))
+        try {
+            manager.openDevice(info, opened::complete, Handler(Looper.getMainLooper()))
+        } catch (_: IllegalArgumentException) {
+            // Its two reasons: the device is gone, or another app holds it as a MIDI 2.0 one.
+            return failedOpening(info, MidiFailure.InUse)
+        }
         val device = opened.await() ?: return failedOpening(info, MidiFailure.Refused(NOT_OPENED))
         val port = device.openInputPort(output.handle % MOST_PORTS)
         if (port == null) {
@@ -100,8 +105,11 @@ internal class AndroidMidiPorts(
          */
         override suspend fun close() {
             delay(TIME_TO_ARRIVE)
-            port.close()
-            device.close()
+            try {
+                port.close()
+            } finally {
+                device.close()
+            }
         }
     }
 

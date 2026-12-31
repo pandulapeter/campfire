@@ -112,7 +112,7 @@ class WebMidiPortsTest {
 
     private companion object {
         private val MESSAGE = MidiMessage.programChange(channel = 0, program = 5)
-        private val OUTPUT = MidiOutput(name = "Synth", handle = 0, uniqueId = "a1")
+        private val OUTPUT = MidiOutput(name = "Synth", handle = 0)
     }
 }
 

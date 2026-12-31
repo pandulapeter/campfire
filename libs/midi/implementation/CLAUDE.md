@@ -31,7 +31,8 @@ knows no kinds of device, no setups, and no songs. Below it is one `MidiPorts` a
   endpoint checked before each send. A change to one is made to the other.
 - **Android** keeps no identity for a device, so an output has only its name. **Closing waits first**: the system drops
   whatever it has not passed on yet, over USB above all, which the loopback test cannot show.
-- **The web** never calls `requestMIDIAccess()` on its own unless the browser says it was granted: the call is what
+- **The web** has only names too: Chrome numbers its outputs by their place on Windows and Android, so an ID kept would be
+  another device's later. It never calls `requestMIDIAccess()` on its own unless the browser says it was granted: the call is what
   prompts. A refusal is `NotAllowed`, any other error a system without MIDI.
 - **Each is tested against the real system** where a runner can: `IosMidiPortsTest` needs a booted simulator (the MIDI
   server is not there without one) and the audio background mode in the test program's own `Info.plist`, without which iOS

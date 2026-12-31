@@ -20,5 +20,6 @@ the seam to the system's outputs below that (`MidiPorts`). The plan is `document
 - **An output is opened as it was listed, never by a number kept**: on Windows a number is another device's once one is
   unplugged.
 - **An output picked by its identity is never replaced by one of the same name** (`MidiTarget`): of two devices alike with
-  one unplugged, the other would get its sounds. Without identities (Windows, Android, and another program's on macOS and
-  iOS) the very name picked comes first, then the name without "2- ", and several left are refused, never guessed between.
+  one unplugged, the other would get its sounds. Without identities (Windows, Android, the web, and another program's on
+  macOS and iOS) the very name picked comes first, then the name without what changes at each plugging in ("2- " on
+  Windows, "#417" on Android), and several left are refused, never guessed between.

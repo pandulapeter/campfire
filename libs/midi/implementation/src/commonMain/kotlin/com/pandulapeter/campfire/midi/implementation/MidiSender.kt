@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.midi.api.model.MidiListing
 import com.pandulapeter.campfire.midi.api.model.MidiSending
 import com.pandulapeter.campfire.midi.api.model.MidiStep
 import com.pandulapeter.campfire.midi.api.model.MidiTarget
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -46,8 +47,14 @@ internal class MidiSender(
     private var listingUnderWay: Deferred<MidiListing?>? = null
 
     /** Not one of [DriverCalls], which would give up on the user after two seconds. */
-    override suspend fun requestAccess(): Boolean = withContext(driver) { ports.requestAccess() }
-        .also { println("MIDI: access ${if (it) "allowed" else "not allowed"}") }
+    override suspend fun requestAccess(): Boolean = try {
+        withContext(driver) { ports.requestAccess() }
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Throwable) {
+        println("MIDI: asking for access failed (${error.message})")
+        false
+    }.also { println("MIDI: access ${if (it) "allowed" else "not allowed"}") }
 
     override suspend fun outputs(): MidiListing? = withContext(confined) {
         listingUnderWay?.takeIf { it.isActive } ?: scope.async(confined) {

@@ -52,8 +52,9 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
 
 Choices of the sessions that built this, not the owner's, and what each costs:
 
-- **An output with an ID is found by it alone; one without by its exact name, then without "2- "** (`MidiTarget`). So on
-  Windows, of two alike with the one picked unplugged, the other gets its sounds: names alone cannot tell them apart.
+- **An output with an ID is found by it alone; one without by its exact name, then without what the system changes at each
+  plugging in** (`MidiTarget`). So on Windows, Android, and the web, of two alike with the one
+  picked unplugged, the other gets its sounds: names alone cannot tell them apart.
 - **The newest waiting sound is per `sender`, not per output** (`OutputQueue`). A song without a number for a device
   does not take back the one before it that still waits for that device.
 - **Two seconds are counted for each call to a driver, not for a whole sound**, and two calls left behind stop further
