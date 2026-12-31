@@ -16,10 +16,10 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /**
  * The progressions the Backing screen's Replace… offers beside the library's songs, each a ChordPro file in
- * `composeResources/files/charts` of a `{title}`, a `{key}` (C, or A minor), a `{tempo}`, a `{time}`, and one grid, so a
- * progression is nothing a user could not write. Nothing stores an id: a progression taken is a copy, so the files may
- * change or go. The title is shown as written, in every language, as a built-in style's label is: half of them are
- * Roman numerals.
+ * `composeResources/files/charts` of a `{title}`, a `{key}` (C, or A minor), a `{tempo}`, a `{time}`, and one grid
+ * labelled with that title, which heads the section once taken, so a progression is nothing a user could not write.
+ * Nothing stores an id: a progression taken is a copy, so the files may change or go. The title is shown as written, in
+ * every language, as a built-in style's label is: half of them are Roman numerals.
  */
 object BuiltInCharts {
 

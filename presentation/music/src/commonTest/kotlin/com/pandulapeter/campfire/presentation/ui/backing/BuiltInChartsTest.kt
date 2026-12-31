@@ -20,13 +20,14 @@ import kotlin.test.assertTrue
 class BuiltInChartsTest {
 
     @Test
-    fun `every progression reads as one titled section in its key tempo and meter`() = runTest {
+    fun `every progression reads as one section of its name in its key tempo and meter`() = runTest {
         val charts = BuiltInCharts.readAll()
         assertEquals(BuiltInCharts.ids, charts.map { it.fileName })
         charts.forEach { chart ->
             assertTrue(chart.title.isNotBlank(), chart.fileName)
             assertFalse("{title" in chart.chart, "${chart.fileName} would write its title into the draft.")
             assertEquals(1, chart.sectionCount, chart.fileName)
+            assertEquals(chart.title, ChordProGridSections.sectionsOf(chart.chart).single().label, chart.fileName)
             assertEquals(1, chart.meters.size, chart.fileName)
             assertTrue(BackingDraftReading(chart.chart).namedKey in setOf("C", "Am"), chart.fileName)
             assertTrue(ChordProGridSections.sectionsOf(chart.chart).single().bars.all { bar -> bar.cells.flatten().isNotEmpty() }, chart.fileName)
@@ -64,12 +65,14 @@ class BuiltInChartsTest {
     }
 
     @Test
-    fun `a progression taken sets the draft’s tempo key and grid`() = runTest {
+    fun `a progression taken sets the draft’s tempo key and grid named after it`() = runTest {
         val blues = chartSongInKeyOf(BuiltInCharts.readAll().first { it.fileName == "twelve-bar-blues" }, "G")
         val taken = BackingDraftReading(BackingDraftText.withChart(BackingDraftText.of(bpm = 120, style = null), blues.chart))
         assertEquals(100, taken.tempo)
         assertEquals("G", taken.namedKey)
-        assertEquals(12, ChordProGridSections.sectionsOf(taken.text).single().bars.size)
+        val section = ChordProGridSections.sectionsOf(taken.text).single()
+        assertEquals(12, section.bars.size)
+        assertEquals(blues.title, section.label)
     }
 
     private fun chordsOf(chart: ChartSong) = ChordProGridSections.sectionsOf(chart.chart).single().bars.flatMap { it.cells }.flatten()

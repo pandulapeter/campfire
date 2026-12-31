@@ -3,7 +3,7 @@
 {tempo: 90}
 {time: 4/4}
 
-{start_of_grid}
+{start_of_grid: 8-bar blues}
 | C7 | G7 | F7 | F7 |
 | C7 | G7 | C7 | G7 |
 {end_of_grid}

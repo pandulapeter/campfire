@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_chart_replace_ch
 import com.pandulapeter.campfire.presentation.resources.backing_chart_song_other_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_songs_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_take
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
@@ -47,7 +49,7 @@ internal class BackingChartPickerTest {
     private val inSheet = hasAnyAncestor(isDialog())
 
     @Test
-    fun `a progression is taken in the draft’s key at its own tempo`() = runAppTest {
+    fun `a progression is taken in the draft’s key at its own tempo and names its section`() = runAppTest {
         openBacking()
         openReplace()
         val blues = hasText("12-bar blues") and hasClickAction() and inSheet
@@ -56,6 +58,7 @@ internal class BackingChartPickerTest {
         tap(blues)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitForLibrary { storedBackingDraft()?.let { "{tempo: 100}" in it && "| D7 | C7 | G7 | D7 |" in it && "{key: G}" in it } == true }
+        onNode(hasContentDescription(text(Res.string.backing_section_edit, "12-bar blues"))).assertExists("The section taken is not named after its progression.")
     }
 
     @Test

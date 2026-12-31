@@ -3,6 +3,6 @@
 {tempo: 100}
 {time: 4/4}
 
-{start_of_grid}
+{start_of_grid: Andalusian cadence}
 | Am | G | F | E |
 {end_of_grid}
