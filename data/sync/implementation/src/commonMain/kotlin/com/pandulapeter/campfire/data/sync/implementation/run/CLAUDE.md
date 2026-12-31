@@ -45,7 +45,8 @@
   neither the folder they made as one in use nor the edited file, already up, as no longer edited.
 - **What the user puts where this device held no file is marked** (`CreatedFiles`, before the file is written, under
   `LibraryFileLock`; sync's own writes never are), since no index or listing tells a song put back after a deletion from
-  one another device deleted. A mark counts in two places alone (`preparePass`), and a marked file is any other elsewhere:
+  one another device deleted. A mark counts in two places alone (`preparePass`), those
+  made while the run goes included (`DocumentTransfers.entryOf`), and a marked file is any other elsewhere:
   - the folder does not list the file: it goes up instead of being deleted here;
   - the folder lists it after a run cut off (`SyncRun.isAfterCutOff`), whose index may be older than what it sent: it
     goes up over the revision the index has, the same bytes included, and both are kept where the folder has another,

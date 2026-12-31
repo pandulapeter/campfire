@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
+import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine.OperationOutcome
 import kotlinx.coroutines.NonCancellable
@@ -45,14 +46,13 @@ internal class DocumentTransfers(
      */
     suspend fun download(pass: SyncPass, operation: SyncOperation.Download): OperationOutcome {
         val key = operation.key
-        val index = pass.index
         // The two sides may already hold the same bytes - two devices given the same file, or a library that was
         // copied across by hand before sync was set up. Nothing has to travel for that, only the index.
         val local = libraryFileLocalSource.readLibraryFile(key.kind, key.name)
         if (local != null && isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) {
             return OperationOutcome(entries = mapOf(key to SyncIndexEntry(localHashOf(key, local), operation.revision)))
         }
-        if (local != null && localHashOf(key, local) != index[key]?.localHash) {
+        if (local != null && localHashOf(key, local) != pass.entryOf(key)?.localHash) {
             // Not the file the last run saw. With an index entry it was edited since the listing; with none it was not
             // there at all when the run listed the library, so it appeared since - a conflict copy written earlier in
             // this pass, or a document the user made while the run was going. Either way it has changed on both sides, and
@@ -86,7 +86,7 @@ internal class DocumentTransfers(
                 revision = downloaded.revision,
                 localBytes = changed,
                 remote = downloaded.bytes,
-                indexEntry = index[key],
+                indexEntry = pass.entryOf(key),
                 isFirstMeeting = false,
             )
         }
@@ -182,7 +182,7 @@ internal class DocumentTransfers(
         // since says nothing of whose those bytes are, as another device's user may have typed the same. But not over the bytes
         // the last run saw after a run cut off: what is here may be no edit but a version that run brought down unrecorded,
         // and those bytes the ones another device's user put back since.
-        val indexEntry = pass.index[key]
+        val indexEntry = pass.entryOf(key)
         val remoteHash = localHashOf(key, remote.bytes)
         val isOwn = indexEntry != null && remoteHash in indexEntry.sent && !conflictResolver.isAsIndexed(key, local, indexEntry)
         if (isOwn || !pass.run.isAfterCutOff && remoteHash == indexEntry?.localHash) {
@@ -228,6 +228,13 @@ internal class DocumentTransfers(
      */
     private fun SyncPass.mayBeListedAfterDeletion(operation: SyncOperation.Resolve) =
         run.provider.confirmsAbsences && (operation.isTwinOfDeletion || run.lastSyncedAt > 0 && operation.key !in index)
+
+    /**
+     * What the index has of [key], its half of this device unknown where the user put the file here after a run cut off: what
+     * [preparePass] makes of one put here before this run holds for one put here while it goes ([CreatedFiles]).
+     */
+    private suspend fun SyncPass.entryOf(key: SyncKey) =
+        index[key]?.let { if (run.isAfterCutOff && run.markOf(key) != null) it.copy(localHash = "") else it }
 
     private fun isSameContent(pass: SyncPass, local: ByteArray, remoteContentHash: String?) =
         remoteContentHash != null && pass.run.provider.contentHashOf(local) == remoteContentHash

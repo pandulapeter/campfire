@@ -546,6 +546,38 @@ abstract class TwoDeviceSyncTest {
     }
 
     @Test
+    fun `a setlist put back while the run after one cut off goes is kept beside another device’s`() = cloudTest {
+        putBackDuringRunAfterCutOff(GIG) { it == GIG }
+    }
+
+    @Test
+    fun `a song put back while the run after one cut off has not come to it is kept beside another device’s`() = cloudTest {
+        // More songs come down than are fetched at once, so that the last ones wait.
+        putBackDuringRunAfterCutOff(song(40), new = (10..39).map(::song)) { it in (10..39).map(::song) }
+    }
+
+    /** Device A's user deletes [key] after a run cut off, and puts it back as its next run asks for the first file that [isDue], over B's version. */
+    private suspend fun putBackDuringRunAfterCutOff(key: SyncKey, new: List<SyncKey> = emptyList(), isDue: (SyncKey) -> Boolean) {
+        val (a, b) = devicesInStep(extra = mapOf(key to "songs:song_1".encodeToByteArray()))
+        a.library.files[song(2)] = "An edit".encodeToByteArray()
+        a.syncCutOffBeforeAWriteLands()
+        a.library.files -= key
+        b.library.files[key] = "songs:song_3".encodeToByteArray()
+        new.forEach { b.library.files[it] = "New".encodeToByteArray() }
+        b.sync(cloud)
+        cloud.onRequest = { request ->
+            if (request.key?.let(isDue) == true && key !in a.library.files) a.library.files[key] = "songs:song_1".encodeToByteArray()
+        }
+        a.sync(cloud)
+        cloud.onRequest = {}
+        b.sync(cloud)
+
+        assertTrue(a.contents.values.containsAll(listOf("songs:song_1", "songs:song_3")), "Both versions are kept: ${a.contents}")
+        assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
     fun `an edit taken back after a killed run brought it to another device is kept`() = cloudTest {
         val (a, b) = devicesInStep()
         val content = b.library.files.getValue(song(1))
