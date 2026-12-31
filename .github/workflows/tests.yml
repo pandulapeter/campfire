@@ -218,12 +218,15 @@ jobs:
         run: bash .github/scripts/gradlew_retrying.sh :data:source:local:implementation:largeArchiveImportTest
       # The app's window and the audience's as the system has them, which takes a display; kept out of desktopTest, since it
       # takes the focus of whoever is at the computer.
-      # A window manager is what fills the screen with a window on X11.
+      # A window manager is what fills the screen with a window on X11. Two monitors, the performer's and the audience's, are cut
+      # out of one wide screen: a server's second screen is no neighbour of its first to Java.
       - name: Run the windows' tests
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: |
-          sudo apt-get update && sudo apt-get install --yes xvfb openbox
-          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash -c 'openbox & bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest'
+          sudo apt-get update && sudo apt-get install --yes xvfb openbox x11-xserver-utils
+          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum --server-args='-noreset -screen 0 2560x800x24' bash -c '
+            xrandr --setmonitor left 1280/300x800/200+0+0 screen && xrandr --setmonitor right 1280/300x720/200+1280+0 none || exit 1
+            openbox & bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest'
       # The build logic is a build of its own (gradle/), whose tests the unqualified task above does not reach.
       - name: Run the build logic's tests
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
