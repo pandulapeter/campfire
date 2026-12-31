@@ -325,7 +325,7 @@ class PdfTextExtractorTest {
 
     @Test
     fun `many full width rows split quickly`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
-        val rows = 7_000
+        val rows = 14_000
         val height = rows * 12 + 100
         fun page(fullWidthRows: Boolean) = PdfTestWriter.song(
             buildString {
