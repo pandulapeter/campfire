@@ -85,10 +85,10 @@ internal class FollowedSetlistFlowTest {
             }
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.overrides.transpositions.value[songFileName, setlistFileName] == 2 }
 
-            // The sender adds a song, which the next start finds.
+            // The sender adds a song, which the next start finds, on the song it was left on.
             folder.songs = listOf(FIRST, SECOND)
             restart()
-            tap(hasText(string(Res.string.setlists)) and hasClickAction())
+            pressBack()
             awaitNode(hasText(SECOND))
             assertEquals(2, viewModel.overrides.transpositions.value[songFileName, setlistFileName])
             assertEquals(library, libraryFiles())

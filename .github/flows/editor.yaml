@@ -39,17 +39,4 @@ appId: com.pandulapeter.campfire
 - extendedWaitUntil:
     visible: ".*Typed by the flow"
     timeout: 30000
-- stopApp
-- launchApp:
-    permissions:
-      all: unset
-    arguments:
-      com.pandulapeter.campfire.NO_UPDATE_CHECK: true
-      CampfireNoUpdateCheck: "YES"
-- extendedWaitUntil:
-    visible: "Typed Song"
-    timeout: 120000
-- tapOn: "Typed Song"
-- extendedWaitUntil:
-    visible: ".*Typed by the flow"
-    timeout: 30000
+- runFlow: open_typed_song.yaml

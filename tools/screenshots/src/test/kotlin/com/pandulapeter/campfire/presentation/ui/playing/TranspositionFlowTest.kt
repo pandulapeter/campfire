@@ -64,9 +64,8 @@ internal class TranspositionFlowTest {
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(capoTwo()).fetchSemanticsNodes().isNotEmpty() }
 
-        // The capo waits for its debounce, which the restart's settle writes at once.
+        // The capo waits for its debounce, which the restart's settle writes at once. The app opens again on the song.
         restart()
-        openTheSong()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(VERSE_WORDS).startsWith(TRANSPOSED_START) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(capoTwo()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, override("transpositions"))
@@ -82,7 +81,6 @@ internal class TranspositionFlowTest {
         pressBack()
 
         restart()
-        openTheSong()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(VERSE_WORDS) == chordLine && description(TAB_STRING) == tab }
         assertEquals(0, onAllNodes(capoTwo()).fetchSemanticsNodes().size)
         assertEquals(null, override("transpositions"))

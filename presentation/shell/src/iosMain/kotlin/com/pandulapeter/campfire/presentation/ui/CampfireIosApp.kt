@@ -151,6 +151,7 @@ fun CampfireIosApp(
     LaunchedEffect(viewModel) { viewModel.firstRunController.offerClipboardLink(IosClipboardLinkReader) }
     LaunchedEffect(inboxShares) {
         inboxShares.collect { share ->
+            viewModel.launchState.onOpenedForSomething()
             val settled = share.texts?.let { viewModel.pastedSongController.importSharedText(it, isHeldBySender = share.isWholeInInbox) }
                 ?: viewModel.importController.importFiles(share.files, isHeldBySender = share.isWholeInInbox)
             settled.invokeOnCompletion { share.taken.complete(Unit) }

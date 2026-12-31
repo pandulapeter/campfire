@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.ScreenData
+import com.pandulapeter.campfire.presentation.ui.navigation.BrowserRoutes
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.NavigationState
 import com.pandulapeter.campfire.presentation.ui.state.setlists.ListedSetlists
@@ -39,6 +40,7 @@ import kotlinx.coroutines.launch
  * @param isDemoLibraryPending See `FirstRunController.isDemoLibraryPending`.
  * @param isEditorDraftRecoveryPending Whether a draft a previous run left is still being reopened.
  * @param editorDraftRecovery Completed with whether the editor was reopened on a stored draft.
+ * @param navigationState See `Navigator.navigationState`.
  * @param restoreNavigationState See `Navigator.restoreNavigationState`.
  */
 class LaunchState(
@@ -51,6 +53,7 @@ class LaunchState(
     private val editorDraftRecovery: Deferred<Boolean>,
     private val userPreferencesState: StateFlow<DataState<UserPreferences>>,
     private val backStack: List<CampfireDestination>,
+    private val navigationState: () -> NavigationState,
     private val restoreNavigationState: (NavigationState) -> Boolean,
 ) {
 
@@ -63,6 +66,18 @@ class LaunchState(
     val isLaunchNavigationPending: StateFlow<Boolean> = _isLaunchNavigationPending.asStateFlow()
 
     private var hasNavigatedOnLaunch = false
+
+    /** Whether the app was opened for something, which the song it was closed on gives way to, see [reopenOnLaunch]. */
+    internal var isOpenedForSomething = false
+        private set
+
+    /**
+     * Called with the files, the text, or the shared link the app is handed, and the answer to a consent page. An address or an
+     * app link says so by being followed.
+     */
+    fun onOpenedForSomething() {
+        isOpenedForSomething = true
+    }
 
     /**
      * False for as long as the song list would have nothing on it but a loading indicator, which is what the launch
@@ -145,12 +160,39 @@ class LaunchState(
     fun navigateOnLaunch(resolve: (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?) {
         if (hasNavigatedOnLaunch) return
         hasNavigatedOnLaunch = true
+        isOpenedForSomething = true
         _isLaunchNavigationPending.value = true
         scope.launch {
             try {
                 navigate(resolve)
             } finally {
                 _isLaunchNavigationPending.value = false
+            }
+        }
+    }
+
+    /**
+     * Opens the app on the address [takePath] answers, that of the song it was closed on ([SongReopening]), or on what is left
+     * of it, holding the launch screen as [navigateOnLaunch] does. Gives way to whatever else a start opens on: a stack
+     * restored, an onboarding, a draft, what the app was opened for, and a dialog ([isNothingInFront]). What has already come
+     * is not made to wait for the library.
+     */
+    fun reopenOnLaunch(takePath: suspend () -> String?, isNothingInFront: () -> Boolean) {
+        fun isOpenedForNothingElse() = !isOpenedForSomething && isNothingInFront() && backStack.size == 1
+        _isLaunchNavigationPending.value = true
+        scope.launch {
+            try {
+                val path = takePath()?.takeIf { isOpenedForNothingElse() } ?: return@launch
+                val destination = awaitDestination { songs, setlists, isPerformanceModeEnabled ->
+                    (listOf(path) + BrowserRoutes.fallbackPathsOf(path = path, renamedSetlists = emptyMap())).firstNotNullOfOrNull {
+                        BrowserRoutes.resolve(path = it, songs = songs, setlists = setlists, current = navigationState(), isPerformanceModeEnabled = isPerformanceModeEnabled)
+                    }
+                }
+                val isReopened = destination != null && isOpenedForNothingElse() && restoreNavigationState(destination)
+                println(if (isReopened) "Opened where the app was closed" else "Not opened where the app was closed")
+            } finally {
+                // Else whatever took the launch over lets the launch screen go.
+                if (!hasNavigatedOnLaunch) _isLaunchNavigationPending.value = false
             }
         }
     }
@@ -167,6 +209,7 @@ class LaunchState(
         loss: () -> LinkRefusal? = { null },
         resolve: suspend (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?,
     ): LinkRefusal? {
+        isOpenedForSomething = true
         val isLaunch = !hasShownApp && !hasNavigatedOnLaunch
         if (isLaunch) {
             hasNavigatedOnLaunch = true

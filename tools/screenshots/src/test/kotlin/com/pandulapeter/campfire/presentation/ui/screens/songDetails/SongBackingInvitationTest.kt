@@ -82,6 +82,8 @@ internal class SongBackingInvitationTest {
         mainClock.autoAdvance = true
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedPreferences()["isSongBackingPlayed"]?.jsonPrimitive?.content == "true" }
 
+        // Left first, or the app would open again on the song.
+        runOnIdle { viewModel.navigator.navigateBack() }
         restart()
         mainClock.autoAdvance = false
         tapAndStep(houseCard())

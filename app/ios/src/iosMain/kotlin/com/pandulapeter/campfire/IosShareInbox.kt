@@ -118,6 +118,8 @@ private suspend fun importShare(folderPath: String) {
         return
     }
     if (manifest.isFromNewerVersion) return
+    // Its files may take a while to read: an empty list says first that the app is opened for a share.
+    val _ = pendingImports.trySend(emptyList())
     val budget = ImportBudget()
     // An archive the extension copied is moved on into the staging folder, the share's own copy, which is the app's,
     // and the share forgets it as it is moved. Its folder still goes only once the share is taken, so a process ended

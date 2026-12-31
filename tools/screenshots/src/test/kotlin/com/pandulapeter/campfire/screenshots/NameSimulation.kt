@@ -768,6 +768,10 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         val texts = editors.mapNotNull { (key, editor) -> editor.text?.let { key to SongText.of(it) } }
         val isUnderWay = isAnythingUnderWay()
         val typedOverSong = openEditors.find { it.contentKey == typedIn }?.let { model.songOf(it.fileName) }
+        // Else what is under way may still rename the song, and a draft is opened instead of it.
+        val isLeftAtRest = !isReviewOnTop() && !isUnderWay && unsaved == null && synced == null && openEditors.isEmpty()
+        val left = songOnTop()
+        val topLeft = top
         app.endProcess(
             isReturnedTo = isReturnedTo,
             savesAtOnce = pick / 3 % 4 == 1,
@@ -791,9 +795,18 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         isSavingToSong = false
         // The names the app gave what was under way: a stack saved before that was done has the old ones.
         app.awaitUntil("the files are listed", longestWaitMillis) { runCatching { model.differenceFrom(seen()) }.isSuccess && model.songs.none { it.fileName == null } }
+        // The very screen, not one opened again on its song: Android's stack goes before the note.
+        if (isLeftAtRest && isReturnedTo) check(top == topLeft) { "The app was left on $topLeft, and comes back on $top" }
+        if (isLeftAtRest && !isReturnedTo) {
+            check(songOnTop() == left) { "The app was left on the song $left, and opens on ${songOnTop() ?: top}" }
+            if (left != null) countOf(REOPENED)
+        }
         if (unsaved != null) findUnsaved(typedOverSong)
         if (top is CampfireDestination.SongEditor) awaitDrawn("the editor shows its song again") { editor?.field != null || top !is CampfireDestination.SongEditor }
     }
+
+    /** The song on screen and the setlist it is read from, null on any other screen. */
+    private fun songOnTop() = (top as? CampfireDestination.SongDetails)?.takeIf { it.importPreview == null }?.let { navigator.currentSongFileName(it) to it.setlistFileName }
 
     /** What was typed over [song] is in an editor again, unless a write that was under way gave the file the same. */
     private fun findUnsaved(song: HeldSong?) {
@@ -974,12 +987,13 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         const val ENDED_UNDER_WAY = "ended with something under way"
         const val ENDED_WITH_UNSAVED = "ended with a text unsaved"
         const val SYNCED_WHILE_ENDED = "synced while the app was not there"
+        const val REOPENED = "opened again on the song it was left on"
         const val IMPORTED_SETLIST = "a setlist imported"
         const val REPLACED = "replaced"
         const val NUMBERED_OR_NEW = "numbered or new"
         val OUTCOMES = listOf(
             COMPARED, OTHER_VERSION_KEPT, EDITED_IN_RENAME, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW, IMPORTED_SETLIST,
-            ENDED_UNDER_WAY, ENDED_WITH_UNSAVED, SYNCED_WHILE_ENDED,
+            ENDED_UNDER_WAY, ENDED_WITH_UNSAVED, SYNCED_WHILE_ENDED, REOPENED,
             EDITOR_OVER_EDITOR, RENAMED_UNDER_EDITOR, SYNCED_UNDER_EDITOR, REPLACED_UNDER_EDITOR, SAVED_TO_SONG_IN_RENAME,
             KEY_MOVED_UNDER_DELETED_SETLIST, KEY_MOVED_BACK_INTO_DELETION, KEY_MOVED_BACK_AFTER_RESTORE, KEY_MOVED_WITH_SETLIST, SETLIST_RENAMED_UNDER_SONG, SETLIST_DELETED_UNDER_SONG,
         )

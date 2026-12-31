@@ -139,6 +139,8 @@ internal data class TestAppearance(
  *
  * With [isPlayInvitationShown] the halo around the Metronome and Backing screens' play button is drawn: it never rests
  * until the screen plays, so a test that opens such a screen stops the clock first and steps it itself.
+ *
+ * [handedOver] is what the system opens the app with.
  */
 @OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class, InternalTestApi::class)
 internal fun runAppTest(
@@ -162,6 +164,7 @@ internal fun runAppTest(
     chrome: SystemChrome = SystemChrome.None,
     onScreenTourFinished: ((ScreenTourResult) -> Unit)? = null,
     isPlayInvitationShown: Boolean = false,
+    handedOver: HandedOver = HandedOver(),
     test: suspend AppTestScope.() -> Unit,
 ) {
     if (isFirstRun) {
@@ -186,6 +189,7 @@ internal fun runAppTest(
             fakes = (if (isSyncConnected) listOf(testFakes) else listOf(testFakes, disconnectedSyncFakes)) + extraFakes,
             onScreenTourFinished = onScreenTourFinished,
             isPlayInvitationShown = isPlayInvitationShown,
+            handedOver = handedOver,
             writeData = { dataDirectory ->
                 if (!isFirstRun) writeLibrary(dataDirectory, songs, setlists, fontScale, songLayout, pageTurn, appearance, isCoverArtEnabled, extraPreferences)
                 preferenceFiles.forEach { (name, text) -> File(dataDirectory, "preferences/" + name).writeText(text) }
@@ -209,6 +213,7 @@ private fun runApp(
     fakes: List<Module>,
     onScreenTourFinished: ((ScreenTourResult) -> Unit)?,
     isPlayInvitationShown: Boolean,
+    handedOver: HandedOver,
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
 ) = withCampfireHome(platform = platform, writeData = writeData) {
@@ -263,6 +268,7 @@ private fun runApp(
                                 keyboardHeight = keyboardHeight.value,
                                 onViewModel = { viewModel = it },
                                 onAppReady = { isAppReady = true },
+                                handedOver = handedOver,
                                 wrapApp = { viewModel, app ->
                                     val saveableStateHolder = rememberSaveableStateHolder()
                                     CompositionLocalProvider(LocalIsPlayInvitationShown provides isPlayInvitationShown) {

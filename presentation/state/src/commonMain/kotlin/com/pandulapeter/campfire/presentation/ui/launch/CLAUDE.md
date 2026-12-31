@@ -13,7 +13,8 @@
 - `LaunchScreen` (the mark, neutral color, no text) **covers** the app as an opaque `Surface` while it composes behind,
   and fades once preferences are in, the theme settled, `hasLibraryToShow` true (both lists built, not only read, or the
   songs bar's New button lands late and the setlists screen shows its placeholder), the first run decided
-  (`FirstRunController.isDemoLibraryPending`), and any `navigateOnLaunch` place found. A slow first read uncovers the
+  (`FirstRunController.isDemoLibraryPending`), and any place to open on found
+  (`navigateOnLaunch`, `reopenOnLaunch`). A slow first read uncovers the
   app at its first batch, except while random picks would lead the songs list (`SongGroups.areRandomPicksAwaited`): they
   are drawn only from the whole library. It is Compose, not a hidden desktop window, because Compose Desktop has no
   frame clock with no window shown and would deadlock.

@@ -36,6 +36,8 @@ preferences/sync-left-move-notes       the ids of the moved library notes this d
 preferences/shared-links.json          the account's shared links as last read (the mirror)
 preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
 preferences/editor-draft.json          the editor's unsaved text, and strokes drawn and not saved; survives process death
+preferences/song-on-screen.txt         when a song was last on screen and its address, for a start soon after
+                                       (`ui/launch`); gone once it is left
 preferences/backing-draft.cho          the Backing screen's draft, plain ChordPro, written once an edit holds still
                                        (.bad keeps the last one that could not be read)
 preferences/backing-draft-origin.json  where that draft's styles came from (a built-in's id, or a library style's file
@@ -63,9 +65,9 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 The Android/iOS system backup copies `library/` (its songs, setlists, and styles; Android without `library/files/`,
 whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
-credentials, the sync index and its marks, the shared links mirror and journal, the editor draft and its pictures, the Backing
-screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`,
-`exports/`, `imports/`, or `followed/`
+credentials, the sync index and its marks, the shared links mirror and journal, the editor draft and its pictures, the
+song on screen, the Backing screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot
+and covers, `covers/`, `exports/`, `imports/`, or `followed/`
 (`app/android/src/main/res/xml`; on iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`),
 and the share inbox's own exclusion). A first run forgets any credentials it finds, since the iOS Keychain outlives an
 uninstall.

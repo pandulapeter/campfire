@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.firstRun.isFirstLaunchAsync
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkUseCases
 import com.pandulapeter.campfire.presentation.ui.spreadTheWord.SpreadTheWordController
 import com.pandulapeter.campfire.presentation.ui.launch.LaunchState
+import com.pandulapeter.campfire.presentation.ui.launch.LeavingUseCases
+import com.pandulapeter.campfire.presentation.ui.launch.SongReopening
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
@@ -42,7 +44,6 @@ import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtCacheSizeUseCas
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncProvidersUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
-import com.pandulapeter.campfire.domain.api.preferences.StoreUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.library.IsFirstRunUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.LoadSongCreditsUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
@@ -132,7 +133,7 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class CampfireViewModel(
     libraryUseCases: LibraryUseCases,
-    storeUserPreferences: StoreUserPreferencesUseCase,
+    leavingUseCases: LeavingUseCases,
     getSyncState: GetSyncStateUseCase,
     getSyncProviders: GetSyncProvidersUseCase,
     isFirstRun: IsFirstRunUseCase,
@@ -179,7 +180,7 @@ class CampfireViewModel(
     internal val messageSink: MessageSink = MessageSink(viewModelScope)
 
     /** Every value waiting for its debounce, which the holders make theirs through it; built before them. */
-    internal val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke, storeUserPreferences::invoke, messageSink::awaitWrites)
+    internal val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke, leavingUseCases.storeUserPreferences::invoke, messageSink::awaitWrites)
 
     /**
      * The tags and languages the song list is narrowed to. Held here and in [savedStateStore] only, so it lasts exactly as
@@ -598,7 +599,8 @@ class CampfireViewModel(
         editorDraftRecovery = editorSession.editorDraftRecovery,
         userPreferencesState = preferencesController.userPreferencesState,
         backStack = navigator.backStack,
-        restoreNavigationState = { navigator.restoreNavigationState(it) },
+        navigationState = navigator::navigationState,
+        restoreNavigationState = navigator::restoreNavigationState,
     )
 
     init {
@@ -616,13 +618,11 @@ class CampfireViewModel(
         )
         // The origin is taken whatever happens next, so that it cannot be mistaken later for where another consent was asked from.
         syncController.startRestoring(isFirstLaunch = isFirstLaunch) {
-            navigator.showSyncConsentAnswer(syncConsentOrigins.take(), savedDialogRestorer::reopenExport)
+            navigator.showSyncConsentAnswer(syncConsentOrigins.take().also { launchState.onOpenedForSomething() }, savedDialogRestorer::reopenExport)
         }
         importController.startQueue(firstRunController.demoLibraryDecision)
-        dialogHost.startClosingWithSong(
-            songLookup = libraryState.songLookup,
-            songsBeingRenamed = songTextStore.songsBeingRenamed,
-        )
+        dialogHost.startClosingWithSong(songLookup = libraryState.songLookup, songsBeingRenamed = songTextStore.songsBeingRenamed)
+        SongReopening(viewModelScope, { SongReopening.songPathOf(navigator) }, { dialogHost.visibleDialog.value == null }, launchState, preferencesController.userPreferencesState, leavingUseCases).start(pendingWrites)
         editorSession.startRecovery()
         savedDialogRestorer.start()
         modeEndings.start(viewModelScope, preferencesController.isPerformanceModeEnabled)

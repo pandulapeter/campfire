@@ -15,8 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.transform
 
 /**
  * Every file the operating system asks Campfire to open, whichever way the request arrives: as a command line
@@ -32,11 +32,20 @@ internal object OpenedFiles {
 
     private val requests = Channel<List<String>>(Channel.UNLIMITED)
 
-    /** The requested files that could be read, one list per request, read off the thread that collects them. */
-    val files: Flow<List<ImportedFile>> = requests.receiveAsFlow().map { it.readAsImportedFiles() }.flowOn(Dispatchers.IO)
+    /** The requested files that could be read, one list per request, as [readAnnounced] hands them over. */
+    val files: Flow<List<ImportedFile>> = requests.receiveAsFlow().readAnnounced { it.readAsImportedFiles() }
 
     /** Safe to call from any thread, and before the window exists. */
     fun open(paths: List<String>) {
         if (paths.isNotEmpty()) requests.trySend(paths)
     }
 }
+
+/**
+ * Each request's files as [read] reads them, off the thread that collects them, and an empty list before each, which says at
+ * once that the app is opened for files.
+ */
+internal fun Flow<List<String>>.readAnnounced(read: (List<String>) -> List<ImportedFile>): Flow<List<ImportedFile>> = transform { paths ->
+    emit(emptyList())
+    emit(read(paths))
+}.flowOn(Dispatchers.IO)

@@ -118,7 +118,6 @@ internal class SongDrawingTest {
         assertTrue(FIRST_WORDS in written[written.indexOfFirst { MARK in it } + 1].replace(CHORD, ""), "The stroke is not above the line drawn on.")
         assertEquals(before, written.filterNot { MARK in it }.joinToString("\n"))
         restart()
-        openSong()
         waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(line) > 0 }
     }
 
@@ -306,7 +305,6 @@ internal class SongDrawingTest {
             assertEquals(listOf("{sot}", "{sog}"), written.indices.filter { MARK in written[it] }.map { written[it + 1] })
             assertEquals(TABS, written.filterNot { MARK in it }.joinToString("\n"))
             restart()
-            openSong()
             waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(tab) > 0 && redIn(grid) > 0 }
         }
 

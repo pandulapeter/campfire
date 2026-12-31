@@ -660,7 +660,8 @@ try {
             return (await (await file.getFile()).text()).split('\\n').filter((written) => written.startsWith('{x_campfire_mark')).length;
         })()` });
         if (strokes !== 1) throw new Error(`The song has ${strokes} strokes where the pen drew one.`);
-        await startApp();
+        // The songs by their address: without one, the app opens on the song it was closed on.
+        await startApp('?/songs');
     });
 
     // A song written from the songs list: its title typed into the New song form, a line with a chord typed into the
@@ -706,7 +707,7 @@ try {
         await frames(30);
         await press('Edit');
         await waitFor(/^Save$/);
-        await startApp();
+        await startApp('?/songs');
         await tap(/^Typed Song$/);
         await waitFor(/Typed by the flow/);
         // Text composed on the empty last line belongs there, as one word, and so does what is typed and composed after it.

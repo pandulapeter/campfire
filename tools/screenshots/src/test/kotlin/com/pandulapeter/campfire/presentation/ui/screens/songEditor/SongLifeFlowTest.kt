@@ -93,11 +93,11 @@ internal class SongLifeFlowTest {
         tap(hasText(string(Res.string.songs_update_file_name)) and hasClickAction())
         waitForLibrary { NEW_NAME in songFileNames() && NAME !in songFileNames() }
 
+        // On the song it was left on.
         restart()
+        awaitText(LINE)
         awaitText(NEW_TITLE)
         onNodeWithText(TITLE, substring = true).assertDoesNotExist()
-        tap(hasText(NEW_TITLE, substring = true) and hasClickAction())
-        awaitText(LINE)
 
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_delete_song)) and hasClickAction())

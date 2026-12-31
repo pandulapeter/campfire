@@ -98,6 +98,8 @@ fun openUrl(url: NSURL) {
         if (pendingImports.trySend(listOf(file)).isFailure) inboxScope.launch { pendingImports.send(listOf(file)) }
         return
     }
+    // iCloud may still have to download it: an empty list says at once that the app is opened for a file.
+    val _ = pendingImports.trySend(emptyList())
     inboxScope.launch {
         val file = url.readImportedFile(ImportBudget(), receiver = receiver, isOwnedCopy = inboxPath != null, close = close)
         pendingImports.send(listOf(file ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)))

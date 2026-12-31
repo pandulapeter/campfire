@@ -38,6 +38,7 @@ class DeviceBackupTest {
             "shared-links.json",
             "shared-links-journal.json",
             "editor-draft.json",
+            "song-on-screen.txt",
             "a-file-nobody-listed.json",
         ).forEach { assertFalse(isInDeviceBackup(StorageDirectory.PREFERENCES, it), it) }
     }

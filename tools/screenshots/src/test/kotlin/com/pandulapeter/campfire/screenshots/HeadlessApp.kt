@@ -47,8 +47,9 @@ internal class HeadlessApp(val main: VirtualMain, val dataDirectory: File, priva
      * [isReturnedTo] it from Recents rather than opened it anew. The files stay what they are where nothing of [whileAway] changes them.
      *
      * @param savesAtOnce Whether the state is saved before what is under way is done, as it is where that takes longer than leaving.
+     * @param kept What an app opened anew has of what was saved all the same, by its key, as a web page's session storage does.
      */
-    fun endProcess(isReturnedTo: Boolean, savesAtOnce: Boolean, saveScreens: () -> Unit, whileAway: () -> Unit) {
+    fun endProcess(isReturnedTo: Boolean, savesAtOnce: Boolean = false, kept: Set<String> = emptySet(), saveScreens: () -> Unit = {}, whileAway: () -> Unit = {}) {
         fun save() = SavedStateHandle(savedState.keys().associateWith { savedState.get<Any>(it) }).also { saveScreens() }
         val writing = viewModel
         fun work() = writing.viewModelScope.coroutineContext.job.children.toSet()
@@ -62,15 +63,20 @@ internal class HeadlessApp(val main: VirtualMain, val dataDirectory: File, priva
         host.stop()
         pass(millis = 0)
         whileAway()
-        savedState = if (isReturnedTo) saved else SavedStateHandle()
+        savedState = if (isReturnedTo) saved else SavedStateHandle(kept.associateWith { saved.get<Any>(it) })
         host = startHost()
         viewModel = createViewModel()
         awaitStarted()
     }
 
     /** Waits for the library to be listed and the draft on the device to be looked at. */
-    fun awaitStarted() = awaitUntil("the library was read") {
-        viewModel.libraryState.songLookup.value.isLibraryRead && viewModel.userPreferences.value != null && !viewModel.editorSession.isEditorDraftRecoveryPending.value
+    fun awaitStarted() {
+        awaitUntil("the library was read") {
+            viewModel.libraryState.songLookup.value.isLibraryRead && viewModel.userPreferences.value != null &&
+                !viewModel.editorSession.isEditorDraftRecoveryPending.value && !viewModel.launchState.isLaunchNavigationPending.value
+        }
+        // What the launch screen says as it goes.
+        viewModel.launchState.hasShownApp = true
     }
 
     fun stop() = host.stop()

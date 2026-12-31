@@ -69,6 +69,8 @@ import com.pandulapeter.campfire.presentation.ui.sync.rememberSyncNotifications
 import com.pandulapeter.campfire.presentation.ui.launch.LaunchScreenGate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import com.pandulapeter.campfire.abc.api.AbcRenderer
@@ -84,7 +86,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
  * The root of the shared Compose UI: theme, adaptive navigation chrome, the Navigation 3 display and the dialogs.
  *
  * @param urlOpener Opens the given URL in the platform's browser.
- * @param filesToImport Files the host handed over - opened with Campfire, shared to it, or dropped onto its window.
+ * @param filesToImport Files the host handed over - opened with Campfire, shared to it, or dropped onto its window. An empty
+ *   list says that some are being read, so that the app does not open on the song it was closed on meanwhile.
  * @param sharedTexts Texts shared to Campfire from another app, on Android; iOS's shell hands its shares over itself.
  * @param shareLinks Campfire links the system opened the app with (an App Link, a Universal Link, the `campfire://s/`
  *   scheme, a browser tab's address), each already read by `ShareLinks.parse`; texts that are links arrive through
@@ -304,9 +307,10 @@ private fun ImportHandOverEffects(
     sharedTexts: Flow<SharedTextPayload>,
     shareLinks: Flow<SharedLink>,
 ) {
-    LaunchedEffect(filesToImport) { filesToImport.collect(viewModel.importController::importFiles) }
-    LaunchedEffect(sharedTexts) { sharedTexts.collect(viewModel.pastedSongController::importSharedText) }
-    LaunchedEffect(shareLinks) { shareLinks.collect { viewModel.sharedLinkFollowing.open(it) } }
+    val launchState = viewModel.launchState
+    LaunchedEffect(filesToImport) { filesToImport.onEach { launchState.onOpenedForSomething() }.filter { it.isNotEmpty() }.collect(viewModel.importController::importFiles) }
+    LaunchedEffect(sharedTexts) { sharedTexts.onEach { launchState.onOpenedForSomething() }.collect(viewModel.pastedSongController::importSharedText) }
+    LaunchedEffect(shareLinks) { shareLinks.onEach { launchState.onOpenedForSomething() }.collect { viewModel.sharedLinkFollowing.open(it) } }
 }
 
 /**

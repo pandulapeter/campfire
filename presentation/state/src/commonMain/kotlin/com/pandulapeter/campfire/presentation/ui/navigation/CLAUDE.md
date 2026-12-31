@@ -73,6 +73,11 @@
   songs and asks (`EditorReopening`), so that a text the editor fails on never traps anybody. Any other ending reopens it
   however soon it came, an editor a stack is restored with always keeps its text, and while a text waits for its answer no
   address opens an editor and its own song's editor asks instead.
+- **The song on screen** (`ui/launch/SongReopening.kt`) is opened again by a start within three hours that has nothing else
+  to open on, after a deliberate quit too: in its setlist, from its first line, without a sound. It is noted on the
+  device as its address, in a file of its own whose writes fail in silence, and no longer once it is left. The note is off
+  the device before the song is opened, and only a drawn song gets another, the one opened again after a minute or once
+  the app is left from it, so one that ends or hangs the app comes back once at most. No switch, and nothing says so.
 - Confirmations, the export screen, and the tuner are never reopened.
 - `NavigationState` is where the user is beyond the stack (searches, settings category, each details screen's page);
   `restoreNavigationState` applies it in one step and refuses while the editor holds unsaved text.

@@ -63,6 +63,7 @@ dependencies {
     testImplementation(project(":libs:testing"))
     testImplementation(project(":libs:tuner:implementation"))
     testImplementation(project(":data:source:local:api"))
+    testImplementation(project(":presentation:testing"))
     testImplementation(libs.androidx.navigation3.ui)
     // A test reads the app's own color schemes (a screen's background, which a halo tints).
     testImplementation(libs.compose.material3)

@@ -7,7 +7,7 @@
 # https://mozilla.org/MPL/2.0/.
 
 # The start of the flows that work on the song editor.yaml wrote: the app started again, the song opened, and its menu.
-# Run by those flows (runFlow), never by itself.
+# Run by those flows and editor.yaml (runFlow), never by itself.
 appId: com.pandulapeter.campfire
 ---
 - launchApp:
@@ -19,7 +19,15 @@ appId: com.pandulapeter.campfire
 - extendedWaitUntil:
     visible: "Typed Song"
     timeout: 120000
-- tapOn: "Typed Song"
+- waitForAnimationToEnd:
+    timeout: 10000
+# The app opens on the song where it was ended on it, as after most of these flows, and on the songs list otherwise. On the
+# song, its title in the bar is a button of its own.
+- runFlow:
+    when:
+      notVisible: "Song actions"
+    commands:
+      - tapOn: "Typed Song"
 - extendedWaitUntil:
     visible: ".*Typed by the flow"
     timeout: 30000

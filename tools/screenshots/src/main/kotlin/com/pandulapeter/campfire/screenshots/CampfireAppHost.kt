@@ -47,13 +47,18 @@ import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.PlatformImpersonation
+import com.pandulapeter.campfire.presentation.ui.platform.SharedTextPayload
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.desktopDataDirectory
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.Koin
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
 import org.koin.core.module.Module
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import com.pandulapeter.campfire.presentation.ApplicationScope
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -166,7 +171,7 @@ internal class CampfireAppHost(
      * the window owners the view model is created from are provided. The view model is created (and handed to
      * [onViewModel]) as soon as this is composed, but the app is composed only once [isPrepared], so a state a screen
      * reads as it is first composed can be set before. [keyboardHeight] is the on-screen keyboard's, reported to the app
-     * as the platform would while it is up. [wrapApp] composes the app, inside the owners, where a test wraps it (the
+     * as the platform would while it is up. [handedOver] is what the system opens it with. [wrapApp] composes the app, inside the owners, where a test wraps it (the
      * screen tour).
      */
     @OptIn(InternalComposeUiApi::class)
@@ -177,6 +182,7 @@ internal class CampfireAppHost(
         keyboardHeight: Dp,
         onViewModel: (CampfireViewModel) -> Unit,
         onAppReady: () -> Unit,
+        handedOver: HandedOver = HandedOver(),
         wrapApp: @Composable (viewModel: CampfireViewModel, app: @Composable () -> Unit) -> Unit = { _, app -> app() },
     ) = CompositionLocalProvider(
         LocalViewModelStoreOwner provides owner,
@@ -194,12 +200,22 @@ internal class CampfireAppHost(
                 CampfireApp(
                     viewModel = viewModel,
                     urlOpener = {},
+                    filesToImport = handedOver.files,
+                    sharedTexts = handedOver.texts,
+                    shareLinks = handedOver.links,
                     onAppReady = onAppReady,
                 )
             }
         }
     }
 }
+
+/** What the system opens the app with, as a platform's entry point hands it over. */
+internal class HandedOver(
+    val files: Flow<List<ImportedFile>> = emptyFlow(),
+    val texts: Flow<SharedTextPayload> = emptyFlow(),
+    val links: Flow<SharedLink> = emptyFlow(),
+)
 
 /**
  * The edges of the app's window that [chrome] draws over, and the keyboard [keyboardHeight] tall where one is up, as the

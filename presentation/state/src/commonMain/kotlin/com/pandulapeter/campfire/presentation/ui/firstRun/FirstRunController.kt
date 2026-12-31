@@ -364,7 +364,7 @@ class FirstRunController(
         // An onboarding still owed is opened instead, and it introduces the app as it is now.
         if (preferences.isOnboardingPending) return recordWhatsNewVersion()
         awaitAppOnScreen()
-        if (listOf(Res.string.whats_new_message, Res.string.whats_new_card_title).any { LocalizedStrings.get(it).isNotBlank() }) {
+        if (hasWhatsNew()) {
             awaitNothingInFront()
             if (dialogHost.showIfNoneIsShown(DialogType.WhatsNew)) {
                 // A close before the dialog's own delay ran out; being covered leaves the dialog where it is.
@@ -460,3 +460,6 @@ class FirstRunController(
  * onboarding was left before its last page, so that the card on that page was never seen.
  */
 internal fun isClipboardLinkOfferedAgain(isOffered: Boolean, isLeftFromLastPage: Boolean) = isOffered && !isLeftFromLastPage
+
+/** Whether this version introduces anything: a small release leaves What's new empty. */
+internal suspend fun hasWhatsNew() = listOf(Res.string.whats_new_message, Res.string.whats_new_card_title).any { LocalizedStrings.get(it).isNotBlank() }

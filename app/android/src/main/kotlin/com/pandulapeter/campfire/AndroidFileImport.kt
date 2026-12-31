@@ -53,6 +53,8 @@ internal val shareLinksToImport = pendingShareLinks.receiveAsFlow()
  */
 internal fun Context.importFiles(uris: List<Uri>) {
     val context = applicationContext
+    // What reads them may take a while to answer: an empty list says at once that the app is opened for files.
+    val _ = pendingImports.trySend(emptyList())
     importScope.launch {
         val files = uris.toImportedFiles(context)
         if (files.isNotEmpty()) {
