@@ -104,6 +104,6 @@ internal class StepperTyping(
     }
 
     private fun show(number: Int) {
-        if (state.text.toString().toIntOrNull() != number) state.setTextAndSelectAll(number.toString())
+        if (state.text.toString() != number.toString()) state.setTextAndSelectAll(number.toString())
     }
 }

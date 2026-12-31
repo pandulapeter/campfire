@@ -84,6 +84,16 @@ internal class TypedTempoTest {
     }
 
     @Test
+    fun `a tempo typed with a zero before it is written as its number once the typing ends`() = runAppTest {
+        openSongTempo()
+        typeTempo("099")
+        tempoField().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        assertEquals("99", tempo())
+        tempoField().assertTextEquals("99")
+    }
+
+    @Test
     fun `Escape puts back the tempo the field was focused at without closing the sheet`() = runAppTest {
         openSongTempo()
         typeTempo("99")

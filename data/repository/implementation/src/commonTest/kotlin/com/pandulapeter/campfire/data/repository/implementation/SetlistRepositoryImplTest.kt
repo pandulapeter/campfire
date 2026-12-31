@@ -462,7 +462,6 @@ class SetlistRepositoryImplTest {
         assertEquals(listOf(FILE_NAME), localSource.created)
     }
 
-    /** A setlists directory held in a map, whose writes can be held back until the test lets them through. */
     @Test
     fun `a setlist made under a name that a sync run freed takes no song that another one had`() = runTest {
         val places = listOf(FILE_NAME, SECOND_FILE_NAME).map { DeletedSong.Place(it, listOf(Setlist.Entry("a.cho"))) }
@@ -489,6 +488,7 @@ class SetlistRepositoryImplTest {
         return SetlistRepositoryImpl(localSource, lock, LibraryChanges(), deletions, logger)
     }
 
+    /** A setlists directory held in a map, whose writes can be held back until the test lets them through. */
     private class FakeSetlistLocalSource(setlists: List<Setlist>) : SetlistLocalSource {
 
         val files = setlists.associateBy { it.fileName }.toMutableMap()

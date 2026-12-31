@@ -433,7 +433,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 awaitPlaysWritten()
                 viewModel.setlistDeletionController.deleteSetlist(checkNotNull(setlist.fileName), setlist.description)
                 model.deleteSetlist(setlist)
-                // A song deleted in the same moment remembers its place in it, which a new setlist of that name is given back.
+                // A song deleted in the same moment remembers its place in it, which no new setlist of that name is given.
                 awaitDrawn("the setlist is deleted") { !isAnythingUnderWay() }
             }
             NameAction.RESTORE_SETLIST -> {
