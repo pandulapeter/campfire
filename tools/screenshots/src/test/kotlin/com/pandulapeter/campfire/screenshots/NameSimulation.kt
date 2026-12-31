@@ -196,6 +196,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             // An editor uncovered a moment ago may only have been filled since, with the words of a file that is gone.
             if (unsaved == null) draw()
             if (isSaved) {
+                // Of a song that a sync run put another file in the place of, under an editor nothing was typed in.
+                if (unsaved == null && viewModel.editorSession.hasUnsavedEditorText()) noteUnsaved(SongText.of(checkNotNull(editor?.text)), over = null, isTyped = false)
                 viewModel.editorSession.saveEditorChangesAndLeave()
                 noteSaved()
             } else {

@@ -121,7 +121,7 @@ internal class SongRepositoryImpl(
     }
 
     override suspend fun saveEditedSong(content: SongContent, startingTextHash: String?): String? = libraryFileLock.withLock {
-        val otherText = startingTextHash?.let { songLocalSource.loadSongContent(content.fileName)?.text }
+        val otherText = songLocalSource.loadSongContent(content.fileName)?.text
             ?.takeUnless { held -> songTextHash(held).let { it == startingTextHash || it == songTextHash(content.text) } }
         withContext(NonCancellable) {
             // The copy before the file, so that a process that ends between the two has lost neither version.

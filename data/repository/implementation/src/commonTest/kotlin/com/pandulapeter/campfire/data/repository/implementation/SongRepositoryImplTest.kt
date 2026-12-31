@@ -110,12 +110,22 @@ class SongRepositoryImplTest {
     }
 
     @Test
+    fun `a save of the editor that nothing says the start of keeps what the file held as a copy`() = runTest {
+        val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "synced"))
+        val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+
+        assertEquals(conflictCopyName(FILE_NAME, 2), repository.saveEditedSong(SongContent(FILE_NAME, "shown"), startingTextHash = null))
+
+        assertEquals(mapOf(FILE_NAME to "shown", conflictCopyName(FILE_NAME, 2) to "synced"), localSource.files.toMap())
+    }
+
+    @Test
     fun `a save of the editor keeps no copy where nothing is lost`() = runTest {
         val unchanged = listOf(
             "opened" to songTextHash("opened"),
             "op\r\nened" to songTextHash("op\nened"),
             "typed" to songTextHash("opened"),
-            "synced" to null,
+            "typed" to null,
             null to songTextHash("opened"),
         )
         unchanged.forEach { (held, startingTextHash) ->

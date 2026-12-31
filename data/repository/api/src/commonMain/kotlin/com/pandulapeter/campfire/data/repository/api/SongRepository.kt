@@ -57,8 +57,8 @@ interface SongRepository {
      * nor the one being written, somebody else changed the song meanwhile, and their version is first kept beside it as a
      * numbered copy, named as sync names one. A copy that cannot be written leaves the file as it was, and throws.
      *
-     * @param startingTextHash The `songTextHash` of the text the typing started from, null where nothing says, which keeps
-     *   no copy.
+     * @param startingTextHash The `songTextHash` of the text the typing started from, null where nothing says: any
+     *   other text is then somebody else's.
      * @return The file name of the copy, null where none was needed.
      */
     suspend fun saveEditedSong(content: SongContent, startingTextHash: String?): String?
