@@ -84,6 +84,12 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     /** By the same keys, what the system kept of the editors not drawn yet since it ended the process. */
     private val savedEditors = mutableMapOf<String, Any>()
 
+    /**
+     * By the same keys, the texts of the editors that have not been shown the text of their file since the process ended: what
+     * the file came to hold while they were covered is theirs only once they are.
+     */
+    private val textsSaved = mutableMapOf<String, SongText>()
+
     /** What was typed and neither saved nor thrown away, and the text in the file it was typed over (null for none). */
     private var unsaved: SongText? = null
     private var typedOver: SongText? = null
@@ -139,6 +145,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         }
         editors.filterKeys { it != (destination as? CampfireDestination.SongEditor)?.contentKey }.values.forEach(EditorScreen::leaveComposition)
         editors.keys.retainAll(openEditors)
+        textsSaved.keys.retainAll(openEditors)
         when (destination) {
             is CampfireDestination.SongEditor -> {
                 val screen = editors.getOrPut(destination.contentKey) { EditorScreen(app, scope, destination.contentKey, savedEditors.remove(destination.contentKey)) }
@@ -146,10 +153,12 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 destination.entryKey?.let { if (it != destination.fileName) model.onRenameSeen(from = it, to = destination.fileName) }
                 // What was typed is what the file has come to say, by an edit of it that was still on its way.
                 if (unsaved != null && unsaved == model.songOf(destination.fileName)?.text && unsaved == screen.text?.let(SongText::of) && !viewModel.editorSession.hasUnsavedEditorText()) unsaved = null
-                if (unsaved == null && !isCreating && screen.field != null && model.isGone(destination.fileName) && !isBeingDeleted(destination.fileName)) {
-                    // Nothing was typed, but the field is now the only copy.
-                    noteUnsaved(SongText.of(checkNotNull(screen.text)), over = null, isTyped = false)
+                val isGone = model.isGone(destination.fileName) && !model.isAnyBeingRenamed && !isBeingDeleted(destination.fileName)
+                if (unsaved == null && !isCreating && screen.field != null && isGone && viewModel.editorSession.hasUnsavedEditorText()) {
+                    // Nothing was typed, but the field is now the only copy, or is about to be: an editor just uncovered has yet to take it.
+                    noteUnsaved(textsSaved[destination.contentKey] ?: model.lastTextOf(destination.fileName), over = null, isTyped = false)
                 }
+                if (!isGone && screen.text?.let(SongText::of) == model.songOf(destination.fileName)?.text) textsSaved -= destination.contentKey
             }
             is CampfireDestination.SongDetails -> if (destination.importPreview == null) drawDetails(destination)
             else -> Unit
@@ -201,10 +210,13 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         navigator.navigateBack()
         if (viewModel.dialogHost.visibleDialog.value == DialogType.UnsavedChanges) {
             // An editor uncovered a moment ago may only have been filled since, with the words of a file that is gone.
-            if (unsaved == null) draw()
+            if (unsaved == null) awaitDrawn("the editor shows its words") { editor?.field != null }
             if (isSaved) {
                 // Of a song that a sync run put another file in the place of, under an editor nothing was typed in.
                 if (unsaved == null && viewModel.editorSession.hasUnsavedEditorText()) noteUnsaved(SongText.of(checkNotNull(editor?.text)), over = null, isTyped = false)
+                // Nobody answers before the editor under the question has taken the last words of a song that is gone.
+                if (!isTyped && unsaved != null) awaitDrawn("the editor has its song's last words") { editor?.text?.let(SongText::of) == unsaved }
+                openEditors.last().fileName.let { name -> File(songsFolder, name).takeIf { it.exists() }?.let { model.onWrittenOver(name, SongText.of(it.readText())) } }
                 viewModel.editorSession.saveEditorChangesAndLeave()
                 noteSaved()
             } else {
@@ -288,9 +300,9 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     /** The editor of [name], in place of any covered one; what that holds of a song the app has seen go is set aside. */
     private fun openEditorOver(name: String) {
         if (coveredEditors.isNotEmpty()) countOf(EDITOR_OVER_EDITOR)
-        val lastCopy = coveredEditors.singleOrNull()?.takeIf { model.isGone(it.fileName) && viewModel.editorSession.hasUnsavedEditorText() }?.let { editors[it.contentKey]?.text }
+        val lastCopy = coveredEditors.singleOrNull()?.takeIf { model.isGone(it.fileName) && viewModel.editorSession.hasUnsavedEditorText() }?.let { model.lastTextOf(it.fileName) }
         viewModel.editorSession.openEditor(name)
-        if (lastCopy != null) check(viewModel.editorSession.reopening.setAside.value?.text == lastCopy) { "the only copy of a song went with its editor" }
+        if (lastCopy != null) check(viewModel.editorSession.reopening.setAside.value?.text?.let(SongText::of) == lastCopy) { "the only copy of a song went with its editor" }
     }
 
     /** Opens a song from outside over the editor on top, which it answers whether it could: not over one with something unsaved. */
@@ -397,6 +409,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             }
             NameAction.RESTORE -> {
                 val deletion = model.deletions.filter { it.song.text.version != null }.ifEmpty { return false }.let { it[pick % it.size] }
+                // The list of them is several screens from the editor, which has long written by then what was saved in it.
+                awaitDrawn("what was saved is written") { viewModel.editorSession.currentSaveJob?.isActive != true }
                 viewModel.recentlyDeletedController.restore(viewModel.recentlyDeletedController.items.value.entries.firstOrNull { it is RecentlyDeleted.Song && SongText.of(it.song.text) == deletion.song.text } ?: return false)
                 model.restore(deletion)
             }
@@ -507,9 +521,10 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     private fun retitleFile(song: HeldSong, pick: Int): Boolean {
         val name = checkNotNull(song.fileName)
         if (song.text.version == null) return false
-        awaitDrawn("the song's text is read") { name in viewModel.songTextStore.songTexts.value }
         // The form is filled in from the text on screen, which a sync run may have changed the file under.
-        val offered = SongText.of(viewModel.songTextStore.songTexts.value.getValue(name)).title
+        var shown: String? = null
+        awaitDrawn("the song's text is read") { viewModel.songTextStore.songTexts.value[name].also { shown = it } != null }
+        val offered = SongText.of(checkNotNull(shown)).title
         val title = TITLES[pick % TITLES.size].takeIf { it != offered } ?: return false
         retitle(SongEditTarget.File(name), from = offered, to = title)
         song.text = song.text.copy(title = title)
@@ -725,6 +740,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         if (unsaved != null) awaitDrawn("what was typed over is saved") { viewModel.editorSession.currentSaveJob?.isActive != true }
         val synced = if (isSyncedMeanwhile) (top as? CampfireDestination.SongEditor)?.let { model.songOf(it.fileName) } ?: pickSyncedSong(pick / 12) else null
         val saved = mutableMapOf<String, Any>()
+        val texts = editors.mapNotNull { (key, editor) -> editor.text?.let { key to SongText.of(it) } }
         val isUnderWay = isAnythingUnderWay()
         val typedOverSong = openEditors.find { it.contentKey == typedIn }?.let { model.songOf(it.fileName) }
         app.endProcess(
@@ -740,7 +756,12 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         if (unsaved != null) countOf(ENDED_WITH_UNSAVED)
         editors.clear()
         savedEditors.clear()
-        if (isReturnedTo) savedEditors += saved
+        if (isReturnedTo) {
+            savedEditors += saved
+            textsSaved += texts
+        } else {
+            textsSaved.clear()
+        }
         arePlaysWaiting = false
         isSavingToSong = false
         // The names the app gave what was under way: a stack saved before that was done has the old ones.

@@ -97,10 +97,19 @@ internal class NameModel {
     /** What the preferences still keep for the names of songs a sync run took: the next file of that name is played by it. */
     private val leftBehind = mutableMapOf<String, Plays>()
 
+    /** By the names they went from, the last words of the songs that are gone. */
+    private val lastTexts = mutableMapOf<String, SongText>()
+
     fun songOf(name: String) = songs.firstOrNull { it.fileName == name } ?: songs.firstOrNull { it.fileName == null && it.nameBefore == name }
 
     /** Whether no song has the file [name] any more. */
     fun isGone(name: String) = songOf(name) == null
+
+    /** What the file [name], which is gone, held last: what an editor nothing was typed in is left as the only copy of. */
+    fun lastTextOf(name: String) = lastTexts.getValue(name)
+
+    /** Whether a song has a name by now that is yet to be read back. */
+    val isAnyBeingRenamed get() = songs.any { it.fileName == null && it.nameBefore != null }
 
     /** Whether [name] is what a song was called until a rename whose outcome has not been read back yet, and no other has or had it since. */
     fun isBeingRenamed(name: String) = songs.any { it.fileName == null && it.nameBefore == name } && songs.none { it.fileName == name } && deletions.none { it.name == name }
@@ -121,6 +130,7 @@ internal class NameModel {
         deletions.filter { it.places.keys.any(places::containsKey) }.forEach { it.isUnclear = true }
         deletions += HeldDeletion(song, name = checkNotNull(song.fileName), places = places)
         songs -= song
+        lastTexts[checkNotNull(song.fileName)] = song.text
         setlists.forEach { setlist -> setlist.entries.removeAll { it.song === song } }
         deletedSetlists.filter { it.entryOf(song) != null }.forEach { it.isUnclear = true }
     }
@@ -153,6 +163,7 @@ internal class NameModel {
     fun take(song: HeldSong) {
         val name = checkNotNull(song.fileName)
         songs -= song
+        lastTexts[name] = song.text
         (setlists + deletedSetlists).flatMap { it.entries }.filter { it.song === song }.forEach {
             it.song = null
             it.name = name
@@ -199,6 +210,11 @@ internal class NameModel {
     /** The editor opened on the file [from] while it was being renamed shows that it is called [to]. */
     fun onRenameSeen(from: String, to: String) {
         songs.firstOrNull { it.fileName == null && it.nameBefore == from }?.let { name(it, to) }
+    }
+
+    /** The file [name] holds [text] when the editor is about to write over it: a song whose name was yet to be read back has this one. */
+    fun onWrittenOver(name: String, text: SongText) {
+        if (isGone(name)) songs.firstOrNull { it.fileName == null && it.text == text }?.let { name(it, name) }
     }
 
     private fun name(song: HeldSong, fileName: String) {

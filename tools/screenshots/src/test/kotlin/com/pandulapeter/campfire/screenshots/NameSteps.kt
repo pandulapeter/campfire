@@ -17,14 +17,14 @@ internal enum class NameAction(val weight: Int = 1) {
     OPEN(weight = 2),
     OPEN_IN_SETLIST(weight = 6),
     PAGE(weight = 6),
-    EDIT(weight = 4),
+    EDIT(weight = 8),
     TYPE(weight = 8),
     RETITLE_IN_EDITOR(weight = 2),
     SAVE(weight = 6),
     LEAVE(weight = 3),
 
     /** A song's file opened from outside the app over an editor with everything saved: its own song's or another's. */
-    COVER_EDITOR(weight = 6),
+    COVER_EDITOR(weight = 14),
 
     /** The menu's Duplicate under another title, the copy given words of its own and saved. */
     DUPLICATE(weight = 2),
@@ -53,8 +53,8 @@ internal enum class NameAction(val weight: Int = 1) {
 
     /** A transposition moved into the song's file while a setlist that transposes it too waits to be restored, which it then is. */
     SAVE_KEY_TO_SONG(weight = 4),
-    SYNC_CHANGES(weight = 3),
-    SYNC_DELETES,
+    SYNC_CHANGES(weight = 10),
+    SYNC_DELETES(weight = 6),
     SYNC_BRINGS(weight = 2),
 
     /** Another device gives a setlist another name, or deletes it, while one of its songs is open from it. */
