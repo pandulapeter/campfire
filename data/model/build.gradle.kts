@@ -7,6 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
+import com.pandulapeter.campfire.buildLogic.caching.PathSystemProperty
+
 plugins {
     id("campfire-library")
 }
@@ -21,4 +23,9 @@ kotlin {
             implementation(project(":libs:testing"))
         }
     }
+}
+
+// LibraryCodePageJvmTest reads words of every language the app speaks from its strings.
+tasks.named<Test>("desktopTest") {
+    jvmArgumentProviders.add(PathSystemProperty("appStrings", rootProject.file("presentation/resources/src/commonMain/composeResources")))
 }

@@ -46,8 +46,10 @@
 ## Text
 
 `decodeLibraryText` is how every library and incoming file becomes text, so a file reads the same however it arrived:
-UTF-8; mostly-UTF-8 files have stray bytes read through a code page; otherwise Windows-1250 or
-ISO-8859-2 only where letters no Western text holds together say Hungarian, Polish, Czech, Slovak, or Romanian
-(`LibraryCodePage.kt`), else Windows-1252. **A change to that rule is measured on real texts of every language of the app
-and of Scandinavian ones, whole and in excerpts of a few lines**: a Western file read wrong is worse than a short
+UTF-8; mostly-UTF-8 files have stray bytes read through a code page; otherwise Windows-1251, 1253, 1255, or 1256 only where
+several words are of accented letters alone with a consonant among them, as no sung vowel is (`ScriptCodePage.kt`),
+and Windows-1250 or ISO-8859-2 only where letters no Western text holds together say Hungarian, Polish, Czech, Slovak,
+or Romanian (`LibraryCodePage.kt`), else Windows-1252. **A change to that rule is measured on real texts of every
+language of the app and of
+Scandinavian ones, whole and in excerpts of a few lines**: a Western file read wrong is worse than a short
 Central European one left on 1252. A leading BOM is dropped (a mid-file one is `ChordProSplitter`'s).

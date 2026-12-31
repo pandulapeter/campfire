@@ -12,10 +12,10 @@ package com.pandulapeter.campfire.data.model.library
 /**
  * The text of a library file, or of a file on its way into the library. UTF-8 first, since that is what Campfire
  * writes. A file that is not valid UTF-8 was written in one of the old 8-bit code pages, which it does not name, and
- * is read as Windows-1250 or ISO-8859-2 where its bytes clearly say one of the Central European languages of the app
- * ([codePage]), and as Windows-1252, which is what every other Western text file is, otherwise. Any of
- * them is better than a row of replacement characters, and the right one is what keeps the next save from writing a
- * misreading back over the user's accents. Shared by the storage layer and the import, so that a file reads the same
+ * is read as Windows-1251, 1253, 1255, or 1256 where its words are of another script, as Windows-1250 or ISO-8859-2 where its
+ * bytes clearly say one of the Central European languages of the app ([codePage]), and as Windows-1252, which is what every
+ * other Western text file is, otherwise. Any of them is better than a row of replacement characters, and the right one is what
+ * keeps the next save from writing a misreading back over the user's accents. Shared by the storage layer and the import, so that a file reads the same
  * whether it was dropped into the library folder or imported. A UTF-8 file with a few stray code-page bytes in it keeps
  * its UTF-8 and reads only those bytes through the code page ([decodeUtf8OrCodePage]).
  *
@@ -137,10 +137,11 @@ private fun ByteArray.withUtf8AsCodePage(): ByteArray {
  * every byte to the code point of the same number (Latin-1), except for 0x80-0x9F, where it put its typographic
  * characters instead of control codes; Windows-1250 moves too many of Latin-1's letters to be written as exceptions to
  * it, so it is a table of the 128 characters it puts there; ISO-8859-2 is that table but for 0xA0-0xBF, where the two
- * part ways (its 0x80-0x9F are control codes no text holds, read as Windows-1250's).
+ * part ways (its 0x80-0x9F are control codes no text holds, read as Windows-1250's). The other scripts' are whole tables too.
  */
 private fun codePageCharacter(value: Int, codePage: CodePage) = when {
     value < 0x80 -> value.toChar()
+    codePage.script != null -> codePage.script.characters[value - 0x80]
     codePage == CodePage.ISO_8859_2 && value in ISO_8859_2_RANGE -> ISO_8859_2_CHARACTERS[value - ISO_8859_2_RANGE.first]
     codePage != CodePage.WINDOWS_1252 -> WINDOWS_1250_CHARACTERS[value - 0x80]
     value in WINDOWS_1252_RANGE -> WINDOWS_1252_CHARACTERS[value - WINDOWS_1252_RANGE.first]

@@ -9,15 +9,13 @@
  */
 package com.pandulapeter.campfire.data.model.library
 
-/** The 8-bit code pages a file that is not UTF-8 is read through. */
-internal enum class CodePage { WINDOWS_1252, WINDOWS_1250, ISO_8859_2 }
-
 /**
- * Which code page wrote a file that is not UTF-8. The Central European ones share most of their bytes with Windows-1252,
- * whose letters they read as other letters, so each language is told by letters no Western text holds together, and a file
- * that shows none of them (a short one, or a language's text typed without its accents) is Windows-1252.
+ * Which code page wrote a file that is not UTF-8. One of another script is told first ([scriptCodePage]). The Central
+ * European ones share most of their bytes with Windows-1252, whose letters they read as other letters, so each language is
+ * told by letters no Western text holds together, and a file that shows none of them (a short one, or a language's text typed
+ * without its accents) is Windows-1252.
  */
-internal fun ByteArray.codePage(): CodePage = czechOrSlovakCodePage() ?: CodePage.WINDOWS_1250.takeIf { isRomanian() } ?: hungarianOrPolishCodePage()
+internal fun ByteArray.codePage(): CodePage = scriptCodePage() ?: czechOrSlovakCodePage() ?: CodePage.WINDOWS_1250.takeIf { isRomanian() } ?: hungarianOrPolishCodePage()
 
 /**
  * The code page of a Czech or Slovak file, or null. Its `č`, `ř`, `ě`, `ů`, `ň`, and `ď` are on the bytes of the Western
@@ -155,8 +153,8 @@ private fun ByteArray.hungarianOrPolishCodePage(): CodePage {
 /** Where Windows-1250 alone puts Polish letters (`Ś`, `Ź`, `ś`, `ź`, `Ą`, `ą`), bytes ISO-8859-2 gives to none. */
 private val WINDOWS_1250_POLISH_BYTES = setOf(0x8C, 0x8F, 0x9C, 0x9F, 0xA5, 0xB9)
 
-/** An ASCII letter, or a byte both code pages put a letter on (0xC0 and up, apart from × and ÷). */
-private fun ByteArray.isLetterByte(index: Int): Boolean {
+/** An ASCII letter, or a byte every code page puts letters on (0xC0 and up, apart from × and ÷). */
+internal fun ByteArray.isLetterByte(index: Int): Boolean {
     val value = this[index].toInt() and 0xFF
     return value in 0x41..0x5A || value in 0x61..0x7A || (value >= 0xC0 && value != 0xD7 && value != 0xF7)
 }
