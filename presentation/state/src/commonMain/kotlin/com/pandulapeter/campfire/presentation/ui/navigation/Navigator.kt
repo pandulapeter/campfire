@@ -236,13 +236,13 @@ class Navigator(
      * nothing has been navigated, and no listener may take it for a navigation. Saved at once, like any other change.
      */
     fun followSongRename(from: String, to: String) {
-        backStack.forEachIndexed { index, destination ->
-            val renamed = destination.followingSongRename(from = from, to = to)
-            if (renamed !== destination) backStack[index] = renamed
-        }
+        backStack.replaceEach { it.followingSongRename(from = from, to = to) }
         songDetailsCurrentSongs.entries.filter { it.value == from }.forEach { songDetailsCurrentSongs[it.key] = to }
         persistBackStack()
     }
+
+    /** [followSongRename] for the setlist the songs were opened from. */
+    fun followSetlistRename(from: String, to: String) = backStack.replaceEach { it.followingSetlistRename(from = from, to = to) }.also { persistBackStack() }
 
     /** See [followNewSongCreated]; past [updateBackStack], as [followSongRename] is, since nothing has been navigated. */
     fun followNewSongCreated(fileName: String) {

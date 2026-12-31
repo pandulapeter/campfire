@@ -35,6 +35,16 @@ internal fun CampfireDestination.followingSongRename(from: String, to: String): 
     else -> this
 }
 
+/** This destination as it reads once the setlist file [from] has been renamed to [to], or this very instance where it was not opened from it. */
+internal fun CampfireDestination.followingSetlistRename(from: String, to: String) =
+    if (this is CampfireDestination.SongDetails && setlistFileName == from) copy(setlistFileName = to) else this
+
+/** Puts what [transform] makes of each destination in its place, leaving the ones it answers themselves untouched. */
+internal fun MutableList<CampfireDestination>.replaceEach(transform: (CampfireDestination) -> CampfireDestination) = forEachIndexed { index, destination ->
+    val replaced = transform(destination)
+    if (replaced !== destination) this[index] = replaced
+}
+
 /**
  * This editor about to be opened, under a key that none of the [openEditors] has: what Navigation 3 kept for that one would
  * otherwise be shown in this. The song may be the same, or another whose name one renamed under its editor had.

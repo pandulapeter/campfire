@@ -85,6 +85,18 @@ class DialogHostTest {
     }
 
     @Test
+    fun `the open sheets of a song read through a renamed setlist name its new file`() = runTest {
+        val host = DialogHost(backgroundScope)
+        host.showDialog(DialogType.Playing(song = song, setlistFileName = "gig.setlist.json"))
+        host.followSetlistRename(from = "other.setlist.json", to = "big gig.setlist.json")
+        assertEquals(DialogType.Playing(song = song, setlistFileName = "gig.setlist.json"), host.visibleDialog.value)
+
+        host.followSetlistRename(from = "gig.setlist.json", to = "big gig.setlist.json")
+        assertEquals(listOf<DialogType>(DialogType.Playing(song = song, setlistFileName = "big gig.setlist.json")), host.openDialogs.value)
+        assertEquals(host.openDialogs.value.single(), host.visibleDialog.value)
+    }
+
+    @Test
     fun `a sheet dismisses only itself`() = runTest {
         val host = DialogHost(backgroundScope)
         host.showDialog(DialogType.UnsavedChanges)

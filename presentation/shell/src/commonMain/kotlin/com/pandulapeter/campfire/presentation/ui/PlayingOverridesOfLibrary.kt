@@ -12,24 +12,32 @@ package com.pandulapeter.campfire.presentation.ui
 import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
+import com.pandulapeter.campfire.presentation.ui.dialogs.followSetlistRename
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.state.deletion.DeletionUseCases
+import com.pandulapeter.campfire.presentation.ui.state.setlists.OpenSetlists
 
-/** The view model's [PlayingOverrides], over the holders built before it. */
+/** The view model's [PlayingOverrides], over the holders built before it, with a song open from a setlist followed as [OpenSetlists] says. */
 internal fun CampfireViewModel.playingOverrides(
     updateUserPreferences: UpdateUserPreferencesUseCase,
     updateSetlist: UpdateSetlistUseCase,
     deletionUseCases: DeletionUseCases,
-) = PlayingOverrides(
-    scope = viewModelScope,
-    userPreferences = userPreferences,
-    setlists = libraryState.knownSetlists,
-    songsByFileName = libraryState.songsByFileName,
-    songFiles = songTextStore,
-    updateUserPreferences = updateUserPreferences,
-    updateSetlist = { fileName, transform -> updateSetlist(fileName, transform) },
-    updateDeletedSetlists = deletionUseCases.updateDeletedSetlists,
-    getRecentlyDeleted = deletionUseCases.recentlyDeleted.getRecentlyDeleted,
-    messageSink = messageSink,
-    pendingWrites = pendingWrites,
-)
+): PlayingOverrides {
+    OpenSetlists(known = libraryState.knownSetlists, backStack = navigator.backStack).start(viewModelScope) { from, to ->
+        navigator.followSetlistRename(from, to)
+        dialogHost.followSetlistRename(from, to)
+    }
+    return PlayingOverrides(
+        scope = viewModelScope,
+        userPreferences = userPreferences,
+        setlists = libraryState.knownSetlists,
+        songsByFileName = libraryState.songsByFileName,
+        songFiles = songTextStore,
+        updateUserPreferences = updateUserPreferences,
+        updateSetlist = { fileName, transform -> updateSetlist(fileName, transform) },
+        updateDeletedSetlists = deletionUseCases.updateDeletedSetlists,
+        getRecentlyDeleted = deletionUseCases.recentlyDeleted.getRecentlyDeleted,
+        messageSink = messageSink,
+        pendingWrites = pendingWrites,
+    )
+}

@@ -113,18 +113,18 @@ internal fun isSongClickRemoved(top: CampfireDestination?, preferences: UserPref
 
 /**
  * Whether [context] is another song than [last] rather than the same one under the name a rename gave it, or another
- * stretch of the same song. A stretch whose tempo changed with the song's opening one (a stepper, a tap) is the same
+ * stretch of the same song. Under another setlist it is the same one too: a screen left stops its click, so only a
+ * rename of the setlist gives the song on screen another. A stretch whose tempo changed with the song's opening one (a stepper, a tap) is the same
  * stretch, and the change is played from the next beat.
  */
 internal fun isMetronomeContextMoved(last: MetronomeContext, context: MetronomeContext, renames: Map<String, String>) =
     context.place != last.place && !(
-        last is MetronomeContext.Song && context is MetronomeContext.Song &&
-            last.setlistFileName == context.setlistFileName && renames[last.songFileName] == context.songFileName
+        last is MetronomeContext.Song && context is MetronomeContext.Song && renames[last.songFileName] == context.songFileName
         )
 
-/** Where in the app a click plays, which is the context without the values a stretch of a song is played with. */
+/** Where in the app a click plays, which is the context without its setlist and the values a stretch of a song is played with. */
 private val MetronomeContext.place: Any
-    get() = if (this is MetronomeContext.Song) copy(timing = timing?.let { SongTiming(index = it.index, bpm = null, timeSignature = TimeSignature.COMMON_TIME) }) else this
+    get() = if (this is MetronomeContext.Song) copy(setlistFileName = null, timing = timing?.let { SongTiming(index = it.index, bpm = null, timeSignature = TimeSignature.COMMON_TIME) }) else this
 
 /**
  * The bar the click counts in [context], which is the one the metronome panel draws and its accents are stored under:

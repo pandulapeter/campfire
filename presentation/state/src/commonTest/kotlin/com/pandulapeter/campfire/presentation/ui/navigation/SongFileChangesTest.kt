@@ -37,6 +37,15 @@ class SongFileChangesTest {
     }
 
     @Test
+    fun `a pager follows its renamed setlist in place and no other screen does`() {
+        val pager = CampfireDestination.SongDetails(songFileNames = listOf("a.cho", "b.cho"), setlistFileName = "set.setlist.json", initialIndex = 1)
+        assertEquals(pager.copy(setlistFileName = "gig.setlist.json"), pager.followingSetlistRename(from = "set.setlist.json", to = "gig.setlist.json"))
+        listOf(pager, pager.copy(setlistFileName = null), CampfireDestination.SongEditor("a.cho"), CampfireDestination.Setlists).forEach {
+            assertSame(it, it.followingSetlistRename(from = "other.setlist.json", to = "gig.setlist.json"))
+        }
+    }
+
+    @Test
     fun `an editor follows a renamed song however often and stays the same editor`() {
         val editor = CampfireDestination.SongEditor(fileName = "b.cho", shouldStartInsideFirstSection = true)
         val renamed = editor.followingSongRename(from = "b.cho", to = "d.cho").followingSongRename(from = "d.cho", to = "e.cho")

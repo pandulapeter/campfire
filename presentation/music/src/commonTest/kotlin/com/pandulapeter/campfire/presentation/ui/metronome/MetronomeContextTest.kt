@@ -102,9 +102,10 @@ class MetronomeContextTest {
         isMetronomeContextMoved(MetronomeContext.Song("a.cho", "s.setlist.json"), MetronomeContext.Song("b.cho", "s.setlist.json"), emptyMap()),
     )
 
+    /** A song opened from another setlist is another screen, which stops the click before this is asked. */
     @Test
-    fun `the same song in another setlist is moved`() = assertTrue(
-        isMetronomeContextMoved(MetronomeContext.Song("a.cho", "s.setlist.json"), MetronomeContext.Song("b.cho", null), mapOf("a.cho" to "b.cho")),
+    fun `a song whose setlist is renamed is not moved`() = assertFalse(
+        isMetronomeContextMoved(MetronomeContext.Song("a.cho", "s.setlist.json"), MetronomeContext.Song("a.cho", "t.setlist.json"), emptyMap()),
     )
 
     @Test
