@@ -144,10 +144,12 @@ class AudienceWindowTest {
     /**
      * As a person brings the app's window back, by input of the system's own: Windows gives the foreground to a window a
      * program asks for only while that program is starting or has just been given input, which a posted event is not. Asked
-     * for too, for an X server with no window manager to focus a window clicked.
+     * for too, for an X server with no window manager to focus a window clicked. On top for as long as the click takes, which
+     * would otherwise go to a program in front of it: Windows opens the windows of a build in the background behind that.
      */
     private fun clickAppWindow() {
-        val app = onEventThread { Frame.getFrames().first { it.title == APP } }
+        val app = onEventThread { Frame.getFrames().first { it.isShowing && it.title == APP } }
+        onEventThread { app.isAlwaysOnTop = true }
         val point = onEventThread { Point(app.x + app.width / 2, app.y + app.insets.top + 8) }
         Robot().run {
             mouseMove(point.x, point.y)
@@ -156,6 +158,7 @@ class AudienceWindowTest {
             waitForIdle()
         }
         onEventThread {
+            app.isAlwaysOnTop = false
             app.toFront()
             app.requestFocus()
         }
