@@ -1457,7 +1457,7 @@
         <item quantity="other">נחתך אחרי %1$d שורות</item>
     </plurals>
     <string name="song_editor_use_whole_page">שימוש בדף כולו</string>
-    <string name="song_editor_use_whole_page_confirmation">הדף כולו יחליף את השיר שבעורך, עם כל מה ששונה בו. ביטול פעולה יחזיר אותו.</string>
+    <string name="song_editor_use_whole_page_confirmation">הדף כולו יחליף את השיר שבעורך, עם כל מה ששונה בו. אחר כך אפשר לשחזר אותו בעזרת הכפתור ״ביטול פעולה״ שבעורך.</string>
     <string name="song_editor_keep_cropped">השארת השיר בלבד</string>
     <string name="song_editor_chord_lines_above">אקורדים מעל המילים</string>
     <string name="song_editor_move_chords_into_lyrics">העברה אל המילים</string>

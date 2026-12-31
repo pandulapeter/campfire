@@ -1459,7 +1459,7 @@
         <item quantity="other">Обрізано після %1$d рядків</item>
     </plurals>
     <string name="song_editor_use_whole_page">Використати всю сторінку</string>
-    <string name="song_editor_use_whole_page_confirmation">Уся сторінка замінить пісню в редакторі разом з усім, що в ній змінено. «Скасувати дію» поверне її.</string>
+    <string name="song_editor_use_whole_page_confirmation">Уся сторінка замінить пісню в редакторі разом з усім, що в ній змінено. Потім її можна повернути кнопкою «Скасувати дію» в редакторі.</string>
     <string name="song_editor_keep_cropped">Залишити лише пісню</string>
     <string name="song_editor_chord_lines_above">Акорди над текстом</string>
     <string name="song_editor_move_chords_into_lyrics">Перенести в текст</string>

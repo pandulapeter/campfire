@@ -1459,7 +1459,7 @@
         <item quantity="other">Tăiat după %1$d de rânduri</item>
     </plurals>
     <string name="song_editor_use_whole_page">Folosește toată pagina</string>
-    <string name="song_editor_use_whole_page_confirmation">Toată pagina va înlocui cântecul din editor, cu tot ce ai modificat în el. Anulează îl readuce.</string>
+    <string name="song_editor_use_whole_page_confirmation">Toată pagina va înlocui cântecul din editor, cu tot ce ai modificat în el. Îl poți recupera apoi cu butonul Anulează al editorului.</string>
     <string name="song_editor_keep_cropped">Păstrează doar cântecul</string>
     <string name="song_editor_chord_lines_above">Acorduri deasupra versurilor</string>
     <string name="song_editor_move_chords_into_lyrics">Mută în versuri</string>

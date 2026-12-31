@@ -1401,7 +1401,7 @@
         <item quantity="other">Coupé après %1$d lignes</item>
     </plurals>
     <string name="song_editor_use_whole_page">Utiliser toute la page</string>
-    <string name="song_editor_use_whole_page_confirmation">Toute la page remplacera la chanson dans l\'éditeur, avec tout ce que tu y as modifié. Annuler la fait revenir.</string>
+    <string name="song_editor_use_whole_page_confirmation">Toute la page remplacera la chanson dans l\'éditeur, avec tout ce que tu y as modifié. Tu pourras ensuite la récupérer avec le bouton Annuler de l\'éditeur.</string>
     <string name="song_editor_keep_cropped">Ne garder que la chanson</string>
     <string name="song_editor_chord_lines_above">Accords au-dessus des paroles</string>
     <string name="song_editor_move_chords_into_lyrics">Placer dans les paroles</string>
