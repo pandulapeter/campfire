@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.setlists
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,8 +29,10 @@ class OpenSetlistsTest {
     private val other = setlist("other", "c.cho")
     private val known = MutableStateFlow(listOf(gig, other))
     private val backStack = mutableStateListOf<CampfireDestination>(CampfireDestination.Setlists)
-    private val openSetlists = OpenSetlists(known = known, backStack = backStack)
+    private val dialogs = MutableStateFlow(emptyList<DialogType>())
+    private val openSetlists = OpenSetlists(known = known, backStack = backStack, dialogs = dialogs)
     private val renames = mutableListOf<Pair<String, String>>()
+    private val gone = mutableListOf<String>()
 
     @Test
     fun `an open setlist renamed elsewhere is followed whichever half of the rename arrives first and however often`() = runTest {
@@ -76,12 +79,35 @@ class OpenSetlistsTest {
         assertEquals(emptyList(), renames)
     }
 
+    @Test
+    fun `the setlist of an open dialog is followed too and told gone only once the library had it`() = runTest {
+        start()
+        val created = setlist("new")
+        dialogs.value = listOf(DialogType.SongPicker(created))
+        settle()
+        assertEquals(emptyList(), gone, "Not in the library yet.")
+        arrive(listOf(gig, other, created))
+        arrive(listOf(gig, other, setlist("another without songs")))
+        assertEquals(emptyList(), renames)
+        assertEquals(listOf(created.fileName), gone)
+
+        gone.clear()
+        dialogs.value = listOf(DialogType.EditSetlist(gig))
+        settle()
+        val renamed = setlist("big gig", "a.cho", "b.cho")
+        arrive(listOf(renamed, other))
+        assertEquals(listOf(gig.fileName to renamed.fileName), renames)
+        assertEquals(emptyList(), gone)
+    }
+
+    private fun TestScope.start() = openSetlists.start(backgroundScope, onRenamed = { from, to -> renames += from to to }, onGone = { gone += it }).also { settle() }
+
     /** A song opened from [gig], in a library that has it. */
     private fun TestScope.open() {
         renames.clear()
         close()
         arrive(listOf(gig, other))
-        if (watching == null) watching = openSetlists.start(backgroundScope) { from, to -> renames += from to to }
+        if (watching == null) watching = start()
         settle()
         backStack += CampfireDestination.SongDetails(songFileNames = gig.entries.map { it.songFileName }, setlistFileName = gig.fileName, initialIndex = 0)
         settle()

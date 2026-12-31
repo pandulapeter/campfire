@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui
 import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
+import com.pandulapeter.campfire.presentation.ui.dialogs.closeWithSetlist
 import com.pandulapeter.campfire.presentation.ui.dialogs.followSetlistRename
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.state.deletion.DeletionUseCases
@@ -23,10 +24,14 @@ internal fun CampfireViewModel.playingOverrides(
     updateSetlist: UpdateSetlistUseCase,
     deletionUseCases: DeletionUseCases,
 ): PlayingOverrides {
-    OpenSetlists(known = libraryState.knownSetlists, backStack = navigator.backStack).start(viewModelScope) { from, to ->
-        navigator.followSetlistRename(from, to)
-        dialogHost.followSetlistRename(from, to)
-    }
+    OpenSetlists(known = libraryState.knownSetlists, backStack = navigator.backStack, dialogs = dialogHost.openDialogs).start(
+        scope = viewModelScope,
+        onRenamed = { from, to ->
+            navigator.followSetlistRename(from, to)
+            dialogHost.followSetlistRename(from, to)
+        },
+        onGone = dialogHost::closeWithSetlist,
+    )
     return PlayingOverrides(
         scope = viewModelScope,
         userPreferences = userPreferences,

@@ -10,18 +10,21 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.state.SongLookup
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class DialogHostTest {
 
+    private val setlist = Setlist(fileName = "gig.setlist.json", title = "Gig", description = "", date = LocalDate(2026, 12, 31), isArchived = false, entries = emptyList(), size = 0)
     private val song = Song(
         fileName = "a.cho",
         title = "A",
@@ -94,6 +97,37 @@ class DialogHostTest {
         host.followSetlistRename(from = "gig.setlist.json", to = "big gig.setlist.json")
         assertEquals(listOf<DialogType>(DialogType.Playing(song = song, setlistFileName = "big gig.setlist.json")), host.openDialogs.value)
         assertEquals(host.openDialogs.value.single(), host.visibleDialog.value)
+    }
+
+    @Test
+    fun `a setlist gone closes the sheets with nothing typed into them and leaves a form and the sheet of a song`() = runTest {
+        fun leftOf(dialog: DialogType): DialogType? {
+            val host = DialogHost(backgroundScope)
+            host.showDialog(dialog)
+            host.closeWithSetlist("other.setlist.json")
+            assertEquals(dialog, host.visibleDialog.value)
+            host.closeWithSetlist(setlist.fileName)
+            return host.visibleDialog.value
+        }
+        listOf(DialogType.SongPicker(setlist), DialogType.SetlistDate(setlist), DialogType.DeleteSetlist(setlist), DialogType.RemoveSongFromSetlist("a.cho", "A", setlist.fileName))
+            .forEach { assertNull(leftOf(it)) }
+        listOf(DialogType.EditSetlist(setlist), DialogType.DuplicateSetlist(setlist), DialogType.Playing(song, setlist.fileName))
+            .forEach { assertEquals(it, leftOf(it)) }
+    }
+
+    @Test
+    fun `a sheet sliding away as its setlist is renamed is dismissed under the new name`() = runTest {
+        val host = DialogHost(backgroundScope)
+        val opened = DialogType.EditSetlist(setlist)
+        host.showDialog(opened)
+        host.followSetlistRename(from = setlist.fileName, to = "big_gig.setlist.json")
+        assertEquals("big_gig.setlist.json", (host.visibleDialog.value as DialogType.EditSetlist).setlistFileName)
+        // The sheet has not been composed with the new name yet as its slide ends.
+        host.dismissSheet(DialogType.EditSetlist(setlist.copy(title = "Another")))
+        host.dismissSheet(DialogType.DuplicateSetlist(setlist))
+        assertEquals(1, host.openDialogs.value.size)
+        host.dismissSheet(opened)
+        assertNull(host.visibleDialog.value)
     }
 
     @Test

@@ -16,8 +16,9 @@
 - **A dialog or sheet is titled with the label of the entry that opened it**; one about one song or setlist names it in
   the `SheetHeader` subtitle.
 - **Icon buttons side by side in a sheet's header** are as far apart as a screen's bar's (`ACTION_BUTTON_OVERLAP`).
-- A dialog about one song is taken down by the view model when that song leaves the library. Setlist dialogs are not,
-  since the song picker opens on a setlist the library has not caught up with yet.
+- A dialog about one song is taken down by the view model when that song leaves the library. One about a setlist, or a song
+  read through one, is `OfSetlist` and follows a rename made elsewhere (`OpenSetlists`). A setlist the library had and lost
+  closes the dialogs with nothing typed into them (the song picker, the calendar, the questions), never a form.
 - **A text field in a window of its own that is no `CampfireBottomSheet`** (an `AlertDialog`, a `Dialog`, a popup) needs
   `swallowCharacterPaletteKey` around it: on iOS, Ctrl + Cmd + Space in a field without it ends the app.
 

@@ -187,15 +187,18 @@ class DialogHost(
      * which time the dialog on screen is the one that replaced it. It is also how the export screen closes itself, for
      * the same reason: its saved file and its back gesture can both arrive once another dialog has replaced it.
      *
+     * One renamed while it was hiding ([followSetlistRename]) is still itself, or nobody would see it and it would hold Back.
+     *
      * One that has slid away under a dialog put over it, as a form does whose write ends meanwhile, leaves the stack from
      * there: uncovered later, it would be an open dialog nobody sees.
      */
     fun dismissSheet(dialogType: DialogType) {
         val open = _openDialogs.value
-        when {
-            _visibleDialog.value == dialogType -> dismissDialog()
-            dialogType in open -> {
-                _openDialogs.value = open - dialogType
+        when (val sheet = open.lastOrNull { it.isSameAs(dialogType) }) {
+            null -> Unit
+            _visibleDialog.value -> dismissDialog()
+            else -> {
+                _openDialogs.value = open - sheet
                 openDialogsChangeListeners.forEach { it(open, _openDialogs.value) }
             }
         }

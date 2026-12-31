@@ -36,7 +36,12 @@ sealed interface DialogType {
         val songSetlistFileName: String? = null,
         val songs: List<Song> = emptyList(),
         val format: PrintSettings.Format? = null,
-    ) : DialogType
+    ) : DialogType, OfSetlist {
+        // Of [song] alone: the screen starts over for another dialog, so a whole setlist's PDF would be dropped half made and
+        // what its reader left out would be back in what is shared.
+        override val setlistFileName get() = songSetlistFileName
+        override fun followingTo(fileName: String) = copy(songSetlistFileName = fileName)
+    }
     /** What the whole library's zip is saved with, asked where its songs hold any of [extras], which is what it can go without. */
     data class ExportLibrary(val extras: Set<ChordProExtra>) : DialogType
     data object NewSetlist : DialogType
@@ -55,14 +60,19 @@ sealed interface DialogType {
      * [setlistFileName] is the setlist the song is being read through, if any, whose box is shown but cannot be
      * changed: the song is taken out of a setlist from the setlist's own row, not from the screen reading it there.
      */
-    data class SetlistPicker(val song: Song, val setlistFileName: String? = null) : DialogType
+    data class SetlistPicker(val song: Song, override val setlistFileName: String? = null) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
     /**
      * Every song of the library with a box each, which is how a setlist is filled from its own side rather than
      * one song at a time from the menu of each. [setlist] is the setlist the sheet was opened on, and only stands
      * in for the one in [LibraryState.setlists] until the library has caught up with it, which a setlist created a
      * moment ago may not have.
      */
-    data class SongPicker(val setlist: Setlist) : DialogType
+    data class SongPicker(val setlist: Setlist) : DialogType, OfSetlist {
+        override val setlistFileName get() = setlist.fileName
+        override fun followingTo(fileName: String) = copy(setlist = setlist.copy(fileName = fileName))
+    }
     /**
      * Every setlist with a three-state box for the songs ticked in the selection mode ([songFileNames], in the order the
      * songs screen sorts by), which only ever adds them and takes back only what it added.
@@ -74,7 +84,10 @@ sealed interface DialogType {
 
     /** The languages of the songs ticked in the selection mode, the way [SelectionTags] asks about their tags. */
     data class SelectionLanguages(val songFileNames: List<String>) : DialogType
-    data class DeleteSetlist(val setlist: Setlist) : DialogType
+    data class DeleteSetlist(val setlist: Setlist) : DialogType, OfSetlist {
+        override val setlistFileName get() = setlist.fileName
+        override fun followingTo(fileName: String) = copy(setlist = setlist.copy(fileName = fileName))
+    }
 
     /** What is asked about following a shared link. */
     sealed interface FollowedLinkQuestion : DialogType
@@ -84,13 +97,24 @@ sealed interface DialogType {
 
     /** Whether to follow [link] as well, opened while the library holds everything it brings. */
     data class FollowHeldLink(val link: SharedLink.CloudCopy) : FollowedLinkQuestion
-    data class RemoveSongFromSetlist(val songFileName: String, val songTitle: String, val setlistFileName: String) : DialogType
-    data class EditSetlist(val setlist: Setlist) : DialogType
+    data class RemoveSongFromSetlist(val songFileName: String, val songTitle: String, override val setlistFileName: String) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
+    data class EditSetlist(val setlist: Setlist) : DialogType, OfSetlist {
+        override val setlistFileName get() = setlist.fileName
+        override fun followingTo(fileName: String) = copy(setlist = setlist.copy(fileName = fileName))
+    }
 
     /** The calendar of [setlist]'s date alone, opened from its countdown, whose Save writes only the day. */
-    data class SetlistDate(val setlist: Setlist) : DialogType
+    data class SetlistDate(val setlist: Setlist) : DialogType, OfSetlist {
+        override val setlistFileName get() = setlist.fileName
+        override fun followingTo(fileName: String) = copy(setlist = setlist.copy(fileName = fileName))
+    }
 
-    data class DuplicateSetlist(val setlist: Setlist) : DialogType
+    data class DuplicateSetlist(val setlist: Setlist) : DialogType, OfSetlist {
+        override val setlistFileName get() = setlist.fileName
+        override fun followingTo(fileName: String) = copy(setlist = setlist.copy(fileName = fileName))
+    }
     data class DeleteSong(val song: Song) : DialogType
     /**
      * What a song says about itself beyond how it is played, and the one place it is edited: opened from the song
@@ -107,7 +131,9 @@ sealed interface DialogType {
      * @param previewText The text of a song an import preview shows, which no library file holds, read in place of the
      *   library's.
      */
-    data class ChordShape(val song: Song, val setlistFileName: String?, val chordName: String, val previewText: String? = null) : DialogType
+    data class ChordShape(val song: Song, override val setlistFileName: String?, val chordName: String, val previewText: String? = null) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
 
     /**
      * One chord of the Chords tab and the other ways it can be played, the chord sheet without a song around it: the
@@ -192,13 +218,17 @@ sealed interface DialogType {
      * How [song] is played where it is read, in the setlist [setlistFileName] or from the library for null: the instrument
      * and its tuning, the tuner, the transposition, and the capo, opened from the key chip of song details' dock.
      */
-    data class Playing(val song: Song, val setlistFileName: String?) : DialogType
+    data class Playing(val song: Song, override val setlistFileName: String?) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
 
     /**
      * The tempo [song] is played at where it is read, as [Playing] is for the rest, and its own accents, opened from the
      * tempo chip of song details' dock.
      */
-    data class Tempo(val song: Song, val setlistFileName: String?) : DialogType
+    data class Tempo(val song: Song, override val setlistFileName: String?) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
 
     /**
      * The tuner over the song being read, opened from the Playing sheet, the song's tuner button where the dock has no key
@@ -244,10 +274,12 @@ sealed interface DialogType {
      */
     data class SongPlaying(
         override val song: Song,
-        val setlistFileName: String?,
+        override val setlistFileName: String?,
         override val target: SongEditTarget,
         val values: Map<ChordProMetadataFields.Field, String>,
-    ) : SongEdit
+    ) : SongEdit, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
     /**
      * The records the song may have come out on, whose front cover can be made the song's, see
      * [CoverArtSearchController.searchCoverArt].
