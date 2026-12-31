@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportIntake
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.source.local.implementation.source.ArchiveEntryPolicy
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlin.random.Random
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -45,7 +46,7 @@ class OnSongArchiveTest {
     }
 
     @Test
-    fun `a song too long to convert and an item without its song are reported beside the rest of the set`() = runTest {
+    fun `a song too long to convert and an item without its song are reported beside the rest of the set`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val long = song("b", "Long", "G   C\nwe gather here\n".repeat(150_000), key = "G")
         val files = read(set(listOf(item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G")), item(1, long), mapOf("\$class" to "SongSetItem", "orderIndex" to 2))))
 

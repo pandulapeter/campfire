@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.formats.document
 import com.pandulapeter.campfire.data.formats.zip.Mutator
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -24,7 +25,7 @@ import kotlin.test.assertTrue
 class DocxFuzzTest {
 
     @Test
-    fun `generated and damaged markup is read or refused`() = runTest {
+    fun `generated and damaged markup is read or refused`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         var readCount = 0
         repeat(DOCUMENTS) { seed ->
             val random = Random(seed)

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.zip
 
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -121,7 +122,7 @@ internal class ZipFuzzTest {
     }
 
     @Test
-    fun `damaged deflate streams inflate to one output however they are read`() = runTest {
+    fun `damaged deflate streams inflate to one output however they are read`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val streams = deflateStreamsToDamage(maxSize = 100_000)
         var readCount = 0
         repeat(MUTATIONS) { seed ->

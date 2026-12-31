@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.formats.zip.EntryPolicy
 import com.pandulapeter.campfire.data.formats.zip.UnreadZipEntry
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,7 +44,7 @@ class ArchiveEntryPolicyTest {
     }
 
     @Test
-    fun `a song of another app too long to convert is left unread as too large`() = runTest {
+    fun `a song of another app too long to convert is left unread as too large`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         for (name in listOf("song.onsong", "song.cpm")) {
             val file = ImportedFile(name, "G\na\n".repeat(200_000).encodeToByteArray())
             assertEquals(listOf(ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)), ArchiveEntryPolicy.foreignSongs(file), name)

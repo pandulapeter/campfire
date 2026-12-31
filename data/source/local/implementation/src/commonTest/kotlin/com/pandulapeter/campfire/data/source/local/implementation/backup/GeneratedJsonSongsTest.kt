@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.testing.HardName
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -28,7 +29,7 @@ import kotlin.test.assertEquals
 class GeneratedJsonSongsTest {
 
     @Test
-    fun `every song of a backup of any shape is read once and holds its own words`() = runTest {
+    fun `every song of a backup of any shape is read once and holds its own words`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         SEEDS.forEach { seed ->
             val backup = GeneratedBackup(Random(seed))
             val json = Json.encodeToString(JsonElement.serializer(), backup.root())

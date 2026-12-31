@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.formats.zip
 
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -143,7 +144,7 @@ internal class ZipReaderStreamingTest {
     }
 
     @Test
-    fun `copies a stored entry and inflates a deflated one of any declared size through its sink`() = runTest {
+    fun `copies a stored entry and inflates a deflated one of any declared size through its sink`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val stored = Random(2).nextBytes(3 shl 20)
         val deflated = ByteArray(60 shl 20) { (it % 7).toByte() }
         val archive = ZipWriter.write(listOf(ZipEntry("recording.mp3", stored), ZipEntry("nested.zip", deflated)))

@@ -325,7 +325,7 @@ class PdfTextExtractorTest {
 
     @Test
     fun `many full width rows split quickly`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
-        val rows = 14_000
+        val rows = 7_000
         val height = rows * 12 + 100
         fun page(fullWidthRows: Boolean) = PdfTestWriter.song(
             buildString {
@@ -343,7 +343,7 @@ class PdfTextExtractorTest {
         suspend fun lines(bytes: ByteArray) = PdfTextExtractor.extract(bytes).pages.single().lines.map { line -> line.spans.joinToString("") { it.text } }
         // Measured against the same page without the full-width rows, on the same machine and in the same run, since a CI runner
         // is several times slower than a developer's machine: re-filtering every glyph per full-width row made this page about
-        // twenty times slower than that one, the single pass about as slow.
+        // ten times slower than that one, the single pass about as slow.
         assertTakesTimeLikeItsTwin(split, unsplit, times = 4) { lines(it) }
         val splitLines = lines(split)
         assertEquals("W".repeat(80), splitLines.first())

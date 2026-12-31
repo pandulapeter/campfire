@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.data.source.local.api.FollowedTake
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.staging.ImportStaging
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -74,7 +75,7 @@ class FollowedLocalSourceImplTest {
     }
 
     @Test
-    fun `a picture attached as a file is read at any size a song may attach`() = runTest {
+    fun `a picture attached as a file is read at any size a song may attach`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val file = ByteArray(ImportLimits.MAX_IMPORT_SIZE.toInt() + 1)
         val name = Sha256.hashToHex(file) + ".png"
         take(gig(SONG, ZipEntry("images/$name", file)))

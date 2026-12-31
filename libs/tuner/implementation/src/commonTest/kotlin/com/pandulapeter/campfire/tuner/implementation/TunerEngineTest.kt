@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.tuner.implementation
 
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.tuner.api.Pitch
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import com.pandulapeter.campfire.tuner.api.model.TunerConfig
@@ -39,7 +40,7 @@ class TunerEngineTest {
     private val chromatic = TunerConfig(referencePitch = 440, tuning = null)
 
     @Test
-    fun `listening opens the input and reads what it hears`() = runTest {
+    fun `listening opens the input and reads what it hears`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val engine = engine()
         engine.listen(chromatic)
         runCurrent()

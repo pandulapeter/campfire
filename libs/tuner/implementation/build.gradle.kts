@@ -21,5 +21,8 @@ kotlin {
         iosMain.dependencies {
             implementation(project(":libs:audio-session"))
         }
+        commonTest.dependencies {
+            implementation(project(":libs:testing"))
+        }
     }
 }
