@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Change.Setting
+import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.testing.HardName
@@ -242,12 +243,22 @@ internal class GeneratedEditPropertyTest {
         return if (isCut) (0..item.first).last { ChordProSongBlocks.isStartLine(lines[it]) } else null
     }
 
+    /** Asserts that [text] is that of [place] with one lyric line more, equal to the one there and right after it. */
+    private fun assertDuplicated(place: Place, text: String) {
+        val blocks = ChordProSongBlocks.blocksOf(place.text)
+        val lines = blocks.flatMap { it.lines }
+        val at = blocks.take(place.block).sumOf { it.lines.size } + place.line
+        assertEquals((lines.take(at + 1) + lines.drop(at)).map(::wordsOf), ChordProSongBlocks.blocksOf(text).flatMap { it.lines }.map(::wordsOf), "Line $at of ${place.text} duplicated: $text")
+    }
+
+    private fun wordsOf(line: SongBlockLine) = line.lyrics?.let { lyrics -> lyrics.text to lyrics.chords }
+
     private val additions = mapOf<String, (Place) -> String?>(
         "section inserted" to { ChordProBlockSections.withSectionInserted(it.text, it.block, "verse", null)?.text },
         "section inserted first" to { ChordProBlockSections.withSectionInserted(it.text, null, "verse", null)?.text },
         "song pasted" to { ChordProBlockSections.withFragmentAdded(it.text, it.block, PASTED)?.text },
         "stanzas pasted" to { ChordProBlockSections.withVersesAdded(it.text, it.block, listOf(listOf(TYPED), listOf(TYPED)), isChordPro = false)?.text },
-        "line duplicated" to { ChordProBlockLines.withLineDuplicated(it.text, it.block, it.line)?.text },
+        "line duplicated" to { place -> ChordProBlockLines.withLineDuplicated(place.text, place.block, place.line)?.text?.also { assertDuplicated(place, it) } },
         "tab added" to { ChordProBlockSections.withEnvironmentAdded(it.text, it.block, listOf("{start_of_tab}", "e|--7--|", "{end_of_tab}"))?.text },
         "tempo pasted" to { place ->
             val line = ChordProSongBlocks.blocksOf(place.text).getOrNull(place.block)?.lines?.getOrNull(place.line)?.line
