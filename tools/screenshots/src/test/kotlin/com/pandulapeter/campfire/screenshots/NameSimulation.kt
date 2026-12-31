@@ -39,6 +39,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import java.io.File
 
 /**
@@ -76,6 +80,9 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     /** The editors under another screen, whose files change without them. */
     private val coveredEditors get() = openEditors - listOfNotNull(top as? CampfireDestination.SongEditor)
     private val editorKey get() = (top as CampfireDestination.SongEditor).contentKey
+
+    /** By the same keys, what the system kept of the editors not drawn yet since it ended the process. */
+    private val savedEditors = mutableMapOf<String, Any>()
 
     /** What was typed and neither saved nor thrown away, and the text in the file it was typed over (null for none). */
     private var unsaved: SongText? = null
@@ -134,7 +141,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         editors.keys.retainAll(openEditors)
         when (destination) {
             is CampfireDestination.SongEditor -> {
-                val screen = editors.getOrPut(destination.contentKey) { EditorScreen(app, scope, destination.contentKey) }
+                val screen = editors.getOrPut(destination.contentKey) { EditorScreen(app, scope, destination.contentKey, savedEditors.remove(destination.contentKey)) }
                 screen.draw(destination)
                 destination.entryKey?.let { if (it != destination.fileName) model.onRenameSeen(from = it, to = destination.fileName) }
                 // What was typed is what the file has come to say, by an edit of it that was still on its way.
@@ -408,6 +415,17 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 viewModel.setlistsController.createSetlist(SETLIST_TITLES[pick % SETLIST_TITLES.size], description, LocalDate(2026, 12, 30), isCountdownShown = false)
                 model.setlists += HeldSetlist(description, fileName = null)
             }
+            NameAction.RETITLE_SETLIST -> {
+                val setlist = openSetlist(pick) ?: return false
+                walkToLists(pick)
+                // The form is filled in with what was last read of the setlist.
+                awaitDrawn("the library is written") { !isAnythingUnderWay() }
+                awaitPlaysWritten()
+                val offered = viewModel.libraryState.setlists.value.firstOrNull { it.fileName == setlist.fileName } ?: return false
+                val title = SETLIST_TITLES[pick / 3 % SETLIST_TITLES.size].takeIf { it != offered.title } ?: return false
+                viewModel.setlistsController.editSetlist(offered, title, offered.description, checkNotNull(offered.date), isCountdownShown = false)
+                setlist.fileName = null
+            }
             NameAction.DELETE_SETLIST -> {
                 val setlist = openSetlist(pick) ?: return false
                 // Deleted while a song of it is, it is kept with that song still in it.
@@ -451,7 +469,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             }
             NameAction.SYNC_DELETES -> {
                 settle()
-                val song = pickSyncedSong(pick) ?: return false
+                val song = pickSyncedSong(pick)?.takeIf(::isAsItsEditorHasIt) ?: return false
                 arrive(checkNotNull(song.fileName), text = null)
                 model.take(song)
             }
@@ -462,6 +480,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 arrive(name, text)
                 model.add(text, name)
             }
+            NameAction.END_PROCESS -> endProcess(pick)
             NameAction.IMPORT -> startImport(pick)
             NameAction.ANSWER_IMPORT -> if (viewModel.importReportState.importReport.value == null || !viewModel.importReportState.isOnBackStack) return false else answerImport(pick)
             else -> settle()
@@ -572,6 +591,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
      * own transposition then being of the chords the file has.
      */
     private fun saveKeyToSong(pick: Int): Boolean {
+        // A review answered while the setlist is deleted could bring another of its name, and it would come back under a new one.
+        walkToLists(pick)
         settle()
         val setlist = openSetlist(pick) ?: return false
         val entry = setlist.entries.firstOrNull { it.song?.text?.version != null } ?: return false
@@ -695,14 +716,98 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         return model.songOf(covered.fileName)?.takeIf { it.fileName != null }?.also { countOf(SYNCED_UNDER_EDITOR) }
     }
 
+    /**
+     * Whether no covered editor holds what the file of [song] said before it was last changed: an editor catches up with its
+     * file only once uncovered, so with the file gone it would show the words from before that.
+     */
+    private fun isAsItsEditorHasIt(song: HeldSong) = coveredEditors.none { it.fileName == song.fileName && editors[it.contentKey]?.text?.let(SongText::of) != song.text }
+
+    /** Leaves the app, which the system then ends, and goes back to it two times in three from Recents and else anew. */
+    private fun endProcess(pick: Int) {
+        val isReturnedTo = pick % 3 != 0
+        val isSyncedMeanwhile = pick / 3 % 4 == 0
+        if (isSyncedMeanwhile) settle() else draw()
+        // A text typed over one still being saved is kept as typed over the one before, until typing has rested.
+        if (unsaved != null) awaitDrawn("what was typed over is saved") { viewModel.editorSession.currentSaveJob?.isActive != true }
+        val synced = if (isSyncedMeanwhile) (top as? CampfireDestination.SongEditor)?.let { model.songOf(it.fileName) } ?: pickSyncedSong(pick / 12) else null
+        val saved = mutableMapOf<String, Any>()
+        val isUnderWay = isAnythingUnderWay()
+        val typedOverSong = openEditors.find { it.contentKey == typedIn }?.let { model.songOf(it.fileName) }
+        app.endProcess(
+            isReturnedTo = isReturnedTo,
+            savesAtOnce = pick / 3 % 4 == 1,
+            saveScreens = {
+                saved += savedEditors
+                openEditors.forEach { editor -> editors[editor.contentKey]?.saveState()?.let { saved[editor.contentKey] = it } }
+            },
+            whileAway = { if (synced != null) syncFile(synced, pick) },
+        )
+        if (isUnderWay) countOf(ENDED_UNDER_WAY)
+        if (unsaved != null) countOf(ENDED_WITH_UNSAVED)
+        editors.clear()
+        savedEditors.clear()
+        if (isReturnedTo) savedEditors += saved
+        arePlaysWaiting = false
+        isSavingToSong = false
+        // The names the app gave what was under way: a stack saved before that was done has the old ones.
+        app.awaitUntil("the files are listed", longestWaitMillis) { runCatching { model.differenceFrom(seen()) }.isSuccess && model.songs.none { it.fileName == null } }
+        if (unsaved != null) findUnsaved(typedOverSong)
+        if (top is CampfireDestination.SongEditor) awaitDrawn("the editor shows its song again") { editor?.field != null || top !is CampfireDestination.SongEditor }
+    }
+
+    /** What was typed over [song] is in an editor again, unless a write that was under way gave the file the same. */
+    private fun findUnsaved(song: HeldSong?) {
+        val held = checkNotNull(unsaved)
+        val editor = openEditors.lastOrNull()
+        if (editor == null && song?.text == held) {
+            unsaved = null
+            return
+        }
+        check(editor != null) { "$held was typed as the process ended, and no editor is open" }
+        typedIn = editor.contentKey
+    }
+
+    /** Another device's change or deletion of [song], made by a sync run without the app. */
+    private fun syncFile(song: HeldSong, pick: Int) {
+        val file = File(songsFolder, checkNotNull(song.fileName))
+        if (pick % 2 == 0 && isAsItsEditorHasIt(song)) {
+            check(file.delete())
+            model.take(song)
+        } else {
+            song.text = SongText(song.text.title, nextVersion())
+            file.writeText(song.text.written())
+        }
+        countOf(SYNCED_WHILE_ENDED)
+    }
+
     private fun startImport(pick: Int) {
         if (viewModel.importReportState.importReport.value != null) answerImport(pick)
         val texts = List(1 + pick % 2) { SongText(TITLES[(pick / 2 + it) % TITLES.size], nextVersion()) }
-        viewModel.importController.importFiles(texts.mapIndexed { index, text -> ImportedFile(name = "Song $index.cho", bytes = text.written().encodeToByteArray()) })
+        val songs = texts.mapIndexed { index, text -> ImportedFile(name = "Song $index.cho", bytes = text.written().encodeToByteArray()) }
+        val setlist = if (pick % 3 == 0 && model.setlists.size < MOST_SETLISTS) writtenSetlist(SETLIST_TITLES[pick / 3 % SETLIST_TITLES.size], songs.map { it.name }) else null
+        viewModel.importController.importFiles(songs + listOfNotNull(setlist))
         // Under an editor with something unsaved, the review waits for that to be left.
         awaitDrawn("the import is read") { viewModel.importReportState.importReport.value is ImportReport.Review }
         awaitDrawn("the review is shown") { viewModel.importReportState.isOnBackStack || viewModel.editorSession.hasUnsavedEditorText() }
     }
+
+    /** A setlist's file as another device exports it with its [songs], each in a tempo of its own there. */
+    private fun writtenSetlist(title: String, songs: List<String>) = ImportedFile(
+        name = "Shared.setlist.json",
+        bytes = buildJsonObject {
+            put("title", title)
+            put("description", "Set ${nextVersion()}")
+            put("date", "2026-12-30")
+            putJsonArray("songs") {
+                songs.forEach { song ->
+                    addJsonObject {
+                        put("file", song)
+                        put("tempo", IMPORTED_TEMPO)
+                    }
+                }
+            }
+        }.toString().encodeToByteArray(),
+    )
 
     private fun answerImport(pick: Int) {
         val state = viewModel.importReportState
@@ -716,7 +821,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         val plan = (state.importReport.value as ImportReport.Review).plan
         // What is replaced is told by its name, and an edit still on its way to it lands on what replaced it.
         if (plan.songs.any { it.status == ImportPlan.Status.CONFLICTING }) settle()
-        plan.songs.forEachIndexed { index, entry ->
+        val songs = plan.songs.mapIndexed { index, entry ->
             val name = entry.replacesFileName ?: entry.fileName
             // Where the file to replace went meanwhile, the song goes in as a new one.
             val isReplaced = entry.status == ImportPlan.Status.CONFLICTING && (pick / 5 + index) % 2 == 0
@@ -724,9 +829,14 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             state.setImportConflictResolution(ImportEntryKey(ImportEntryKey.Kind.SONG, index), resolution)
             val text = SongText.of(entry.text)
             val replaced = if (isReplaced) model.songOf(name) else null
-            if (replaced == null) model.add(text) else replaced.text = text
             if (isReplaced && openEditors.any { it.fileName == name }) countOf(REPLACED_UNDER_EDITOR)
             countOf(if (isReplaced) REPLACED else NUMBERED_OR_NEW)
+            replaced?.also { it.text = text } ?: model.add(text)
+        }
+        plan.setlists.forEachIndexed { index, entry ->
+            state.setImportConflictResolution(ImportEntryKey(ImportEntryKey.Kind.SETLIST, index), ImportConflictResolution.KEEP_BOTH)
+            model.setlists += HeldSetlist(entry.setlist.description, fileName = null, entries = songs.mapTo(mutableListOf()) { HeldEntry(it, name = null, plays = Plays(tempo = IMPORTED_TEMPO)) })
+            countOf(IMPORTED_SETLIST)
         }
         viewModel.importController.confirmImport()
         if (viewModel.dialogHost.visibleDialog.value is DialogType.ConfirmImportReplace) {
@@ -821,10 +931,15 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         const val KEY_MOVED_WITH_SETLIST = "a setlist moved with a key under its song"
         const val SETLIST_RENAMED_UNDER_SONG = "a setlist renamed under its song"
         const val SETLIST_DELETED_UNDER_SONG = "a setlist deleted under its song"
+        const val ENDED_UNDER_WAY = "ended with something under way"
+        const val ENDED_WITH_UNSAVED = "ended with a text unsaved"
+        const val SYNCED_WHILE_ENDED = "synced while the app was not there"
+        const val IMPORTED_SETLIST = "a setlist imported"
         const val REPLACED = "replaced"
         const val NUMBERED_OR_NEW = "numbered or new"
         val OUTCOMES = listOf(
-            COMPARED, OTHER_VERSION_KEPT, EDITED_IN_RENAME, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW,
+            COMPARED, OTHER_VERSION_KEPT, EDITED_IN_RENAME, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW, IMPORTED_SETLIST,
+            ENDED_UNDER_WAY, ENDED_WITH_UNSAVED, SYNCED_WHILE_ENDED,
             EDITOR_OVER_EDITOR, RENAMED_UNDER_EDITOR, SYNCED_UNDER_EDITOR, REPLACED_UNDER_EDITOR, SAVED_TO_SONG_IN_RENAME,
             KEY_MOVED_UNDER_DELETED_SETLIST, KEY_MOVED_BACK_INTO_DELETION, KEY_MOVED_BACK_AFTER_RESTORE, KEY_MOVED_WITH_SETLIST, SETLIST_RENAMED_UNDER_SONG, SETLIST_DELETED_UNDER_SONG,
         )
@@ -837,6 +952,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         private const val RESTORED_BETWEEN = 1
         private const val DELETED_BETWEEN = 2
         private const val MOST_SETLISTS = 4
+        private const val IMPORTED_TEMPO = 77
 
         /** Titles that all want one of the first few [NAMES], some by another spelling and some by the number itself. */
         private val TITLES = listOf("Nova", "Nova 2", "nova!", "Nóva", "Nova (2)", "Ember")

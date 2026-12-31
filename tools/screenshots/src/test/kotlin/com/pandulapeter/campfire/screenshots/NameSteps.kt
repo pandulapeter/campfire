@@ -37,6 +37,9 @@ internal enum class NameAction(val weight: Int = 1) {
     DELETE(weight = 4),
     RESTORE(weight = 4),
     NEW_SETLIST(weight = 4),
+
+    /** The details' form of a setlist, whose file follows its title. */
+    RETITLE_SETLIST(weight = 3),
     DELETE_SETLIST(weight = 3),
     RESTORE_SETLIST(weight = 6),
     TICK(weight = 12),
@@ -56,10 +59,18 @@ internal enum class NameAction(val weight: Int = 1) {
 
     /** Another device gives a setlist another name, or deletes it, while one of its songs is open from it. */
     SYNC_MOVES_SETLIST(weight = 3),
+
+    /** One song or two, now and then with a setlist of them. */
     IMPORT(weight = 5),
 
     /** Import or Cancel in the review, each name already taken numbered or replaced. */
     ANSWER_IMPORT(weight = 5),
+
+    /**
+     * The app left and ended by the system, whatever is under way, then come back to from Recents or opened anew; now and
+     * then a sync run changes or deletes a song's file while it is not there.
+     */
+    END_PROCESS(weight = 4),
 
     /** Waits until nothing is under way any more, and compares. */
     SETTLE(weight = 4),

@@ -10,15 +10,16 @@
 package com.pandulapeter.campfire.screenshots
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.core.parameter.parametersOf
 import java.io.ByteArrayOutputStream
@@ -29,7 +30,50 @@ import java.io.PrintStream
  * The whole app but its screens, from the view model down to a library folder on disk, with [main] as its main thread: a
  * few milliseconds to start, for a test that runs hundreds of sequences of presses. The test calls what the screens call.
  */
-internal class HeadlessApp(val main: VirtualMain, val viewModel: CampfireViewModel, val koin: Koin, val dataDirectory: File) {
+internal class HeadlessApp(val main: VirtualMain, val dataDirectory: File, private val startHost: () -> CampfireAppHost) {
+    private var host = startHost()
+    private var savedState = SavedStateHandle()
+    val koin get() = host.koin
+
+    /** The running start's: read it again after [endProcess], never through a copy taken before. */
+    var viewModel = createViewModel()
+        private set
+
+    private fun createViewModel() = host.koin.get<CampfireViewModel> { parametersOf(savedState) }.also { host.owner.viewModelStore.put("viewModel", it) }
+
+    /**
+     * Has Android end the app, which was left for another one, and starts it again: what the pause writes is written, and of
+     * the start before only the files are left, and what its view model had saved as the app was left where the user
+     * [isReturnedTo] it from Recents rather than opened it anew. The files stay what they are where nothing of [whileAway] changes them.
+     *
+     * @param savesAtOnce Whether the state is saved before what is under way is done, as it is where that takes longer than leaving.
+     */
+    fun endProcess(isReturnedTo: Boolean, savesAtOnce: Boolean, saveScreens: () -> Unit, whileAway: () -> Unit) {
+        fun save() = SavedStateHandle(savedState.keys().associateWith { savedState.get<Any>(it) }).also { saveScreens() }
+        val writing = viewModel
+        fun work() = writing.viewModelScope.coroutineContext.job.children.toSet()
+        // Only what the pause starts is waited for beside the writes under way, so that a pause that stored less would be found out.
+        val before = work()
+        val _ = writing.appExitController.onAppPaused()
+        val pausing = work() - before
+        val savedAtOnce = if (savesAtOnce) save() else null
+        awaitUntil("what the app owes the disk as it is left is written") { pausing.all { it.isCompleted } && !writing.isWriting() }
+        val saved = savedAtOnce ?: save()
+        host.stop()
+        pass(millis = 0)
+        whileAway()
+        savedState = if (isReturnedTo) saved else SavedStateHandle()
+        host = startHost()
+        viewModel = createViewModel()
+        awaitStarted()
+    }
+
+    /** Waits for the library to be listed and the draft on the device to be looked at. */
+    fun awaitStarted() = awaitUntil("the library was read") {
+        viewModel.libraryState.songLookup.value.isLibraryRead && viewModel.userPreferences.value != null && !viewModel.editorSession.isEditorDraftRecoveryPending.value
+    }
+
+    fun stop() = host.stop()
 
     /** Runs what is queued on the main thread now, and lets virtual time pass by [millis]. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,16 +117,14 @@ internal fun runHeadlessApp(main: VirtualMain, songs: Map<String, String>, extra
         // Has what no coroutine of the app catches (the view model's have no handler) kept for the next runTest to throw.
         runTest {}
         withCampfireHome(ImpersonatedPlatform.ANDROID, writeData = { writeHeadlessLibrary(it, songs) }) { dataDirectory ->
-            val host = startCampfireHost(dataDirectory, chrome = SystemChrome.None, density = 1f, extraFakes = listOf(testFakes, offlineFakes) + extraFakes)
+            val app = HeadlessApp(main, dataDirectory) {
+                startCampfireHost(dataDirectory, chrome = SystemChrome.None, density = 1f, extraFakes = listOf(testFakes, offlineFakes) + extraFakes)
+            }
             try {
-                val viewModel = host.koin.get<CampfireViewModel> { parametersOf(SavedStateHandle()) }
-                host.owner.viewModelStore.put("viewModel", viewModel)
-                HeadlessApp(main, viewModel, host.koin, dataDirectory).run {
-                    awaitUntil("the library was read") { viewModel.libraryState.songsByFileName.value.size == songs.size && viewModel.userPreferences.value != null }
-                    test()
-                }
+                app.awaitStarted()
+                app.test()
             } finally {
-                host.stop()
+                app.stop()
             }
         }
         runTest {}
