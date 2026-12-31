@@ -32,6 +32,18 @@ class GeneratedPageTest {
     }
 
     @Test
+    fun `a song that fits the page without the step buttons is read whole however it is turned`() = forEachSong { sections, random ->
+        val setup = generatedSetup(random, isContinuous = false)
+        // Fullscreen has no buttons, so what it shows of the same page is all that the page holds.
+        val isWhole = GeneratedPage(sections, setup.copy(isFullscreen = true)).maxValue == 0
+        for (turnsByColumn in listOf(false, true)) {
+            val page = GeneratedPage(sections, setup.copy(isFullscreen = false, turnsByColumn = turnsByColumn))
+            assertEquals(isWhole, page.maxValue == 0, "Whole on the page alone: $isWhole, and beside the step buttons not the same: $page")
+            assertEquals(!isWhole, page.hasButtonRoom, "Room is left for the buttons only where there are any: $page")
+        }
+    }
+
+    @Test
     fun `a step back from a stop returns to the one the step on came from`() = forEachSong { sections, random ->
         val page = GeneratedPage(sections, generatedSetup(random, isContinuous = false))
         // Inside a stop taller than the screen a step goes by the page, whose lines need not start at the same places both ways.

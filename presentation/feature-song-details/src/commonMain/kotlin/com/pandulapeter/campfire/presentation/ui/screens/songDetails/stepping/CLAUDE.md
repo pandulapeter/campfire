@@ -30,8 +30,8 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   next song's top and the previous song's end, wherever either was left (from its top a second press would skip it).
 - **The buttons never cover a line** (fullscreen has none, `../CLAUDE.md`): a scrolling song is laid out narrower (shorter
   under a row of them, below). **A song read whole has no buttons, so none are left room for**: whether it is, is asked of
-  the whole page first (`GridDecision.kt`), never in a setlist or beside a backing's button, which are there whatever the
-  song, nor where it is turned by column, whose row is. An unpaged single column is assumed to scroll.
+  the whole page first, however it is turned (`GridDecision.kt`), never in a setlist or beside a backing's button, which
+  are there whatever the song. An unpaged single column is assumed to scroll.
 - The dots count reachable stops.
 - **A strip turned by column** (`SongRows.isAcross`) is the same machinery on a sideways scroll (`songPageScroll`):
   stops are column starts, counted from the song's start edge (the scroll reversed where song and screen read

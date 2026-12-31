@@ -29,8 +29,7 @@ internal val LocalSongFullscreenStage = staticCompositionLocalOf<SongFullscreenS
 @Composable
 internal fun stepControlsRoom(isContinuous: Boolean, turnsByColumn: Boolean, areKept: Boolean) = when {
     !isContinuous && LocalSongFullscreenStage.current?.isStepControlsRoomTaken == true -> StepButtonRoom()
-    // The row is there for every song turned by column, a strip or not.
-    turnsByColumn -> StepButtonRoom(atBottom = STEP_ROW_HEIGHT, isKept = true)
+    turnsByColumn -> StepButtonRoom(atBottom = STEP_ROW_HEIGHT, isKept = areKept)
     // The controls of a song scrolling by itself are in the step buttons' column whatever the song.
     else -> StepButtonRoom(atEnd = STEP_BUTTON_SIZE + STEP_BUTTON_GAP, isKept = areKept || isContinuous)
 }

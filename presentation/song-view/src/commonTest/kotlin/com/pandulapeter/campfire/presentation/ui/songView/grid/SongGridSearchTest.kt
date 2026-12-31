@@ -209,6 +209,18 @@ class SongGridSearchTest {
     }
 
     @Test
+    fun `a song turned by column that only the whole height reads whole is no strip above the buttons’ row`() {
+        val sections = song(count = 4, lines = 4, lineWidth = 300)
+        val height = 2 * 4 * LINE_HEIGHT / 2 + SECTION_GAP
+        fun decided(keepsInsets: Boolean) =
+            search(sections, spec(availableHeight = height - 48, bottomInset = 48, keepsInsets = keepsInsets, turnsByColumn = true)).decide(settledWidth = 1_000)
+        assertFalse(decided(keepsInsets = false).grid.isStrip)
+        assertFalse(decided(keepsInsets = false).isInset)
+        assertTrue(decided(keepsInsets = true).grid.isStrip)
+        assertTrue(decided(keepsInsets = true).isInset)
+    }
+
+    @Test
     fun `a song far longer than the screen is measured for the whole page no further than a screen of it`() {
         val sections = song(count = 200, lines = 4, lineWidth = 300)
         fun heightCalls(endInset: Int): Int {
