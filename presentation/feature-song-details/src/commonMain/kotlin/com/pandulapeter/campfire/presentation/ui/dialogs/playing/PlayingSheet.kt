@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.instrument.CapoControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongKeyPicker
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.TranspositionControls
+import com.pandulapeter.campfire.presentation.ui.songView.firstSection.pickKeyChoice
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongKeyChoices
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -96,11 +97,12 @@ fun PlayingSheet(
         shouldShowTempo = false,
         inferredKey = inferredKeys[song.fileName],
     )
+    val spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val keyChoices = rememberSongKeyChoices(
         songRenderer = songRenderer,
-        song = song,
+        song = playingOverrides.readingOf(song),
         playback = playback,
-        spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default,
+        spelling = spelling,
         inferredKey = inferredKeys[song.fileName],
     )
     val onSaveToSong = rememberSaveToSong(
@@ -157,9 +159,9 @@ fun PlayingSheet(
                     choices = choices,
                     transposition = key.transposition,
                     namesShapes = controls?.capo?.namesShapes == true,
-                    onPicked = { transposition ->
+                    onPicked = { index ->
                         println("Playing sheet: key picked")
-                        overrides.setTransposition(song.fileName, dialog.setlistFileName, transposition)
+                        overrides.pickKeyChoice(songRenderer, song, dialog.setlistFileName, index, spelling, songTextStore.inferredKeys.keys)
                     },
                 )
             }

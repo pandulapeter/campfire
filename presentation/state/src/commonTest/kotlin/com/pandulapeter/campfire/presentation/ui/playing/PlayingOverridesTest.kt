@@ -152,10 +152,31 @@ class PlayingOverridesTest {
     fun `a key picked twice before the first write lands is the key picked`() = runTest {
         val overrides = overrides()
         overrides.stepTransposition(SONG, SETLIST, 1)
-        repeat(2) { overrides.setTransposition(SONG, SETLIST, -5) }
+        repeat(2) { overrides.pickKey(SONG, SETLIST) { _, _ -> -5 } }
         settle()
         assertEquals(-5, setlists.value.single().entries.single().transposition)
         assertEquals(emptyMap(), preferences.value.transpositions)
+    }
+
+    @Test
+    fun `a key picked while the song’s own is being moved into its file is counted from the one written`() = runTest {
+        texts.value = mapOf(SONG to "{title: Song}\n{key: Am}\n[Am]One\n")
+        songs.value = mapOf(SONG to song().copy(key = "Am", tempo = null))
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, SETLIST, -5)
+        settle()
+        val gate = CompletableDeferred<Unit>().also { fileGate = it }
+        overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
+        runCurrent()
+        // Em is five down of the Am the sheet was drawn with, and the song's own once the file says so.
+        val toEm = mapOf("Am" to -5, "Em" to 0)
+        overrides.pickKey(SONG, SETLIST) { song, _ -> toEm[song.key] }
+        runCurrent()
+        gate.complete(Unit)
+        settle()
+        assertEquals("{title: Song}\n{key: Em}\n[Em]One\n", songText)
+        assertEquals(0, setlists.value.single().entries.single().transposition)
+        assertEquals(0, overrides.transpositions.value[SONG, SETLIST])
     }
 
     @Test
@@ -643,7 +664,7 @@ class PlayingOverridesTest {
     fun `a followed song goes back to its file’s own key over its setlist’s and to the setlist’s with nothing kept`() = runTest {
         follow()
         val overrides = overrides()
-        overrides.setTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST, 0)
+        overrides.resetTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST)
         overrides.resetTempo(FOLLOWED_SONG, FOLLOWED_SETLIST)
         settle()
         assertEquals(0, overrides.transpositions.value[FOLLOWED_SONG, FOLLOWED_SETLIST])

@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_paste_from_clipboa
 import com.pandulapeter.campfire.presentation.resources.tuner_open_settings
 import com.pandulapeter.campfire.presentation.resources.tuner_open_sound_settings
 import com.pandulapeter.campfire.presentation.resources.visual_paste_lyrics
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * The controls the random walk never presses, as their labels read in every language the walk may switch to:
@@ -56,10 +57,13 @@ internal fun avoidedLabels(): Set<String> {
         Res.string.tuner_open_sound_settings,
         Res.string.song_details_auto_scroll_play,
     )
-    return AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMapTo(mutableSetOf()) { language ->
-        val locale = AppLocale.findByCode(language.id)
-        resources.map { LocalizedStrings.get(it, locale) }
-    }
+    return labelsOf(resources)
+}
+
+/** [resources] as they read in every language the walk may switch to. */
+internal fun labelsOf(resources: List<StringResource>) = AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMapTo(mutableSetOf()) { language ->
+    val locale = AppLocale.findByCode(language.id)
+    resources.map { LocalizedStrings.get(it, locale) }
 }
 
 /**

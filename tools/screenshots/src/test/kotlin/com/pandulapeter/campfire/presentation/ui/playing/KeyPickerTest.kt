@@ -9,6 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
+import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.TestAppearance
+import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.test.click
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -33,8 +40,10 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 internal class KeyPickerTest {
@@ -66,6 +75,45 @@ internal class KeyPickerTest {
         onNode(key("Em")).assertIsSelected()
     }
 
+    @Test
+    fun `a key picked and at once the one before it again is that one`() = runAppTest(setlists = listOf(SETLIST)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction())
+        openPlayingSheet()
+        tap(key("Em"))
+        waitForLibrary { transposition() == -5 }
+        waitUntil { isSelected("Em") }
+        // Before the sheet marks the first of the two.
+        mainClock.autoAdvance = false
+        onNode(key("Dm")).performTouchInput { click() }
+        onNode(key("Em")).performTouchInput { click() }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        val writes = viewModel.viewModelScope.launch { viewModel.overrides.writeWaiting(RISING_SUN) }
+        waitUntil { writes.isCompleted }
+        assertEquals(-5, transposition())
+        waitUntil { isSelected("Em") }
+    }
+
+    @Test
+    fun `every control of the sheet is reached on the smallest phone on its side and at the largest text`() {
+        for ((window, textScale) in listOf(TestWindow.PHONE_ON_ITS_SIDE to 1f, TestWindow.PHONE to 2f, TestWindow.PHONE_ON_ITS_SIDE to 2f)) {
+            runAppTest(window = window, appearance = TestAppearance(textScale = textScale)) {
+                openSong()
+                openPlayingSheet()
+                tap(hasContentDescription(string(Res.string.song_details_capo_increase)))
+                waitUntil { isSelected("B♭m") }
+                for (name in listOf("Cm", "Bm")) {
+                    tap(key(name))
+                    waitUntil { isSelected(name) }
+                }
+                tap(hasText(string(Res.string.song_details_overrides_move)) and hasClickAction())
+                waitUntil { onAllNodes(hasText(string(Res.string.song_details_overrides_move)) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+                waitUntil { isSelected("Bm") }
+            }
+        }
+    }
+
     private fun key(name: String) = hasText(name) and isSelectable()
 
     private fun AppTestScope.isSelected(name: String) =
@@ -80,4 +128,5 @@ internal class KeyPickerTest {
 }
 
 private const val SETLIST = "campfire_tests-an_evening_by_the_fire.setlist.json"
+private const val RISING_SUN = "traditional_american-house_of_the_rising_sun.cho"
 private const val RISING_SUN_TITLE = "House of the Rising Sun"

@@ -22,9 +22,13 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
@@ -36,7 +40,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.UiMode
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_playing
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.testing.HardName
@@ -133,6 +140,9 @@ private enum class WalkAction(val weight: Int) {
     SCROLL(10),
     BACK(10),
     SHORTCUT(5),
+
+    /** The Playing sheet's key chips, few of a walk's presses finding the way to them. */
+    PICK_KEY(2),
     DROP(3),
     RESIZE(3),
     APPEARANCE(4),
@@ -152,6 +162,7 @@ private fun AppTestScope.act(action: WalkAction, random: Random, avoided: Set<St
     WalkAction.SCROLL -> if (isDesktop) wheel(random) else scroll(random)
     WalkAction.BACK -> back(random)
     WalkAction.SHORTCUT -> shortcut(random, avoided)
+    WalkAction.PICK_KEY -> pickKey(random) ?: press(WalkAction.TAP, random, avoided, avoidedNames, isDesktop)
     WalkAction.DROP -> drop(random)
     WalkAction.RESIZE -> WINDOW_SIZES.random(random).let { (width, height) ->
         resizeWindow(width.dp, height.dp)
@@ -348,6 +359,21 @@ private fun AppTestScope.type(random: Random): String? {
     }
 }
 
+/** Picks a key of the song on screen by its name, in the Playing sheet its key chip opens, null where there is no chip or no key. */
+private fun AppTestScope.pickKey(random: Random): String? {
+    val open = SemanticsMatcher("opens the Playing sheet") { it.config.getOrNull(SemanticsActions.OnClick)?.label in OPEN_PLAYING_LABELS }
+    if (viewModel.dialogHost.visibleDialog.value !is DialogType.Playing) {
+        val chip = walkTargets(emptySet(), emptySet(), open).firstOrNull() ?: return null
+        onNode(nodeWithId(chip.id)).performTouchInput { click() }
+        waitForIdle()
+    }
+    val keys = onAllNodes(isSelectable() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().ifEmpty { return null }
+    val key = keys.random(random)
+    tap(nodeWithId(key.id))
+    waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { onNode(nodeWithId(key.id)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true }
+    return "pick the key ${key.walkName()}"
+}
+
 /** Presses the keys of one of the app's shortcuts, but for those that read the clipboard, or that scroll the song by themselves. */
 private fun AppTestScope.shortcut(random: Random, avoided: Set<String>): String {
     val shortcuts = KeyShortcut.entries.filter { it.isAvailable && it !in UNPRESSED_SHORTCUTS }
@@ -513,6 +539,8 @@ private class Watchdog(private val progress: WalkProgress) : AutoCloseable {
 
     override fun close() = thread.interrupt()
 }
+
+private val OPEN_PLAYING_LABELS = labelsOf(listOf(Res.string.song_details_dock_open_playing))
 
 private val WINDOW_SIZES = listOf(360 to 640, 640 to 360, 800 to 1280, 1024 to 720)
 

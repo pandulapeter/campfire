@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
+import com.pandulapeter.campfire.presentation.ui.playing.pickKey
 import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import kotlinx.coroutines.CoroutineScope
@@ -474,7 +475,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.SAVE_TO_SONG -> return saveToSong(pick)
             NameAction.SAVE_KEY_TO_SONG -> return saveKeyToSong(pick)
             NameAction.SYNC_MOVES_SETLIST -> return moveSetlistElsewhere(pick)
-            NameAction.TEMPO, NameAction.CAPO, NameAction.TRANSPOSE, NameAction.RESET -> return play(step)
+            NameAction.TEMPO, NameAction.CAPO, NameAction.TRANSPOSE, NameAction.PICK_KEY, NameAction.RESET -> return play(step)
             NameAction.SYNC_CHANGES -> {
                 settle()
                 val song = pickSyncedSong(pick) ?: return false
@@ -556,10 +557,11 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.TEMPO -> plays.copy(tempo = 60 + pick % 50).also { overrides.setTempo(name, setlist, checkNotNull(it.tempo)) }
             NameAction.CAPO -> plays.copy(capo = 1 + pick % 5).also { overrides.stepCapo(name, setlist, checkNotNull(it.capo) - (plays.capo ?: 0)) }
             NameAction.TRANSPOSE -> plays.copy(transposition = wrapTransposition(plays.transposition + 1)).also { overrides.stepTransposition(name, setlist, 1) }
+            NameAction.PICK_KEY -> plays.copy(transposition = wrapTransposition(pick)).also { picked -> overrides.pickKey(name, setlist) { _, _ -> picked.transposition } }
             else -> Plays().also {
                 overrides.resetTempo(name, setlist)
                 overrides.resetCapo(name, setlist)
-                overrides.setTransposition(name, setlist, 0)
+                overrides.resetTransposition(name, setlist)
             }
         }
         if (entry == null) song.plays = changed else entry.plays = changed

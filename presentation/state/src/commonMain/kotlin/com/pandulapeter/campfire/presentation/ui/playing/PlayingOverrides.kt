@@ -138,11 +138,11 @@ class PlayingOverrides(
      * the library, in the preferences.
      */
     fun stepTransposition(songFileName: String, setlistFileName: String?, semitones: Int): Job =
-        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { it + semitones }
+        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { _, stored -> stored + semitones }
 
-    /** A key picked by its name, or 0 for the stepper's value tapped: the song goes back to the key its file is written in. */
-    fun setTransposition(songFileName: String, setlistFileName: String?, transposition: Int) =
-        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { transposition }
+    /** The stepper's value tapped: the song goes back to the key its file is written in. */
+    fun resetTransposition(songFileName: String, setlistFileName: String?) =
+        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { _, _ -> 0 }
 
     /**
      * Applies [change] to the transposition the store holds when the write runs rather than to the one the stepper was
@@ -157,14 +157,14 @@ class PlayingOverrides(
      *
      * The result is wrapped around the octave ([wrapTransposition]), so the stepper never runs into an end.
      */
-    private fun changeTransposition(songFileName: String, setlistFileName: String?, change: (Int) -> Int) = messageSink.launchLibraryChange("change the transposition") {
+    internal fun changeTransposition(songFileName: String, setlistFileName: String?, change: (place: SongPlace, stored: Int) -> Int) = messageSink.launchLibraryChange("change the transposition") {
         val file = songFiles.following(songFileName)
         saveMutex.withLock {
             songFiles.inTurn(file) { fileName ->
                 val place = SongPlace(songFileName = fileName ?: return@inTurn, setlistFileName = setlistFileName)
                 // A transposition a save holds on screen moves with the step, since the step lands in the store after the save's.
-                holds.change(place, change)
-                if (!writeTransposition(place, change = change)) messageSink.sendMessage(Message.OperationFailed)
+                holds.change(place) { change(place, it) }
+                if (!writeTransposition(place) { change(place, it) }) messageSink.sendMessage(Message.OperationFailed)
             }
         }
     }
@@ -288,7 +288,7 @@ class PlayingOverrides(
         effectiveCapo(song = reading ?: readingOf(songFileName), setlistFileName = setlistFileName, capos = capos.value, songFileName = songFileName)
 
     /** The song as the library lists it, or as its file was just written to say ([WrittenSong]) until it does. */
-    private fun readingOf(songFileName: String) = songsByFileName.value[songFileName]?.let { song -> holds.writtenSongs.value[songFileName]?.applyTo(song) ?: song }
+    internal fun readingOf(songFileName: String) = songsByFileName.value[songFileName]?.let { song -> holds.writtenSongs.value[songFileName]?.applyTo(song) ?: song }
 
     /** One step of the capo stepper, in the setlist the song was opened from or in the preferences, like a tempo. */
     fun stepCapo(songFileName: String, setlistFileName: String?, delta: Int) =
@@ -439,7 +439,7 @@ class PlayingOverrides(
     }
 
     /** [playingOverrides] as they are now, read from their sources rather than from the flow, which may be a turn behind. */
-    private fun snapshotNow() = PlayingOverridesSnapshot(
+    internal fun snapshotNow() = PlayingOverridesSnapshot(
         transpositions = Transpositions(holds.over(storedTranspositions.value, holds.pins.value)),
         capos = capoOverrides.current(),
         tempos = tempoOverrides.current(),

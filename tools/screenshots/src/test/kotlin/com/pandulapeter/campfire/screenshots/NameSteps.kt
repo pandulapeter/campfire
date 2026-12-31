@@ -46,6 +46,9 @@ internal enum class NameAction(val weight: Int = 1) {
     TEMPO(weight = 3),
     CAPO(weight = 3),
     TRANSPOSE(weight = 3),
+
+    /** A key picked by its name, which sets the transposition rather than stepping it, to the one it has included. */
+    PICK_KEY(weight = 3),
     RESET,
 
     /** A tempo set and at once moved into the song's file from the Tempo sheet, a song being renamed included. */

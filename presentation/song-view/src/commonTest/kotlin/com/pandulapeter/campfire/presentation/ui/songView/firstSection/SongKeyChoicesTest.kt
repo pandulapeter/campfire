@@ -15,7 +15,11 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Notation
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.chart.rootIndexIn
 import com.pandulapeter.campfire.presentation.ui.chords.libraryKeys
-import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
+import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
+import com.pandulapeter.campfire.presentation.ui.playing.SongOverrides
+import com.pandulapeter.campfire.presentation.ui.playing.SongPlace
+import com.pandulapeter.campfire.presentation.ui.playing.pitchCapo
+import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,25 +29,46 @@ class SongKeyChoicesTest {
     private val renderer = testSongRenderer()
 
     @Test
-    fun `every key picked is the one the song then sounds in - and is a step of the stepper - whatever the file and the capo say`() {
-        val keys = listOf("C", "F#", "Bb", "Am", "Ebm", "C#m", "A minor", "D dorian", "G - capo 2", "B flat major")
+    fun `the twelve keys start at C and take the stepper’s twelve steps however the key is written`() {
+        val keys = listOf("C", "F#", "Bb", "Am", "Ebm", "C#m", "A minor", "D dorian", "G - capo 2", "B flat major", "B♭", "E♭m", "F♯")
         for (key in keys) for (isWritten in listOf(true, false)) for (transpose in listOf(-3, 0, 5)) for (capo in 0..11) {
             val song = song(key = key.takeIf { isWritten }, transpose = transpose)
             val choices = choicesOf(song, capo = capo, inferredKey = key.takeUnless { isWritten })
             val case = "$key, written $isWritten, transpose $transpose, capo $capo"
             assertEquals((-5..6).toList(), choices.map { it.transposition }.sorted(), case)
             assertEquals((0..11).toList(), choices.map { rootOf(it.key) }, case)
-            // What the song's own header names once the choice is the transposition, which is worked out apart from it.
-            choices.forEach { choice ->
-                val heard = renderer.renderKey(
-                    song = song,
-                    transposition = soundingTransposition(choice.transposition, capo),
-                    spelling = UserPreferences.ChordSpelling.Default,
-                    inferredKey = key.takeUnless { isWritten },
-                )
-                assertEquals(heard, choice.key, case)
-            }
         }
+    }
+
+    @Test
+    fun `a key is as many semitones away as the capo and Capo keeps the key leave it`() {
+        // Am with a capo of the file's on 2 sounds in Bm, and Em is reached by Dm shapes: five up.
+        val capoed = song(key = "Am").copy(capo = 2)
+        assertEquals(5, transpositionTo("Em", capoed))
+        assertEquals(0, transpositionTo("Bm", capoed))
+        // The same whoever keeps the key: the file's own capo says what its shapes sound like.
+        assertEquals(5, transpositionTo("Em", capoed, capoKeepsKey = true))
+        // A capo the reader puts on 2 raises Am to Bm, or keeps it Am.
+        assertEquals(5, transpositionTo("Em", song(key = "Am"), readersCapo = 2))
+        assertEquals(-5, transpositionTo("Em", song(key = "Am"), readersCapo = 2, capoKeepsKey = true))
+        // A capo chart: D shapes that sound in the G its header names, so that A is two up.
+        val chart = song(key = "G").copy(capo = 5, capoChartKey = "D")
+        assertEquals(0, transpositionTo("G", chart))
+        assertEquals(2, transpositionTo("A", chart))
+        // A {transpose} opening the file plays its C in D.
+        assertEquals(0, transpositionTo("D", song(key = "C", transpose = 2)))
+        assertEquals(-2, transpositionTo("C", song(key = "C", transpose = 2)))
+    }
+
+    private fun transpositionTo(key: String, song: Song, readersCapo: Int? = null, capoKeepsKey: Boolean = false): Int {
+        val capos = SongOverrides<Int>().with(SongPlace(song.fileName, null), readersCapo)
+        val playback = songPlaybackOf(song, null, PlayingOverridesSnapshot(capos = capos, capoKeepsKey = capoKeepsKey))
+        return choicesOf(song, capo = playback.pitchCapo).single { it.key == key }.transposition
+    }
+
+    @Test
+    fun `what only starts like a key is offered none`() = listOf("G/Em", "C/Am", "Drop D", "Am, C", "Capo 2", "Bright", "Bes").forEach { key ->
+        assertEquals(emptyList(), choicesOf(song(key = key)), key)
     }
 
     @Test

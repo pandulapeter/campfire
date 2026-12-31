@@ -36,6 +36,8 @@ import com.pandulapeter.campfire.presentation.ui.components.nameStyle
  *
  * @param namesShapes Whether the stepper names the key of the shapes fingered above a capo, so that the two differ and
  *   the title says that these are the keys that sound.
+ * @param onPicked Told the place in [choices] of the key picked, the marked one too: a key picked and at once the old one
+ *   again is still marked as the old one.
  */
 @Composable
 fun SongKeyPicker(
@@ -43,7 +45,7 @@ fun SongKeyPicker(
     choices: List<SongKeyChoice>,
     transposition: Int,
     namesShapes: Boolean,
-    onPicked: (transposition: Int) -> Unit,
+    onPicked: (index: Int) -> Unit,
 ) = Column(
     modifier = modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -60,13 +62,12 @@ fun SongKeyPicker(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
-        choices.forEach { choice ->
-            val isSelected = choice.transposition == transposition
+        choices.forEachIndexed { index, choice ->
             SelectableChip(
                 modifier = placement,
-                isSelected = isSelected,
+                isSelected = choice.transposition == transposition,
                 role = Role.RadioButton,
-                onClick = { if (!isSelected) onPicked(choice.transposition) },
+                onClick = { onPicked(index) },
             ) { contentColor ->
                 Text(
                     text = choice.key,
