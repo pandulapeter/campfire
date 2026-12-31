@@ -78,6 +78,7 @@ internal class CoreMidiClient {
     private fun create(): Connection = memScoped {
         val client = alloc<MIDIClientRefVar>()
         val port = alloc<MIDIPortRefVar>()
+
         @Suppress("UNCHECKED_CAST")
         val name = CFBridgingRetain("Campfire") as CFStringRef
         var status = MIDIClientCreate(name, null, null, client.ptr)

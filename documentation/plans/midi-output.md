@@ -41,8 +41,8 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
   and its `findIn` tells the sheet and Settings whether it is connected. `Midi.isSupported` says whether the platform
   can send (all but Linux and the browsers without Web MIDI), and so whether the page is there.
 - **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and those of macOS and Windows (over
-  the native helper), iOS, Android, and the web. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's graph): a UI test overrides
-  `MidiPorts` with the simulator, and `offlineDefinitions` (`app/di`) with none.
+  the native helper), iOS, Android, and the web. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's
+  graph): a UI test overrides `MidiPorts` with the simulator, and `offlineDefinitions` (`app/di`) with none.
 - **`./gradlew :libs:midi:implementation:simulateMidiDevice --args="korg"`** (or `stomp`, `synth`) stands a simulated
   device behind an output of the system, so that the real app can be tried with no hardware.
 - **`:libs:midi:testing`**: `SimulatedMidiPorts`, a system with simulated devices (`KorgPa`, `HxStompXl`, `BankedSynth`)
@@ -70,8 +70,8 @@ Choices of the sessions that built this, not the owner's, and what each costs:
 ### 2. The native library: Windows is still to be proven
 
 Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages,
-and is noticed as it comes and goes). CI's Windows runner builds the helper with MSVC, lists the outputs, asks each to open, and
-closes it (`DesktopMidiPortsTest`), but shows no arriving byte. Step 3 can go on meanwhile:
+and is noticed as it comes and goes). CI's Windows runner builds the helper with MSVC, lists the
+outputs, asks each to open, and closes it (`DesktopMidiPortsTest`), but shows no arriving byte. Step 3 can go on meanwhile:
 
 - **What arrives on Windows** needs a loopback: by hand on the owner's machine with loopMIDI and `simulateMidiDevice`
   (its KDoc says how).
@@ -97,6 +97,7 @@ by hand. Not known yet:
 
 - **No hardware on any of them**, and no version of Android or iOS older than the newest. Android opens and closes the
   device for every sound, which costs more over USB than to a service.
+- **Access withdrawn in the browser** while the page is open reads as no outputs, not as access refused.
 - **Firefox** was not run, nor Chrome's own prompt pressed. DevTools' `midi` permission alone is refused by today's Chrome,
   which wants `midiSysex` with it; whether a user can end up with only the first, and be asked as a song opens, is to be
   checked by hand once there is a page.

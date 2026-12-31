@@ -31,7 +31,7 @@ public interface MidiPorts {
 
     /**
      * Asks the user to let the app use MIDI where the system wants them asked, which is in a browser alone, and says whether
-     * it may. Everywhere else the answer is yes, at once. It waits for as long as the user takes, so only what they pressed
+     * it may. Any other system that [isSupported] answers yes at once. It waits for as long as the user takes, so only what they pressed
      * calls it: [outputs] and [open] never ask, and answer [MidiListing.NotAllowed] and [MidiFailure.NotAllowed] instead.
      */
     public suspend fun requestAccess(): Boolean

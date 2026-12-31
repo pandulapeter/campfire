@@ -11,6 +11,7 @@ import com.pandulapeter.campfire.buildLogic.caching.PathSystemProperty
 import com.pandulapeter.campfire.buildLogic.tasks.CompileMidiHelper
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 
 plugins {
     id("campfire-library")
@@ -37,6 +38,10 @@ kotlin {
             implementation(libs.kotlin.coroutines.test)
         }
     }
+}
+
+tasks.withType<KotlinNativeLink>().configureEach {
+    if (binary is TestExecutable) inputs.file("src/iosTest/Info.plist").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 /** CoreMIDI needs the system's MIDI server, which only a booted simulator runs. It is left booted, as it may be in use. */

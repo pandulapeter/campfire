@@ -21,11 +21,8 @@ import com.pandulapeter.campfire.midi.api.model.MidiOutput
 import kotlinx.coroutines.await
 import org.koin.core.annotation.Single
 import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.JsArray
 import kotlin.js.JsBoolean
-import kotlin.js.JsNumber
 import kotlin.js.JsString
-import kotlin.js.Promise
 import kotlin.js.toBoolean
 import kotlin.js.toJsArray
 import kotlin.js.toJsNumber

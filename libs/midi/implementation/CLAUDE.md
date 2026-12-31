@@ -29,8 +29,8 @@ knows no kinds of device, no setups, and no songs. Below it is one `MidiPorts` a
 
 - **iOS** goes by what the desktop's CoreMIDI helper found (below): the client on a thread whose run loop never ends, the
   endpoint checked before each send. A change to one is made to the other.
-- **Android** keeps no identity for a device, so an output has only its name, and one that was opened is closed with its
-  device, or the next opening finds it in use.
+- **Android** keeps no identity for a device, so an output has only its name. **Closing waits first**: the system drops
+  whatever it has not passed on yet, over USB above all, which the loopback test cannot show.
 - **The web** never calls `requestMIDIAccess()` on its own unless the browser says it was granted: the call is what
   prompts. A refusal is `NotAllowed`, any other error a system without MIDI.
 - **Each is tested against the real system** where a runner can: `IosMidiPortsTest` needs a booted simulator (the MIDI

@@ -26,9 +26,11 @@ import com.pandulapeter.campfire.midi.api.model.MidiMessage
 import com.pandulapeter.campfire.midi.api.model.MidiOpening
 import com.pandulapeter.campfire.midi.api.model.MidiOutput
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Single
 import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The outputs of Android's MIDI service, which are what it calls a device's *input* ports. It knows no device for good, so
@@ -52,16 +54,18 @@ internal class AndroidMidiPorts(
         val info = devices().firstOrNull { output in it.outputs() } ?: return MidiOpening.Failed(MidiFailure.Missing)
         val opened = CompletableDeferred<MidiDevice?>()
         manager.openDevice(info, opened::complete, Handler(Looper.getMainLooper()))
-        val device = opened.await() ?: return MidiOpening.Failed(
-            if (devices().any { it.id == info.id }) MidiFailure.Refused(NOT_OPENED) else MidiFailure.Missing,
-        )
+        val device = opened.await() ?: return failedOpening(info, MidiFailure.Refused(NOT_OPENED))
         val port = device.openInputPort(output.handle % MOST_PORTS)
         if (port == null) {
             device.close()
-            return MidiOpening.Failed(MidiFailure.InUse)
+            return failedOpening(info, MidiFailure.InUse)
         }
         return MidiOpening.Opened(Port(device, port))
     }
+
+    /** Android gives no reason, so [failure] is what it is taken for while the device is still there. */
+    private fun failedOpening(info: MidiDeviceInfo, failure: MidiFailure) =
+        MidiOpening.Failed(if (devices().any { it.id == info.id }) failure else MidiFailure.Missing)
 
     private fun devices(): Collection<MidiDeviceInfo> = when {
         !isSupported -> emptyList()
@@ -90,7 +94,12 @@ internal class AndroidMidiPorts(
             MidiFailure.Missing
         }
 
+        /**
+         * A message handed over is still on its way through the system's threads, and closing drops whatever has not come out:
+         * nothing says when it has (flush drops it too), so it is given time. Only the next sound for the output waits.
+         */
         override suspend fun close() {
+            delay(TIME_TO_ARRIVE)
             port.close()
             device.close()
         }
@@ -99,6 +108,9 @@ internal class AndroidMidiPorts(
     private companion object {
         /** More than a device has, so that its ID and a port's number fit one handle. */
         private const val MOST_PORTS = 256
+
+        /** Far longer than a few bytes take, on a busy phone too. */
+        private val TIME_TO_ARRIVE = 200.milliseconds
 
         /** Android says only that a device could not be opened. */
         private const val NOT_OPENED = Int.MIN_VALUE

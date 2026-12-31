@@ -16,7 +16,7 @@ package com.pandulapeter.campfire.midi.api.model
  *   "2- " before it, or before its part in brackets.
  * @param handle Where the system has it now, valid only until the outputs change, and never stored.
  * @param uniqueId What the system knows it by for good, as text whatever form the system gives it in, since it is stored.
- *   Null where it has nothing of the kind: on Windows, and on macOS for an output of another program.
+ *   Null where it has nothing of the kind: on Windows and Android, and on macOS and iOS for an output of another program.
  */
 public data class MidiOutput(
     val name: String,
