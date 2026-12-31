@@ -13,7 +13,9 @@ import com.pandulapeter.campfire.presentation.ui.state.setlists.setlistRenames
 
 /**
  * The setlist a widget pinned to [fileName] shows: the one filed under it, else the one it was renamed to
- * ([WidgetSnapshot.renamedSetlists]), or null where the library has neither.
+ * ([WidgetSnapshot.renamedSetlists]), or null where the library has neither. A new setlist given the former name is the one
+ * shown: the widget's own settings name it, as does every link to that name, and a name used again for each gig is the likelier
+ * reason for one.
  */
 internal fun WidgetSnapshot.pinnedSetlist(fileName: String): WidgetSnapshot.Setlist? =
     setlists.firstOrNull { it.fileName == fileName }
