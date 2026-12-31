@@ -297,8 +297,8 @@ The importer is scored by hand against private corpora named in `local.propertie
 - `org.gradle.workers.max=4` keeps the shared Kotlin daemon in memory; lower it rather than turning parallel off.
 - **The git hooks turn themselves on** with a clone's first Gradle build (`settings.gradle.kts`): `pre-commit` runs the
   `.github/scripts` checks and, when more than Markdown is staged, the build's, unless `.githooks/verify` checked that
-  staged tree first; `commit-msg` holds the message to the `commit-messages` skill. A rule every agent must keep goes
-  into them, since only Claude Code runs the hooks of `.claude/settings.json`.
+  staged tree first. A rule every agent must keep goes into them, since only Claude Code runs the hooks of
+  `.claude/settings.json`.
 - `.run/` holds the IDE-written run configurations (no license header, the IDE would drop it). The Kotlin Multiplatform
   plugin's own generated ones are switched off in the committed `.idea/kmp-plugin-settings.xml`.
 

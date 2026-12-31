@@ -16,6 +16,7 @@ to, by itself; any other agent does it by hand:
    `.claude/working-style.md` it imports, and `CONTRIBUTING.md`, which goes before both unless the user is the owner.
 2. **Before changing code in a folder**, read every `CLAUDE.md` from that folder up to the root.
 3. **A skill is a file to read and follow**: `.claude/skills/<name>/SKILL.md`. Read `code-style` before writing any
-   source and `commit-messages` before the first commit; the first lines of the others say when they apply.
+   source; the first lines of the others say when they apply. `commit-messages` is for the owner's
+   own sessions; `CONTRIBUTING.md` suggests a style to everyone else.
 4. **Before each commit**, stage your files by name and run `.githooks/verify`. It takes minutes, so allow it the time.
    Fix what it or a git hook refuses, never pass `--no-verify`.

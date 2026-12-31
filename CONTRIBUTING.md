@@ -31,10 +31,18 @@ decline a change that doesn't fit them, however well it is made.
 Once we have agreed on the change:
 
 - You need Python 3, a JDK, and the Android SDK. The first Gradle build turns on the project's git hooks, which check
-  every commit and its message; `git config core.hooksPath .githooks` does the same without a build.
+  every commit; `git config core.hooksPath .githooks` does the same without a build.
 - Keep the pull request to that one change, and add or update tests for the logic it touches.
 - Run `.githooks/verify --branch` before opening it. A fresh clone builds without any keys or accounts.
 - Follow the style of the code around yours. The `CLAUDE.md` files explain the architecture and the rules of each area.
+
+### Commit messages
+
+Nothing checks these, but messages in the style of the history are nice to have:
+
+- One plain sentence that starts with a verb and ends with a period, such as "Fix the tuner's reading of low strings."
+- Say what changes, in words a musician would understand where they would notice it.
+- No emojis, no prefixes such as `feat:`, and no signature of a coding agent.
 
 ### With a coding agent
 
@@ -44,8 +52,7 @@ your clone these come first:
 
 - Everything the notes call the owner's ruling is mine, not yours to change: if your change needs one to move, say so in
   the issue. The rest of the notes, on quality, style, and tests, holds for you too.
-- Work on a branch and never commit to `main`. Commit each finished step, with the message the hook asks for, and never
-  skip the hooks (`--no-verify`).
+- Work on a branch and never commit to `main`. Commit each finished step, and never skip the hooks (`--no-verify`).
 - `.githooks/land` is how my own branches reach `main`. Instead, run `.githooks/verify --branch` on your last commit,
   which runs every module's tests, then push to your fork and open a pull request, both only when you ask for it.
 - Releases, the stores, the website, the promo video, and live sync accounts are mine to handle, and so are the skills
