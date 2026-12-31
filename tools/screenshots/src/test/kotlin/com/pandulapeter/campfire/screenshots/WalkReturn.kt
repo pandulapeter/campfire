@@ -15,13 +15,16 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.lifecycle.viewModelScope
+import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.savedDialogOf
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import java.io.File
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 /**
  * Has the system end the app in the background and the user go back to it from Recents, and fails where that is not what they
- * left: the screen, the text of its editor, the form sheet over it, and, on a main list as it is browsed, the rows
+ * left: the screen, the unsaved text of its editor, the form sheet over it, and, on a main list as it is browsed, the rows
  * in sight, the list swiped up first, as one that comes back at its top says nothing where it was left there. An import on
  * screen ends with the process, which leaves the screen under it.
  *
@@ -29,7 +32,10 @@ import java.io.File
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.returnFromRecents(areScreensSaved: Boolean) {
-    // The editor reports what was typed a moment after its field shows it.
+    // The editor reports what was typed a moment after its field shows it, and a write under way closes its form or opens an
+    // editor as it ends, which may be between what is read here and what the app saves of itself.
+    waitForIdle()
+    waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { !viewModel.isWriting() }
     waitForIdle()
     val left = viewModel.navigator.backStack.toList()
     val stack = left.filterNot { it == CampfireDestination.ImportReport || it is CampfireDestination.SongDetails && it.importPreview != null }
@@ -47,16 +53,18 @@ internal fun AppTestScope.returnFromRecents(areScreensSaved: Boolean) {
     check(restoredStack == stack) { "The app was left on $stack, and came back from Recents on $restoredStack" }
     if (stack != left) return
     val restoredText = unsavedText()
-    // A save still under way as the app was left may have written the text meanwhile: it is then the file's, and nothing is unsaved.
-    val isSaved = restoredText == null && typed != null && savedText(typed.fileName) == typed.text.encodeToByteArray().decodeToString()
-    check(restoredText == typed || isSaved) { "The editor was left with the unsaved text $typed, and came back from Recents with $restoredText" }
+    check(restoredText == typed) { "The editor was left with the unsaved text $typed, and came back from Recents with $restoredText" }
     val restoredSheet = savedDialogOf(viewModel.dialogHost.openDialogs.value)
     check(restoredSheet == sheet) { "The app was left with the sheet $sheet, and came back from Recents with $restoredSheet" }
     val restoredRows = browsedRows()
     check(rows == null || restoredRows == rows) { "The list was left at $rows, and came back from Recents at $restoredRows" }
 }
 
-private fun AppTestScope.savedText(fileName: String) = File(songsFolder, fileName).takeIf(File::exists)?.readText()
+/** Whether anything the user asked to have written, the editor's text included, is not written yet. */
+internal fun CampfireViewModel.isWriting(): Boolean {
+    val writes = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { messageSink.awaitWrites() }
+    return !writes.isCompleted.also { writes.cancel() } || editorSession.currentSaveJob?.isActive == true
+}
 
 /** What the editor on top holds that its file does not, null where nothing. */
 private fun AppTestScope.unsavedText() = viewModel.editorSession.editorDraft.value

@@ -29,7 +29,6 @@ import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -643,10 +642,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         countOf(COMPARED)
     }
 
-    private fun isAnythingUnderWay(): Boolean {
-        val writes = scope.launch(start = CoroutineStart.UNDISPATCHED) { viewModel.messageSink.awaitWrites() }
-        return !writes.isCompleted.also { writes.cancel() } || refreshing?.isActive == true || viewModel.editorSession.currentSaveJob?.isActive == true || viewModel.importController.isImporting.value
-    }
+    private fun isAnythingUnderWay() = viewModel.isWriting() || refreshing?.isActive == true || viewModel.importController.isImporting.value
 
     private fun seen() = runBlocking {
         val preferences = app.koin.get<UserPreferencesLocalSource>().loadUserPreferences()
