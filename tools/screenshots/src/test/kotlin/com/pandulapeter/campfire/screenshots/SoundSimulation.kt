@@ -586,7 +586,7 @@ internal class SoundSimulation(seed: Long, private val steps: List<SoundStep>, p
             listOf("B", "G", "D", "A", "E").map { "$it|-----------------|" } + "{end_of_tab}"
 
         private val STANDARD_TUNING = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64))
-        private val GUITAR = TabPlayer(
+        val GUITAR = TabPlayer(
             selectors = listOf("guitar"),
             tuning = STANDARD_TUNING,
             hidesTabs = false,
