@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.syntax
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 
 /**
@@ -61,9 +63,21 @@ public object ChordProConditionals {
      *
      * With no [selectors] every condition fails and every negated one holds: the reader plays an instrument nothing
      * is written for.
+     *
+     * Where a chord left out may be what tells that the file's `B` is a German B flat, the whole of [text] is first
+     * written in the standard notation, so that the rest is still read as the file is.
      */
     public fun resolved(text: String, selectors: List<String>): String {
         if (!mayHold(text)) return text
+        val leftOut = mutableListOf<ChordProLineScanner.ScannedLine>()
+        val resolved = resolved(text, selectors, onLeftOut = leftOut::add)
+        // Converting parses the whole text, which the lines left out tell is seldom needed.
+        if (ChordProNotation.isWrittenInStandard(leftOut.joinToString("\n") { it.raw }, leftOut)) return resolved
+        val standard = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD)
+        return if (standard == text) resolved else resolved(standard, selectors, onLeftOut = {})
+    }
+
+    private fun resolved(text: String, selectors: List<String>, onLeftOut: (ChordProLineScanner.ScannedLine) -> Unit): String {
         val lines = ChordProLines.splitLines(text).toMutableList()
         var isChanged = false
         var leftOut: String? = null
@@ -71,6 +85,7 @@ public object ChordProConditionals {
             val directive = line.directive
             fun leaveOut() {
                 for (index in line.index until line.index + line.writtenLines.size) lines[index] = ChordProVocabulary.SOURCE_COMMENT
+                onLeftOut(line)
                 isChanged = true
             }
             leftOut?.let { environment ->

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -31,6 +32,35 @@ class ChordProConditionalsTest {
         assertEquals("{capo: 5}\n#\n{comment: both}", ChordProConditionals.resolved(text, guitar))
         assertEquals("#\n{capo: 0}\n{comment: both}", ChordProConditionals.resolved(text, ukulele))
         assertEquals("#\n#\n{comment: both}", ChordProConditionals.resolved(text, emptyList()))
+    }
+
+    @Test
+    fun `a German file is read in its notation whatever part of it its H stands in`() {
+        fun section(start: String, vararg lines: String) = listOf("{start_of_$start}", *lines, "{end_of_${start.substringBefore('-')}}").joinToString("\n") + "\n"
+        val shared = "{key: B}\n" + section("verse", "[B]One [F7]two [b]three") + section("grid", "| B . | F . |")
+        val leftOut = listOf(
+            section("verse-guitar", "[H]One [E]two"),
+            section("verse-ukulele!", "[E/H]One"),
+            section("grid-guitar", "| H . | E . |"),
+            section("tab-guitar", "    H       E", "e|--2-----0--|", "B|--4h5---0--|"),
+        )
+        val kept = listOf(
+            section("verse-guitar", "[E]One") + section("verse", "[H]Two"),
+            section("verse-guitar", "[H]One") + section("verse", "[H]Two"),
+        )
+        (leftOut + kept).forEach { other ->
+            listOf(shared + other, other + shared).forEach { text ->
+                val song = ChordProParser.parse(ChordProConditionals.resolved(text, ukulele))
+                assertEquals("Bb", song.metadata.key, text)
+                assertEquals(setOf("Bb", "F7", "Bbm", "F") + if (other in kept) setOf("B") else emptySet(), ChordProChords.namesIn(song).toSet(), text)
+            }
+        }
+    }
+
+    @Test
+    fun `a file with no German chord keeps its B whatever is left out`() {
+        val text = "[B]One [E]two\n{start_of_tab-guitar}\ne|--2h3--|\nB|--4----|\n{end_of_tab}\n{start_of_verse-guitar}\n[Chorus]Oh [B]three\n{end_of_verse}"
+        assertEquals("[B]One [E]two\n#\n#\n#\n#\n#\n#\n#", ChordProConditionals.resolved(text, ukulele))
     }
 
     @Test

@@ -121,7 +121,8 @@ reads.
   bare `#`). Read as written, a directive with a selector is dropped, a negated one holds, and a section's start is
   the section. No directive is passed by: a tab and a delegated environment are left out as a section is, and keep
   their selector where it holds, as a definition naming its instrument always does (`voicings/` reads it). A selector
-  naming a metadata item or the user, which ChordPro also matches, is never one.
+  naming a metadata item or the user, which ChordPro also matches, is never one. The notation is the whole file's: a
+  part left out may hold the only German `H`, so `resolved` writes such a file in the standard notation first.
 - `ChordProSplitter` splits at `{new_song}` outside delegated environments. `comparable` (what an import compares
   against the file on disk) also folds line endings, notation, and directive spellings, which Prettify must not do.
   Both drop a BOM anywhere, or a `{title}` behind it would read as lyrics.

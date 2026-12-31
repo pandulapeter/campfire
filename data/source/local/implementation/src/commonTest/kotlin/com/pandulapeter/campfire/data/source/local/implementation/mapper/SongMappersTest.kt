@@ -117,6 +117,16 @@ internal class SongMappersTest {
     }
 
     @Test
+    fun `a German song is read in its notation by the players its H is not written for`() {
+        val song = song(fileName = "a.cho", text = "{title: A}\n{key: B}\n{capo-guitar: 5}\n{start_of_verse-guitar}\n[H]La\n{end_of_verse}\n{start_of_grid}\n| B . |\n{end_of_grid}\n[B]La")
+
+        assertEquals("Bb", song.key)
+        assertEquals("Bb", song.readBy(UserPreferences.Instrument.GUITAR).key)
+        assertEquals("Bb", song.readBy(UserPreferences.Instrument.UKULELE).key)
+        assertEquals(song.backingChart, song.readBy(UserPreferences.Instrument.UKULELE).backingChart)
+    }
+
+    @Test
     fun `a song whose conditions change nothing it is played with is one song to every instrument`() {
         assertTrue(song(fileName = "a.cho", text = "{title: A}\n{comment-guitar: Fingerpicked}\n[C]La").instrumentReadings.isEmpty())
         assertTrue(song(fileName = "a.cho", text = "{title: A-B}\n{capo: 2}").instrumentReadings.isEmpty())
