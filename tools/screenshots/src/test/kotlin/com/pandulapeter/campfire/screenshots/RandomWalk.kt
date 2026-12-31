@@ -338,7 +338,10 @@ private fun AppTestScope.type(random: Random): String? {
         }
         3 -> listOf(KeyShortcut.UNDO, KeyShortcut.REDO).random(random).let { shortcut ->
             pressShortcut(shortcut)
-            "$shortcut in $name"
+            // Typing on where it left the caret, in whatever field has it now: the Visual pane's lines are drawn anew by it.
+            val isTypedAfter = random.nextBoolean() && onAllNodes(focused).fetchSemanticsNodes().isNotEmpty()
+            if (isTypedAfter) onNode(focused).performTextInput(TYPED_TEXTS[random.nextInt(TYPED_TEXTS.size)])
+            "$shortcut in $name" + if (isTypedAfter) ", then typing" else ""
         }
         else -> {
             val index = random.nextInt(TYPED_TEXTS.size)

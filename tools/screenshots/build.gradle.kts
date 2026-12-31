@@ -174,6 +174,7 @@ tasks.test {
     systemProperty("campfire.randomWalk.steps", walkSteps)
     systemProperty("campfire.soundSequences", project.property("campfire.soundSequences").toString())
     systemProperty("campfire.nameSequences", project.property("campfire.nameSequences").toString())
+    systemProperty("campfire.typingSequences", project.property("campfire.typingSequences").toString())
     // Before the tests rather than in them: a walk stopped by the task's timeout still leaves its seed in the log.
     // Not by the part without the walk, whose seed is another one and would replay nothing.
     if (part != "rest") doFirst { logger.lifecycle("The random walk starts from seed $walkSeed and takes $walkSteps steps.") }

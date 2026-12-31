@@ -94,6 +94,7 @@ internal class AppTestScope(
     private val windowSizeState: MutableState<IntSize>,
     windowPhase: MutableState<WindowPhase>,
     private val backInput: DirectNavigationEventInput,
+    val inputMethod: TestInputMethod,
 ) : ComposeUiTest by test {
 
     var keyboardHeight by keyboardHeight
@@ -284,6 +285,22 @@ internal class AppTestScope(
             }
         }
         waitForIdle()
+    }
+
+    /** A key with [character] on it pressed and let go of as [typeSpace]'s is, but at once: no frame is drawn before it, after it, or between, as when one types fast. */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun typeCharacter(character: Char) {
+        val typed = java.awt.event.KeyEvent(Canvas(), java.awt.event.KeyEvent.KEY_TYPED, 0L, 0, java.awt.event.KeyEvent.VK_UNDEFINED, character)
+        runOnUiThread {
+            test.scene.sendKeyEvent(KeyEvent(key = Key.Unknown, type = KeyEventType.KeyDown, codePoint = character.code, nativeEvent = typed))
+            test.scene.sendKeyEvent(KeyEvent(key = Key.Unknown, type = KeyEventType.KeyUp, codePoint = character.code))
+        }
+    }
+
+    /** [key] pressed and let go of at once, as [typeCharacter] types. */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun pressKeyAtOnce(key: Key, isCtrlPressed: Boolean = false) = runOnUiThread {
+        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { type -> test.scene.sendKeyEvent(KeyEvent(key = key, type = type, isCtrlPressed = isCtrlPressed)) }
     }
 
     /**

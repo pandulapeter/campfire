@@ -240,6 +240,7 @@ private fun runApp(
             var isAppComposed by mutableStateOf(true)
             var viewModel: CampfireViewModel? = null
             val backInput = DirectNavigationEventInput()
+            val inputMethod = TestInputMethod()
             setContent {
                 val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
                 DisposableEffect(dispatcher) {
@@ -265,10 +266,12 @@ private fun runApp(
                                 wrapApp = { viewModel, app ->
                                     val saveableStateHolder = rememberSaveableStateHolder()
                                     CompositionLocalProvider(LocalIsPlayInvitationShown provides isPlayInvitationShown) {
-                                        if (onScreenTourFinished == null) {
-                                            if (isAppComposed) saveableStateHolder.SaveableStateProvider(key = "app", content = app)
-                                        } else {
-                                            ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                        inputMethod.Content {
+                                            if (onScreenTourFinished == null) {
+                                                if (isAppComposed) saveableStateHolder.SaveableStateProvider(key = "app", content = app)
+                                            } else {
+                                                ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                            }
                                         }
                                     }
                                 },
@@ -319,6 +322,7 @@ private fun runApp(
                 windowSizeState = windowSize,
                 windowPhase = windowPhase,
                 backInput = backInput,
+                inputMethod = inputMethod,
             ).test()
         }
     } finally {

@@ -89,6 +89,8 @@ a temporary home) and drives it like a user, through Compose's `SkikoComposeUiTe
   until all has settled. `NameHandsTest`'s files are real ones, read and written on real threads: a failure that is a
   matter of timing may take several runs of its seed. It also ends the process (`HeadlessApp.endProcess`), which starts again
   on the same files, with or without the screens' saved state.
+- **Generated typing** (`FormTypingTest`, `campfire.typingSequences`): every field outside the song editor, found through
+  `screenTourStops`, typed into as fast as a key repeat and through `AppTestScope.inputMethod`, against a plain string.
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen
