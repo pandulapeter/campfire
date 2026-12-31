@@ -10,7 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -24,8 +29,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -36,10 +43,12 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
+import com.pandulapeter.campfire.presentation.resources.visual_edit_source
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -140,6 +149,78 @@ internal class EditorVisualKeyboardTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `the caret of a line taller than the room stays above the keyboard as it moves and as something is typed`() = runKeyboardTest(TALL_LINE_SONG) {
+        startTyping(hasContentDescription(TALL_LINE))
+        assertCaretFollowed(offsets = listOf(200, TALL_LINE.length, 100, 400, 0))
+    }
+
+    @Test
+    fun `the caret of a tune taller than the room stays above the keyboard as it moves and as something is typed`() = runKeyboardTest(TALL_TUNE_SONG) {
+        val label = string(Res.string.visual_edit_source)
+        startTyping(SemanticsMatcher("an item typed as written") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label })
+        assertCaretFollowed(offsets = listOf(TALL_TUNE.length / 2, TALL_TUNE.length, TALL_TUNE.length * 3 / 4, 40))
+    }
+
+    /** Moves the caret of the field typed into to each of the [offsets] and types there, on a phone upright, then on its side. */
+    private fun AppTestScope.assertCaretFollowed(offsets: List<Int>) {
+        assertCaretInRoom("as the typing starts")
+        listOf(TestWindow.PHONE to KEYBOARD_HEIGHT, TestWindow.PHONE_ON_ITS_SIDE to TURNED_KEYBOARD_HEIGHT).forEach { (window, keyboard) ->
+            resizeWindow(window.width, window.height)
+            keyboardHeight = keyboard
+            waitForIdle()
+            assertCaretInRoom("in a window ${window.height} tall")
+            offsets.forEach { offset ->
+                onNode(typedField).performTextInputSelection(TextRange(offset))
+                assertCaretInRoom("moved to $offset in a window ${window.height} tall")
+                onNode(typedField).performTextInput("a")
+                assertCaretInRoom("typing at $offset in a window ${window.height} tall")
+            }
+            assertSwipeLeftAlone()
+            onNode(typedField).performTextInput("a")
+            assertCaretInRoom("typing after a swipe in a window ${window.height} tall")
+        }
+    }
+
+    /** Swipes the page down from under the caret, near the top of the room by now, and checks that it stays where that leaves it. */
+    private fun AppTestScope.assertSwipeLeftAlone() {
+        val before = caret()
+        // Only one: a second would begin on what the first brings down over the field, and a press beside it ends the typing.
+        onRoot().performTouchInput { swipe(Offset(centerX, before.bottom + 8f), Offset(centerX, windowSize.height - 8f), durationMillis = 200) }
+        waitForIdle()
+        val swiped = caret()
+        mainClock.advanceTimeBy(REST_MILLIS)
+        waitForIdle()
+        assertTrue(swiped.top > before.top, "The swipe did not move the page: $before, then $swiped.")
+        assertTrue(caret() == swiped, "The page moved by itself after a swipe: $swiped, then ${caret()}.")
+    }
+
+    private fun AppTestScope.startTyping(item: SemanticsMatcher) {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(item).fetchSemanticsNodes().isNotEmpty() }
+        onNode(item).performScrollTo()
+        waitForIdle()
+        onNode(item).performTouchInput { click(Offset(width / 2f, 30f)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
+        keyboardHeight = KEYBOARD_HEIGHT
+        waitForIdle()
+    }
+
+    /** The caret in the window, wherever the page has it. */
+    private fun AppTestScope.caret(): Rect {
+        val node = onNode(typedField).fetchSemanticsNode()
+        val layout = node.textLayout
+        val offset = node.config[SemanticsProperties.TextSelectionRange].end.coerceAtMost(layout.layoutInput.text.length)
+        return layout.getCursorRect(offset).translate(node.positionInRoot)
+    }
+
+    private fun AppTestScope.assertCaretInRoom(case: String) {
+        waitForIdle()
+        val top = onNode(typedField).fetchSemanticsNode().boundsInRoot.top
+        val bottom = windowSize.height - keyboardHeight.value
+        val caret = caret()
+        assertTrue(caret.top >= top - 1f && caret.bottom <= bottom, "The caret is out of view $case: $caret, seen from $top to $bottom.")
+    }
+
     private fun AppTestScope.startTypingAtLongSongsEnd(keyboard: Dp = KEYBOARD_HEIGHT) {
         // A part away from the screen is not composed, so the song's end is reached as a reader reaches it.
         val last = hasContentDescription(longLineOf(LONG_LINES))
@@ -226,6 +307,7 @@ internal class EditorVisualKeyboardTest {
         const val LETTER_FRAMES = 8
         const val REST_FRAMES = 90
         const val FRAME_MILLIS = 16L
+        const val REST_MILLIS = 1_000L
         val KEYBOARD_HEIGHT = 310.dp
         val TURNED_KEYBOARD_HEIGHT = 200.dp
         const val TITLE = "Campfire visual keyboard test"
@@ -245,6 +327,15 @@ internal class EditorVisualKeyboardTest {
 
         /** One wrapping onto another row on a phone held upright alone, so that turning the phone changes every verse's height. */
         fun longLineOf(line: Int) = "${lineOf(line)} drifting slowly down the river"
+
+        val TALL_LINE = "Paper boats are drifting down the river ".repeat(14).trim()
+        val TALL_LINE_SONG = songWith(TALL_LINE)
+        val TALL_TUNE = "{start_of_abc}\nX:1\nT:Tall tune\nM:4/4\nL:1/4\nK:G\n" + (1..18).joinToString("") { "GABc|d2B2|\n" } + "{end_of_abc}"
+        val TALL_TUNE_SONG = songWith(TALL_TUNE)
+
+        /** [block] between two verses. */
+        private fun songWith(block: String) = songOf(listOf(listOf(1), listOf(2), (3..12).toList())) { if (it == 2) "@" else lineOf(it) }
+            .replace("{start_of_verse}\n@\n{end_of_verse}", if (block.startsWith("{")) block else "{start_of_verse}\n$block\n{end_of_verse}")
 
         val SONG = songOf(::lineOf)
         val CHORDLESS_SONG = songOf(::chordlessLineOf)
