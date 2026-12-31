@@ -325,15 +325,15 @@ class PdfTextExtractorTest {
 
     @Test
     fun `many full width rows split quickly`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
-        val rows = 14_000
+        val rows = 28_000
         val height = rows * 12 + 100
         fun page(fullWidthRows: Boolean) = PdfTestWriter.song(
             buildString {
                 append("BT /F1 10 Tf ")
                 for (row in 0 until rows) {
                     val y = height - 50 - row * 12
-                    if (fullWidthRows && row % 6 == 0) append("1 0 0 1 50 $y Tm (${"W".repeat(80)}) Tj ")
-                    else append("1 0 0 1 50 $y Tm (${"L".repeat(30)}) Tj 1 0 0 1 300 $y Tm (${"R".repeat(30)}) Tj ")
+                    if (fullWidthRows && row % 6 == 0) append("10 0 0 1 50 $y Tm (${"W".repeat(8)}) Tj ")
+                    else append("10 0 0 1 50 $y Tm (${"L".repeat(3)}) Tj 10 0 0 1 300 $y Tm (${"R".repeat(3)}) Tj ")
                 }
                 append("ET")
             },
@@ -343,11 +343,12 @@ class PdfTextExtractorTest {
         suspend fun lines(bytes: ByteArray) = PdfTextExtractor.extract(bytes).pages.single().lines.map { line -> line.spans.joinToString("") { it.text } }
         // Measured against the same page without the full-width rows, on the same machine and in the same run, since a CI runner
         // is several times slower than a developer's machine: re-filtering every glyph per full-width row made this page about
-        // ten times slower than that one, the single pass about as slow.
+        // seven times slower than that one, the single pass about as slow. That depends on the number of rows, so their
+        // letters are few and set ten times as wide: an unoptimized iOS test binary takes long over every one of them.
         assertTakesTimeLikeItsTwin(split, unsplit, times = 4) { lines(it) }
         val splitLines = lines(split)
-        assertEquals("W".repeat(80), splitLines.first())
-        assertEquals("L".repeat(30), splitLines[1])
+        assertEquals("W".repeat(8), splitLines.first())
+        assertEquals("L".repeat(3), splitLines[1])
     }
 
     @Test
