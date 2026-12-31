@@ -87,9 +87,6 @@ internal class SaveHolds {
         overrides.with(place, pin.value.takeIf { it != 0 })
     }
 
-    /** [song] as the screens read it, see [PlayingOverridesSnapshot.readingOf]. */
-    fun readingOf(song: Song) = _writtenSongs.value[song.fileName]?.applyTo(song) ?: song
-
     /**
      * A transposition held on screen.
      *

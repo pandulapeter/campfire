@@ -254,6 +254,18 @@ class PlayingOverridesTest {
     }
 
     @Test
+    fun `a tempo is saved into a file the library has yet to list as it was just edited`() = runTest {
+        val overrides = overrides()
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        texts.value = mapOf(SONG to "{title: Song}\n{tempo: 97}\n[G]One\n")
+        overrides.saveIntoSong(SONG, null, SongSavePart.TEMPO)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 130}\n[G]One\n", songText)
+        assertNull(overrides.tempos.value[SONG, null])
+    }
+
+    @Test
     fun `a tempo stepped right after the save is a change of its own and kept once the library lists the file`() = runTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)

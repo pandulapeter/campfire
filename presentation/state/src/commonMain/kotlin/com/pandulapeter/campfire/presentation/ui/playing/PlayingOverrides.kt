@@ -259,8 +259,8 @@ class PlayingOverrides(
      * Writes [part] of how a song is played where it is opened into its file ([songSaveOf], `SongAsPlayed.applyTo`, the one
      * rewriter of a song as played), as the player's instrument reads it, and takes back the overrides it wrote, so that
      * the file says what the screen played and the song stays as it sounded. What is written is worked out when the save
-     * runs, after any save before it, from what plays then: pressed twice, the second finds the file saying it all. Nothing is written where the file would not then say
-     * it ([writtenInto]) or has changed since the screen read it, and nothing is taken back where the write did not land.
+     * runs, after any save before it, from what plays then and the file as it stands: pressed twice, the second finds the
+     * file saying it all. Nothing is written where the file would not then say it ([writtenInto]), and nothing is taken back where the write did not land.
      *
      * The text reaches the screens on the frame it is written, the stores and the library's listing on their own time, so
      * until each catches up the screens read what it is about to say ([SaveHolds]): the transposition, moved in the store
@@ -280,17 +280,20 @@ class PlayingOverrides(
     /** [saveIntoSong] once it has its turn, the song read as it was [listed] where the library has yet to list it by a name it was just given. */
     private suspend fun save(place: SongPlace, part: SongSavePart, listed: Song?) {
         val fileName = place.songFileName
-        val song = (songsByFileName.value[fileName] ?: listed?.copy(fileName = fileName))?.let(holds::readingOf)
         val preferences = userPreferences.value
-        val asPlayed = song?.let { songSaveOf(songPlaybackOf(it, place.setlistFileName, snapshotNow()), preferences, part, isKeyShown = place.setlistFileName != null) }
-        if (song == null || asPlayed == null) {
+        val selectors = preferences?.instrument?.selectors.orEmpty()
+        val text = songFiles.songTexts.value[fileName] ?: songFiles.readSongText(fileName)
+        // As its file stands, which the library lists only some time after the editor saves it.
+        val read = text?.let { writtenSongOf(fileName = fileName, text = it, selectors = selectors) }
+        val song = (songsByFileName.value[fileName] ?: listed?.copy(fileName = fileName))?.let { read?.applyTo(it) }
+        val snapshot = snapshotNow().copy(writtenSongs = listOfNotNull(read).associateBy { it.fileName })
+        val asPlayed = song?.let { songSaveOf(songPlaybackOf(it, place.setlistFileName, snapshot), preferences, part, isKeyShown = place.setlistFileName != null) }
+        if (text == null || song == null || asPlayed == null) {
             println("Save to song: nothing to write")
             return
         }
-        val selectors = preferences?.instrument?.selectors.orEmpty()
-        val text = songFiles.songTexts.value[fileName] ?: songFiles.readSongText(fileName)
-        val written = text?.let { asPlayed.writtenInto(SongFileReadings(text = it, selectors = selectors), song) }
-        if (text == null || written == null) {
+        val written = asPlayed.writtenInto(SongFileReadings(text = text, selectors = selectors), song)
+        if (written == null) {
             println("Save to song: nothing written, the file would not say it")
             return
         }
