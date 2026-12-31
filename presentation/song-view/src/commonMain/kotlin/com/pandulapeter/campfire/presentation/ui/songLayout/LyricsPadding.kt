@@ -31,6 +31,12 @@ import kotlin.math.ceil
  * words. A mark ([ChordProLine.Lyrics.Chord.isMark]) is never a row's start: an `x4` or a bar line sent off on its own
  * would no longer say what it repeats or ends, so the piece before one is never broken.
  *
+ * Nor does a row end under a chord's name: the words the name reaches over stay with it ([endOfWordsUnder]), or what is
+ * left of it would be past the column's edge, cut off (the `C#m` of a `C#m7`) or pushed back off its syllable. Nor does one
+ * start with a chord that has no words of its own (`play [D7]`), which would stand over an empty row, away from the word it
+ * is played after: that word goes on to the next row with it. Both only as far as [widestJoined], which every column has
+ * room for, since what is wider than its column is broken inside a word.
+ *
  * Where [marksPadding], every run of padding is opened by a [PADDING_MARK], which tells it from the spaces of the text
  * made non-breaking: the PDF writes those into its selectable text as spaces and the padding as what it is, so that the
  * import reads back the words as they were written.
@@ -45,6 +51,7 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
     gap: Float,
     paddingWidth: Float,
     measureWidth: (String) -> Float,
+    widestJoined: Float,
     paragraphDirection: WritingDirection?,
     marksPadding: Boolean = false,
     extraPadding: Map<Int, Int> = emptyMap(),
@@ -83,18 +90,23 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
         val missingWidth = chordWidths[index] + gap - measureWidth(fragment)
         val paddingCount = if (missingWidth > 0 && paddingWidth > 0) ceil(missingWidth / paddingWidth).toInt() else 0
         val isBeforeMark = chords.getOrNull(index + 1)?.isMark == true
-        if (isBeforeMark || paddingCount > 0) {
-            val innerStart = fragment.indexOfFirst { !it.isWhitespace() }.let { if (it < 0) fragment.length else it }
-            val innerEnd = fragment.indexOfLast { !it.isWhitespace() } + 1
+        val innerStart = fragment.indexOfFirst { !it.isWhitespace() }.let { if (it < 0) fragment.length else it }
+        val innerEnd = fragment.indexOfLast { !it.isWhitespace() } + 1
+        val joinedEnd = fragment.endOfWordsUnder(chordWidths[index], widest = widestJoined, measureWidth = measureWidth)
+        val isBeforeWordlessChord = innerEnd > 0 && !isBeforeMark && index < chords.lastIndex &&
+            text.substring(end, chords.getOrNull(index + 2)?.position ?: text.length).isBlank() &&
+            measureWidth(fragment.substring(fragment.substring(0, innerEnd).indexOfLast { it.isWhitespace() } + 1)) + chordWidths[index + 1] + gap <= widestJoined
+        if (isBeforeMark || isBeforeWordlessChord || paddingCount > 0 || joinedEnd > 0) {
             // The mark goes right after the piece's last letter rather than after its trailing spaces: a space between a
             // number and the mark would still be neutral between two directions, and take the paragraph's.
             val bidiMark = if (paddingCount > 0 && paragraphDirection != null) bidiMarkFor(fragment, paragraphDirection) else null
             appendText(chord.position, end) { characterIndex, character ->
                 if (characterIndex == innerEnd && bidiMark != null) paddedLyrics.append(bidiMark)
-                // Only the spaces at either end of a piece are made non-breaking, except before a mark, which no space of
-                // the piece may be sent off from.
-                val isEdgeSpace = isBeforeMark || characterIndex < innerStart || characterIndex >= innerEnd
-                if (character.isWhitespace() && isEdgeSpace) PADDING else character
+                // Of the other spaces, those at either end of a padded piece are made non-breaking, except before a mark,
+                // which no space of the piece may be sent off from.
+                val isEdgeSpace = paddingCount > 0 && (characterIndex < innerStart || characterIndex >= innerEnd)
+                val isKept = isBeforeMark || isEdgeSpace || characterIndex < joinedEnd || isBeforeWordlessChord && characterIndex >= innerEnd
+                if (character.isWhitespace() && isKept) PADDING else character
             }
             if (innerEnd == fragment.length && bidiMark != null) paddedLyrics.append(bidiMark)
             if (bidiMark != null) markOffsets[index] = innerEnd
@@ -108,7 +120,7 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
             appendText(chord.position, end)
         }
         val isWordBoundary = end == 0 || text.getOrNull(end - 1)?.isWhitespace() == true || text.getOrNull(end)?.isWhitespace() == true
-        if (index < chords.lastIndex && isWordBoundary && !isBeforeMark) paddedLyrics.append(BREAK_OPPORTUNITY)
+        if (index < chords.lastIndex && isWordBoundary && !isBeforeMark && !isBeforeWordlessChord) paddedLyrics.append(BREAK_OPPORTUNITY)
         paddedChord
     }
     return ChordProLine.Lyrics(
@@ -126,6 +138,25 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
             picture.copy(position = paddedOffset(picture.position, pieceStarts, markOffsets, isEnd = false) { from -> innerPadding(from, picture.position, isEnd = false) })
         },
     )
+}
+
+/**
+ * How far into a piece of lyrics the words go that a chord's name [width] wide reaches over, which are those a row may not
+ * end between: no further than [widest] past the first word, and 0 for a piece of one word or none.
+ */
+private fun String.endOfWordsUnder(width: Float, widest: Float, measureWidth: (String) -> Float): Int {
+    fun endOfWordAfter(start: Int) = (start until length).firstOrNull { !this[it].isWhitespace() }
+        ?.let { word -> (word until length).firstOrNull { this[it].isWhitespace() } ?: length }
+    var end = endOfWordAfter(0) ?: return 0
+    if (endOfWordAfter(end) == null) return 0
+    var endWidth = measureWidth(substring(0, end))
+    while (endWidth < width) {
+        val next = endOfWordAfter(end) ?: break
+        endWidth = measureWidth(substring(0, next))
+        if (endWidth > widest) break
+        end = next
+    }
+    return end
 }
 
 /**

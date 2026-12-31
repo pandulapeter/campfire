@@ -110,7 +110,7 @@ class PaddedWordsTest {
         val PAD = { line: ChordProLine.Lyrics ->
             PaddedLine(
                 roomed = line,
-                padded = line.padLyricsToFitChords(chordWidths = line.chords.map { 0f }, gap = 0f, paddingWidth = 1f, measureWidth = { 0f }, paragraphDirection = null),
+                padded = line.padLyricsToFitChords(chordWidths = line.chords.map { 0f }, gap = 0f, paddingWidth = 1f, measureWidth = { 0f }, widestJoined = 200f, paragraphDirection = null),
             )
         }
     }

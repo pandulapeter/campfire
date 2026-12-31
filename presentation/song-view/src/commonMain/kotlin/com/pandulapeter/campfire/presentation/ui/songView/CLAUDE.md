@@ -27,7 +27,8 @@ it draws, `grid/` places it.
   needs; the PDF prints them black.
 - Chords are drawn over the lyrics, not composed. Lyrics under a wider chord are padded with non-breaking spaces; a
   padded line may break only between two chords at a word boundary, and never before a chord row's mark (`x4`, `|`),
-  which would lose what it repeats or ends. Markup spans move with the words; padding stays unformatted.
+  which would lose what it repeats or ends, between words a chord's name reaches over, which would cut the name off at
+  the column's edge, or before a chord without words of its own, which would stand over an empty row. Markup spans move with the words; padding stays unformatted.
 - **The rows a line goes on in are set in** (`CONTINUATION_INDENT`), their chords with them, or a line broken by its
   column reads as two of the song's: one measure for the page and the audience screen, no preference. Only lyrics:
   tabs, grids, and preformatted runs keep their columns. Never the PDF (`ui/print`).

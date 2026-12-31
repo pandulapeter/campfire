@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
 import com.pandulapeter.campfire.presentation.ui.songLayout.ContinuationTextIndent
 import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
+import com.pandulapeter.campfire.presentation.ui.songLayout.widestLinePicture
 import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
@@ -195,6 +196,7 @@ private fun rememberPadding(
                     gap = gap,
                     paddingWidth = textMeasurements.paddingWidth,
                     measureWidth = textMeasurements::fragmentWidth,
+                    widestJoined = widestLinePicture(em = fontSize, columnWidth = pictureWidth),
                     paragraphDirection = paragraphDirection,
                 )
             }

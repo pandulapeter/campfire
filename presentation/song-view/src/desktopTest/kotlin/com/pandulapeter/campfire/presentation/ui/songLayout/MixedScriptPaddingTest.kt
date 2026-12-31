@@ -49,6 +49,7 @@ internal class MixedScriptPaddingTest {
             gap = 0f,
             paddingWidth = layout(PADDING.toString(), textDirection).size.width.toFloat(),
             measureWidth = { layout(it, textDirection).size.width.toFloat() },
+            widestJoined = 200f,
             paragraphDirection = direction,
         )
         return line to layout(line.text, textDirection)

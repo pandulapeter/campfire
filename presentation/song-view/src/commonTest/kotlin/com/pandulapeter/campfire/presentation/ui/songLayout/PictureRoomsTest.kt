@@ -92,6 +92,7 @@ class PictureRoomsTest {
                 gap = 12f,
                 paddingWidth = 12f,
                 measureWidth = { fragment -> fragment.count { it != PADDING_MARK } * 12f },
+                widestJoined = 200f,
                 paragraphDirection = null,
                 marksPadding = true,
             )

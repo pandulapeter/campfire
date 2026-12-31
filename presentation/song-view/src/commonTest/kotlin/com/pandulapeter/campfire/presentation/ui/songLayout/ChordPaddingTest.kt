@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.text.Graphemes
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -39,21 +40,26 @@ class ChordPaddingTest {
     }
 
     /** Every character is 10 wide, and every chord [chordWidth], the gap included. */
-    private fun ChordProLine.Lyrics.padded(chordWidth: Float = 45f, paragraphDirection: WritingDirection? = WritingDirection.LEFT_TO_RIGHT) =
+    private fun ChordProLine.Lyrics.padded(
+        chordWidth: Float = 45f,
+        paragraphDirection: WritingDirection? = WritingDirection.LEFT_TO_RIGHT,
+        widestJoined: Float = 200f,
+    ) =
         padLyricsToFitChords(
             chordWidths = chords.map { chordWidth },
             gap = 0f,
             paddingWidth = 10f,
             measureWidth = { it.length * 10f },
+            widestJoined = widestJoined,
             paragraphDirection = paragraphDirection,
         )
 
     @Test
     fun `marked padding opens each run of padding with a mark and leaves the text’s own spaces unmarked`() {
         fun ChordProLine.Lyrics.padded(marksPadding: Boolean) =
-            padLyricsToFitChords(chordWidths = listOf(70f, 10f), gap = 0f, paddingWidth = 10f, measureWidth = { it.length * 10f }, paragraphDirection = null, marksPadding = marksPadding)
+            padLyricsToFitChords(chordWidths = listOf(70f, 10f), gap = 0f, paddingWidth = 10f, measureWidth = { it.length * 10f }, widestJoined = 200f, paragraphDirection = null, marksPadding = marksPadding)
         val line = lyrics("[Am]is a [C]house")
-        assertEquals("is a\u00A0\u2060\u00A0\u00A0\u200Bhouse", line.padded(marksPadding = true).text)
+        assertEquals("is\u00A0a\u00A0\u2060\u00A0\u00A0\u200Bhouse", line.padded(marksPadding = true).text)
         assertEquals(line.padded(marksPadding = false).text, line.padded(marksPadding = true).text.replace("\u2060", ""))
     }
 
@@ -70,6 +76,7 @@ class ChordPaddingTest {
             gap = 0f,
             paddingWidth = 10f,
             measureWidth = { it.length * 10f },
+            widestJoined = 200f,
             paragraphDirection = null,
             marksPadding = true,
             extraPadding = mapOf(0 to 2, 5 to 1, 9 to 1),
@@ -136,6 +143,59 @@ class ChordPaddingTest {
     fun `the inner spaces of a fragment stay ordinary`() {
         val padded = lyrics("[C]Hello world [G]x").padded(chordWidth = 30f)
         assertTrue(padded.text.startsWith("Hello world ​"))
+    }
+
+    @Test
+    fun `no row ends under a chord’s name - the words it reaches over stay together`() {
+        val padded = lyrics("[C]I will go on [G]a[D]nd on").padded(chordWidth = 60f)
+        assertEquals("I\u00A0will go on ​a", padded.text.substringBefore("\u00A0\u00A0"))
+        assertEquals("nd\u00A0on", padded.text.substring(padded.chords[2].position).trimEnd('\u00A0'))
+        // A name wider than any column has room for joins no more words than one has room for.
+        assertEquals("a\u00A0b\u00A0c d", lyrics("[C]a b c d").padded(chordWidth = 300f, widestJoined = 50f).text.trimEnd('\u00A0'))
+    }
+
+    @Test
+    fun `however a line is wrapped every chord’s name ends within its row and no row starts with a chord without words`() {
+        repeat(500) { seed ->
+            val random = Random(seed)
+            val words = List(random.nextInt(2, 14)) { "a".repeat(random.nextInt(1, 9)) }
+            val line = lyrics(words.joinToString(" ") { if (random.nextInt(3) == 0) "[C]$it" else it }.let { if (random.nextBoolean()) "[C]$it [D]" else "[C]$it" })
+            val widths = line.chords.map { 10f * random.nextInt(1, 13) }
+            val padded = line.padLyricsToFitChords(chordWidths = widths, gap = 0f, paddingWidth = 10f, measureWidth = { it.length * 10f }, widestJoined = 200f, paragraphDirection = null)
+            rowsOf(padded.text, width = 400).forEach { row ->
+                padded.chords.forEachIndexed { index, chord ->
+                    if (chord.position !in row) return@forEachIndexed
+                    val start = padded.text.substring(row.first, chord.position).count { it != BREAK_OPPORTUNITY } * 10f
+                    assertTrue(start + widths[index] <= 400f, "Seed $seed: the name of chord $index is cut off in ${padded.text}")
+                    assertFalse(chord.name == "D" && start == 0f, "Seed $seed: the last chord stands alone in ${padded.text}")
+                }
+            }
+        }
+    }
+
+    /** The rows [text] is wrapped into, every character but the break opportunities 10 wide. */
+    private fun rowsOf(text: String, width: Int): List<IntRange> = buildList {
+        var start = 0
+        var end = 0
+        while (end < text.length) {
+            val next = (end until text.length).firstOrNull { text[it] == ' ' || text[it] == BREAK_OPPORTUNITY }?.let { it + 1 } ?: text.length
+            if (end > start && text.substring(start, next).trimEnd(' ').count { it != BREAK_OPPORTUNITY } * 10 > width) {
+                add(start until end)
+                start = end
+            }
+            end = next
+        }
+        add(start until text.length)
+    }
+
+    @Test
+    fun `a chord without words of its own is never sent off from the word it is played after`() {
+        val padded = lyrics("[C]Hello world [G] [D]").padded(chordWidth = 30f)
+        assertTrue(padded.text.startsWith("Hello world\u00A0\u00A0"))
+        assertEquals(1, padded.text.count { it == '​' })
+        assertEquals('​', padded.text[padded.chords[2].position - 1])
+        // A word and a name too wide for a column together are two rows, as either would be broken inside it otherwise.
+        assertEquals(2, lyrics("[C]Hello world [G] [D]").padded(chordWidth = 30f, widestJoined = 70f).text.count { it == '​' })
     }
 
     @Test

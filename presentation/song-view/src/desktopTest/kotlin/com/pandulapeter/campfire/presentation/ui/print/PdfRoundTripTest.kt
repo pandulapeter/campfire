@@ -251,10 +251,11 @@ class PdfRoundTripTest {
             val document = layoutPrintDocument(PrintSource("River song", songs = listOf(PrintSong("song.cho", "River song", null, song = song))), PrintSettings(), labels, renderer::width, measureLyric = renderer::lyricLayout)
             val texts = document.pages.single().texts
             val name = texts.single { it.text == "F#m7b5/C#" }
-            val row = texts.filter { " o" in it.text && it.y > name.y }.minBy { it.y }
+            val row = texts.filter { " o" in it.text.replace(PADDING, ' ') && it.y > name.y }.minBy { it.y }
             val letters = row.text.indices.filter { row.text[it] == 'o' }
             val anchors = renderer.lyricLayout(row.text, row.style, row.formatting, letters).anchors
-            val room = texts.maxOf { text -> text.text.count { it == PADDING } } * renderer.width(" ", row.style)
+            // A single one is a space of the song's own, which no row ends at.
+            val room = texts.maxOf { text -> Regex("$PADDING{2,}").findAll(text.text).sumOf { it.value.length } } * renderer.width(" ", row.style)
             val nameWidth = renderer.width(name.text + " ", name.style)
             "$word $index: $room of $nameWidth".takeIf { room > nameWidth || anchors.none { abs(row.x + it.x - name.x) < 1f } }
         }

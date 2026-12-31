@@ -100,6 +100,7 @@ internal class PrintLyricRows(
         gap = chordGapOf(lyricStyle),
         paddingWidth = measure(" ", lyricStyle.ofWords()),
         measureWidth = { measure(it, lyricStyle.ofWords()) },
+        widestJoined = lineWidth,
         paragraphDirection = lyricStyle.direction ?: WritingDirection.LEFT_TO_RIGHT,
         marksPadding = true,
         extraPadding = extraPadding,
