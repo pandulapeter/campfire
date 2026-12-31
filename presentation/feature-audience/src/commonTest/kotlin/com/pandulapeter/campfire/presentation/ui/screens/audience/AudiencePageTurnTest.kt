@@ -44,6 +44,13 @@ internal class AudiencePageTurnTest {
     }
 
     @Test
+    fun `a page that looks like the last one takes its place without a fade`() = runTest {
+        turn.show(frame = FRAME, page = PAGE, screen = SCREEN)
+        // There is no frame clock here, so a fade would throw.
+        turn.show(frame = FRAME.copy(sections = listOf(section("Verse 2", "Words"))), page = pageOf(SIZE), screen = SCREEN)
+    }
+
+    @Test
     fun `the background is white only under a light page and black with no page on it`() = runTest {
         // Each on a screen of another size, which is shown at once.
         turn.show(frame = FRAME.copy(isLight = true), page = PAGE, screen = SCREEN)
@@ -57,8 +64,10 @@ internal class AudiencePageTurnTest {
     private companion object {
         const val SIZE = 40f
         val SCREEN = Size(1920f, 1080f)
-        val PAGE = PreparedAudiencePage(textSize = SIZE, width = 100f, height = 100f, texts = emptyList(), highlight = AudienceHighlight(sectionCount = 0, resting = 0.5f))
+        val PAGE = pageOf(SIZE)
         val FRAME = AudienceFrame(title = "Song", isFirstPage = true, accentColor = 0, sections = listOf(section("Verse", "Words")))
+
+        fun pageOf(textSize: Float) = PreparedAudiencePage(textSize = textSize, width = 100f, height = 100f, texts = emptyList(), highlight = AudienceHighlight(sectionCount = 0, resting = 0.5f))
 
         fun section(heading: String?, text: String) = AudienceFrame.Section(heading = heading, lines = listOf(AudienceFrame.Line(text = text)))
     }

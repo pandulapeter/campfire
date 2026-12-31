@@ -73,6 +73,12 @@ internal class AudiencePageTurn {
         this.screen = screen
         if (frame != null && page != null) lastSet = frame to page.textSize
         val lightnessShown = if (frame?.isLight == true && page != null) 1f else 0f
+        // Two of the same picture fading across are darker together than either, a blink of a title shown alone at every turn.
+        if (!isAtOnce && isSamePage && page != null && previous?.looksLike(page) == true && shownAlpha.value == 1f && lightness.value == lightnessShown) {
+            shown = page
+            leaving = null
+            return
+        }
         // A page still coming in when the next is asked for leaves from as far as it got.
         val previousAlpha = shownAlpha.value
         shownAlpha.snapTo(0f)

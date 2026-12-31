@@ -23,6 +23,7 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -91,6 +92,19 @@ internal class AudienceTypesetterTest {
         val rows = prepare(line(text), isRightToLeft = true).texts.map { it.layout }
         assertTrue(rows.any { it.layoutInput.text.startsWith("Hello") }, "No row begins with the words read the other way: ${rows.map { it.layoutInput.text.text }}")
         rows.forEach { assertEquals(ResolvedTextDirection.Rtl, it.getParagraphDirection(0), it.layoutInput.text.text) }
+    }
+
+    @Test
+    fun `two pages of a song with no words look alike and two with other words do not`() {
+        val typesetter = typesetter()
+        fun prepare(vararg lines: AudienceFrame.Line, heading: String = "Verse 1") = runBlocking {
+            val frame = frame().copy(areChordsShown = false, sections = listOf(AudienceFrame.Section(heading = heading, lines = lines.toList())))
+            assertNotNull(typesetter.prepare(frame, screen = Size(1920f, 1080f), previousSize = null, breathe = {}))
+        }
+        assertTrue(prepare().looksLike(prepare(heading = "Verse 2")))
+        assertTrue(prepare(line("One")).looksLike(prepare(line("One"))))
+        assertFalse(prepare(line("One")).looksLike(prepare(line("Two"))))
+        assertFalse(prepare(line("One")).looksLike(prepare(line("One"), heading = "Verse 2")))
     }
 
     private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow, resting = 0.5f))
