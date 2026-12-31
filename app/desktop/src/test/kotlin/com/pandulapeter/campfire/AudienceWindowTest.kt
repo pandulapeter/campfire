@@ -119,6 +119,7 @@ class AudienceWindowTest {
         repeat(2) {
             controller.present(target)
             waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.width == screen.defaultConfiguration.bounds.width }
+            if (isWindows) waitUntil("the window covers the screen to the pixel") { WindowsHelper.isScreenFilled(audienceWindow()!!.windowHandle) }
             waitForMacAnimation()
             val pressedAt = System.currentTimeMillis()
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt)
@@ -172,7 +173,7 @@ class AudienceWindowTest {
         Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, at, modifiers, code, KeyEvent.CHAR_UNDEFINED))
     }
 
-    private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP }
+    private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP } as ComposeWindow?
 
     private fun focusedTitle() = (KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow as? Frame)?.title
 

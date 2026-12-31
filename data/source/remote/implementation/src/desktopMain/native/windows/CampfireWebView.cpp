@@ -51,6 +51,8 @@ std::once_flag engineStarted;
 struct FramedWindow {
     LONG_PTR frame;
     WINDOWPLACEMENT placement;
+    /** Where it was, which its placement does not say of a window snapped to a part of the screen. */
+    RECT bounds;
 };
 
 constexpr wchar_t FRAMED_WINDOW[] = L"CampfireFramedWindow";
@@ -481,7 +483,7 @@ JNIEXPORT void JNICALL Java_com_pandulapeter_campfire_WindowsHelper_fillScreen(J
     LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
     if (isFilled) {
         framed = new FramedWindow{style & FRAME, {sizeof(WINDOWPLACEMENT)}};
-        if (!GetWindowPlacement(window, &framed->placement) || !SetPropW(window, FRAMED_WINDOW, framed)) {
+        if (!GetWindowPlacement(window, &framed->placement) || !GetWindowRect(window, &framed->bounds) || !SetPropW(window, FRAMED_WINDOW, framed)) {
             delete framed;
             return;
         }
@@ -492,11 +494,24 @@ JNIEXPORT void JNICALL Java_com_pandulapeter_campfire_WindowsHelper_fillScreen(J
         RemovePropW(window, FRAMED_WINDOW);
         SetWindowLongPtrW(window, GWL_STYLE, style | framed->frame);
         WINDOWPLACEMENT placement = framed->placement;
+        RECT bounds = framed->bounds;
         delete framed;
         bool wasMaximized = placement.showCmd == SW_SHOWMAXIMIZED ||
             (placement.showCmd == SW_SHOWMINIMIZED && (placement.flags & WPF_RESTORETOMAXIMIZED) != 0);
+        if (placement.showCmd == SW_SHOWNORMAL && !IsIconic(window) && MonitorFromRect(&bounds, MONITOR_DEFAULTTONULL) != nullptr) {
+            SetWindowPos(window, nullptr, bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top,
+                SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+            return;
+        }
+        // Windows maximizes a window on the screen its other place is on, which may not be the one it is on now.
+        MONITORINFO from = {sizeof(from)}, to = {sizeof(to)};
+        if (wasMaximized && !IsIconic(window) &&
+            GetMonitorInfoW(MonitorFromRect(&placement.rcNormalPosition, MONITOR_DEFAULTTONEAREST), &from) &&
+            GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &to)) {
+            OffsetRect(&placement.rcNormalPosition, to.rcMonitor.left - from.rcMonitor.left, to.rcMonitor.top - from.rcMonitor.top);
+        }
         placement.flags = wasMaximized ? WPF_RESTORETOMAXIMIZED : 0;
-        // Leaving neither shows a window hidden or minimized meanwhile, nor takes the focus from another.
+        // A window hidden or minimized meanwhile is not shown by this.
         placement.showCmd = !IsWindowVisible(window) ? SW_HIDE
             : IsIconic(window) ? SW_SHOWMINNOACTIVE
             : wasMaximized ? SW_SHOWMAXIMIZED

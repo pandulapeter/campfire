@@ -35,6 +35,9 @@ import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.Rectangle
+import java.awt.Robot
+import java.awt.event.InputEvent
+import java.awt.event.KeyEvent
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
@@ -157,6 +160,32 @@ class SongFullscreenWindowTest {
         waitUntil("the window fills the screen again") { isScreenFilled && isFillingScreen() }
         onEventThread { mode.toggle() }
         waitUntil("the window is back") { !isScreenFilled && window!!.bounds == before }
+    }
+
+    @Test
+    fun `a window snapped to half of the screen is back in its half`() = withFullscreen {
+        assumeTrue(isWindows)
+        val floating = settledBounds()
+        // The system's own keys, sent only once a click on the window has given it the focus.
+        onEventThread { window!!.isAlwaysOnTop = true }
+        Robot().run {
+            mouseMove(floating.x + floating.width / 2, floating.y + floating.height / 2)
+            mousePress(InputEvent.BUTTON1_DOWN_MASK)
+            mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+            waitForIdle()
+            Thread.sleep(SETTLE_WAIT)
+            keyPress(KeyEvent.VK_WINDOWS)
+            keyPress(KeyEvent.VK_LEFT)
+            keyRelease(KeyEvent.VK_LEFT)
+            keyRelease(KeyEvent.VK_WINDOWS)
+        }
+        onEventThread { window!!.isAlwaysOnTop = false }
+        waitUntil("the window is snapped") { window!!.bounds != floating }
+        val snapped = settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window fills the screen") { isScreenFilled && isFillingScreen() }
+        onEventThread { mode.toggle() }
+        waitUntil("the window is back in its half") { !isScreenFilled && window!!.bounds == snapped }
     }
 
     @Test

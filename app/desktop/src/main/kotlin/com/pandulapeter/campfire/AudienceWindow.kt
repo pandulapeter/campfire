@@ -226,8 +226,13 @@ private fun CoveredScreen(controller: AudienceController, screenId: String, titl
             while (true) {
                 delay(1.seconds)
                 val current = screenBounds(screenId)
-                if (current == null) controller.onTargetGone() else if (window.bounds != current) window.bounds = current
-                window.coverScreenToThePixel()
+                if (current == null) {
+                    // By now on another screen, the performer's, which it is not to cover.
+                    controller.onTargetGone()
+                } else {
+                    if (window.bounds != current) window.bounds = current
+                    window.coverScreenToThePixel()
+                }
             }
         }
         PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = onLeave, onClose = controller::stop)
