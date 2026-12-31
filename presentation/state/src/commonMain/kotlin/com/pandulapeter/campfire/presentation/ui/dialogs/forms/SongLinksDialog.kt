@@ -263,7 +263,7 @@ private fun SongLinkFields(
             AddressTextField(
                 modifier = Modifier.fillMaxWidth().focusRequester(addressFocusRequester),
                 value = link.url,
-                onValueChange = { url -> onChange(link.copy(url = url.filterNot { it == '\n' || it == '\r' })) },
+                onValueChange = { url -> onChange(link.copy(url = url)) },
                 label = { FieldLabel(stringResource(Res.string.song_details_link_address)) },
                 trailingIcon = rememberClearTextButton(isVisible = link.url.isNotEmpty(), focusRequester = addressFocusRequester, onClear = { onChange(link.copy(url = "")) }),
                 isError = isDuplicate || (link.url.isNotBlank() && ChordProLinks.usableUrl(link.url) == null) ||

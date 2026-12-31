@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -57,9 +56,11 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignaturePicker
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.rememberFieldValue
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongPlayingOverridesCard
@@ -302,12 +303,18 @@ private fun SongKeyField(
     isWrong: Boolean,
     onValueChange: (String) -> Unit,
 ) {
+    var held by rememberFieldValue(value)
+    val longest = remember { maxOf(MAX_KEY_LENGTH, value.length) }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-        value = value,
-        onValueChange = { onValueChange(Graphemes.take(ChordProDirectiveValues.typed(it), MAX_KEY_LENGTH)) },
+        value = held,
+        onValueChange = { typed ->
+            val before = held.text
+            held = held.changedTo(typed, longest, clean = ChordProDirectiveValues::typed)
+            if (held.text != before) onValueChange(held.text)
+        },
         label = {
             Text(
                 text = stringResource(Field.KEY.label),

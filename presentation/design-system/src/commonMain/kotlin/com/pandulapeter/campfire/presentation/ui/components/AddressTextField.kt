@@ -36,6 +36,8 @@ import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
  * A tap focuses the field and then places the caret where it landed, in the same pass, so the caret it places is let
  * through only after the frame the focus arrived in; a field focused from the keyboard has no such caret coming, and an
  * arrow key pressed in it later moves the caret as usual.
+ *
+ * An address has no line breaks, which a pasted one may bring, and grows no longer than [maxLength].
  */
 @Composable
 fun AddressTextField(
@@ -46,13 +48,12 @@ fun AddressTextField(
     trailingIcon: (@Composable () -> Unit)?,
     imeAction: ImeAction,
     keyboardActions: KeyboardActions,
+    maxLength: Int = Int.MAX_VALUE,
     isError: Boolean = false,
     supportingText: (@Composable () -> Unit)? = null,
 ) {
-    // The address is the caller's, the selection the field's own: an address changed from outside, cleared or
-    // looked up, puts the caret at its end.
-    var fieldValue by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
-    val shownValue = if (fieldValue.text == value) fieldValue else TextFieldValue(value, TextRange(value.length))
+    var fieldValue by rememberFieldValue(value)
+    val longest = remember { maxOf(maxLength, value.length) }
     var isFocusArriving by remember { mutableStateOf(false) }
     LaunchedEffect(isFocusArriving) {
         if (isFocusArriving) {
@@ -63,16 +64,16 @@ fun AddressTextField(
     OutlinedTextField(
         modifier = modifier.onFocusChanged {
             if (it.isFocused) {
-                fieldValue = TextFieldValue(value, TextRange(0, value.length))
+                fieldValue = TextFieldValue(fieldValue.text, TextRange(0, fieldValue.text.length))
                 isFocusArriving = true
             }
         },
-        value = shownValue,
+        value = fieldValue,
         onValueChange = { newValue ->
-            if (!isFocusArriving || newValue.text != value) {
-                fieldValue = newValue
-                if (newValue.text != value) onValueChange(newValue.text)
-            }
+            val changed = fieldValue.changedTo(newValue, longest) { text -> text.filterNot { it == '\n' || it == '\r' } }
+            val isEdited = changed.text != fieldValue.text
+            if (!isFocusArriving || isEdited) fieldValue = changed
+            if (isEdited) onValueChange(changed.text)
         },
         label = label,
         trailingIcon = trailingIcon,

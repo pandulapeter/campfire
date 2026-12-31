@@ -48,6 +48,8 @@ The shared building blocks of the screens; subpackages with something to say hav
   the search's own folding; what it does not look at (a language pill, a count, a switch) is never marked. Only colors
   change, never the weight, so no line moves as a letter is typed; the local holds state, so a letter never recomposes
   the list. The Chords and Scales searches read music, not text, and mark nothing.
+- **A field opened on stored text takes every change through `changedTo`** (`FieldText.kt`), its limit the larger of its
+  own and the opened text's length: only what was just typed is ever cut, never what stood there.
 - **`AddressTextField`**: an address is pasted over, not edited, so the field selects all of it on every focus, a tap
   included (the tap's caret arriving with the focus is dropped; later ones go through).
 - **`DelayedLoadingIndicator`** (song details, editor, export): fades in after 300 ms, since one local file is nearly

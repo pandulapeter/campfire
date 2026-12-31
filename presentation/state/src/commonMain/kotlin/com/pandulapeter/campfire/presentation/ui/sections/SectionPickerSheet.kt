@@ -35,7 +35,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
@@ -43,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_name_res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.optional_field_label
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
@@ -107,7 +107,7 @@ fun SectionPickerSheet(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = value,
                     onValueChange = { changed ->
-                        value = changed.copy(text = Graphemes.take(ChordProDirectiveValues.typed(changed.text), SECTION_NAME_MAX_LENGTH))
+                        value = value.changedTo(changed, maxOf(SECTION_NAME_MAX_LENGTH, name.length), clean = ChordProDirectiveValues::typed)
                         if (isKindTheName) pickedKind = sectionKindOf(value.text, names)
                     },
                     label = { FieldLabel(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },

@@ -31,11 +31,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_reserved
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
@@ -61,6 +61,7 @@ internal fun SectionNameField(
     onTyped: (String?) -> Unit,
 ) {
     var value by remember { mutableStateOf(TextFieldValue(text = name, selection = TextRange(name.length))) }
+    val longest = remember { maxOf(SECTION_NAME_MAX_LENGTH, name.length) }
     val handed = remember { mutableSetOf<String>() }
     LaunchedEffect(name) {
         val typed = value.text.trim()
@@ -71,9 +72,10 @@ internal fun SectionNameField(
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val hand = { changed: TextFieldValue ->
-        val text = Graphemes.take(ChordProDirectiveValues.typed(changed.text), SECTION_NAME_MAX_LENGTH)
-        val isChanged = text != value.text
-        value = changed.copy(text = text)
+        val before = value.text
+        value = value.changedTo(changed, longest, clean = ChordProDirectiveValues::typed)
+        val text = value.text
+        val isChanged = text != before
         val typed = text.trim()
         if (isChanged && !ChordProSungSections.isReservedName(text)) {
             if (handed.isEmpty()) println(breadcrumb)

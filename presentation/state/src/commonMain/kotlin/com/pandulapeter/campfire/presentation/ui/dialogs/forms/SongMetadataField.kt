@@ -19,9 +19,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -31,15 +29,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.state.online.isPlaceholderArtist
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.new_song_placeholder_title
 import com.pandulapeter.campfire.presentation.resources.optional_field_label
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.rememberFieldValue
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.platform.numericPlatformImeOptions
 import com.pandulapeter.campfire.presentation.ui.songInfo.DurationDigitsTransformation
@@ -62,14 +61,16 @@ internal fun SongMetadataField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-    // Holds the selection the field is given as the keyboard reaches it; the words are always [value]'s, as the String
-    // overload of the field keeps them.
     val isPlaceholderTitle = field == Field.TITLE && value == stringResource(Res.string.new_song_placeholder_title)
-    var held by remember {
-        mutableStateOf(TextFieldValue(value, selection = if (isOpenedOn) TextRange(if (isPlaceholderTitle) 0 else value.length, value.length) else TextRange.Zero))
-    }
-    val shown = held.copy(text = value)
-    SideEffect { if (shown.selection != held.selection || shown.composition != held.composition) held = shown }
+    var held by rememberFieldValue(
+        value = value,
+        selection = when {
+            isOpenedOn && isPlaceholderTitle -> TextRange(0, value.length)
+            isOpenedOn -> TextRange(value.length)
+            else -> TextRange.Zero
+        },
+    )
+    val longest = remember { maxOf(maxLength, value.length) }
     // The value based text field, whose VisualTransformation Compose 1.13 deprecates for TextFieldState's
     // OutputTransformation, which this has not moved to yet.
     @Suppress("DEPRECATION")
@@ -78,19 +79,17 @@ internal fun SongMetadataField(
             .focusRequester(focusRequester)
             // What a new song says of an artist nobody named is typed over rather than typed before. A press still puts the
             // caret where it lands, as it is heard after the focus.
-            .onFocusChanged { if (it.isFocused && field == Field.ARTIST && value.isPlaceholderArtist()) held = shown.copy(selection = TextRange(0, value.length)) },
-        value = shown,
+            .onFocusChanged { if (it.isFocused && field == Field.ARTIST && value.isPlaceholderArtist()) held = held.copy(selection = TextRange(0, held.text.length)) },
+        value = held,
         onValueChange = { typed ->
-            held = typed
-            if (typed.text != value) {
-                onValueChange(
-                    when (field) {
-                        Field.YEAR -> typedDigits(typed.text).take(YEAR_LENGTH)
-                        Field.DURATION -> durationDigitsTyped(typed.text)
-                        else -> Graphemes.take(ChordProDirectiveValues.typed(typed.text), maxLength)
-                    },
-                )
+            val before = held.text
+            held = when (field) {
+                // A date the file has there is its year once it is typed into.
+                Field.YEAR -> held.changedTo(typed, YEAR_LENGTH, keepsLonger = false, clean = ::typedDigits)
+                Field.DURATION -> held.changedTo(typed, clean = ::durationDigitsTyped)
+                else -> held.changedTo(typed, longest, clean = ChordProDirectiveValues::typed)
             }
+            if (held.text != before) onValueChange(held.text)
         },
         label = {
             val label = stringResource(field.label)

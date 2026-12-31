@@ -29,7 +29,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -38,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_name_res
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -80,7 +80,7 @@ internal fun StyleNameSheet(
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth().padding(contentPadding).focusRequester(focusRequester),
                 value = value,
-                onValueChange = { changed -> value = changed.copy(text = Graphemes.take(ChordProDirectiveValues.typed(changed.text), MAX_NAME_LENGTH)) },
+                onValueChange = { changed -> value = value.changedTo(changed, maxOf(MAX_NAME_LENGTH, name.length), clean = ChordProDirectiveValues::typed) },
                 label = { FieldLabel(label) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,

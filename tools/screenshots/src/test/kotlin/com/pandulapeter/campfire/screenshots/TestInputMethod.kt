@@ -47,6 +47,11 @@ internal class TestInputMethod {
         if (composing.isNotEmpty()) setComposingText(composing, 1)
     }
 
+    /** The letters [start] to [end] taken up as a word still being composed, or let go of, with nothing typed: a phone's keyboard does so where a tap lands. */
+    fun compose(start: Int, end: Int) = checkNotNull(request) { "No field is being typed into." }.editText { setComposingRegion(start, end) }
+
+    fun finishComposing() = checkNotNull(request) { "No field is being typed into." }.editText { finishComposingText() }
+
     /** The character before the caret taken out, as a phone's keyboard does it. */
     fun deleteBackwards() = checkNotNull(request) { "No field is being typed into." }.editText { deleteSurroundingTextInCodePoints(1, 0) }
 }

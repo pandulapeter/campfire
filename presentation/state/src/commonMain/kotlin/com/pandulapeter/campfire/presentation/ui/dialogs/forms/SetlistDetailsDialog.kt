@@ -11,10 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.chordpro.text.asSingleLine
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
@@ -74,6 +74,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.components.MAX_TITLE_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
+import com.pandulapeter.campfire.presentation.ui.components.FieldTextSaver
 import kotlinx.coroutines.Deferred
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -118,12 +119,14 @@ fun SetlistDetailsDialog(
     // A TextFieldValue rather than a String, for the selection: a dialog that opens on a title the user is meant to
     // replace ("Summer set (copy)", a search that found nothing) has all of it selected, so the first key typed writes the
     // new name instead of appending to the old one. Nothing is lost by it either, since a tap or an arrow key puts the
-    // caret where it was aimed. The description is opened on for editing rather than for replacing, so its caret goes
-    // to the end of what is already written instead.
+    // caret where it was aimed. The description's caret stands at its start: a field scrolls to its caret even without
+    // the focus, and a long description is shown from its first line.
     var setlistTitle by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(text = initialTitle, selection = TextRange(initialTitle.length)))
     }
-    var description by rememberSaveable { mutableStateOf(initialDescription) }
+    var description by rememberSaveable(stateSaver = FieldTextSaver) {
+        mutableStateOf(TextFieldValue(initialDescription))
+    }
     // Saved as its ISO text, since a LocalDate is nothing the saved instance state of every platform can hold.
     val startingDateText = rememberSaveable { (initialDate ?: today()).toString() }
     var dateText by rememberSaveable { mutableStateOf(startingDateText) }
@@ -131,7 +134,7 @@ fun SetlistDetailsDialog(
     var isCountdownShown by rememberSaveable { mutableStateOf(initialIsCountdownShown) }
     val isValid = setlistTitle.text.isNotBlank()
     val hasChanges = setlistTitle.text.trim() != initialTitle.trim() ||
-        description.trim() != initialDescription.trim() || dateText != startingDateText ||
+        description.text.trim() != initialDescription.trim() || dateText != startingDateText ||
         isCountdownShown != initialIsCountdownShown
     val confirmOnce = rememberSingleConfirmation()
     CountAsUnsavedForm(hasChanges && !confirmOnce.isConfirmed)
@@ -154,17 +157,7 @@ fun SetlistDetailsDialog(
                         }
                     },
                     value = setlistTitle,
-                    onValueChange = { newValue ->
-                        val text = Graphemes.take(newValue.text.asSingleLine(), MAX_TITLE_LENGTH)
-                        // Rebuilt only where the text had to be cut, or every keystroke would throw away the
-                        // selection the field is reporting - which is the caret itself, and the run of text a drag
-                        // is picking out.
-                        setlistTitle = if (text == newValue.text) {
-                            newValue
-                        } else {
-                            TextFieldValue(text = text, selection = TextRange(newValue.selection.end.coerceAtMost(text.length)))
-                        }
-                    },
+                    onValueChange = { setlistTitle = setlistTitle.changedTo(it, maxOf(MAX_TITLE_LENGTH, initialTitle.length), clean = String::asSingleLine) },
                     label = { FieldLabel(stringResource(Res.string.setlists_new_setlist_title)) },
                     trailingIcon = rememberClearTextButton(isVisible = setlistTitle.text.isNotEmpty(), focusRequester = focusRequester, onClear = { setlistTitle = TextFieldValue() }),
                     singleLine = true,
@@ -177,9 +170,9 @@ fun SetlistDetailsDialog(
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(descriptionFocusRequester),
                     value = description,
-                    onValueChange = { description = Graphemes.take(it, MAX_DESCRIPTION_LENGTH) },
+                    onValueChange = { description = description.changedTo(it, maxOf(MAX_DESCRIPTION_LENGTH, initialDescription.length)) },
                     label = { FieldLabel(stringResource(Res.string.setlists_description)) },
-                    trailingIcon = rememberClearTextButton(isVisible = description.isNotEmpty(), focusRequester = descriptionFocusRequester, onClear = { description = "" }),
+                    trailingIcon = rememberClearTextButton(isVisible = description.text.isNotEmpty(), focusRequester = descriptionFocusRequester, onClear = { description = TextFieldValue() }),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     minLines = DESCRIPTION_LINES,
                     maxLines = DESCRIPTION_LINES,
@@ -196,7 +189,7 @@ fun SetlistDetailsDialog(
         confirmButton = { close ->
             BottomSheetConfirmButton(
                 enabled = isValid && (hasChanges || !requiresChanges),
-                onClick = { confirmOnce(close) { onConfirm(setlistTitle.text, description, date, isCountdownShown) } },
+                onClick = { confirmOnce(close) { onConfirm(setlistTitle.text, description.text, date, isCountdownShown) } },
             ) { Text(confirmLabel) }
         },
     )

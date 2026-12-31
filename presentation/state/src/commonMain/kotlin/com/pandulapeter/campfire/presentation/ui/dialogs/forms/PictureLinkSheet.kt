@@ -99,7 +99,7 @@ fun PictureLinkSheet(
                 AddressTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = address,
-                    onValueChange = { value -> address = value.filterNot { it == '\n' || it == '\r' } },
+                    onValueChange = { address = it },
                     label = { FieldLabel(stringResource(Res.string.picture_link_address)) },
                     trailingIcon = rememberClearTextButton(isVisible = address.isNotEmpty(), onClear = { address = "" }),
                     isError = isInvalid,

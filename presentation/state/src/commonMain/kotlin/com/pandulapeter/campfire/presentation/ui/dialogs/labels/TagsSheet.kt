@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.components.labels.TagColor
 import androidx.compose.ui.state.ToggleableState
 import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
@@ -46,6 +45,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
@@ -68,6 +68,8 @@ import com.pandulapeter.campfire.presentation.ui.components.checklist.checklistI
 import com.pandulapeter.campfire.presentation.ui.components.checklist.rememberChecklistOrder
 import com.pandulapeter.campfire.presentation.ui.components.labels.tagColorOf
 import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenChanged
+import com.pandulapeter.campfire.presentation.ui.components.FieldTextSaver
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
@@ -113,7 +115,7 @@ internal fun TagsSheet(
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val sortingMode = userPreferences?.tagSortingMode ?: LabelSortingMode.BY_USAGE
     val tagColors = userPreferences?.tagColors.orEmpty()
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable(stateSaver = FieldTextSaver) { mutableStateOf(TextFieldValue()) }
     // Saved, since the sheet outlives a recreated Activity and a row's next tap is written relative to it.
     var draft by rememberSaveable(sheetKey, stateSaver = BulkLabelDraft.saver) {
         mutableStateOf(BulkLabelDraft.of(tagsPerSong.map { tags -> tags.map { it.lowercase() } }))
@@ -127,13 +129,13 @@ internal fun TagsSheet(
     val offeredTags = remember(libraryOrderedTags, heldOrder) { libraryOrderedTags.inHeldOrder(heldOrder) { it.lowercase() } }
     val spellings = remember(offeredTags) { offeredTags.associateBy { it.lowercase() } }
     val searchableTags = remember(offeredTags) { offeredTags.map { it to songRenderer.normalizeForSearch(it) } }
-    val matches = remember(searchableTags, query) {
-        val normalizedQuery = songRenderer.normalizeForSearch(query)
+    val matches = remember(searchableTags, query.text) {
+        val normalizedQuery = songRenderer.normalizeForSearch(query.text)
         searchableTags.mapNotNull { (tag, name) -> tag.takeIf { normalizedQuery in name } }
     }
-    val tagOrder = rememberChecklistOrder(draft.checkedKeys, sortingMode to query)
+    val tagOrder = rememberChecklistOrder(draft.checkedKeys, sortingMode to query.text)
     val tagLayout = remember(matches, tagOrder) { tagOrder.layout(matches) { it.lowercase() } }
-    val typedTag = query.trim()
+    val typedTag = query.text.trim()
     val spelledTag = spelledTagOf(typedTag, offeredTags)
     val change = { newDraft: BulkLabelDraft, key: String, newSpellings: Map<String, String> ->
         draft = newDraft
@@ -146,7 +148,7 @@ internal fun TagsSheet(
             if (spelledTag == null) createdTags = createdTags + typedTag
             change(draft.checked(key), key, if (spelledTag == null) spellings + (key to typedTag) else spellings)
         }
-        query = ""
+        query = TextFieldValue()
     }
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
@@ -162,9 +164,9 @@ internal fun TagsSheet(
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = query,
-                    onValueChange = { query = Graphemes.take(it.asSingleLine(), MAX_TAG_LENGTH) },
+                    onValueChange = { query = query.changedTo(it, MAX_TAG_LENGTH, clean = String::asSingleLine) },
                     label = { FieldLabel(stringResource(Res.string.song_details_tags_search)) },
-                    trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
+                    trailingIcon = rememberClearTextButton(isVisible = query.text.isNotEmpty(), onClear = { query = TextFieldValue() }),
                     singleLine = true,
                     textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -181,7 +183,7 @@ internal fun TagsSheet(
                 if (isCreatable || matches.isNotEmpty()) {
                     val listState = rememberLazyListState()
                     HideKeyboardWhenScrolledDown(listState)
-                    ScrollToStartWhenChanged(listState = listState, key = sortingMode to query, contents = matches)
+                    ScrollToStartWhenChanged(listState = listState, key = sortingMode to query.text, contents = matches)
                     KeepChecklistRowsInPlace(listState, tagLayout)
                     LazyColumn(
                         modifier = Modifier.bounceScrollableContent(listState)
@@ -216,7 +218,7 @@ internal fun TagsSheet(
                                 tag = tag,
                                 state = draft.stateOf(tag.lowercase()),
                                 color = tagColorOf(tagColors, tag),
-                                query = query,
+                                query = query.text,
                                 normalizeForSearch = songRenderer::normalizeForSearch,
                                 onColorSelected = { preferencesController.setTagColor(tag, it?.id) },
                                 onClick = { tag.lowercase().let { key -> change(draft.toggled(key), key, spellings) } },

@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
-import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import androidx.compose.animation.AnimatedContent
@@ -83,7 +82,8 @@ internal fun CoverArtAddress(
         AddressTextField(
             modifier = fieldModifier.fillMaxWidth(),
             value = address,
-            onValueChange = { onAddressChange(Graphemes.take(it.replace("\n", ""), MAX_ADDRESS_LENGTH)) },
+            onValueChange = onAddressChange,
+            maxLength = MAX_ADDRESS_LENGTH,
             label = { FieldLabel(stringResource(Res.string.cover_art_address)) },
             trailingIcon = rememberClearTextButton(isVisible = address.isNotEmpty(), onClear = { onAddressChange("") }),
             imeAction = ImeAction.Done,
