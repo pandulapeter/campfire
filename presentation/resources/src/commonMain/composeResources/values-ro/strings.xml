@@ -1620,6 +1620,7 @@
     <string name="song_details_transpose_up">Transpune în sus</string>
     <string name="song_details_transpose_down">Transpune în jos</string>
     <string name="song_details_transpose_reset">Resetează transpunerea</string>
+    <string name="song_details_key_sounding">Tonalitatea care se aude</string>
     <string name="song_details_tempo_decrease">Mai lent</string>
     <string name="song_details_tempo_increase">Mai rapid</string>
     <string name="song_details_tempo_reset">Resetează tempoul</string>

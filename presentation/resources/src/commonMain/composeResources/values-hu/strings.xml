@@ -1556,6 +1556,7 @@
     <string name="song_details_transpose_up">Transzponálás felfelé</string>
     <string name="song_details_transpose_down">Transzponálás lefelé</string>
     <string name="song_details_transpose_reset">Transzponálás visszaállítása</string>
+    <string name="song_details_key_sounding">Hangzó hangnem</string>
     <string name="song_details_tempo_decrease">Lassabban</string>
     <string name="song_details_tempo_increase">Gyorsabban</string>
     <string name="song_details_tempo_reset">Tempó visszaállítása</string>

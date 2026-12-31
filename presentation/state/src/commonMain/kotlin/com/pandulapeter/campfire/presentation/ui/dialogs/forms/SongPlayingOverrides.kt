@@ -74,7 +74,7 @@ internal fun songPlayingOverrides(
     return SongPlayingOverrides(
         labels = labels,
         onReset = {
-            if (shown.transposition != 0) playingOverrides.resetTransposition(song.fileName, setlistFileName)
+            if (shown.transposition != 0) playingOverrides.setTransposition(song.fileName, setlistFileName, 0)
             if (shown.capo != null) playingOverrides.resetCapo(song.fileName, setlistFileName)
             if (shown.tempo != null) playingOverrides.resetTempo(song.fileName, setlistFileName)
         },

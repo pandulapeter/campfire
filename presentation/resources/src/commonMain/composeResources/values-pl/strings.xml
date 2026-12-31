@@ -1611,6 +1611,7 @@
     <string name="song_details_transpose_up">Transponuj w górę</string>
     <string name="song_details_transpose_down">Transponuj w dół</string>
     <string name="song_details_transpose_reset">Resetuj transpozycję</string>
+    <string name="song_details_key_sounding">Tonacja brzmiąca</string>
     <string name="song_details_tempo_decrease">Wolniej</string>
     <string name="song_details_tempo_increase">Szybciej</string>
     <string name="song_details_tempo_reset">Resetuj tempo</string>

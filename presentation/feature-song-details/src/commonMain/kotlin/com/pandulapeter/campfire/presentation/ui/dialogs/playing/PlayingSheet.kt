@@ -49,16 +49,19 @@ import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.instrument.CapoControls
+import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongKeyPicker
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.TranspositionControls
+import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongKeyChoices
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * How a song is played where it is read, opened from the key chip in song details' app bar: the transposition and the
- * capo ([PlayingStepperRow]), the very steppers the song's first section had, writing the same overrides the same way
- * (held pending, written once they rest, see `PendingWrites`), so the song behind it follows every step. Nothing to save:
+ * How a song is played where it is read, opened from the key chip in song details' app bar: the transposition, by the
+ * semitone or by the name of the key ([SongKeyPicker], for a song whose key is known), and the capo. The steppers
+ * ([PlayingStepperRow]) are the very ones the song's first section had, writing the same overrides the same way (held
+ * pending, written once they rest, see `PendingWrites`), so the song behind it follows every step. Nothing to save:
  * its close button only closes it. The instrument is the device's rather than the song's, so it is changed where the
  * diagrams it draws are (the dock's instrument card) and in the tools, not here. U opens the tuner over it
  * ([onTunerClicked], [tunerKeyShortcut]) with the Tuner feature on, as it does over the song.
@@ -91,6 +94,13 @@ fun PlayingSheet(
         shouldShowChords = userPreferences?.areChordsEnabled != false,
         isKeyShown = isKeyShown(userPreferences?.areChordsEnabled != false, dialog.setlistFileName),
         shouldShowTempo = false,
+        inferredKey = inferredKeys[song.fileName],
+    )
+    val keyChoices = rememberSongKeyChoices(
+        songRenderer = songRenderer,
+        song = song,
+        playback = playback,
+        spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default,
         inferredKey = inferredKeys[song.fileName],
     )
     val onSaveToSong = rememberSaveToSong(
@@ -141,6 +151,17 @@ fun PlayingSheet(
                         },
                     )
                 }
+            }
+            AnimatedPlayingRow(value = controls?.key?.takeIf { keyChoices.isNotEmpty() }?.let { it to keyChoices }) { (key, choices) ->
+                SongKeyPicker(
+                    choices = choices,
+                    transposition = key.transposition,
+                    namesShapes = controls?.capo?.namesShapes == true,
+                    onPicked = { transposition ->
+                        println("Playing sheet: key picked")
+                        overrides.setTransposition(song.fileName, dialog.setlistFileName, transposition)
+                    },
+                )
             }
             AnimatedPlayingRow(value = controls?.capo) { capo ->
                 PlayingStepperRow(label = stringResource(Res.string.song_editor_insert_capo)) {

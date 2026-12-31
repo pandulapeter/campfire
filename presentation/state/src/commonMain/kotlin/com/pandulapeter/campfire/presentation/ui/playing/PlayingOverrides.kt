@@ -140,9 +140,9 @@ class PlayingOverrides(
     fun stepTransposition(songFileName: String, setlistFileName: String?, semitones: Int): Job =
         changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { it + semitones }
 
-    /** The stepper's value tapped: the song goes back to the key its file is written in. */
-    fun resetTransposition(songFileName: String, setlistFileName: String?) =
-        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { 0 }
+    /** A key picked by its name, or 0 for the stepper's value tapped: the song goes back to the key its file is written in. */
+    fun setTransposition(songFileName: String, setlistFileName: String?, transposition: Int) =
+        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { transposition }
 
     /**
      * Applies [change] to the transposition the store holds when the write runs rather than to the one the stepper was

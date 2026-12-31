@@ -1616,6 +1616,7 @@
     <string name="song_details_transpose_up">Transponovat nahoru</string>
     <string name="song_details_transpose_down">Transponovat dolů</string>
     <string name="song_details_transpose_reset">Resetovat transpozici</string>
+    <string name="song_details_key_sounding">Znějící tónina</string>
     <string name="song_details_tempo_decrease">Pomaleji</string>
     <string name="song_details_tempo_increase">Rychleji</string>
     <string name="song_details_tempo_reset">Resetovat tempo</string>

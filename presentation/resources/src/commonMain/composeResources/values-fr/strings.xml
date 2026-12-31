@@ -1561,6 +1561,7 @@
     <string name="song_details_transpose_up">Transposer vers le haut</string>
     <string name="song_details_transpose_down">Transposer vers le bas</string>
     <string name="song_details_transpose_reset">Réinitialiser la transposition</string>
+    <string name="song_details_key_sounding">Tonalité réelle</string>
     <string name="song_details_tempo_decrease">Plus lent</string>
     <string name="song_details_tempo_increase">Plus rapide</string>
     <string name="song_details_tempo_reset">Réinitialiser le tempo</string>

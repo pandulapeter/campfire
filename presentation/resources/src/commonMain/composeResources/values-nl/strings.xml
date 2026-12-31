@@ -1557,6 +1557,7 @@
     <string name="song_details_transpose_up">Omhoog transponeren</string>
     <string name="song_details_transpose_down">Omlaag transponeren</string>
     <string name="song_details_transpose_reset">Transpositie herstellen</string>
+    <string name="song_details_key_sounding">Klinkende toonsoort</string>
     <string name="song_details_tempo_decrease">Langzamer</string>
     <string name="song_details_tempo_increase">Sneller</string>
     <string name="song_details_tempo_reset">Tempo herstellen</string>

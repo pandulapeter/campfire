@@ -1620,6 +1620,7 @@
     <string name="song_details_transpose_up">Транспонувати вище</string>
     <string name="song_details_transpose_down">Транспонувати нижче</string>
     <string name="song_details_transpose_reset">Скинути транспонування</string>
+    <string name="song_details_key_sounding">Тональність звучання</string>
     <string name="song_details_tempo_decrease">Повільніше</string>
     <string name="song_details_tempo_increase">Швидше</string>
     <string name="song_details_tempo_reset">Скинути темп</string>

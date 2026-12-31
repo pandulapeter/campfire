@@ -1557,6 +1557,7 @@
     <string name="song_details_transpose_up">Ανέβασμα τόνου</string>
     <string name="song_details_transpose_down">Κατέβασμα τόνου</string>
     <string name="song_details_transpose_reset">Επαναφορά τόνου</string>
+    <string name="song_details_key_sounding">Τόνος που ακούγεται</string>
     <string name="song_details_tempo_decrease">Πιο αργά</string>
     <string name="song_details_tempo_increase">Πιο γρήγορα</string>
     <string name="song_details_tempo_reset">Επαναφορά τέμπο</string>

@@ -106,7 +106,7 @@ fun rememberSongPlayingControls(
                     key = key,
                     labels = transpositionLabels,
                     onStep = { overrides.stepTransposition(fileName, setlistFileName, it) },
-                    onReset = { overrides.resetTransposition(fileName, setlistFileName) },
+                    onReset = { overrides.setTransposition(fileName, setlistFileName, 0) },
                 )
             } else {
                 null

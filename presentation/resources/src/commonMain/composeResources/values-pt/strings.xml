@@ -1558,6 +1558,7 @@
     <string name="song_details_transpose_up">Transpor para cima</string>
     <string name="song_details_transpose_down">Transpor para baixo</string>
     <string name="song_details_transpose_reset">Redefinir transposição</string>
+    <string name="song_details_key_sounding">Tom real</string>
     <string name="song_details_tempo_decrease">Mais lento</string>
     <string name="song_details_tempo_increase">Mais rápido</string>
     <string name="song_details_tempo_reset">Redefinir andamento</string>

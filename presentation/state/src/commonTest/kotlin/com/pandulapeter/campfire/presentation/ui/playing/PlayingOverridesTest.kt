@@ -149,6 +149,16 @@ class PlayingOverridesTest {
     }
 
     @Test
+    fun `a key picked twice before the first write lands is the key picked`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, SETLIST, 1)
+        repeat(2) { overrides.setTransposition(SONG, SETLIST, -5) }
+        settle()
+        assertEquals(-5, setlists.value.single().entries.single().transposition)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+    }
+
+    @Test
     fun `a tempo set back to the song’s own is no override`() = runTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
@@ -633,7 +643,7 @@ class PlayingOverridesTest {
     fun `a followed song goes back to its file’s own key over its setlist’s and to the setlist’s with nothing kept`() = runTest {
         follow()
         val overrides = overrides()
-        overrides.resetTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST)
+        overrides.setTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST, 0)
         overrides.resetTempo(FOLLOWED_SONG, FOLLOWED_SETLIST)
         settle()
         assertEquals(0, overrides.transpositions.value[FOLLOWED_SONG, FOLLOWED_SETLIST])

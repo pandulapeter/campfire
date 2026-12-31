@@ -1618,6 +1618,7 @@
     <string name="song_details_transpose_up">העלאת טונליות</string>
     <string name="song_details_transpose_down">הורדת טונליות</string>
     <string name="song_details_transpose_reset">איפוס הטרנספוזיציה</string>
+    <string name="song_details_key_sounding">טונליות נשמעת</string>
     <string name="song_details_tempo_decrease">לאט יותר</string>
     <string name="song_details_tempo_increase">מהר יותר</string>
     <string name="song_details_tempo_reset">איפוס הטמפו</string>

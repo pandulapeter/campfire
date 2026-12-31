@@ -1557,6 +1557,7 @@
     <string name="song_details_transpose_up">Höher transponieren</string>
     <string name="song_details_transpose_down">Tiefer transponieren</string>
     <string name="song_details_transpose_reset">Transposition zurücksetzen</string>
+    <string name="song_details_key_sounding">Klingende Tonart</string>
     <string name="song_details_tempo_decrease">Langsamer</string>
     <string name="song_details_tempo_increase">Schneller</string>
     <string name="song_details_tempo_reset">Tempo zurücksetzen</string>

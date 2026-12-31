@@ -11,9 +11,12 @@
 # :presentation — ui/dialogs/playing
 
 - The app bar's key chip (`screens/songDetails`) opens the **Playing sheet**: the transposition and capo steppers
-  (`songView/firstSection`'s) and nothing else. The dock's tempo chip (`screens/songDetails/dock`) opens the **Tempo
-  sheet**: the tempo stepper ending in Tap, the song's accents, and play and stop. In read only mode neither chip opens
+  and the key (`songView/firstSection`'s), and nothing else. The dock's tempo chip (`screens/songDetails/dock`) opens
+  the **Tempo sheet**: the tempo stepper ending in Tap, the song's accents, and play and stop. In read only mode neither chip opens
   anything; U opens the tuner over either sheet.
+- **The key is picked by what sounds, a capo counted in, even where the stepper names the shapes above it**: a singer
+  asks for a pitch, and a set picking shapes would play that many semitones too high. Its twelve chips are always from
+  C, so none moves as the key or the capo does.
 - Both end in a status (`OverridesNote`, scrolling with them): "As in the song file" (from a setlist adding that
   changes are for it only, said before one is made), or, while the song plays
   otherwise, where the change is already kept, in Song defaults' words ("Adjusted for this setlist", "Adjusted in the

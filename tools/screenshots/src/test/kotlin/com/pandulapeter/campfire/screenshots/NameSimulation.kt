@@ -559,7 +559,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             else -> Plays().also {
                 overrides.resetTempo(name, setlist)
                 overrides.resetCapo(name, setlist)
-                overrides.resetTransposition(name, setlist)
+                overrides.setTransposition(name, setlist, 0)
             }
         }
         if (entry == null) song.plays = changed else entry.plays = changed
