@@ -37,8 +37,8 @@ class BuildQueueTest(unittest.TestCase):
         self.hold = os.path.join(self.folder, "hold")
         os.makedirs(os.path.join(self.main, ".github", "scripts"))
         shutil.copytree(os.path.join(ROOT, ".githooks"), os.path.join(self.main, ".githooks"))
-        shutil.copy(os.path.join(ROOT, ".github", "scripts", "landing.py"), os.path.join(self.main, ".github", "scripts"))
-        shutil.copy(os.path.join(ROOT, ".github", "scripts", "build_queue.py"), os.path.join(self.main, ".github", "scripts"))
+        for script in ("landing.py", "build_queue.py", "check_sizes.py"):
+            shutil.copy(os.path.join(ROOT, ".github", "scripts", script), os.path.join(self.main, ".github", "scripts"))
         self.write(os.path.join(self.main, "gradlew"), WRAPPER)
         self.write(os.path.join(self.main, ".githooks", "verify"),
                    "#!/bin/sh\n. .githooks/lib.sh\ngradle_queued \"$(git symbolic-ref --short HEAD)\"\n")

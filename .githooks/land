@@ -37,6 +37,8 @@ while :; do
     git rebase --quiet main
     head=$(git rev-parse HEAD)
     python3 .github/scripts/landing.py --check
+    # Each commit was judged before the rebase: a file two branches made longer may pass its limit only here.
+    python3 .github/scripts/check_sizes.py --base main
     # Asked before the checks rather than after them, which take minutes.
     git -C "$main" update-index -q --refresh || true
     git -C "$main" read-tree -m -u --dry-run HEAD "$head" || { echo "The main checkout cannot take this now, for the reason above; if it holds changes of its own, ask the user." >&2; exit 1; }
