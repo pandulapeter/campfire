@@ -27,7 +27,8 @@ did not do ever changes a sound on stage.
 library's own data, never in the song file; learning a message is wanted, and comes before the tempo; no link to a
 device's own song list; every platform goes forward together, none left behind while a screen or a later feature is
 built; the user with the Korg is not asked for anything before he gets the finished first version, so the work rests on
-manuals, the simulator, and the owner's two devices.
+manuals, the simulator, and the owner's two devices; setups and numbers always sync, whatever the device shares, so
+everybody on a shared folder sees every member's; Linux is in the first version; followed songs send nothing in it.
 
 ## What is built
 
@@ -110,14 +111,6 @@ by hand. Not known yet:
 **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
 otherwise by hand, a device that goes and comes back is noticed, and `MidiSenderTest` passes there. Whether Bluetooth
 outputs need pairing or a permission in the app is found out for each, and not built before it is known.
-
-### To ask the owner before 4a
-
-- **Setups and numbers always sync**, whatever the device shares, so everybody on a shared folder sees every member's
-  devices and numbers. Recommended: yes, as chord shapes do.
-- **Linux in the first version**: a native source of its own, provable only in a virtual machine. Recommended: yes,
-  last.
-- **Followed songs send nothing in the first version**. Recommended: yes, since their number needs a place of its own.
 
 ### 4. The devices
 
