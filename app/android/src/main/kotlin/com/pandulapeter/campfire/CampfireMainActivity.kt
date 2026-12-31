@@ -20,7 +20,6 @@ import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +32,7 @@ import com.pandulapeter.campfire.data.source.remote.implementation.auth.syncCons
 import com.pandulapeter.campfire.data.source.remote.implementation.SyncRedirectScheme
 import com.pandulapeter.campfire.importing.ImportServiceStarter
 import com.pandulapeter.campfire.presentation.ui.CampfireAndroidApp
+import com.pandulapeter.campfire.presentation.ui.setContentWithBoundedSavedState
 import com.pandulapeter.campfire.presentation.ui.platform.SetlistWidgetPinner
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.metronome.AndroidMetronomeNotifier
@@ -108,7 +108,7 @@ class CampfireMainActivity : ComponentActivity() {
         // starting after the app was left still gets its service (see ImportServiceStarter.onImportWorkChanged).
         lifecycleScope.launch { importWork.state.collect { importServiceStarter.onImportWorkChanged() } }
         lifecycleScope.launch { syncConsentRequests.collect { syncConsent.launch(IntentSenderRequest.Builder(it).build()) } }
-        setContent {
+        setContentWithBoundedSavedState {
             CampfireAndroidApp(
                 urlOpener = this::openUrl,
                 filesToImport = filesToImport,

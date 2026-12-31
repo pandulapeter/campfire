@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ This file is part of Campfire.
+ Copyright (c) Pandula Péter 2017-2026.
+ https://github.com/pandulapeter/campfire
+
+ This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ If a copy of the MPL was not distributed with this file, You can obtain one at
+ https://mozilla.org/MPL/2.0/.
+-->
+<!-- The device tests' own APK, with a MIDI device of its own for the app's code to list and send to. -->
+<!-- The device tests' own APK, with an activity of nothing but what a test puts in it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.pandulapeter.campfire.presentation.ui.SavingActivity"
+            android:exported="false" />
+    </application>
+</manifest>
