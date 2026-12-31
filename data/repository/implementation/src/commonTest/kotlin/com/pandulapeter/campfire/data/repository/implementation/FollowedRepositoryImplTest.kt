@@ -244,7 +244,11 @@ class FollowedRepositoryImplTest {
         repository.check()
         assertEquals(1, web.downloads)
 
-        repository.setOpen(emptySet())
+        local.promoteMillis = MINUTE
+        val closing = launch { repository.setOpen(emptySet()) }
+        advanceTimeBy(1)
+        // The screen that closed it goes as the new version is put in place.
+        closing.cancelAndJoin()
         assertEquals("two", repository.shownTitle())
     }
 
@@ -404,6 +408,7 @@ class FollowedRepositoryImplTest {
         val waiting = mutableMapOf<String, String>()
         var canReadNewer = false
         var takeMillis = 0L
+        var promoteMillis = 0L
 
         override suspend fun load(key: String) = kept[key]?.let(::bundleOf)
 
@@ -419,7 +424,7 @@ class FollowedRepositoryImplTest {
             }
         }
 
-        override suspend fun promote(key: String) = waiting.remove(key)?.let { kept[key] = it } != null
+        override suspend fun promote(key: String) = (waiting.remove(key)?.let { kept[key] = it } != null).also { delay(promoteMillis) }
 
         override suspend fun endOf(key: String) = (waiting[key] ?: kept[key])?.let { FollowedCopyEnd(size = 10, version = it) }
 

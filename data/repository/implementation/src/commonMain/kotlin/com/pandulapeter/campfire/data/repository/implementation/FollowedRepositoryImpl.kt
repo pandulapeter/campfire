@@ -260,10 +260,13 @@ internal class FollowedRepositoryImpl(
         openKeys.value = keys
         if (closed.isEmpty() || bundles.value == null) return
         changes.withLock {
-            closed.filterNot { it in openKeys.value }.forEach { key ->
-                quietly("put a followed link’s new version in place") {
-                    if (linkOf(key) != null && followedLocalSource.promote(key)) {
-                        followedLocalSource.load(key)?.let { putInPlace(key, it) }
+            // Whole once it begins, as [download] is: a version put in place and not shown is not waiting any more.
+            withContext(NonCancellable) {
+                closed.filterNot { it in openKeys.value }.forEach { key ->
+                    quietly("put a followed link’s new version in place") {
+                        if (linkOf(key) != null && followedLocalSource.promote(key)) {
+                            followedLocalSource.load(key)?.let { putInPlace(key, it) }
+                        }
                     }
                 }
             }
