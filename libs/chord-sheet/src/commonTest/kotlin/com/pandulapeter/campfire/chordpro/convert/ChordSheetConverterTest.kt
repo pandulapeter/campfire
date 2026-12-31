@@ -1987,6 +1987,39 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `headings pasted with no words under them stay words`() {
+        listOf("Chorus", "Chorus:", "Verse 2", "Verse 2\n", "Chorus\n\nVerse 2\n\nChorus", "Paper boat on the river\n\nChorus").forEach { pasted ->
+            assertEquals(null, ChordSheetConverter.convertFragment(pasted, readsHeadingsAlone = true), pasted)
+        }
+    }
+
+    @Test
+    fun `beside a heading in brackets one within a stanza is read as it is with no headings read alone`() {
+        listOf(
+            "[Verse 1]\nPaper boat on the river\nChorus\nSing it loud and clear",
+            "[Verse 1]\nPaper boat on the river\nChorus:\nSing it loud and clear\nSolo\nGoing down",
+        ).forEach { pasted ->
+            val converted = ChordSheetConverter.convertFragment(pasted)!!
+            assertTrue("{start_of_chorus: Chorus}\nSing it loud and clear" in converted, converted)
+            assertEquals(converted, ChordSheetConverter.convertFragment(pasted, readsHeadingsAlone = true))
+        }
+    }
+
+    @Test
+    fun `a heading in any language names its section in lyrics as over chords`() {
+        listOf(
+            "Chorus", "Refrén", "Refren", "Refrain", "Estribillo", "Ritornello", "פזמון", "Refrão", "Refrén 1", "Приспів", "Refrein", "Ρεφρέν", "ترجیع‌بند",
+        ).forEach { heading ->
+            val chorded = ChordSheetConverter.convertFragment("$heading\nG       D\nPaper boat on the river")
+            val bare = ChordSheetConverter.convertFragment("$heading\nPaper boat on the river", readsHeadingsAlone = true)
+            val plain = chorded?.replace("[G]", "")?.replace("[D]", "")
+            assertEquals(plain?.takeIf { heading.any(Char::isDigit) }, bare, heading)
+            assertEquals(plain, ChordSheetConverter.convertFragment("$heading:\nPaper boat on the river", readsHeadingsAlone = true), heading)
+            assertEquals(null, ChordSheetConverter.convertFragment("$heading\nPaper boat on the river"), heading)
+        }
+    }
+
+    @Test
     fun `letters in brackets naming the parts of a sheet with plain chord rows are no chords`() {
         val result = convert("Riverlight\n\n[A]\nDown by the river side\nWe sang until the morning came\n\n[B]\nG       Em7\nCarry me over the water\n\n[A]\nDown by the river again\nWe sang")
 

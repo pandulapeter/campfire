@@ -44,7 +44,7 @@ internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
 internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: String, notation: ChordNotation): PastedLyrics? {
     val inStandard = { read: String -> ChordProNotation.convertText(read, from = notation, to = ChordNotation.STANDARD) }
     val isWritten = ChordSheetConverter.isChordPro(pasted)
-    val converted = if (isWritten || ChordSheetLimits.isTooLong(pasted)) null else ChordSheetConverter.convertFragment(pasted)?.let(inStandard)
+    val converted = if (isWritten || ChordSheetLimits.isTooLong(pasted)) null else ChordSheetConverter.convertFragment(pasted, readsHeadingsAlone = true)?.let(inStandard)
     val lyrics = if (isWritten) inStandard(pasted) else pasted
     val readAs = when {
         isWritten -> PastedAs.CHORDPRO
@@ -52,7 +52,8 @@ internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: St
         else -> PastedAs.LYRICS
     }
     if (isWritten) songOverTemplate(template = text, pasted = lyrics)?.let { return PastedLyrics(it, readAs) }
-    if (isWritten && lyrics.lines().any { ChordProDirectives.isKnownDirective(it.trim()) } || converted != null && converted.hasSections()) {
+    val chordPro = converted ?: lyrics.takeIf { isWritten }
+    if (chordPro != null && (chordPro.lines().any { ChordProDirectives.isKnownDirective(it.trim()) } || converted?.hasSections() == true)) {
         // A converted sheet is laid out as the Text pane lays out a paste, so that its sections stand apart as the song's
         // own do; ChordPro is the player's own text, kept as written.
         val fragment = converted?.let(ChordProPrettifier::prettify) ?: lyrics

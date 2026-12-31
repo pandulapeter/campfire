@@ -54,8 +54,9 @@ internal fun pastedLinesOf(insertions: List<Pair<Int, CharSequence>>): PastedLin
 
 /**
  * What the field holding [text] becomes once [paste] has arrived in it, and where the caret goes, or null where it stays
- * as the paste left it. Lines with chords written over the lyrics are converted first (`ChordSheetConverter.convertFragment`:
- * headings become sections, no title is guessed), with the caret after them, unless the paste's first line lands in a
+ * as the paste left it. Lines with chords written over the lyrics, or whose parts are named, are converted first (`ChordSheetConverter.convertFragment`:
+ * headings become sections, no title is guessed; with no chords only where the paste stands on lines of its own outside any section, which
+ * would hold sections or be cut by one), with the caret after them, unless the paste's first line lands in a
  * tab, a grid, or another environment whose lines are its own notation (`ChordProLiteralLines`); then the whole song is
  * formatted as the menu's Prettify formats it, the caret kept next to its text, since a paste is where the spacing
  * between sections and around the header goes wrong. Neither happens in a document longer than [LONG_DOCUMENT_LENGTH]: the edit is recorded
@@ -64,9 +65,17 @@ internal fun pastedLinesOf(insertions: List<Pair<Int, CharSequence>>): PastedLin
 internal fun formattedAfterPaste(text: String, paste: PastedLines): Pair<String, Int>? {
     if (text.length > LONG_DOCUMENT_LENGTH) return null
     val firstLine = paste.start + paste.text.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
-    val converted = if (ChordProLiteralLines.isLiteralAt(text, firstLine)) null else ChordSheetConverter.convertFragment(paste.text)
+    val readsHeadingsAlone = standsAlone(text, paste) && !ChordProLiteralLines.isInSection(text, firstLine)
+    val converted = if (ChordProLiteralLines.isLiteralAt(text, firstLine)) null else ChordSheetConverter.convertFragment(paste.text, readsHeadingsAlone = readsHeadingsAlone)
     val withPaste = converted?.let { text.replaceRange(paste.start, paste.start + paste.text.length, it) } ?: text
     val caret = paste.start + (converted ?: paste.text).length
     val prettified = ChordProPrettifier.prettify(withPaste)
     return if (prettified == text) null else prettified to ChordProPrettifier.prettifiedOffset(withPaste, prettified, caret)
+}
+
+/** Whether nothing of [text] shares a line with [paste]. */
+private fun standsAlone(text: String, paste: PastedLines): Boolean {
+    val end = paste.start + paste.text.length
+    val isAtLineStart = paste.text.startsWith('\n') || text.substring(0, paste.start).substringAfterLast('\n').isBlank()
+    return isAtLineStart && (paste.text.endsWith('\n') || text.substring(end).substringBefore('\n').isBlank())
 }

@@ -202,18 +202,21 @@ public object ChordSheetConverter {
      * become markup. What only a whole song has is left out: no title or credit is guessed from the first lines, and a
      * line naming a capo, a key or a tempo stays a line of text rather than becoming the song's header in its middle.
      * Null where [text] is ChordPro already or has neither a chord row to set nor a bracketed heading (`[Verse]`, which
-     * ChordPro would read as a chord), which is when there is nothing to convert.
+     * ChordPro would read as a chord), which is when there is nothing to convert. Where [readsHeadingsAlone], a heading
+     * naming a sung part is reason enough too, one that may as well be sung left a lyric ([ChordSheetNamedLyrics]).
      */
-    public fun convertFragment(text: String, normalize: (String) -> String = { it }): String? {
+    public fun convertFragment(text: String, normalize: (String) -> String = { it }, readsHeadingsAlone: Boolean = false): String? {
         if (isChordPro(text)) return null
         val rows = ChordSheetChordsBehind.split(ChordSheetBracketedRows.unbracketed(ChordSheetStaves.read(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })), opensWithTitle = false)
         val spelling = ChordSheetLooseRows.spellingOf(rows)
         val lines = ChordSheetLabelledRows.expanded(ChordSheetLooseRows.tidied(rows, spelling = spelling), spelling)
         val candidates = chordCandidates(lines)
         val features = LineFeatures.of(lines)
-        val kinds = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }
+        val read = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }
+        val isChorded = LineKind.CHORD in read
+        val kinds = if (readsHeadingsAlone && !isChorded) ChordSheetNamedLyrics.kindsOf(lines, read) else read
         // A bracketed heading pasted as it is would read as a chord, so it is reason enough to convert lyrics with no chords.
-        if (LineKind.CHORD !in kinds && kinds.indices.none { kinds[it] == LineKind.SECTION && lines[it].text.trimStart().startsWith('[') }) return null
+        if (!isChorded && !ChordSheetNamedLyrics.isAnyBracketed(lines, kinds) && !(readsHeadingsAlone && ChordSheetNamedLyrics.isAnyPartNamed(lines, kinds))) return null
         // The line breaks the paste ends with are kept after the section it opened rather than inside it, so that what
         // follows the paste in the song is not pulled into the section, nor the section given an empty last line.
         val trailingBlanks = kinds.takeLastWhile { it == LineKind.BLANK }.size

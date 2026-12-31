@@ -233,6 +233,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 
 - `convertFragment` converts what is pasted into the editor: the body only, no title or credit guessed and metadata
   lines kept as text, since the song it goes into has its own header. Only a paste with a chord row or a bracketed
-  heading (`[Verse]`, which ChordPro would read as a chord) is converted.
+  heading (`[Verse]`, which ChordPro would read as a chord) is converted; in the editor's panes also lyrics
+  whose stanza opens with a heading naming a sung part with words under it (`readsHeadingsAlone`), never another app's song body, whose words
+  are its own. A bare one right over its words is as likely sung, and stays a lyric unless another heading of the paste
+  is sure (`ChordSheetNamedLyrics`): then every one opening a stanza is a heading and ends the part before it.
 - `setChordRows` sets the rows a format marks itself as they are marked, guessing nothing (OpenSong); `guessesTitle`
   off is for a caller that has the title from another app's field.

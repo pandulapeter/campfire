@@ -23,10 +23,14 @@ public object ChordProLiteralLines {
      * grid's `| C . . . | G . . . |` is a row of cells, not a chord row over a lyric, and nothing there may be rewritten
      * as a chord sheet would be. An [offset] past the end is on the last line.
      */
-    public fun isLiteralAt(text: String, offset: Int): Boolean {
+    public fun isLiteralAt(text: String, offset: Int): Boolean = lineAt(text, offset)?.isLiteral == true
+
+    /** Whether the line of [text] holding [offset] stands inside a section or any other environment a line opened (`{start_of_verse}`). */
+    public fun isInSection(text: String, offset: Int): Boolean = lineAt(text, offset)?.environment != null
+
+    private fun lineAt(text: String, offset: Int): ChordProLineScanner.ScannedLine? {
         val prefix = text.substring(0, offset.coerceIn(0, text.length))
-        val lineIndex = ChordProLines.splitLines("$prefix.").lastIndex
-        return ChordProLineScanner.scan(text).elementAtOrNull(lineIndex)?.isLiteral == true
+        return ChordProLineScanner.scan(text).elementAtOrNull(ChordProLines.splitLines("$prefix.").lastIndex)
     }
 }
 

@@ -111,6 +111,16 @@ class PastedLinesTest {
     }
 
     @Test
+    fun `headings pasted with no chords become sections only on lines of their own outside a section`() {
+        val paste = "Chorus:\nSing it loud\nOn the water"
+        fun pastedAt(before: String, after: String) = (before + paste + after).let { text -> formattedAfterPaste(text, PastedLines(start = before.length, text = paste))?.first ?: text }
+        assertEquals("{title: Song}\n\n{start_of_chorus: Chorus}\nSing it loud\nOn the water\n{end_of_chorus}\n", pastedAt("{title: Song}\n\n", "\n"))
+        assertEquals("{title: Song}\n\n{start_of_verse}\n$paste\n{end_of_verse}\n", pastedAt("{title: Song}\n\n{start_of_verse}\n", "\n{end_of_verse}\n"))
+        assertEquals("{title: Song}\n\nOne $paste\n", pastedAt("{title: Song}\n\nOne ", "\n"))
+        assertEquals("{title: Song}\n\n$paste two\n", pastedAt("{title: Song}\n\n", " two\n"))
+    }
+
+    @Test
     fun `a song that is already in shape is left as the paste made it`() {
         val text = "{title: Song}\n\n[G]One\n[C]Two\n"
         assertNull(formattedAfterPaste(text, PastedLines(start = 15, text = "[G]One\n[C]Two\n")))
