@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
  * The window's state, opening it where [places] remembers it ([windowOpeningOf]) and writing there where it comes to rest;
  * with no [places], it opens as on a first launch and nothing is kept.
  *
- * @param isScreenFilled Whether the window fills the screen by a way [WindowState] knows nothing of ([X11WindowFullscreen]),
+ * @param isScreenFilled Whether the window fills the screen by a way [WindowState] knows nothing of ([WindowFullscreen]),
  *   from a snapshot state.
  */
 @Composable

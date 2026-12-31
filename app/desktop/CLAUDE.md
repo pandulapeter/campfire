@@ -63,9 +63,11 @@ only.
   `init`: the JDK doesn't relayout a shown window. Window buttons follow the app's theme, or they are near invisible.
 - **The JetBrains Runtime is required** and must be installed locally (foojay has no JBR 21): without it a JDK 21
   builds with a warning, but every release task fails.
-- A song's fullscreen mode fills the screen with this same window (`WindowFullscreen`, on Windows not yet), which holds the
-  view model and the input's listeners. On Linux the window manager is asked (`X11WindowFullscreen`), never AWT's exclusive full screen, which
-  throws as it is left on a screen unplugged. `WindowState` knows nothing of it: whatever reads the window's place asks too.
+- A song's fullscreen mode fills the screen with this same window (`WindowFullscreen`), which holds the view model and the
+  input's listeners, never by AWT's exclusive full screen, which throws as it is left on a screen unplugged. On Linux the
+  window manager is asked (`X11WindowFullscreen`). On Windows the helper takes the window's frame off
+  (`WindowsWindowFullscreen`), since bounds alone, however large, leave the taskbar in front; never always on top, which
+  covers other programs. `WindowState` knows nothing of either: whatever reads the window's place or placement asks too.
 - Compose maps only minimizing to the lifecycle (ON_STOP / ON_START), so a machine slept with the window open tells the
   app nothing: `WakeReturn` asks for the return run (which restarts the dead change feed) when the window regains the
   focus after a sleep (the wall clock ahead of the monotonic one) or after five minutes unfocused.
@@ -140,7 +142,8 @@ only.
     stripped: otherwise the loader unpacks it into the temporary folder on every launch (left behind on Windows,
     outside the signed bundle on the Mac App Store).
   - The web view helper, compiled for the host. Without the toolchain it is left out with a warning and that build
-    cannot read pages; with `CI` set (every workflow) that fails the build instead.
+    cannot read pages, nor on Windows fill the screen with a song (`WindowsHelper`, its functions in the same library);
+    with `CI` set (every workflow) that fails the build instead.
   - The MIDI helper, likewise, compiled by `:libs:midi:implementation`, whose tests need it too. None on Linux.
 
 ### ProGuard (`proguard-rules.pro`)

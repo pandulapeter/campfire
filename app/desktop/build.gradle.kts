@@ -7,6 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
+import com.pandulapeter.campfire.buildLogic.caching.PathSystemProperty
 import com.pandulapeter.campfire.buildLogic.tasks.AddLaunchAfterInstallToMsi
 import com.pandulapeter.campfire.buildLogic.tasks.CompileWebViewHelper
 import com.pandulapeter.campfire.buildLogic.tasks.PackageAppImage
@@ -68,6 +69,11 @@ tasks.register<Test>("audienceWindowTest") {
     useJUnitPlatform()
     filter.includeTestsMatching("*AudienceWindowTest")
     filter.includeTestsMatching("*SongFullscreenWindowTest")
+    // Windows' full screen is the helper's, which a host without the C++ tools builds none of.
+    if (isWindowsHost) {
+        dependsOn(compileWebViewHelper)
+        jvmArgumentProviders.add(PathSystemProperty("compose.application.resources.dir", compileWebViewHelper.get().outputDirectory.get().asFile))
+    }
     // As the app has them, whose full screen is asked for and reported through them.
     if (isMacHost) jvmArgs("--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED")
     if (isLinuxHost) jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED", "--add-exports=java.desktop/sun.awt=ALL-UNNAMED")

@@ -21,11 +21,14 @@ import com.pandulapeter.campfire.presentation.ui.theme.isDarkTheme
  * the system's, since with the content laid out under them the app's background is theirs: dark mode buttons on a
  * light theme are all but invisible, and the other way around. The macOS property exists only in the JetBrains
  * Runtime, which the build packages for this; any other JDK ignores it and keeps the system's appearance.
+ *
+ * On Windows the buttons are gone in full screen ([isFullscreen]): undrawn, they would still take the clicks where they were.
  */
 @Composable
 internal fun TitleBarAppearance(
     window: ComposeWindow,
     titleBar: ExtendedTitleBar,
+    isFullscreen: Boolean,
     viewModel: CampfireViewModel,
 ) {
     val isDarkTheme = viewModel.userPreferences.collectAsState().value?.uiMode.isDarkTheme()
@@ -37,8 +40,13 @@ internal fun TitleBarAppearance(
         if (isWindows && titleBar.customTitleBar.properties[WINDOWS_DARK_CONTROLS] != isDarkTheme) {
             titleBar.customTitleBar.putProperty(WINDOWS_DARK_CONTROLS, isDarkTheme)
         }
+        if (isWindows && titleBar.customTitleBar.properties[WINDOWS_VISIBLE_CONTROLS] != !isFullscreen) {
+            titleBar.customTitleBar.putProperty(WINDOWS_VISIBLE_CONTROLS, !isFullscreen)
+        }
     }
 }
 
 /** Whether the caption buttons are drawn for a dark background (light icons) or a light one. */
 private const val WINDOWS_DARK_CONTROLS = "controls.dark"
+
+private const val WINDOWS_VISIBLE_CONTROLS = "controls.visible"

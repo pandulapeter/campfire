@@ -46,7 +46,7 @@ internal fun SongFullscreenEffect(
     }
     val isWanted = fullscreen.isOnTop
     LaunchedEffect(follower, isWanted) {
-        if (!isWanted || isLinux || canFillMacScreen(isAudienceShown = audienceController.target.value != null)) follower.follow(isWanted)
+        if (!isWanted || !isMacOs || canFillMacScreen(isAudienceShown = audienceController.target.value != null)) follower.follow(isWanted)
         // A request may be dropped without a word: by macOS while another window of the app is in its own animation, and by
         // a window manager without full screens.
         delay(REQUEST_WAIT)

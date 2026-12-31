@@ -45,12 +45,13 @@ internal class ExtendedTitleBar(
  * is not drawn, since the app bar is where the screens say where the user is. Called before the window is shown,
  * since the JDK does not lay the content out again when this changes on a window already on screen.
  *
+ * @param isScreenFilled Whether the window fills the screen by a way its placement knows nothing of ([WindowFullscreen]).
  * @return The strip the content is laid out under, or null where the window keeps the system's title bar: on Linux,
  *   where the window manager draws it, and on a runtime other than the JetBrains Runtime.
  */
-internal fun ComposeWindow.extendContentIntoTitleBar(): ExtendedTitleBar? = when {
-    isMacOs -> extendContentIntoCustomTitleBar(height = MAC_TITLE_BAR_HEIGHT)
-    isWindows -> extendContentIntoCustomTitleBar(height = WINDOWS_TITLE_BAR_HEIGHT)
+internal fun ComposeWindow.extendContentIntoTitleBar(isScreenFilled: () -> Boolean): ExtendedTitleBar? = when {
+    isMacOs -> extendContentIntoCustomTitleBar(height = MAC_TITLE_BAR_HEIGHT, isScreenFilled = isScreenFilled)
+    isWindows -> extendContentIntoCustomTitleBar(height = WINDOWS_TITLE_BAR_HEIGHT, isScreenFilled = isScreenFilled)
     else -> null
 }
 
@@ -66,7 +67,7 @@ internal fun ComposeWindow.extendContentIntoTitleBar(): ExtendedTitleBar? = when
  * take the mouse away from - except in full screen, where there is no strip and the app bar reaches the top edge. The
  * listener lives as long as the process does, like the one window it serves.
  */
-private fun ComposeWindow.extendContentIntoCustomTitleBar(height: Dp): ExtendedTitleBar? {
+private fun ComposeWindow.extendContentIntoCustomTitleBar(height: Dp, isScreenFilled: () -> Boolean): ExtendedTitleBar? {
     val decorations = JBR.getWindowDecorations() ?: return null
     val titleBar = decorations.createCustomTitleBar().apply { this.height = height.value }
     decorations.setCustomTitleBar(this, titleBar)
@@ -74,7 +75,7 @@ private fun ComposeWindow.extendContentIntoCustomTitleBar(height: Dp): ExtendedT
         { event ->
             if (
                 event is MouseEvent && event.id != MouseEvent.MOUSE_EXITED && event.id != MouseEvent.MOUSE_WHEEL &&
-                placement != WindowPlacement.Fullscreen
+                placement != WindowPlacement.Fullscreen && !isScreenFilled()
             ) {
                 val component = event.component
                 if (component != null && SwingUtilities.getWindowAncestor(component) === this) {
@@ -98,19 +99,21 @@ private fun ComposeWindow.extendContentIntoCustomTitleBar(height: Dp): ExtendedT
  * hidden Dock is already the size of the full screen one - the window changes into full screen without a single
  * resize, and `WindowState.placement` stays `Maximized`, keeping the strip at the top of a window that has no title
  * bar. So on macOS the system's own full screen notifications decide, once the first of them has arrived; until then,
- * and elsewhere, the window state does.
+ * and elsewhere, the window state does, or [isScreenFilled] where the window fills the screen by a way that state knows
+ * nothing of ([WindowFullscreen]).
  */
 @Composable
 internal fun rememberIsFullscreen(
     window: ComposeWindow,
     windowState: WindowState,
+    isScreenFilled: Boolean = false,
 ): Boolean {
     var isMacFullScreen by remember(window) { mutableStateOf<Boolean?>(null) }
     DisposableEffect(window) {
         val stopListening = window.listenForMacFullScreen(onChanged = { isFullScreen -> isMacFullScreen = isFullScreen })
         onDispose { stopListening?.invoke() }
     }
-    return isMacFullScreen ?: (windowState.placement == WindowPlacement.Fullscreen)
+    return isMacFullScreen ?: (isScreenFilled || windowState.placement == WindowPlacement.Fullscreen)
 }
 
 internal val isMacOs = System.getProperty("os.name").orEmpty().lowercase().contains("mac")

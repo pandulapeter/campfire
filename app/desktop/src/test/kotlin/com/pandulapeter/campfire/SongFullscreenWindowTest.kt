@@ -18,11 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
@@ -45,8 +46,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
+import org.junit.jupiter.api.Assumptions.assumeTrue
 
 /** The app's window following a song's fullscreen mode, a real one, which takes a display: run by `audienceWindowTest` alone. */
+@OptIn(ExperimentalComposeUiApi::class)
 class SongFullscreenWindowTest {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -64,9 +67,14 @@ class SongFullscreenWindowTest {
                 LaunchedEffect(Unit) { exitApplication() }
             } else {
                 val windowState = rememberWindowState()
-                Window(onCloseRequest = {}, title = "App", state = windowState) {
+                SwingWindow(
+                    onCloseRequest = {},
+                    title = "App",
+                    state = windowState,
+                    init = { it.extendContentIntoTitleBar(isScreenFilled = { isScreenFilled }) },
+                ) {
                     // As the app's title bar asks, beside which the mode has to hear the window too.
-                    rememberIsFullscreen(window = window, windowState = windowState)
+                    rememberIsFullscreen(window = window, windowState = windowState, isScreenFilled = isScreenFilled)
                     val audienceController = remember { AudienceController(scope, flowOf(true), MessageSink(scope)) }
                     SongFullscreenEffect(window, mode, audienceController) { isScreenFilled = it }
                     LaunchedEffect(window) { this@SongFullscreenWindowTest.window = window }
@@ -135,6 +143,23 @@ class SongFullscreenWindowTest {
     }
 
     @Test
+    fun `a window minimized meanwhile fills the screen again and is back where it was after the mode`() = withFullscreen {
+        // Neither macOS nor a window manager without a taskbar minimizes a full screen window.
+        assumeTrue(isWindows)
+        val before = settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window fills the screen") { isScreenFilled && isFillingScreen() }
+        onEventThread { window!!.extendedState = Frame.ICONIFIED }
+        waitUntil("the window is minimized") { window!!.extendedState and Frame.ICONIFIED != 0 }
+        Thread.sleep(SETTLE_WAIT)
+        assertEquals(true to true, onEventThread { mode.isOnTop to isScreenFilled })
+        onEventThread { window!!.extendedState = Frame.NORMAL }
+        waitUntil("the window fills the screen again") { isScreenFilled && isFillingScreen() }
+        onEventThread { mode.toggle() }
+        waitUntil("the window is back") { !isScreenFilled && window!!.bounds == before }
+    }
+
+    @Test
     fun `leaving the full screen by the system leaves the mode`() = withFullscreen { fullscreen ->
         settledBounds()
         onEventThread { mode.toggle() }
@@ -166,12 +191,10 @@ class SongFullscreenWindowTest {
         waitUntil("the window fills the screen again") { isScreenFilled && mode.isOnTop }
     }
 
-    /** Runs [test] where the window has a full screen of the system's, which is everywhere but on Windows ([fullscreen]). */
     private fun withFullscreen(test: (WindowFullscreen) -> Unit) {
         waitUntil("the window is open") { window?.isShowing == true }
         val fullscreen = onEventThread { window!!.fullscreen() }
-        if (isWindows) return
-        test(checkNotNull(fullscreen) { "The JDK no longer offers the window's full screen, or no window manager runs." })
+        test(checkNotNull(fullscreen) { "The JDK no longer offers the window's full screen, no window manager runs, or the Windows helper was not built." })
     }
 
     /** Where the window has come to rest, the window manager having put its frame around it. */
@@ -185,8 +208,11 @@ class SongFullscreenWindowTest {
         }
     }
 
-    /** Of its width: a laptop's screen is not filled beside its camera. */
-    private fun isFillingScreen() = window!!.let { it.contentPane.width == it.graphicsConfiguration.bounds.width && it.height > it.graphicsConfiguration.bounds.height * 9 / 10 }
+    /** Of its width alone on a Mac, whose laptops' screens are not filled beside the camera. */
+    private fun isFillingScreen() = window!!.let {
+        val screen = it.graphicsConfiguration.bounds
+        it.contentPane.width == screen.width && if (isMacOs) it.height > screen.height * 9 / 10 else it.contentPane.height == screen.height
+    }
 
     private fun contentWidth() = window!!.let { (it.contentPane.width * it.graphicsConfiguration.defaultTransform.scaleX).roundToInt() }
 

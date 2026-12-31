@@ -9,13 +9,11 @@
  */
 package com.pandulapeter.campfire
 
-import java.io.File
-
 /**
  * The arguments this process was started with as Windows holds them. Java's launcher reads its command line through the
  * system's code page, so a character outside it (`ő` on a Western one, Cyrillic, an emoji) reaches `main` as a `?` or a
  * look-alike letter, and a file named with one is not found, or another file is. Windows keeps the command line in
- * UTF-16, which the web view helper, the one native library of the app's own, reads for this (`CampfireWebView.cpp`).
+ * UTF-16, which [WindowsHelper] reads for this.
  */
 internal object WindowsCommandLine {
 
@@ -26,24 +24,9 @@ internal object WindowsCommandLine {
      */
     fun recovered(args: List<String>): List<String> {
         if (!isWindows || args.isEmpty()) return args
-        val library = System.getProperty("compose.application.resources.dir")
-            ?.let { File(it, System.mapLibraryName(HELPER_LIBRARY_NAME)) }
-            ?.takeIf { it.isFile }
-            ?: return args
-        return try {
-            System.load(library.absolutePath)
-            argumentsRecovered(args, arguments()?.toList().orEmpty())
-        } catch (_: LinkageError) {
-            args
-        }
+        if (!WindowsHelper.isLoaded) return args
+        return argumentsRecovered(args, WindowsHelper.commandLine()?.toList().orEmpty())
     }
-
-    /** The whole command line split as Windows splits one, the program and the runtime's own options first; null where it cannot be read. */
-    @JvmStatic
-    external fun arguments(): Array<String>?
-
-    /** The name `NativeWebView` loads the helper by, from the same folder. */
-    private const val HELPER_LIBRARY_NAME = "campfirewebview"
 }
 
 /**

@@ -47,6 +47,32 @@ HMODULE module;
 HWND dispatcher;
 std::once_flag engineStarted;
 
+/** What a window that fills the screen gets back as it stops, kept as its property of this name. */
+struct FramedWindow {
+    LONG_PTR frame;
+    WINDOWPLACEMENT placement;
+};
+
+constexpr wchar_t FRAMED_WINDOW[] = L"CampfireFramedWindow";
+constexpr LONG_PTR FRAME = WS_CAPTION | WS_THICKFRAME;
+
+HWND windowOf(jlong handle) {
+    return reinterpret_cast<HWND>(static_cast<intptr_t>(handle));
+}
+
+/** Lays [window] over all of the screen it is on, asking for nothing where it is there and [flags] has nothing to add. */
+void coverScreen(HWND window, UINT flags) {
+    MONITORINFO screen = {sizeof(screen)};
+    RECT bounds;
+    if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &screen) || !GetWindowRect(window, &bounds)) return;
+    // A minimized window lies off every screen, and comes back to where it was.
+    bool stays = IsIconic(window) || EqualRect(&bounds, &screen.rcMonitor);
+    if (stays && flags == 0) return;
+    if (stays) flags |= SWP_NOMOVE | SWP_NOSIZE;
+    const RECT &to = screen.rcMonitor;
+    SetWindowPos(window, nullptr, to.left, to.top, to.right - to.left, to.bottom - to.top, SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | flags);
+}
+
 JNIEnv *currentEnv() {
     JNIEnv *env = nullptr;
     if (javaVm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_8) == JNI_EDETACHED) {
@@ -416,9 +442,9 @@ JNIEXPORT void BINDING(close)(JNIEnv *, jclass, jlong view) {
     runOnEngine([page] { closePage(page); });
 }
 
-// The command line as Windows holds it, in UTF-16, for the desktop's WindowsCommandLine: Java's launcher reads it through
+// The command line as Windows holds it, in UTF-16, for the desktop's WindowsHelper: Java's launcher reads it through
 // the system's code page, which has no place for most of what a file can be named with.
-JNIEXPORT jobjectArray JNICALL Java_com_pandulapeter_campfire_WindowsCommandLine_arguments(JNIEnv *env, jclass) {
+JNIEXPORT jobjectArray JNICALL Java_com_pandulapeter_campfire_WindowsHelper_commandLine(JNIEnv *env, jclass) {
     int count = 0;
     LPWSTR *arguments = CommandLineToArgvW(GetCommandLineW(), &count);
     if (arguments == nullptr) return nullptr;
@@ -435,6 +461,49 @@ JNIEXPORT jobjectArray JNICALL Java_com_pandulapeter_campfire_WindowsCommandLine
     }
     LocalFree(arguments);
     return result;
+}
+
+// The desktop's own window over all of its screen (WindowsWindowFullscreen.kt). Only a window with no caption and no sizing
+// border is one the taskbar goes behind. What it had before is kept on the window itself.
+
+JNIEXPORT jboolean JNICALL Java_com_pandulapeter_campfire_WindowsHelper_isScreenFilled(JNIEnv *, jclass, jlong window) {
+    return GetPropW(windowOf(window), FRAMED_WINDOW) != nullptr;
+}
+
+JNIEXPORT void JNICALL Java_com_pandulapeter_campfire_WindowsHelper_coverScreen(JNIEnv *, jclass, jlong window) {
+    if (GetPropW(windowOf(window), FRAMED_WINDOW) != nullptr) coverScreen(windowOf(window), 0);
+}
+
+JNIEXPORT void JNICALL Java_com_pandulapeter_campfire_WindowsHelper_fillScreen(JNIEnv *, jclass, jlong handle, jboolean isFilled) {
+    HWND window = windowOf(handle);
+    auto *framed = static_cast<FramedWindow *>(GetPropW(window, FRAMED_WINDOW));
+    if (!IsWindow(window) || (isFilled == JNI_TRUE) == (framed != nullptr)) return;
+    LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+    if (isFilled) {
+        framed = new FramedWindow{style & FRAME, {sizeof(WINDOWPLACEMENT)}};
+        if (!GetWindowPlacement(window, &framed->placement) || !SetPropW(window, FRAMED_WINDOW, framed)) {
+            delete framed;
+            return;
+        }
+        // Not maximized either, or Windows would lay it out over the work area again on its next chance.
+        SetWindowLongPtrW(window, GWL_STYLE, style & ~(FRAME | WS_MAXIMIZE));
+        coverScreen(window, SWP_FRAMECHANGED);
+    } else {
+        RemovePropW(window, FRAMED_WINDOW);
+        SetWindowLongPtrW(window, GWL_STYLE, style | framed->frame);
+        WINDOWPLACEMENT placement = framed->placement;
+        delete framed;
+        bool wasMaximized = placement.showCmd == SW_SHOWMAXIMIZED ||
+            (placement.showCmd == SW_SHOWMINIMIZED && (placement.flags & WPF_RESTORETOMAXIMIZED) != 0);
+        placement.flags = wasMaximized ? WPF_RESTORETOMAXIMIZED : 0;
+        // Leaving neither shows a window hidden or minimized meanwhile, nor takes the focus from another.
+        placement.showCmd = !IsWindowVisible(window) ? SW_HIDE
+            : IsIconic(window) ? SW_SHOWMINNOACTIVE
+            : wasMaximized ? SW_SHOWMAXIMIZED
+            : SW_SHOWNOACTIVATE;
+        SetWindowPlacement(window, &placement);
+        SetWindowPos(window, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    }
 }
 
 } // extern "C"

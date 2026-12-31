@@ -145,22 +145,20 @@ fun main(args: Array<String>) {
             onKeyEvent = { keyEvent -> viewModel.value?.handleKeyEvent(keyEvent, onExit = exit) == true },
             init = { window ->
                 appWindow = window
-                titleBar = window.extendContentIntoTitleBar()
+                titleBar = window.extendContentIntoTitleBar(isScreenFilled = { isScreenFilled })
             },
         ) {
             WindowInputEffects(window = window, viewModel = viewModel)
             StartupLogEffect(window = window)
             ActivationEffect(activations = activations, window = window, windowState = windowState)
-            TitleBarInsets(
-                titleBar = titleBar,
-                isFullscreen = rememberIsFullscreen(window = window, windowState = windowState),
-            ) {
+            val isFullscreen = rememberIsFullscreen(window = window, windowState = windowState, isScreenFilled = isScreenFilled)
+            TitleBarInsets(titleBar = titleBar, isFullscreen = isFullscreen) {
                 val currentViewModel = koinViewModel<CampfireViewModel>()
                 SideEffect { viewModel.value = currentViewModel }
                 TrainingRunEffect(viewModel = currentViewModel, exit = { leave(::exitApplication) { } })
                 SongFullscreenEffect(window, currentViewModel.navigator.songFullscreen, currentViewModel.audienceController) { isScreenFilled = it }
                 AudienceScreensEffect(controller = currentViewModel.audienceController, appWindow = window)
-                titleBar?.let { TitleBarAppearance(window = window, titleBar = it, viewModel = currentViewModel) }
+                titleBar?.let { TitleBarAppearance(window = window, titleBar = it, isFullscreen = isFullscreen, viewModel = currentViewModel) }
                 val app = @Composable {
                     CampfireDesktopApp(
                         viewModel = currentViewModel,

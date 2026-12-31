@@ -60,7 +60,7 @@ private class GivenConstraints(var constraints: Constraints? = null)
 
 /**
  * The [WindowPhase] of the [window]: macOS tells that its animation begins, and resizes the window once, right after, for all
- * of it. An X11 window manager tells only that it has filled the screen or given it back, which is a landing alone.
+ * of it. Elsewhere all there is to hear is that the screen has been filled or given back, which is a landing alone.
  */
 @Composable
 private fun rememberWindowPhase(window: ComposeWindow): State<WindowPhase> {

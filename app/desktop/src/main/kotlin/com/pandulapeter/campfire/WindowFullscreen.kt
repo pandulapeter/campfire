@@ -31,10 +31,11 @@ internal interface WindowFullscreen {
     fun listen(onChanged: (Boolean) -> Unit): () -> Unit
 }
 
-/** The window's full screen here, or null where it has none: Windows', whose AWT offers its exclusive one alone. */
+/** The window's full screen here, or null where the system or the build has none to give. */
 internal fun ComposeWindow.fullscreen(): WindowFullscreen? = when {
     isMacOs -> MacWindowFullscreen(this)
     isLinux -> X11WindowFullscreen.of(this)
+    isWindows -> WindowsWindowFullscreen.of(this)
     else -> null
 }
 

@@ -11,10 +11,6 @@
 
 What's planned for Campfire, grouped by area.
 
-## In progress
-- **A song's fullscreen mode filling the screen on Windows**, where it only hides Campfire's own bars so far. Plan:
-  [song-fullscreen.md](plans/song-fullscreen.md)
-
 ## Short-term
 
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever

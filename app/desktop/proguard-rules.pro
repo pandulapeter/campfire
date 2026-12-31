@@ -78,5 +78,5 @@
 -keep class com.pandulapeter.campfire.data.source.remote.implementation.page.NativeWebViewEvents { public <methods>; }
 # The MIDI helper binds its native functions to these names.
 -keep class com.pandulapeter.campfire.midi.implementation.NativeMidi { native <methods>; }
-# The web view helper also reads the command line for the desktop's entry point.
--keep class com.pandulapeter.campfire.WindowsCommandLine { native <methods>; }
+# The web view helper also does what the desktop's own window and entry point ask of Windows.
+-keep class com.pandulapeter.campfire.WindowsHelper { native <methods>; }
