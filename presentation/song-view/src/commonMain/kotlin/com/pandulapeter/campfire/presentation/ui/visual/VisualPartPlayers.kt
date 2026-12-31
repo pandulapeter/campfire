@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.players.PlayerChoiceItems
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.whileSheetIsOpen
 import com.pandulapeter.campfire.presentation.ui.players.isWrittenFor
 import com.pandulapeter.campfire.presentation.ui.players.playerChoices
 import org.jetbrains.compose.resources.painterResource
@@ -47,6 +48,7 @@ internal fun VisualPartPlayers(
     verticalArrangement = Arrangement.spacedBy(8.dp),
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
+    val whileOpen = whileSheetIsOpen()
     val title = stringResource(Res.string.song_editor_players)
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     Text(modifier = placement, text = title, style = MaterialTheme.typography.titleSmall)
@@ -62,6 +64,6 @@ internal fun VisualPartPlayers(
             )
         },
     ) { select ->
-        PlayerChoiceItems(written = written, isFocusable = true, select = select, onPicked = onPicked)
+        PlayerChoiceItems(written = written, isFocusable = true, select = select, onPicked = { selector -> whileOpen { onPicked(selector) } })
     }
 }

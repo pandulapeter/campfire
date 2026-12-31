@@ -50,6 +50,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.whileSheetIsOpen
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -73,6 +74,8 @@ internal fun VisualChangeSheet(
     onDismiss = onDismiss,
 ) { contentPadding ->
     CountAsOverlay()
+    val whileOpen = whileSheetIsOpen()
+    val onPicked = { value: String -> whileOpen { onValue(value) } }
     when (change.setting) {
         Change.Setting.TEMPO -> {
             val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(change.value) ?: MetronomePattern.DEFAULT_BPM)
@@ -80,12 +83,13 @@ internal fun VisualChangeSheet(
                 modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
                 bpm = bpm,
                 isDefault = true,
-                onStep = { delta -> onValue(MetronomePattern.coerceBpm(bpm + delta).toString()) },
+                onStep = { delta -> onPicked(MetronomePattern.coerceBpm(bpm + delta).toString()) },
+                // Also what was typed before the sheet began to close, which the field hands over as it goes.
                 onSet = { onValue(MetronomePattern.coerceBpm(it).toString()) },
                 onReset = null,
             )
         }
-        Change.Setting.TIME -> ChangeTimeSignature(contentPadding = contentPadding, timeSignature = timeSignatureOf(change.value) ?: TimeSignature.COMMON_TIME, onValue = onValue)
+        Change.Setting.TIME -> ChangeTimeSignature(contentPadding = contentPadding, timeSignature = timeSignatureOf(change.value) ?: TimeSignature.COMMON_TIME, onValue = onPicked)
         Change.Setting.KEY_CHANGE -> {
             val semitones = ChordProBlockChanges.semitonesOf(change.value) ?: 0
             SemitoneStepper(
@@ -94,7 +98,7 @@ internal fun VisualChangeSheet(
                 isDefault = semitones == 0,
                 canDecrease = semitones > -MAX_SEMITONES,
                 canIncrease = semitones < MAX_SEMITONES,
-                onStep = { delta -> onValue(ChordProBlockChanges.semitonesValueOf(semitones + delta)) },
+                onStep = { delta -> onPicked(ChordProBlockChanges.semitonesValueOf(semitones + delta)) },
             )
         }
         Change.Setting.KEY -> SemitoneStepper(
@@ -103,7 +107,7 @@ internal fun VisualChangeSheet(
             isDefault = true,
             canDecrease = true,
             canIncrease = true,
-            onStep = { delta -> onValue(ChordProBlockChanges.keyStepped(change.value, delta)) },
+            onStep = { delta -> onPicked(ChordProBlockChanges.keyStepped(change.value, delta)) },
         )
         Change.Setting.TEXT_COLOR, Change.Setting.CHORD_COLOR -> ChangeColors(
             modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -112,7 +116,7 @@ internal fun VisualChangeSheet(
                 else -> Res.string.visual_change_chord_color_ends
             },
             selected = change.value,
-            onSelected = onValue,
+            onSelected = onPicked,
         )
     }
 }

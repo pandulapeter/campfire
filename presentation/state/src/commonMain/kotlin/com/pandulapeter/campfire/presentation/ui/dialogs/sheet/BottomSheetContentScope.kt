@@ -29,6 +29,16 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.SingleConfirmation
 val LocalIsSheetClosing = compositionLocalOf<() -> Boolean> { { false } }
 
 /**
+ * Runs what a press in the content of the sheet around it writes at once, unless the sheet has started closing
+ * ([LocalIsSheetClosing]): one sliding out still hears a finger, a key, and a screen reader, and what it was open on may be gone.
+ */
+@Composable
+fun whileSheetIsOpen(): (write: () -> Unit) -> Unit {
+    val isClosing = LocalIsSheetClosing.current
+    return { write -> if (!isClosing()) write() }
+}
+
+/**
  * [value] as it was when the sheet around it started closing ([LocalIsSheetClosing]), for content the sheet's last action
  * changes the height of (a chord typed unfolds its qualities): Material starts the slide over at every change of the height
  * it anchors the sheet by, which would hold the sheet up, and every key pressed meanwhile with it.

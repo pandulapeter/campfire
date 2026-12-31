@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.whileSheetIsOpen
 
 /**
  * A note of the song (a comment among its lines) on the Visual pane: one field holding its [words], the caret at their
@@ -92,6 +93,7 @@ internal fun VisualNoteSheet(
         title = stringResource(Res.string.visual_note),
         text = { contentPadding ->
             val sheet = this
+            val whileOpen = whileSheetIsOpen()
             Column(modifier = Modifier.padding(contentPadding)) {
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
@@ -101,14 +103,16 @@ internal fun VisualNoteSheet(
                     singleLine = true,
                     textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { save(sheet::close) }),
+                    keyboardActions = KeyboardActions(onDone = { whileOpen { save(sheet::close) } }),
                 )
                 NoteStyleChips(
                     modifier = Modifier.padding(top = 16.dp),
                     selected = picked,
                     onSelected = {
-                        picked = it
-                        onStyled?.invoke(it)
+                        whileOpen {
+                            picked = it
+                            onStyled?.invoke(it)
+                        }
                     },
                 )
                 players?.invoke()

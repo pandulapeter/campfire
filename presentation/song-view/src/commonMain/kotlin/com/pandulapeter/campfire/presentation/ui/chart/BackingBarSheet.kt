@@ -51,7 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.whileSheetIsOpen
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
@@ -91,7 +91,7 @@ fun BackingBarSheet(
 ) { contentPadding ->
     CountAsOverlay()
     val sheet = this
-    val isClosing = LocalIsSheetClosing.current
+    val whileOpen = whileSheetIsOpen()
     val scrollState = rememberScrollState()
     var picked by remember { mutableStateOf(BarPart(cell = 0, part = 0)) }
     val selected = picked.within(cells)
@@ -110,8 +110,10 @@ fun BackingBarSheet(
             options = partCountsOf(cells.size).map { count -> count to count.toString() },
             selected = cells.size,
             onSelected = { count ->
-                println("Backing bar divided into $count parts")
-                onCellsChanged(cells.resized(count))
+                whileOpen {
+                    println("Backing bar divided into $count parts")
+                    onCellsChanged(cells.resized(count))
+                }
             },
         )
         BarParts(
@@ -125,9 +127,11 @@ fun BackingBarSheet(
             isChecked = parts.size > 1,
             isEnabled = parts.size > 1 || parts.isNotEmpty() || chordBefore(selected.cell) != null,
             onCheckedChange = { isHalved ->
-                println(if (isHalved) "Backing bar part halved" else "Backing bar part joined")
-                onCellsChanged(if (isHalved) cells.withCellHalved(selected.cell, chordBefore(selected.cell)) else cells.withCellJoined(selected.cell))
-                picked = selected.copy(part = if (isHalved) 1 else 0)
+                whileOpen {
+                    println(if (isHalved) "Backing bar part halved" else "Backing bar part joined")
+                    onCellsChanged(if (isHalved) cells.withCellHalved(selected.cell, chordBefore(selected.cell)) else cells.withCellJoined(selected.cell))
+                    picked = selected.copy(part = if (isHalved) 1 else 0)
+                }
             },
         )
         val chord = parts.getOrNull(selected.part)
@@ -143,16 +147,18 @@ fun BackingBarSheet(
             notation = notation,
             canHold = parts.size <= 1 || before != null,
             isHeld = chord == null || (parts.size > 1 && chord == before),
-            onPicked = { picked -> pickChord(picked, "") },
+            onPicked = { picked -> whileOpen { pickChord(picked, "") } },
             onChosen = { picked, isTyped ->
-                pickChord(picked, if (isTyped) ": typed" else ": suggested")
-                sheet.close()
+                whileOpen {
+                    pickChord(picked, if (isTyped) ": typed" else ": suggested")
+                    sheet.close()
+                }
             },
         )
         FilledTonalButton(
             modifier = Modifier.padding(start = 16.dp, top = 16.dp),
             onClick = {
-                if (!isClosing()) {
+                whileOpen {
                     onRepeat()
                     sheet.close()
                 }
