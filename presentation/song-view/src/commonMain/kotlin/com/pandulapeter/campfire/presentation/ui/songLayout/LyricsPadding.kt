@@ -83,11 +83,14 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
         val missingWidth = chordWidths[index] + gap - fragmentWidths[index]
         if (missingWidth > 0 && paddingWidth > 0) ceil(missingWidth / paddingWidth).toInt() else 0
     }
+    // The padding ends up to one character past the name and its gap, which is the room the name takes.
+    val isWide = BooleanArray(chords.size) { chordWidths[it] + gap + paddingWidth > widestJoined }
     val breaks = RowBreaks(
         line = this,
         chordWidths = chordWidths,
-        pieceWidths = FloatArray(chords.size) { fragmentWidths[it] + if (chordWidths[it] > widestJoined) 0f else paddingCounts[it] * paddingWidth },
+        pieceWidths = FloatArray(chords.size) { fragmentWidths[it] + if (isWide[it]) 0f else paddingCounts[it] * paddingWidth },
         isPadded = { paddingCounts[it] > 0 },
+        isWide = { isWide[it] },
         widthOfExtraPadding = { from, until -> if (extraPadding.isEmpty()) 0f else extraPadding.entries.sumOf { (at, count) -> if (at in from until until) count else 0 } * paddingWidth },
         widest = widestJoined,
         measureWidth = measureWidth,

@@ -26,8 +26,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  * Each only while what then stays together, from the last place a row may end to the next one, padding and all, is no wider
  * than [widest], which every column has room for: what is wider than its column is broken inside a word.
  *
- * A name wider than [widest] by itself (a long annotation) has a column's room or not whatever is broken under it, so only the
- * words under it are counted, not their padding, and no chord is kept beside it.
+ * A name whose room is wider than [widest] by itself (a long annotation) has a column's room or not whatever is broken under it,
+ * so only the words under it are counted, not their padding, and no chord is kept beside it: those of the pieces [isWide] names.
  *
  * [chordWidths] are those of the names, [pieceWidths] those of the lyrics under each chord with the padding that counts, [isPadded]
  * whether a piece has any, and [widthOfExtraPadding] that of what else is added between two offsets of the text.
@@ -37,6 +37,7 @@ internal class RowBreaks(
     private val chordWidths: List<Float>,
     private val pieceWidths: FloatArray,
     private val isPadded: (piece: Int) -> Boolean,
+    private val isWide: (piece: Int) -> Boolean,
     private val widthOfExtraPadding: (from: Int, until: Int) -> Float,
     private val widest: Float,
     private val measureWidth: (String) -> Float,
@@ -137,7 +138,7 @@ internal class RowBreaks(
     }
 
     private fun isBeforeWordlessChord(place: Place) = place.piece < lastPiece && place.offset == endOf(place.piece) &&
-        chordWidths[place.piece + 1] <= widest && (place.piece < 0 || chordWidths[place.piece] <= widest) &&
+        !isWide(place.piece + 1) && (place.piece < 0 || !isWide(place.piece)) &&
         text.substring(place.offset, endOf(place.piece + 1)).isBlank() && !text.substring(startOf(place.piece), place.offset).isBlank()
 
     // A no-break space between two numbers makes one of them, which is read left to right in a line of any direction.
