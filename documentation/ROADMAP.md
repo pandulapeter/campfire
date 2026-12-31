@@ -13,6 +13,8 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Notes for the songs of a setlist**: a short note on a song's place in a setlist ("Transpose", "Switch to sound XY"),
+  shown in the setlist and on arriving at the song from it. Promised to a user for January 2027.
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
   their make. A song has a number per device, and the device's setup turns it into messages. Started: all that sends,
   on every platform but Linux, and a simulator of devices are in `libs/midi`; no screen uses it yet. Linux next, then the
