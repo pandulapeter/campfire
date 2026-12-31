@@ -70,6 +70,24 @@ internal class StoredTextFieldsTest {
     }
 
     @Test
+    fun `a duration reached by the keyboard is typed on from its end wherever its caret was sent`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n{duration: 4:28}\n\nWords\n".encodeToByteArray()),
+    ) {
+        val song = viewModel.libraryState.allSongs.value.single { it.title == TITLE }
+        runBlocking { viewModel.songTextStore.loadSongContent(song.fileName).join() }
+        runOnIdle { viewModel.songMetadataEditing.showSongMetadataDialog(song, SongEditTarget.File(song.fileName)) }
+        waitForIdle()
+        val duration = onAllNodes(formField).fetchSemanticsNodes().lastIndex
+        onAllNodes(formField)[duration].performSemanticsAction(SemanticsActions.RequestFocus)
+        waitForIdle()
+        onAllNodes(formField)[duration].performTextInput("5")
+        waitForIdle()
+        assertEquals("4285", textOf(duration))
+        typeInto(duration, at = 1, words = "7")
+        assertEquals("42857", textOf(duration))
+    }
+
+    @Test
     fun `a year no field would take is left as it is by a tap and an arrow key and a keyboard taking it up`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n{year: $DATE}\n\nWords\n".encodeToByteArray()),
     ) {

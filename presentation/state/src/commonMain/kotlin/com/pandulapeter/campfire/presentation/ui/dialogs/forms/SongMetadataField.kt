@@ -66,7 +66,7 @@ internal fun SongMetadataField(
         value = value,
         selection = when {
             isOpenedOn && isPlaceholderTitle -> TextRange(0, value.length)
-            isOpenedOn -> TextRange(value.length)
+            isOpenedOn || field == Field.DURATION -> TextRange(value.length)
             else -> TextRange.Zero
         },
     )
@@ -86,7 +86,7 @@ internal fun SongMetadataField(
             held = when (field) {
                 // A date the file has there is its year once it is typed into.
                 Field.YEAR -> held.changedTo(typed, YEAR_LENGTH, keepsLonger = false, clean = ::typedDigits)
-                Field.DURATION -> held.changedTo(typed, clean = ::durationDigitsTyped)
+                Field.DURATION -> held.changedTo(typed, clean = ::durationDigitsTyped).withCaretAtEnd()
                 else -> held.changedTo(typed, longest, clean = ChordProDirectiveValues::typed)
             }
             if (held.text != before) onValueChange(held.text)
@@ -109,6 +109,9 @@ internal fun SongMetadataField(
         ),
     )
 }
+
+/** With the caret where [DurationDigitsTransformation] draws it wherever it is, unless the whole is selected to be typed over. */
+private fun TextFieldValue.withCaretAtEnd() = if (selection.length < text.length) copy(selection = TextRange(text.length)) else this
 
 /** The fields typed as digits alone: a year, and a duration through [DurationDigitsTransformation]. */
 private val Field.isNumeric get() = this == Field.YEAR || this == Field.DURATION
