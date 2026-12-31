@@ -277,18 +277,20 @@ public object ChordProSongBlocks {
         if (blocks.size <= 1) return text
         val removed = blocks.getOrNull(block) ?: return text
         val lines = ChordProLines.splitLines(text)
-        val blankBefore = removed.leadLine > 0 && lines[removed.leadLine - 1].isBlank()
+        val previous = blocks.getOrNull(block - 1)
+        // A blank line the last line of the part before goes on in (`words \`) is that part's own, and parts nothing from it.
+        val isPreviousAbove = previous?.lastLine == removed.leadLine - 1
+        val blankBefore = !isPreviousAbove && removed.leadLine > 0 && lines[removed.leadLine - 1].isBlank()
         val blankAfter = !blankBefore && lines.getOrNull(removed.lastLine + 1)?.isBlank() == true
         val from = if (blankBefore) removed.leadLine - 1 else removed.leadLine
         val to = if (blankAfter) removed.lastLine + 1 else removed.lastLine
         // A part running on that the removed one stood after would take in the lines following it as its own, and so would
         // the header, the lead of the part after it included.
-        val previous = blocks.getOrNull(block - 1)
         val next = blocks.getOrNull(block + 1)
         // A line going on in the blank line taken out (`# a note \`) would go on in the next part.
         val isContinued = blankBefore && lines.getOrNull(from - 1)?.endsWith(ChordProContinuations.MARKER) == true
         val isJoining = isContinued || (previous == null || runsOn(previous)) && next != null && (runsOn(next) || next.leadLine < next.firstLine) &&
-            lines.getOrNull(from - 1)?.isNotBlank() == true && lines.getOrNull(to + 1)?.isNotBlank() == true
+            (isPreviousAbove || lines.getOrNull(from - 1)?.isNotBlank() == true) && lines.getOrNull(to + 1)?.isNotBlank() == true
         val kept = lines.subList(0, from).toMutableList()
         closingLineBetween(lines, previous, next)?.let { kept.add(blocks[block - 1].lastLine + 1, it) }
         val after = ChordProLines.joinLines(kept + (if (isJoining) listOf("") else emptyList()) + lines.subList(to + 1, lines.size), text)

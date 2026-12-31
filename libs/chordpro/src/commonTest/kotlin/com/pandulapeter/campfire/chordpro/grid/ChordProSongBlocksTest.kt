@@ -422,4 +422,14 @@ class ChordProSongBlocksTest {
         // The chorus after it plays on in the tempo it played in.
         assertEquals(open + listOf("{end_of_bridge}", "", "{tempo: 80}", "{chorus}"), ChordProSongBlocks.withBlockRemoved(song, block = 1).trimEnd().lines())
     }
+
+    @Test
+    fun `a part removed after one whose last line goes on in a blank line leaves that line to it`() {
+        val verse = listOf("{start_of_verse}", "x", "{end_of_verse}", "")
+        val open = listOf("{start_of_chorus}", "[Am]Goes on \\", "")
+        assertEquals(open + listOf("{end_of_chorus}", "[Am]para"), ChordProSongBlocks.withBlockRemoved(text(*(open + verse + "[Am]para").toTypedArray()), block = 1).trimEnd().lines())
+        // Nor do two paragraphs become one, the blank line between them being the first one's.
+        val paragraph = listOf("One \\", "")
+        assertEquals(paragraph + listOf("", "Two"), ChordProSongBlocks.withBlockRemoved(text(*(paragraph + verse + "Two").toTypedArray()), block = 1).trimEnd().lines())
+    }
 }
