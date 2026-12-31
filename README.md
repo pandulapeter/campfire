@@ -7,7 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-<a href="https://youtu.be/xYM8IPJQj94"><img src="documentation/images/promo_video.jpg" alt="Watch the Campfire promo video on YouTube" width="100%" /></a>
+# Campfire
+*A songbook that plays along..*
 
 [Campfire](https://campfire-songbook.com/) is a songbook app for people who play music. It keeps your lyrics and chords in one place, lays them out to be read while your hands are busy with an instrument, and can play synthesized backing tracks that follow the chords. It runs on Android, iOS, macOS, Windows, Linux, and the web.
 
