@@ -135,6 +135,18 @@ internal class EditorVisualChordPickerTest {
     }
 
     @Test
+    fun `a song’s first chord is suggested and written by one press on it`() = runPickerTest(
+        song = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$SECOND_VERSE_WORDS\n{end_of_verse}\n",
+        window = TestWindow.PHONE,
+        drawn = SECOND_VERSE_WORDS,
+    ) {
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        tap(suggestedChord("G") and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription("[G]$SECOND_VERSE_WORDS"))
+    }
+
+    @Test
     fun `the page goes back to where it stood once the chord sheet has closed with nothing changed`() = assertPageGoesBack { pressBack() }
 
     @Test

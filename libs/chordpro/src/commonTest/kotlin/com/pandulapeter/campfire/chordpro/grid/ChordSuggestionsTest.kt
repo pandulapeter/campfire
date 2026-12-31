@@ -101,8 +101,10 @@ class ChordSuggestionsTest {
     }
 
     @Test
-    fun `a song with no chords and no key has no suggestions`() {
-        assertEquals(emptyList(), atPlace(text("Paper boat"), "Paper", position = 0))
+    fun `a song with no chords and no key is offered the chords most songs start with`() {
+        assertEquals(listOf("G", "C", "D", "Em", "Am", "F"), atPlace(text("Paper boat"), "Paper", position = 0))
+        assertEquals(listOf("G"), atPlace(text("[G]Paper boat"), "Paper", position = 6))
+        assertEquals(emptyList(), atPlace(text("[1]Paper boat"), "Paper", position = 6), "Chords by name in a song of numbers.")
     }
 
     @Test

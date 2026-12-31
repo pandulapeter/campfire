@@ -20,7 +20,8 @@ import com.pandulapeter.campfire.chordpro.scales.Scales
  * The chords a player most likely wants at a place of a song being edited, most likely first, at most [MAX_COUNT], each
  * in the standard notation and spelled as the song writes it: the chord at the same place of the nearest other section
  * of the same kind (a lyric place only), the chords that most often follow the one sounding before the place, the
- * section's chords and then the song's by how often they are written, and last the key's own chords. Chords are told
+ * section's chords and then the song's by how often they are written, and last the key's own chords. A song with no chord written
+ * and no key is offered the ones most songs start with ([STARTING_CHORDS]). Chords are told
  * apart by what they sound ([Chord]), so a key's `C#` is no second `Db`. The chord the place holds is never offered; the
  * one sounding before it is offered last, since a chord repeated mid-line is rare, unless the section's twin names it.
  * Annotations, a chord row's marks, names that read as no chord (`N.C.`), and hidden grids (a lyric section's own
@@ -79,6 +80,7 @@ public object ChordSuggestions {
         byCount(section).forEach(::offer)
         byCount(reading).forEach(::offer)
         keyChordsOf(key).forEach(::offer)
+        if (offered.isEmpty() && reading.isEmpty()) STARTING_CHORDS.forEach(::offer)
         return if (heldBack == null) offered.take(MAX_COUNT) else offered.take(MAX_COUNT - 1) + heldBack
     }
 
@@ -190,6 +192,8 @@ public object ChordSuggestions {
         private fun LyricPlace?.isAt(bracket: Int, position: Int) = this != null && if (this.bracket != null) bracket == this.bracket else position > this.position
     }
 
+    /** The chords of the keys of G and C, the easiest to play on most instruments, those most songs start on first. */
+    private val STARTING_CHORDS = listOf("G", "C", "D", "Em", "Am", "F")
     private val KEY_ROOT = Regex("^[A-G][#b]?")
     private val MAJOR_ORDER = listOf(0, 3, 4, 5, 1, 2)
     private val MINOR_ORDER = listOf(0, 3, 4, 5, 6, 2)
