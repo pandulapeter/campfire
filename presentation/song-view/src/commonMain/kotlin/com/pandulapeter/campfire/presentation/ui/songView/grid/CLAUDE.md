@@ -15,7 +15,7 @@ Pure, over measurements; the layout only measures and places. Pedal reading driv
 the step keys, fewest pages first.
 
 - **Fewest (widest) columns that fit the song in one row**, else the fewest that fit it in several, from intrinsic
-  heights. Column width 384–560dp scaled by `fontScale` (288dp narrow), and up to 840dp for a song whose widest lyric
+  heights. Column width 384–560dp scaled by `fontScale` (288dp narrow, 144dp where nothing wraps), and up to 840dp for a song whose widest lyric
   line needs it, so a smaller text brings a long line onto one row; never where nothing is cut (the Visual pane's
   column would move as its longest line is typed). Columns narrow to their widest line unwrapped, on every page alike,
   and a row is centered by those widths, never by where lines wrap, which jumps as the text grows and would move the
@@ -41,6 +41,8 @@ the step keys, fewest pages first.
 - **Narrow columns** only for strictly fewer pages, where at most a quarter of lyric lines wrap; beside a single readable
   column, half empty next to short lines, for as many pages too, where at most one in twelve does and no picture or tune shrinks, never for more
   turns inside a section, nor for wrapped lines and cuts at once, nor over pages of two sections side by side.
+- **Narrower still, as narrow as the song's widest line** (144dp at least, about a chip with its play button), never where
+  a line would wrap or the song has a picture or tune, and only for yet fewer pages or steps: otherwise it looks as it did.
 - **A page of several columns turns between two sections** where ending it a few lines short allows, never for another
   page: a turn in the middle of a verse is worse for a pedal reader than a cut between two columns.
 - **A picture never runs a page on** (`SongUnits.isKeptWhole`): fitted to one page, it starts the next rather than be

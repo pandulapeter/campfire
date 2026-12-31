@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -41,6 +42,22 @@ class GeneratedPageTest {
             assertEquals(isWhole, page.maxValue == 0, "Whole on the page alone: $isWhole, and beside the step buttons not the same: $page")
             assertEquals(!isWhole, page.hasButtonRoom, "Room is left for the buttons only where there are any: $page")
         }
+    }
+
+    @Test
+    fun `columns as narrow as the widest line wrap nothing and are taken only where they save a step`() {
+        var savingCount = 0
+        forEachSong { sections, random ->
+            val setup = generatedSetup(random, isContinuous = false)
+            val page = GeneratedPage(sections, setup)
+            // With the least width at the narrow one's no column is narrower than that.
+            val wider = GeneratedPage(sections, setup, leastColumnWidth = 288)
+            if (page.columns == wider.columns && page.rows.stepOffsets == wider.rows.stepOffsets) return@forEachSong
+            savingCount++
+            assertTrue(page.stopCount < wider.stopCount, "Set otherwise for ${page.stopCount} steps rather than ${wider.stopCount}: $page")
+            assertFalse(page.isWrapping, "A line wraps: $page")
+        }
+        assertTrue(savingCount > 0, "No song was set in narrower columns.")
     }
 
     @Test

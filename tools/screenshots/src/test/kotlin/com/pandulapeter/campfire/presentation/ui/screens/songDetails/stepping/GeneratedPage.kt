@@ -36,10 +36,11 @@ internal data class GeneratedSetup(
     val isFullscreen: Boolean,
 )
 
-internal fun generatedSections(random: Random): List<List<GeneratedLine>> = List(random.nextInt(1, 12)) {
-    val isTab = random.nextInt(10) == 0
+/** Every third song has nothing but lines shorter than a narrow column. */
+internal fun generatedSections(random: Random, widest: Int = if (random.nextInt(3) == 0) random.nextInt(60, 280) else 620): List<List<GeneratedLine>> = List(random.nextInt(1, 12)) {
+    val isTab = widest > 500 && random.nextInt(10) == 0
     List(if (random.nextInt(6) == 0) random.nextInt(12, 50) else random.nextInt(1, 9)) {
-        GeneratedLine(width = if (isTab) 500 else random.nextInt(40, 620), rows = if (isTab) 7 else random.nextInt(1, 3), isTab = isTab)
+        GeneratedLine(width = if (isTab) 500 else random.nextInt(40, widest), rows = if (isTab) 7 else random.nextInt(1, 3), isTab = isTab)
     }
 }
 
@@ -60,7 +61,7 @@ internal fun generatedSetup(random: Random, isContinuous: Boolean = random.nextI
  * A made-up song laid out by the app's own search and placement as its page has them, without text to measure: a line is as
  * wide as it says and wraps by its width. What the layout reports is what the song is stepped, flung, and reflowed by.
  */
-internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: GeneratedSetup) {
+internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: GeneratedSetup, leastColumnWidth: Int = 144) {
 
     val rows: SongRows
     val maxValue: Int
@@ -68,6 +69,13 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
 
     /** Whether the song leaves the step buttons their room. */
     val hasButtonRoom: Boolean
+
+    /** How many places the song is stepped through. */
+    val stopCount get() = if (maxValue == 0) 1 else rows.stepOffsets.size
+
+    /** The columns every line stands in, and whether any wraps there. */
+    val columns: List<Pair<Int, Int>>
+    val isWrapping: Boolean
 
     /** How long the screen is the way the song scrolls. */
     val viewport: Int
@@ -92,6 +100,7 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
             spec = SongGridSpec(
                 minColumnWidth = (384 * setup.fontScale).roundToInt(),
                 narrowColumnWidth = (288 * setup.fontScale).roundToInt(),
+                leastColumnWidth = (leastColumnWidth * setup.fontScale).roundToInt(),
                 maxColumnWidth = (560 * setup.fontScale).roundToInt(),
                 columnGap = GAP,
                 sectionGap = if (setup.isContinuous) GAP else GAP / 2,
@@ -111,10 +120,12 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
         val decided = search.decide(width)
         val (grid, isInset) = decided
         hasButtonRoom = isInset
+        columns = grid.rows.zip(grid.columns)
         val roomUnder = if (isInset) bottomInset else 0
         val layoutWidth = if (isInset) width - endInset else width
         val widths = search.sectionWidthsOf(decided, layoutWidth)
         val heights = IntArray(lines.size) { metrics.height(it, widths.unitWidths[it]) }
+        isWrapping = lines.indices.any { !lines[it].isTab && metrics.maxWidth(it) > widths.unitWidths[it] }
         val dividerHeight = if (grid.pageCount > 1) 1 else 0
         val placement = placeSections(
             grid = grid,

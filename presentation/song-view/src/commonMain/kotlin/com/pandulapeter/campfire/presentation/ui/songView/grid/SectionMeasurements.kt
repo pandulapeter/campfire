@@ -100,12 +100,15 @@ internal class SectionSizesPool<T> {
     }
 }
 
-/** Everything the [SectionGrid] depends on, apart from the heights of the sections. */
+/**
+ * Everything the [SectionGrid] depends on, apart from the sizes of the sections: how many columns no narrower than the
+ * narrow width there is room for ([narrowColumnCount]) among them, while how many as narrow as the widest line follows from those sizes.
+ */
 internal data class SectionGridKey(
     val settledWidth: Int,
     val availableHeight: Int,
     val maxRowHeight: Int,
-    val maxColumnCount: Int,
+    val narrowColumnCount: Int,
     val endInset: Int,
     val bottomInset: Int,
     val keepsInsets: Boolean,

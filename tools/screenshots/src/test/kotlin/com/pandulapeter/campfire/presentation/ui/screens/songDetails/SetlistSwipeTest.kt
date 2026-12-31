@@ -463,7 +463,8 @@ internal class SetlistSwipeTest {
             append(shortSong(name)).append("\n")
             repeat(VERSES) { verse ->
                 append("{start_of_verse}\n$name$verse has [G]words\n")
-                repeat(5) { append("And [C]more of them $it\n") }
+                // One line as long as a real song's, or the song would be set whole in more columns, as narrow as its lines.
+                repeat(5) { append("And [C]more of them $it${if (verse == VERSES - 1 && it == 4) ", as long as a line may be" else ""}\n") }
                 append("{end_of_verse}\n\n")
             }
             append("Closing $name\n")

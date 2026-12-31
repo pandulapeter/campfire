@@ -22,7 +22,7 @@ class SectionMeasurementsTest {
         settledWidth = 800,
         availableHeight = 600,
         maxRowHeight = 600,
-        maxColumnCount = 2,
+        narrowColumnCount = 2,
         endInset = 48,
         bottomInset = 0,
         keepsInsets = false,

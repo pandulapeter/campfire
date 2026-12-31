@@ -30,29 +30,6 @@ internal interface SectionMetrics {
 }
 
 /**
- * Every dimension and switch the search is decided by, in pixels. A song that is stepped through leaves the buttons
- * [endInset] of the width it is given, and has left them [bottomInset] under [availableHeight] and [maxRowHeight] already.
- */
-internal data class SongGridSpec(
-    val minColumnWidth: Int,
-    val narrowColumnWidth: Int,
-    val maxColumnWidth: Int,
-    val columnGap: Int,
-    val sectionGap: Int,
-    val rowGap: Int,
-    val availableHeight: Int,
-    val maxRowHeight: Int,
-    val endInset: Int,
-    val bottomInset: Int,
-    val keepsInsets: Boolean,
-    val cardPadding: Int,
-    val lyricsLineHeight: Int,
-    val canCutSections: Boolean,
-    val isSingleColumn: Boolean,
-    val turnsByColumn: Boolean,
-)
-
-/**
  * Searches the grid [SongSectionsLayout] lays the [units] of a song out in, from the [metrics] of every unit and the
  * dimensions of the [spec], without a measurement pass of its own.
  *
@@ -78,7 +55,9 @@ internal data class SongGridSpec(
  *
  * A song that is stepped through all the same may be set in columns narrower than [minColumnWidth], down to
  * [narrowColumnWidth], wherever its lines mostly fit them and that takes a page away, or nearly all of them do beside
- * a single readable column - read without stepping at all where the fewest of them hold it in one row (see [withNarrowColumns]). The text is always set at the reader's own
+ * a single readable column - read without stepping at all where the fewest of them hold it in one row (see [withNarrowColumns]). A
+ * song of shorter lines still may be set in columns as narrow as its widest line, down to [leastColumnWidth], which wrap
+ * nothing, and only where they take yet another page or step away. The text is always set at the reader's own
  * size: a song set smaller to save a page could only be fitted once a change held still, at two or three more layouts
  * a frame, and would then rearrange itself after the reader had stopped.
  *
@@ -121,6 +100,23 @@ internal class SongGridSearch(
         widthColumnCountFor(totalWidth)
     } else {
         maxOf(widthColumnCountFor(totalWidth), (totalWidth + columnGapPx) / (spec.narrowColumnWidth + columnGapPx))
+    }
+
+    // How many columns there is room for where they may be as narrow as the song's widest line. The first section that needs
+    // a narrow column ends the search for it, so a song of longer lines is not measured for this.
+    private fun unwrappedColumnCountFor(totalWidth: Int): Int {
+        val narrowColumnCount = narrowColumnCountFor(totalWidth)
+        if (isPagedBySections || !spec.canCutSections || sectionCount > MAX_CUT_SECTION_COUNT) return narrowColumnCount
+        return maxOf(narrowColumnCount, (totalWidth + columnGapPx) / (unwrappedColumnWidthPx + columnGapPx))
+    }
+    private val unwrappedColumnWidthPx by lazy(LazyThreadSafetyMode.NONE) {
+        var widest = spec.leastColumnWidth
+        for (unit in 0 until unitCount) {
+            if (units.isDrawn(units.unitSections[unit])) widest = spec.narrowColumnWidth
+            if (widest >= spec.narrowColumnWidth) break
+            widest = maxOf(widest, maxWidthOf(unit))
+        }
+        minOf(widest, spec.narrowColumnWidth)
     }
     private fun columnWidthFor(totalWidth: Int, columnCount: Int): Int {
         val share = ((totalWidth - columnGapPx * (columnCount - 1)) / columnCount).coerceAtLeast(0)
@@ -212,7 +208,7 @@ internal class SongGridSearch(
         settledWidth = settledWidth,
         availableHeight = availableHeightPx,
         maxRowHeight = maxRowHeightPx,
-        maxColumnCount = narrowColumnCountFor(settledWidth).coerceAtMost(maxOf(1, unitCount)),
+        narrowColumnCount = narrowColumnCountFor(settledWidth).coerceAtMost(maxOf(1, unitCount)),
         endInset = spec.endInset,
         bottomInset = spec.bottomInset,
         keepsInsets = spec.keepsInsets,
@@ -236,11 +232,7 @@ internal class SongGridSearch(
 
         fun wideHeightAt(section: Int) = wideWidthFor(section, totalWidth)?.let { sectionHeightAt(section, it) }
 
-        fun SectionGrid.unitColumnWidth(unit: Int) = if (wideRows[rows[unit]]) {
-            wideWidthFor(units.unitSections[unit], totalWidth) ?: columnWidthFor(totalWidth, 1)
-        } else {
-            columnWidthFor(totalWidth, columnCounts[rows[unit]])
-        }
+        fun SectionGrid.unitColumnWidth(unit: Int) = columnWidthOf(unit, totalWidth)
 
         fun gridFor(columnCount: Int) = when {
             // A single column is every section stacked in its order, however tall each of them is, so it is the one
@@ -348,6 +340,12 @@ internal class SongGridSearch(
             isKeptWithNext = units::isKeptWithNext,
         )
 
+        fun wholeIn(columnCounts: Iterable<Int>) = columnCounts.filter { it <= sectionCount }.firstNotNullOfOrNull { columnCount ->
+            val grid = gridFor(columnCount)
+            val height = if (grid.pageCount == 1) grid.height() else Int.MAX_VALUE
+            if (height <= availableHeightPx) SearchedGrid(grid, fits = true, height = height).laidOut(pageCount = 1) else null
+        }
+
         // A song set in readable columns but still stepped through may be set in narrower ones that its lines fit, where
         // that takes a page away or the readable one is a single column (see withNarrowColumns): read whole in one row of
         // them, the sections whole, wherever the fewest such columns hold it so, and otherwise cut like a magazine.
@@ -360,18 +358,20 @@ internal class SongGridSearch(
                 val columnWidth = columnWidthFor(totalWidth, columnCount)
                 if (readable.pageCount <= 1) breaksNextToNothingAt(columnWidth) else fitsNarrowColumns(units.lineCount) { wrappedLinesAt(it, columnWidth) }
             }
-            fittingCounts.filter { it <= sectionCount }.forEach { columnCount ->
-                val grid = gridFor(columnCount)
-                if (grid.pageCount == 1) {
-                    val height = grid.height()
-                    if (height <= availableHeightPx) return SearchedGrid(grid, fits = true, height = height).laidOut(pageCount = 1)
-                }
-            }
+            wholeIn(fittingCounts)?.let { return it }
             // A single readable column of short lines leaves half of the width empty, so narrow ones that fit them are taken
             // there even where they save no page, unless its pages are two sections side by side, which are columns already.
             val spareCounts = if (readableColumnCount == 1 && !readable.grid.isInColumns) fittingCounts.filter { breaksNextToNothingAt(columnWidthFor(totalWidth, it)) } else emptyList()
             val best = withNarrowColumns(readable, spareCounts.map { magazine(it).scored() }, isTieTaken = true)
             return withNarrowColumns(best, (fittingCounts - spareCounts.toSet()).reversed().map { magazine(it).scored() }).laidOut()
+        }
+
+        // Columns as narrow as the widest line, which wrap nothing, only where the wider ones leave a page to save.
+        fun withUnwrappedColumns(wider: SegmentLayout): SegmentLayout {
+            val counts = narrowColumnCountFor(totalWidth) + 1..unwrappedColumnCountFor(totalWidth).coerceAtMost(unitCount)
+            if (wider.pageCount <= 1 || counts.isEmpty()) return wider
+            wholeIn(counts)?.let { return it }
+            return counts.map { magazine(it).scored() }.minWith(compareBy({ it.pageCount }, { it.score })).takeIf { it.pageCount < wider.pageCount }?.laidOut() ?: wider
         }
 
         // A width with room for one column is stepped through a page at a time, the pages filled the way the rows of
@@ -393,7 +393,7 @@ internal class SongGridSearch(
                 isKeptWhole = { unit -> units.isKeptWhole(units.unitSections[unit]) },
                 isKeptWithNext = units::isKeptWithNext,
             )
-            return withNarrowColumns(paged.scored())
+            return withUnwrappedColumns(withNarrowColumns(paged.scored()))
         }
 
         val searched = if (availableHeightPx > 0) {
@@ -423,7 +423,7 @@ internal class SongGridSearch(
             val candidate = magazine(columnCount).scored()
             if (candidate.isBetterThan(best)) best = candidate
         }
-        return withNarrowColumns(best)
+        return withUnwrappedColumns(withNarrowColumns(best))
     }
 
     /**
@@ -435,7 +435,7 @@ internal class SongGridSearch(
     fun mightBeReadWhole(totalWidth: Int): Boolean {
         if (availableHeightPx <= 0) return false
         // Two sections may stand side by side in a single column too.
-        val room = availableHeightPx.toLong() * maxOf(2, narrowColumnCountFor(totalWidth))
+        val room = availableHeightPx.toLong() * maxOf(2, unwrappedColumnCountFor(totalWidth))
         val widestColumn = columnWidthFor(totalWidth, 1)
         var height = 0L
         for (unit in 0 until unitCount) {
@@ -447,14 +447,14 @@ internal class SongGridSearch(
         return true
     }
 
-    // The strip of the readable columns the width has room for, or of narrower ones where their lines mostly fit them
-    // and that saves a step (see fitsNarrowColumns). Null where the song cannot be one, and is paged instead.
+    // The strip of the readable columns the width has room for, or of narrower ones where their lines mostly fit them, as
+    // all do in the narrowest, and that saves a step (see fitsNarrowColumns). Null where the song cannot be one, and is paged instead.
     fun stripFor(totalWidth: Int): SectionGrid? {
         if (!spec.canCutSections || availableHeightPx <= 0 || isPagedBySections || sectionCount > MAX_CUT_SECTION_COUNT || unitCount == 0) return null
         val readableColumnCount = widthColumnCountFor(totalWidth)
         var best = stripOf(totalWidth, readableColumnCount) ?: return null
         fun SectionGrid.stepCount() = columnCounts[0] - stripColumns
-        for (columnCount in readableColumnCount + 1..narrowColumnCountFor(totalWidth)) {
+        for (columnCount in readableColumnCount + 1..unwrappedColumnCountFor(totalWidth)) {
             if (best.stepCount() <= 0) break
             if (!fitsNarrowColumns(units.lineCount) { wrappedLinesOf(it, stripColumnWidthOf(it, totalWidth, columnCount)) }) continue
             val candidate = stripOf(totalWidth, columnCount) ?: continue

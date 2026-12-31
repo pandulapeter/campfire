@@ -71,7 +71,7 @@ internal fun songUnitsOf(
 /** The flat list of line widths of every unit of [sections], in the order [songUnitsOf] numbers them. */
 internal fun unitLinesOf(sections: List<List<List<Int>>>) = sections.flatten()
 
-/** A search with the screen's proportions: readable columns 384 to 560 wide, narrow ones down to 288. */
+/** A search with the screen's proportions: readable columns 384 to 560 wide, narrow ones down to 288, and unwrapped ones to 144. */
 internal fun spec(
     availableHeight: Int = 2_000,
     maxRowHeight: Int = availableHeight,
