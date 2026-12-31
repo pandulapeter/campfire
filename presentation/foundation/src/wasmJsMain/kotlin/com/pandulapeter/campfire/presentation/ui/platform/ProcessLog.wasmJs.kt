@@ -25,7 +25,11 @@ import kotlin.js.ExperimentalWasmJsInterop
  */
 fun installProcessLog() {
     if (installedWriter != null) return
-    onUncaughtError(ProcessErrorWatch::onUncaughtError)
+    onUncaughtError {
+        // What is thrown for want of the graphics the browser took says nothing against the text in the editor, whether it
+        // comes before the page hears of the loss, while it waits to start again, or as it unloads.
+        if (!isGraphicsContextLost(findAppCanvas())) ProcessErrorWatch.onUncaughtError()
+    }
     val writer = ProcessLogWriter(
         store = LocalStorageProcessLogStore(),
         maxBytes = PROCESS_LOG_MAX_BYTES,

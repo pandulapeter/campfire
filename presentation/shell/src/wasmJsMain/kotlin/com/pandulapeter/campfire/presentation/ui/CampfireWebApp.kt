@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.metronome.api.stopFromSession
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.navigation.BrowserHistoryEffect
 import com.pandulapeter.campfire.presentation.ui.navigation.navigateToBrowserAddress
+import com.pandulapeter.campfire.presentation.ui.platform.findAppCanvas
 import com.pandulapeter.campfire.presentation.ui.platform.refreshMicrophoneStatus
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.LocalMetronomeNotifier

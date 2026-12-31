@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.presentation.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.viewModelScope
+import com.pandulapeter.campfire.presentation.ui.platform.findAppCanvas
 import kotlinx.coroutines.launch
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny

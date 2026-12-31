@@ -35,7 +35,41 @@ class ProcessErrorWatchTest {
         ProcessErrorWatch.forget()
         assertEquals(false, ProcessErrorWatch.hasSeenError)
     }
+
+    @Test
+    fun `an error thrown once the browser took the graphics is not noted and leaves an earlier note`() = runTest {
+        installProcessLog()
+        ProcessErrorWatch.forget()
+        ProcessErrorWatch.isOn = true
+        val canvas = addCanvas()
+        val seen = listOf(true, false, true).map { isLost ->
+            setGraphicsLost(canvas, isLost)
+            throwUncaught().await<JsAny?>()
+            ProcessErrorWatch.hasSeenError
+        }
+        removeCanvas(canvas)
+        ProcessErrorWatch.isOn = false
+        ProcessErrorWatch.forget()
+        assertEquals(listOf(false, true, true), seen)
+    }
 }
+
+/** A canvas where the app's is looked for, saying of its graphics what it is told to: the tests' browser may have none to lose. */
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun addCanvas(): JsAny = js(
+    """{
+        const canvas = document.createElement('canvas');
+        canvas.getContext = () => ({ isContextLost: () => canvas.isLost });
+        document.body.prepend(canvas);
+        return canvas;
+    }""",
+)
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun setGraphicsLost(canvas: JsAny, isLost: Boolean): Unit = js("{ canvas.isLost = isLost; }")
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun removeCanvas(canvas: JsAny): Unit = js("canvas.remove()")
 
 /** Throws from a timer and resolves once the event is over, the test runner's own `onerror` out of the way meanwhile. */
 @OptIn(ExperimentalWasmJsInterop::class)

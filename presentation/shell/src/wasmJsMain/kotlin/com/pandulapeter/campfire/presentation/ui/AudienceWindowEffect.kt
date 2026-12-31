@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrames
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceScreenListing
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
+import com.pandulapeter.campfire.presentation.ui.platform.findAppCanvas
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 import kotlin.time.Duration.Companion.milliseconds

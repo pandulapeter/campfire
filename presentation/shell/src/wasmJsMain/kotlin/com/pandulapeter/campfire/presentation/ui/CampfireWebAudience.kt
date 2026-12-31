@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.localization.ApplyLanguagePreference
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrames
+import com.pandulapeter.campfire.presentation.ui.platform.findAppCanvas
 import com.pandulapeter.campfire.presentation.ui.screens.audience.AudienceWindowContent
 import kotlin.js.ExperimentalWasmJsInterop
 

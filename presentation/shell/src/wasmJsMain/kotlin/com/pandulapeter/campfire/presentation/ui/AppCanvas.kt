@@ -14,20 +14,6 @@ package com.pandulapeter.campfire.presentation.ui
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 
-/** The canvas Compose draws the app on, which lies in the shadow root Compose attaches, or null before there is one. */
-internal fun findAppCanvas(): JsAny? = js(
-    """(function find(root) {
-        var canvas = root.querySelector('canvas');
-        if (canvas) return canvas;
-        var elements = root.querySelectorAll('*');
-        for (var i = 0; i < elements.length; i++) {
-            canvas = elements[i].shadowRoot && find(elements[i].shadowRoot);
-            if (canvas) return canvas;
-        }
-        return null;
-    })(document)"""
-)
-
 /**
  * Gives [canvas] the page's focus unless something on the page has it already. A page just loaded has none, and Compose hears
  * only the keys its canvas gets, so a song opened by its address or loaded again would leave a pedal unheard until
