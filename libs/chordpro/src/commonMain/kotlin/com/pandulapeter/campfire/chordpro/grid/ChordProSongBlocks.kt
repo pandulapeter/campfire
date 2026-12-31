@@ -81,20 +81,21 @@ public object ChordProSongBlocks {
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
             val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { span.isClosed })
+            val lastLine = if (span.isClosed) span.lastLine else lastLineOf(lines, span.start, span.lastLine)
             SongBlock(
                 section = null,
                 recall = null,
                 pieces = emptyList(),
                 leadLine = leadLineOf(lines, span.start, bodyStart),
                 firstLine = span.start,
-                lastLine = span.lastLine,
+                lastLine = lastLine,
                 type = ChordProParser.sectionType(span.environment),
                 label = ChordProEnvironments.label(span.value),
                 environment = span.environment,
                 grids = emptyList(),
                 lines = emptyList(),
                 // A comment in an environment with no lyric line is still the player's to read and change.
-                contents = ChordProSongBlockContents.contentsOf(scanned, scannedAt(scanned, span.start), span.lastLine, emptyList(), ownLines),
+                contents = ChordProSongBlockContents.contentsOf(scanned, scannedAt(scanned, span.start), lastLine, emptyList(), ownLines),
                 selector = ChordProConditionals.selectorOn(lines[span.start]),
                 isClosed = span.isClosed,
             )

@@ -432,4 +432,15 @@ class ChordProSongBlocksTest {
         val paragraph = listOf("One \\", "")
         assertEquals(paragraph + listOf("", "Two"), ChordProSongBlocks.withBlockRemoved(text(*(paragraph + verse + "Two").toTypedArray()), block = 1).trimEnd().lines())
     }
+
+    @Test
+    fun `the strokes drawn on a tune are its own after a part holding only an empty tab too`() {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 0\"}"
+        val tune = listOf(stroke, "{start_of_abc}", "X:1", "K:C", "CDEF|", "{end_of_abc}")
+        val empty = listOf("{start_of_chorus}", "{start_of_tab}")
+        val song = text(*(empty + tune).toTypedArray())
+        assertEquals(listOf(0 to 1, 2 to 7), ChordProSongBlocks.blocksOf(song).map { it.leadLine to it.lastLine })
+        val moved = ChordProSongBlocks.withBlockMoved(song, block = 0, offset = 1).lines().filter(String::isNotBlank)
+        assertEquals(tune + empty, moved.filterNot { it.startsWith("{end_of_chorus") || it.startsWith("{end_of_tab") })
+    }
 }
