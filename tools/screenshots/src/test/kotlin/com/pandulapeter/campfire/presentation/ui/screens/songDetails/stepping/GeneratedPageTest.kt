@@ -38,9 +38,13 @@ class GeneratedPageTest {
         // Fullscreen has no buttons, so what it shows of the same page is all that the page holds.
         val isWhole = GeneratedPage(sections, setup.copy(isFullscreen = true)).maxValue == 0
         for (turnsByColumn in listOf(false, true)) {
-            val page = GeneratedPage(sections, setup.copy(isFullscreen = false, turnsByColumn = turnsByColumn))
+            val page = GeneratedPage(sections, setup.copy(isFullscreen = false, turnsByColumn = turnsByColumn, keepsButtons = false))
             assertEquals(isWhole, page.maxValue == 0, "Whole on the page alone: $isWhole, and beside the step buttons not the same: $page")
             assertEquals(!isWhole, page.hasButtonRoom, "Room is left for the buttons only where there are any: $page")
+            assertEquals(isWhole, page.rows.isReadWhole, "What keeps the buttons away while the page grows: $page")
+            val kept = GeneratedPage(sections, page.setup.copy(keepsButtons = true))
+            assertTrue(kept.hasButtonRoom, "Buttons that are there whatever the song is stand over it: $kept")
+            assertFalse(kept.rows.isReadWhole, "Buttons that are there whatever the song is are kept away: $kept")
         }
     }
 

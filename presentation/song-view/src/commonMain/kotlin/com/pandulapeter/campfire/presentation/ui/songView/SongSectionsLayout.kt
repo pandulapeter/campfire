@@ -263,7 +263,7 @@ internal fun SongSectionsLayout(
                     dividerHeight = dividerHeight,
                     fadePx = EDGE_FADE_SIZE.roundToPx(),
                     layoutDirection = layoutDirection,
-                ).copy(roomUnder = roomUnder),
+                ).besideButtons(isInset, atEnd = endInsetPx, atBottom = bottomInsetPx),
             )
         }
         val cardPlaceables = cards.map { (card, bounds) -> allMeasurables[unitCount + card].measure(cardConstraints(bounds.width, bounds.height)) }

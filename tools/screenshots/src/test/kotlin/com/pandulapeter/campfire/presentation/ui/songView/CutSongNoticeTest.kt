@@ -10,11 +10,18 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_cut
@@ -23,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.unclippedBo
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -49,6 +57,30 @@ internal class CutSongNoticeTest {
         assertNoticeUnderLastLine()
     }
 
+    @Test
+    fun `by column the notice of a song cut short stands under its last line and over the step buttons`() = runAppTest(
+        window = DESKTOP_WINDOW,
+        pageTurn = PageTurn.COLUMN,
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        assertNoticeUnderLastLine()
+    }
+
+    @Test
+    fun `by column the notice of a cut song folded to fit the screen stands under it`() = runAppTest(
+        window = DESKTOP_WINDOW,
+        pageTurn = PageTurn.COLUMN,
+        libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n\n{start_of_verse: Folded}\n${"A line\n".repeat(5_000)}{end_of_verse}\n".encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Folded") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText("Folded") and hasClickAction()).performClick()
+        waitForIdle()
+        val notice = onNode(hasText(string(Res.string.song_details_cut)), useUnmergedTree = true).fetchSemanticsNode().unclippedBounds()
+        val section = onNode(hasText("Folded") and hasClickAction()).fetchSemanticsNode().unclippedBounds()
+        assertTrue(notice.top >= section.bottom, "The notice at $notice covers the song at $section.")
+    }
+
     private fun AppTestScope.assertNoticeUnderLastLine() {
         openSong(TITLE)
         val notice = onNode(hasText(string(Res.string.song_details_cut)), useUnmergedTree = true).fetchSemanticsNode().unclippedBounds()
@@ -59,6 +91,9 @@ internal class CutSongNoticeTest {
         // Where the notice is read, at the song's end, no control beside it covers it: only those holding all of it, such
         // as the song's own press, may overlap it.
         onNode(hasText(string(Res.string.song_details_cut)), useUnmergedTree = true).performScrollTo()
+        onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyDescendant(hasText(string(Res.string.song_details_cut))), useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, 1_000f).let {} }
+        waitForIdle()
         val shownNotice = onNode(hasText(string(Res.string.song_details_cut)), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.forEach { control ->
             val holdsNotice = control.contains(shownNotice.topLeft) && control.contains(shownNotice.bottomRight - Offset(1f, 1f))

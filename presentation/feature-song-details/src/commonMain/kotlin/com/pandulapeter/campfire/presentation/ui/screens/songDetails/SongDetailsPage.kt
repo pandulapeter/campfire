@@ -67,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -324,7 +325,7 @@ internal fun SongDetailsPage(
                         .padding(start = startPadding, end = endPadding, top = topPadding, bottom = bottomPadding),
                     model = model,
                     availableWidth = settled.width - startPadding - endPadding,
-                    availableHeight = if (isContinuous) Dp.Unspecified else settled.height - topPadding - bottomPadding - stepControlsRoom.atBottom,
+                    availableHeight = if (isContinuous) Dp.Unspecified else density.heightBetween(settled.height, topPadding, bottomPadding) - stepControlsRoom.atBottom,
                     extraWidth = settled.width - pageWidth,
                     sectionMotion = if (isChangingContinuously && !settled.isLettingWidthGo) SectionMotion.GLIDE else SectionMotion.SPRING,
                     isTextScaling = isTextScaling,
@@ -355,6 +356,12 @@ internal fun SongDetailsPage(
         }
     }
 }
+
+/**
+ * What a page [height] tall has between the paddings [above] and [below], each rounded as it is laid out: rounded together, a
+ * song read whole could be a pixel taller than its page at a fractional density, and scroll by it.
+ */
+internal fun Density.heightBetween(height: Dp, above: Dp, below: Dp) = (height.roundToPx() - above.roundToPx() - below.roundToPx()).toDp()
 
 /** What the dock draws for the song this frame shows, with the tempo chip of [metronomeTool]. */
 private fun SongFrame.dockContent(inputs: SongLyricsInputs, metronomeTool: SongMetronomeTool?) = DockContent(

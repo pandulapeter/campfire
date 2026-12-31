@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionSizesPool
 import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -196,7 +197,7 @@ fun SongLyrics(
                     rowViewportHeight = rowViewportHeight,
                     rowViewportTopPadding = rowViewportTopPadding,
                     rowViewportBottomPadding = rowViewportBottomPadding,
-                    stepButtonRoom = stepButtonRoom,
+                    stepButtonRoom = if (model.isCut) stepButtonRoom.copy(isKept = true) else stepButtonRoom,
                     screenLayoutDirection = screenLayoutDirection,
                     extraWidth = extraWidth,
                     units = units,
@@ -241,7 +242,7 @@ fun SongLyrics(
                 }
             }
         }
-        if (model.isCut) CutSongNotice(modifier = Modifier.align(Alignment.End).widthIn(max = if (turnsByColumn) viewportWidth else Dp.Infinity).padding(end = stepButtonRoom.atEnd, bottom = stepButtonRoom.atBottom))
+        if (model.isCut) CutSongNotice(modifier = Modifier.align(Alignment.End).widthIn(max = if (turnsByColumn) viewportWidth else Dp.Infinity).padding(end = stepButtonRoom.atEnd).offset(y = -stepButtonRoom.atBottom))
     }
 }
 

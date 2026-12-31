@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.heightBetween
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMetrics
@@ -34,6 +37,10 @@ internal data class GeneratedSetup(
     val turnsByColumn: Boolean,
     val isContinuous: Boolean,
     val isFullscreen: Boolean,
+    /** Whether the buttons are there whatever the song is, as in a setlist or beside a backing's button. */
+    val keepsButtons: Boolean,
+    /** What the paddings of the page are off a whole pixel by, as at a fractional density. */
+    val paddingFraction: Float,
 )
 
 /** Every third song has nothing but lines shorter than a narrow column. */
@@ -54,6 +61,8 @@ internal fun generatedSetup(random: Random, isContinuous: Boolean = random.nextI
         turnsByColumn = !isContinuous && random.nextBoolean(),
         isContinuous = isContinuous,
         isFullscreen = random.nextBoolean(),
+        keepsButtons = random.nextInt(3) == 0,
+        paddingFraction = random.nextInt(-4, 5) / 10f,
     )
 }
 
@@ -83,10 +92,16 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
     init {
         val lines = sections.flatten()
         val lineHeight = (LINE_HEIGHT * setup.fontScale).roundToInt()
-        val bottomPadding = PAGE_PADDING
-        val bottomInset = if (setup.turnsByColumn && !setup.isFullscreen) STEP_ROW else 0
+        val density = Density(1f)
+        val top = (TOP_PADDING + setup.paddingFraction).dp
+        val bottom = (PAGE_PADDING + setup.paddingFraction).dp
+        val topPadding = with(density) { top.roundToPx() }
+        val bottomPadding = with(density) { bottom.roundToPx() }
+        val stepRow = if (setup.turnsByColumn && !setup.isFullscreen) STEP_ROW else 0.dp
+        val pageHeight = with(density) { heightBetween(setup.height.toDp(), top, bottom) }
         val width = setup.width - 2 * PAGE_PADDING
-        val availableHeight = if (setup.isContinuous) 0 else setup.height - TOP_PADDING - bottomPadding - bottomInset
+        val availableHeight = if (setup.isContinuous) 0 else with(density) { (pageHeight - stepRow).roundToPx() }
+        val bottomInset = if (setup.isContinuous) 0 else with(density) { pageHeight.roundToPx() } - availableHeight
         val units = unitsOf(sections)
         val metrics = object : SectionMetrics {
             override fun height(index: Int, width: Int) = lines[index].rows * lineHeight * if (lines[index].isTab) 1 else ((maxWidth(index) + width - 1) / width.coerceAtLeast(1))
@@ -109,7 +124,7 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
                 maxRowHeight = if (availableHeight > 0) availableHeight else Int.MAX_VALUE,
                 endInset = endInset,
                 bottomInset = bottomInset,
-                keepsInsets = setup.isContinuous,
+                keepsInsets = setup.isContinuous || setup.keepsButtons,
                 cardPadding = 0,
                 lyricsLineHeight = lineHeight,
                 canCutSections = true,
@@ -143,7 +158,7 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
             rowGapPx = GAP,
             availableHeightPx = availableHeight + bottomInset - roomUnder,
             rowViewportHeight = setup.height.takeUnless { setup.isContinuous },
-            rowViewportTopPaddingPx = TOP_PADDING,
+            rowViewportTopPaddingPx = topPadding,
             rowViewportBottomPaddingPx = bottomPadding + roomUnder,
             layoutDirection = LayoutDirection.Ltr,
             isInsetAtLeft = false,
@@ -151,11 +166,11 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
             heldSpreads = null,
             heldPageShifts = null,
         )
-        rows = songRowsOf(grid, units, placement, heights, dividerHeight, FADE, LayoutDirection.Ltr).copy(roomUnder = roomUnder).belowPadding(TOP_PADDING)
-        val downWindow = ReadingWindow(top = FADE, bottom = bottomPadding - PAGE_PADDING, end = PAGE_PADDING, overlap = 2 * lineHeight)
+        rows = songRowsOf(grid, units, placement, heights, dividerHeight, FADE, LayoutDirection.Ltr).besideButtons(isInset, atEnd = endInset, atBottom = bottomInset).belowPadding(topPadding)
+        val downWindow = ReadingWindow(top = FADE, bottom = 0, end = PAGE_PADDING, overlap = 2 * lineHeight)
         window = (if (rows.isAcross) downWindow.across(sides = 2 * PAGE_PADDING) else downWindow).above(rows)
         viewport = if (rows.isAcross) setup.width else setup.height
-        val extent = if (rows.isAcross) placement.width + 2 * PAGE_PADDING else TOP_PADDING + placement.arrangement.height + roomUnder + bottomPadding
+        val extent = if (rows.isAcross) placement.width + 2 * PAGE_PADDING else topPadding + placement.arrangement.height + roomUnder + bottomPadding
         maxValue = (extent - viewport).coerceAtLeast(0)
     }
 
@@ -218,7 +233,7 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
         const val FADE = 24
         const val PAGE_PADDING = 8
         const val TOP_PADDING = 5
-        const val STEP_ROW = 56
+        val STEP_ROW = 56.dp
         const val END_INSET = 56
         const val ROUNDING = 2
         const val MOST_STEPS = 1_000

@@ -49,6 +49,31 @@ internal class WholeSongTest {
     @Test
     fun `the same songs are read whole on a tablet however they are turned`() = assertSameWholeSongs(TestWindow.TABLET)
 
+    @Test
+    fun `a song read whole shows no step buttons while the controls under it grow`() = runAppTest(window = TestWindow(width = 800.dp, height = 600.dp), libraryFiles = stacks.mapKeys { "songs/${it.key}" }) {
+        val preferences = checkNotNull(viewModel.preferencesController.userPreferences.value).copy(areBackingTracksEnabled = false)
+        var wholeCount = 0
+        for (file in stacks.keys) {
+            show(preferences.copy(areChordDiagramsEnabled = true), textScale = 1f)
+            if (!isReadWhole(file)) continue
+            wholeCount++
+            show(preferences.copy(areChordDiagramsEnabled = false), textScale = 1f)
+            // Its columns are set again once the page rests, so for these frames they may be too tall for it.
+            mainClock.autoAdvance = false
+            runOnUiThread { viewModel.preferencesController.changeUserPreferences { copy(areChordDiagramsEnabled = true) } }
+            repeat(60) { frame ->
+                mainClock.advanceTimeByFrame()
+                assertTrue(!hasSteps(), "The step buttons are over $file in frame $frame of its chord diagrams arriving.")
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+        }
+        assertTrue(wholeCount > 1, "$wholeCount of the songs are read whole.")
+    }
+
+    private fun AppTestScope.hasSteps() = listOf(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), hasContentDescription(string(Res.string.song_details_next_page)))
+        .any { onAllNodes(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+
     private fun assertSameWholeSongs(window: TestWindow) = runAppTest(window = window, libraryFiles = songs.mapKeys { "songs/${it.key}" }) {
         // The button that plays a backing is there whatever the song, and has a room of its own. The dock's chord diagrams are
         // taller for a song turned by the page (dockBudgetOf), which would leave the two songs pages of different heights.
@@ -75,9 +100,7 @@ internal class WholeSongTest {
         }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { songScroll() != null }
         waitForIdle()
-        val hasSteps = listOf(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), hasContentDescription(string(Res.string.song_details_next_page)))
-            .any { onAllNodes(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        if (hasSteps) return false
+        if (hasSteps()) return false
         val song = checkNotNull(songScroll())
         val screen = song.boundsInRoot
         val hidden = songPieces(song, 0f).filter { it.bounds.top < screen.top || it.bounds.bottom > screen.bottom || it.bounds.left < screen.left || it.bounds.right > screen.right }
@@ -88,6 +111,12 @@ internal class WholeSongTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         val DEMO_SONGS = listOf(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE)
+
+        /** By file name, four verses of ever more lines, set in as few columns as hold them. */
+        val stacks = (3..12).associate { lines ->
+            val verse = "{start_of_verse}\n" + "[E] [A] [E]\n".repeat(lines) + "{end_of_verse}\n\n"
+            "campfire_tests-stack_of_$lines.cho" to "{title: Stack of $lines}\n{artist: Campfire Tests}\n\n${verse.repeat(4)}".encodeToByteArray()
+        }
 
         /**
          * By file name, two verses of ever more lines of chords, side by side in any window: each is taller than the one

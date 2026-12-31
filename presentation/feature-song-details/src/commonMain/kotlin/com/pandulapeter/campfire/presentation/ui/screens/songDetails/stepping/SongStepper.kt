@@ -51,8 +51,9 @@ internal class SongStepper(
     val isPagingBack by derivedStateOf { previous.value?.let { !isStepStop(it, flingBehavior.rows, scrollState.maxValue) } == true }
     val isPagingForward by derivedStateOf { next.value?.let { !isStepStop(it, flingBehavior.rows, scrollState.maxValue) } == true }
 
-    // Only a new layout changes the stops, so the list is built once per layout rather than once per pixel scrolled.
-    private val stops = derivedStateOf { reachableStops(flingBehavior.rows, scrollState.maxValue, flingBehavior.readingWindow.lineHeight) }
+    // Only a new layout changes the stops, so the list is built once per layout rather than once per pixel scrolled. A song
+    // read whole has none, not even for the frames it scrolls while the dock grows, laid out again once that is done.
+    private val stops = derivedStateOf { if (flingBehavior.rows.isReadWhole) emptyList() else reachableStops(flingBehavior.rows, scrollState.maxValue, flingBehavior.readingWindow.lineHeight) }
     val stopCount by derivedStateOf { stops.value.size }
     // Changes with every pixel scrolled, so it is only to be read where that invalidates nothing but drawing.
     val stopProgress get() = stopProgress(scrollState.value, stops.value)

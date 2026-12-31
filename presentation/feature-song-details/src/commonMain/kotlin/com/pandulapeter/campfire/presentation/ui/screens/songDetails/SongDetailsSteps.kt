@@ -138,8 +138,9 @@ internal fun rememberSongDetailsSteps(
     )
     // Whether the song needs its step and play buttons at all: one that fits the screen goes without them, while one that
     // scrolls keeps them, disabled at its ends, so that reaching an end moves nothing. A scroll no lyrics have been laid
-    // out in yet says it goes on forever. Derived, since the extent changes on every frame of a pinch.
-    val isSongScrollable by remember(current) { derivedStateOf { (current.scrollState?.maxValue ?: 0) in 1..<Int.MAX_VALUE } }
+    // out in yet says it goes on forever. One read whole scrolls for the frames the dock takes to grow, laid out for where
+    // it comes to rest. Derived, since the extent changes on every frame of a pinch.
+    val isSongScrollable by remember(current) { derivedStateOf { (current.scrollState?.maxValue ?: 0) in 1..<Int.MAX_VALUE && current.stepper?.layout?.rows?.isReadWhole != true } }
     val canStepBackInSong = if (isContinuous) autoScrolling.scroller?.canNudge(-1) == true else currentPageStepper?.canStepBack == true
     val canStepForwardInSong = if (isContinuous) autoScrolling.scroller?.canNudge(1) == true else currentPageStepper?.canStepForward == true
     val nextSongConfirmation = rememberNextSongConfirmation(
