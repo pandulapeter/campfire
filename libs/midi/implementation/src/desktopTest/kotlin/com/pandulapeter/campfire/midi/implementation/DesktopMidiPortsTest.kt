@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.seconds
 class DesktopMidiPortsTest {
 
     private val system = System.getProperty("os.name")
-    private val ports = createMidiPorts()
+    private val ports = DesktopMidiPorts()
     private val midi = MidiImpl(ports)
 
     @Test

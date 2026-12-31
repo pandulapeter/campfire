@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.midi.implementation
 import com.pandulapeter.campfire.midi.api.model.MidiFailure
 
 /**
- * What an error of the system's means, null for none. CoreMIDI's are negative and WinMM's positive, so one reading serves
- * both.
+ * What an error of CoreMIDI's or WinMM's means, null for none. CoreMIDI's are negative and WinMM's positive, so one reading
+ * serves both.
  */
 internal fun midiFailureOf(code: Int): MidiFailure? = when (code) {
     0 -> null
@@ -23,7 +23,7 @@ internal fun midiFailureOf(code: Int): MidiFailure? = when (code) {
 }
 
 private const val CORE_MIDI_UNKNOWN_ENDPOINT = -10834
-private const val CORE_MIDI_OBJECT_NOT_FOUND = -10842
+internal const val CORE_MIDI_OBJECT_NOT_FOUND = -10842
 private const val WINDOWS_BAD_DEVICE_ID = 2
 private const val WINDOWS_ALLOCATED = 4
 private const val WINDOWS_NO_DRIVER = 6

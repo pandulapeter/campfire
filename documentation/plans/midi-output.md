@@ -9,8 +9,8 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3b
-below** (iOS), and 2 has what is left to prove of the native library. This is written to be picked up by
+**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3e
+below** (Linux), and 2 has what is left to prove of the native library. This is written to be picked up by
 a session that has read nothing else: what is built is described where it is, and only what is still to do is here, with
 what a review should look at first ("Open to challenge").
 
@@ -39,9 +39,9 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
   open, send, close. Above it is `Midi`, what the app calls: `outputs()`, and `send(sender, target, steps)`, answered
   with a `MidiSending`. `MidiTarget` is an output as it was picked (what "What is stored" keeps on this installation),
   and its `findIn` tells the sheet and Settings whether it is connected. `Midi.isSupported` says whether the platform
-  can send (the desktop on macOS and Windows), and so whether the page is there.
-- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and `DesktopMidiPorts` over the
-  native helper. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's graph): a UI test overrides
+  can send (all but Linux and the browsers without Web MIDI), and so whether the page is there.
+- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and those of macOS and Windows (over
+  the native helper), iOS, Android, and the web. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's graph): a UI test overrides
   `MidiPorts` with the simulator, and `offlineDefinitions` (`app/di`) with none.
 - **`./gradlew :libs:midi:implementation:simulateMidiDevice --args="korg"`** (or `stomp`, `synth`) stands a simulated
   device behind an output of the system, so that the real app can be tried with no hardware.
@@ -91,21 +91,18 @@ No screen is built before all of them send.
 No feed of changes is built: the page and the sheet ask `outputs()` once a second while they are on screen, never
 otherwise. Only the MIDI page's own button calls `requestAccess()`.
 
-**3b to 3e**, each with commits of its own, are each platform's `MidiPorts` in place of `UnsupportedMidiPorts`
-(`createMidiPorts`) and its `createDriverDispatcher`, where a call may block for good:
+**iOS, Android, and the web** are built, and each was read back on the platform itself: a virtual output on the iOS
+simulator, a `MidiDeviceService` on the emulator (Android 17), and a real Chrome sending to a virtual output of macOS,
+by hand. Not known yet:
 
-- **3b. iOS**: CoreMIDI, called from Kotlin, with the errors `midiFailureOf` reads already (it moves to where both see
-  it). A thread is made for each call and ends as it returns, since Kotlin/Native has no pool that grows. What the macOS
-  helper found holds until shown otherwise: a client made on a thread with a run loop, an endpoint checked before each
-  send, and -50 for one that is gone. Test: a virtual destination on the simulator, if it allows one.
-- **3c. Android**: `android.media.midi`, there only where the device has `FEATURE_MIDI`. What the app sends to is a
-  device's *input* port. Opening answers through a callback, and there is no identity that lasts, so an output is found
-  by name. `createMidiPorts` has no `Context` yet. The dispatcher is the desktop's, moved to `jvmSharedMain`. Test: a
-  `MidiDeviceService` of the test app's own, on the emulator, if it lists one.
-- **3d. The web**: Web MIDI, in Chrome, Edge, and Firefox, never Safari, where `isSupported` is false (asked by whether
-  the browser has the function, never by its name). `Dispatchers.Default` stays, since nothing blocks there; a promise
-  that never settles is left behind as a call is.
-- **3e. Linux**: as "The platforms" says, in a virtual machine.
+- **No hardware on any of them**, and no version of Android or iOS older than the newest. Android opens and closes the
+  device for every sound, which costs more over USB than to a service.
+- **Firefox** was not run, nor Chrome's own prompt pressed. DevTools' `midi` permission alone is refused by today's Chrome,
+  which wants `midiSysex` with it; whether a user can end up with only the first, and be asked as a song opens, is to be
+  checked by hand once there is a page.
+- **iOS in the background** and after its MIDI server restarts: the client is made once and never again.
+
+**3e. Linux**: as "The platforms" says, in a virtual machine.
 
 **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
 otherwise by hand, a device that goes and comes back is noticed, and `MidiSenderTest` passes there. Whether Bluetooth

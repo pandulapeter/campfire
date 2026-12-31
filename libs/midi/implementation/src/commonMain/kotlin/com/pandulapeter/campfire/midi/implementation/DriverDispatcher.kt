@@ -9,11 +9,7 @@
  */
 package com.pandulapeter.campfire.midi.implementation
 
-import com.pandulapeter.campfire.midi.api.MidiPorts
 import kotlinx.coroutines.CoroutineDispatcher
 
-/** The outputs of the system the app runs on. Nothing native is loaded before they are asked for. */
-internal expect fun createMidiPorts(): MidiPorts
-
-/** Where calls to [createMidiPorts]' outputs may block for good: a daemon thread to spare for each. */
+/** Where calls to the system's MIDI may block for good: a daemon thread to spare for each. */
 internal expect fun createDriverDispatcher(): CoroutineDispatcher

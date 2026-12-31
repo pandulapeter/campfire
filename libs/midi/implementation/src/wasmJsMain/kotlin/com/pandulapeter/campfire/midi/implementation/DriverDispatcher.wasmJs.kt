@@ -9,11 +9,8 @@
  */
 package com.pandulapeter.campfire.midi.implementation
 
-import com.pandulapeter.campfire.midi.api.MidiPorts
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-internal actual fun createMidiPorts(): MidiPorts = UnsupportedMidiPorts
-
-/** Any will do, as [UnsupportedMidiPorts] never blocks. */
+/** Any will do, as a browser answers with promises and blocks nothing. */
 internal actual fun createDriverDispatcher(): CoroutineDispatcher = Dispatchers.Default

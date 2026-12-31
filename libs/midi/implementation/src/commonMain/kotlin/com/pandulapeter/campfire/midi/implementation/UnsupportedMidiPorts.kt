@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.midi.api.model.MidiListing
 import com.pandulapeter.campfire.midi.api.model.MidiOpening
 import com.pandulapeter.campfire.midi.api.model.MidiOutput
 
-/** A platform the app cannot send on yet. */
+/** A system the app cannot send on. */
 internal object UnsupportedMidiPorts : MidiPorts {
 
     override val isSupported = false

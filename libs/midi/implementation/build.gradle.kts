@@ -9,6 +9,8 @@
  */
 import com.pandulapeter.campfire.buildLogic.caching.PathSystemProperty
 import com.pandulapeter.campfire.buildLogic.tasks.CompileMidiHelper
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
     id("campfire-library")
@@ -16,6 +18,15 @@ plugins {
 }
 
 kotlin {
+    android {
+        // The device tests' own MIDI device is described to the system in an XML resource (androidDeviceTest/res).
+        androidResources {
+            enable = true
+        }
+    }
+    iosSimulatorArm64().binaries.withType<TestExecutable>().configureEach {
+        linkerOpts("-sectcreate", "__TEXT", "__info_plist", file("src/iosTest/Info.plist").absolutePath)
+    }
     sourceSets {
         commonMain.dependencies {
             api(project(":libs:midi:api"))
@@ -25,6 +36,17 @@ kotlin {
             implementation(project(":libs:midi:testing"))
             implementation(libs.kotlin.coroutines.test)
         }
+    }
+}
+
+/** CoreMIDI needs the system's MIDI server, which only a booted simulator runs. It is left booted, as it may be in use. */
+tasks.named<KotlinNativeSimulatorTest>("iosSimulatorArm64Test") {
+    val simulator = device
+    standalone = false
+    doFirst {
+        val boot = ProcessBuilder("xcrun", "simctl", "bootstatus", simulator.get(), "-b").redirectErrorStream(true).start()
+        val output = boot.inputStream.bufferedReader().readText()
+        check(boot.waitFor() == 0) { "The simulator ${simulator.get()} could not be booted: $output" }
     }
 }
 

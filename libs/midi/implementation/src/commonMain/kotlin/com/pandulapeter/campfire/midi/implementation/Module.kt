@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.midi.implementation
 import com.pandulapeter.campfire.midi.api.MidiPorts
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
-import org.koin.core.annotation.Single
 
 @Module
 @ComponentScan
@@ -20,8 +19,4 @@ object MidiModule {
 
     /** The outputs of a system that has none, for an app that is to reach no device. */
     val unsupportedPorts: MidiPorts get() = UnsupportedMidiPorts
-
-    /** A definition of its own, which is where a test or a screen tour puts simulated outputs, or none. */
-    @Single
-    fun midiPorts(): MidiPorts = createMidiPorts()
 }

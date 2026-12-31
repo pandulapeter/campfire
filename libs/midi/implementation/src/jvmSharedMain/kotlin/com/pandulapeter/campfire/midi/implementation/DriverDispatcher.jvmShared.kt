@@ -9,12 +9,9 @@
  */
 package com.pandulapeter.campfire.midi.implementation
 
-import com.pandulapeter.campfire.midi.api.MidiPorts
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import java.util.concurrent.Executors
-
-internal actual fun createMidiPorts(): MidiPorts = if (NativeMidi.isPresent) DesktopMidiPorts() else UnsupportedMidiPorts
 
 internal actual fun createDriverDispatcher(): CoroutineDispatcher =
     Executors.newCachedThreadPool { runnable -> Thread(runnable, "MIDI driver").apply { isDaemon = true } }.asCoroutineDispatcher()
