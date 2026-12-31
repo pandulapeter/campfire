@@ -10,8 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -19,7 +17,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.save
@@ -31,6 +28,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -66,11 +64,6 @@ internal class UpdateFileNameTest {
         waitForLibrary { HOUSE_OF_THE_RISING_SUN !in songFileNames() && RENAMED in setlistFiles() }
         assertEquals(before - HOUSE_OF_THE_RISING_SUN + (RENAMED to savedText), songContents())
         assertEquals(listOf(RENAMED), setlistFiles())
-    }
-
-    private fun AppTestScope.tap(matcher: SemanticsMatcher) {
-        onNode(matcher).performTouchInput { click() }
-        waitForIdle()
     }
 
     /** Every song file of the library with its text. */

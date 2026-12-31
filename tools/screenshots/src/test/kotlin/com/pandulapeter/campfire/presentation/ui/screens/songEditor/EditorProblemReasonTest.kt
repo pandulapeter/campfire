@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -30,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 
 /**
@@ -81,11 +81,6 @@ internal class EditorProblemReasonTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-    }
-
-    private fun AppTestScope.tap(matcher: SemanticsMatcher) {
-        onNode(matcher).performTouchInput { click() }
-        waitForIdle()
     }
 }
 

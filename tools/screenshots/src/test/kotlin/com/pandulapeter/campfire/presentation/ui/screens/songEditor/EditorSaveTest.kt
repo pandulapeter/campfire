@@ -13,8 +13,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -29,7 +27,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -52,6 +49,7 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -170,11 +168,6 @@ internal class EditorSaveTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-    }
-
-    private fun AppTestScope.tap(matcher: SemanticsMatcher) {
-        onNode(matcher).performTouchInput { click() }
-        waitForIdle()
     }
 
     /** Types [TYPED_LINE] wherever the field puts it: which line it lands on is not what is tested. */

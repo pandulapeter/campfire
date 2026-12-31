@@ -12,13 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.playing
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.setlists
@@ -33,6 +30,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
@@ -85,11 +83,6 @@ internal class SetlistOverrideTest {
             tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
             waitForLibrary { setlistEntries().singleOrNull()?.second == 1 }
         }
-
-    private fun AppTestScope.tap(matcher: SemanticsMatcher) {
-        onNode(matcher).performTouchInput { click() }
-        waitForIdle()
-    }
 
     /** Every song file of the library with its text. */
     private fun AppTestScope.songContents() = songFileNames().associateWith { File(songsFolder, it).readText() }

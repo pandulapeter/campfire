@@ -15,7 +15,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.domain.api.importing.DownloadImportFileUseCase
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -27,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWorkState
 import com.pandulapeter.campfire.presentation.ui.state.importing.importFromAddress
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.coroutines.awaitCancellation
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
@@ -65,7 +65,7 @@ internal class ImportExitTest {
             waitForIdle()
             onNodeWithText(string(Res.string.import_exit_title)).assertExists()
             assertEquals(0, exits)
-            onNode(hasText(string(Res.string.import_exit_confirm)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+            tap(hasText(string(Res.string.import_exit_confirm)) and hasClickAction() and hasAnyAncestor(isDialog()))
             waitForIdle()
             assertEquals(1, exits)
             assertEquals(0, cancellations)
@@ -80,7 +80,7 @@ internal class ImportExitTest {
         var cancellations = 0
         runOnIdle { viewModel.appExitController.requestExit(onExit = { exits++ }, onCancelled = { cancellations++ }) }
         waitForIdle()
-        onNode(hasText(string(Res.string.import_exit_keep)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        tap(hasText(string(Res.string.import_exit_keep)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForIdle()
         assertEquals(0, exits)
         assertEquals(1, cancellations)
