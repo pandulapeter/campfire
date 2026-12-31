@@ -18,6 +18,9 @@ public sealed interface MidiFailure {
     /** Another program holds the output, where the system lets only one do so. */
     public data object InUse : MidiFailure
 
+    /** The user has not let the app use MIDI, as [MidiListing.NotAllowed]. */
+    public data object NotAllowed : MidiFailure
+
     /** Anything else, [code] being the system's own error, or [Int.MIN_VALUE] where it gave none. */
     public data class Refused(val code: Int) : MidiFailure
 }

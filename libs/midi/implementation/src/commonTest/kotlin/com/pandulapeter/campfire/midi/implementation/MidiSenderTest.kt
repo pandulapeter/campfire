@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.midi.implementation
 
 import com.pandulapeter.campfire.midi.api.model.MidiFailure
 import com.pandulapeter.campfire.midi.api.model.MidiListing
+import com.pandulapeter.campfire.midi.api.model.MidiMessage
 import com.pandulapeter.campfire.midi.api.model.MidiSending
+import com.pandulapeter.campfire.midi.api.model.MidiStep
 import com.pandulapeter.campfire.midi.api.model.MidiTarget
 import com.pandulapeter.campfire.midi.api.selection.SoundSelection
 import com.pandulapeter.campfire.midi.testing.MidiCall
@@ -169,6 +171,34 @@ class MidiSenderTest {
         ports.unavailable = MidiListing.Unavailable(code = -50)
         assertEquals(MidiSending.Failed(MidiFailure.Refused(-50)), sendProgram(5))
         assertEquals(MidiListing.Unavailable(code = -50), midi.outputs())
+    }
+
+    @Test
+    fun `a system that wants the user asked is never asked by itself and sends once they allow it`() = midiTest(stompOutput) {
+        ports.isAllowed = false
+        ports.isAllowedWhenAsked = false
+        assertEquals(MidiListing.NotAllowed, midi.outputs())
+        assertEquals(MidiSending.Failed(MidiFailure.NotAllowed), sendProgram(5))
+        assertFalse(MidiCall.AccessRequested in ports.calls)
+        assertFalse(midi.requestAccess())
+        assertEquals(MidiSending.Failed(MidiFailure.NotAllowed), sendProgram(5))
+        ports.isAllowedWhenAsked = true
+        assertTrue(midi.requestAccess())
+        assertEquals(MidiSending.Sent, sendProgram(5))
+        assertEquals(5, stomp.preset)
+    }
+
+    @Test
+    fun `an output whose identity reads like the name of a stuck one is still sent to`() {
+        val named = SimulatedOutput("7", BankedSynth())
+        val identified = SimulatedOutput("Synth", BankedSynth(), uniqueId = "7")
+        midiTest(named, identified) {
+            named.hang.start()
+            repeat(2) { assertEquals(MidiSending.NotAnswering, sendProgram(5, output = "7")) }
+            val steps = listOf(MidiStep(MidiMessage.programChange(channel = 0, program = 5)))
+            assertEquals(MidiSending.Sent, midi.send(sender = "synth", target = MidiTarget("Synth", uniqueId = "7"), steps = steps))
+            named.hang.release()
+        }
     }
 
     @Test

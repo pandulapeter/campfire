@@ -19,7 +19,7 @@ class SimulatedOutput(
     var name: String,
     val device: SimulatedDevice,
     /** What the system knows it by for good, null as on Windows. */
-    val uniqueId: Int? = null,
+    val uniqueId: String? = null,
 ) {
     /** Whether the device is connected. A port opened before it was unplugged stays dead once it is back. */
     var isPluggedIn = true

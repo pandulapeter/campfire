@@ -40,10 +40,14 @@ internal class MidiSender(
 
     private val confined = dispatcher.limitedParallelism(1)
     private val listing = DriverCalls(scope = scope, confined = confined, driver = driver)
-    private val queues = mutableMapOf<Any, OutputQueue>()
+    private val queues = mutableMapOf<MidiTarget, OutputQueue>()
 
     /** The listing being waited for, which callers at once share: each of their own would keep a thread if the system hung. */
     private var listingUnderWay: Deferred<MidiListing?>? = null
+
+    /** Not one of [DriverCalls], which would give up on the user after two seconds. */
+    override suspend fun requestAccess(): Boolean = withContext(driver) { ports.requestAccess() }
+        .also { println("MIDI: access ${if (it) "allowed" else "not allowed"}") }
 
     override suspend fun outputs(): MidiListing? = withContext(confined) {
         listingUnderWay?.takeIf { it.isActive } ?: scope.async(confined) {
@@ -58,7 +62,9 @@ internal class MidiSender(
     }.await()
 
     /** By what stays the same as a device is plugged in again. Two alike with no identity of their own share one, and take turns. */
-    private fun queueOf(target: MidiTarget) = queues.getOrPut(target.uniqueId ?: target.plainName) {
+    private fun queueOf(target: MidiTarget) = queues.getOrPut(
+        MidiTarget(name = if (target.uniqueId == null) target.plainName else "", uniqueId = target.uniqueId),
+    ) {
         OutputQueue(ports = ports, scope = scope, confined = confined, driver = driver)
     }
 }

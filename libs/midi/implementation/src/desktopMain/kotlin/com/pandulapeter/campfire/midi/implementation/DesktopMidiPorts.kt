@@ -22,6 +22,8 @@ internal class DesktopMidiPorts : MidiPorts {
 
     override val isSupported = true
 
+    override suspend fun requestAccess() = true
+
     override suspend fun outputs(): MidiListing {
         val native = try {
             NativeMidi.loaded
@@ -36,7 +38,9 @@ internal class DesktopMidiPorts : MidiPorts {
         val count = native.list(handles = handles, uniqueIds = uniqueIds, names = names, error = error)
         if (error[0] != 0) return MidiListing.Unavailable(code = error[0])
         return MidiListing.Found(
-            List(count) { MidiOutput(name = names[it].orEmpty(), handle = handles[it], uniqueId = uniqueIds[it].takeIf { id -> id != 0 }) },
+            List(count) {
+                MidiOutput(name = names[it].orEmpty(), handle = handles[it], uniqueId = uniqueIds[it].takeIf { id -> id != 0 }?.toString())
+            },
         )
     }
 

@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.midi.api.model
 /** An output as it was picked once, to be found again among those there are now. */
 public data class MidiTarget(
     val name: String,
-    val uniqueId: Int? = null,
+    val uniqueId: String? = null,
 ) {
     /**
      * [name] without the number Windows may put before it, or before its bracketed part ("MIDIOUT2 (2- Synth)"), and

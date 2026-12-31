@@ -48,6 +48,8 @@ class BlockedThreadTest {
 
         override val isSupported = true
 
+        override suspend fun requestAccess() = true
+
         override suspend fun outputs() = MidiListing.Found(OUTPUTS)
 
         override suspend fun open(output: MidiOutput) = MidiOpening.Opened(

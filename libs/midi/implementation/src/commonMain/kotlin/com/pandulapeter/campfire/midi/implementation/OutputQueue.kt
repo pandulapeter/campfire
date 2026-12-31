@@ -52,6 +52,7 @@ internal class OutputQueue(
         if (calls.isStuck) return MidiSending.NotAnswering
         val outputs = when (val listing = calls.ask(failed = MidiListing.Unavailable(DriverCalls.THREW)) { ports.outputs() }) {
             null -> return MidiSending.NotAnswering
+            is MidiListing.NotAllowed -> return MidiSending.Failed(MidiFailure.NotAllowed)
             is MidiListing.Unavailable -> return MidiSending.Failed(MidiFailure.Refused(listing.code))
             is MidiListing.Found -> target.findIn(listing.outputs)
         }

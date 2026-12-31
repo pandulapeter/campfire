@@ -14,6 +14,8 @@ sealed interface MidiCall {
 
     data object Listed : MidiCall
 
+    data object AccessRequested : MidiCall
+
     data class Opened(val output: String) : MidiCall
 
     /** @param message In hexadecimal, as a MIDI monitor shows it. */

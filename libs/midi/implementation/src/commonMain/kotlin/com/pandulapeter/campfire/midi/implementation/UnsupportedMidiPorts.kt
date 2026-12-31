@@ -20,6 +20,8 @@ internal object UnsupportedMidiPorts : MidiPorts {
 
     override val isSupported = false
 
+    override suspend fun requestAccess() = true
+
     override suspend fun outputs(): MidiListing = MidiListing.Found(emptyList())
 
     override suspend fun open(output: MidiOutput): MidiOpening = MidiOpening.Failed(MidiFailure.Missing)

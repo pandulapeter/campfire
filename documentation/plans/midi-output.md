@@ -9,8 +9,8 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3a
-below** (what the seam lacks), and 2 has what is left to prove of the native library. This is written to be picked up by
+**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3b
+below** (iOS), and 2 has what is left to prove of the native library. This is written to be picked up by
 a session that has read nothing else: what is built is described where it is, and only what is still to do is here, with
 what a review should look at first ("Open to challenge").
 
@@ -70,12 +70,9 @@ Choices of the sessions that built this, not the owner's, and what each costs:
 ### 2. The native library: Windows is still to be proven
 
 Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages,
-and is noticed as it comes and goes). The Windows code has only been compiled against WinMM's headers with another
-compiler, so until these are done nothing says that it works. Step 3 can go on meanwhile:
+and is noticed as it comes and goes). CI's Windows runner builds the helper with MSVC, lists the outputs, asks each to open, and
+closes it (`DesktopMidiPortsTest`), but shows no arriving byte. Step 3 can go on meanwhile:
 
-- **CI's Windows runner**, on the next push: `desktopTest` there builds the helper with MSVC and runs
-  `DesktopMidiPortsTest`, which lists the outputs, asks each to open, and closes it. It shows no arriving byte.
-- **CI's macOS runner** has never made a virtual output for us either: `DesktopMidiPortsTest` there is the first try.
 - **What arrives on Windows** needs a loopback: by hand on the owner's machine with loopMIDI and `simulateMidiDevice`
   (its KDoc says how).
 - **To check on macOS with a device**: whether it keeps its unique ID on another USB port. A device's output is found by
@@ -91,17 +88,8 @@ compiler, so until these are done nothing says that it works. Step 3 can go on m
 
 No screen is built before all of them send.
 
-**3a. What the seam lacks**, landed and tested on the desktop first, so that no platform reopens it:
-
-- `uniqueId` becomes a `String?` in `MidiOutput` and `MidiTarget` (the desktop's number as text), so the web's IDs fit
-  and nothing stored changes later.
-- `MidiListing.NotAllowed`, a failure of the same name for a send, and `MidiPorts.requestAccess()`, which answers
-  allowed everywhere but the web. Only the MIDI page's own button calls it, never `outputs()` or `send`: `DriverCalls`
-  gives up on a call after two seconds, so a prompt waited for inside one would read as a system that hangs.
-- No feed of changes: the page and the sheet ask `outputs()` once a second while they are on screen, never otherwise.
-  Nothing to build before step 4.
-- `MidiModule` offers the unsupported ports to `offlineDefinitions` too, and `NoMidiPorts` (`app/di`), a copy of them,
-  goes.
+No feed of changes is built: the page and the sheet ask `outputs()` once a second while they are on screen, never
+otherwise. Only the MIDI page's own button calls `requestAccess()`.
 
 **3b to 3e**, each with commits of its own, are each platform's `MidiPorts` in place of `UnsupportedMidiPorts`
 (`createMidiPorts`) and its `createDriverDispatcher`, where a call may block for good:

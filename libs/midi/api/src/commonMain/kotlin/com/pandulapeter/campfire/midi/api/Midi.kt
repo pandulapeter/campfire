@@ -15,8 +15,8 @@ import com.pandulapeter.campfire.midi.api.model.MidiStep
 import com.pandulapeter.campfire.midi.api.model.MidiTarget
 
 /**
- * Sends sounds to MIDI devices, over [MidiPorts] whose calls may never return: every call here does, and a device that
- * hangs holds up no other.
+ * Sends sounds to MIDI devices, over [MidiPorts] whose calls may never return: every call here but [requestAccess]
+ * does, and a device that hangs holds up no other.
  *
  * It sends only what it is asked to, when it is asked to. Nothing that failed is sent later by itself.
  */
@@ -24,6 +24,12 @@ public interface Midi {
 
     /** Whether this platform can send at all, known without asking the system: where it cannot, nothing of MIDI is shown. */
     public val isSupported: Boolean
+
+    /**
+     * Whether the app may use MIDI, asking the user where a browser wants them asked, for as long as they take to answer. Only
+     * for a button of theirs: [outputs] and [send] never ask.
+     */
+    public suspend fun requestAccess(): Boolean
 
     /** The outputs there are now, or null where the system has not answered for two seconds. */
     public suspend fun outputs(): MidiListing?

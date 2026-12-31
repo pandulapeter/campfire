@@ -40,6 +40,12 @@ class SimulatedMidiPorts(
     /** What the system answers when asked for its outputs, in place of them, or null. */
     var unavailable: MidiListing.Unavailable? = null
 
+    /** Whether the user has let the app use MIDI, which a browser starts without. */
+    var isAllowed = true
+
+    /** What the user answers once asked. */
+    var isAllowedWhenAsked = true
+
     /** A system that does not answer when asked for its outputs. */
     val listingHang = Hang()
 
@@ -50,12 +56,21 @@ class SimulatedMidiPorts(
 
     private val pluggedIn get() = outputs.filter { it.isPluggedIn }
 
+    override suspend fun requestAccess(): Boolean = uncancellable {
+        _calls += MidiCall.AccessRequested
+        isAllowed = isAllowed || isAllowedWhenAsked
+        isAllowed
+    }
+
     override suspend fun outputs(): MidiListing = uncancellable {
         _calls += MidiCall.Listed
         listingHang.pass()
-        unavailable ?: MidiListing.Found(
-            pluggedIn.mapIndexed { index, output -> MidiOutput(name = output.name, handle = index, uniqueId = output.uniqueId) },
-        )
+        when {
+            !isAllowed -> MidiListing.NotAllowed
+            else -> unavailable ?: MidiListing.Found(
+                pluggedIn.mapIndexed { index, output -> MidiOutput(name = output.name, handle = index, uniqueId = output.uniqueId) },
+            )
+        }
     }
 
     override suspend fun open(output: MidiOutput): MidiOpening = uncancellable {
@@ -64,6 +79,7 @@ class SimulatedMidiPorts(
         found?.hang?.pass()
         found?.thrown?.let { throw it }
         when {
+            !isAllowed -> MidiOpening.Failed(MidiFailure.NotAllowed)
             found == null || !found.isPluggedIn -> MidiOpening.Failed(MidiFailure.Missing)
             else -> found.failure?.let(MidiOpening::Failed) ?: MidiOpening.Opened(Port(found))
         }
