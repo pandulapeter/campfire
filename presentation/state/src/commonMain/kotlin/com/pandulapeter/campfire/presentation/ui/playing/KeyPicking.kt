@@ -20,9 +20,10 @@ import com.pandulapeter.campfire.data.model.song.Song
  */
 fun PlayingOverrides.pickKey(songFileName: String, setlistFileName: String?, transpositionOf: (song: Song, playback: SongPlayback) -> Int?) {
     val listed = readingOf(songFileName)
-    changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { place, stored ->
+    changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { place ->
         // The library has yet to list a song by a name it was just given.
         val song = readingOf(place.songFileName) ?: listed?.copy(fileName = place.songFileName)
-        song?.let { transpositionOf(it, songPlaybackOf(it, place.setlistFileName, snapshotNow())) } ?: stored
+        val transposition = song?.let { transpositionOf(it, songPlaybackOf(it, place.setlistFileName, snapshotNow())) }
+        return@changeTransposition { stored -> transposition ?: stored }
     }
 }

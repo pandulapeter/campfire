@@ -80,16 +80,15 @@ internal data class MovedTranspositions(
 }
 
 /**
- * The places that hold a transposition of the song file [fileName]: the [library]'s and every setlist's, archived ones
- * too. Moving the file's chords by n moves every one of them by n; taking n off each keeps them all playing as they
- * did, and a place holding none follows the file.
+ * The places that hold a transposition of the song file [fileName] among [transpositions]: the library's and every
+ * setlist's, archived ones too. Moving the file's chords by n moves every one of them by n; taking n off each keeps
+ * them all playing as they did, and a place holding none follows the file.
  */
-internal fun placesTransposing(fileName: String, library: Map<String, Int>, setlists: List<Setlist>): Set<SongPlace> = buildSet {
-    if (wrapTransposition(library[fileName] ?: 0) != 0) add(SongPlace(songFileName = fileName, setlistFileName = null))
-    setlists.forEach { setlist ->
-        if (setlist.entries.any { LibraryFiles.isSameLibraryName(it.songFileName, fileName) && wrapTransposition(it.transposition) != 0 }) add(SongPlace(songFileName = fileName, setlistFileName = setlist.fileName))
-    }
-}
+internal fun placesTransposing(fileName: String, transpositions: SongOverrides<Int>): Set<SongPlace> =
+    transpositions.places
+        .filter { if (it.setlistFileName == null) it.songFileName == fileName else LibraryFiles.isSameLibraryName(it.songFileName, fileName) }
+        .filter { wrapTransposition(transpositions[it] ?: 0) != 0 }
+        .mapTo(mutableSetOf()) { it.copy(songFileName = fileName) }
 
 /** Says that the song file was not written: it failed ([result], a full disk having a message of its own), or the file had changed. */
 internal fun MessageSink.saySongFileNotWritten(result: Result<Boolean>) {

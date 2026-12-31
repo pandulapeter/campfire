@@ -15,9 +15,13 @@ The values a song is played with and where each is kept.
 
 - **The transposition wraps around the octave** (−5 to +6), when stepped and when read, so its buttons are never
   disabled.
-- **What is made of a song once waits for its steps** (`awaitTranspositions`, the export) and reads the transpositions where
-  they were written: a slow store or a write of the song's file can hold a step. The page only follows the stores, and
-  never shows a step ahead of them: one that fails would leave it wrong.
+- **How a song is played changes in the order it was asked for**: a step, a reset, or a key picked takes its turn behind
+  every save, Undo, and rename under way (`saveMutex`, then the song file's), a tempo or a capo as a transposition does,
+  and reads the song and its other overrides only then.
+- **What is made of a song once waits for its steps** (`awaitTranspositions`, the export; Move to song file) and reads the
+  overrides where they are stored (`OverrideStores.overrides`), never the screens' copy: a slow store or a write of the
+  song's file can hold a step. The page only follows the stores, and never shows a transposition ahead of them: one that
+  fails would leave it wrong.
 
 ### Tempo and capo overrides
 

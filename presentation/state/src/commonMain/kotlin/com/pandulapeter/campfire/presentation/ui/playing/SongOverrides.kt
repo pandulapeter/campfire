@@ -36,6 +36,11 @@ data class SongOverrides<T : Any>(
 
     operator fun get(place: SongPlace): T? = get(place.songFileName, place.setlistFileName)
 
+    /** Every place that holds one. */
+    val places: List<SongPlace>
+        get() = library.keys.map { SongPlace(songFileName = it, setlistFileName = null) } +
+            bySetlist.flatMap { (setlistFileName, entries) -> entries.keys.map { SongPlace(songFileName = it, setlistFileName = setlistFileName) } }
+
     /** These overrides with the one of [place] set to [value], or removed where that is null. */
     fun with(place: SongPlace, value: T?) = if (place.setlistFileName == null) {
         copy(library = if (value == null) library - place.songFileName else library + (place.songFileName to value))

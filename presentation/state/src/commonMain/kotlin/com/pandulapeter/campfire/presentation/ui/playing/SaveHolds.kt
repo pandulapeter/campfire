@@ -34,11 +34,15 @@ internal class SaveHolds {
     val writtenSongs: StateFlow<Map<String, WrittenSong>> = _writtenSongs
 
     /**
-     * Holds the transposition of every place of [values] where it is, until [settle] says what the stores will hold, over
-     * [stored], what the stores held as far as the screens knew.
+     * Holds the transposition of every one of [places] at what the stores hold, [stored], until [settle] says what they
+     * will hold: one already held stays where it is, its store being moved back after a file that was not written. The
+     * screens may still have an older one, [listed], which is no change to follow.
      */
-    fun pin(values: Map<SongPlace, Int>, stored: SongOverrides<Int>) = _pins.update { pins ->
-        pins + values.mapValues { (place, value) -> Pin(value, isSettling = false, expected = setOf(wrapTransposition(stored[place] ?: 0))) }
+    fun pin(places: Set<SongPlace>, stored: SongOverrides<Int>, listed: SongOverrides<Int>) = _pins.update { pins ->
+        pins + places.associateWith { place ->
+            val now = wrapTransposition(stored[place] ?: 0)
+            Pin(pins[place]?.takeUnless { it.isSettling }?.value ?: now, isSettling = false, expected = setOf(now, wrapTransposition(listed[place] ?: 0)))
+        }
     }
 
     /** [change] applied to the transposition held at [place], where one is; a step taken while a save holds it. */
@@ -91,7 +95,7 @@ internal class SaveHolds {
      * A transposition held on screen.
      *
      * @param isSettling Whether the save has said what the store is going to hold, after which it is let go of once it does.
-     * @param expected What the store may hold while the save is under way: what it held, and what the save writes.
+     * @param expected What the store may hold while the save is under way: what it held, as the screens had it too, and what the save writes.
      */
     data class Pin(
         val value: Int,

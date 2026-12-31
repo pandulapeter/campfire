@@ -41,16 +41,14 @@ class OverrideStores(
     private val updateSetlist: suspend (fileName: String, transform: (Setlist) -> Setlist) -> Setlist?,
 ) {
 
-    /** Every transposition as it is stored at this moment, read where [writeTransposition] writes it. */
-    internal suspend fun transpositions(): Transpositions {
+    /** Every override of [kind] as it is stored at this moment, read where [write] and [writeTransposition] write it. */
+    internal suspend fun overrides(kind: PlayingOverrideKind): SongOverrides<Int> {
         val songs = songsByFileName.value
         val shown = setlists.value
         val stored = storedSetlists.first().data?.let { own ->
             setlistsSpeltAsLibrary(setlists = own, names = SongNames(songs.values.toList())) + shown.filter { FollowedName.isFollowed(it.fileName) }
         }
-        return Transpositions(
-            storedOverridesOf(kind = PlayingOverrideKind.TRANSPOSITION, preferences = storedPreferences.first().data, setlists = stored ?: shown, songs = songs),
-        )
+        return storedOverridesOf(kind = kind, preferences = storedPreferences.first().data, setlists = stored ?: shown, songs = songs)
     }
 
     /**

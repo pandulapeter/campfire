@@ -72,7 +72,8 @@ class PendingWrites(
     /**
      * Takes the overrides' waiting writes at once, cancelling their debounces, and returns what writes everything that
      * is waiting: the preferences in one read-modify-write (`DebouncedPreference.flushAll`) and whatever of them an earlier
-     * write could not store, then the overrides, and last what screens hold. For a scope that is being cancelled, which has
+     * write could not store, then the overrides, what screens hold, and last the overrides set by steps that waited for their
+     * turn behind a write under way (`PlayingOverrides`). For a scope that is being cancelled, which has
      * to take the overrides before it goes and write them on another.
      */
     fun takeAll(): suspend () -> Unit {
@@ -85,6 +86,8 @@ class PendingWrites(
             waitingOverrides.forEach { it() }
             waitingWrites.forEach { it() }
             heldWrites.forEach { it.write() }
+            awaitLaunchedWrites()
+            overrides.forEach { it.takeWaiting()() }
         }
     }
 

@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -656,12 +657,14 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         val semitones = 1 + pick % 3
         viewModel.overrides.stepTransposition(name, null, semitones)
         song.plays = song.plays.copy(transposition = wrapTransposition(song.plays.transposition + semitones))
-        settle()
+        // Both make of the step what they do before the screens have it.
         val moved = song.plays.transposition
+        val exported = scope.async(Dispatchers.Main.immediate) { viewModel.overrides.awaitTranspositions()[name, null] }
         viewModel.overrides.saveIntoSong(name, null, SongSavePart.PLAYING)
         val entries = model.entriesTransposing(song)
         model.moveKey(song, entries, moved)
         settle()
+        check(exported.getCompleted() == moved) { "$name was exported ${exported.getCompleted()} semitones up rather than $moved" }
         if (between == DELETED_BETWEEN) delete()
         if (between == RESTORED_BETWEEN && !restore()) return true
         if (moved != 0 && pick / 3 % 2 == 0) {

@@ -30,10 +30,14 @@ import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -61,6 +65,9 @@ class PlayingOverridesTest {
     private var songFileName: String? = SONG
     private var turnGate: CompletableDeferred<Unit>? = null
 
+    /** Held by whatever writes a song's file, a rename included, as `SongTextStore.songWriteMutex` is. */
+    private val songWriteMutex = Mutex()
+
     /** The song files, written as `SongTextStore.replaceSongText` writes them. */
     private val files = object : SongFileTexts {
         override val songTexts = texts
@@ -71,7 +78,7 @@ class PlayingOverridesTest {
 
         override suspend fun <T> inTurn(file: () -> String?, block: suspend (fileName: String?) -> T): T {
             turnGate?.await()
-            return block(file())
+            return songWriteMutex.withLock { block(file()) }
         }
 
         override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean {
@@ -92,6 +99,7 @@ class PlayingOverridesTest {
     private var deletedSince = emptySet<String>()
     private lateinit var sink: MessageSink
     private lateinit var sinkJob: Job
+    private lateinit var pendingWrites: PendingWrites
 
     @Test
     fun `what is set just before a rename is kept under the new name alone and before a deletion under none`() = runTest {
@@ -182,6 +190,91 @@ class PlayingOverridesTest {
     }
 
     @Test
+    fun `a capo stepped behind a write under way as the app is left is written too`() = runTest {
+        val scope = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext[Job]))
+        val overrides = overrides(overridesScope = scope)
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        val gate = CompletableDeferred<Unit>().also { fileGate = it }
+        overrides.saveIntoSong(SONG, null, SongSavePart.TEMPO)
+        overrides.stepCapo(SONG, null, 2)
+        runCurrent()
+        val write = pendingWrites.takeAll()
+        scope.cancel()
+        val leaving = launch { write() }
+        runCurrent()
+        gate.complete(Unit)
+        leaving.join()
+        assertEquals(mapOf(SONG to 2), preferences.value.capos)
+    }
+
+    /**
+     * Every three of the ways to change how a song is played, asked for one right after the other, come to what they come
+     * to with time between them: the key picked is the one named, no step is lost, and each lands on what the last one left.
+     */
+    @Test
+    fun `whatever is asked for at once comes to what it does one by one`() = runTest {
+        val places = listOf(null, SETLIST)
+        val orders = Change.entries.flatMap { first -> Change.entries.flatMap { second -> Change.entries.map { listOf(first, second, it) } } }
+        places.forEach { place ->
+            listOf(false, true).forEach { isMovedBefore ->
+                orders.forEach { order ->
+                    val (atOnce, oneByOne) = listOf(false, true).map { isSettledBetween -> PlayingOverridesTest().run { playedAfter(order, place, isMovedBefore, isSettledBetween) } }
+                    assertEquals(oneByOne, atOnce, "$order, opened from ${place ?: "the library"}, ${if (isMovedBefore) "moved into the file before" else "as set"}")
+                }
+            }
+        }
+    }
+
+    private enum class Change { PICK_KEY, STEP_KEY, STEP_CAPO, RESET_CAPO, STEP_TEMPO, MOVE, UNDO, RENAME }
+
+    /** What the file, the stores, and the page say once every change of [order] is made to a song in G at capo 2, up two semitones at 130. */
+    private suspend fun TestScope.playedAfter(order: List<Change>, place: String?, isMovedBefore: Boolean, isSettledBetween: Boolean): String {
+        texts.value = mapOf(SONG to "{title: Song}\n{key: G}\n{tempo: 120}\n[G]One\n")
+        songs.value = mapOf(SONG to song().copy(key = "G"))
+        val scope = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext[Job]))
+        val overrides = overrides(scope)
+        runCurrent()
+        overrides.stepTransposition(SONG, place, 2)
+        overrides.stepCapo(SONG, place, 2)
+        overrides.setTempo(SONG, place, 130)
+        settle()
+        overrides.saveIntoSong(SONG, place, if (isMovedBefore) SongSavePart.EVERYTHING else SongSavePart.TEMPO)
+        settle()
+        val moved = messages().filterIsInstance<Message.MovedToSongFile>().last()
+        order.forEach { change ->
+            val name = songs.value.keys.single()
+            when (change) {
+                Change.PICK_KEY -> overrides.pickKey(name, place) { song, playback -> wrapTransposition(KEYS.indexOf("C") - KEYS.indexOf(song.key) - playback.pitchCapo) }
+                Change.STEP_KEY -> overrides.stepTransposition(name, place, 1)
+                Change.STEP_CAPO -> overrides.stepCapo(name, place, 1)
+                Change.RESET_CAPO -> overrides.resetCapo(name, place)
+                Change.STEP_TEMPO -> overrides.stepTempo(name, place, 5)
+                Change.MOVE -> overrides.saveIntoSong(name, place, SongSavePart.EVERYTHING)
+                Change.UNDO -> moved.undo()
+                Change.RENAME -> scope.launch { songWriteMutex.withLock { if (songFileName == SONG) renameWithText(overrides) } }
+            }
+            if (isSettledBetween) settle()
+        }
+        settle()
+        settle()
+        val name = songs.value.keys.single()
+        val stored = preferences.value.run { listOf(transpositions, capos, tempos) } + setlists.value.map { it.entries }
+        val page = listOf(overrides.transpositions.value[name, place], overrides.effectiveCapoOf(name, place).fret, overrides.effectiveTempoOf(name, place).bpm)
+        scope.cancel()
+        return "$name, ${texts.value.getValue(name)}, $stored, $page"
+    }
+
+    /** The song's file renamed and everything in memory with it, the library listing it by the new name at once. */
+    private fun renameWithText(overrides: PlayingOverrides) {
+        renameSong()
+        texts.update { mapOf(RENAMED to it.getValue(SONG)) }
+        songFileName = RENAMED
+        overrides.followSongRename(SONG, RENAMED)
+        songs.value = mapOf(RENAMED to writtenSongOf(fileName = SONG, text = texts.value.getValue(RENAMED), selectors = emptyList()).applyTo(song()).copy(fileName = RENAMED))
+    }
+
+    @Test
     fun `a tempo set back to the song’s own is no override`() = runTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
@@ -223,6 +316,7 @@ class PlayingOverridesTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
         overrides.stepCapo(SONG, SETLIST, 2)
+        runCurrent()
         renameSong()
         overrides.followSongRename(SONG, RENAMED)
         settle()
@@ -724,11 +818,13 @@ class PlayingOverridesTest {
 
     private fun messages() = sink.messageQueue.value.map { it.value }
 
-    private fun TestScope.overrides(): PlayingOverrides {
-        sinkJob = Job(backgroundScope.coroutineContext[Job])
-        sink = MessageSink(CoroutineScope(backgroundScope.coroutineContext + sinkJob))
+    private fun TestScope.overrides(scope: CoroutineScope = backgroundScope, overridesScope: CoroutineScope = scope): PlayingOverrides {
+        sinkJob = Job(scope.coroutineContext[Job])
+        sink = MessageSink(CoroutineScope(scope.coroutineContext + sinkJob))
+        val sink = sink
+        pendingWrites = PendingWrites(overridesScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}, awaitLaunchedWrites = { sink.awaitWrites() })
         return PlayingOverrides(
-            scope = backgroundScope,
+            scope = overridesScope,
             userPreferences = preferences,
             setlists = setlists,
             songsByFileName = songs,
@@ -763,7 +859,7 @@ class PlayingOverridesTest {
                 override fun invoke() = flowOf(RecentlyDeletedItems(entries = deletions()))
             },
             messageSink = sink,
-            pendingWrites = PendingWrites(backgroundScope, delayMillis = DELAY, writePreferences = {}, storePreferences = {}, awaitLaunchedWrites = {}),
+            pendingWrites = pendingWrites,
         )
     }
 
@@ -801,5 +897,6 @@ class PlayingOverridesTest {
         const val OTHER_SETLIST = "other.setlist.json"
         const val THIRD_SETLIST = "third.setlist.json"
         const val SONG_TEMPO = 120
+        val KEYS = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
     }
 }

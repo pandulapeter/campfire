@@ -59,7 +59,7 @@ class PendingOverridesTest {
         val overrides = overrides()
         overrides.set(PLACE, 100)
         runCurrent()
-        assertEquals(100, overrides.current()[PLACE])
+        assertEquals(100, overrides.current(stored.value)[PLACE])
         assertEquals(emptyList<Pair<SongPlace, Int?>>(), writes)
         advanceTimeBy(DELAY + 1)
         assertEquals(listOf<Pair<SongPlace, Int?>>(PLACE to 100), writes)
@@ -73,7 +73,7 @@ class PendingOverridesTest {
         overrides.set(PLACE, 110)
         advanceTimeBy(DELAY + 1)
         assertEquals(listOf<Pair<SongPlace, Int?>>(PLACE to 110), writes)
-        assertEquals(110, overrides.current()[PLACE])
+        assertEquals(110, overrides.current(stored.value)[PLACE])
     }
 
     @Test
@@ -86,7 +86,7 @@ class PendingOverridesTest {
         assertEquals(listOf<Pair<SongPlace, Int?>>(PLACE to null), writes)
         advanceTimeBy(DELAY + 1)
         assertEquals(listOf<Pair<SongPlace, Int?>>(PLACE to null), writes)
-        assertNull(overrides.current()[PLACE])
+        assertNull(overrides.current(stored.value)[PLACE])
     }
 
     @Test
@@ -95,12 +95,12 @@ class PendingOverridesTest {
         val overrides = overrides()
         overrides.set(PLACE, 100)
         advanceTimeBy(DELAY + 1)
-        assertEquals(100, overrides.current()[PLACE])
+        assertEquals(100, overrides.current(stored.value)[PLACE])
         stored.value = stored.value.with(PLACE, 100)
         runCurrent()
         stored.value = stored.value.with(PLACE, 120)
         runCurrent()
-        assertEquals(120, overrides.current()[PLACE])
+        assertEquals(120, overrides.current(stored.value)[PLACE])
     }
 
     @Test
@@ -110,7 +110,7 @@ class PendingOverridesTest {
         val overrides = overrides()
         overrides.set(PLACE, 100)
         advanceTimeBy(DELAY + 1)
-        assertNull(overrides.current()[PLACE])
+        assertNull(overrides.current(stored.value)[PLACE])
         assertEquals(1, failures)
     }
 
@@ -120,7 +120,7 @@ class PendingOverridesTest {
         val overrides = overrides()
         overrides.set(PLACE, 100)
         advanceTimeBy(DELAY + 1)
-        assertNull(overrides.current()[PLACE])
+        assertNull(overrides.current(stored.value)[PLACE])
         assertEquals(1, failures)
     }
 

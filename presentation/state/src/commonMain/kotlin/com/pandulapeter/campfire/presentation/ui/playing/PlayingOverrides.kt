@@ -67,8 +67,8 @@ class PlayingOverrides(
     private val holds = SaveHolds()
 
     /**
-     * Held by every change of a transposition and by every save, so that a save's moves and a step tapped meanwhile apply
-     * one after the other, each to what the last one left, and a second save starts from what the first one wrote.
+     * Held by every change of how a song is played and by every save, so that a save's moves and a step tapped meanwhile
+     * apply one after the other, each to what the last one left, and a second save starts from what the first one wrote.
      */
     private val saveMutex = Mutex()
 
@@ -134,17 +134,17 @@ class PlayingOverrides(
      * the library, in the preferences.
      */
     fun stepTransposition(songFileName: String, setlistFileName: String?, semitones: Int): Job =
-        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { _, stored -> stored + semitones }
+        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { { stored -> stored + semitones } }
 
     /** The stepper's value tapped: the song goes back to the key its file is written in. */
     fun resetTransposition(songFileName: String, setlistFileName: String?) =
-        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { _, _ -> 0 }
+        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { { 0 } }
 
     /**
-     * Applies [change] to the transposition the store holds when the write runs rather than to the one the stepper was
-     * drawn with. A setlist's entry only reaches the screen once its write has been round tripped through the
-     * repository, and every tap inside that round trip reads the same number off the stepper, so an absolute value would
-     * turn five quick taps into two. The setlist's transform is handed the latest version of the file, one write at a
+     * Applies the change [changeOf] answers once it has its turn to the transposition the store holds when the write runs
+     * rather than to the one the stepper was drawn with. A setlist's entry only reaches the screen once its write has been
+     * round tripped through the repository, and every tap inside that round trip reads the same number off the stepper, so
+     * an absolute value would turn five quick taps into two. The setlist's transform is handed the latest version of the file, one write at a
      * time ([UpdateSetlistUseCase]), and the preferences' is applied to what the repository holds when it runs
      * ([UpdateUserPreferencesUseCase]): [userPreferences] is a few hops downstream of it and may not have the previous
      * tap yet.
@@ -153,14 +153,15 @@ class PlayingOverrides(
      *
      * The result is wrapped around the octave ([wrapTransposition]), so the stepper never runs into an end.
      */
-    internal fun changeTransposition(songFileName: String, setlistFileName: String?, change: (place: SongPlace, stored: Int) -> Int) = messageSink.launchLibraryChange("change the transposition") {
+    internal fun changeTransposition(songFileName: String, setlistFileName: String?, changeOf: suspend (place: SongPlace) -> (stored: Int) -> Int) = messageSink.launchLibraryChange("change the transposition") {
         val file = songFiles.following(songFileName)
         saveMutex.withLock {
             songFiles.inTurn(file) { fileName ->
                 val place = SongPlace(songFileName = fileName ?: return@inTurn, setlistFileName = setlistFileName)
                 // A transposition a save holds on screen moves with the step, since the step lands in the store after the save's.
-                holds.change(place) { change(place, it) }
-                if (!stores.writeTransposition(place) { change(place, it) }) messageSink.sendMessage(Message.OperationFailed)
+                val change = changeOf(place)
+                holds.change(place, change)
+                if (!stores.writeTransposition(place, change = change)) messageSink.sendMessage(Message.OperationFailed)
             }
         }
     }
@@ -185,8 +186,26 @@ class PlayingOverrides(
      * edited later shows through. Written at once, and a step still waiting to be written is dropped, so that it cannot
      * land after the reset.
      */
-    fun resetTempo(songFileName: String, setlistFileName: String?) {
-        tempoOverrides.reset(SongPlace(songFileName = songFileName, setlistFileName = setlistFileName))
+    fun resetTempo(songFileName: String, setlistFileName: String?) =
+        inTurn(songFileName = songFileName, setlistFileName = setlistFileName) { place, _ -> tempoOverrides.reset(place) }
+
+    /**
+     * Runs [change], of a tempo or a capo, once every step, save, Undo, and rename asked for before it is over, as
+     * [changeTransposition] does: a key picked just before a capo is put on is counted from the capo there was, and a save
+     * takes back the capo it wrote rather than one stepped since. [change] is handed the song by the name it has then, as
+     * its file says it.
+     */
+    private fun inTurn(songFileName: String, setlistFileName: String?, change: suspend (place: SongPlace, song: Song?) -> Unit) {
+        val file = songFiles.following(songFileName)
+        val listed = readingOf(songFileName)
+        messageSink.launch {
+            saveMutex.withLock {
+                songFiles.inTurn(file) { fileName ->
+                    // The library has yet to list a song by a name it was just given.
+                    if (fileName != null) change(SongPlace(songFileName = fileName, setlistFileName = setlistFileName), readingOf(fileName) ?: listed?.copy(fileName = fileName))
+                }
+            }
+        }
     }
 
     /**
@@ -195,10 +214,10 @@ class PlayingOverrides(
      * absolute, which is safe here because while a value is pending nothing reads the store's instead. A value equal to
      * the song's own removes the override.
      */
-    private fun changeTempo(songFileName: String, setlistFileName: String?, change: (Int) -> Int) {
-        val effective = effectiveTempoOf(songFileName, setlistFileName)
+    private fun changeTempo(songFileName: String, setlistFileName: String?, change: (Int) -> Int) = inTurn(songFileName = songFileName, setlistFileName = setlistFileName) { place, song ->
+        val effective = effectiveTempo(song = song, setlistFileName = setlistFileName, tempos = temposNow(), songFileName = place.songFileName)
         val bpm = MetronomePattern.coerceBpm(change(effective.bpm))
-        tempoOverrides.set(SongPlace(songFileName = songFileName, setlistFileName = setlistFileName), bpm.takeIf { it != effective.songBpm })
+        tempoOverrides.set(place, bpm.takeIf { it != effective.songBpm })
     }
 
     /**
@@ -225,15 +244,14 @@ class PlayingOverrides(
      * The stepper's value tapped: the override is removed rather than set to the file's fret, so that a `{capo}` edited
      * later shows through, and a step still waiting to be written is dropped, exactly as [resetTempo] does it.
      */
-    fun resetCapo(songFileName: String, setlistFileName: String?) {
-        capoOverrides.reset(SongPlace(songFileName = songFileName, setlistFileName = setlistFileName))
-    }
+    fun resetCapo(songFileName: String, setlistFileName: String?) =
+        inTurn(songFileName = songFileName, setlistFileName = setlistFileName) { place, _ -> capoOverrides.reset(place) }
 
     /** [changeTempo] for a fret: absolute, debounced, and a value equal to the song's own removing the override. */
-    private fun changeCapo(songFileName: String, setlistFileName: String?, change: (Int) -> Int) {
-        val effective = effectiveCapoOf(songFileName, setlistFileName)
+    private fun changeCapo(songFileName: String, setlistFileName: String?, change: (Int) -> Int) = inTurn(songFileName = songFileName, setlistFileName = setlistFileName) { place, song ->
+        val effective = effectiveCapo(song = song, setlistFileName = setlistFileName, capos = caposNow(), songFileName = place.songFileName)
         val fret = change(effective.fret).coerceIn(Song.CAPO_RANGE)
-        capoOverrides.set(SongPlace(songFileName = songFileName, setlistFileName = setlistFileName), fret.takeIf { it != effective.songFret })
+        capoOverrides.set(place, fret.takeIf { it != effective.songFret })
     }
 
     /**
@@ -244,13 +262,16 @@ class PlayingOverrides(
     fun followSongRename(from: String, to: String) = debounced.forEach { it.followRename(from, to) }
 
     /** Returns once whatever was set of the song file [fileName] is written: what still waits to be, and every step before this. */
-    suspend fun writeWaiting(fileName: String) = debounced.forEach { it.writeWaiting(fileName) }.also { saveMutex.withLock { } }
+    suspend fun writeWaiting(fileName: String) {
+        saveMutex.withLock { }
+        debounced.forEach { it.writeWaiting(fileName) }
+    }
 
     /**
      * Every transposition as it is stored once each step and save asked for before this is written, for what is made of them
      * once, as an export is: the screens' own [transpositions] follow the stores, and may not have the last tap yet.
      */
-    suspend fun awaitTranspositions() = saveMutex.withLock { stores.transpositions() }
+    suspend fun awaitTranspositions() = saveMutex.withLock { Transpositions(transpositionsNow()) }
 
     /** Lets go of the tempos and capos set of the song file [fileName], which is deleted, see [PendingOverrides.forget]. */
     fun onSongDeleted(fileName: String) = debounced.forEach { it.forget(fileName) }
@@ -306,7 +327,7 @@ class PlayingOverrides(
     /** What [save] writes once it knows what: every store moved with the file, or none of them. */
     private suspend fun moveIntoFile(place: SongPlace, text: String, written: String, selectors: List<String>, semitones: Int, asPlayed: SongAsPlayed) {
         val fileName = place.songFileName
-        val places = placesTransposing(fileName, library = userPreferences.value?.transpositions.orEmpty(), setlists = setlists.value) + place
+        val places = placesTransposing(fileName, transpositionsNow()) + place
         val moved = if (semitones == 0) MovedTranspositions() else moveTranspositions(fileName, places, deletions = null, -semitones) ?: return
         val move = SongFileMove(
             place = place,
@@ -316,8 +337,8 @@ class PlayingOverrides(
             selectors = selectors,
             semitones = semitones,
             moved = moved,
-            tempo = tempoOverrides.current()[place].takeIf { asPlayed.tempo != null },
-            capo = capoOverrides.current()[place].takeIf { asPlayed.capo != null },
+            tempo = temposNow()[place].takeIf { asPlayed.tempo != null },
+            capo = caposNow()[place].takeIf { asPlayed.capo != null },
         )
         val result = songFiles.tryToReplaceSongText(fileName = fileName, expectedText = text, text = written) {
             holds.hold(writtenSongOf(fileName = fileName, text = written, selectors = selectors))
@@ -357,12 +378,13 @@ class PlayingOverrides(
     private suspend fun undoIntoFile(move: SongFileMove) {
         val fileName = move.place.songFileName
         val moved = moveBack(fileName, move.moved, move.semitones) ?: return
+        val now = snapshotNow()
         val result = songFiles.tryToReplaceSongText(fileName = fileName, expectedText = move.after, text = move.before) {
             holds.hold(writtenSongOf(fileName = fileName, text = move.before, selectors = move.selectors))
             holds.settle(moved.places, move.semitones)
             // A tempo or capo set since the save is newer than the one it took back, and stays.
-            move.tempo?.takeIf { tempoOverrides.current()[move.place] == null }?.let { tempoOverrides.set(move.place, it) }
-            move.capo?.takeIf { capoOverrides.current()[move.place] == null }?.let { capoOverrides.set(move.place, it) }
+            move.tempo?.takeIf { now.tempos[move.place] == null }?.let { tempoOverrides.set(move.place, it) }
+            move.capo?.takeIf { now.capos[move.place] == null }?.let { capoOverrides.set(move.place, it) }
         }
         if (result.getOrDefault(false)) {
             println("Save to song: undone")
@@ -374,14 +396,23 @@ class PlayingOverrides(
         }
     }
 
-    /** [playingOverrides] as they are now, read from their sources rather than from the flow, which may be a turn behind. */
-    internal fun snapshotNow() = PlayingOverridesSnapshot(
-        transpositions = Transpositions(holds.over(storedTranspositions.value, holds.pins.value)),
-        capos = capoOverrides.current(),
-        tempos = tempoOverrides.current(),
+    /**
+     * [playingOverrides] as they are now, for what is worked out from them in its turn ([saveMutex]): read where they are
+     * stored, since the flows the screens follow may not have the last change yet.
+     */
+    internal suspend fun snapshotNow() = PlayingOverridesSnapshot(
+        transpositions = Transpositions(transpositionsNow()),
+        capos = caposNow(),
+        tempos = temposNow(),
         capoKeepsKey = userPreferences.value?.capoKeepsKey == true,
         writtenSongs = holds.writtenSongs.value,
     )
+
+    private suspend fun transpositionsNow() = stores.overrides(PlayingOverrideKind.TRANSPOSITION)
+
+    private suspend fun caposNow() = capoOverrides.current(stores.overrides(PlayingOverrideKind.CAPO))
+
+    private suspend fun temposNow() = tempoOverrides.current(stores.overrides(PlayingOverrideKind.TEMPO))
 
     /**
      * Moves the stored transposition of every place of [places] by [semitones], each store in one step of its own, each
@@ -393,9 +424,7 @@ class PlayingOverrides(
      * [fileName]: the file they come back to is the moved one.
      */
     private suspend fun moveTranspositions(fileName: String, places: Set<SongPlace>, deletions: Set<String>?, semitones: Int): MovedTranspositions? {
-        val stored = storedTranspositions.value
-        val shown = holds.over(stored, holds.pins.value)
-        holds.pin(places.associateWith { wrapTransposition(shown[it] ?: 0) }, stored)
+        holds.pin(places, stored = transpositionsNow(), listed = storedTranspositions.value)
         val moved = mutableSetOf<SongPlace>()
         val since = Clock.System.now().toEpochMilliseconds()
         try {

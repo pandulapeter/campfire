@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.domain.api.deletion.RecentlyDeletedItems
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.deletion.GetRecentlyDeletedUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateDeletedSetlistsUseCase
@@ -43,12 +44,21 @@ class TranspositionStepsTest {
     private val shown = MutableStateFlow<UserPreferences?>(stored.value)
     private val storedSetlists = MutableStateFlow(listOf(setlist()))
     private val shownSetlists = MutableStateFlow(storedSetlists.value)
+    private val texts = MutableStateFlow(mapOf(SONG to "[G]One\n"))
 
     /** Completed once the writes under way are to end. */
     private var written = CompletableDeferred<Unit>()
 
     /** How many writes are to land before the storage is full. */
     private var writesLeft = Int.MAX_VALUE
+    private val songs = MutableStateFlow(
+        mapOf(
+            SONG to Song(
+                fileName = SONG, title = "Song", artist = "", key = "G", transpose = 0, tags = emptyList(), languages = emptyList(),
+                coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0L, size = 0L, tempo = null,
+            ),
+        ),
+    )
 
     @Test
     fun `an export asked for right after the last step waits for it and reads it before the screens do`() = runTest {
@@ -96,6 +106,42 @@ class TranspositionStepsTest {
         assertEquals(1, overrides.transpositions.value[SONG, SETLIST])
     }
 
+    @Test
+    fun `a step moved into the file before the screens have it leaves the page and the stores and the file agreeing`() = runTest {
+        written.complete(Unit)
+        listOf(null to SETLIST, SETLIST to null).forEach { (movedFrom, other) ->
+            stored.value = testPreferences()
+            storedSetlists.value = listOf(setlist())
+            texts.value = mapOf(SONG to "[G]One\n")
+            showStored()
+            val overrides = overrides()
+            fun page() = listOf(movedFrom, other).map { overrides.transpositions.value[SONG, it] }
+            overrides.stepTransposition(SONG, movedFrom, 1)
+            showStored()
+            overrides.stepTransposition(SONG, movedFrom, 1)
+            overrides.stepTransposition(SONG, other, 1)
+            runCurrent()
+            val stepped = stored.value to storedSetlists.value
+            overrides.saveIntoSong(SONG, movedFrom, SongSavePart.PLAYING)
+            runCurrent()
+            // The other place sounds as it did, a semitone above the G the file had.
+            assertEquals("[A]One\n", texts.value.getValue(SONG))
+            assertEquals(listOf(0, -1), page())
+            shown.value = stepped.first
+            shownSetlists.value = stepped.second
+            runCurrent()
+            assertEquals(listOf(0, -1), page())
+            showStored()
+            assertEquals(listOf(0, -1), page())
+            assertEquals(listOf(0, -1), listOf(movedFrom, other).map { overrides.awaitTranspositions()[SONG, it] })
+            // Nothing is held any longer: the page follows what is stored next, a value the move passed through too.
+            stored.update { it.copy(transpositions = mapOf(SONG to 2)) }
+            storedSetlists.value = listOf(setlist(transposition = 2))
+            showStored()
+            assertEquals(listOf(2, 2), page())
+        }
+    }
+
     private fun TestScope.showStored() {
         runCurrent()
         shown.value = stored.value
@@ -112,13 +158,18 @@ class TranspositionStepsTest {
         scope = backgroundScope,
         userPreferences = shown,
         setlists = shownSetlists,
-        songsByFileName = MutableStateFlow(emptyMap()),
+        songsByFileName = songs,
         songFiles = object : SongFileTexts {
-            override val songTexts = MutableStateFlow(emptyMap<String, String>())
+            override val songTexts = texts
 
-            override suspend fun readSongText(fileName: String) = null
+            override suspend fun readSongText(fileName: String) = texts.value[fileName]
 
-            override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit) = false
+            override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean {
+                if (texts.value[fileName] != expectedText) return false
+                beforeShown()
+                texts.update { it + (fileName to text) }
+                return true
+            }
 
             override fun following(fileName: String) = { fileName }
 
@@ -126,7 +177,7 @@ class TranspositionStepsTest {
         },
         stores = OverrideStores(
             setlists = shownSetlists,
-            songsByFileName = MutableStateFlow(emptyMap()),
+            songsByFileName = songs,
             storedPreferences = stored.map { DataState.Idle(it) },
             storedSetlists = storedSetlists.map { DataState.Idle(it) },
             updateUserPreferences = object : UpdateUserPreferencesUseCase {
@@ -150,13 +201,13 @@ class TranspositionStepsTest {
         pendingWrites = PendingWrites(backgroundScope, delayMillis = 0, writePreferences = {}, storePreferences = {}, awaitLaunchedWrites = {}),
     ).also { runCurrent() }
 
-    private fun setlist() = Setlist(
+    private fun setlist(transposition: Int = 0) = Setlist(
         fileName = SETLIST,
         title = "Set",
         description = "",
         date = LocalDate(2026, 1, 1),
         isArchived = false,
-        entries = listOf(Setlist.Entry(songFileName = SONG)),
+        entries = listOf(Setlist.Entry(songFileName = SONG, transposition = transposition)),
         size = 0L,
     )
 
