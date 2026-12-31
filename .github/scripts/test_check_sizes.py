@@ -284,22 +284,23 @@ class ChangedTest(unittest.TestCase):
 
     def test_the_shell_hook_judges_the_checkout_it_runs_in_and_each_worktree_the_command_names(self):
         with tempfile.TemporaryDirectory() as directory:
-            directory = os.path.realpath(directory)
+            # As git names a checkout, on Windows too.
+            directory = os.path.realpath(directory).replace(os.sep, "/")
 
             def run(*arguments):
                 subprocess.run(["git", "-C", directory, *arguments], check=True, capture_output=True)
 
             run("init", "-q")
             run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base")
-            worktrees = os.path.join(directory, ".claude", "worktrees")
+            worktrees = f"{directory}/.claude/worktrees"
             for name in ("one", "one-more", "other"):
-                run("worktree", "add", "-q", "--detach", os.path.join(worktrees, name))
+                run("worktree", "add", "-q", "--detach", f"{worktrees}/{name}")
             working_directory = os.getcwd()
             os.chdir(directory)
             try:
                 self.assertEqual([directory], checkouts("ls"))
                 self.assertEqual(
-                    [directory, os.path.join(worktrees, "one")],
+                    [directory, f"{worktrees}/one"],
                     checkouts(f"python3 edit.py {worktrees}/one/module/File.kt && git -C .claude/worktrees/one add ."),
                 )
                 self.assertEqual([directory], checkouts("ls .claude/worktrees/removed"))
