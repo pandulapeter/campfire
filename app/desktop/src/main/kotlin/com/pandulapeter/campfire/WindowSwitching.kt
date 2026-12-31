@@ -16,6 +16,7 @@ import androidx.compose.ui.window.WindowPlacement
 import java.awt.Frame
 import java.awt.KeyEventDispatcher
 import java.awt.KeyboardFocusManager
+import java.awt.Window
 import java.awt.event.KeyEvent
 
 /**
@@ -51,5 +52,11 @@ internal fun SwitchFullScreenWindowsEffect(window: ComposeWindow, appWindow: Com
 internal fun ComposeWindow.raise() {
     if (extendedState and Frame.ICONIFIED != 0) extendedState = extendedState and Frame.ICONIFIED.inv()
     toFront()
-    requestFocus()
+    requestFocusWithin()
 }
+
+/**
+ * Gives the window the focus, to whatever in it had it last. Asked for by the window itself it is the window's, not that of a
+ * sheet open in it, which is a component of its own and would hear no key, Escape among them, until it is clicked.
+ */
+internal fun Window.requestFocusWithin() = (mostRecentFocusOwner ?: this).requestFocus()

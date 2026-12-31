@@ -319,7 +319,7 @@ private fun ComposeWindow.bringForward() {
     isAlwaysOnTop = true
     toFront()
     isAlwaysOnTop = wasAlwaysOnTop
-    requestFocus()
+    requestFocusWithin()
     if (Desktop.isDesktopSupported()) {
         Desktop.getDesktop().takeIf { it.isSupported(Desktop.Action.APP_REQUEST_FOREGROUND) }?.requestForeground(true)
     }

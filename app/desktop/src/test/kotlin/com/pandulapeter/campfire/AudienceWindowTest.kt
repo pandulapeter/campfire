@@ -9,16 +9,26 @@
  */
 package com.pandulapeter.campfire
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
@@ -56,6 +66,8 @@ class AudienceWindowTest {
     private val controller = AudienceController(scope, flowOf(true), MessageSink(scope))
     private val keysOfApp = Collections.synchronizedList(mutableListOf<Int>())
     private val pressesOfApp = Collections.synchronizedList(mutableListOf<Int>())
+    private val keysOfSheet = Collections.synchronizedList(mutableListOf<Int>())
+    private var isSheetOpen by mutableStateOf(false)
     private var isOver by mutableStateOf(false)
     private val app = thread {
         application(exitProcessOnExit = false) {
@@ -73,10 +85,25 @@ class AudienceWindowTest {
                     },
                 ) {
                     LaunchedEffect(window) { appWindow = window }
+                    if (isSheetOpen) Sheet()
                 }
                 AudienceWindow(controller = controller, icon = null, appWindow = appWindow)
             }
         }
+    }
+
+    /** As the app's sheets are, a layer over the window's content which takes the focus. */
+    @Composable
+    private fun Sheet() = Dialog(onDismissRequest = {}) {
+        val focusRequester = remember { FocusRequester() }
+        Box(
+            modifier = Modifier
+                .size(200.dp)
+                .onKeyEvent { event -> true.also { keysOfSheet += event.key.nativeKeyCode } }
+                .focusRequester(focusRequester)
+                .focusable(),
+        )
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
     }
 
     @AfterTest
@@ -118,6 +145,25 @@ class AudienceWindowTest {
         waitUntil("the app has the focus again") { focusedTitle() == APP }
         controller.present(AudienceTarget.NewWindow)
         waitUntil("the audience's window has the focus again") { focusedTitle() == audienceWindow()?.title }
+    }
+
+    @Test
+    fun `a sheet open in the app hears the keys again once the app is brought back`() {
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        isSheetOpen = true
+        pressUntilHeardBySheet(KeyEvent.VK_HOME)
+        controller.present(AudienceTarget.NewWindow)
+        waitUntil("the audience's window has the focus") { audienceWindow()?.let { focusedTitle() == it.title } == true }
+        onEventThread { appWindow().raise() }
+        waitUntil("the app has the focus again") { focusedTitle() == APP }
+        pressUntilHeardBySheet(KeyEvent.VK_ESCAPE)
+    }
+
+    private fun pressUntilHeardBySheet(code: Int) = waitUntil("the sheet hears ${KeyEvent.getKeyText(code)}") {
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.let { owner ->
+            Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(owner, KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0, code, KeyEvent.CHAR_UNDEFINED))
+        }
+        code in keysOfSheet
     }
 
     @Test
