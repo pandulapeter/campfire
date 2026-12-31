@@ -184,7 +184,7 @@ class AudienceWindowTest {
             controller.present(target)
             waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.isFilling(screen) == true }
             if (isWindows) waitUntil("the window covers the screen to the pixel") { WindowsHelper.isScreenFilled(audienceWindow()!!.windowHandle) }
-            waitForMacAnimation()
+            waitForWindowToSettle()
             val pressedAt = System.currentTimeMillis()
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt)
             waitUntil("the app says it is a window") { controller.target.value == AudienceTarget.NewWindow }
@@ -192,7 +192,7 @@ class AudienceWindowTest {
             // Held down, the key goes on being pressed.
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt + 500)
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_RELEASED, pressedAt + 550)
-            waitForMacAnimation()
+            waitForWindowToSettle()
         }
         // The app hears this one, so it has heard every key before it.
         press(KeyEvent.VK_PAGE_DOWN)
@@ -208,7 +208,7 @@ class AudienceWindowTest {
         waitUntil("the app has the focus") { focusedTitle() == APP }
         controller.present(target)
         waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
-        waitForMacAnimation()
+        waitForWindowToSettle()
         focusAudience()
         hold(KeyEvent.VK_ESCAPE)
         waitUntil("the app has heard the key and its release") { keysOfApp.size > pressesOfApp.size && KeyEvent.VK_ESCAPE in pressesOfApp }
@@ -230,7 +230,7 @@ class AudienceWindowTest {
         waitUntil("the app has the focus") { focusedTitle() == APP }
         controller.present(screen.toAudienceTarget())
         waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
-        waitForMacAnimation()
+        waitForWindowToSettle()
         onEventThread { appWindow().extendedState = Frame.ICONIFIED }
         waitUntil("the app is minimized") { appWindow().extendedState and Frame.ICONIFIED != 0 }
         focusAudience()
@@ -245,7 +245,7 @@ class AudienceWindowTest {
         waitUntil("the app has the focus") { focusedTitle() == APP }
         controller.present(screen.toAudienceTarget())
         waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
-        waitForMacAnimation()
+        waitForWindowToSettle()
         Thread.sleep(1_000)
         assertEquals(APP, onEventThread(::focusedTitle))
         controller.present(screen.toAudienceTarget())
@@ -270,7 +270,7 @@ class AudienceWindowTest {
                     val screen = screens.random(random)
                     controller.present(screen.toAudienceTarget())
                     waitUntil("the window fills the screen after $steps") { audienceWindow()?.isFilling(screen) == true }
-                    waitForMacAnimation()
+                    waitForWindowToSettle()
                     steps += "screen ${screens.indexOf(screen)} filled"
                 }
                 3 -> {
@@ -303,7 +303,7 @@ class AudienceWindowTest {
                 waitUntil("the target is $expected after $steps") { controller.target.value == expected }
                 assertEquals(wasExitAsked != (isAtRoot && !isAudiences && code == KeyEvent.VK_ESCAPE), isExitAsked, "After $steps")
             }
-            if (isLeaving) waitForMacAnimation()
+            if (isLeaving) waitForWindowToSettle()
         }
     }
 
@@ -320,11 +320,11 @@ class AudienceWindowTest {
         val target = screen.toAudienceTarget()
         waitUntil("the app has the focus") { focusedTitle() == APP }
         // The full screen of the test before may still be closing, which takes this one's with it.
-        waitForMacAnimation()
+        waitForWindowToSettle()
         isAtRoot = true
         controller.present(target)
         waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
-        waitForMacAnimation()
+        waitForWindowToSettle()
         focusAudience()
         listOf(true, false, true).forEach { isAsked ->
             press(KeyEvent.VK_ESCAPE)
@@ -342,12 +342,25 @@ class AudienceWindowTest {
         return screen!!
     }
 
-    /** By its width alone: a laptop's own screen is not filled to its top, beside its camera. */
-    private fun ComposeWindow.isFilling(screen: GraphicsDevice) = width == screen.defaultConfiguration.bounds.width
+    /** Not by its height: a laptop's own screen is not filled to its top, beside its camera. */
+    private fun ComposeWindow.isFilling(screen: GraphicsDevice) = screen.defaultConfiguration.bounds.let { x == it.x && width == it.width }
 
     private fun focusAudience() {
+        // X11 ignores a request older than the last change of the focus, and AWT takes its time from the last key or button
+        // pressed, which whoever asks has just done and a posted event is not.
+        if (!isMacOs && !isWindows) clickInto(audienceWindow()!!)
         onEventThread { audienceWindow()!!.raise() }
         waitUntil("the audience's window has the focus") { focusedTitle() == audienceWindow()?.title }
+    }
+
+    private fun clickInto(window: Frame) {
+        val bounds = onEventThread { window.bounds }
+        Robot().run {
+            mouseMove(bounds.centerX.toInt(), bounds.centerY.toInt())
+            mousePress(InputEvent.BUTTON1_DOWN_MASK)
+            mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+            waitForIdle()
+        }
     }
 
     /** A press held for long enough to repeat. */
@@ -357,10 +370,11 @@ class AudienceWindowTest {
         send(code, KeyEvent.KEY_RELEASED, pressedAt + 590)
     }
 
-    /** macOS ignores a window asked in or out of its full screen while it is still on its way there. */
-    private fun waitForMacAnimation() {
-        if (isMacOs) Thread.sleep(2_000)
-    }
+    /**
+     * macOS ignores a window asked in or out of its full screen while it is still on its way there. X11 now and then puts one
+     * just opened on the app's screen, where it stays until it is next looked at whether it covers its own, once a second.
+     */
+    private fun waitForWindowToSettle() = Thread.sleep(if (isMacOs) 2_000 else 1_500)
 
     /**
      * As a person brings the app's window back, by input of the system's own: Windows gives the foreground to a window a

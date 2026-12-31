@@ -105,6 +105,9 @@ internal class AudienceTypesetterTest {
         assertTrue(prepare(line("One")).looksLike(prepare(line("One"))))
         assertFalse(prepare(line("One")).looksLike(prepare(line("Two"))))
         assertFalse(prepare(line("One")).looksLike(prepare(line("One"), heading = "Verse 2")))
+        // One of them dimmed, as another section is played.
+        val dimmed = prepare(line("One")).also { runBlocking { it.highlight.set(listOf(1)) } }
+        assertFalse(prepare(line("One")).looksLike(dimmed))
     }
 
     private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow, resting = 0.5f))

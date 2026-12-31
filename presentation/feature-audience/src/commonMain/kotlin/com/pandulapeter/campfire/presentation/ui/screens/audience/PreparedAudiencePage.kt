@@ -30,9 +30,11 @@ internal class PreparedAudiencePage(
 
     fun withTitle(title: TextLayoutResult) = PreparedAudiencePage(textSize = textSize, width = width, height = height, texts = texts, highlight = highlight, title = title)
 
-    /** Whether [other] is the same picture, whatever the frames the two were made of say beside it. */
+    /** Whether [other] is the same picture now, its sections as bright, whatever the frames the two were made of say beside it. */
     fun looksLike(other: PreparedAudiencePage) = width == other.width && height == other.height && title?.layoutInput == other.title?.layoutInput &&
-        texts.size == other.texts.size && texts.zip(other.texts).all { (one, two) -> one.left == two.left && one.top == two.top && one.layout.layoutInput == two.layout.layoutInput }
+        texts.size == other.texts.size && texts.zip(other.texts).all { (one, two) ->
+            one.left == two.left && one.top == two.top && one.layout.layoutInput == two.layout.layoutInput && highlight.alphaOf(one.section) == other.highlight.alphaOf(two.section)
+        }
 
     /**
      * Drawn in the middle of the screen, the lines in it still beginning at one edge, which is where the eye looks for the

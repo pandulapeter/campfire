@@ -58,16 +58,33 @@ class AudienceKeysTest {
 
     @Test
     fun `a press over the other window is heard where the release of the last one was lost`() {
-        listOf(Listener.APP to KeyEvent.VK_PAGE_DOWN, Listener.AUDIENCE to KeyEvent.VK_ESCAPE).forEach { (listener, code) ->
-            press(at = 0, over = AUDIENCE, code = code, listener = listener)
-            assertEquals(Listener.APP, press(at = 700, over = APP, code = code))
-            // Held for a while, it is known by its pace.
-            press(at = 1_200, over = APP, code = code)
-            press(at = 1_230, over = APP, code = code)
-            assertNull(press(at = 1_260, over = AUDIENCE, code = code))
-            assertEquals(listener, press(at = 1_900, over = AUDIENCE, code = code, listener = listener))
-            release(at = 1_950, over = AUDIENCE, code = code)
-        }
+        val code = KeyEvent.VK_PAGE_DOWN
+        press(at = 0, over = AUDIENCE, code = code)
+        assertEquals(Listener.APP, press(at = 700, over = APP, code = code))
+        // Held for a while, it is known by its pace.
+        press(at = 1_200, over = APP, code = code)
+        press(at = 1_230, over = APP, code = code)
+        assertNull(press(at = 1_260, over = AUDIENCE, code = code))
+        assertEquals(Listener.APP, press(at = 1_900, over = AUDIENCE, code = code))
+    }
+
+    @Test
+    fun `an escape held is one press though the focus moves before its first repeat`() = listOf(Listener.APP to APP, Listener.AUDIENCE to AUDIENCE).forEach { (listener, over) ->
+        val other = if (over == APP) AUDIENCE else APP
+        assertEquals(listener, press(at = 0, over = over, listener = listener))
+        assertNull(press(at = 500, over = other))
+        assertNull(press(at = 530, over = over))
+        assertEquals(listener, release(at = 560, over = other))
+        assertEquals(Listener.APP, press(at = 600, over = other))
+        release(at = 620, over = other)
+    }
+
+    @Test
+    fun `a key let go of while no window has the focus can be pressed again at once`() {
+        press(at = 0, over = AUDIENCE, listener = Listener.AUDIENCE)
+        assertEquals(Listener.AUDIENCE, keys.release(KeyEvent.VK_ESCAPE))
+        assertNull(keys.release(KeyEvent.VK_ESCAPE))
+        assertEquals(Listener.APP, press(at = 300, over = APP))
     }
 
     /**
@@ -81,17 +98,20 @@ class AudienceKeysTest {
         val app = App()
         var focused = random.nextWindow()
         val pressedAt = mutableMapOf<Int, Long>()
+        var escapeOver = focused
         val expected = mutableListOf<Int>()
         var now = 0L
         repeat(60) {
             val code = CODES.random(random)
-            when (random.nextInt(8)) {
-                // Not between a press and its first repeat, which over another window is taken for a press.
-                0, 1 -> if (pressedAt.values.all { now - it > FIRST_REPEAT_MILLIS + REPEAT_MILLIS }) {
+            when (random.nextInt(9)) {
+                // Not between a press and its first repeat, which over another window is taken for a press, but for Escape. One
+                // of the app's may move away then, but not back, as the app has forgotten it and nothing has been heard since.
+                0, 1 -> if (pressedAt.all { (key, at) -> now - at > FIRST_REPEAT_MILLIS + REPEAT_MILLIS || key == KeyEvent.VK_ESCAPE && (escapeOver == AUDIENCE || focused == APP) }) {
                     focused = random.nextWindow().also { if (focused == APP && it != APP) app.held.clear() }
                 }
                 2, 3 -> if (code !in pressedAt) {
                     pressedAt[code] = now
+                    if (code == KeyEvent.VK_ESCAPE) escapeOver = focused
                     val listener = listenerOf(code, focused)
                     if (listener == Listener.APP) expected += code
                     assertEquals(listener, press(now, focused, code, listener).also { app.hear(it, code) }, "Seed $seed")
@@ -103,6 +123,14 @@ class AudienceKeysTest {
                     if (focused == APP) app.held.clear()
                     pressedAt.clear()
                     now += LONG_SILENCE_MILLIS
+                }
+                // No window has the focus for a moment, in which every key is let go of.
+                7 -> {
+                    if (focused == APP) app.held.clear()
+                    pressedAt.keys.forEach { if (keys.release(it) == Listener.APP) app.held -= it }
+                    pressedAt.clear()
+                    now += random.nextLong(SHORT_SILENCE_MILLIS)
+                    focused = random.nextWindow()
                 }
                 // Every release is lost to a full screen's animation, which the app is told of once that is over.
                 else -> if (pressedAt.isNotEmpty()) {
@@ -156,6 +184,7 @@ class AudienceKeysTest {
         val CODES = listOf(KeyEvent.VK_ESCAPE, KeyEvent.VK_PAGE_DOWN, KeyEvent.VK_F, KeyEvent.VK_BACK_QUOTE)
         const val FIRST_REPEAT_MILLIS = 500L
         const val REPEAT_MILLIS = 30L
+        const val SHORT_SILENCE_MILLIS = 1_500L
         const val LONG_SILENCE_MILLIS = 2_500L
     }
 }

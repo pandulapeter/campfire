@@ -46,7 +46,12 @@ internal fun PassKeysToAppEffect(keys: AudienceKeys, appWindow: ComposeWindow?, 
     val dispatcher = KeyEventDispatcher { event ->
         val focused = focusManager.focusedWindow
         val shown = audience()?.takeIf { it.window == focused }
-        if (appWindow == null || focused == null || shown == null && focused != appWindow) return@KeyEventDispatcher false
+        if (appWindow == null) return@KeyEventDispatcher false
+        if (shown == null && focused != appWindow) {
+            // A key let go of while the focus is on its way between the windows, or still with one closed meanwhile.
+            if (event.id == KeyEvent.KEY_RELEASED && keys.release(event.keyCode) == AudienceKeys.Listener.APP) appWindow.hear(event)
+            return@KeyEventDispatcher false
+        }
         when (keys.hear(event, isOverAudience = shown != null) { if (shown == null) AudienceKeys.Listener.APP else listenerOf(event, shown, appWindow) }) {
             AudienceKeys.Listener.APP -> if (shown == null) return@KeyEventDispatcher false else appWindow.hear(event)
             AudienceKeys.Listener.SYSTEM -> return@KeyEventDispatcher false
@@ -119,6 +124,8 @@ private fun ComposeWindow.hear(event: KeyEvent) {
  * Nothing says that a press is a repeat but its time, and a release may never arrive (macOS keeps one made during a full
  * screen's animation). Over the same window a press is taken for a repeat for as long as the first one may take; over the
  * other only where it keeps the pace the key was repeating at, since a pedal's press lost is worse than one step too many.
+ * Not so for Escape and whatever else the audience's window has acted on, which stay one press over either: they leave
+ * something, and the app would leave another thing at a repeat.
  */
 internal class AudienceKeys {
 
@@ -129,7 +136,8 @@ internal class AudienceKeys {
 
         fun isRepeatedBy(event: KeyEvent, isOverAudience: Boolean): Boolean {
             val silence = event.`when` - heardAt
-            return if (hasMoved || isOverAudience != this.isOverAudience) pace.let { it != null && silence <= 2 * it + PACE_SLACK_MILLIS } else silence <= LONGEST_REPEAT_MILLIS
+            val isKnownByPace = (hasMoved || isOverAudience != this.isOverAudience) && listener != Listener.AUDIENCE && event.keyCode != KeyEvent.VK_ESCAPE
+            return if (isKnownByPace) pace.let { it != null && silence <= 2 * it + PACE_SLACK_MILLIS } else silence <= LONGEST_REPEAT_MILLIS
         }
     }
 
@@ -144,12 +152,15 @@ internal class AudienceKeys {
      */
     fun hear(event: KeyEvent, isOverAudience: Boolean, listenerOfPress: () -> Listener): Listener? = when (event.id) {
         KeyEvent.KEY_PRESSED -> press(event, isOverAudience, listenerOfPress).also { isTypingHeard = it == Listener.APP }
-        KeyEvent.KEY_RELEASED -> {
-            isTypingHeard = true
-            presses.remove(event.keyCode)?.listener ?: Listener.APP
-        }
+        KeyEvent.KEY_RELEASED -> release(event.keyCode) ?: Listener.APP
         // The character of the press just heard, which names no key.
         else -> Listener.APP.takeIf { isTypingHeard }
+    }
+
+    /** Whose the key let go of was, or null for one not known to be held. */
+    fun release(code: Int): Listener? {
+        isTypingHeard = true
+        return presses.remove(code)?.listener
     }
 
     private fun press(event: KeyEvent, isOverAudience: Boolean, listenerOfPress: () -> Listener): Listener? {
