@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.PaddingBesidePanel
 import com.pandulapeter.campfire.presentation.ui.components.SlidingSidePanel
-import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
 
@@ -43,7 +42,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  * right under the editor's control row, nothing pinned over it, and where [isBackingShown] the page's bottom given
  * [BACKING_PLAY_FAB_ROOM] more, for the editor's play and stop ([BackingPlayFab]) at the bottom end of the song's own
  * column ([songColumnEndRoom]), and there [playNote], what is said beside that button. In a wide window
- * ([WindowSize.EXPANDED]) with the backing shown the head is a side panel's instead, at the end edge
+ * ([isSongPanelShown], wider for a song that [hasBacking] none of) with the backing shown the head is a side panel's instead, at the end edge
  * ([SlidingSidePanel], half the window, [songPanelWidthOf], with its own scroll, from the top too), and the
  * song beside it, its sections' drag scrolling the song alone. Crossing the width travels in stages ([SongPanelMotion]).
  * With the backing hidden there is no panel, and nothing heads the song.
@@ -55,6 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 internal fun SongVisualLayout(
     modifier: Modifier,
     isBackingShown: Boolean,
+    hasBacking: Boolean,
     contentPadding: PaddingValues,
     head: @Composable (contentPadding: PaddingValues, isPanel: Boolean) -> Unit,
     page: @Composable (contentPadding: PaddingValues, head: @Composable () -> Unit) -> Unit,
@@ -62,7 +62,7 @@ internal fun SongVisualLayout(
 ) = Box(modifier = modifier.fillMaxSize()) {
     // In the interface's dp, as the window size classes are counted (ProvideInterfaceScale), not the window's own.
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val motion = rememberSongPanelMotion(isPanel = isSongPanelShown(windowWidth = windowWidth, isBackingShown = isBackingShown))
+    val motion = rememberSongPanelMotion(isPanel = isSongPanelShown(windowWidth = windowWidth, isBackingShown = isBackingShown, hasBacking = hasBacking))
     val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
     val fullWidth = songPanelWidthOf(windowWidth) + endInset
     val currentFullWidth by rememberUpdatedState(fullWidth)

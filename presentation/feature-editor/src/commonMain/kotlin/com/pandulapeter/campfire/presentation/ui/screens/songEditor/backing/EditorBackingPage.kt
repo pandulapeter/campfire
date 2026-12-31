@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -103,6 +104,7 @@ internal fun EditorBackingPage(
     remember(backing) { backing.followField() }
     if (isBackingShown) BackingHosts(backing = backing, controller = controller)
     val offer = if (isBackingShown) rememberAddBackingOffer(backing) else null
+    val hasBacking = rememberHasBackingAsOpened(backing)
     val preferences by userPreferences.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalTypingEndFocus provides backing.typingEndFocus,
@@ -142,10 +144,21 @@ internal fun EditorBackingPage(
                 pageLead = { padding -> EditorSongHeading(session = session, onEdit = if (preferences.isReadOnlyInEffect) null else songSheets::openDetails, contentPadding = padding) },
                 chartLead = { if (offer?.isAtHead == true) AddBackingCard(backing = backing, offer = offer) },
                 chartTail = { if (offer?.isAtHead == false) AddBackingCard(backing = backing, offer = offer) },
+                hasBacking = hasBacking,
                 takeStartPart = backing::takeStartPart,
             )
         }
     }
+}
+
+/** [EditorBacking.hasBackingAsOpened], decided as the draft has its first text on this pane, backing asked for as the editor opened counted. */
+@Composable
+private fun rememberHasBackingAsOpened(backing: EditorBacking): Boolean {
+    val draft = backing.session.draft
+    val read by draft.text.collectAsStateWithLifecycle()
+    val hasBacking = remember(backing, read == null) { read?.let { draft.readingOf(it).holdsBacking || backing.isAddBackingAsked } ?: backing.hasBackingAsOpened }
+    SideEffect { backing.hasBackingAsOpened = hasBacking }
+    return hasBacking
 }
 
 /** [pick] for the Visual pane, each place it names by the draft's lines written at the field's ([EditorBacking.fieldPlaceOf]). */

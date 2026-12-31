@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.chordpro.grid.SectionMatches
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -113,6 +114,12 @@ class BackingDraftReading(val text: String) {
      */
     val heldStyles: List<BackingStyle> by lazy {
         (styles + ChordProBacking.stylesIn(text).map { it.normalized() }).distinctBy { it.name }
+    }
+
+    /** Whether [text] holds anything a backing is made of: a style, or a part played as it is written (a grid, a tab, or notation). */
+    val holdsBacking: Boolean by lazy {
+        gridSections.isNotEmpty() || heldStyles.isNotEmpty() ||
+            blocks.any { block -> block.contents.any { it is SongBlockContent.Other && (it.kind == SongBlockContent.Kind.TAB || it.kind == SongBlockContent.Kind.SHEET_MUSIC) } }
     }
 
     /** The style named [name] ([heldStyles]), or the song's where [name] is null or names none of them. */

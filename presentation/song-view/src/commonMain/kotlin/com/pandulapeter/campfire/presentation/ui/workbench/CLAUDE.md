@@ -27,10 +27,12 @@ lit, no style, tempo, or Chart heading.
   pane opens the song's style sheets rather than editing a style on the page. The capo, tempo, and time signature are
   the pane's pinned row (`SongValuesRow`), so the page has no Tempo part or time signature pill of its own. The
   Styles part is always shown whole (nothing folds).
-- **From `WindowSize.EXPANDED`, with the backing shown**, the Styles part is a pinned side panel at the end edge, the
-  song scrolling beside it on its own; crossing the width travels in stages (`SongPanelMotion`). A style sheet open as
-  the panel arrives closes itself, its edits written, and the panel shows its style: never one style in both. A song's part picks its
-  style from the style chip on its head alone, its sheet offering none.
+- **From `WindowSize.EXPANDED`, with the backing shown**, or for a song opened with no backing only where
+  its own half is no phone's width (backing made since gets the panel as the pane is next shown, never under the
+  player's hand), the Styles part is a pinned side panel at the end edge, the song scrolling beside it on its own;
+  crossing the width travels in stages (`SongPanelMotion`). A style sheet open as the panel arrives closes itself, its
+  edits written, and the panel shows its style: never one style in both. A song's part picks its style from the style
+  chip on its head alone, its sheet offering none.
 - **The automatic style picked has no editor**: it says the song has no style of its own and offers Choose and New
   style.
 - **"Play this style on repeat"** plays the style alone (from the next beat where the song plays). Any stop ends it, so the

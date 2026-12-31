@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -86,6 +87,12 @@ internal class EditorBacking(
 
     /** Where the pane stands, which Text shown in its place opens at ([keepPlace]). */
     val pagePlace = VisualPagePlace()
+
+    /**
+     * Whether the song held a backing as the Visual pane was last shown on it, which gives its styles the side panel: one
+     * made since gets it as the pane is shown next, since the panel takes half the page from under the player's hand.
+     */
+    var hasBackingAsOpened by mutableStateOf(field.draftTextOf(text.value).let(::BackingDraftReading).holdsBacking || addBackingAsked.value)
 
     private var isAddBackingOffered = false
 
@@ -160,6 +167,9 @@ internal class EditorBacking(
         isAddBackingOffered = true
         println("Visual backing offered for every section")
     }
+
+    /** Whether the editor was opened to add backing to the song, which it has not done yet ([takeAddBackingRequest]). */
+    val isAddBackingAsked get() = addBackingAsked.value
 
     /**
      * Whether the editor was opened to add backing to the song (song details' offer), true once: the request is taken

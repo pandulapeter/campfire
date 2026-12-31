@@ -35,6 +35,20 @@ class BackingDraftTextTest {
     private val pad = BackingStyle(name = "Pad", tracks = listOf(BackingTrack(name = null, instrument = "pad", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Sustain))))))
 
     @Test
+    fun `a song holds a backing once it has a grid a tab a tune or a style and never by its chords alone`() {
+        val verse = "{title: Paper Boat}\n\n{start_of_verse}\n[G]Paper boat\n{end_of_verse}\n"
+        assertEquals(false, BackingDraftReading(verse).holdsBacking)
+        val parts = listOf(
+            "{start_of_grid}\n| G . |\n{end_of_grid}\n",
+            "{start_of_tab}\ne|--0--|\n{end_of_tab}\n",
+            "{start_of_abc}\nX:1\nK:G\nGABc|\n{end_of_abc}\n",
+            "{x_campfire_start_of_style: label=\"Tune\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_style}\n",
+        )
+        parts.forEach { assertTrue(BackingDraftReading("$verse\n$it").holdsBacking, it) }
+        assertTrue(BackingDraftReading("{start_of_verse}\n[G]Paper boat\n${parts[1]}{end_of_verse}\n").holdsBacking)
+    }
+
+    @Test
     fun `a style only a later version’s style line names is still in use`() {
         val text = listOf(
             "{x_campfire_start_of_style: label=\"Tune\"}",

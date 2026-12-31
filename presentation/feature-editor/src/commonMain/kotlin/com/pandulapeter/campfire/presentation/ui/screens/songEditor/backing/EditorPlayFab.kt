@@ -71,7 +71,7 @@ internal fun EditorPlayFab(
         }
     }
     val layoutDirection = LocalLayoutDirection.current
-    val endRoom by animateDpAsState(if (panes == EditorPanes.VISUAL) songColumnEndRoom(isBackingShown = isBackingShown) else 0.dp)
+    val endRoom by animateDpAsState(if (panes == EditorPanes.VISUAL) songColumnEndRoom(isBackingShown = isBackingShown, hasBacking = backing.hasBackingAsOpened) else 0.dp)
     BackingPlayFab(
         modifier = modifier,
         playState = playState,

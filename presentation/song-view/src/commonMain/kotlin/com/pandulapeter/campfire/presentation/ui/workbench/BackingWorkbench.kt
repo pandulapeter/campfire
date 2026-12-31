@@ -83,7 +83,7 @@ import kotlin.math.roundToInt
  * note that its draft is no song's), and the [chartTail] ends the chart, for what comes while the song is edited and
  * may push nothing of it away.
  * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
- * panel ([SongStylePanel]). A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
+ * panel ([SongStylePanel]), which a song opened with no backing ([hasBacking] false) has in a still wider one alone. A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
  * Read only mode, where [onLockClicked] is given (the Backing screen's), locks the draft: it is played, mixed, and given
  * another style or chart to play, and nothing of it is edited.
  */
@@ -103,6 +103,7 @@ fun BackingWorkbench(
     pageLead: @Composable (contentPadding: PaddingValues) -> Unit = {},
     chartLead: @Composable () -> Unit = {},
     chartTail: @Composable () -> Unit = {},
+    hasBacking: Boolean = true,
     takeStartPart: () -> Int? = { null },
     onLockClicked: (() -> Unit)? = null,
 ) {
@@ -169,6 +170,7 @@ fun BackingWorkbench(
             SongVisualLayout(
                 modifier = outer,
                 isBackingShown = isBackingShown,
+                hasBacking = hasBacking,
                 contentPadding = contentPadding,
                 // Without the backing there is no panel, and the page has no head.
                 head = { padding, isPanel ->
