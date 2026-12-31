@@ -1043,6 +1043,7 @@ internal class LibrarySimulation(private val seed: Int) {
             val result = use<ApplyImportUseCase>()(plan = plan, choices = choices, bookkeeping = ImportBookkeeping())
             use<DeleteImportStagingUseCase>()(received.mapNotNull { it.staged })
             Answer(isWhole = result.failure == null) { actual ->
+                // A song given tags is not the one in the archive any more: imported again, it is asked about.
                 imported(plan, choices, result, songs, setlists, actual).also { if (choices.leftOut.isEmpty() && tags.isEmpty()) checkIsKnown(picked) }
             }
         }
