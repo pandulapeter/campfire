@@ -56,9 +56,10 @@ internal fun chordBackgroundCorner(fontSize: Float) = fontSize * CORNER_PER_EM
  * The least room between the names of two chords of a row, in lyrics of [fontSize] pixels. Backgrounds hang into the room
  * around a name rather than move it, so that a chord stays over its syllable and a line's first one on the page's
  * keyline; only where two would touch are their words parted further, by what keeps a sliver of the page between them.
+ * Names without them stand about a space apart at any size, so that large ones do not read as one ("G Em" as "GEm").
  */
 internal fun Density.chordGapOf(fontSize: Float, hasBackgrounds: Boolean) =
-    if (hasBackgrounds) 2 * chordBackgroundMargin(fontSize) + BACKGROUND_GAP.toPx() else CHORD_GAP.toPx()
+    if (hasBackgrounds) 2 * chordBackgroundMargin(fontSize) + BACKGROUND_GAP.toPx() else maxOf(CHORD_GAP.toPx(), fontSize * CHORD_GAP_PER_EM)
 
 /** How far past a line in [lyricsStyle] its chords draw on either side with their backgrounds. */
 @Composable
@@ -106,6 +107,7 @@ internal fun DrawScope.drawChordOnBackground(name: TextLayoutResult, topLeft: Of
 
 private const val MARGIN_PER_EM = 0.2f
 private const val CORNER_PER_EM = 0.3f
+private const val CHORD_GAP_PER_EM = 0.25f
 private val CHORD_GAP = 4.dp
 private val BACKGROUND_GAP = 2.dp
 private val LIT_OUTLINE = 1.5.dp

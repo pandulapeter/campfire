@@ -49,6 +49,13 @@ class ChordBackgroundsTest {
     }
 
     @Test
+    fun `chords without words between them stand as far apart for their size in large letters`() = with(Density(2f)) {
+        val gaps = listOf(32f, 64f, 80f).map { it to chordGapOf(fontSize = it, hasBackgrounds = false) }
+        gaps.forEach { (fontSize, gap) -> assertEquals(gaps.first().second / gaps.first().first, gap / fontSize) }
+        assertTrue(chordGapOf(fontSize = 20f, hasBackgrounds = false) > 5f)
+    }
+
+    @Test
     fun `the backgrounds of two chords as near as they get do not touch`() = with(Density(2f)) {
         val gap = chordGapOf(fontSize = 32f, hasBackgrounds = true)
         val first = chordBackgroundBounds(left = 0f, width = 30f, baseline = 25f, fontSize = 32f)
