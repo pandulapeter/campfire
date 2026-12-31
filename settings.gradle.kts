@@ -83,6 +83,48 @@ gradle.beforeProject {
     localProperties.forEach { name, value -> extensions.extraProperties.set(name.toString(), value) }
 }
 
+/**
+ * Turns the checks of `.githooks` on in the clone being built, so that nobody, and no coding agent, has to know of them
+ * first. A value source runs before every build, one reusing the configuration cache included, and its constant result
+ * never invalidates that cache.
+ *
+ * Another hooks path is somebody's own choice and is only warned about. CI is left alone, since its jobs commit
+ * generated files that no hook should build for, and so is a folder without a `.git` (a downloaded archive), where git
+ * would configure whichever repository that folder happens to be in.
+ */
+abstract class GitHooks : ValueSource<Boolean, GitHooks.Parameters> {
+    interface Parameters : ValueSourceParameters {
+        val checkout: DirectoryProperty
+    }
+
+    override fun obtain(): Boolean {
+        val checkout = parameters.checkout.get().asFile
+        if (System.getenv("CI") != null || !checkout.resolve(".git").exists()) return true
+        try {
+            val (_, path) = git(checkout, "config", "--get", "core.hooksPath")
+            if (path.isEmpty()) {
+                val (exitCode, output) = git(checkout, "config", "core.hooksPath", ".githooks")
+                if (exitCode == 0) println("Campfire's git hooks are now on in this clone (core.hooksPath).") else warn(output)
+            } else if (java.io.File(path).name != ".githooks") {
+                warn("core.hooksPath is $path")
+            }
+        } catch (exception: java.io.IOException) {
+            warn(exception.message)
+        }
+        return true
+    }
+
+    private fun warn(reason: String?) =
+        println("warning: Campfire's git hooks are off ($reason). Turn them on with: git config core.hooksPath .githooks")
+
+    private fun git(checkout: java.io.File, vararg arguments: String): Pair<Int, String> {
+        val process = ProcessBuilder("git", *arguments).directory(checkout).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readText().trim()
+        return process.waitFor() to output
+    }
+}
+providers.of(GitHooks::class) { parameters.checkout.set(settingsDir) }.get()
+
 rootProject.name = "Campfire"
 include(
     ":app:android",

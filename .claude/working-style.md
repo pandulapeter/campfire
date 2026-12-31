@@ -27,8 +27,9 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   the ticket in JetBrains' tracker (YouTrack, project CMP) or prepare one with a standalone reproduction for the owner to
   post, and add it to the roadmap's Blocked section with the ticket's number, where it waits for the release that fixes it.
 - **Decide design choices yourself**: a UX or layout choice you can argue a recommendation for is built, and the report
-  says what was chosen. Ask only for a real product choice: a ruling recorded
-  here or in a `CLAUDE.md`, a data format, sync behaviour, or anything destructive or outward-facing.
+  says what was chosen. Ask only for a real product choice: a ruling recorded here or in a `CLAUDE.md`, a data format,
+  sync behaviour, or anything destructive or outward-facing. An app-wide term (Settings or Preferences) is the owner's
+  pick, and a redesign asked for in general terms is described in a few lines first.
 - **Every platform goes forward together**: a feature is built and tested on all the platforms that can have it before it
   is taken further, never far ahead on some of them with the rest left for later. One that cannot have it is named, with
   why.
@@ -140,6 +141,7 @@ area). The readers `.githooks/land` asks for are never saved on: they cost minut
   Ads runs without its conversion script on purpose. Statistics that exist anyway are fair to use, in totals only.
 - **Signing**: nothing that needs periodic manual renewal (no stored `.p12`), and never revoke a signing certificate:
   Apple re-checks signatures at review.
+- **Chinese, Japanese, and Korean input** is not tested, hunted, or reported on: only the app's own languages are.
 - **Keys for the owner's own tools** live in GitHub secrets, never in the Mac's Keychain or in files: they switch
   laptops.
 - **CI's Anthropic credits** go to concrete work CI can do (JVM and desktop, no iOS, no workflow changes) and to
@@ -159,6 +161,9 @@ The rules are in `presentation/CLAUDE.md` and the packages named; these decide w
   chip's play), else separate pills; no large single-letter displays (fill a tall slot with useful controls); "opens
   a sheet" is an outlined tonal pill, never a chevron; outlines on tonal pills over an elevated surface; mark without
   spending the primary colour (the rest faded to 60 %, never the disabled 38 %); icons name their controls.
+- **No bordered card inside a bordered card**: look for fewer elements before decorating the ones there.
+- **Spare room on a song's page goes around the song, never into it**: as much of the song as fits, its columns close
+  together, for long and short songs alike.
 - **Overflow buttons always open a dropdown**, touch included (`ui/components/menu`); sheets are for a long press or a
   dedicated action.
 - **Motion**: a whole-page rearrangement is staged (`presentation/CLAUDE.md`), never a crossfade ("lazy") nor every

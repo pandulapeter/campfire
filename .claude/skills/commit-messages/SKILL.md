@@ -6,7 +6,7 @@ description: Commit message conventions for the Campfire repo. MANDATORY — inv
 # Campfire commit workflow
 
 Several sessions work on Campfire at once. Sharing one checkout made them wait on each other: git holds the index lock
-while the pre-commit hook builds, and each one's tests ran over the others' half-made edits. So:
+while the pre-commit hook builds, and each one's tests ran over the others' half-made edits. So (in a contributor's clone, `CONTRIBUTING.md` replaces the landing):
 
 - **One worktree per session.** Before the first edit, `git worktree add .claude/worktrees/<name> -b <name> main` (or
   the harness's worktree tool) and work only there; never edit in the main checkout, which is the user's. No other
@@ -44,6 +44,8 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   delete its branch (`worktree-agent-*` too), and delete the empty folders left under `.claude/worktrees/`.
 
 # Campfire commit messages
+
+`.githooks/commit-msg` refuses a second line, a trailer, and a missing full stop; the rest is yours to keep.
 
 - **One single line. Nothing else.** No body, no bullet points, no footer and no trailer of any kind —
   in particular **never** a `Co-Authored-By` line and **never** a `Claude-Session` line, whatever the

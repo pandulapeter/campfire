@@ -17,6 +17,9 @@ something the code cannot say has its own `CLAUDE.md`; read the nearest one befo
 
 Working with the owner: @.claude/working-style.md
 
+**The user is the owner only where `git config user.name` is Pandula Péter.** Anyone else is a contributor: then
+`CONTRIBUTING.md` (With a coding agent) goes before the working style and the skills wherever they differ.
+
 ## Privacy: what reaches the network
 
 Only these, all in `:data:source:remote:implementation`, the only module that makes a network call:
@@ -128,6 +131,7 @@ The library folder's layout and the rules for stored formats and file names are 
   definitions; platform definitions are annotated classes in platform source sets. **Never inject a `List<T>`**: it
   resolves as `getAll<T>()` and arrives empty; wrap it in its own type (`SyncProviders`). No defaulted parameter on a
   definition's constructor (the `code-style` skill says why).
+- English prose (docs, UI text, listings, messages) takes the serial comma: "red, green, and blue".
 - **Strings** live in
   `presentation/resources/src/commonMain/composeResources/values[-hu|-ro|-de|-es|-fr|-it|-he|-pt|-pl|-cs|-sk|-uk|-nl|-el|-fa]/strings.xml`,
   read as the `code-style` skill says. A counted sentence is a `<plurals>` with `one` and `other` (and any other
@@ -291,8 +295,10 @@ The importer is scored by hand against private corpora named in `local.propertie
 - **Configuration cache is on**: task actions capture only locals, providers, and file collections, never a script
   `val` or function. An incompatible plugin gets `notCompatibleWithConfigurationCache("<why>")`, never the cache off.
 - `org.gradle.workers.max=4` keeps the shared Kotlin daemon in memory; lower it rather than turning parallel off.
-- **Run `git config core.hooksPath .githooks` once per clone**: the pre-commit hook runs the `.github/scripts` checks
-  and, when more than Markdown is staged, the build's, unless `.githooks/verify` checked that staged tree first.
+- **The git hooks turn themselves on** with a clone's first Gradle build (`settings.gradle.kts`): `pre-commit` runs the
+  `.github/scripts` checks and, when more than Markdown is staged, the build's, unless `.githooks/verify` checked that
+  staged tree first; `commit-msg` holds the message to the `commit-messages` skill. A rule every agent must keep goes
+  into them, since only Claude Code runs the hooks of `.claude/settings.json`.
 - `.run/` holds the IDE-written run configurations (no license header, the IDE would drop it). The Kotlin Multiplatform
   plugin's own generated ones are switched off in the committed `.idea/kmp-plugin-settings.xml`.
 

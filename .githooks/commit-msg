@@ -1,0 +1,25 @@
+#!/bin/sh
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Holds a commit's message to one sentence on one line, since the release notes are written from them and coding agents
+# add trailers of their own. Git has not yet taken out its comments, nor the diff of `git commit --verbose`.
+message=$(sed '/^# -* >8 -*$/,$d; /^#/d' "$1" | grep -v '^[[:space:]]*$' || true)
+case "$message" in
+    # An empty message is git's to refuse, and the others are git's own wording.
+    ''|'Merge '*|'Revert "'*|'fixup! '*|'squash! '*|'amend! '*) exit 0 ;;
+esac
+if [ "$(printf '%s\n' "$message" | wc -l)" -ne 1 ]; then
+    echo "The commit message must be one line, with no body and no trailer (Co-Authored-By and the like)." >&2
+elif [ "${message%.}" = "$message" ]; then
+    echo "The commit message must be one sentence ending with a period, such as: Fix IME inset handling issues." >&2
+else
+    exit 0
+fi
+echo "The rules are in .claude/skills/commit-messages/SKILL.md." >&2
+exit 1

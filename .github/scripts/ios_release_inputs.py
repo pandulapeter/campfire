@@ -39,7 +39,7 @@ LEFT_OUT_FOLDERS = (
     "kotlin-js-store/",
     "tools/",
 )
-LEFT_OUT_FILES = ("README.md", ".git-blame-ignore-revs")
+LEFT_OUT_FILES = ("README.md", "AGENTS.md", "CONTRIBUTING.md", ".git-blame-ignore-revs")
 # The other platforms' source sets, and every test's.
 LEFT_OUT_SOURCE_SETS = re.compile(r"/src/(androidMain|debug|desktopMain|jvmSharedMain|wasmJsMain|[A-Za-z]+Test)/")
 # What the job runs of .github: the workflow, the actions it uses, its scripts, the flows, and this one.
