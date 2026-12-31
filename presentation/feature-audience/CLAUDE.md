@@ -35,7 +35,11 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
   placed on a page laid out otherwise.
 - **It never holds the user, and its window is the system's to manage**: one like any other, listed, focused, and switched
   to (Cmd+`, Alt+Tab), never kept on top nor made unable to take the focus so that the pedal goes on working: the keys
-  pressed over it are handed to the app instead. On macOS it fills a screen by the system's full screen, never raised over
+  pressed over it are handed to the app instead. **Escape is one of them** (desktop): the performer cannot see which window
+  has the focus, so a press meant for the song must not change the audience's window. It leaves that window's full screen
+  only where that hides the app (over the app's own screen, or the app minimized), who presses it there being stuck
+  otherwise, and on Wayland, where no window knows its screen. Elsewhere it is left by a double click, the system's own
+  control, and the app: the sheet's New window, and the pill's Stop. On macOS it fills a screen by the system's full screen, never raised over
   the menu bar and the Dock. macOS switches neither to a window in full screen nor from it, so there Cmd+` is the app's to
   answer; picking the target it is on already raises it, on every desktop.
 - A platform offers only a route proven on it, and one with none (iOS before 27, a browser on a touch-only device) leaves

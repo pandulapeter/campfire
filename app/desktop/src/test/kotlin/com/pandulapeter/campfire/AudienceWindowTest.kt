@@ -15,8 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
@@ -24,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import java.awt.EventQueue
 import java.awt.Frame
+import java.awt.GraphicsDevice
 import java.awt.GraphicsEnvironment
 import java.awt.KeyboardFocusManager
 import java.awt.Point
@@ -34,6 +37,7 @@ import java.awt.event.KeyEvent
 import java.awt.event.WindowEvent
 import java.util.Collections
 import kotlin.concurrent.thread
+import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
+import org.junit.jupiter.api.Assumptions.assumeTrue
 
 /** The audience's window beside the app's, both real ones, which take a display: run by `audienceWindowTest` alone. */
 class AudienceWindowTest {
@@ -50,6 +55,7 @@ class AudienceWindowTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val controller = AudienceController(scope, flowOf(true), MessageSink(scope))
     private val keysOfApp = Collections.synchronizedList(mutableListOf<Int>())
+    private val pressesOfApp = Collections.synchronizedList(mutableListOf<Int>())
     private var isOver by mutableStateOf(false)
     private val app = thread {
         application(exitProcessOnExit = false) {
@@ -60,7 +66,11 @@ class AudienceWindowTest {
                 Window(
                     onCloseRequest = {},
                     title = APP,
-                    onPreviewKeyEvent = { event -> true.also { keysOfApp += event.key.nativeKeyCode } },
+                    onPreviewKeyEvent = { event ->
+                        keysOfApp += event.key.nativeKeyCode
+                        if (event.type == KeyEventType.KeyDown) pressesOfApp += event.key.nativeKeyCode
+                        true
+                    },
                 ) {
                     LaunchedEffect(window) { appWindow = window }
                 }
@@ -113,12 +123,12 @@ class AudienceWindowTest {
     @Test
     fun `leaving the full screen says so in the app and the screen can be picked again`() {
         waitUntil("the app has the focus") { focusedTitle() == APP }
-        // Another screen than the app's where there is one. Filled by its width: a laptop's own is not to its top, beside its camera.
-        val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().run { screenDevices.firstOrNull { it != defaultScreenDevice } ?: defaultScreenDevice }
+        // The app's own, which it hides: elsewhere the key is the app's.
+        val screen = onEventThread { appWindow().graphicsConfiguration.device }
         val target = screen.toAudienceTarget()
         repeat(2) {
             controller.present(target)
-            waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.width == screen.defaultConfiguration.bounds.width }
+            waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.isFilling(screen) == true }
             if (isWindows) waitUntil("the window covers the screen to the pixel") { WindowsHelper.isScreenFilled(audienceWindow()!!.windowHandle) }
             waitForMacAnimation()
             val pressedAt = System.currentTimeMillis()
@@ -135,6 +145,119 @@ class AudienceWindowTest {
         waitUntil("the app hears the key") { KeyEvent.VK_PAGE_DOWN in keysOfApp }
         assertTrue(KeyEvent.VK_ESCAPE !in keysOfApp, "The key that left the full screen went to the app too.")
         assertEquals(1, onEventThread { Frame.getFrames().count { it.isShowing && it.title != APP } })
+    }
+
+    @Test
+    fun `escape over another screen the audience is shown is the app's until the app is out of sight`() {
+        val screen = otherScreen()
+        val target = screen.toAudienceTarget()
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        controller.present(target)
+        waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
+        waitForMacAnimation()
+        focusAudience()
+        hold(KeyEvent.VK_ESCAPE)
+        waitUntil("the app has heard the key and its release") { keysOfApp.size > pressesOfApp.size && KeyEvent.VK_ESCAPE in pressesOfApp }
+        Thread.sleep(1_000)
+        assertEquals<Any?>(target to true, onEventThread { controller.target.value to audienceWindow()!!.isFilling(screen) })
+        // Dragged onto the audience's screen, the app is behind its window.
+        onEventThread { screen.defaultConfiguration.bounds.let { appWindow().setLocation(it.x + 40, it.y + 40) } }
+        waitUntil("the app is on that screen") { appWindow().graphicsConfiguration.device == screen }
+        focusAudience()
+        keysOfApp.clear()
+        hold(KeyEvent.VK_ESCAPE)
+        waitUntil("the audience's window has left the full screen") { controller.target.value == AudienceTarget.NewWindow && audienceWindow()?.isFilling(screen) == false }
+        assertTrue(KeyEvent.VK_ESCAPE !in keysOfApp, "The key that left the full screen went to the app too.")
+    }
+
+    @Test
+    fun `escape leaves the full screen on another screen while the app is minimized`() {
+        val screen = otherScreen()
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        controller.present(screen.toAudienceTarget())
+        waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
+        waitForMacAnimation()
+        onEventThread { appWindow().extendedState = Frame.ICONIFIED }
+        waitUntil("the app is minimized") { appWindow().extendedState and Frame.ICONIFIED != 0 }
+        focusAudience()
+        press(KeyEvent.VK_ESCAPE)
+        waitUntil("the audience's window has left the full screen") { controller.target.value == AudienceTarget.NewWindow && audienceWindow()?.isFilling(screen) == false }
+    }
+
+    @Test
+    fun `a key does over the audience's window what it does over the app's wherever the two are`() {
+        val screens = listOf(onEventThread { appWindow().graphicsConfiguration.device }, otherScreen())
+        val random = Random(SEED)
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        val steps = mutableListOf<String>()
+        repeat(STEPS) {
+            when (random.nextInt(5)) {
+                0 -> if (audienceWindow() != null) focusAudience().also { steps += "audience focused" }
+                1 -> {
+                    clickAppWindow()
+                    waitUntil("the app has the focus") { focusedTitle() == APP }
+                    steps += "app focused"
+                }
+                2 -> {
+                    val screen = screens.random(random)
+                    controller.present(screen.toAudienceTarget())
+                    waitUntil("the window fills the screen after $steps") { audienceWindow()?.isFilling(screen) == true }
+                    waitForMacAnimation()
+                    steps += "screen ${screens.indexOf(screen)} filled"
+                }
+                3 -> {
+                    val screen = screens.random(random)
+                    onEventThread { screen.defaultConfiguration.bounds.let { appWindow().setLocation(it.x + 40, it.y + 40) } }
+                    waitUntil("the app is on that screen") { appWindow().graphicsConfiguration.device == screen }
+                    steps += "app moved to ${screens.indexOf(screen)}"
+                }
+            }
+            Thread.sleep(400)
+            val target = controller.target.value
+            val isLeaving = onEventThread {
+                focusedTitle() != APP && target is AudienceTarget.Screen && audienceWindow()?.graphicsConfiguration?.device == appWindow().graphicsConfiguration.device
+            }
+            listOf(KeyEvent.VK_PAGE_DOWN, KeyEvent.VK_ESCAPE).forEach { code ->
+                pressesOfApp.clear()
+                pressAsTheSystem(code)
+                Thread.sleep(200)
+                val isAudiences = isLeaving && code == KeyEvent.VK_ESCAPE
+                steps += KeyEvent.getKeyText(code)
+                assertEquals(if (isAudiences) emptyList() else listOf(code), pressesOfApp.toList(), "After $steps")
+                assertEquals(if (isAudiences) AudienceTarget.NewWindow else target, controller.target.value, "After $steps")
+            }
+            if (isLeaving) waitForMacAnimation()
+        }
+    }
+
+    /** By the system's own input where a test may send it: macOS asks the user first. */
+    private fun pressAsTheSystem(code: Int) = if (isMacOs) press(code) else Robot().run {
+        keyPress(code)
+        keyRelease(code)
+        waitForIdle()
+    }
+
+    /** One to show the audience beside the app's. */
+    private fun otherScreen(): GraphicsDevice {
+        val screens = GraphicsEnvironment.getLocalGraphicsEnvironment()
+        val screen = screens.screenDevices.firstOrNull { it != screens.defaultScreenDevice }
+        assumeTrue(screen != null, "Takes two screens")
+        return screen!!
+    }
+
+    /** By its width alone: a laptop's own screen is not filled to its top, beside its camera. */
+    private fun ComposeWindow.isFilling(screen: GraphicsDevice) = width == screen.defaultConfiguration.bounds.width
+
+    private fun focusAudience() {
+        onEventThread { audienceWindow()!!.raise() }
+        waitUntil("the audience's window has the focus") { focusedTitle() == audienceWindow()?.title }
+    }
+
+    /** A press held for long enough to repeat. */
+    private fun hold(code: Int) {
+        val pressedAt = System.currentTimeMillis()
+        listOf(0, 500, 530, 560).forEach { send(code, KeyEvent.KEY_PRESSED, pressedAt + it) }
+        send(code, KeyEvent.KEY_RELEASED, pressedAt + 590)
     }
 
     /** macOS ignores a window asked in or out of its full screen while it is still on its way there. */
@@ -173,6 +296,8 @@ class AudienceWindowTest {
         Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, at, modifiers, code, KeyEvent.CHAR_UNDEFINED))
     }
 
+    private fun appWindow() = Frame.getFrames().first { it.title == APP && it.isDisplayable } as ComposeWindow
+
     private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP } as ComposeWindow?
 
     private fun focusedTitle() = (KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow as? Frame)?.title
@@ -194,5 +319,7 @@ class AudienceWindowTest {
     private companion object {
         const val APP = "App"
         const val WAIT = 60_000L
+        const val SEED = 6
+        const val STEPS = 40
     }
 }

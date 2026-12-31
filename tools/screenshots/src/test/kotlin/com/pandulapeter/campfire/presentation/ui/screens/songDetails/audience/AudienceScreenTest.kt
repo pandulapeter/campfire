@@ -18,8 +18,11 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
@@ -140,6 +143,27 @@ internal class AudienceScreenTest {
             waitForIdle()
             onNode(hasText(string(Res.string.settings_audience_wordless_sections))).assertDoesNotExist()
         }
+    }
+
+    /** On the desktop Escape over the audience's screen is the song's, so this is the keyboard's way out of its full screen. */
+    @Test
+    fun `the audience's screen is moved to a window and ended by the keyboard alone`() = runAppTest(window = TestWindow.DESKTOP) {
+        openSong()
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        tabTo(hasContentDescription(string(Res.string.songs_actions)))
+        pressEnter()
+        arrowTo(hasText(string(Res.string.audience_screen)))
+        pressEnter()
+        tabTo(hasText(string(Res.string.audience_screen_new_window)))
+        pressEnter()
+        waitUntil { audienceController.target.value == AudienceTarget.NewWindow }
+        waitForIdle()
+        tabTo(pill())
+        pressEnter()
+        arrowTo(hasText(string(Res.string.audience_stop)))
+        pressEnter()
+        waitUntil { audienceController.target.value == null }
     }
 
     @Test
@@ -486,6 +510,25 @@ internal class AudienceScreenTest {
         waitForIdle()
     }
 
+    private fun AppTestScope.tabTo(matcher: SemanticsMatcher) = pressUntilFocused(Key.Tab, matcher)
+
+    private fun AppTestScope.arrowTo(matcher: SemanticsMatcher) = pressUntilFocused(Key.DirectionDown, matcher)
+
+    private fun AppTestScope.pressUntilFocused(key: Key, matcher: SemanticsMatcher) {
+        waitForIdle()
+        repeat(MOST_STOPS) {
+            if (onAllNodes(matcher and isFocused()).fetchSemanticsNodes().isNotEmpty()) return
+            onAllNodes(isRoot()).onLast().performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        error("The keyboard never reached ${matcher.description}")
+    }
+
+    private fun AppTestScope.pressEnter() {
+        onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+    }
+
     private fun AppTestScope.pill(state: StringResource? = null) =
         hasContentDescription(string(Res.string.audience_screen) + state?.let { ": ${string(it)}" }.orEmpty())
 
@@ -501,6 +544,9 @@ internal class AudienceScreenTest {
         /** More than the song has in a window of the test's size. */
         const val MOST_PAGES = 12
         const val FRAMES_TO_SETTLE = 200
+
+        /** More than the screen has controls. */
+        const val MOST_STOPS = 60
 
         val TAB_CHORDS = listOf("", "m", "7").flatMap { kind -> "CDEFGA".map { "$it$kind" } }
     }

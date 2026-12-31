@@ -54,7 +54,7 @@ import kotlinx.coroutines.delay
  * The [AudienceScreen] in a window of its own, which whoever sets the evening up drags to the other screen and has fill
  * it: with the button, there only while the pointer moves over a window that fills none, or with a double click. The button
  * never shows by itself nor over a filled screen, since an audience would be reading it: a double click takes the screen back
- * ([onFillScreenChange]), to a window that can be moved and closed, as the keys of the platform do.
+ * ([onFillScreenChange]), to a window that can be moved and closed, as the platform's own way out does.
  *
  * @param hiddenPointer What the pointer looks like once it rests: nothing, which each platform has its own way of drawing.
  */
