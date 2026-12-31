@@ -51,6 +51,27 @@ internal object ChordProContinuations {
     }
 
     /**
+     * What [lines] come to where the line they are written as is to read [line]: as many of them, with what changed on the
+     * one the change starts on and every other end, indentation, and word where it was. Null where that would read otherwise.
+     */
+    fun rewritten(lines: List<String>, line: String): List<String>? {
+        val indents = lines.mapIndexed { index, written -> if (index == 0) "" else written.takeWhile(Char::isWhitespace) }
+        val parts = lines.mapIndexed { index, written -> written.drop(indents[index].length).let { if (index < lines.lastIndex) it.removeSuffix(MARKER.toString()) else it } }
+        val before = parts.joinToString("")
+        val kept = before.commonPrefixWith(line).length
+        val keptAtEnd = before.drop(kept).commonSuffixWith(line.drop(kept)).length
+        val starts = parts.runningFold(0) { start, part -> start + part.length }
+        val changedPart = parts.indices.last { starts[it] <= kept }
+        val result = parts.mapIndexed { index, part ->
+            val head = part.take((kept - starts[index]).coerceAtLeast(0))
+            val tail = part.drop((before.length - keptAtEnd - starts[index]).coerceIn(head.length, part.length))
+            val changed = if (index == changedPart) line.substring(kept, line.length - keptAtEnd) else ""
+            indents[index] + head + changed + tail + if (index < parts.lastIndex) MARKER else ""
+        }
+        return result.takeIf { joined(it) == line }
+    }
+
+    /**
      * [lines] with every directive written over several that [isJoined] holds for on a line of its own, for an edit that
      * rewrites it. The same list where there is none.
      */

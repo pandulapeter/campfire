@@ -51,6 +51,17 @@ class ChordProNotationTest {
     }
 
     @Test
+    fun `a key and a definition written over several lines are renamed and moved with the chords and keep their lines`() {
+        val german = "{title: \\\nA}\n{key: \\\n  H}\n{key-guitar: \\\nB}\n{define: H \\\n  base-fret 1 frets x 2 4 4 4 2}\n[H]a [B]b"
+        val standard = "{title: \\\nA}\n{key: \\\n  B}\n{key-guitar: \\\nBb}\n{define: B \\\n  base-fret 1 frets x 2 4 4 4 2}\n[B]a [Bb]b"
+        assertEquals(standard, ChordProNotation.convertText(german, ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals(standard, ChordProNotation.convertText(standard, ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals(german, ChordProNotation.convertText(standard, ChordNotation.STANDARD, ChordNotation.GERMAN))
+        assertEquals("{key: \\\nD}\n{key: E\\\nm}\n[D]a", ChordProTransposer.transposeText("{key: \\\nC}\n{key: D\\\nm}\n[C]a", 2))
+        assertEquals("{key: \\\nHb-dúr}\n[Hb]a".lines().size, ChordProTransposer.transposeText("{key: H\\\n-d\\\núr}\n[H]a", 3).lines().size - 1)
+    }
+
+    @Test
     fun `accidental signs are folded wherever they stand in a name`() {
         assertEquals("Bbm7b5/C#", ChordProNotation.withAsciiAccidentals("B♭m7♭5/C♯"))
     }

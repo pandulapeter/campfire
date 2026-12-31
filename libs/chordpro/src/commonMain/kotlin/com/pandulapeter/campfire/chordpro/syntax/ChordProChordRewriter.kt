@@ -254,6 +254,10 @@ internal object ChordProChordRewriter {
         // never read after it was rewritten.
         val writtenLines = ChordProLines.splitLines(text)
         val lines = writtenLines.toMutableList()
+        val continuedLines = lines.rewriteContinued(writtenLines) { rawLine, directive ->
+            ChordProDefinitions.selectorOf(directive.name)?.let { rewriteDefinition(rawLine, it) }
+                ?: rewrittenKey(rawLine, directive.withoutSelector(), moveKeyNote, rename)
+        }
         val tabLineIndices = mutableListOf<Int>() // The tab environment being collected: it is rewritten as a whole.
         var gridMargins: GridShapes.Margins? = null
         ChordProLineScanner.scan(writtenLines).forEach { line ->
@@ -262,14 +266,14 @@ internal object ChordProChordRewriter {
             val environment = line.environment
             val directive = line.directive
             when {
-                line.isSourceComment -> Unit
+                line.isSourceComment || index in continuedLines -> Unit
                 directive != null -> {
                     // A definition inside an environment handed to another program is that program's text. One with a
                     // selector is read whichever instrument it names, so it is renamed with the rest.
                     if (!line.isDelegated) ChordProDefinitions.selectorOf(directive.name)?.let { lines[index] = rewriteDefinition(rawLine, it) }
                     // A key or a comment written for one instrument is in the notation and the key of the rest of the file.
                     if (ChordProDirectives.hasSelectorSuffix(directive.name)) {
-                        rewrittenDirective(rawLine, directive.copy(name = directive.name.substringBeforeLast('-')), moveKeyNote, rename)?.let { lines[index] = it }
+                        rewrittenDirective(rawLine, directive.withoutSelector(), moveKeyNote, rename)?.let { lines[index] = it }
                         return@forEach
                     }
                     if (ChordProEnvironments.startOfEnvironment(directive.name) == GRID) gridMargins = GridShapes.marginsOf(directive.value)
@@ -294,15 +298,37 @@ internal object ChordProChordRewriter {
         return ChordProLines.joinLines(lines, text)
     }
 
-    /** The line of a key, or of a directive whose value shows chords, with those renamed; null for any other directive. */
-    private fun rewrittenDirective(rawLine: String, directive: ChordProDirectives.Directive, moveKeyNote: ((String) -> String)?, rename: (String) -> String): String? {
-        val key = (ChordProMetaItems.standardMeta(directive) ?: directive).takeIf { it.name == KEY }?.value?.takeIf { it.isNotEmpty() }
-        return when {
-            key != null -> rewriteKeyLine(rawLine, key) { ChordProKeyNames.renameKey(it, moveKeyNote, rename) }
-            // The directive's name holds no brackets, so the line can be read as a line of lyrics whole.
-            ChordProDirectives.hasChordsInValue(directive.name) -> rewriteLyricsLineChords(rawLine, rename)
-            else -> null
+    /**
+     * Has [rewrite] rewrite each directive of [writtenLines] that is written over several lines, as the song reads it, in as
+     * many lines as it had: a line of the result is the same line of the file. Answers the lines it has rewritten.
+     */
+    private fun MutableList<String>.rewriteContinued(writtenLines: List<String>, rewrite: (line: String, directive: ChordProDirectives.Directive) -> String?): Set<Int> {
+        if (writtenLines.none(ChordProContinuations::opensDirective)) return emptySet()
+        val indices = mutableSetOf<Int>()
+        ChordProLineScanner.read(writtenLines).forEach { line ->
+            val directive = line.directive?.takeIf { line.writtenLines.size > 1 && !line.isDelegated } ?: return@forEach
+            val rewritten = rewrite(line.raw, directive)?.let { ChordProContinuations.rewritten(line.writtenLines, it) } ?: return@forEach
+            rewritten.forEachIndexed { index, written ->
+                this[line.index + index] = written
+                indices += line.index + index
+            }
         }
+        return indices
+    }
+
+    /** As the player it is written for reads it. */
+    private fun ChordProDirectives.Directive.withoutSelector() = if (ChordProDirectives.hasSelectorSuffix(name)) copy(name = name.substringBeforeLast('-')) else this
+
+    /** The line of a key, or of a directive whose value shows chords, with those renamed; null for any other directive. */
+    private fun rewrittenDirective(rawLine: String, directive: ChordProDirectives.Directive, moveKeyNote: ((String) -> String)?, rename: (String) -> String): String? =
+        rewrittenKey(rawLine, directive, moveKeyNote, rename)
+            // The directive's name holds no brackets, so the line can be read as a line of lyrics whole.
+            ?: if (ChordProDirectives.hasChordsInValue(directive.name)) rewriteLyricsLineChords(rawLine, rename) else null
+
+    /** The line of a key with it renamed, null for any other directive. */
+    private fun rewrittenKey(rawLine: String, directive: ChordProDirectives.Directive, moveKeyNote: ((String) -> String)?, rename: (String) -> String): String? {
+        val key = (ChordProMetaItems.standardMeta(directive) ?: directive).takeIf { it.name == KEY }?.value?.takeIf { it.isNotEmpty() } ?: return null
+        return rewriteKeyLine(rawLine, key) { ChordProKeyNames.renameKey(it, moveKeyNote, rename) }
     }
 
     /** Rewrites the collected lines of one tab environment in place and starts collecting the next one. */
