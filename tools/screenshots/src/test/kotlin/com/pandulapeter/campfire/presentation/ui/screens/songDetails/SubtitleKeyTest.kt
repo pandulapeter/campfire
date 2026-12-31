@@ -131,6 +131,9 @@ internal class SubtitleKeyTest {
         mainClock.autoAdvance = false
         try {
             onNode(hasText(title) and hasClickAction()).performTouchInput { click() }
+            // The press reads the song ahead of the screen, on threads the stopped clock does not wait for: a busy machine
+            // would draw frames before the text is there, and with it the key found in its chords.
+            waitUntil(timeoutMillis = READING_MILLIS) { viewModel.songTextStore.songTexts.value.isNotEmpty() }
             repeat(OPENING_FRAMES) {
                 mainClock.advanceTimeByFrame()
                 // From the first frame the screen's bar is there: before it the list is all there is to see.
@@ -174,6 +177,7 @@ internal class SubtitleKeyTest {
 
     private companion object {
         const val OPENING_FRAMES = 90
+        const val READING_MILLIS = 10_000L
         const val NO_KEY_SONG_TITLE = "Chords Without a Key"
         const val NO_KEY_SONG_PATH = "songs/campfire_tests-chords_without_a_key.cho"
         const val NO_KEY_SONG = "{title: $NO_KEY_SONG_TITLE}\n{artist: Campfire Tests}\n\n[C]Words over [G]chords that [Am]name no [F]key\n" +
