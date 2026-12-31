@@ -30,8 +30,8 @@ class StylePlayersTest {
     }
 
     @Test
-    fun `an unlabelled grid standing in no named section is named by its number among the grids`() {
-        assertEquals(listOf(StylePlayer(null, 2, PartJump.Grid(1))), playersOf(SONG, styleName = "Song style"))
+    fun `an unlabelled grid standing in no named section is named as a grid`() {
+        assertEquals(listOf(StylePlayer(LABELS.grid, 2, PartJump.Grid(1))), playersOf(SONG, styleName = "Song style"))
     }
 
     @Test
@@ -50,7 +50,7 @@ class StylePlayersTest {
             | D . . . |
             {end_of_grid}
         """.trimIndent() + "\n"
-        assertEquals(listOf(StylePlayer(null, 1, PartJump.Grid(0))), playersOf(text, styleName = "Song style"))
+        assertEquals(listOf(StylePlayer(LABELS.grid, 1, PartJump.Grid(0))), playersOf(text, styleName = "Song style"))
     }
 
     @Test

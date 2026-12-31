@@ -111,14 +111,15 @@ class SongPartTest {
     }
 
     @Test
-    fun `an unlabelled grid is named after the first song section holding it and nothing else is`() {
+    fun `an unlabelled grid is named after the song section it is the first of and any other is a grid`() {
         val text = listOf(
             "{start_of_intro: Intro}", "{start_of_grid}", "| G |", "{end_of_grid}", "{start_of_grid}", "| C |", "{end_of_grid}", "{end_of_intro}", "",
             "{start_of_solo}", "{start_of_grid}", "| D |", "{end_of_grid}", "{end_of_solo}", "",
             "{start_of_verse}", "{start_of_grid: Riff}", "| E |", "{end_of_grid}", "{end_of_verse}", "",
             "{start_of_grid}", "| A |", "{end_of_grid}",
         ).joinToString("\n")
-        assertEquals(mapOf(0 to "Intro", 2 to "Solo"), gridTitlesOf(ChordProParser.parse(text), labels))
+        assertEquals(mapOf(0 to "Intro", 1 to "${labels.grid} 1", 2 to "Solo", 4 to "${labels.grid} 2"), gridTitlesOf(ChordProParser.parse(text), labels))
+        assertEquals(mapOf(0 to labels.grid), gridTitlesOf(ChordProParser.parse("One [G]line\n\n{start_of_grid}\n| A |\n{end_of_grid}\n"), labels))
     }
 
     @Test

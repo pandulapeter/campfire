@@ -19,9 +19,8 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabe
 import com.pandulapeter.campfire.presentation.ui.players.instrumentWrittenFor
 
 /**
- * What a section is called on screen: its label, else the name of the song section holding it ([gridTitle],
- * [gridTitlesOf]; null for a draft, whose grids stand in no song section), else its number among the
- * sections; named for the instrument its start line names too, as a lyric part is ("Verse 1 · Guitar").
+ * What a section is called on screen: its label, else what the song calls it ([gridTitle], [gridTitlesOf]), else, in a
+ * draft, whose grids are all there is of it and which gives none, its number among the sections; named for the instrument its start line names too, as a lyric part is ("Verse 1 · Guitar").
  */
 @Composable
 fun sectionTitleOf(section: GridSection, index: Int, gridTitle: String?): String {

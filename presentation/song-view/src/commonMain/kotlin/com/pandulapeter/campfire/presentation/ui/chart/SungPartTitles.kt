@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.UNNAMED_SECTION_HEADER
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
+import com.pandulapeter.campfire.presentation.ui.songLayout.withNumber
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
 import com.pandulapeter.campfire.presentation.ui.songView.model.shortenedForDescription
 
@@ -61,24 +62,31 @@ fun wordlessPartTitlesOf(song: ChordProSong, blocks: List<SongBlock>, labels: De
 }
 
 /**
- * The name of each grid of [song] (by environment) that writes no label of its own but stands in a song section the song
- * view heads with a name ([labels], numbered as [sungPartTitlesOf] numbers): an unlabelled `{start_of_grid}` inside
+ * The name of each grid of [song] (by environment) that writes no label of its own: the first in a song section is named as
+ * the song view heads that section ([labels], numbered as [sungPartTitlesOf] numbers), an unlabelled `{start_of_grid}` inside
  * `{start_of_intro}` is "Intro" there as it is in song details. Only the first unlabelled grid of a section takes its
- * name, as only that one is found by it (`ChordProSungSections.gridNamesOf`), so one name never heads two grids; a grid
- * in a paragraph, which song details heads by no name or as a grid, gets none and stays numbered.
+ * name, as only that one is found by it (`ChordProSungSections.gridNamesOf`), so one name never heads two grids. Any other
+ * unlabelled grid is what song details heads one standing alone as, "Grid", numbered where there are several of them.
  */
 fun gridTitlesOf(song: ChordProSong, labels: DefaultSectionLabels): Map<Int, String> {
     val titles = mutableMapOf<Int, String>()
     // A section a comment cut in two is one section: a grid in its rest is its second, not a first of its own.
     var hasNamedOne = false
+    val unnamed = mutableSetOf<Int>()
     song.blocks.withNumberedSections(labels.copy(shouldNumberSections = true)).forEach { block ->
         val section = block as? ChordProBlock.Section ?: return@forEach
         if (!section.isContinuation) hasNamedOne = false
-        if (hasNamedOne || section.type == SectionType.Paragraph) return@forEach
-        val grid = section.lines.firstNotNullOfOrNull { line -> (line as? ChordProLine.Grid)?.takeIf { it.label == null } } ?: return@forEach
-        val name = section.header(labels).takeUnless { it == UNNAMED_SECTION_HEADER } ?: return@forEach
-        if (grid.environment !in titles) titles[grid.environment] = name
-        hasNamedOne = true
+        val name = section.header(labels).takeUnless { it == UNNAMED_SECTION_HEADER || section.type == SectionType.Paragraph }
+        section.lines.forEach { line ->
+            if (line !is ChordProLine.Grid || line.label != null || line.environment in titles || line.environment in unnamed) return@forEach
+            if (name == null || hasNamedOne) {
+                unnamed += line.environment
+            } else {
+                titles[line.environment] = name
+                hasNamedOne = true
+            }
+        }
     }
+    unnamed.forEachIndexed { index, environment -> titles[environment] = labels.grid.withNumber((index + 1).takeIf { unnamed.size > 1 }) }
     return titles
 }
