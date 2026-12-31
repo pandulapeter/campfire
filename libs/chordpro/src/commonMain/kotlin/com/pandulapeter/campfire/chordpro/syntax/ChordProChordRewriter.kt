@@ -287,7 +287,7 @@ internal object ChordProChordRewriter {
                 environment == TAB -> tabLineIndices += line.index
                 environment == GRID -> edit(gridEdits(rawLine, line.trimmed, gridMargins, rename))
                 environment in ChordProEnvironments.delegateEnvironments -> Unit
-                line.writtenLines.size > 1 -> edit(lyricsChordEdits(rawLine, rename))
+                line.writtenLines.size > 1 -> edit(lineChordEdits(rawLine, rename))
                 else -> lines[line.index] = rewriteLineChords(rawLine, rename)
             }
         }
@@ -372,6 +372,24 @@ internal object ChordProChordRewriter {
         val built = build(widenedGap = -1)
         if (ChordProChordLinesAbove.isPlacedChordLine(built)) return built
         return build(widenedGap = gaps.indexOfFirst { (previous, next) -> next.range.first - previous.range.last > 2 })
+    }
+
+    /** What [rewriteLineChords] changes in [rawLine]: its brackets, and the gaps between them. */
+    private fun lineChordEdits(rawLine: String, rename: (String) -> String): List<LineEdit> {
+        val rewritten = rewriteLineChords(rawLine, rename)
+        val brackets = ChordProDirectives.brackets(rawLine)
+        val rewrittenBrackets = ChordProDirectives.brackets(rewritten)
+        if (brackets.size != rewrittenBrackets.size) return lyricsChordEdits(rawLine, rename)
+        return brackets.indices.flatMap { index ->
+            val range = brackets[index].range
+            val rewrittenRange = rewrittenBrackets[index].range
+            listOfNotNull(
+                LineEdit(range, rewritten.substring(rewrittenRange)),
+                brackets.getOrNull(index + 1)?.let { next ->
+                    LineEdit(range.last + 1..<next.range.first, rewritten.substring(rewrittenRange.last + 1, rewrittenBrackets[index + 1].range.first))
+                },
+            )
+        }
     }
 
     /** Applies [rename] to every `[chord]` of a raw line, leaving the annotations, the empty brackets and the text. */

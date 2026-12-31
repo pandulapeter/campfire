@@ -131,8 +131,8 @@ internal class GeneratedSongPropertyTest {
     }
 
     @Test
-    fun `directives written over several lines read and move and convert as they do on one`() = forEachGenerated { text ->
-        val broken = Random(text.length).withDirectivesOverSeveralLines(text)
+    fun `lines written over several read and move and convert as they do on one`() = forEachGenerated { text ->
+        val broken = Random(text.length).withLinesOverSeveral(text)
         assertEquals(ChordProParser.parse(text), ChordProParser.parse(broken), "Broken as:\n$broken")
         val changes = listOf<(String) -> String>(
             { ChordProTransposer.transposeText(it, 3) },
@@ -187,7 +187,7 @@ internal class GeneratedSongPropertyTest {
         else -> "{meta: album ${nextWords()}}"
     }
 
-    private fun Random.nextPart(isWellFormed: Boolean): List<String> = when (nextInt(18)) {
+    private fun Random.nextPart(isWellFormed: Boolean): List<String> = when (nextInt(19)) {
         0, 1 -> nextSection("verse")
         2 -> nextSection("chorus")
         3 -> nextSection("bridge")
@@ -211,6 +211,8 @@ internal class GeneratedSongPropertyTest {
             1 -> listOf("{start_of_grid${nextSelector()}}", "| ${nextChord()} . | ${nextChord()} . |", "{end_of_grid}")
             else -> listOf("{start_of_verse${nextSelector()}}", nextLyrics(), "{end_of_verse}")
         }
+        // Chords alone, each placed over the words under it.
+        14 -> listOf(List(nextInt(2, 6)) { "[${nextChord()}]" + " ".repeat(nextInt(1, 7)) }.joinToString("").trimEnd(), nextWords())
         else -> List(nextInt(1, 4)) { nextLyrics() }
     }
 

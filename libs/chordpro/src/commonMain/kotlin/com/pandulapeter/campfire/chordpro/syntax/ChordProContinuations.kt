@@ -51,33 +51,42 @@ internal object ChordProContinuations {
     }
 
     /**
-     * [lines] with [edits] of the line they are written as ([joined]) made where each stands: as many lines, indented and
-     * ending as they were, what replaces a word written over the end of one on the line that begins it.
+     * [lines] with [edits] of the line they are written as ([joined]), in the order they stand in it, made where each
+     * stands: as many lines, indented and ending as they were, what replaces a word written over the end of one on the line
+     * that begins it, and what a word grows by on the line that ends it.
      */
     fun withEdits(lines: List<String>, edits: List<LineEdit>): List<String> {
         if (edits.isEmpty()) return lines
         lines.singleOrNull()?.let { return listOf(it.withEdits(edits)) }
         val indents = lines.mapIndexed { index, line -> if (index == 0) "" else line.takeWhile(Char::isWhitespace) }
-        val parts = lines.mapIndexedTo(mutableListOf()) { index, line -> line.drop(indents[index].length).let { if (index < lines.lastIndex) it.removeSuffix(MARKER.toString()) else it } }
+        val parts = lines.mapIndexed { index, line -> line.drop(indents[index].length).let { if (index < lines.lastIndex) it.removeSuffix(MARKER.toString()) else it } }
         val line = parts.joinToString("")
-        val starts = parts.runningFold(0) { start, part -> start + part.length }
-        // From the last on, so that the ones before stay where they are.
-        edits.mapNotNull { it.trimmedOn(line) }.asReversed().forEach { edit ->
-            val first = parts.indices.last { starts[it] <= edit.range.first }
-            val end = edit.range.last + 1
-            for (index in parts.indices.reversed()) {
-                val from = maxOf(edit.range.first, starts[index]) - starts[index]
-                val until = minOf(end, starts[index + 1]) - starts[index]
-                if (index == first) parts[index] = parts[index].replaceRange(from, maxOf(from, until), edit.text) else if (from < until) parts[index] = parts[index].removeRange(from, until)
+        val ends = parts.runningFold(0) { end, part -> end + part.length }.drop(1)
+        val written = List(parts.size) { StringBuilder() }
+        var index = 0
+        var position = 0
+        fun walkTo(end: Int, isKept: Boolean) {
+            while (position < end) {
+                while (ends[index] <= position) index++
+                val until = minOf(end, ends[index])
+                if (isKept) written[index].append(line, position, until)
+                position = until
             }
         }
-        // The space a line now begins with would be taken for its indentation.
-        for (index in parts.lastIndex downTo 1) {
-            val word = parts[index].trimStart()
-            parts[index - 1] += parts[index].dropLast(word.length)
-            parts[index] = word
+        edits.mapNotNull { it.trimmedOn(line) }.forEach { edit ->
+            walkTo(edit.range.first, isKept = true)
+            if (!edit.range.isEmpty()) while (ends[index] <= position) index++
+            written[index].append(edit.text)
+            walkTo(edit.range.last + 1, isKept = false)
         }
-        return parts.mapIndexed { index, part -> indents[index] + part + if (index < parts.lastIndex) MARKER else "" }
+        walkTo(line.length, isKept = true)
+        // The space a line now begins with would be taken for its indentation.
+        for (at in written.lastIndex downTo 1) {
+            val word = written[at].trimStart().toString()
+            written[at - 1].append(written[at], 0, written[at].length - word.length)
+            written[at].clear().append(word)
+        }
+        return written.mapIndexed { at, part -> indents[at] + part + if (at < written.lastIndex) MARKER else "" }
     }
 
     /**

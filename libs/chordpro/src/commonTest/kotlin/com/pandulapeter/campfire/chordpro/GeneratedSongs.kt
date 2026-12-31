@@ -28,15 +28,16 @@ internal fun forEachGeneratedSong(seeds: IntRange, iterations: Int, generate: Ra
     }
 }
 
-/** [text] with some of its directives written over several lines, where the song may read them so, each broken where it likes. */
-internal fun Random.withDirectivesOverSeveralLines(text: String): String {
+/** [text] with some of its lines written over several, directives, lyrics, and rows of a grid alike, where the song may read them so. */
+internal fun Random.withLinesOverSeveral(text: String): String {
     if ('\\' in text) return text
     val lines = ChordProLineScanner.scan(text).map { line ->
-        if (line.directive == null || !ChordProContinuations.mayContinue(line.environment) || nextInt(4) == 0) return@map line.raw
+        if (!ChordProContinuations.mayContinue(line.environment) || nextInt(4) == 0) return@map line.raw
+        val start = line.raw.length - line.raw.trimStart().length
         buildString {
             line.raw.forEachIndexed { index, character ->
                 // The spaces a line begins with are its indentation, so none of the words' own is put there.
-                if (index > line.raw.indexOf('{') && !character.isWhitespace() && nextInt(8) == 0) append("\\\n").append(listOf("", " ", "\t", "    ").random(this@withDirectivesOverSeveralLines))
+                if (index > start && !character.isWhitespace() && nextInt(8) == 0) append("\\\n").append(listOf("", " ", "\t", "    ").random(this@withLinesOverSeveral))
                 append(character)
             }
         }

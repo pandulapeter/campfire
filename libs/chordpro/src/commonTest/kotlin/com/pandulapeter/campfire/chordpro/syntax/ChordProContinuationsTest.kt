@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -68,6 +69,23 @@ class ChordProContinuationsTest {
             ChordProTransposer.transposeText("{comment: [G\\\n7] then \\\n [C]}\n{start_of_grid: \\\n Intro}\n| G \\\n  C |\n{end_of_grid}", 2),
         )
     }
+
+    @Test
+    fun `a name that grows at the end of a line grows there`() {
+        assertEquals("[F#\\\n]la", ChordProTransposer.transposeText("[F\\\n]la", 1))
+        assertEquals("{key: F#\\\n }\n[F#]la", ChordProTransposer.transposeText("{key: F\\\n }\n[F]la", 1))
+    }
+
+    @Test
+    fun `a row of chords written over several lines keeps its columns`() {
+        assertEquals("[F#]  [C#] \\\n [G#]", ChordProTransposer.transposeText("[F]   [C]  \\\n [G]", 1))
+    }
+
+    @Test
+    fun `a line written over very many moves in time in proportion to them`() = assertTakesTimeInProportion(
+        wholeSize = 16_000,
+        inputOf = { size -> List(size) { "[F]la" }.joinToString("\\\n") },
+    ) { ChordProTransposer.transposeText(it, 1) }
 
     @Test
     fun `a tune whose block begins on a line written over several moves`() {
