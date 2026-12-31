@@ -50,7 +50,9 @@ internal class WalkedLibrary(private val scope: AppTestScope) {
         val state = state()
         if (files == checkedFiles && state.size == checkedState.size && state.indices.all { state[it] === checkedState[it] }) return null
         val problem = try {
-            runBlocking { findProblem() }
+            // What a write moved meanwhile was read half before it and half after: a song being renamed has both its names among
+            // the texts and one by the time the lists are compared, and would be missed under the old one at the next answer.
+            runBlocking { findProblem { if (files() == files) null else "The library was being written as it was read." } }
         } catch (exception: IOException) {
             // Windows refuses to read a file while it is being replaced.
             "A file could not be read: $exception"
@@ -67,7 +69,8 @@ internal class WalkedLibrary(private val scope: AppTestScope) {
 
     private fun state() = with(scope.viewModel) { listOf(libraryState.allSongs.value, libraryState.setlists.value, songTextStore.songTexts.value, userPreferences.value) }
 
-    private suspend fun findProblem(): String? {
+    /** @param unsettled What is wrong with what was read by the time it all was, null where it can be relied on. */
+    private suspend fun findProblem(unsettled: () -> String?): String? {
         val koin = KoinPlatform.getKoin()
         val texts = scope.songFileNames().associateWith { File(scope.songsFolder, it).readText() }
         val storedSetlists = koin.get<SetlistLocalSource>().loadSetlists().map { it.setlist }
@@ -83,6 +86,7 @@ internal class WalkedLibrary(private val scope: AppTestScope) {
             ?: difference("styles", koin.get<StyleLocalSource>().loadStyles(), koin.get<StyleRepository>().styles.first().data.orEmpty())
             ?: difference("texts of the open songs", texts.toList(), scope.viewModel.songTextStore.songTexts.value.filterKeys { it in texts }.toList(), isWhole = false)
             ?: difference("preferences", listOf(koin.get<UserPreferencesLocalSource>().loadUserPreferences()), listOfNotNull(scope.viewModel.userPreferences.value))
+            ?: unsettled()
         // Only once nothing is wrong: this may have been read halfway through a write, where a file has neither of its names.
         if (problem == null) {
             songs = texts
