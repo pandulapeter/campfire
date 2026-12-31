@@ -57,6 +57,9 @@ class WholePageOffer(
     /** Whether [text], which the editor holds, is still what the cropped page was read as, so that using the whole one loses nothing. */
     fun isAsRead(text: String) = offered.value?.draft == text
 
+    /** A save wrote the text [from] as [to], which is no change of the user's. */
+    internal fun onRespelled(from: String, to: String) = offered.update { offer -> if (offer?.draft == from) Offer(offer.editorKey, to, offer.wholePageDraft) else offer }
+
     /** Puts the whole page in the editor in place of the text. */
     fun use() {
         val offer = offered.value ?: return
@@ -64,7 +67,7 @@ class WholePageOffer(
         emitEdit(EditorTextEdit(offer.editorKey) { offer.wholePageDraft })
     }
 
-    /** What the first save says while the offer stands, as an editor left with the keyboard up may never have had the room to. */
+    /** What the first save says after it where the editor stays open with the offer standing, which may never have had the room to say so. */
     internal fun messageAtSave() = offered.value?.let { Message.PageCropped(cutAfterLines = _cutAfterLines.value) }
 
     fun dismiss() {

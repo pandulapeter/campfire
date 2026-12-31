@@ -347,9 +347,7 @@ class EditorSession(
         dialogHost.dismissDialog()
         val editor = openEditors.lastOrNull() ?: return
         requests.ask(
-            EditorTextEdit(editorKey = editor.contentKey, isSelectionMapped = false) { current ->
-                songTextStore.songTexts.value[editor.fileName]?.let(::editorTextOf) ?: current
-            },
+            EditorTextEdit(editorKey = editor.contentKey, isSelectionMapped = false) { current -> songTextStore.songTexts.value[editor.fileName]?.let(::editorTextOf) ?: current },
         )
     }
 
@@ -374,7 +372,8 @@ class EditorSession(
             messageSink.sendMessageOnce(Message.SongSaved)
             // A back during the write asked about the text just written (which the file may spell another way), so it leaves now.
             val isAllSaved = _editorDraft.value?.text == text || !hasUnsavedEditorText()
-            if (isAllSaved && dialogHost.visibleDialog.value == DialogType.UnsavedChanges) leaveEditor()
+            if (isAllSaved && dialogHost.visibleDialog.value == DialogType.UnsavedChanges) return@launch leaveEditor()
+            if (fileName == NEW_SONG_FILE_NAME) wholePage.messageAtSave()?.let(messageSink::sendMessageOnce)
         }
     }
 
@@ -431,7 +430,6 @@ class EditorSession(
             // What was typed meanwhile is the file's from here on: a copy still of a new song would be saved as a second one.
             scope.launch { draftStore.store() }
             editorReturn.onSaved(fileName)
-            wholePage.messageAtSave()?.let(messageSink::sendMessage)
             true
         }
     }
@@ -442,7 +440,9 @@ class EditorSession(
     /** Puts [writtenText] in the editor of [fileName] in place of the saved [text], unless it was typed over meanwhile. */
     private fun bringEditorTo(writtenText: String, fileName: String, text: String) {
         val editor = openEditors.firstOrNull { it.fileName == fileName } ?: return
-        if (writtenText != text) requests.ask(EditorTextEdit(editor.contentKey) { current -> if (current == text) writtenText else current })
+        if (writtenText == text) return
+        wholePage.onRespelled(from = text, to = writtenText)
+        requests.ask(EditorTextEdit(editor.contentKey) { current -> if (current == text) writtenText else current })
     }
 
     /** Has the open editor, a covered one once it is shown again, take the text its file has now where nothing was typed in it. */

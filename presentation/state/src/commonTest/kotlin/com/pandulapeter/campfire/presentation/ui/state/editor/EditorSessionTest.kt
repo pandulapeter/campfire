@@ -106,6 +106,8 @@ class EditorSessionTest {
     private val files = mutableMapOf<String, String>()
     private val linkedPictures = mutableMapOf<String, PictureDownload>()
     private var storedDraft: EditorDraft? = null
+    /** What a save makes of the text on its way to the file, as it does of a picture's name that is taken. */
+    private var respelledBySave: (String) -> String = { it }
     private var isWriteFailing = false
     private var writeDuration = Duration.ZERO
     private var readDuration = Duration.ZERO
@@ -214,7 +216,7 @@ class EditorSessionTest {
                 override suspend fun <T> invoke(text: String, save: suspend (text: String) -> T): T {
                     val names = ChordProImages.referencedSources(text).filter { it in draftImages }
                     libraryImages += names
-                    return save(text)
+                    return save(respelledBySave(text))
                 }
             },
             downloadPicture = object : DownloadPictureUseCase {
@@ -646,12 +648,39 @@ class EditorSessionTest {
         fixture.session.saveSongContent(editorKey, typed)
         runCurrent()
         assertNotNull(fixture.session.wholePage.wholePageDraft.value)
-        assertEquals(listOf(Message.PageCropped(cutAfterLines = null), Message.SongSaved), fixture.messages)
+        assertEquals(listOf(Message.SongSaved, Message.PageCropped(cutAfterLines = null)), fixture.messages)
         assertFalse(fixture.session.wholePage.isAsRead(typed))
         val edits = answered<EditorTextEdit>(fixture)
         fixture.session.wholePage.use()
         runCurrent()
         assertEquals("{title: New song}\n{artist: Unknown artist}\n{key: G}\nMenu\n[G]Hello", edits.single().edit(typed))
+    }
+
+    @Test
+    fun `a page saved as its editor closes says nothing of an offer that closes with it`() = runTest {
+        val fixture = fixture()
+        fixture.session.openNewSongEditor(croppedPage(), null)
+        runCurrent()
+        fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
+        fixture.session.saveEditorChangesAndLeave()
+        runCurrent()
+        assertEquals(1, files.size)
+        assertEquals(emptyList(), fixture.messages)
+    }
+
+    @Test
+    fun `a cropped page that saving alone respelled is still as it was read`() = runTest {
+        val fixture = fixture()
+        respelledBySave = { it.replace("[G]", "[A]") }
+        fixture.session.openNewSongEditor(croppedPage(), null)
+        runCurrent()
+        val opened = assertNotNull(fixture.session.editorDraft.value).text
+        val edits = answered<EditorTextEdit>(fixture)
+        fixture.session.saveSongContent(editorKey, opened)
+        runCurrent()
+        val saved = edits.single().edit(opened)
+        assertNotEquals(opened, saved)
+        assertTrue(fixture.session.wholePage.isAsRead(saved))
     }
 
     @Test
