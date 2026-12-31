@@ -162,6 +162,7 @@ internal fun VisualSongHost(
         isBackingShown = isBackingShown,
         shownBlocks = shownBlocks,
         builtInOf = { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second },
+        page = sectionDragScroll,
     )
     val (gridBacking, tuneNotesHeard) = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
@@ -170,7 +171,6 @@ internal fun VisualSongHost(
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLines = { editing.typedLines })
     val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     KeepPagePlace(jumps = jumps, parts = parts)
-    ScrollBackAfterChordSheet(sheets = sheets, sectionDragScroll = sectionDragScroll)
     val drawnContents = rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT)
     val actions = rememberVisualSongActions(
         parts = parts,

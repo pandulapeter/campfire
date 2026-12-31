@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
 import com.pandulapeter.campfire.chordpro.grid.ChordSuggestions
 import com.pandulapeter.campfire.chordpro.grid.GridSection
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.visual.ANNOTATION_MARK
 import com.pandulapeter.campfire.presentation.ui.visual.ChordMoves
@@ -47,6 +48,7 @@ internal fun LyricChordSheetHost(
     onOpened: (LyricChordPlace?) -> Unit,
     onRemoved: () -> Unit,
     onTopMoved: (Float) -> Unit,
+    page: SectionDragScroll,
     isLineRightToLeft: Boolean,
 ) {
     val place = opened ?: return
@@ -121,6 +123,7 @@ internal fun LyricChordSheetHost(
             }
         },
         onTopMoved = onTopMoved,
+        page = page,
         onDismiss = { onOpened(null) },
     )
 }

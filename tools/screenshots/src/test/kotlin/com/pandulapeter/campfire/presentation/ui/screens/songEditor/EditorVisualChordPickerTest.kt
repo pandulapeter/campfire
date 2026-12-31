@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar_bass
 import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -91,6 +92,28 @@ internal class EditorVisualChordPickerTest {
         tap(suggestedChord("G") and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertDrawn(hasContentDescription("[G]$SECOND_VERSE_WORDS"))
+    }
+
+    @Test
+    fun `on the smallest phone a line stands with its chords above the sheet of one of them`() = runPickerTest(LONG_SONG, window = TestWindow.PHONE) {
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        assertStandsOverSheet(hasContentDescription(SECOND_VERSE_WORDS))
+        tap(suggestedChord("G") and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val line = hasContentDescription("[G]$SECOND_VERSE_WORDS")
+        onNode(line).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }
+        assertStandsOverSheet(line)
+        // What the sheet has no height for is a scroll away.
+        onNode(hasSetTextAction() and inSheet).performScrollTo()
+    }
+
+    private fun AppTestScope.assertStandsOverSheet(line: SemanticsMatcher) {
+        waitForIdle()
+        val bounds = onNode(line and !inSheet).fetchSemanticsNode().boundsInRoot
+        val sheetTop = onNode(hasContentDescription(string(Res.string.close)) and inSheet).fetchSemanticsNode().boundsInRoot.top
+        val isUnderBar = bounds.top > onNode(hasText(string(Res.string.backing_view_visual)) and !inSheet).fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue(isUnderBar && bounds.bottom <= sheetTop, "The line is at $bounds with the sheet from $sheetTop.")
     }
 
     @Test
@@ -280,9 +303,9 @@ internal class EditorVisualChordPickerTest {
     private fun AppTestScope.assertDrawn(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher and !inSheet).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun runPickerTest(song: String = SONG, preferences: Map<String, JsonElement> = emptyMap(), block: AppTestScope.() -> Unit) = runAppTest(
+    private fun runPickerTest(song: String = SONG, preferences: Map<String, JsonElement> = emptyMap(), window: TestWindow = TestWindow.DESKTOP, drawn: String = FIRST_VERSE_LINE, block: AppTestScope.() -> Unit) = runAppTest(
         libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
-        window = TestWindow.DESKTOP,
+        window = window,
         platform = ImpersonatedPlatform.WINDOWS,
         extraPreferences = preferences,
     ) {
@@ -292,7 +315,7 @@ internal class EditorVisualChordPickerTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
-        assertDrawn(hasContentDescription(FIRST_VERSE_LINE))
+        assertDrawn(hasContentDescription(drawn))
         block()
     }
 

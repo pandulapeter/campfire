@@ -16,12 +16,13 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
 
 /**
- * The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), a note's
+ * The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost], open over a line of the [page]), a note's
  * ([VisualNoteSheetHost]), a change's ([VisualChangeSheetHost]), and a picture's ([VisualPictureSheetHost]).
  */
 @Composable
@@ -37,6 +38,7 @@ internal fun LyricSheetHosts(
     isBackingShown: Boolean,
     shownBlocks: List<Int>,
     builtInOf: (id: String) -> BackingStyle?,
+    page: SectionDragScroll,
 ) {
     VisualSectionSheetHost(
         parts = parts,
@@ -62,8 +64,10 @@ internal fun LyricSheetHosts(
         onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.takeIf { lyricsAt(parts.parts, it.line) != null }?.let { editing.start(it.line, it.position) } },
         onRemoved = sheets::chordRemoved,
         onTopMoved = { sheets.chordSheetTop = it },
+        page = page,
         isLineRightToLeft = reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT,
     )
+    ScrollBackAfterChordSheet(sheets = sheets, sectionDragScroll = page)
     VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
     VisualPictureSheetHost(line = sheets.picture, text = reading.text, edits = edits, onMoved = { sheets.picture = it }, onDismiss = { sheets.picture = null })
     VisualChangeSheetHost(

@@ -10,17 +10,23 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.ui.chart.ChordPicker
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.chart.chordLabelOf
 import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
@@ -31,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.whileSheetIsOpen
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.keptWhileClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import kotlin.math.roundToInt
 
 /**
  * What a chord, an annotation, or a chord row's mark of a lyric line opens on the Visual pane, or a place between its
@@ -40,7 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  * does ([ChordMoves]). On a chord row ([canHoldMarks]) its marks are offered under the picker
  * ([RowMarkChips]); a mark opens on those alone. Nothing to save: a pick is written at once, an added chord then being
  * the one the sheet picks for, while a mark or words added are done with. Where the sheet's top is ([onTopMoved]) is for
- * the pane to keep the line above it.
+ * the pane to keep the line above it, for which the sheet leaves room on the [page], scrolling what does not fit ([lineRoomKeptAbove]).
  *
  * @param chord What its bracket holds (a chord in the standard notation, an annotation's `*` and words) or the mark's
  *   text ([isMark]), null for one being added.
@@ -64,6 +71,7 @@ internal fun LyricChordSheet(
     onMark: (String) -> Unit,
     onRemove: () -> Unit,
     onTopMoved: (Float) -> Unit,
+    page: SectionDragScroll,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = when {
@@ -91,6 +99,7 @@ internal fun LyricChordSheet(
     Column(
         modifier = Modifier
             .weight(1f, fill = false)
+            .lineRoomKeptAbove(page)
             .fillMaxWidth()
             .fadingTopEdge(scrollState, sheetContainerColor())
             .bounceVerticalScroll(scrollState)
@@ -138,3 +147,27 @@ internal fun LyricChordSheet(
         }
     }
 }
+
+/**
+ * Keeps the sheet's content low enough for a lyric line and its chords to stand above the sheet on the [page], whose first
+ * line is under the editor's bar and the song's pinned values. Where that leaves the sheet too little to pick from, as over
+ * a keyboard in a short window, the line gives way.
+ */
+@Composable
+private fun Modifier.lineRoomKeptAbove(page: SectionDragScroll): Modifier {
+    val density = LocalDensity.current
+    // The height the sheet can take at most ends under the system's bars already, which the page's top is measured from above.
+    val inset = WindowInsets.safeDrawing.getTop(density)
+    return layout { measurable, constraints ->
+        val room = (page.viewport.top - inset).coerceAtLeast(0f) + LINE_ROOM.toPx() * fontScale
+        val height = maxOf(constraints.maxHeight - room.roundToInt(), LEAST_HEIGHT.roundToPx())
+        val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = constraints.constrainHeight(height)))
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+}
+
+/** What a line of lyrics takes with its chords over it and the margins around the two, at the usual text size. */
+private val LINE_ROOM = 88.dp
+
+/** The least the content is squeezed to: the moves, the suggestions, and the start of the roots. */
+private val LEAST_HEIGHT = 200.dp
