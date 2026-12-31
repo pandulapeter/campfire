@@ -212,8 +212,8 @@ private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
  * What the actions under the [line] at [place] among the part's lines ([readLines], read as they act) do: a chord at the caret, the one standing there or a new one,
  * its sheet opened ([VisualTypedLineActions.onChordOpened]); Add: a note or a change after it, typing ending as its sheet opens, a tab or
  * sheet music after its part ([VisualAddActions.onAdded]), typing going on in it; its part cut before it, but for its first line and
- * where it stands above a grid of the part ([isSplitOffered] false), typing going on in it at the same caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
- * the line deleted, typing going on at the end of the line above, else at the start of the one below
+ * where it stands above a grid of the part ([isSplitOffered] false), typing going on in it at the same caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; a copy
+ * of the line after it, typing going on in the copy; and the line deleted, typing going on at the end of the line above, else at the start of the one below
  * ([typedAfterDeletionOf]), else ending.
  */
 private fun typedLineEditsOf(
@@ -251,14 +251,17 @@ private fun typedLineEditsOf(
         },
         // A paragraph has no kind to keep, so its keys cut it into a verse, as a name typed with no kind picked is.
         ownEnvironment = environment ?: SectionKind.VERSE.environment,
-        onDeleted = {
-            val next = typedAfterDeletionOf(readLines(), place.at)
-            if (next == null) endTyping()
-            actions.typed.onLineDeleted(place)
-            next?.let { (written, caret) -> editing.start(written, caret) }
-        },
-        canMove = { isUp -> actions.typed.lineAcross(line.line, isUp) != null },
-        onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
+        line = WholeLineEdits(
+            onDeleted = {
+                val next = typedAfterDeletionOf(readLines(), place.at)
+                if (next == null) endTyping()
+                actions.typed.onLineDeleted(place)
+                next?.let { (written, caret) -> editing.start(written, caret) }
+            },
+            onDuplicated = { caret -> actions.typed.onLineDuplicated(place)?.let { editing.start(it, caret) } },
+            canMove = { isUp -> actions.typed.lineAcross(line.line, isUp) != null },
+            onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
+        ),
         // A colour written around the line moves it a line down, where typing goes on; a style moves no line, so it goes on.
         onFormatted = { format, selection ->
             actions.typed.onLineFormatted(line.line, format, selection.min, selection.max)?.takeIf { it != line.line }?.let { editing.start(it, selection.start) }

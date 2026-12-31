@@ -282,6 +282,7 @@ private fun rememberVisualSongActions(
                     onNoteAdded = { sheets.note = OpenedNote.New(it) },
                     onChangeAdded = { after, setting -> edits.changeAdded(after, setting, currentReading)?.let { sheets.change = it } },
                     onLineDeleted = edits::lineDeleted,
+                    onLineDuplicated = edits::lineDuplicated,
                     onLineMoved = edits::lineMoved,
                     onLineFormatted = edits::lineFormatted,
                     lineAcross = { line, isUp -> lineAcrossOf(typedLines, line, isUp) },

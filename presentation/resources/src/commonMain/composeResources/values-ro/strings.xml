@@ -1113,6 +1113,7 @@
     <string name="visual_repeat_fewer">Mai puține repetiții</string>
     <string name="visual_repeat_more">Mai multe repetiții</string>
     <string name="visual_new_section_here">Secțiune nouă de aici</string>
+    <string name="visual_duplicate_line">Duplică rândul</string>
     <string name="visual_delete_line">Șterge rândul</string>
     <string name="visual_paste_lyrics">Lipește versurile</string>
     <string name="visual_part_repeated">%1$s (repetare)</string>

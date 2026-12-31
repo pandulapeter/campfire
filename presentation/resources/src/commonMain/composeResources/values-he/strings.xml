@@ -1112,6 +1112,7 @@
     <string name="visual_repeat_fewer">פחות חזרות</string>
     <string name="visual_repeat_more">יותר חזרות</string>
     <string name="visual_new_section_here">קטע חדש מכאן</string>
+    <string name="visual_duplicate_line">שכפול שורה</string>
     <string name="visual_delete_line">מחיקת שורה</string>
     <string name="visual_paste_lyrics">הדבקת מילים</string>
     <string name="visual_part_repeated">%1$s (חזרה)</string>

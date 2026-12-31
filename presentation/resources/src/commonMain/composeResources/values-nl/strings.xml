@@ -1057,6 +1057,7 @@
     <string name="visual_repeat_fewer">Minder herhalingen</string>
     <string name="visual_repeat_more">Meer herhalingen</string>
     <string name="visual_new_section_here">Nieuwe sectie vanaf hier</string>
+    <string name="visual_duplicate_line">Regel dupliceren</string>
     <string name="visual_delete_line">Regel verwijderen</string>
     <string name="visual_paste_lyrics">Songtekst plakken</string>
     <string name="visual_part_repeated">%1$s (herhaling)</string>

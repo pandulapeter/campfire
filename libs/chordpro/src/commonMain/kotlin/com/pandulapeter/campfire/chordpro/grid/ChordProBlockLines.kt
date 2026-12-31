@@ -73,6 +73,20 @@ public object ChordProBlockLines {
     }
 
     /**
+     * [text] with a copy of the lyric line [line] of the block [block], its words and chords, right after it, named in
+     * [SongBlockEdit.lines]. The strokes drawn on it stay its own.
+     */
+    public fun withLineDuplicated(text: String, block: Int, line: Int): SongBlockEdit? {
+        val copied = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isTypedInto }?.lines?.getOrNull(line)?.takeIf { it.lyrics != null } ?: return null
+        val written = ChordProContinuations.endedAt(ChordProLines.splitLines(text), copied.lastLine)
+        val after = copied.lastLine + 1
+        return SongBlockEdit(
+            text = ChordProLines.joinLines(ChordProLines.inserted(written, after, written.subList(copied.line, after)), text),
+            lines = listOf(after),
+        )
+    }
+
+    /**
      * [text] without the line [line] of the block [block]: a lyric line with its chords and every written line of it, or
      * a blank line between stanzas with the blank lines beside it, joining the stanzas. A paragraph's or a Campfire 3
      * heading's only line takes the block with it ([ChordProSongBlocks.withBlockRemoved]), unless it is the song's last or

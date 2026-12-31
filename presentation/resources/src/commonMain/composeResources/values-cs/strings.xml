@@ -1109,6 +1109,7 @@
     <string name="visual_repeat_fewer">Méně opakování</string>
     <string name="visual_repeat_more">Více opakování</string>
     <string name="visual_new_section_here">Nová část odsud</string>
+    <string name="visual_duplicate_line">Duplikovat řádek</string>
     <string name="visual_delete_line">Smazat řádek</string>
     <string name="visual_paste_lyrics">Vložit text písně</string>
     <string name="visual_part_repeated">%1$s (opakování)</string>

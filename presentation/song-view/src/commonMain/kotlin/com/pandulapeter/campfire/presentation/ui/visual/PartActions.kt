@@ -47,6 +47,7 @@ private fun VisualTypedLineActions.ofPart(place: PartPlace) = VisualTypedLineAct
     onNoteAdded = onNoteAdded,
     onChangeAdded = onChangeAdded,
     onLineDeleted = onLineDeleted,
+    onLineDuplicated = { onLineDuplicated(it)?.let(place::ownLineOf) },
     onLineMoved = { line, isUp -> onLineMoved(line, isUp)?.let(place::ownLineOf) },
     onLineFormatted = { line, format, start, end -> onLineFormatted(place.textLineOf(line), format, start, end)?.let(place::ownLineOf) },
     lineAcross = { line, isUp -> lineAcross(place.textLineOf(line), isUp)?.let(place::ownLineOf) },

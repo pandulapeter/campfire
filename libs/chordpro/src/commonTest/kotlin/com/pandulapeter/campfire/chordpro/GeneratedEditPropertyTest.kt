@@ -247,6 +247,7 @@ internal class GeneratedEditPropertyTest {
         "section inserted first" to { ChordProBlockSections.withSectionInserted(it.text, null, "verse", null)?.text },
         "song pasted" to { ChordProBlockSections.withFragmentAdded(it.text, it.block, PASTED)?.text },
         "stanzas pasted" to { ChordProBlockSections.withVersesAdded(it.text, it.block, listOf(listOf(TYPED), listOf(TYPED)), isChordPro = false)?.text },
+        "line duplicated" to { ChordProBlockLines.withLineDuplicated(it.text, it.block, it.line)?.text },
         "tab added" to { ChordProBlockSections.withEnvironmentAdded(it.text, it.block, listOf("{start_of_tab}", "e|--7--|", "{end_of_tab}"))?.text },
         "tempo pasted" to { place ->
             val line = ChordProSongBlocks.blocksOf(place.text).getOrNull(place.block)?.lines?.getOrNull(place.line)?.line

@@ -1057,6 +1057,7 @@
     <string name="visual_repeat_fewer">Kevesebb ismétlés</string>
     <string name="visual_repeat_more">Több ismétlés</string>
     <string name="visual_new_section_here">Új rész innen</string>
+    <string name="visual_duplicate_line">Sor megkettőzése</string>
     <string name="visual_delete_line">Sor törlése</string>
     <string name="visual_paste_lyrics">Dalszöveg beillesztése</string>
     <string name="visual_part_repeated">%1$s (ismétlés)</string>

@@ -1066,6 +1066,7 @@
     <string name="visual_repeat_fewer">تکرار کمتر</string>
     <string name="visual_repeat_more">تکرار بیشتر</string>
     <string name="visual_new_section_here">بخش تازه از اینجا</string>
+    <string name="visual_duplicate_line">رونوشت خط</string>
     <string name="visual_delete_line">حذف خط</string>
     <string name="visual_paste_lyrics">چسباندن متن</string>
     <string name="visual_part_repeated">%1$s (تکرار)</string>

@@ -76,6 +76,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
             onNoteAdded = {},
             onChangeAdded = { _, _ -> },
             onLineDeleted = {},
+            onLineDuplicated = { null },
             onLineMoved = { _, _ -> null },
             onLineFormatted = { _, _, _, _ -> null },
             lineAcross = { _, _ -> null },

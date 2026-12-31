@@ -1104,6 +1104,7 @@
     <string name="visual_repeat_fewer">Mniej powtórzeń</string>
     <string name="visual_repeat_more">Więcej powtórzeń</string>
     <string name="visual_new_section_here">Nowa sekcja od tego miejsca</string>
+    <string name="visual_duplicate_line">Duplikuj wers</string>
     <string name="visual_delete_line">Usuń wers</string>
     <string name="visual_paste_lyrics">Wklej tekst</string>
     <string name="visual_part_repeated">%1$s (powtórzenie)</string>

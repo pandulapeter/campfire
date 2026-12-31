@@ -1066,6 +1066,7 @@
     <string name="visual_repeat_fewer">Fewer repeats</string>
     <string name="visual_repeat_more">More repeats</string>
     <string name="visual_new_section_here">New section from here</string>
+    <string name="visual_duplicate_line">Duplicate line</string>
     <string name="visual_delete_line">Delete line</string>
     <string name="visual_paste_lyrics">Paste lyrics</string>
     <string name="visual_part_repeated">%1$s (repeated)</string>

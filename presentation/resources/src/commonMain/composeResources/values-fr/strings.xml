@@ -1060,6 +1060,7 @@
     <string name="visual_repeat_fewer">Moins de reprises</string>
     <string name="visual_repeat_more">Plus de reprises</string>
     <string name="visual_new_section_here">Nouvelle section à partir d\'ici</string>
+    <string name="visual_duplicate_line">Dupliquer la ligne</string>
     <string name="visual_delete_line">Supprimer la ligne</string>
     <string name="visual_paste_lyrics">Coller les paroles</string>
     <string name="visual_part_repeated">%1$s (reprise)</string>

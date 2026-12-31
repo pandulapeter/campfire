@@ -1057,6 +1057,7 @@
     <string name="visual_repeat_fewer">Λιγότερες επαναλήψεις</string>
     <string name="visual_repeat_more">Περισσότερες επαναλήψεις</string>
     <string name="visual_new_section_here">Νέο μέρος από εδώ</string>
+    <string name="visual_duplicate_line">Αντίγραφο γραμμής</string>
     <string name="visual_delete_line">Διαγραφή γραμμής</string>
     <string name="visual_paste_lyrics">Επικόλληση στίχων</string>
     <string name="visual_part_repeated">%1$s (επανάληψη)</string>

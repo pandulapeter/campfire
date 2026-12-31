@@ -1057,6 +1057,7 @@
     <string name="visual_repeat_fewer">Weniger Wiederholungen</string>
     <string name="visual_repeat_more">Mehr Wiederholungen</string>
     <string name="visual_new_section_here">Neuer Abschnitt ab hier</string>
+    <string name="visual_duplicate_line">Zeile duplizieren</string>
     <string name="visual_delete_line">Zeile löschen</string>
     <string name="visual_paste_lyrics">Songtext einfügen</string>
     <string name="visual_part_repeated">%1$s (Wiederholung)</string>

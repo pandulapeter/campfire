@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
  * What the actions under the Visual pane's line typed into ask of its host ([VisualLineActions.typed]): the chord at its
  * caret opened, or a place to add one there ([onChordOpened], typing going on there once the chord's sheet closes), its part cut before it into a section
  * of its own ([onSectionSplit], answering the line's index in the text written, null where nothing was cut), a note after
- * it ([onNoteAdded], its sheet opened), a change after it ([onChangeAdded], its sheet opened), the line deleted ([onLineDeleted]), and the line moved up or down ([onLineMoved],
+ * it ([onNoteAdded], its sheet opened), a change after it ([onChangeAdded], its sheet opened), the line deleted ([onLineDeleted]), a copy of it after it ([onLineDuplicated], answering the copy's line), and the line moved up or down ([onLineMoved],
  * answering the index of its first written line where it moved, null where it could not), and a style or colour set on
  * its words from start to end ([onLineFormatted], answering where the line then stands, null where nothing was written). Up and Down go on to the lyric line before or
  * after the line, across stanza gaps and parts ([lineAcross], null at the song's edge).
@@ -28,6 +28,7 @@ internal class VisualTypedLineActions(
     val onNoteAdded: (after: LinePlace) -> Unit,
     val onChangeAdded: (after: LinePlace, setting: SongBlockContent.Change.Setting) -> Unit,
     val onLineDeleted: (place: LinePlace) -> Unit,
+    val onLineDuplicated: (place: LinePlace) -> Int?,
     val onLineMoved: (place: LinePlace, isUp: Boolean) -> Int?,
     val onLineFormatted: (line: Int, format: LineFormat, start: Int, end: Int) -> Int?,
     val lineAcross: (line: Int, isUp: Boolean) -> Int?,

@@ -70,6 +70,18 @@ internal fun LaneEdits.lineDeleted(place: LinePlace) {
     changeText { current -> ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current }
 }
 
+/** A copy of the line at [place], its words and chords, written after it: the index of its line in the text, null where none was. */
+internal fun LaneEdits.lineDuplicated(place: LinePlace): Int? {
+    var copy: Int? = null
+    changeText { current ->
+        val edit = ChordProBlockLines.withLineDuplicated(current, place.block, place.at)
+        copy = edit?.lines?.firstOrNull()
+        edit?.text ?: current
+    }
+    if (copy != null) println("Visual line duplicated")
+    return copy
+}
+
 /**
  * The line at [place] moved one place up ([isUp]) or down ([ChordProBlockLines.withLineMoved]), one undo step: the index
  * in the text written of its first written line where it moved, null where it could not.

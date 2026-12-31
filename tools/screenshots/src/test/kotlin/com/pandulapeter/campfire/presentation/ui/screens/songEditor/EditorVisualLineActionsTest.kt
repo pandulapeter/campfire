@@ -50,6 +50,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_delete_line
+import com.pandulapeter.campfire.presentation.resources.visual_duplicate_line
 import com.pandulapeter.campfire.presentation.resources.visual_new_section_here
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -178,6 +179,18 @@ internal class EditorVisualLineActionsTest {
         typedLine()
         save()
         assertEquals(listOf(VERSE_LINE, PLAIN_LINE), linesOf(songFile().readText(), "verse"))
+    }
+
+    @Test
+    fun `Duplicate line writes the line again under it and typing goes on in the copy`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        tap(action(Res.string.backing_bar_more))
+        tap(hasText(string(Res.string.visual_duplicate_line)) and hasClickAction() and inMenu)
+        // Drawn twice before anything is typed, so that what follows goes into the copy.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(SECOND_LINE) and !inSheet and !inMenu).fetchSemanticsNodes().size == 2 }
+        typedLine().performTextInput("Now ")
+        save()
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE, "Now $SECOND_LINE", PLAIN_LINE), linesOf(songFile().readText(), "verse"))
     }
 
     @Test

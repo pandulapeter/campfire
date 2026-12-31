@@ -1113,6 +1113,7 @@
     <string name="visual_repeat_fewer">Менше повторів</string>
     <string name="visual_repeat_more">Більше повторів</string>
     <string name="visual_new_section_here">Нова частина звідси</string>
+    <string name="visual_duplicate_line">Дублювати рядок</string>
     <string name="visual_delete_line">Видалити рядок</string>
     <string name="visual_paste_lyrics">Вставити текст пісні</string>
     <string name="visual_part_repeated">%1$s (повтор)</string>

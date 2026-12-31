@@ -1057,6 +1057,7 @@
     <string name="visual_repeat_fewer">Menos repeticiones</string>
     <string name="visual_repeat_more">Más repeticiones</string>
     <string name="visual_new_section_here">Nueva sección desde aquí</string>
+    <string name="visual_duplicate_line">Duplicar línea</string>
     <string name="visual_delete_line">Eliminar línea</string>
     <string name="visual_paste_lyrics">Pegar letra</string>
     <string name="visual_part_repeated">%1$s (repetición)</string>

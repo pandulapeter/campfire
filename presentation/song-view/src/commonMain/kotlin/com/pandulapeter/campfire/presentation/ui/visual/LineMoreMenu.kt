@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_format_under
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_color
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_text_color
 import com.pandulapeter.campfire.presentation.resources.visual_delete_line
+import com.pandulapeter.campfire.presentation.resources.visual_duplicate_line
 import com.pandulapeter.campfire.presentation.resources.visual_new_section_here
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.CHORDPRO_COLOR_NAMES
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
@@ -39,7 +40,7 @@ import org.jetbrains.compose.resources.painterResource
  * the row's own. Bold, Italic, and Underline where the line's words are typed into ([isStyled]: over the words selected,
  * else the whole line), Text color and Chord color (each a popup of the nine colours the quick buttons offer, opened from the
  * same button as its entry is picked), all through [onFormatted]; New section from here (where the line can start one,
- * [onSectionSplit]: the popup of kinds, [LyricSectionKindMenu]) and Delete line ([onDeleted]). Neither the menus nor
+ * [onSectionSplit]: the popup of kinds, [LyricSectionKindMenu]), Duplicate line ([onDuplicated]), and Delete line ([onDeleted]). Neither the menus nor
  * their entries take the focus, which would end the line's typing and lose its selection.
  */
 @Composable
@@ -48,6 +49,7 @@ internal fun LineMoreMenu(
     onFormatted: (LineFormat) -> Unit,
     isStyled: Boolean,
     onSectionSplit: ((environment: String, label: String?) -> Unit)?,
+    onDuplicated: () -> Unit,
     onDeleted: () -> Unit,
 ) {
     val kinds = rememberOverflowMenuState()
@@ -77,6 +79,7 @@ internal fun LineMoreMenu(
             if (onSectionSplit != null) {
                 CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_new_section_here), onClick = { select(kinds::open) })
             }
+            CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_duplicate_line), onClick = { select(onDuplicated) })
             CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_delete_line), onClick = { select(onDeleted) })
         }
     }

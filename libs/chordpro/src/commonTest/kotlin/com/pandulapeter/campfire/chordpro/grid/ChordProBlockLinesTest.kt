@@ -44,6 +44,17 @@ class ChordProBlockLinesTest {
     }
 
     @Test
+    fun `a line duplicated stands with its chords and every written line of it right after itself`() {
+        val copied = ChordProBlockLines.withLineDuplicated(song, block = 0, line = 0)!!
+        assertEquals(song.replace("[G]One \\\n  more\n", "[G]One \\\n  more\n[G]One \\\n  more\n"), copied.text)
+        assertEquals(listOf(5), copied.lines)
+        assertEquals(ChordProBlockLines.withLineRemoved(copied.text, block = 0, line = 1)!!.text, song)
+        val lastLine = "[Am]One\n[C]Two"
+        assertEquals("[Am]One\n[C]Two\n[C]Two", ChordProBlockLines.withLineDuplicated(lastLine, block = 0, line = 1)!!.text)
+        assertNull(ChordProBlockLines.withLineDuplicated(song, block = 0, line = 9))
+    }
+
+    @Test
     fun `a line taken out and written again where it stood leaves the text as it was whatever stands beside it`() {
         val tab = "{start_of_tab}\ne|--1--|\n{end_of_tab}"
         val items = listOf(tab, "{comment: Softly}", "# A note", "{image: a.png}", "{transpose: 2}", "{start_of_grid}\n| G |\n{end_of_grid}")
