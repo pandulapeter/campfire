@@ -63,7 +63,8 @@ internal class RestoreSongUseCaseImpl(
                 val waiting = recentlyDeletedRepository.updateSetlist(place.setlistFileName, deletedSince = place.since ?: deleted.deletedAt) { it.withSong() }
                 var isInLibrary = false
                 setlistRepository.updateSetlist(place.setlistFileName) { latest ->
-                    val restored = latest.withSong()?.takeIf { waiting == null || it.copy(fileName = waiting.fileName, size = waiting.size) == waiting }
+                    val restored = latest.takeIf { isStillIn(place, deleted.id) }?.withSong()
+                        ?.takeIf { waiting == null || it.copy(fileName = waiting.fileName, size = waiting.size) == waiting }
                     isInLibrary = restored != null
                     restored ?: latest
                 }
@@ -80,6 +81,15 @@ internal class RestoreSongUseCaseImpl(
             imageRepository.holdTakenBackFiles(song.unsavedTexts.flatMapTo(mutableSetOf()) { libraryFilesNamedBy(it.text) })
         }
         return haveOverridesReturned && setlistsRestored.all { it }
+    }
+
+    /**
+     * Whether [place] is still the deleted song's: a setlist made under its name since the restore began has taken it, which
+     * is known from under the file lock that one was written in. One that could not be kept is not listed, and has its places.
+     */
+    private fun isStillIn(place: DeletedSong.Place, id: String): Boolean {
+        val listed = recentlyDeletedRepository.entries.value?.firstOrNull { it.id == id } as? RecentlyDeleted.Song ?: return true
+        return listed.song.setlists.any { it.setlistFileName == place.setlistFileName && it.since == place.since }
     }
 
     /** The name the song is filed under: its own, also where another device's edit or a sync run put the same text back meanwhile. */

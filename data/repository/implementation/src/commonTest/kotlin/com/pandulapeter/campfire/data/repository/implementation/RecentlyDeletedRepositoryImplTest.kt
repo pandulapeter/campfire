@@ -346,6 +346,18 @@ class RecentlyDeletedRepositoryImplTest {
     }
 
     @Test
+    fun `a setlist renamed to a name that a sync run freed takes no song that another one had`() = runTest {
+        local.records["song"] = songIn("song", age = 4, DeletedSong.Place("gig.setlist.json", entries("a.cho")), DeletedSong.Place("gala.setlist.json", entries("a.cho")))
+        val repository = repository()
+
+        repository.followSetlist("ball.setlist.json", "gala.setlist.json")
+        assertEquals(listOf("gig.setlist.json"), repository.placesOf("song"))
+        repository.followSetlist("gig.setlist.json", "GIG.setlist.json")
+
+        assertEquals(listOf("GIG.setlist.json"), repository.placesOf("song"))
+    }
+
+    @Test
     fun `a setlist restored under its own name is told apart from one deleted under it since`() = runTest {
         local.records["song"] = songIn("song", age = 4, DeletedSong.Place("gig.setlist.json", entries("a.cho")))
         local.records["first"] = RecentlyDeleted.Setlist(id = "first", deletedAt = now - 3, size = 1, setlist = testSetlist("gig.setlist.json"))

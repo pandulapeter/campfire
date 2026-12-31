@@ -45,6 +45,7 @@ class RestoreSongUseCaseImplTest {
     private var preferences = TEST_PREFERENCES
     private var isStorageFull = false
     private var releases = 0
+    private var onSongWritten: suspend () -> Unit = {}
     private val heldFiles = mutableSetOf<String>()
     private var isDraftWritable = true
     private val unsavedTexts = mutableListOf<EditorDraft>()
@@ -217,6 +218,19 @@ class RestoreSongUseCaseImplTest {
     }
 
     @Test
+    fun `a song stays out of a setlist made under the name of its own while it comes back`() = runTest {
+        val another = testSetlist("gig.setlist.json", entries = listOf("b.cho"))
+        onSongWritten = {
+            setlistFiles[another.fileName] = another
+            recentlyDeleted.forgetSetlist(another.fileName)
+        }
+
+        assertFalse(restoreDeleted())
+        assertEquals(another, setlistFiles["gig.setlist.json"])
+        assertEquals(mapOf("a.cho" to "Words"), files)
+    }
+
+    @Test
     fun `songs that stood side by side are in their order again whichever comes back first`() = runTest {
         val entries = listOf("x.cho", "a.cho", "b.cho").map { Setlist.Entry(it) }
         for (isFirstDeletedFirst in listOf(true, false)) {
@@ -341,6 +355,7 @@ class RestoreSongUseCaseImplTest {
                 check(!isStorageFull) { "No room." }
                 val name = if (fileName in files) fileName.replace(".cho", "_(2).cho") else fileName
                 files[name] = text
+                onSongWritten()
                 return testSong(name)
             }
 

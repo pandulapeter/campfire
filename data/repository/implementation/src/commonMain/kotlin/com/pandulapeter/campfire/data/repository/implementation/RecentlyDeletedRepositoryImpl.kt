@@ -160,6 +160,13 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
+    override suspend fun forgetSetlist(fileName: String) = withContext(NonCancellable) {
+        records.withLock {
+            load()
+            moveSetlist(fileName, newFileName = null, deletionId = null)
+        }
+    }
+
     /** Has the places of the deleted songs follow a setlist, see [followingSetlist]. Must be called under [records]. */
     private suspend fun moveSetlist(fileName: String, newFileName: String?, deletionId: String?) {
         val now = environment.clock.now().toEpochMilliseconds()

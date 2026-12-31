@@ -51,7 +51,8 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   setlist's, by a new title or a restore (`followSetlist`); a setlist among it takes a restored song back
   (`updateSetlist`), and so does the place of a song deleted beside it (`updatePlaces`), so all of them come back in any
   order; one deleted as the last of its setlist, whose place names no other, comes back at the end of what the setlist
-  holds by then. A rename a sync run brings is a deletion here, and is not followed.
+  holds by then. A rename a sync run brings is a deletion here, and is not
+  followed; a setlist made here under the name it freed is another one (`forgetSetlist`).
 - **A deletion keeps its copy before the file goes** (`Delete…UseCaseImpl`), a song's with its setlists, its settings,
   and what was typed in it and never saved, which is gone for good only when the song is: a page reloaded right after
   may find it in both places, never in neither, and a restore leaves what is still there as it is.

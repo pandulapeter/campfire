@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.recovering
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.LibraryListRepository
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
@@ -35,6 +36,7 @@ internal class SetlistRepositoryImpl(
     private val setlistLocalSource: SetlistLocalSource,
     private val libraryFileLock: LibraryFileLock,
     private val libraryChanges: LibraryChanges,
+    private val recentlyDeletedRepository: RecentlyDeletedRepository,
     override val logger: Logger,
 ) : LibraryListRepository<Setlist>(), SetlistRepository {
 
@@ -123,6 +125,7 @@ internal class SetlistRepositoryImpl(
         entries: List<Setlist.Entry>,
     ): Setlist = writing {
         setlistLocalSource.createSetlist(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = entries).also { created ->
+            recentlyDeletedRepository.forgetSetlist(created.fileName)
             putInCache(created)
             libraryChanges.onLibraryChanged()
         }
@@ -152,7 +155,10 @@ internal class SetlistRepositoryImpl(
     override suspend fun parseSetlist(document: String) = setlistLocalSource.parseSetlist(document)
 
     override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) = writing {
-        setlistLocalSource.importSetlist(setlist, shouldReplace).also { libraryChanges.onLibraryChanged() }
+        setlistLocalSource.importSetlist(setlist, shouldReplace).also { imported ->
+            if (!shouldReplace) recentlyDeletedRepository.forgetSetlist(imported.fileName)
+            libraryChanges.onLibraryChanged()
+        }
     }
 
     override suspend fun adoptImported(setlists: Collection<Setlist>) {

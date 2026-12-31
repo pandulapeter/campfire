@@ -10,10 +10,14 @@
 package com.pandulapeter.campfire.data.repository.implementation
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.implementation.base.RecordingLogger
+import com.pandulapeter.campfire.data.repository.implementation.base.testEnvironment
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.data.source.local.api.SetlistLocalSource
@@ -22,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -43,7 +48,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a rename keeps what the setlist gained since the caller read it`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho"), isArchived = true) }
         val renamed = repository.renameSetlist(FILE_NAME, "Summer", "For the lake", DATE, isCountdownShown = true)
@@ -63,7 +68,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a rename whose old file cannot be deleted lists both files`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho"))).apply { undeletableFileName = FILE_NAME }
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
 
         assertFailsWith<IllegalStateException> { repository.renameSetlist(FILE_NAME, "Summer", "", DATE, isCountdownShown = false) }
@@ -75,7 +80,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a rename of a setlist that is gone writes nothing`() = runTest {
         val localSource = FakeSetlistLocalSource(emptyList())
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         assertNull(repository.renameSetlist(FILE_NAME, "Summer", "", DATE, isCountdownShown = false))
         assertTrue(localSource.files.isEmpty())
@@ -84,7 +89,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a rename waits for the change being written`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         val gate = CompletableDeferred<Unit>().also { localSource.saveGate = it }
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
@@ -103,7 +108,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a deletion waits for the change being written`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         val gate = CompletableDeferred<Unit>().also { localSource.saveGate = it }
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
@@ -129,7 +134,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a save waits for the change being written`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         val gate = CompletableDeferred<Unit>().also { localSource.saveGate = it }
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
@@ -145,7 +150,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `two setlists created at once get a name each`() = runTest {
         val localSource = FakeSetlistLocalSource(emptyList())
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         val created = listOf(
             async { repository.createSetlist("Gig", "", DATE, isCountdownShown = false) },
@@ -160,7 +165,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a created setlist whose name the list already holds is listed once`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME)))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.files.remove(FILE_NAME)
 
@@ -172,7 +177,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a creation waits for the change being written`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         val gate = CompletableDeferred<Unit>().also { localSource.saveGate = it }
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
@@ -190,7 +195,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a change whose caller is cancelled after the file was written still reaches the cache`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         val gate = CompletableDeferred<Unit>().also { localSource.afterSaveGate = it }
 
         val job = launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
@@ -205,7 +210,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a change cancelled before it took the lock writes nothing`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         val gate = CompletableDeferred<Unit>().also { localSource.saveGate = it }
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
@@ -222,7 +227,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a change is built on the file rather than on the list read before it`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho", "b.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.files[FILE_NAME] = setlist(FILE_NAME, "b.cho", "a.cho", "c.cho")
 
@@ -237,7 +242,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `the cache keeps the size the write reported`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
 
         repository.updateSetlist(FILE_NAME) { it.copy(isArchived = true) }
@@ -248,7 +253,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a rename is built on the file as well`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho", "b.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.files[FILE_NAME] = setlist(FILE_NAME, "b.cho", "a.cho", "c.cho")
 
@@ -260,7 +265,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a change to a setlist whose file is gone writes nothing and drops it from the list`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.files.remove(FILE_NAME)
 
@@ -272,7 +277,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a setlist whose file cannot be decoded is changed as the list has it`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.isUnreadable = true
 
@@ -284,7 +289,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a setlist a newer version wrote is not written over`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.isNewer = true
 
@@ -297,7 +302,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `the setlists naming a song are read from the files`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.files[SECOND_FILE_NAME] = setlist(SECOND_FILE_NAME, "a.cho", "b.cho")
 
@@ -310,7 +315,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a setlist only the cache knows still counts`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.unlistable = setOf(FILE_NAME)
 
@@ -320,7 +325,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `setlists that cannot be listed are not taken for none`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         localSource.isListingBroken = true
 
@@ -330,7 +335,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a change made while a refresh reads is not undone by it`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist("a.setlist.json", "a.cho"), setlist("b.setlist.json", "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
         val gate = CompletableDeferred<Unit>().also { localSource.loadGates["b.setlist.json"] = it }
 
@@ -357,7 +362,7 @@ class SetlistRepositoryImplTest {
             localSource.files[FILE_NAME] = setlist(FILE_NAME, "a.cho", "b.cho")
             localSource.afterListing = {}
         }
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         repository.loadSetlistsIfNeeded()
 
@@ -371,7 +376,7 @@ class SetlistRepositoryImplTest {
     fun `an undated setlist is saved with its day once`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho"), setlist(SECOND_FILE_NAME, "b.cho")))
             .apply { undated += FILE_NAME }
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         repository.loadSetlistsIfNeeded()
         repository.loadSetlistsIfNeeded()
@@ -384,7 +389,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `finding the setlists that name a song writes nothing`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho"))).apply { undated += FILE_NAME }
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         assertEquals(listOf(FILE_NAME), repository.loadSetlistsNaming("a.cho").map { it.fileName })
         assertTrue(localSource.saves.isEmpty())
@@ -394,7 +399,7 @@ class SetlistRepositoryImplTest {
     fun `a save waits for the library lock that a sync run holds`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME)))
         val lock = LibraryFileLock()
-        val repository = SetlistRepositoryImpl(localSource, lock, LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource, lock = lock)
         val release = CompletableDeferred<Unit>()
         launch { lock.withLock { release.await() } }
         runCurrent()
@@ -413,7 +418,7 @@ class SetlistRepositoryImplTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist("a.setlist.json"), setlist("b.setlist.json"), setlist("c.setlist.json")))
         localSource.undeletableFileName = "b.setlist.json"
         val logger = RecordingLogger()
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), logger)
+        val repository = repository(localSource, logger = logger)
         repository.loadSetlistsIfNeeded()
 
         assertFailsWith<IllegalStateException> { repository.deleteAllSetlists() }
@@ -426,7 +431,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `an import adopted before the list was read reads the whole library`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME), setlist(SECOND_FILE_NAME)))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         repository.adoptImported(listOf(setlist(SECOND_FILE_NAME)))
 
@@ -436,7 +441,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `an imported setlist the list already holds replaces it rather than being listed twice`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
         repository.loadSetlistsIfNeeded()
 
         repository.adoptImported(listOf(setlist(FILE_NAME, "b.cho")))
@@ -447,7 +452,7 @@ class SetlistRepositoryImplTest {
     @Test
     fun `a setlist is confirmed as restored only while its file holds the document`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME)))
-        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val repository = repository(localSource)
 
         assertFalse(repository.confirmRestored(FILE_NAME, document = "Another"))
         assertFalse(repository.confirmRestored(SECOND_FILE_NAME, document = "Gig"))
@@ -458,6 +463,32 @@ class SetlistRepositoryImplTest {
     }
 
     /** A setlists directory held in a map, whose writes can be held back until the test lets them through. */
+    @Test
+    fun `a setlist made under a name that a sync run freed takes no song that another one had`() = runTest {
+        val places = listOf(FILE_NAME, SECOND_FILE_NAME).map { DeletedSong.Place(it, listOf(Setlist.Entry("a.cho"))) }
+        val makings = mapOf<String, suspend SetlistRepositoryImpl.() -> Setlist?>(
+            "created" to { createSetlist(TITLE, "", DATE, isCountdownShown = false) },
+            "imported" to { importSetlist(setlist(FILE_NAME), shouldReplace = false) },
+            "renamed" to { renameSetlist(THIRD_FILE_NAME, TITLE, "", DATE, isCountdownShown = false) { deletions.followSetlist(THIRD_FILE_NAME, it) } },
+        )
+        makings.forEach { (name, make) ->
+            deletions = RecentlyDeletedRepositoryImpl(FakeRecentlyDeletedLocalSource(), testEnvironment())
+            val song = deletions.addSong(DeletedSong(fileName = "a.cho", text = "", setlists = places, overrides = SongOverrides()))
+            val made = repository(FakeSetlistLocalSource(listOf(setlist(SECOND_FILE_NAME), setlist(THIRD_FILE_NAME)))).make()
+
+            assertEquals(FILE_NAME, made?.fileName, name)
+            val kept = deletions.entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Song>().single { it.id == song.id }.song
+            assertEquals(listOf(SECOND_FILE_NAME), kept.setlists.map { it.setlistFileName }, name)
+        }
+    }
+
+    private lateinit var deletions: RecentlyDeletedRepositoryImpl
+
+    private fun TestScope.repository(localSource: SetlistLocalSource, lock: LibraryFileLock = LibraryFileLock(), logger: Logger = Logger.Standard): SetlistRepositoryImpl {
+        if (!::deletions.isInitialized) deletions = RecentlyDeletedRepositoryImpl(FakeRecentlyDeletedLocalSource(), testEnvironment())
+        return SetlistRepositoryImpl(localSource, lock, LibraryChanges(), deletions, logger)
+    }
+
     private class FakeSetlistLocalSource(setlists: List<Setlist>) : SetlistLocalSource {
 
         val files = setlists.associateBy { it.fileName }.toMutableMap()
@@ -543,7 +574,7 @@ class SetlistRepositoryImplTest {
 
         override suspend fun parseSetlist(document: String) = throw UnsupportedOperationException()
 
-        override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) = throw UnsupportedOperationException()
+        override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) = setlist.also { files[it.fileName] = it }
 
         override suspend fun loadSetlistFileSizes() = files.mapValues { (_, setlist) -> setlist.size }
 
@@ -568,6 +599,8 @@ class SetlistRepositoryImplTest {
     private companion object {
         const val FILE_NAME = "gig.setlist.json"
         const val SECOND_FILE_NAME = "gig_2.setlist.json"
+        const val THIRD_FILE_NAME = "gig_3.setlist.json"
+        const val TITLE = "Gig"
         const val RENAMED_FILE_NAME = "summer.setlist.json"
         const val SAVED_SIZE = 42L
         val DATE = LocalDate(2026, 9, 28)

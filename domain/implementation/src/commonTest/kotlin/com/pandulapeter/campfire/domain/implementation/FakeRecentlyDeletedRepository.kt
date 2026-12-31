@@ -59,6 +59,13 @@ internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {
         }
     }
 
+    /** The library's own by its name alone, as [followSetlist] does. */
+    override suspend fun forgetSetlist(fileName: String) {
+        entries.value = entries.value.orEmpty().map { entry ->
+            if (entry is RecentlyDeleted.Song) entry.copy(song = entry.song.copy(setlists = entry.song.setlists.filter { it.setlistFileName != fileName })) else entry
+        }
+    }
+
     /** Whichever setlist had the name, as [followRename] does. */
     override suspend fun followSetlist(fileName: String, newFileName: String, restoredId: String?) {
         val followed = entries.value.orEmpty().map { entry ->

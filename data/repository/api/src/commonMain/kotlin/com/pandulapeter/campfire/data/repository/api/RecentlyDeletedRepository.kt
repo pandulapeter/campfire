@@ -70,10 +70,18 @@ interface RecentlyDeletedRepository {
     suspend fun followRename(fileName: String, newFileName: String, restoredId: String? = null)
 
     /**
-     * [followRename] of a setlist, for the places deleted songs had in it. One restored is told of under its old name too,
+     * [followRename] of a setlist, for the places deleted songs had in it. As with [forgetSetlist], none is left in one that
+     * had [newFileName] before. One restored is told of under its old name too,
      * so that it is not taken for another one deleted under that name since.
      */
     suspend fun followSetlist(fileName: String, newFileName: String, restoredId: String? = null)
+
+    /**
+     * Takes the places deleted songs had in the library's setlist [fileName], which a sync run took out of the library, as
+     * another setlist is made under its name: from under the file lock the new one is written in, before a song can be
+     * deleted out of it. Never throws, as [followRename].
+     */
+    suspend fun forgetSetlist(fileName: String)
 
     /**
      * `SetlistRepository.updateSetlist` for a setlist that waits to be restored, from inside the [restoring] of a song it

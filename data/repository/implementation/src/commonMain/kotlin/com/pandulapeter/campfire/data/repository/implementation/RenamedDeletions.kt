@@ -69,15 +69,20 @@ internal fun List<RecentlyDeleted>.withEntriesUpdated(songFileName: String, ids:
 /**
  * The deleted songs among these with a place in the setlist now filed as [newFileName], naming it by that from [now] on,
  * or without the place where that is null: the setlist is gone for good. A place names the first setlist deleted under its
- * name since that was the setlist's, or the library's own where none was.
+ * name since that was the setlist's, or the library's own where none was. One of the library's own by [newFileName] is of a
+ * setlist that a sync run took, since the name was free, and goes too.
  *
  * @param deletionId The deletion of the setlist, where it is one coming back or going for good, null for the library's own.
  */
 internal fun List<RecentlyDeleted>.followingSetlist(fileName: String, newFileName: String?, deletionId: String?, now: Long): List<RecentlyDeleted> =
     filterIsInstance<RecentlyDeleted.Song>().mapNotNull { entry ->
         val places = entry.song.setlists.mapNotNull { place ->
-            val isMoved = LibraryFiles.isSameLibraryName(place.setlistFileName, fileName) && deletionOf(place, entry)?.id == deletionId
-            if (isMoved) newFileName?.let { place.copy(setlistFileName = it, since = now) } else place
+            fun isNamed(name: String) = LibraryFiles.isSameLibraryName(place.setlistFileName, name)
+            when {
+                isNamed(fileName) && deletionOf(place, entry)?.id == deletionId -> newFileName?.let { place.copy(setlistFileName = it, since = now) }
+                deletionId == null && newFileName != null && isNamed(newFileName) && !isNamed(fileName) && deletionOf(place, entry) == null -> null
+                else -> place
+            }
         }
         entry.copy(song = entry.song.copy(setlists = places)).takeIf { it != entry }
     }
