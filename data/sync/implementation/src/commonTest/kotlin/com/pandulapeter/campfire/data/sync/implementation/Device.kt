@@ -296,6 +296,10 @@ internal class Device(
     private suspend fun settle(cloud: TestCloud, completed: SyncEngine.Result.Completed) {
         val unchanged = preferencesSync?.unchangedIn(index, accountIdOf(cloud), completed.documentRevisions)
         val heldFiles = index.takeIf { it.accountId == accountIdOf(cloud) }?.toIndex(LibraryCollections.all).orEmpty().keys
+        // Whatever went out before, a completed run left the two sides in step.
+        completed.index.toIndex(LibraryCollections.all).forEach { (key, entry) ->
+            if (key.name !in completed.summary.failed && library.files[key]?.let(::localContentHash) == entry.localHash) sent -= key.folded()
+        }
         index = completed.index
         val settled = afterRun {
             preferencesSync?.synchronize(
