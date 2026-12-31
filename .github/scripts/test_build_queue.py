@@ -124,10 +124,11 @@ class BuildQueueTest(unittest.TestCase):
         self.start(self.main, ".githooks/gradle", "three")
         time.sleep(0.5)
         self.assertEqual(["start one", "start two"], self.lines())
-        self.let_go("two")
+        # The first of them, whichever slot it has: a landing never waits for a certain one.
+        self.let_go("one")
         self.wait_for("start work")
         self.assertNotIn("start three", self.lines())
-        self.let_go("one")
+        self.let_go("two")
         self.wait_for("start three")
         self.let_go("work")
         self.assertEqual(0, landing.wait(20))
