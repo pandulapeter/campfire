@@ -55,9 +55,9 @@
   (`EditorFieldSaver`; the field's own saver stores undo history with the document twice per transposition); the back
   stack only up to 100,000 characters of JSON (`MAX_SAVED_BACK_STACK_LENGTH`), so a huge setlist restores one screen
   short; search fields cap at 100 characters (`MAX_SEARCH_QUERY_LENGTH`, pickers included).
-- What Android's `rememberSaveable`s hold together is capped where it leaves (`setContentWithBoundedSavedState`): past
-  200 KB it stays in the process, and one that was ended starts its screens anew. So nothing whose loss would hurt is
-  kept there alone, and what is as long as the library needs no cap of its own.
+- A `rememberSaveable` as long as the library or a setlist takes `savedWhereShort`, and holds only what the library gives
+  back. Past 200 KB together Android's stay in the process (`setContentWithBoundedSavedState`), and one that was ended has
+  lost them all, the keys another app's answer (a file picked, the place to save an export) is delivered by among them.
 - The editor field (undo included) survives configuration changes via the view model (`EditorFields`). A long
   document from a killed process takes its text from the draft, as any does whose draft was written after the state
   was saved (`storedDraftMark`); only if that is missing too does it open on the file, with a snackbar. A short one

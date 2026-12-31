@@ -92,7 +92,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param widgetPlacement Which widgets are on the home screen, which decides the covers made for them.
  */
 @Composable
-fun CampfireAndroidApp(
+fun BoundedSavedStateScope.CampfireAndroidApp(
     viewModel: CampfireViewModel = koinViewModel(),
     urlOpener: (url: String, isDarkTheme: Boolean) -> Boolean,
     filesToImport: Flow<List<ImportedFile>> = emptyFlow(),

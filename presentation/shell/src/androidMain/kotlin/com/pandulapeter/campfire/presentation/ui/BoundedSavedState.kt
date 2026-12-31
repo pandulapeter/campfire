@@ -23,18 +23,22 @@ import kotlin.uuid.Uuid
  * `setContent`, with what every `rememberSaveable` of [content] and of the dialogs over it saves held to
  * [MAX_SAVED_SCREENS_LENGTH]. Called in `onCreate`, once the activity has its saved state back.
  *
- * Android closes an app whose saved state is too large for one transaction, as the app is left. The lists of names the
- * screens save are as long as the library or a setlist, and any new one may be, so the limit is here, where all of them
- * leave, rather than in each. What the view model saves (the back stack, the sheet that is up) has its own room beside it.
+ * Android closes an app whose saved state is too large for one transaction, as the app is left. This is the last resort: past
+ * the limit all of it stays behind, the keys an answer of another app is delivered by among them, so what is as long as the
+ * library or a setlist is saved with `savedWhereShort`, which leaves the rest its room. What the view model saves (the back
+ * stack, the sheet that is up) has its own beside it.
  */
-fun ComponentActivity.setContentWithBoundedSavedState(content: @Composable () -> Unit) {
+fun ComponentActivity.setContentWithBoundedSavedState(content: @Composable BoundedSavedStateScope.() -> Unit) {
     val view = ComposeView(this)
     // On the view before it is the activity's: a recreated activity's window is attached already, so that the content is
     // composed as it is set, and takes its saved state from the owner it finds then.
     view.setViewTreeSavedStateRegistryOwner(BoundedSavedState(this))
-    view.setContent(content)
+    view.setContent { BoundedSavedStateScope.content() }
     setContentView(view)
 }
+
+/** What the app is composed in: not in a plain `setContent`, whose saved state nothing bounds. */
+object BoundedSavedStateScope
 
 /**
  * The registry the screens save into, itself saved as one entry of [activity]'s. An entry past the limit stays in this

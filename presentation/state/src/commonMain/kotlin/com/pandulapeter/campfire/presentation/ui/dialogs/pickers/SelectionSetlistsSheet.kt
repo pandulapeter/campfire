@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.components.SearchField
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.heldOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.selectionBoxState
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.withHeldRecorded
+import com.pandulapeter.campfire.presentation.ui.platform.stateSavedWhereShort
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -77,8 +78,8 @@ fun SelectionSetlistsSheet(
     val selectionSet = remember(selection) { selection.toHashSet() }
     var query by rememberSaveable { mutableStateOf("") }
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
-    var heldWhenTapped by rememberSaveable(stateSaver = fileNamesBySetlistSaver) { mutableStateOf(emptyMap<String, Set<String>>()) }
-    var added by rememberSaveable(stateSaver = fileNamesBySetlistSaver) { mutableStateOf(emptyMap<String, Set<String>>()) }
+    var heldWhenTapped by rememberSaveable(saver = stateSavedWhereShort(fileNamesBySetlistSaver)) { mutableStateOf(emptyMap<String, Set<String>>()) }
+    var added by rememberSaveable(saver = stateSavedWhereShort(fileNamesBySetlistSaver)) { mutableStateOf(emptyMap<String, Set<String>>()) }
     fun stateOf(setlist: Setlist) = selectionBoxState(
         selection = selectionSet,
         held = heldOf(heldWhenTapped, setlist, selectionSet),

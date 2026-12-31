@@ -10,11 +10,11 @@
 package com.pandulapeter.campfire
 
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.presentation.ui.CampfireAndroidApp
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.ScreenTour
+import com.pandulapeter.campfire.presentation.ui.setContentWithBoundedSavedState
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.system.exitProcess
 
@@ -37,7 +37,7 @@ internal fun isScreenTourRequested() = try {
  */
 internal fun ComponentActivity.startScreenTour() {
     loadOfflineDefinitions()
-    setContent {
+    setContentWithBoundedSavedState {
         val viewModel = koinViewModel<CampfireViewModel>()
         ScreenTour(
             viewModel = viewModel,

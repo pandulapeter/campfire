@@ -110,7 +110,7 @@ class CampfireMainActivity : ComponentActivity() {
         lifecycleScope.launch { syncConsentRequests.collect { syncConsent.launch(IntentSenderRequest.Builder(it).build()) } }
         setContentWithBoundedSavedState {
             CampfireAndroidApp(
-                urlOpener = this::openUrl,
+                urlOpener = this@CampfireMainActivity::openUrl,
                 filesToImport = filesToImport,
                 sharedTexts = sharedTextsToImport,
                 shareLinks = shareLinksToImport,
@@ -121,10 +121,10 @@ class CampfireMainActivity : ComponentActivity() {
                 onAppReady = { isAppReady = true },
                 onAppIconChanged = { themeColor ->
                     appIconColor = themeColor
-                    AppIconSwitcher.apply(context = this, themeColor = themeColor, isLeaving = false)
+                    AppIconSwitcher.apply(context = this@CampfireMainActivity, themeColor = themeColor, isLeaving = false)
                 },
                 onKeyboardShortcutsChanged = { keyboardShortcuts = it },
-                onLauncherShortcutsChanged = { LauncherShortcutPublisher.publish(context = this, shortcuts = it) },
+                onLauncherShortcutsChanged = { LauncherShortcutPublisher.publish(context = this@CampfireMainActivity, shortcuts = it) },
                 widgetFiles = widgetFiles,
                 widgetPlacement = widgetPlacement,
                 setlistWidgetPinner = setlistWidgetPinner,

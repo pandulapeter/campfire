@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.autoSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -61,6 +62,8 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.languageName
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
 import com.pandulapeter.campfire.presentation.ui.components.SearchField
+import com.pandulapeter.campfire.presentation.ui.platform.savedWhereShort
+import com.pandulapeter.campfire.presentation.ui.platform.stateSavedWhereShort
 
 /**
  * Every song in the library with a box each, which is how a setlist is filled from its own side: the setlist picker
@@ -96,8 +99,8 @@ fun SongPicker(
     // Seeded from the setlist as the library has it and saved, rather than from the snapshot the dialog was opened
     // with: the dialog outlives a recreated Activity, and a selection seeded again from that snapshot would show every
     // song ticked before it unticked.
-    val initialSongFileNames = rememberSaveable(setlist.fileName) { setlist.entries.map { it.songFileName } }
-    var selectedSongFileNames by rememberSaveable(setlist.fileName) { mutableStateOf(initialSongFileNames) }
+    val initialSongFileNames = rememberSaveable(setlist.fileName, saver = savedWhereShort(autoSaver())) { setlist.entries.map { it.songFileName } }
+    var selectedSongFileNames by rememberSaveable(setlist.fileName, saver = stateSavedWhereShort(autoSaver())) { mutableStateOf(initialSongFileNames) }
     var query by rememberSaveable { mutableStateOf("") }
     val selectedTags by songPickerState.songPickerSelectedTags.collectAsStateWithLifecycle()
     val selectedLanguages by songPickerState.songPickerSelectedLanguages.collectAsStateWithLifecycle()

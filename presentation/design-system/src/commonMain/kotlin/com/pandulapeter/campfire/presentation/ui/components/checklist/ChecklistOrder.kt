@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components.checklist
 
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.platform.stateSavedWhereShort
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -189,15 +190,17 @@ fun rememberChecklistOrder(
 ): ChecklistOrder {
     var savedOrder by rememberSaveable(
         refreshKey,
-        stateSaver = mapSaver(
-            save = { mapOf("held" to it.heldKeys.toList(), "added" to it.addedKeys, "checked" to it.checkedKeys.toList()) },
-            restore = { saved ->
-                ChecklistOrder(
-                    heldKeys = (saved.getValue("held") as List<*>).filterIsInstance<String>().toSet(),
-                    addedKeys = (saved.getValue("added") as List<*>).filterIsInstance<String>(),
-                    checkedKeys = (saved.getValue("checked") as List<*>).filterIsInstance<String>().toSet(),
-                )
-            },
+        saver = stateSavedWhereShort(
+            mapSaver(
+                save = { mapOf("held" to it.heldKeys.toList(), "added" to it.addedKeys, "checked" to it.checkedKeys.toList()) },
+                restore = { saved ->
+                    ChecklistOrder(
+                        heldKeys = (saved.getValue("held") as List<*>).filterIsInstance<String>().toSet(),
+                        addedKeys = (saved.getValue("added") as List<*>).filterIsInstance<String>(),
+                        checkedKeys = (saved.getValue("checked") as List<*>).filterIsInstance<String>().toSet(),
+                    )
+                },
+            ),
         ),
     ) { mutableStateOf(ChecklistOrder(heldKeys())) }
     val order = remember(savedOrder, checkedKeys) { savedOrder.withCheckedKeys(checkedKeys) }
