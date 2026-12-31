@@ -104,10 +104,10 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * leaves above the room it is spread out over.
  * @param rowViewportBottomPadding How much the scroll holds under this composable, which is part of the room the last
  * row needs to be brought to the top of the viewport.
- * @param stepButtonInset How much of the end edge a song that has to be scrolled leaves to what is drawn over it there:
- * the song details screen's buttons that step through it. A song that fits the screen has none of them, and takes the
- * width, unless [keepsStepButtonInset] is set: in a setlist the same buttons page to the songs beside it, whatever the
- * song. Zero where there are no buttons at all, which is the editor's Visual pane.
+ * @param stepButtonRoom What a song that has to be scrolled leaves to what is drawn over it there, the song details screen's
+ * buttons that step through it: at the end edge out of the width it is given, and under the song, where [availableHeight] is
+ * already without it and the layout adds it. A song read whole has none of them and takes that room, unless it is kept.
+ * None where there are no buttons at all, which is the editor's Visual pane.
  * @param canCutSections Whether a section may be cut into pieces that run on from one column or row into the next, where
  * the song is not read whole in a single row otherwise (see [flowLikeAMagazine]). Off on the editor's Visual pane, which
  * follows every edit, and would move the pieces of a section from column to column as it is typed into.
@@ -135,8 +135,7 @@ fun SongLyrics(
     rowViewportHeight: () -> Dp = { Dp.Unspecified },
     rowViewportTopPadding: Dp = 0.dp,
     rowViewportBottomPadding: Dp = 0.dp,
-    stepButtonInset: Dp = 0.dp,
-    keepsStepButtonInset: Boolean = false,
+    stepButtonRoom: StepButtonRoom = StepButtonRoom(),
     canCutSections: Boolean = false,
     isSingleColumn: Boolean = false,
     turnsByColumn: Boolean = false,
@@ -158,7 +157,7 @@ fun SongLyrics(
     val textMeasurements = rememberSongTextMeasurements(lyricsStyle, chordStyle, annotationStyle)
     val arrangement = isSingleColumn to turnsByColumn
     val notations = rememberSongLyricsNotations(model, availableWidth, fontScale, hasPartChoices = onFoldToggled != null, arrangement = arrangement, availableHeight = availableHeight)
-    val linePictureWidth = density.linePictureWidthOf(lyricsStyle, availableWidth - stepButtonInset - CARD_PADDING * 2)
+    val linePictureWidth = density.linePictureWidthOf(lyricsStyle, availableWidth - stepButtonRoom.atEnd - CARD_PADDING * 2)
     // Everything the height of a section depends on apart from its own content and the width it is measured at. Within
     // one of these the sizes of a section are reused by content, so an edit or a transposition only measures the
     // sections it changed. The folds are not one of its keys but part of each chunk's content (UnitContent.foldedKeys),
@@ -197,8 +196,7 @@ fun SongLyrics(
                     rowViewportHeight = rowViewportHeight,
                     rowViewportTopPadding = rowViewportTopPadding,
                     rowViewportBottomPadding = rowViewportBottomPadding,
-                    stepButtonInset = stepButtonInset,
-                    keepsStepButtonInset = keepsStepButtonInset,
+                    stepButtonRoom = stepButtonRoom,
                     screenLayoutDirection = screenLayoutDirection,
                     extraWidth = extraWidth,
                     units = units,
@@ -243,7 +241,7 @@ fun SongLyrics(
                 }
             }
         }
-        if (model.isCut) CutSongNotice(modifier = Modifier.align(Alignment.End).widthIn(max = if (turnsByColumn) viewportWidth else Dp.Infinity).padding(end = stepButtonInset))
+        if (model.isCut) CutSongNotice(modifier = Modifier.align(Alignment.End).widthIn(max = if (turnsByColumn) viewportWidth else Dp.Infinity).padding(end = stepButtonRoom.atEnd, bottom = stepButtonRoom.atBottom))
     }
 }
 

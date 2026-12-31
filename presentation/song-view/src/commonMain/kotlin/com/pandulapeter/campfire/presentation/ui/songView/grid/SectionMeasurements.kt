@@ -107,11 +107,12 @@ internal data class SectionGridKey(
     val maxRowHeight: Int,
     val maxColumnCount: Int,
     val endInset: Int,
-    val keepsEndInset: Boolean,
+    val bottomInset: Int,
+    val keepsInsets: Boolean,
     val turnsByColumn: Boolean,
 )
 
-/** The grid [SongSectionsLayout] decided on, and whether it was decided for the width less the end inset. */
+/** The grid [SongSectionsLayout] decided on, and whether it leaves the step buttons their room. */
 internal data class DecidedGrid(
     val grid: SectionGrid,
     val isInset: Boolean,

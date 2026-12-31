@@ -28,9 +28,10 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   `../CLAUDE.md`): **disabled, never hidden**, so reaching an end moves nothing (`SongFloatingButton`). Only a song that
   fits (nothing to scroll) has neither, save the setlist's way on to the song beside it. In a setlist they go on to the
   next song's top and the previous song's end, wherever either was left (from its top a second press would skip it).
-- **The buttons never cover a line** (fullscreen has none, `../CLAUDE.md`): a scrolling song is laid out narrower (shorter under a row of them, below); the
-  full width is kept where the song fits as one row and the full-width grid does too, never in a setlist. An unpaged
-  single column is assumed to scroll.
+- **The buttons never cover a line** (fullscreen has none, `../CLAUDE.md`): a scrolling song is laid out narrower (shorter
+  under a row of them, below). **A song read whole has no buttons, so none are left room for**: whether it is, is asked of
+  the whole page first (`GridDecision.kt`), never in a setlist or beside a backing's button, which are there whatever the
+  song, nor where it is turned by column, whose row is. An unpaged single column is assumed to scroll.
 - The dots count reachable stops.
 - **A strip turned by column** (`SongRows.isAcross`) is the same machinery on a sideways scroll (`songPageScroll`):
   stops are column starts, counted from the song's start edge (the scroll reversed where song and screen read
@@ -41,8 +42,8 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   down once the layout says the song is no strip.
 - **Turned by column, the buttons and dots are one row along the bottom** (`StepControls`), above the setlist's pager
   bar: previous first, in a strip's reading direction, for every song so turned, a strip or not, so paging a setlist
-  never moves them. The song takes the full width; its bottom padding and reading window leave the row's height
-  (`STEP_ROW_HEIGHT`), so the row covers no line.
+  never moves them. The song takes the full width; its layout and reading window leave the row's height
+  (`STEP_ROW_HEIGHT`, `SongRows.roomUnder`), so the row covers no line.
 - **Tap to step**: top half previous, bottom half next (on a strip left and right, mirrored for a song read from the
   right), only for taps nothing inside consumed (a section header takes its tap to fold, a picture none, `ui/songView`);
   never a long press, a right or middle click, a fling-stopping press, or one the system cancelled. A drag under 250 ms

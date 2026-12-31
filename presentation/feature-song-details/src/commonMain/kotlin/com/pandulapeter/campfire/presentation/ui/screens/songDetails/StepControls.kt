@@ -94,8 +94,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * They are drawn over the song, which leaves them their room wherever it has to be scrolled, so neither ever covers a
  * line of it: the end edge of the screen, the previous one at its top and the next one at its bottom (`SongLyrics`'
- * `stepButtonInset`), or where songs are turned a column at a time ([isRow]), a row along the bottom, above the setlist's
- * pager bar, the previous one at its start and the next one at its end (the song details page's bottom padding). The
+ * `stepButtonRoom`), or where songs are turned a column at a time ([isRow]), a row along the bottom, above the setlist's
+ * pager bar, the previous one at its start and the next one at its end (`stepButtonRoom` too). The
  * row is there for every song so turned, a strip or not, so paging through a setlist never moves them; it is laid out
  * in the direction a strip reads, and a strip's arrows point the way it moves.
  *

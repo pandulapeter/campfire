@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMetrics
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SongGridSearch
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SongGridSpec
 import com.pandulapeter.campfire.presentation.ui.songView.grid.arrange
+import com.pandulapeter.campfire.presentation.ui.songView.grid.decide
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowIntoPages
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowIntoRows
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowIntoStrip
@@ -39,6 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
@@ -101,7 +103,8 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
  * [rowViewportTopPadding] and [rowViewportBottomPadding] (see [SectionGrid.arrange]).
  *
  * The layout is laid out in the song's direction (the `LocalLayoutDirection` [SongLyrics] provides it with), which
- * orders its columns, while [stepButtonInset] is on the end edge of the screen around it, [screenLayoutDirection].
+ * orders its columns, while the room at the end of [stepButtonRoom] is on the end edge of the screen around it,
+ * [screenLayoutDirection].
  *
  * Where [turnsByColumn] and the song is stepped through, it is laid out as a strip of columns as tall as the screen
  * instead, wider than it, which scrolls sideways (see [flowIntoStrip], [placeStrip]); such a scroll hands it no width of
@@ -125,8 +128,7 @@ internal fun SongSectionsLayout(
     rowViewportHeight: () -> Dp,
     rowViewportTopPadding: Dp,
     rowViewportBottomPadding: Dp,
-    stepButtonInset: Dp,
-    keepsStepButtonInset: Boolean,
+    stepButtonRoom: StepButtonRoom,
     screenLayoutDirection: LayoutDirection,
     extraWidth: Dp,
     units: SongUnits,
@@ -177,15 +179,13 @@ internal fun SongSectionsLayout(
         val sectionGapPx = sectionGap.roundToPx()
         val rowGapPx = rowGap.roundToPx()
         val availableHeightPx = if (availableHeight.isSpecified) availableHeight.roundToPx() else 0
-        val endInsetPx = stepButtonInset.roundToPx()
+        val endInsetPx = stepButtonRoom.atEnd.roundToPx()
+        // What is left of both rounded as one, or a song read whole could be a pixel taller than the page and scroll by it.
+        val bottomInsetPx = if (availableHeight.isSpecified) (availableHeight + stepButtonRoom.atBottom).roundToPx() - availableHeightPx else 0
         // The measurables are only valid inside the pass that hands them over, so the search is built anew on every one.
         val search = SongGridSearch(
             units = units,
-            metrics = object : SectionMetrics {
-                override fun height(index: Int, width: Int) = sectionMeasurements.height(index = index, width = width, measurable = measurables[index])
-                override fun minWidth(index: Int) = sectionMeasurements.minWidth(index, measurables[index]::minIntrinsicWidth)
-                override fun maxWidth(index: Int) = sectionMeasurements.maxWidth(index, measurables[index]::maxIntrinsicWidth)
-            },
+            metrics = MeasuredSections(sectionMeasurements, measurables),
             spec = SongGridSpec(
                 minColumnWidth = minColumnWidth.roundToPx(),
                 narrowColumnWidth = narrowColumnWidth.roundToPx(),
@@ -196,7 +196,8 @@ internal fun SongSectionsLayout(
                 availableHeight = availableHeightPx,
                 maxRowHeight = if (maxRowHeight.isSpecified && maxRowHeight > 0.dp) maxRowHeight.roundToPx() else Int.MAX_VALUE,
                 endInset = endInsetPx,
-                keepsEndInset = keepsStepButtonInset,
+                bottomInset = bottomInsetPx,
+                keepsInsets = stepButtonRoom.isKept,
                 cardPadding = cardPadding.roundToPx(),
                 lyricsLineHeight = lyricsLineHeight,
                 canCutSections = canCutSections,
@@ -206,6 +207,7 @@ internal fun SongSectionsLayout(
         )
         val decidedGrid = sectionMeasurements.grid(search.gridKey(settledWidth)) { search.decide(settledWidth) }
         val (grid, isInset) = decidedGrid
+        val roomUnder = if (isInset) bottomInsetPx else 0
         val layoutWidth = if (isInset) (width - endInsetPx).coerceAtLeast(0) else width
         val widths = search.sectionWidthsOf(decidedGrid, layoutWidth)
         val placeables = measurables.mapIndexed { index, measurable ->
@@ -229,10 +231,10 @@ internal fun SongSectionsLayout(
             columnGapPx = columnGapPx,
             sectionGapPx = sectionGapPx,
             rowGapPx = rowGapPx,
-            availableHeightPx = availableHeightPx,
+            availableHeightPx = if (isInset) availableHeightPx else availableHeightPx + bottomInsetPx,
             rowViewportHeight = rowViewportHeight().takeIf { it.isSpecified }?.roundToPx(),
             rowViewportTopPaddingPx = rowViewportTopPadding.roundToPx(),
-            rowViewportBottomPaddingPx = rowViewportBottomPadding.roundToPx(),
+            rowViewportBottomPaddingPx = rowViewportBottomPadding.roundToPx() + roomUnder,
             layoutDirection = layoutDirection,
             isInsetAtLeft = screenLayoutDirection == LayoutDirection.Rtl,
             maxExtraSectionGapPx = (SECTION_GAP.roundToPx() - sectionGapPx).coerceAtLeast(0),
@@ -261,7 +263,7 @@ internal fun SongSectionsLayout(
                     dividerHeight = dividerHeight,
                     fadePx = EDGE_FADE_SIZE.roundToPx(),
                     layoutDirection = layoutDirection,
-                ),
+                ).copy(roomUnder = roomUnder),
             )
         }
         val cardPlaceables = cards.map { (card, bounds) -> allMeasurables[unitCount + card].measure(cardConstraints(bounds.width, bounds.height)) }
@@ -279,7 +281,7 @@ internal fun SongSectionsLayout(
                 isRightToLeft = layoutDirection == LayoutDirection.Rtl,
             )
         }
-        layout(placement.width, arrangement.height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+        layout(placement.width, (arrangement.height + roomUnder).coerceIn(constraints.minHeight, constraints.maxHeight)) {
             // Read while placing, so that a glide only places the sections again on every frame it runs.
             fun glideOf(key: Any) = if (isLookingAhead || sectionGlides == null) IntOffset.Zero else sectionGlides.offsetOf(key)
             cardPlaceables.forEachIndexed { index, placeable ->
@@ -294,6 +296,13 @@ internal fun SongSectionsLayout(
             if (!isLookingAhead) dividerTops.value = dividerTopsNow
         }
     }
+}
+
+/** The [measurables] of one layout pass, measured no more often than [measurements] has to. */
+private class MeasuredSections(private val measurements: SectionMeasurements, private val measurables: List<Measurable>) : SectionMetrics {
+    override fun height(index: Int, width: Int) = measurements.height(index = index, width = width, measurable = measurables[index])
+    override fun minWidth(index: Int) = measurements.minWidth(index, measurables[index]::minIntrinsicWidth)
+    override fun maxWidth(index: Int) = measurements.maxWidth(index, measurables[index]::maxIntrinsicWidth)
 }
 
 /**

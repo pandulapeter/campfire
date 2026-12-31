@@ -74,7 +74,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The controls of a song laid out in one column that scrolls by itself ([isVisible], never for a song that fits the
- * screen), in the column the song leaves the step buttons (`SongLyrics`' `stepButtonInset`), so that none of them covers
+ * screen), in the column the song leaves the step buttons (`SongLyrics`' `stepButtonRoom`), so that none of them covers
  * a line: the button that plays and stops it just above the next button, one cluster with it, disabled while there is
  * nothing left to play, so that reaching the end moves nothing, and only while
  * it plays, growing up out of that button, how long the song has left and above that the slider of its speed, faster

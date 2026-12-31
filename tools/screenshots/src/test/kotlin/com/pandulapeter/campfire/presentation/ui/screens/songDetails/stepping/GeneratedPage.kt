@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMetrics
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SongGridSearch
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SongGridSpec
+import com.pandulapeter.campfire.presentation.ui.songView.grid.decide
 import com.pandulapeter.campfire.presentation.ui.songView.grid.placeSections
 import com.pandulapeter.campfire.presentation.ui.songView.grid.sectionWidthsOf
 import com.pandulapeter.campfire.presentation.ui.songView.grid.songRowsOf
@@ -65,15 +66,19 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
     val maxValue: Int
     val window: ReadingWindow
 
+    /** Whether the song leaves the step buttons their room. */
+    val hasButtonRoom: Boolean
+
     /** How long the screen is the way the song scrolls. */
     val viewport: Int
 
     init {
         val lines = sections.flatten()
         val lineHeight = (LINE_HEIGHT * setup.fontScale).roundToInt()
-        val bottomPadding = PAGE_PADDING + if (setup.turnsByColumn && !setup.isFullscreen) STEP_ROW else 0
+        val bottomPadding = PAGE_PADDING
+        val bottomInset = if (setup.turnsByColumn && !setup.isFullscreen) STEP_ROW else 0
         val width = setup.width - 2 * PAGE_PADDING
-        val availableHeight = if (setup.isContinuous) 0 else setup.height - TOP_PADDING - bottomPadding
+        val availableHeight = if (setup.isContinuous) 0 else setup.height - TOP_PADDING - bottomPadding - bottomInset
         val units = unitsOf(sections)
         val metrics = object : SectionMetrics {
             override fun height(index: Int, width: Int) = lines[index].rows * lineHeight * if (lines[index].isTab) 1 else ((maxWidth(index) + width - 1) / width.coerceAtLeast(1))
@@ -94,7 +99,8 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
                 availableHeight = availableHeight,
                 maxRowHeight = if (availableHeight > 0) availableHeight else Int.MAX_VALUE,
                 endInset = endInset,
-                keepsEndInset = setup.isContinuous,
+                bottomInset = bottomInset,
+                keepsInsets = setup.isContinuous,
                 cardPadding = 0,
                 lyricsLineHeight = lineHeight,
                 canCutSections = true,
@@ -104,6 +110,8 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
         )
         val decided = search.decide(width)
         val (grid, isInset) = decided
+        hasButtonRoom = isInset
+        val roomUnder = if (isInset) bottomInset else 0
         val layoutWidth = if (isInset) width - endInset else width
         val widths = search.sectionWidthsOf(decided, layoutWidth)
         val heights = IntArray(lines.size) { metrics.height(it, widths.unitWidths[it]) }
@@ -122,21 +130,21 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
             columnGapPx = GAP,
             sectionGapPx = if (setup.isContinuous) GAP else GAP / 2,
             rowGapPx = GAP,
-            availableHeightPx = availableHeight,
+            availableHeightPx = availableHeight + bottomInset - roomUnder,
             rowViewportHeight = setup.height.takeUnless { setup.isContinuous },
             rowViewportTopPaddingPx = TOP_PADDING,
-            rowViewportBottomPaddingPx = bottomPadding,
+            rowViewportBottomPaddingPx = bottomPadding + roomUnder,
             layoutDirection = LayoutDirection.Ltr,
             isInsetAtLeft = false,
             maxExtraSectionGapPx = GAP / 2,
             heldSpreads = null,
             heldPageShifts = null,
         )
-        rows = songRowsOf(grid, units, placement, heights, dividerHeight, FADE, LayoutDirection.Ltr).belowPadding(TOP_PADDING)
+        rows = songRowsOf(grid, units, placement, heights, dividerHeight, FADE, LayoutDirection.Ltr).copy(roomUnder = roomUnder).belowPadding(TOP_PADDING)
         val downWindow = ReadingWindow(top = FADE, bottom = bottomPadding - PAGE_PADDING, end = PAGE_PADDING, overlap = 2 * lineHeight)
-        window = if (rows.isAcross) downWindow.across(sides = 2 * PAGE_PADDING) else downWindow
+        window = (if (rows.isAcross) downWindow.across(sides = 2 * PAGE_PADDING) else downWindow).above(rows)
         viewport = if (rows.isAcross) setup.width else setup.height
-        val extent = if (rows.isAcross) placement.width + 2 * PAGE_PADDING else TOP_PADDING + placement.arrangement.height + bottomPadding
+        val extent = if (rows.isAcross) placement.width + 2 * PAGE_PADDING else TOP_PADDING + placement.arrangement.height + roomUnder + bottomPadding
         maxValue = (extent - viewport).coerceAtLeast(0)
     }
 

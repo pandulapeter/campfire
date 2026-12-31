@@ -90,9 +90,11 @@ internal class RowSnapFlingBehavior(
      */
     var isCapped = true
 
-    /** What of the viewport the song is read through, which the page writes whenever its insets or text size change. */
-    var readingWindow by mutableStateOf(ReadingWindow())
-        private set
+    /** What of the viewport the page leaves its song, which it writes whenever its insets or text size change. */
+    private var pageWindow by mutableStateOf(ReadingWindow())
+
+    /** What of the viewport the song is read through: [pageWindow], less what the song leaves the step buttons under it. */
+    val readingWindow get() = pageWindow.above(rows)
 
     private var isViewportSettled by mutableStateOf({ true })
 
@@ -235,9 +237,9 @@ internal class RowSnapFlingBehavior(
         placedValue = scrollState.value
     }
 
-    /** Takes what the page reads its song through ([readingWindow]), and whether the bars around it are at rest. */
-    fun onPageComposed(readingWindow: ReadingWindow, isViewportSettled: () -> Boolean) {
-        this.readingWindow = readingWindow
+    /** Takes what the page leaves its song ([pageWindow]), and whether the bars around it are at rest. */
+    fun onPageComposed(pageWindow: ReadingWindow, isViewportSettled: () -> Boolean) {
+        this.pageWindow = pageWindow
         this.isViewportSettled = isViewportSettled
     }
 

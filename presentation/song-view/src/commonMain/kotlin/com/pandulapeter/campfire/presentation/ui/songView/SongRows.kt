@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * system of a tab ([tabRunPlacesOf], [pieceOfTabSystem]), and [tunes] each ABC tune's staff systems ([tunePlacesOf],
  * [pieceOfTuneNotes]). [tabLayout] is asked which lines of a tab are drawn where ([tabLinesAt]). [sections] are the
  * sections laid out, which a piece's [SongPiece.section] counts, and which name the song's text each was read from.
+ * [roomUnder] is what of the screen under the song belongs to the step buttons ([StepButtonRoom.atBottom]), nothing for one read whole.
  */
 data class SongRows(
     val restingOffsets: List<Int> = emptyList(),
@@ -67,6 +68,7 @@ data class SongRows(
     val tunes: Map<String, TunePlaces> = emptyMap(),
     val tabLayout: TabLayout = TabLayout(),
     val sections: List<RenderSection> = emptyList(),
+    val roomUnder: Int = 0,
 ) {
     /**
      * These rows in the coordinates of a scroll that holds [topPadding] above them: everything that much further down,

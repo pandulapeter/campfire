@@ -151,6 +151,9 @@ internal data class ReadingWindow(val top: Int = 0, val bottom: Int = 0, val end
      * a press moves the strip by is left, which a column is always wider than, and the strip's [sides].
      */
     fun across(sides: Int) = ReadingWindow(overlap = overlap, sides = sides)
+
+    /** This window less the room [rows] leave the step buttons under the song, which a strip's window, sideways, has none of. */
+    fun above(rows: SongRows) = if (rows.isAcross || rows.roomUnder == 0) this else copy(bottom = bottom + rows.roomUnder)
 }
 
 /**

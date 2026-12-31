@@ -24,7 +24,8 @@ class SectionMeasurementsTest {
         maxRowHeight = 600,
         maxColumnCount = 2,
         endInset = 48,
-        keepsEndInset = false,
+        bottomInset = 0,
+        keepsInsets = false,
         turnsByColumn = false,
     )
     private var searchCount = 0

@@ -195,7 +195,29 @@ class SongGridSearchTest {
         val long = song(count = 30, lines = 4, lineWidth = 300)
         assertFalse(search(short, spec(availableHeight = 800, endInset = 100)).decide(settledWidth = 1_200).isInset)
         assertTrue(search(long, spec(availableHeight = 800, endInset = 100)).decide(settledWidth = 1_200).isInset)
-        assertTrue(search(short, spec(availableHeight = 800, endInset = 100, keepsEndInset = true)).decide(settledWidth = 1_200).isInset)
+        assertTrue(search(short, spec(availableHeight = 800, endInset = 100, keepsInsets = true)).decide(settledWidth = 1_200).isInset)
+    }
+
+    @Test
+    fun `a song only the whole width reads whole is not stepped through beside the buttons’ edge`() {
+        // Three narrow columns hold it, and beside the buttons there is room for two.
+        val sections = song(count = 6, lines = 4, lineWidth = 200)
+        val height = 2 * 4 * LINE_HEIGHT / 2 + SECTION_GAP
+        val decided = search(sections, spec(availableHeight = height, endInset = 56)).decide(settledWidth = 3 * 288 + 2 * SECTION_GAP)
+        assertEquals(listOf(3), decided.grid.columnCounts.toList())
+        assertFalse(decided.isInset)
+    }
+
+    @Test
+    fun `a song far longer than the screen is measured for the whole page no further than a screen of it`() {
+        val sections = song(count = 200, lines = 4, lineWidth = 300)
+        fun heightCalls(endInset: Int): Int {
+            val metrics = FakeSectionMetrics(unitLinesOf(sections))
+            search(sections, spec(availableHeight = 800, endInset = endInset), metrics = metrics).decide(settledWidth = 1_200 + endInset)
+            return metrics.heightCalls.size
+        }
+        val screen = 5 * (800 / (4 * LINE_HEIGHT / 2) + 1)
+        assertTrue(heightCalls(endInset = 56) <= heightCalls(endInset = 0) + screen, "${heightCalls(endInset = 56)} against ${heightCalls(endInset = 0)}")
     }
 
     @Test

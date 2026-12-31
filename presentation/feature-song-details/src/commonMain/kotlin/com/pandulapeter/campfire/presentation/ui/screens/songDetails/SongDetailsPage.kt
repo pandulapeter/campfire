@@ -180,7 +180,7 @@ internal fun SongDetailsPage(
     shouldNumberSections: Boolean,
     fontScale: () -> Float,
     lineSpacing: Float,
-    keepsStepButtonInset: Boolean,
+    keepsStepButtonRoom: Boolean,
     foldedSections: Set<String>,
     onFoldToggled: ((key: String) -> Unit)?,
     headsUnnamedSections: Boolean,
@@ -271,11 +271,11 @@ internal fun SongDetailsPage(
         val topPadding = contentPadding.calculateTopPadding() + PAGE_TOP_PADDING
         val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
-        val stepControlsRoom = stepControlsRoom(isContinuous = isContinuous, turnsByColumn = turnsByColumn)
+        val stepControlsRoom = stepControlsRoom(isContinuous = isContinuous, turnsByColumn = turnsByColumn, areKept = keepsStepButtonRoom)
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
         val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, rememberTuneHeard(it, model.backingPlays), scrollState, flingBehavior, isContinuous) }
         val timingPicks = rememberSongTimingPicks(model, flingBehavior, scrollState, isContinuous, timings, gridBacking, rememberTuneHeard(gridBacking, model.backingPlays))
-        val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + stepControlsRoom.atBottom
+        val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING
         // The lyrics scroll, so the room they have without scrolling, which decides their columns, is told to them from outside.
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val currentFontScale = fontScale()
@@ -324,7 +324,7 @@ internal fun SongDetailsPage(
                         .padding(start = startPadding, end = endPadding, top = topPadding, bottom = bottomPadding),
                     model = model,
                     availableWidth = settled.width - startPadding - endPadding,
-                    availableHeight = if (isContinuous) Dp.Unspecified else settled.height - topPadding - bottomPadding,
+                    availableHeight = if (isContinuous) Dp.Unspecified else settled.height - topPadding - bottomPadding - stepControlsRoom.atBottom,
                     extraWidth = settled.width - pageWidth,
                     sectionMotion = if (isChangingContinuously && !settled.isLettingWidthGo) SectionMotion.GLIDE else SectionMotion.SPRING,
                     isTextScaling = isTextScaling,
@@ -344,9 +344,7 @@ internal fun SongDetailsPage(
                     rowViewportHeight = if (isContinuous) NO_ROW_VIEWPORT else { { liveViewportHeight } },
                     rowViewportTopPadding = topPadding,
                     rowViewportBottomPadding = bottomPadding,
-                    stepButtonInset = stepControlsRoom.atEnd,
-                    // The controls of the scroll are in the step buttons' column whatever the song.
-                    keepsStepButtonInset = keepsStepButtonInset || isContinuous,
+                    stepButtonRoom = stepControlsRoom,
                     canCutSections = true,
                     isSingleColumn = isContinuous,
                     turnsByColumn = turnsByColumn,

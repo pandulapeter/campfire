@@ -29,7 +29,10 @@ internal interface SectionMetrics {
     fun maxWidth(index: Int): Int
 }
 
-/** Every dimension and switch the search is decided by, in pixels. */
+/**
+ * Every dimension and switch the search is decided by, in pixels. A song that is stepped through leaves the buttons
+ * [endInset] of the width it is given, and has left them [bottomInset] under [availableHeight] and [maxRowHeight] already.
+ */
 internal data class SongGridSpec(
     val minColumnWidth: Int,
     val narrowColumnWidth: Int,
@@ -40,7 +43,8 @@ internal data class SongGridSpec(
     val availableHeight: Int,
     val maxRowHeight: Int,
     val endInset: Int,
-    val keepsEndInset: Boolean,
+    val bottomInset: Int,
+    val keepsInsets: Boolean,
     val cardPadding: Int,
     val lyricsLineHeight: Int,
     val canCutSections: Boolean,
@@ -83,10 +87,7 @@ internal data class SongGridSpec(
  * fit whenever the current one does not, and a window with room for a single column asks for none of them, since it
  * is paged instead or, where it is not, is the same grid whatever the heights are.
  *
- * A song that has to be scrolled leaves [stepButtonInset] of the end edge empty, for the buttons that step
- * through it drawn over it there; the grid is searched for at that narrower width, and a song that fits the screen there
- * is laid out across the full one - unless [keepsStepButtonInset], where the buttons page through a setlist and are
- * there whatever the song is.
+ * Whether the song is read whole, and what it leaves to the buttons that step through it otherwise, is [decide]'s.
  *
  * Where the song is [SongGridSpec.turnsByColumn] and would be stepped through, it is set as a strip instead (see
  * [flowIntoStrip]): as many columns on screen as the width has room for, each the height of the screen, the strip
@@ -96,8 +97,8 @@ internal data class SongGridSpec(
  */
 internal class SongGridSearch(
     val units: SongUnits,
-    private val metrics: SectionMetrics,
-    private val spec: SongGridSpec,
+    val metrics: SectionMetrics,
+    val spec: SongGridSpec,
 ) {
     private val unitCount = units.unitSections.size
     private val sectionCount = units.sectionStarts.size - 1
@@ -106,7 +107,6 @@ internal class SongGridSearch(
     private val rowGapPx = spec.rowGap
     private val availableHeightPx = spec.availableHeight
     private val maxRowHeightPx = spec.maxRowHeight
-    private val endInsetPx = spec.endInset
     val piecePadding = IntArray(sectionCount) { if (units.cardStarts[it] >= 0) spec.cardPadding else 0 }
     private val lineHeightPx = 2 * spec.lyricsLineHeight
     private val isPagedBySections = spec.isSingleColumn
@@ -213,14 +213,15 @@ internal class SongGridSearch(
         availableHeight = availableHeightPx,
         maxRowHeight = maxRowHeightPx,
         maxColumnCount = narrowColumnCountFor(settledWidth).coerceAtMost(maxOf(1, unitCount)),
-        endInset = endInsetPx,
-        keepsEndInset = spec.keepsEndInset,
+        endInset = spec.endInset,
+        bottomInset = spec.bottomInset,
+        keepsInsets = spec.keepsInsets,
         turnsByColumn = spec.turnsByColumn,
     )
 
     // The grid of the whole song, [totalWidth] wide. A change of tempo or time is a line where it stands, laid out as any
     // other section is, since the click follows what most of the screen is played in rather than the page.
-    private fun searchGrid(totalWidth: Int): SegmentLayout {
+    fun searchGrid(totalWidth: Int): SegmentLayout {
         val readableColumnCount = widthColumnCountFor(totalWidth)
         val maxColumnCount = readableColumnCount.coerceAtMost(maxOf(1, sectionCount))
 
@@ -425,28 +426,30 @@ internal class SongGridSearch(
         return withNarrowColumns(best)
     }
 
-    fun decide(settledWidth: Int): DecidedGrid {
-        // The buttons that step through the song sit at the end of the screen, so a song that has to be scrolled leaves
-        // them that edge. One that fits the screen has no buttons to leave room for, and is laid out
-        // across the whole width - but only where it still fits there, since the grid found for the whole width may be
-        // one of fewer, taller columns, which would scroll with the buttons over it. Several rows read across are
-        // stepped through however short they are, since each is followed by empty space down to the bottom of the screen.
-        val insetSearch = if (endInsetPx > 0) searchGrid(settledWidth - endInsetPx) else null
-        val (paged, isInset) = when {
-            insetSearch == null -> searchGrid(settledWidth) to false
-            spec.keepsEndInset || !insetSearch.isReadWithoutStepping() -> insetSearch to true
-            else -> searchGrid(settledWidth).let { full -> if (full.isReadWithoutStepping()) full to false else insetSearch to true }
+    /**
+     * Whether the song might be read whole [totalWidth] wide: whether its lines, wrapped as little as they ever are, are no
+     * more than the most columns there hold. It stops at the first line past that, so that a song far too long for the screen
+     * is told apart after a screen of it, rather than by a search of its own. A picture or a tune may be shorter in
+     * a narrower column, so it is not counted.
+     */
+    fun mightBeReadWhole(totalWidth: Int): Boolean {
+        if (availableHeightPx <= 0) return false
+        // Two sections may stand side by side in a single column too.
+        val room = availableHeightPx.toLong() * maxOf(2, narrowColumnCountFor(totalWidth))
+        val widestColumn = columnWidthFor(totalWidth, 1)
+        var height = 0L
+        for (unit in 0 until unitCount) {
+            val section = units.unitSections[unit]
+            if (units.isDrawn(section)) continue
+            height += metrics.height(unit, unitWidthFor(unit, wideWidthFor(section, totalWidth) ?: widestColumn))
+            if (height > room) return false
         }
-        // A song read whole has nothing to turn, by pages or by columns, and is laid out as it always is.
-        if (spec.turnsByColumn && !paged.isReadWithoutStepping()) {
-            stripFor(settledWidth - endInsetPx - columnGapPx)?.let { return DecidedGrid(it, isInset = endInsetPx > 0) }
-        }
-        return DecidedGrid(paged.searched.grid, isInset)
+        return true
     }
 
     // The strip of the readable columns the width has room for, or of narrower ones where their lines mostly fit them
     // and that saves a step (see fitsNarrowColumns). Null where the song cannot be one, and is paged instead.
-    private fun stripFor(totalWidth: Int): SectionGrid? {
+    fun stripFor(totalWidth: Int): SectionGrid? {
         if (!spec.canCutSections || availableHeightPx <= 0 || isPagedBySections || sectionCount > MAX_CUT_SECTION_COUNT || unitCount == 0) return null
         val readableColumnCount = widthColumnCountFor(totalWidth)
         var best = stripOf(totalWidth, readableColumnCount) ?: return null
@@ -475,19 +478,6 @@ internal class SongGridSearch(
         ) ?: return null
         return SectionGrid(rows = IntArray(unitCount), columns = strip.columns, columnCounts = intArrayOf(strip.columnCount), stripColumns = columnCount)
     }
-}
-
-/**
- * What the song was set as: its grid, and how many pages it takes as [pageCount]
- * counts them.
- */
-private class SegmentLayout(
-    val searched: SearchedGrid,
-    val pageCount: Int,
-) {
-
-    /** Whether the song is read whole, with nothing to step through. */
-    fun isReadWithoutStepping() = isReadWithoutStepping(searched.fits, searched.grid.pageCount)
 }
 
 /** How wide a column may grow for a line of lyrics wider than the widest readable column, in percents of that one. */
