@@ -296,16 +296,28 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         return true
     }
 
+    /**
+     * Presses the button of [form], which is up until the song is written and its editor open: without it, the song picker of
+     * a setlist created a moment before could come up meanwhile, and nothing opens under that.
+     */
+    private fun createFrom(form: DialogType, create: () -> Unit) {
+        viewModel.dialogHost.showDialog(form)
+        isCreating = true
+        create()
+        awaitDrawn("the song's editor is open") { editor?.field != null }
+        isCreating = false
+        viewModel.dialogHost.dismissSheet(form)
+    }
+
     private fun duplicate(pick: Int): Boolean {
         val song = openSong(pick)?.takeIf { it.text.version != null } ?: return false
         val title = TITLES[pick % TITLES.size].takeIf { it != song.text.title } ?: return false
         // The copy is of what the app has read, which a file that arrived this moment is not yet.
         awaitDrawn("what arrived is read") { refreshing?.isActive != true }
         val field = ChordProMetadataFields.Field.TITLE
-        viewModel.songFilesController.duplicateSong(listedSong(song) ?: return false, values = mapOf(field to title), offeredValues = mapOf(field to song.text.title))
-        isCreating = true
-        awaitDrawn("the copy's editor is open") { editor?.field != null }
-        isCreating = false
+        val listed = listedSong(song) ?: return false
+        val offered = mapOf(field to song.text.title)
+        createFrom(DialogType.DuplicateSong(listed, offered)) { viewModel.songFilesController.duplicateSong(listed, values = mapOf(field to title), offeredValues = offered) }
         model.add(song.text.copy(title = title), (top as CampfireDestination.SongEditor).fileName)
         // Two songs of the same words could not be told apart from here on.
         typeInto(checkNotNull(editor), SongText(title, nextVersion()))
@@ -326,11 +338,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             NameAction.CREATE -> {
                 walkToLists(pick)
                 val title = TITLES[pick % TITLES.size]
-                isCreating = true
-                viewModel.songFilesController.createSong(mapOf(ChordProMetadataFields.Field.TITLE to title))
-                awaitDrawn("the new song's editor is open") { editor?.field != null }
+                createFrom(DialogType.NewSong) { viewModel.songFilesController.createSong(mapOf(ChordProMetadataFields.Field.TITLE to title)) }
                 model.add(SongText(title, version = null), (top as CampfireDestination.SongEditor).fileName)
-                isCreating = false
             }
             NameAction.OPEN -> {
                 walkToLists(pick)
