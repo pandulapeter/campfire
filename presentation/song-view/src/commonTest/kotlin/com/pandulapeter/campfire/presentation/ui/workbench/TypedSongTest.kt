@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.songView.CHORD_STAND_IN
+import com.pandulapeter.campfire.presentation.ui.songView.withChordStandIns
 import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
 import com.pandulapeter.campfire.testing.HardName
 import com.pandulapeter.campfire.testing.HardText
@@ -249,14 +251,21 @@ class TypedSongTest {
         repeat(SONGS) { seed ->
             val random = Random(seed)
             val history = mutableListOf<String>()
-            val song = TypedSong(LINES.random(random) + "\n", line = 0, caret = 0)
+            val areChordsInline = random.nextBoolean()
+            val (before, after) = AROUND.random(random)
+            val song = TypedSong(before + LINES.random(random) + "\n" + after, line = before.count { it == '\n' }, caret = 0, areChordsInline = areChordsInline)
+            var cut: String? = null
             repeat(CHANGES) {
                 if (!song.isTyping) return@repeat
                 changes++
                 // No caret stands within a letter and its marks.
                 val places = (0..song.words.length).filter { it == song.words.length || Graphemes.clusterStart(song.words, it) == it }
-                when (random.nextInt(10)) {
-                    0, 1 -> places.random(random).let { start -> song.select(start, if (random.nextBoolean()) start else places.filter { it >= start }.random(random)) }
+                when (random.nextInt(15)) {
+                    0, 1 -> places.random(random).let { start ->
+                        // What was typed is drawn long before a hand selects any of it.
+                        song.draw()
+                        song.select(start, if (random.nextBoolean()) start else places.filter { it >= start }.random(random))
+                    }
                     2, 3 -> if (places.size > 1) {
                         if (song.caret == 0) song.select(places.last())
                         history += "<"
@@ -266,12 +275,46 @@ class TypedSongTest {
                         history += "($pasted)@${song.caret}"
                         song.insert(pasted)
                     }
+                    5 -> places.random(random).let { start ->
+                        val end = places.filter { it >= start }.random(random)
+                        history += "cut $start-$end"
+                        song.draw()
+                        song.select(start, end)
+                        if (start != end) {
+                            cut = song.words.substring(start, end).filterNot { it == CHORD_STAND_IN }
+                            song.backspace()
+                        }
+                    }
+                    6 -> cut?.let {
+                        history += "pasted@${song.caret}"
+                        song.insert(it)
+                    }
+                    7 -> song.heldCaret.let { caret ->
+                        val count = song.words.take(caret).takeLastWhile { it != ' ' }.length
+                        val word = CORRECTIONS.random(random)
+                        history += "$count to $word@$caret"
+                        song.select(caret)
+                        song.correct(count, word)
+                    }
+                    8 -> {
+                        history += "Enter@${song.caret}"
+                        song.type("\n", isDrawn = true)
+                    }
+                    9 -> if (random.nextInt(4) == 0) SHEETS.random(random).let { pasted ->
+                        history += "($pasted)@${song.caret}"
+                        song.insert(pasted)
+                    }
                     else -> TYPED.random(random).let { typed ->
                         history += "$typed@${song.caret}"
                         song.type(typed, isDrawn = random.nextBoolean())
                     }
                 }
-                val about = "seed $seed: $history"
+                val about = "seed $seed${if (areChordsInline) " inline" else ""}: $history"
+                // Half a character is only ever one that was typed so.
+                if (about == about.encodeToByteArray().decodeToString()) assertEquals(song.text, song.text.encodeToByteArray().decodeToString(), about)
+                assertTrue(song.text.startsWith(before.trimEnd()) && song.text.endsWith(after.trimStart()), "$about changed the parts around it in ${song.text}")
+                // An accent typed after a chord and taken again leaves the chord where the text has it from the next frame on.
+                if (areChordsInline || history.any { it.startsWith("\u0301") }) song.draw()
                 assertMatches(song, about)
                 if (random.nextInt(3) == 0) song.draw()
                 assertMatches(song, about)
@@ -305,10 +348,10 @@ class TypedSongTest {
     private fun assertMatches(song: TypedSong, about: String = "") {
         if (!song.isTyping) return
         song.settle()
-        assertEquals(song.lyrics.text, song.words, about)
+        assertEquals(if (song.areChordsInline) song.lyrics.withChordStandIns() else song.lyrics.text, song.words, about)
         val written = song.written ?: ChordProLine.Lyrics(text = "", chords = emptyList())
         if (song.written == null && song.words.isBlank()) return
-        assertEquals(written.text, song.words, about)
+        assertEquals(written.text, song.lyrics.text, about)
         assertEquals(written.chords.map { it.position to it.name }, song.lyrics.chords.map { it.position to it.name }, "$about in ${song.text}")
     }
 
@@ -327,8 +370,15 @@ class TypedSongTest {
         /** Of one line, as a line's field takes them. */
         val HARD = (HardName.entries.map { it.text } + HardText.entries.map { it.text })
             .filter { text -> text.isNotEmpty() && text.length < 50 && text.none { it in "\r\n\u0085\u2028\u2029" } }
+        val CORRECTIONS = listOf("the", "boats", "a", "it’s")
         val LINES = listOf("[G]Paper boat", "Oh boat", "Oh [C][G]my <b>pa[D]per</b> boat & sea", "[Am]", "a")
         val TYPED = listOf("[Am]", "[C]my ", "o", " ", "[softly]", "[", "]", "Am]", "[G", "&amp;", "<b>", "- ", "word", "\u0301") + HARD
+        val SHEETS = listOf("Two\nThree\n\nFour", "[Verse 2]\nTwo\n\n[Chorus]\nThree", "G    C\nTwo three", "{start_of_chorus}\n[G]Two\n{end_of_chorus}\n")
+
+        /** What stands before and after a part typed into: at the song's start, middle, and end, sections and paragraphs around it. */
+        val AROUND = listOf("", "{start_of_intro}\nFirst\n{end_of_intro}\n\n", "First\n\n").flatMap { before ->
+            listOf("", "\n{start_of_chorus}\nLast\n{end_of_chorus}\n", "\nLast\n\nThe very last\n").map { before to it }
+        }
         val PASTES = listOf("[Am]Blue [C]sea ", "[G]", "x[y]z", "[C]a[G", "F]b", "one [Dm7] two", "#") + HARD
     }
 }

@@ -32,9 +32,9 @@ import com.pandulapeter.campfire.presentation.ui.visual.withMarksAsWords
 /**
  * A song's [text] whose lines are typed into as the Visual pane's are, without drawing it: the fields, what a line does
  * with what is typed, and the edits of the text are the pane's own, and the text keeps its undo steps as the editor does.
- * The first part is typed into, and starts at the first line of the text.
+ * A part's lines are counted from the first of the text, as those of its first part are.
  */
-internal class TypedSong(text: String, line: Int, caret: Int, private val notation: ChordNotation = ChordNotation.STANDARD, private val areChordsInline: Boolean = false) {
+internal class TypedSong(text: String, line: Int, caret: Int, private val notation: ChordNotation = ChordNotation.STANDARD, val areChordsInline: Boolean = false) {
 
     var text = text
         private set
@@ -59,7 +59,11 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
     )
     private val editing = VisualLineEditing()
     private val part = PartLineEditing(editing, PartPlace(block = 0) { emptyList() }) { TypedInPart(editing.line, editing.pending, editing.source) }
-    private val lines get() = ChordProSongBlocks.blocksOf(text).firstOrNull()?.lines.orEmpty()
+
+    /** The part typed into, by its place among the song's. */
+    private val block get() = editing.pending?.block ?: ChordProSongBlocks.blocksOf(text).indexOfFirst { part -> part.lines.any { it.line == editing.line } }.coerceAtLeast(0)
+    private val typedPart get() = ChordProSongBlocks.blocksOf(text).getOrNull(block)
+    private val lines get() = typedPart?.lines.orEmpty()
 
     private val actions = VisualLineActions(
         onChordClicked = {},
@@ -123,7 +127,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         settle()
         followed = read
         val at = drawn?.let(lines::indexOf) ?: lines.count { it.line < (editing.pending?.before ?: 0) }
-        typing = typingOf(LinePlace(block = 0, at = at), drawn)
+        typing = typingOf(LinePlace(block, at), drawn)
     }
 
     /** Has the field put right what a composition may have left in it, as it does by itself once nothing is composed. */
@@ -151,6 +155,13 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         replace(start, selection.max, text)
         // A replaced selection stays selected, where an input puts the caret after what it typed.
         selection = TextRange(start + text.length)
+    }
+
+    /** Puts [text] in the place of the [count] characters before the caret, in one change, as a keyboard correcting a word does. */
+    fun correct(count: Int, text: String) = change {
+        val end = selection.min
+        replace(end - count, end, text)
+        selection = TextRange(end - count + text.length)
     }
 
     fun backspace() = change { if (selection.collapsed) delete(selection.start - if (isWithinPair(asCharSequence(), selection.start - 1)) 2 else 1, selection.start) else delete(selection.min, selection.max) }
