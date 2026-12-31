@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
@@ -68,6 +69,8 @@ class AudienceWindowTest {
     private val pressesOfApp = Collections.synchronizedList(mutableListOf<Int>())
     private val keysOfSheet = Collections.synchronizedList(mutableListOf<Int>())
     private var isSheetOpen by mutableStateOf(false)
+    private var isAtRoot by mutableStateOf(false)
+    private var isExitAsked by mutableStateOf(false)
     private var isOver by mutableStateOf(false)
     private val app = thread {
         application(exitProcessOnExit = false) {
@@ -81,11 +84,16 @@ class AudienceWindowTest {
                     onPreviewKeyEvent = { event ->
                         keysOfApp += event.key.nativeKeyCode
                         if (event.type == KeyEventType.KeyDown) pressesOfApp += event.key.nativeKeyCode
-                        !isSheetOpen
+                        !isSheetOpen && !isAtRoot
+                    },
+                    // As the app's window does with nothing left to go back from: the question's own Escape closes it.
+                    onKeyEvent = { event ->
+                        (isAtRoot && !isExitAsked && event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) isExitAsked = true }
                     },
                 ) {
                     LaunchedEffect(window) { appWindow = window }
                     if (isSheetOpen) Sheet()
+                    if (isExitAsked) Dialog(onDismissRequest = { isExitAsked = false }) { Box(modifier = Modifier.size(200.dp).focusable()) }
                 }
                 AudienceWindow(controller = controller, icon = null, appWindow = appWindow)
             }
@@ -251,7 +259,7 @@ class AudienceWindowTest {
         val random = Random(SEED)
         val steps = mutableListOf<String>()
         repeat(STEPS) {
-            when (random.nextInt(5)) {
+            when (random.nextInt(6)) {
                 0 -> if (audienceWindow() != null) focusAudience().also { steps += "audience focused" }
                 1 -> {
                     clickAppWindow()
@@ -271,6 +279,11 @@ class AudienceWindowTest {
                     waitUntil("the app is on that screen") { appWindow().graphicsConfiguration.device == screen }
                     steps += "app moved to ${screens.indexOf(screen)}"
                 }
+                4 -> {
+                    isAtRoot = !isAtRoot
+                    isExitAsked = false
+                    steps += if (isAtRoot) "app at its root" else "app past its root"
+                }
             }
             Thread.sleep(400)
             val target = controller.target.value
@@ -278,13 +291,17 @@ class AudienceWindowTest {
                 focusedTitle() != APP && target is AudienceTarget.Screen && audienceWindow()?.graphicsConfiguration?.device == appWindow().graphicsConfiguration.device
             }
             listOf(KeyEvent.VK_PAGE_DOWN, KeyEvent.VK_ESCAPE).forEach { code ->
+                val wasExitAsked = isExitAsked
                 pressesOfApp.clear()
                 pressAsTheSystem(code)
                 Thread.sleep(200)
                 val isAudiences = isLeaving && code == KeyEvent.VK_ESCAPE
                 steps += KeyEvent.getKeyText(code)
                 assertEquals(if (isAudiences) emptyList() else listOf(code), pressesOfApp.toList(), "After $steps")
-                assertEquals(if (isAudiences) AudienceTarget.NewWindow else target, controller.target.value, "After $steps")
+                val expected = if (isAudiences) AudienceTarget.NewWindow else target
+                // Told by macOS only once the window is on its way out of its full screen.
+                waitUntil("the target is $expected after $steps") { controller.target.value == expected }
+                assertEquals(wasExitAsked != (isAtRoot && !isAudiences && code == KeyEvent.VK_ESCAPE), isExitAsked, "After $steps")
             }
             if (isLeaving) waitForMacAnimation()
         }
@@ -295,6 +312,26 @@ class AudienceWindowTest {
         keyPress(code)
         keyRelease(code)
         waitForIdle()
+    }
+
+    @Test
+    fun `escape over another screen the audience is shown on opens and closes the app's own question whether to close it`() {
+        val screen = otherScreen()
+        val target = screen.toAudienceTarget()
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        // The full screen of the test before may still be closing, which takes this one's with it.
+        waitForMacAnimation()
+        isAtRoot = true
+        controller.present(target)
+        waitUntil("the window fills the screen") { audienceWindow()?.isFilling(screen) == true }
+        waitForMacAnimation()
+        focusAudience()
+        listOf(true, false, true).forEach { isAsked ->
+            press(KeyEvent.VK_ESCAPE)
+            waitUntil("the question is ${if (isAsked) "asked" else "gone"}") { isExitAsked == isAsked }
+            Thread.sleep(500)
+            assertEquals<Any?>(target to true, onEventThread { controller.target.value to audienceWindow()!!.isFilling(screen) })
+        }
     }
 
     /** One to show the audience beside the app's. */
@@ -354,6 +391,8 @@ class AudienceWindowTest {
 
     /** Sent as the system sends it: to whichever window has the focus. */
     private fun send(code: Int, id: Int, at: Long = System.currentTimeMillis(), modifiers: Int = 0) {
+        // None has it for a moment while it moves between two windows.
+        waitUntil("anything has the focus") { KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner != null }
         val focused = checkNotNull(onEventThread { KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner })
         Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, at, modifiers, code, KeyEvent.CHAR_UNDEFINED))
     }
