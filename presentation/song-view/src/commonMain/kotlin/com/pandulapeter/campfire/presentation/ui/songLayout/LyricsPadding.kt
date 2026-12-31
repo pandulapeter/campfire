@@ -31,11 +31,8 @@ import kotlin.math.ceil
  * words. A mark ([ChordProLine.Lyrics.Chord.isMark]) is never a row's start: an `x4` or a bar line sent off on its own
  * would no longer say what it repeats or ends, so the piece before one is never broken.
  *
- * Nor does a row end under a chord's name: the words the name reaches over stay with it ([endOfWordsUnder]), or what is
- * left of it would be past the column's edge, cut off (the `C#m` of a `C#m7`) or pushed back off its syllable. Nor does one
- * start with a chord that has no words of its own (`play [D7]`), which would stand over an empty row, away from the word it
- * is played after: that word goes on to the next row with it. Both only as far as [widestJoined], which every column has
- * room for, since what is wider than its column is broken inside a word.
+ * Nor does a row end under a chord's name, or start with a chord that has no words of its own (`play [D7]`): the breaks
+ * there are left out as far as what stays together is no wider than [widestJoined], see [RowBreaks].
  *
  * Where [marksPadding], every run of padding is opened by a [PADDING_MARK], which tells it from the spaces of the text
  * made non-breaking: the PDF writes those into its selectable text as spaces and the padding as what it is, so that the
@@ -76,51 +73,53 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
     fun innerPadding(from: Int, offset: Int, isEnd: Boolean) = extraPadding.keys
         .filter { it > from && (it < offset || it == offset && !isEnd) }
         .sumOf(::extraPaddingLength)
-    appendText(0, chords.first().position)
     // Where each piece of the text starts in the padded one, so that the formatting can be moved with it, and where in the
     // piece a direction mark went in, if one did.
     val pieceStarts = IntArray(chords.size)
     val markOffsets = IntArray(chords.size) { -1 }
+    val fragments = chords.mapIndexed { index, chord -> text.substring(chord.position, chords.getOrNull(index + 1)?.position ?: text.length) }
+    val fragmentWidths = fragments.map(measureWidth)
+    val paddingCounts = IntArray(chords.size) { index ->
+        val missingWidth = chordWidths[index] + gap - fragmentWidths[index]
+        if (missingWidth > 0 && paddingWidth > 0) ceil(missingWidth / paddingWidth).toInt() else 0
+    }
+    val breaks = RowBreaks(
+        line = this,
+        chordWidths = chordWidths,
+        pieceWidths = FloatArray(chords.size) { fragmentWidths[it] + if (chordWidths[it] > widestJoined) 0f else paddingCounts[it] * paddingWidth },
+        isPadded = { paddingCounts[it] > 0 },
+        widthOfExtraPadding = { from, until -> if (extraPadding.isEmpty()) 0f else extraPadding.entries.sumOf { (at, count) -> if (at in from until until) count else 0 } * paddingWidth },
+        widest = widestJoined,
+        measureWidth = measureWidth,
+        paragraphDirection = paragraphDirection,
+    )
+    appendText(0, chords.first().position) { offset, character -> if (breaks.isKept(offset)) PADDING else character }
     val paddedChords = chords.mapIndexed { index, chord ->
         val end = chords.getOrNull(index + 1)?.position ?: text.length
-        val fragment = text.substring(chord.position, end)
+        val fragment = fragments[index]
         if (chords.getOrNull(index - 1)?.position != chord.position) appendExtraPadding(chord.position)
         val paddedChord = chord.copy(position = paddedLyrics.length)
         pieceStarts[index] = paddedLyrics.length
-        val missingWidth = chordWidths[index] + gap - measureWidth(fragment)
-        val paddingCount = if (missingWidth > 0 && paddingWidth > 0) ceil(missingWidth / paddingWidth).toInt() else 0
-        val isBeforeMark = chords.getOrNull(index + 1)?.isMark == true
-        val innerStart = fragment.indexOfFirst { !it.isWhitespace() }.let { if (it < 0) fragment.length else it }
+        val paddingCount = paddingCounts[index]
         val innerEnd = fragment.indexOfLast { !it.isWhitespace() } + 1
-        val joinedEnd = fragment.endOfWordsUnder(chordWidths[index], widest = widestJoined, measureWidth = measureWidth)
-        val isBeforeWordlessChord = innerEnd > 0 && !isBeforeMark && index < chords.lastIndex &&
-            text.substring(end, chords.getOrNull(index + 2)?.position ?: text.length).isBlank() &&
-            measureWidth(fragment.substring(fragment.substring(0, innerEnd).indexOfLast { it.isWhitespace() } + 1)) + chordWidths[index + 1] + gap <= widestJoined
-        if (isBeforeMark || isBeforeWordlessChord || paddingCount > 0 || joinedEnd > 0) {
-            // The mark goes right after the piece's last letter rather than after its trailing spaces: a space between a
-            // number and the mark would still be neutral between two directions, and take the paragraph's.
-            val bidiMark = if (paddingCount > 0 && paragraphDirection != null) bidiMarkFor(fragment, paragraphDirection) else null
-            appendText(chord.position, end) { characterIndex, character ->
-                if (characterIndex == innerEnd && bidiMark != null) paddedLyrics.append(bidiMark)
-                // Of the other spaces, those at either end of a padded piece are made non-breaking, except before a mark,
-                // which no space of the piece may be sent off from.
-                val isEdgeSpace = paddingCount > 0 && (characterIndex < innerStart || characterIndex >= innerEnd)
-                val isKept = isBeforeMark || isEdgeSpace || characterIndex < joinedEnd || isBeforeWordlessChord && characterIndex >= innerEnd
-                if (character.isWhitespace() && isKept) PADDING else character
-            }
-            if (innerEnd == fragment.length && bidiMark != null) paddedLyrics.append(bidiMark)
-            if (bidiMark != null) markOffsets[index] = innerEnd
-            if (paddingCount > 0) {
-                if (marksPadding) paddedLyrics.append(PADDING_MARK)
-                val paddingCharacter = chordPaddingAfter(fragment.lastOrNull()?.code ?: 0)
-                repeat(paddingCount) { paddedLyrics.append(paddingCharacter) }
-            }
-            if (bidiMark != null) paddedLyrics.append(bidiMark)
-        } else {
-            appendText(chord.position, end)
+        // The mark goes right after the piece's last letter rather than after its trailing spaces: a space between a
+        // number and the mark would still be neutral between two directions, and take the paragraph's.
+        val bidiMark = if (paddingCount > 0 && paragraphDirection != null) bidiMarkFor(fragment, paragraphDirection) else null
+        appendText(chord.position, end) { characterIndex, character ->
+            if (characterIndex == innerEnd && bidiMark != null) paddedLyrics.append(bidiMark)
+            if (breaks.isKept(chord.position + characterIndex)) PADDING else character
         }
-        val isWordBoundary = end == 0 || text.getOrNull(end - 1)?.isWhitespace() == true || text.getOrNull(end)?.isWhitespace() == true
-        if (index < chords.lastIndex && isWordBoundary && !isBeforeMark && !isBeforeWordlessChord) paddedLyrics.append(BREAK_OPPORTUNITY)
+        if (innerEnd == fragment.length && bidiMark != null) paddedLyrics.append(bidiMark)
+        if (bidiMark != null) markOffsets[index] = innerEnd
+        if (paddingCount > 0) {
+            if (marksPadding) paddedLyrics.append(PADDING_MARK)
+            val paddingCharacter = chordPaddingAfter(fragment.lastOrNull()?.code ?: 0)
+            repeat(paddingCount) { paddedLyrics.append(paddingCharacter) }
+            // Two marks close the run before a space of the text kept with it, which would be read as more of the padding.
+            if (marksPadding && !breaks.isBrokenAfter(index) && end < text.length && breaks.isKept(end)) repeat(2) { paddedLyrics.append(PADDING_MARK) }
+        }
+        if (bidiMark != null) paddedLyrics.append(bidiMark)
+        if (breaks.isBrokenAfter(index)) paddedLyrics.append(BREAK_OPPORTUNITY)
         paddedChord
     }
     return ChordProLine.Lyrics(
@@ -138,25 +137,6 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
             picture.copy(position = paddedOffset(picture.position, pieceStarts, markOffsets, isEnd = false) { from -> innerPadding(from, picture.position, isEnd = false) })
         },
     )
-}
-
-/**
- * How far into a piece of lyrics the words go that a chord's name [width] wide reaches over, which are those a row may not
- * end between: no further than [widest] past the first word, and 0 for a piece of one word or none.
- */
-private fun String.endOfWordsUnder(width: Float, widest: Float, measureWidth: (String) -> Float): Int {
-    fun endOfWordAfter(start: Int) = (start until length).firstOrNull { !this[it].isWhitespace() }
-        ?.let { word -> (word until length).firstOrNull { this[it].isWhitespace() } ?: length }
-    var end = endOfWordAfter(0) ?: return 0
-    if (endOfWordAfter(end) == null) return 0
-    var endWidth = measureWidth(substring(0, end))
-    while (endWidth < width) {
-        val next = endOfWordAfter(end) ?: break
-        endWidth = measureWidth(substring(0, next))
-        if (endWidth > widest) break
-        end = next
-    }
-    return end
 }
 
 /**

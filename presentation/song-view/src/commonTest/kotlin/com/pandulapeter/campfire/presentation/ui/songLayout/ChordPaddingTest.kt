@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.text.Graphemes
+import com.pandulapeter.campfire.presentation.ui.print.paddingRuns
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -155,37 +156,116 @@ class ChordPaddingTest {
     }
 
     @Test
-    fun `however a line is wrapped every chord’s name ends within its row and no row starts with a chord without words`() {
-        repeat(500) { seed ->
+    fun `however a line is wrapped a chord’s name ends within its row and a last chord follows its word - unless they are wider than any column`() {
+        var joinCount = 0
+        repeat(5_000) { seed ->
             val random = Random(seed)
-            val words = List(random.nextInt(2, 14)) { "a".repeat(random.nextInt(1, 9)) }
-            val line = lyrics(words.joinToString(" ") { if (random.nextInt(3) == 0) "[C]$it" else it }.let { if (random.nextBoolean()) "[C]$it [D]" else "[C]$it" })
-            val widths = line.chords.map { 10f * random.nextInt(1, 13) }
-            val padded = line.padLyricsToFitChords(chordWidths = widths, gap = 0f, paddingWidth = 10f, measureWidth = { it.length * 10f }, widestJoined = 200f, paragraphDirection = null)
-            rowsOf(padded.text, width = 400).forEach { row ->
+            val line = randomLine(random)
+            // Some names are wider than all that is kept together, as a long annotation is.
+            val widths = line.chords.map { 10f * if (random.nextInt(6) == 0) random.nextInt(21, 41) else random.nextInt(1, 21) }
+            fun padded(widestJoined: Float) =
+                line.padLyricsToFitChords(chordWidths = widths, gap = 10f, paddingWidth = 10f, measureWidth = { it.length * 10f }, widestJoined = widestJoined, paragraphDirection = null)
+            val padded = padded(widestJoined = WIDEST_JOINED)
+            val runs = runsOf(padded.text)
+            // What wraps where nothing is joined is a run of its own however wide it is.
+            val unjoinedText = padded(widestJoined = 0f).text
+            val widestUnjoined = runsOf(unjoinedText).maxOf { unjoinedText.widthOf(it) }
+            val case = "Seed $seed: ${padded.text.replace(BREAK_OPPORTUNITY, '|').replace(PADDING, '_')} under $widths at ${padded.chords.map { it.position }}"
+            assertEquals(line.text.filterNot(Char::isWhitespace), padded.text.filterNot { it.isWhitespace() || it == PADDING || it == BREAK_OPPORTUNITY }, case)
+            joinCount += runsOf(unjoinedText).size - runs.size
+            runs.forEach { run ->
+                // A name wider than that takes its own width, the gap, and the rest of a space beside it.
+                val wideNames = widths.filterIndexed { index, width -> width > WIDEST_JOINED && padded.chords[index].position <= run.last && (padded.chords.getOrNull(index + 1)?.position ?: padded.text.length) > run.first }.sumOf { it + 20.0 }.toFloat()
+                assertTrue(padded.text.widthOf(run) <= maxOf(WIDEST_JOINED + wideNames, widestUnjoined), "A run is too wide. $case")
+            }
+            // Cards and columns are cut as wide as the widest line is unwrapped.
+            padded.chords.forEachIndexed { index, chord ->
+                assertTrue(padded.text.widthOf(0 until chord.position, isTrimmed = false) + widths[index] <= padded.text.widthOf(padded.text.indices, isTrimmed = false), "The name of chord $index is past the line’s end. $case")
+            }
+            // The padding under such a name is not what decides how far its words are kept together.
+            fun countedWidthOf(range: IntRange) = padded.text.widthOf(range) - widths.indices.filter { widths[it] > WIDEST_JOINED && (padded.chords.getOrNull(it + 1)?.position ?: padded.text.length) - 1 in range }
+                .sumOf { maxOf(0.0, widths[it] + 10.0 - 10 * ((line.chords.getOrNull(it + 1)?.position ?: line.text.length) - line.chords[it].position)) }.toFloat()
+            for (column in listOf(WIDEST_JOINED, WIDEST_JOINED + 10f, 2 * WIDEST_JOINED, 4 * WIDEST_JOINED)) {
+                if (runs.any { padded.text.widthOf(it) > column }) continue
                 padded.chords.forEachIndexed { index, chord ->
-                    if (chord.position !in row) return@forEachIndexed
-                    val start = padded.text.substring(row.first, chord.position).count { it != BREAK_OPPORTUNITY } * 10f
-                    assertTrue(start + widths[index] <= 400f, "Seed $seed: the name of chord $index is cut off in ${padded.text}")
-                    assertFalse(chord.name == "D" && start == 0f, "Seed $seed: the last chord stands alone in ${padded.text}")
+                    val run = runs.indexOfFirst { chord.position in it }.takeIf { it >= 0 } ?: return@forEachIndexed
+                    val row = rowsOf(padded.text, runs, column).first { chord.position in it }
+                    fun isJoinedAsFarAsItMay(first: Int) = first !in 0 until runs.lastIndex || countedWidthOf(runs[first].first..runs[first + 1].last) > WIDEST_JOINED
+                    val end = padded.text.widthOf(row.first until chord.position, isTrimmed = false) + widths[index]
+                    assertTrue(end <= column || isJoinedAsFarAsItMay(run), "The name of chord $index is cut off at $column. $case")
+                    val isAlone = index == line.chords.lastIndex && line.text.substring(line.chords[index].position).isBlank() && row.first == chord.position
+                    val hasWordBefore = line.text.substring(line.chords.getOrNull(index - 1)?.position ?: 0, line.chords[index].position).isNotBlank()
+                    val isBesideWide = widths[index] > WIDEST_JOINED || (widths.getOrNull(index - 1) ?: 0f) > WIDEST_JOINED
+                    assertTrue(!isAlone || !hasWordBefore || isBesideWide || isJoinedAsFarAsItMay(run - 1), "The last chord stands alone at $column. $case")
                 }
+            }
+        }
+        assertTrue(joinCount > 1_000, "Only $joinCount breaks were left out.")
+    }
+
+    /** A line of up to eight words, chords before, inside, and after them, some of the first words having none. */
+    private fun randomLine(random: Random): ChordProLine.Lyrics {
+        val text = StringBuilder()
+        repeat(random.nextInt(1, 9)) { word ->
+            if (word > 0) text.append(" ".repeat(if (random.nextInt(8) == 0) 2 else 1))
+            repeat(random.nextInt(1, 9)) { text.append(if (random.nextInt(4) == 0) "[C]a" else "a") }
+        }
+        if (random.nextInt(3) == 0) text.append(if (random.nextBoolean()) " [D]" else "[D]")
+        return lyrics(if ('[' in text) text.toString() else "$text [D]")
+    }
+
+    /** What [text] is wrapped between: what ends in a space or a break opportunity, none being empty of both. */
+    private fun runsOf(text: String): List<IntRange> = buildList {
+        var start = 0
+        text.indices.forEach { index ->
+            val isBreak = text[index] == ' ' || text[index] == BREAK_OPPORTUNITY
+            val isNextBreak = text.getOrNull(index + 1).let { it == ' ' || it == BREAK_OPPORTUNITY }
+            if (isBreak && !isNextBreak || index == text.lastIndex) {
+                add(start..index)
+                start = index + 1
             }
         }
     }
 
-    /** The rows [text] is wrapped into, every character but the break opportunities 10 wide. */
-    private fun rowsOf(text: String, width: Int): List<IntRange> = buildList {
-        var start = 0
-        var end = 0
-        while (end < text.length) {
-            val next = (end until text.length).firstOrNull { text[it] == ' ' || text[it] == BREAK_OPPORTUNITY }?.let { it + 1 } ?: text.length
-            if (end > start && text.substring(start, next).trimEnd(' ').count { it != BREAK_OPPORTUNITY } * 10 > width) {
-                add(start until end)
-                start = end
-            }
-            end = next
-        }
-        add(start until text.length)
+    /** The rows [text] is wrapped into in a column as wide as [column], between its [runs]. */
+    private fun rowsOf(text: String, runs: List<IntRange>, column: Float): List<IntRange> = runs.fold(emptyList()) { rows, run ->
+        val row = rows.lastOrNull()
+        if (row != null && text.widthOf(row.first..run.last) <= column) rows.dropLast(1).plusElement(row.first..run.last) else rows.plusElement(run)
+    }
+
+    /** Every character but the break opportunities is 10 wide, and the spaces at a row's end are left out of it. */
+    private fun String.widthOf(range: IntRange, isTrimmed: Boolean = true) =
+        substring(range.first, range.last + 1).filter { it != BREAK_OPPORTUNITY }.let { if (isTrimmed) it.trimEnd(' ') else it }.length * 10f
+
+    @Test
+    fun `no more is kept together than a column has room for - whatever holds it together`() {
+        // The padding of the word before the last chord, the start of that word before its own chord, and names inside words.
+        fun runCount(line: String, chordWidth: Float) = runsOf(lyrics(line).padded(chordWidth = chordWidth).text).size
+        assertEquals(2, runCount("[Cmaj7]me [Bbmaj7]", chordWidth = 110f))
+        assertEquals(1, runCount("[Cmaj7]me [Bbmaj7]", chordWidth = 90f))
+        assertEquals(2, runCount("some[C]where [Am7]", chordWidth = 90f))
+        assertEquals(1, runCount("some[C]where [Am7]", chordWidth = 60f))
+        assertEquals(2, runCount("lo[C]ve y[A]ou m[D]y", chordWidth = 90f))
+    }
+
+    @Test
+    fun `the last chord of a line without any other goes with the word before it`() {
+        assertEquals("Some long line to play\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0", lyrics("Some long line to play [D7]").padded().text)
+    }
+
+    @Test
+    fun `numbers are never joined by a space in a line read from the right`() {
+        val line = lyrics("[Am]1 2 3 4")
+        assertTrue(line.padded(chordWidth = 60f, paragraphDirection = WritingDirection.RIGHT_TO_LEFT).text.startsWith("1 2 3 4"))
+        assertTrue(line.padded(chordWidth = 60f).text.startsWith("1\u00A02\u00A03\u00A04"))
+    }
+
+    @Test
+    fun `the padding is told from the spaces kept with it`() {
+        val line = lyrics("play [D7] [G]next")
+        val text = line.padLyricsToFitChords(chordWidths = listOf(20f, 20f), gap = 10f, paddingWidth = 10f, measureWidth = { it.length * 10f }, widestJoined = 200f, paragraphDirection = null, marksPadding = true).text
+        val runs = text.paddingRuns()
+        assertEquals("play  next", text.filterIndexed { index, character -> !runs[index] && character != PADDING_MARK && character != BREAK_OPPORTUNITY }.replace(PADDING, ' '))
     }
 
     @Test
@@ -267,5 +347,9 @@ class ChordPaddingTest {
     @Test
     fun `every script is padded with no-break spaces`() {
         listOf('a'.code, 'ש'.code, 'ب'.code, '1'.code, ' '.code).forEach { assertEquals('\u00A0', chordPaddingAfter(it)) }
+    }
+
+    private companion object {
+        const val WIDEST_JOINED = 200f
     }
 }

@@ -84,7 +84,7 @@ internal class PrintLyricRows(
 
     /**
      * [visible] padded to fit its chords. A chord wider than the column is wrapped onto rows of its own, so the lyrics
-     * under it are padded to a column at most rather than to its full width.
+     * under it are padded to a column at most, the gap after it with them, rather than to its full width.
      */
     private fun padded(
         visible: ChordProLine.Lyrics,
@@ -95,7 +95,7 @@ internal class PrintLyricRows(
         extraPadding: Map<Int, Int>,
     ) = visible.padLyricsToFitChords(
         chordWidths = visible.chords.map { chord ->
-            minOf(measure(chord.name, styleOf(chord, chordStyle, annotationStyle)), lineWidth)
+            minOf(measure(chord.name, styleOf(chord, chordStyle, annotationStyle)), lineWidth - chordGapOf(lyricStyle) - measure(" ", lyricStyle.ofWords()))
         },
         gap = chordGapOf(lyricStyle),
         paddingWidth = measure(" ", lyricStyle.ofWords()),

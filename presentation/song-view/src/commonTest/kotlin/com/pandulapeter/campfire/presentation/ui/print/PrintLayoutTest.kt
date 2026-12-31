@@ -36,7 +36,7 @@ import kotlin.test.assertTrue
 
 internal class PrintLayoutTest {
     private val labels = PrintLabels("Key", "Transposition", "Capo", "Tempo", "$TEMPO_VALUE BPM", "Time", "Missing", DefaultSectionLabels(verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", intro = "Intro", preChorus = "Pre-chorus", solo = "Solo", outro = "Outro", abc = "ABC notation", lilyPond = "LilyPond", svg = "SVG"))
-    private fun measure(text: String, style: PrintStyle) = text.count { it != '\u200B' } * style.size * 0.6f
+    private fun measure(text: String, style: PrintStyle) = text.count { it != '\u200B' && it != '\u2060' } * style.size * 0.6f
     private suspend fun layout(source: PrintSource, settings: PrintSettings = PrintSettings()) = layoutPrintDocument(source, settings, labels, ::measure)
     private fun song(lines: List<ChordProLine>, blocks: List<ChordProBlock>? = null) = PrintSong("song.cho", "A song", "Artist", song = ChordProSong(
         ChordProMetadata(key = "D", capo = 2), blocks ?: listOf(ChordProBlock.Section(SectionType.Verse, "Verse", lines))))
@@ -204,6 +204,16 @@ internal class PrintLayoutTest {
         val lyricY = trailing.single { it.text.startsWith("I") }.y
         val after = trailing.filter { it.text in names && it.y > lyricY }
         assertTrue(after.isNotEmpty(), trailing.toString())
+    }
+
+    @Test fun `a word is printed whole under a name about as wide as its column`() = runTest {
+        // Whatever the words before it leave of the row, the last letter's room among them.
+        for (isAnnotation in listOf(false, true)) for (before in 0..30) for (length in 15..45) {
+            val text = "la ".repeat(before / 3) + "a".repeat(before % 3) + (if (before % 3 > 0) " " else "") + "it"
+            val line = ChordProLine.Lyrics(text, listOf(ChordProLine.Lyrics.Chord(text.length - 2, "x".repeat(length), isAnnotation)))
+            val texts = layout(source(song(listOf(line))), PrintSettings(columns = 4)).pages.flatMap { it.texts }
+            assertTrue(texts.any { "it" in it.text.split(' ', '\u00A0', '\u200B', '\u2060') }, "A name of $length cuts the last word of \"$text\": ${texts.map { it.text }}")
+        }
     }
 
     @Test fun `a key change is printed where it stands and only with the chords`() = runTest {
