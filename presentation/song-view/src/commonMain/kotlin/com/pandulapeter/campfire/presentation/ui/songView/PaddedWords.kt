@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -21,7 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.roomsAddedTo
 
 /**
  * The words of a field ([LyricLineField]) drawn as [line], the line they are, padded by [padOf] and formatted to read on
- * [background]: the characters before [wordsStart] left out, the rooms of its pictures put in whole, then each character the
+ * [background]: [wordsStart] left out, the rooms of its pictures put in whole, then each character the
  * padding adds put in where it stands, and each space it makes non-breaking replaced, one at a time, so that the field maps
  * a place in the words to its place in the drawing (a place at a piece's end before the padding closing it) and back. The
  * rooms go first since they are spaces too, which a space written after a picture could be taken for.
@@ -37,7 +36,7 @@ internal class PaddedWords(
     private val line: () -> ChordProLine.Lyrics,
     private val padOf: () -> (ChordProLine.Lyrics) -> PaddedLine,
     private val background: () -> Color,
-    private val wordsStart: Int,
+    private val wordsStart: String,
 ) : OutputTransformation {
 
     /** The last line drawn, since the field draws its value before and after each edit. */
@@ -47,7 +46,7 @@ internal class PaddedWords(
         val line = line()
         // Read however the words turn out, so that the field draws again as any of them changes.
         val drawn = drawnOf(line, padOf(), background())
-        delete(0, wordsStart.coerceAtMost(length))
+        leaveOut(wordsStart)
         // The value before the edit, which the line is no longer of, is drawn unpadded.
         if (asCharSequence().toString() != line.text) return
         drawn.roomed.roomsAddedTo(line).forEach { (start, room) -> insert(start, room) }

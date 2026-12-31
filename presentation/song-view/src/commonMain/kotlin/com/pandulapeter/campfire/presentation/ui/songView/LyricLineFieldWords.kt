@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -54,9 +55,19 @@ internal fun LyricLineFieldWords(
     )
 }
 
-/** What is selected of the words from [wordsStart] on, without the chords among them. */
-internal fun TextFieldBuffer.selectedWords(wordsStart: Int) =
-    asCharSequence().substring(selection.min.coerceAtLeast(wordsStart), selection.max.coerceAtLeast(wordsStart)).replace(CHORD_STAND_IN.toString(), "")
+/** Takes [wordsStart] out of what is drawn, wherever it stands: before the words, or after those being composed there. */
+internal fun TextFieldBuffer.leaveOut(wordsStart: String) {
+    val start = asCharSequence().indexOf(wordsStart)
+    if (start >= 0) delete(start, start + wordsStart.length)
+}
+
+/** What is selected of the words, without [wordsStart] and the chords among them. */
+internal fun TextFieldBuffer.selectedWords(wordsStart: String): String {
+    val words = asCharSequence().substring(selection.min, selection.max)
+    // The first alone, since one of the words' own is copied.
+    val isStartSelected = asCharSequence().indexOf(wordsStart) in selection.min until selection.max
+    return (if (isStartSelected) words.replaceFirst(wordsStart, "") else words).replace(CHORD_STAND_IN.toString(), "")
+}
 
 /** The words of [field] padded by [padOf] under the chords drawn over them, and formatted to read on [background]. */
 @Composable

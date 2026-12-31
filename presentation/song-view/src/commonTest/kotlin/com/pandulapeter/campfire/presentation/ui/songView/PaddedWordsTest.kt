@@ -34,7 +34,7 @@ class PaddedWordsTest {
         line = { state.lyrics },
         padOf = { PAD },
         background = { Color.White },
-        wordsStart = VisualLineFieldState.WORDS_START.length,
+        wordsStart = VisualLineFieldState.WORDS_START,
     )
 
     @Test
@@ -63,7 +63,7 @@ class PaddedWordsTest {
             chords = emptyList(),
             pictures = listOf(InlinePicture(position = 5, src = "a", size = InlinePicture.Size(width = 12f, height = 12f))),
         )
-        val drawing = PaddedWords(line = { line }, padOf = { { it.withPictureRooms(em = 12f, paddingWidth = 4f).line.let { roomed -> PaddedLine(roomed = roomed, padded = roomed) } } }, background = { Color.White }, wordsStart = 0)
+        val drawing = PaddedWords(line = { line }, padOf = { { it.withPictureRooms(em = 12f, paddingWidth = 4f).line.let { roomed -> PaddedLine(roomed = roomed, padded = roomed) } } }, background = { Color.White }, wordsStart = "")
         TextFieldState(line.text).edit {
             with(drawing) { transformOutput() }
             // The field places a caret by what the drawing changed, so the space after the picture is none of it.

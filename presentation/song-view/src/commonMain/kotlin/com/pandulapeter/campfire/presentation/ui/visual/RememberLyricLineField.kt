@@ -86,7 +86,10 @@ internal fun rememberLyricLineField(
     val currentImageSizes by rememberUpdatedState(imageSizes)
     val chordOf = remember { { name: String -> typedChordOf(name, currentNotation) } }
     LaunchedEffect(state, written) { state.follow(written) }
-    LaunchedEffect(state) { snapshotFlow { state.text.selection }.collect { state.keepSelectionInWords() } }
+    // What is typed ahead stays in a field typing has left, as the keyboard wrote it.
+    LaunchedEffect(state) {
+        snapshotFlow { Triple(state.text.text, state.text.selection, state.text.composition) }.collect { if (editing.session == session) state.settle() }
+    }
     LaunchedEffect(state) {
         focusRequester.requestFocus()
         keyboard?.show()
@@ -159,7 +162,7 @@ internal fun rememberLyricLineField(
         val line by derivedStateOf { shownIn(state.lyrics, currentNotation, currentImageSizes) }
         LyricLineField(
             state = state.text,
-            wordsStart = VisualLineFieldState.WORDS_START.length,
+            wordsStart = VisualLineFieldState.WORDS_START,
             line = { line },
             inputTransformation = { if (editing.session == session) state.change(this, currentTyping, chordOf) else state.typedAhead(this, editing::typedAhead) },
             modifier = modifier,

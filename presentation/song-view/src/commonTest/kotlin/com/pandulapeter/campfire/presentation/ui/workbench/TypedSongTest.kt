@@ -304,6 +304,7 @@ class TypedSongTest {
     /** Asserts that the field holds the words and chords of its line as the text writes it. */
     private fun assertMatches(song: TypedSong, about: String = "") {
         if (!song.isTyping) return
+        song.settle()
         assertEquals(song.lyrics.text, song.words, about)
         val written = song.written ?: ChordProLine.Lyrics(text = "", chords = emptyList())
         if (song.written == null && song.words.isBlank()) return

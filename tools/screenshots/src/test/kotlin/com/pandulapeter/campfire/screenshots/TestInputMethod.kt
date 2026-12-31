@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
+import androidx.compose.ui.text.input.EditCommand
 import androidx.compose.ui.text.input.ImeOptions
+import androidx.compose.ui.text.input.TextFieldValue
 
 /**
  * The input method of the field being typed into, which a test types through as the system does: what is committed and what is
@@ -51,6 +53,12 @@ internal class TestInputMethod {
     fun compose(start: Int, end: Int) = checkNotNull(request) { "No field is being typed into." }.editText { setComposingRegion(start, end) }
 
     fun finishComposing() = checkNotNull(request) { "No field is being typed into." }.editText { finishComposingText() }
+
+    /** What the field holds and has selected, as it tells the system. */
+    val value: TextFieldValue get() = checkNotNull(request) { "No field is being typed into." }.value()
+
+    /** Carries out [commands] as one event of the system's, as a browser and a phone's keyboard that count in [value] send them. */
+    fun edit(vararg commands: EditCommand) = checkNotNull(request) { "No field is being typed into." }.onEditCommand(commands.toList())
 
     /** The character before the caret taken out, as a phone's keyboard does it. */
     fun deleteBackwards() = checkNotNull(request) { "No field is being typed into." }.editText { deleteSurroundingTextInCodePoints(1, 0) }

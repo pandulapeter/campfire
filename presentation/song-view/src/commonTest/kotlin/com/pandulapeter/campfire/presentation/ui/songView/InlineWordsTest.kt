@@ -22,8 +22,10 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.visual.LineTyping
 import com.pandulapeter.campfire.presentation.ui.visual.TypingRun
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The words of a line typed into with its chords among them: which side of a chord what is typed goes on, and how it is drawn. */
 class InlineWordsTest {
@@ -78,6 +80,88 @@ class InlineWordsTest {
     }
 
     @Test
+    fun `letters composed over a chord get it back once the field settles`() {
+        val state = stateOf(chords = listOf(3 to "Am"))
+        state.select(1, 5)
+        listOf(TextRange(2, 6) to "´", TextRange(2, 3) to "é").forEach { (range, composed) ->
+            state.edit {
+                replace(range.min, range.max, composed)
+                selection = TextRange(3)
+            }
+        }
+        assertEquals(VisualLineFieldState.WORDS_START + "tésea", state.text.text.toString())
+        assertLine(state.lyrics.withChordsInline(), state)
+        assertEquals("tésea", state.lyrics.text)
+        assertEquals(2, state.caret)
+    }
+
+    @Test
+    fun `letters composed over words with a chord at either end stay between the two`() {
+        val state = stateOf(chords = listOf(0 to "G", 3 to "Am"))
+        state.select(0, 5)
+        state.edit {
+            replace(1, 6, "K")
+            selection = TextRange(2)
+        }
+        state.edit {
+            replace(1, 2, "Ku")
+            selection = TextRange(3)
+        }
+        assertLine("[G]Ku[Am] sea", state)
+        assertEquals(2, state.caret)
+    }
+
+    @Test
+    fun `whatever is composed over any words of a line with chords anywhere takes their place letter for letter`() {
+        var differing = 0
+        repeat(COMPOSED_LINES) { seed ->
+            val random = Random(seed)
+            // One at either end of the words too, which a comparison of the two texts from their ends stops at.
+            val chords = List(random.nextInt(5)) { listOf(0, 3, 7, random.nextInt(8)).random(random) }.sorted().map { it to "Am" }
+            val state = VisualLineFieldState(lineOf(*chords.toTypedArray()), caret = 0, areChordsInline = random.nextInt(4) > 0)
+            val held = state.text.text.toString()
+            val (from, to) = List(2) { random.nextInt(1, held.length + 1) }.sorted()
+            val before = held.substring(1, from).withoutStandIns()
+            val after = held.substring(to).withoutStandIns()
+            state.text.edit { selection = TextRange(from, to) }
+            var composed = TextRange(from, to)
+            var word = ""
+            val trail = mutableListOf("seed $seed: ${state.lyrics.withChordsInline()}, $from to $to")
+            val updates = if (random.nextBoolean()) COMPOSITIONS.random(random) else List(random.nextInt(1, 8)) { word = word.changed(random); word }
+            updates.forEach { update ->
+                state.edit {
+                    replace(composed.min, composed.max, update)
+                    selection = TextRange(composed.min + update.length)
+                }
+                composed = TextRange(composed.min, composed.min + update.length)
+                trail += update
+                assertEquals(before + update + after, state.lyrics.text, "$trail")
+                assertEquals(chords.size, state.lyrics.chords.size, "$trail")
+                if (state.text.text.toString() != VisualLineFieldState.WORDS_START + state.lyrics.withChordStandIns()) differing++
+                // Settled in between, as after a word that is given up, the next letters start where the caret is.
+                if (update.isEmpty()) state.settle().also { composed = state.text.selection }
+            }
+            state.settle()
+            assertEquals(before + updates.last() + after, state.text.text.toString().drop(1).withoutStandIns(), "$trail")
+            assertEquals(before.length + updates.last().length, state.caret, "$trail")
+        }
+        assertTrue(differing > COMPOSED_LINES / 4, "Only $differing times the field lacks a chord of its line.")
+    }
+
+    @Test
+    fun `the chords of the line are drawn while the field lacks those its letters were composed over`() {
+        val state = stateOf(chords = listOf(0 to "G", 3 to "Am", 7 to "D"))
+        state.select(0, 10)
+        state.edit {
+            replace(1, 11, "word")
+            selection = TextRange(5)
+        }
+        val field = TextFieldState(state.text.text.toString())
+        field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawn(hasBackgrounds = true) } }, wordsStart = VisualLineFieldState.WORDS_START)) { transformOutput() } }
+        assertEquals(state.lyrics.drawn(hasBackgrounds = true).text.text, field.text.toString())
+    }
+
+    @Test
     fun `letters typed between two chords standing together stay between them`() {
         val state = stateOf(chords = listOf(3 to "Am", 3 to "G"))
         state.select(4)
@@ -85,6 +169,22 @@ class InlineWordsTest {
         assertLine("the[Am]n[G] sea", state)
         state.type("e")
         assertLine("the[Am]ne[G] sea", state)
+    }
+
+    @Test
+    fun `the caret of a field typed ahead in is read where its line ends`() {
+        val state = stateOf(chords = listOf(7 to "D"))
+        state.edit {
+            replace(6, 9, "K")
+            selection = TextRange(7)
+        }
+        state.text.edit {
+            insert(7, "xy")
+            selection = TextRange(9)
+            state.typedAhead(this) { assertEquals("xy", it) }
+        }
+        assertEquals(6, state.caret)
+        assertEquals(TextRange(6), state.selection)
     }
 
     @Test
@@ -133,7 +233,14 @@ class InlineWordsTest {
         val state = stateOf(chords = listOf(3 to "Am"))
         state.text.edit {
             selection = TextRange(0, 7)
-            assertEquals("the s", selectedWords(wordsStart = 1))
+            assertEquals("the s", selectedWords(wordsStart = VisualLineFieldState.WORDS_START))
+        }
+        // One of the words' own is a letter as any other.
+        TextFieldState("${VisualLineFieldState.WORDS_START}a${VisualLineFieldState.WORDS_START}b").edit {
+            selection = TextRange(1, 4)
+            assertEquals("a${VisualLineFieldState.WORDS_START}b", selectedWords(wordsStart = VisualLineFieldState.WORDS_START))
+            selection = TextRange(0, 4)
+            assertEquals("a${VisualLineFieldState.WORDS_START}b", selectedWords(wordsStart = VisualLineFieldState.WORDS_START))
         }
     }
 
@@ -144,7 +251,7 @@ class InlineWordsTest {
                 val state = stateOf(chords = chords)
                 val expected = state.lyrics.drawn(hasBackgrounds)
                 val field = TextFieldState(state.text.text.toString())
-                field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawn(hasBackgrounds) } }, wordsStart = 1)) { transformOutput() } }
+                field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawn(hasBackgrounds) } }, wordsStart = VisualLineFieldState.WORDS_START)) { transformOutput() } }
                 assertEquals(expected.text.text, field.text.toString())
             }
         }
@@ -158,11 +265,11 @@ class InlineWordsTest {
             val state = VisualLineFieldState(line, caret = 0, areChordsInline = true)
             fun ChordProLine.Lyrics.drawnWithRooms() = withPictureRooms(em = 12f, paddingWidth = 4f, columnWidth = 16f).line.drawn(hasBackgrounds = false)
             val field = TextFieldState(state.text.text.toString())
-            field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawnWithRooms() } }, wordsStart = 1)) { transformOutput() } }
+            field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawnWithRooms() } }, wordsStart = VisualLineFieldState.WORDS_START)) { transformOutput() } }
             assertEquals(line.drawnWithRooms().text.text, field.text.toString())
             state.text.edit {
                 selection = TextRange(0, length)
-                assertEquals("the sea", selectedWords(wordsStart = 1))
+                assertEquals("the sea", selectedWords(wordsStart = VisualLineFieldState.WORDS_START))
             }
         }
     }
@@ -170,6 +277,7 @@ class InlineWordsTest {
     private fun ChordProLine.Lyrics.drawn(hasBackgrounds: Boolean) = inlineChordText(background = Color.White, isRightToLeft = false, hasBackgrounds = hasBackgrounds) { Color.Red }
 
     private fun assertLine(expected: String, state: VisualLineFieldState) {
+        state.settle()
         assertEquals(expected, state.lyrics.withChordsInline())
         assertEquals(VisualLineFieldState.WORDS_START + state.lyrics.withChordStandIns(), state.text.text.toString())
     }
@@ -191,11 +299,38 @@ class InlineWordsTest {
         change(this, IgnoredTyping, chordOf = { it })
     }
 
+    private fun String.withoutStandIns() = replace(CHORD_STAND_IN.toString(), "")
+
+    /** The word with a letter put in, taken out, or replaced at a random place, one repeated in the line among them. */
+    private fun String.changed(random: Random): String {
+        val at = random.nextInt(length + 1)
+        val letter = "these ok".random(random).toString()
+        return when (random.nextInt(4)) {
+            0 -> if (at < length) removeRange(at, at + 1) else this + letter
+            1 -> if (at < length) replaceRange(at, at + 1, letter) else this + letter
+            else -> replaceRange(at, at, letter)
+        }
+    }
+
     private object IgnoredTyping : LineTyping {
         override fun edited(edit: ChordProLyricEdit, run: TypingRun?) = Unit
         override fun emptied(run: TypingRun?) = Unit
         override fun broken(edit: ChordProLyricEdit) = Unit
         override fun pasted(text: String) = Unit
         override fun joined() = Unit
+    }
+
+    private companion object {
+        const val COMPOSED_LINES = 2_000
+
+        /** A word that shrinks, changes in its middle, or is corrected whole while it is composed. */
+        val COMPOSITIONS = listOf(
+            listOf("at", "ato", "a"),
+            listOf("word", "wor", "work"),
+            listOf("wrd", "word"),
+            listOf("K", "Ku", "K"),
+            listOf("K", "Ku", "Kup", "Ku", "Kum"),
+            listOf("t", "te", "teh", "the"),
+        )
     }
 }

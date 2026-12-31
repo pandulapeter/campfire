@@ -92,6 +92,8 @@ a temporary home) and drives it like a user, through Compose's `SkikoComposeUiTe
   on the same files, with or without the screens' saved state.
 - **Generated typing** (`FormTypingTest`, `campfire.typingSequences`): every field outside the song editor, found through
   `screenTourStops`, typed into as fast as a key repeat and through `AppTestScope.inputMethod`, against a plain string.
+  `EditorVisualComposingTest` (`campfire.composingSequences`) composes in a line of the Visual pane, against the same
+  letters typed plainly, through a model of the browser's own field: it moves its caret and counts its places by itself.
 - **Generated damage** (`BrokenSongSoundTest`, `campfire.brokenSongSequences`): songs with everything that sounds, broken
   by `SongDamage`, engraved, arranged, and mixed; the loop must have the bars the page lights.
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,

@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * A lyric line whose words are typed into where it is drawn (the editor's Visual pane, [SongLineWithChords]): the field's
- * [state], whose first [wordsStart] characters stand before the words and are never drawn, the line those words are
+ * [state], which holds [wordsStart] before the words (or among them, while they are composed) and never draws it, the line those words are
  * ([line], read as state, written by [inputTransformation] so that it is current as each edit is committed, its chords
  * named as they are drawn), what takes each change typed ([inputTransformation]), and the field's own [modifier] (its
  * focus and keys).
@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 @Stable
 internal class LyricLineField(
     val state: TextFieldState,
-    val wordsStart: Int,
+    val wordsStart: String,
     val line: () -> ChordProLine.Lyrics,
     val inputTransformation: InputTransformation,
     val modifier: Modifier,

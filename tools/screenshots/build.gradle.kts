@@ -175,6 +175,7 @@ tasks.test {
     systemProperty("campfire.soundSequences", project.property("campfire.soundSequences").toString())
     systemProperty("campfire.nameSequences", project.property("campfire.nameSequences").toString())
     systemProperty("campfire.typingSequences", project.property("campfire.typingSequences").toString())
+    systemProperty("campfire.composingSequences", project.property("campfire.composingSequences").toString())
     systemProperty("campfire.brokenSongSequences", project.property("campfire.brokenSongSequences").toString())
     systemProperty("campfire.wholeSongSweep", project.property("campfire.wholeSongSweep").toString())
     // Before the tests rather than in them: a walk stopped by the task's timeout still leaves its seed in the log.

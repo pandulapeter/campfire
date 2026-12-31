@@ -120,10 +120,14 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         } else if (read != followed) {
             field.follow(read)
         }
+        settle()
         followed = read
         val at = drawn?.let(lines::indexOf) ?: lines.count { it.line < (editing.pending?.before ?: 0) }
         typing = typingOf(LinePlace(block = 0, at = at), drawn)
     }
+
+    /** Has the field put right what a composition may have left in it, as it does by itself once nothing is composed. */
+    fun settle() = field.settle()
 
     private fun typingOf(place: LinePlace, drawn: SongBlockLine?): CurrentLineTyping {
         val typed = field

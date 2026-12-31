@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState.Companion.WORDS_START
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -130,6 +131,27 @@ class VisualLineFieldStateTest {
         field.type { insert(selection.start, "$WORDS_START!") }
         assertEquals(listOf(Written(5, 5, "!")), field.written)
         assertEquals(WORDS_START + "Paper! boat", field.state.text.text.toString())
+    }
+
+    @Test
+    fun `letters composed ahead of the words or over their start are left as the keyboard wrote them until the field settles`() {
+        // The marker kept behind what is composed before it, and taken along with the first word it is composed over.
+        listOf(TextRange(0) to "ÁPaper boat", TextRange(0, WORDS_START.length + 5) to "Á boat").forEach { (place, expected) ->
+            val field = fieldOf("Paper boat", caret = 0)
+            field.state.text.edit { selection = TextRange(WORDS_START.length) }
+            listOf(place to "´", TextRange(0, 1) to "Á").forEach { (range, composed) ->
+                field.type(isSettled = false) {
+                    replace(range.min, range.max, composed)
+                    selection = TextRange(1)
+                }
+            }
+            assertEquals(expected, field.state.lyrics.text)
+            assertEquals("Á", field.state.text.text.take(1).toString())
+            assertEquals(1, field.state.caret)
+            field.state.settle()
+            assertEquals(WORDS_START + expected, field.state.text.text.toString())
+            assertEquals(TextRange(WORDS_START.length + 1), field.state.text.selection)
+        }
     }
 
     @Test
@@ -269,6 +291,50 @@ class VisualLineFieldStateTest {
         assertEquals(2, field.runs.size)
     }
 
+    @Test
+    fun `a chord’s name composed in its brackets over words takes their place`() {
+        val field = fieldOf("Paper boat", caret = 0)
+        listOf(TextRange(1, 6) to "[", TextRange(1, 2) to "[E", TextRange(1, 3) to "[Em", TextRange(1, 4) to "[Em]").forEach { (range, composed) ->
+            field.type(isSettled = false) {
+                replace(range.min, range.max, composed)
+                selection = TextRange(range.min + composed.length)
+            }
+        }
+        field.state.settle()
+        assertEquals(listOf(0 to "Em"), field.state.lyrics.chords.map { it.position to it.name })
+        assertEquals(WORDS_START + " boat", field.state.text.text.toString())
+    }
+
+    @Test
+    fun `a bracket typed over words leaves them selected until what follows it`() {
+        val field = fieldOf("Paper boat", caret = 0)
+        field.state.text.edit { selection = TextRange(1, 6) }
+        field.type {
+            replace(1, 6, "[")
+            selection = TextRange(2)
+        }
+        assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
+        assertEquals(TextRange(1, 6), field.state.text.selection)
+        assertEquals(emptyList(), field.written)
+    }
+
+    @Test
+    fun `what is typed before the field settles is what is typed after it does`() = repeat(TYPED_LINES) { seed ->
+        val (settled, unsettled) = listOf(true, false).map { isSettled ->
+            val random = Random(seed)
+            val chords = listOf(0, 3, 7).filter { random.nextBoolean() }.map { ChordProLine.Lyrics.Chord(position = it, name = "Am", isAnnotation = false) }
+            val field = Field(VisualLineFieldState(ChordProLine.Lyrics(text = "the sea", chords = chords), caret = random.nextInt(8), areChordsInline = random.nextBoolean()))
+            // Never both: a Backspace takes the bracket before it, which is gone once the field settles.
+            val keys = listOf("K", "G", NO_BREAK_SPACE) + if (random.nextBoolean()) listOf("[", "]") else listOf("")
+            repeat(12) {
+                val typed = keys.random(random)
+                field.type(isSettled) { if (typed.isNotEmpty()) insert(selection.start, typed) else if (selection.start > 1) delete(selection.start - 1, selection.start) }
+            }
+            field.state.lyrics
+        }
+        assertEquals(settled, unsettled, "seed $seed")
+    }
+
     /** What a field typed into reported. */
     private class Field(val state: VisualLineFieldState) {
         val written = mutableListOf<Written>()
@@ -281,8 +347,10 @@ class VisualLineFieldStateTest {
         var emptied = 0
         var joins = 0
 
-        /** Edits the field as the user would, then lets it take the change as its input transformation does. */
-        fun type(edit: TextFieldBuffer.() -> Unit) = state.text.edit {
+        /** Edits the field as the user would, then lets it take the change as its input transformation does, and settles it as the frame after does. */
+        fun type(isSettled: Boolean = true, edit: TextFieldBuffer.() -> Unit) = take(edit).also { if (isSettled) state.settle() }
+
+        private fun take(edit: TextFieldBuffer.() -> Unit) = state.text.edit {
             edit()
             state.change(
                 buffer = this,
@@ -322,5 +390,6 @@ class VisualLineFieldStateTest {
 
     private companion object {
         const val NO_BREAK_SPACE = "\u00A0"
+        const val TYPED_LINES = 500
     }
 }
