@@ -485,6 +485,7 @@ class EditorSession(
         notation.take()
         val editorKeys = openEditors.mapTo(mutableSetOf()) { it.contentKey }
         val hasEditor = editorKeys.isNotEmpty()
+        onEditorClosed() // Which nobody reports of one gone from under another screen.
         requests.onEditorsChanged(editorKeys)
         wholePage.onEditorsChanged(editorKeys)
         songWriter.onEditorsChanged(editorKeys)

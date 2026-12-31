@@ -2215,6 +2215,22 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a covered editor that leaves with the screens over it has nothing unsaved once its song is changed or deleted elsewhere`() = runTest {
+        listOf(mapOf("a.cho" to "changed"), emptyMap()).forEach { texts ->
+            backStack.retainAll { it == CampfireDestination.Songs }
+            val fixture = coveredEditor()
+            val previousTop = backStack.last()
+            backStack.retainAll { it == CampfireDestination.Songs }
+            fixture.session.onBackStackChanged(previousTop)
+            fixture.songTextStore.updateSongTexts { texts }
+            runCurrent()
+            assertFalse(fixture.session.hasUnsavedEditorText(), "$texts")
+            fixture.session.storeEditorDraft()
+            assertNull(storedDraft, "$texts")
+        }
+    }
+
+    @Test
     fun `a new song changed elsewhere after its first save keeps that version`() = runTest {
         val fixture = fixture()
         backStack += CampfireDestination.SongEditor.newSong()
