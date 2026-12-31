@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Add backing, under the head of a part of the song editor's Visual pane that holds chords and plays nothing, where the
  * note naming the bars it is played over will stand: a plus and its words in the style chip's outlined round chip, no
- * taller than the line, read as "Add backing to Verse 1" ([title], the part's).
+ * taller than the line unless a large text size wraps them, read as "Add backing to Verse 1" ([title], the part's).
  */
 @Composable
 internal fun AddBackingChip(
@@ -48,5 +48,5 @@ internal fun AddBackingChip(
         painter = painterResource(Res.drawable.ic_add),
         contentDescription = null,
     )
-    Text(text = stringResource(Res.string.backing_add), style = style, maxLines = 1)
+    Text(text = stringResource(Res.string.backing_add), style = style)
 }
