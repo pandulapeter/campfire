@@ -109,7 +109,8 @@ def main(kind, command):
     if kind == "landing":
         os.environ["CAMPFIRE_LANDING"] = "1"
     # The lock is not inherited (PEP 446): the daemon Gradle leaves behind would hold it for as long as it lives.
-    process = subprocess.Popen(command)
+    # Both commands are shell scripts, which Windows does not start by themselves.
+    process = subprocess.Popen(["sh", *command] if os.name == "nt" else command)
     signal.signal(signal.SIGTERM, lambda *_: process.terminate())
     # The terminal sends it to the command as well, whose end is what is waited for.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
