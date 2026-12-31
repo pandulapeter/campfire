@@ -243,7 +243,7 @@ class EditorSession(
     internal fun unsavedDraft(): EditorDraft? = reopening.draftToStore(unsaved = _editorDraft.value?.takeIf(fileComparison::isUnsaved)?.let(::draftOf))
 
     private fun draftOf(content: SongContent) =
-        EditorDraft(content.fileName, text = fileTextOf(content.text), startingTextHash = songWriter.startOf(editorKeyOf(content.fileName))?.hash)
+        EditorDraft(content.fileName, text = fileTextOf(fileComparison.textToKeep(content)), startingTextHash = songWriter.startOf(editorKeyOf(content.fileName))?.hash)
 
     /**
      * Brings the draft on the device in line with the editor now, rather than once typing rests: what a pause and the way out

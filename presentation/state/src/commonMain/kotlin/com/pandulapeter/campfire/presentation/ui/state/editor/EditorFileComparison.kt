@@ -38,15 +38,29 @@ internal class EditorFileComparison(
     /**
      * What brings the editor [draft] is from to the text its file has now, null where it has it already, something was typed,
      * or the file has gone. Decided again as it is applied, since the editor may hold more by then than it has reported, and
-     * the file may have changed again or been renamed.
+     * the file may have changed again, been renamed, or gone, which leaves the last text it had.
      */
     fun followingEdit(draft: SongContent): EditorTextEdit? {
-        val start = startOf(draft)
         val editorKey = editorKeyOf(draft.fileName) ?: return null
-        if (draft.fileName !in songTexts.value || isInFile(draft) || !isAsStarted(draft.text, start)) return null
+        val start = songWriter.startOf(editorKey) ?: return null
+        start.lastFileText = songTexts.value[draft.fileName] ?: return null
+        if (isInFile(draft) || !isAsStarted(draft.text, start)) return null
         return EditorTextEdit(editorKey) { current ->
-            fileNameOf(editorKey)?.let(songTexts.value::get)?.takeIf { isAsStarted(current, start) }?.let(editorTextOf) ?: current
+            val fileText = fileNameOf(editorKey)?.let(songTexts.value::get) ?: start.lastFileText
+            if (fileText == null || !isAsStarted(current, start)) return@EditorTextEdit current
+            // What is typed from here on is typed over this text, which a file that has gone no longer says.
+            start.set(fileText)
+            editorTextOf(fileText)
         }
+    }
+
+    /**
+     * What is kept of [draft] where it is unsaved: its text, but where nothing was typed in it, the last one its file had
+     * before it went, which a covered editor has yet to take ([followingEdit]).
+     */
+    fun textToKeep(draft: SongContent): String {
+        val start = startOf(draft)
+        return start?.lastFileText?.takeIf { draft.fileName !in songTexts.value && isAsStarted(draft.text, start) }?.let(editorTextOf) ?: draft.text
     }
 
     private fun startOf(draft: SongContent) = songWriter.startOf(editorKeyOf(draft.fileName))

@@ -469,7 +469,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             }
             NameAction.SYNC_DELETES -> {
                 settle()
-                val song = pickSyncedSong(pick)?.takeIf(::isAsItsEditorHasIt) ?: return false
+                val song = pickSyncedSong(pick) ?: return false
                 arrive(checkNotNull(song.fileName), text = null)
                 model.take(song)
             }
@@ -716,12 +716,6 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         return model.songOf(covered.fileName)?.takeIf { it.fileName != null }?.also { countOf(SYNCED_UNDER_EDITOR) }
     }
 
-    /**
-     * Whether no covered editor holds what the file of [song] said before it was last changed: an editor catches up with its
-     * file only once uncovered, so with the file gone it would show the words from before that.
-     */
-    private fun isAsItsEditorHasIt(song: HeldSong) = coveredEditors.none { it.fileName == song.fileName && editors[it.contentKey]?.text?.let(SongText::of) != song.text }
-
     /** Leaves the app, which the system then ends, and goes back to it two times in three from Recents and else anew. */
     private fun endProcess(pick: Int) {
         val isReturnedTo = pick % 3 != 0
@@ -770,7 +764,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     /** Another device's change or deletion of [song], made by a sync run without the app. */
     private fun syncFile(song: HeldSong, pick: Int) {
         val file = File(songsFolder, checkNotNull(song.fileName))
-        if (pick % 2 == 0 && isAsItsEditorHasIt(song)) {
+        if (pick % 2 == 0) {
             check(file.delete())
             model.take(song)
         } else {

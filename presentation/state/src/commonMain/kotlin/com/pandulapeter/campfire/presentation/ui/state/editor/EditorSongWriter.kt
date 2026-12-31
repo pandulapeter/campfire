@@ -43,6 +43,10 @@ internal class EditorSongWriter(
         @Volatile
         private var started = Started(fileText = null) { null }
 
+        /** The text the file was last seen to have, however long nobody has shown it in the editor, null where it has not been seen. */
+        @Volatile
+        var lastFileText: String? = null
+
         /** The text itself, null where nothing says or only its [hash] is known. */
         val fileText get() = started.fileText
 
