@@ -98,6 +98,9 @@ internal class SyncSimulation(
     private val deletedOn = mutableMapOf<String, MutableSet<Device>>()
     private val replacedOn = mutableMapOf<String, MutableSet<Device>>()
 
+    /** The text of each setlist version made by giving it its day, which whatever ends the dated one went on from as well. */
+    private val undatedOf = mutableMapOf<String, String>()
+
     /** The versions of [deletedOn] and [replacedOn] each device's run under way started with. */
     private val endedBeforeRun = mutableMapOf<Device, MutableList<String>>()
     private val confirmsAbsences = cloud.confirmsAbsences
@@ -463,9 +466,11 @@ internal class SyncSimulation(
         if (version in inFolder || device in syncing) {
             saved -= saved.filterTo(mutableSetOf()) { (it !in inFolder || device in syncing) && mayGiveWay(it, setOf(version)) }
         }
-        on.getOrPut(version) { mutableSetOf() } += device
-        // Done during the run too, whose end may not carry out this one.
-        endedBeforeRun[device]?.remove(version)
+        listOfNotNull(version, undatedOf[version]).forEach { ended ->
+            on.getOrPut(ended) { mutableSetOf() } += device
+            // Done during the run too, whose end may not carry out this one.
+            endedBeforeRun[device]?.remove(ended)
+        }
     }
 
     /**
@@ -564,6 +569,7 @@ internal class SyncSimulation(
             is SimulatedPutBacks.PutBack.DayGiven -> {
                 val undated = device.library.put(putBack.key, putBack.version.encodeToByteArray())!!.decodeToString()
                 gone -= putBack.version
+                undatedOf[putBack.version] = undated
                 // Its day alone is no change: another device's edit of a setlist the last run left takes its place.
                 if (saved.remove(undated) && !device.isAsIndexed(putBack.key, putBack.version.encodeToByteArray())) saved += putBack.version
                 log += "${device.label} reads ${putBack.key.name}, now ${putBack.version}"
@@ -876,7 +882,8 @@ internal class SyncSimulation(
         forgetYielded(held)
         check(held.containsAll(saved)) { "Saved versions lost from every device and the folder: ${saved - held}" }
         val back = gone.intersect(held)
-        // A listing older than the folder brings one back until the next run, as Drive's may.
+        // A listing older than the folder brings one back, as Drive's may: until the next run, but for good, beside a user's
+        // own change under its name, or on a device that connects again meanwhile. So not checked once settled either.
         check(confirmsAbsences || back.isEmpty()) { "Versions replaced or deleted everywhere came back: $back" }
         gone += made - held
         // The folder's history counts: a picture whose only song is a conflict copy a run left on one device, unsent,
