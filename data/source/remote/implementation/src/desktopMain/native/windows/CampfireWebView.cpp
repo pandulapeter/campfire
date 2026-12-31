@@ -492,7 +492,8 @@ JNIEXPORT void JNICALL Java_com_pandulapeter_campfire_WindowsHelper_fillScreen(J
         coverScreen(window, SWP_FRAMECHANGED);
     } else {
         RemovePropW(window, FRAMED_WINDOW);
-        SetWindowLongPtrW(window, GWL_STYLE, style | framed->frame);
+        // Win + Up maximizes it meanwhile, which is not what it was.
+        SetWindowLongPtrW(window, GWL_STYLE, (style & ~WS_MAXIMIZE) | framed->frame);
         WINDOWPLACEMENT placement = framed->placement;
         RECT bounds = framed->bounds;
         delete framed;

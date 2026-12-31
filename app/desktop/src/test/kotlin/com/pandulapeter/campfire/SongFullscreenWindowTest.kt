@@ -163,6 +163,19 @@ class SongFullscreenWindowTest {
     }
 
     @Test
+    fun `a window maximized while it fills the screen is back as it was before`() = withFullscreen {
+        assumeTrue(isWindows)
+        val before = settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window fills the screen") { isScreenFilled && isFillingScreen() }
+        onEventThread { window!!.extendedState = Frame.MAXIMIZED_BOTH }
+        waitUntil("the window is maximized") { window!!.extendedState == Frame.MAXIMIZED_BOTH }
+        settledBounds()
+        onEventThread { mode.toggle() }
+        waitUntil("the window is back") { !isScreenFilled && window!!.bounds == before && window!!.extendedState == Frame.NORMAL }
+    }
+
+    @Test
     fun `a window snapped to half of the screen is back in its half`() = withFullscreen {
         assumeTrue(isWindows)
         val floating = settledBounds()
