@@ -212,7 +212,7 @@ public object ChordProNotation {
             text = text,
             rewriteTab = { lines -> ChordProStaffNames.respelledStaffNames(ChordProTabTransposer.rewriteChordNames(lines, rename), namesFrom, namesTo) },
             rename = rename,
-            rewriteDefinition = { rawLine, selector -> ChordProDefinitions.rewrittenLine(rawLine, selector, rename) },
+            definitionEdits = { rawLine, selector -> ChordProDefinitions.editsOf(rawLine, selector, rename) },
         )
     }
 

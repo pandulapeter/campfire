@@ -131,6 +131,25 @@ internal class GeneratedSongPropertyTest {
     }
 
     @Test
+    fun `directives written over several lines read and move and convert as they do on one`() = forEachGenerated { text ->
+        val broken = Random(text.length).withDirectivesOverSeveralLines(text)
+        assertEquals(ChordProParser.parse(text), ChordProParser.parse(broken), "Broken as:\n$broken")
+        val changes = listOf<(String) -> String>(
+            { ChordProTransposer.transposeText(it, 3) },
+            { ChordProTransposer.transposeText(it, -4) },
+            { ChordProNotation.convertText(it, ChordNotation.STANDARD, ChordNotation.GERMAN) },
+            { ChordProNotation.convertText(it, ChordNotation.STANDARD, ChordNotation.LATIN) },
+        )
+        changes.forEachIndexed { index, change ->
+            val changed = change(broken)
+            val expected = change(text)
+            assertEquals(ChordProLineScanner.scan(expected).map { it.raw }.toList(), ChordProLineScanner.read(changed).map { it.raw }.toList(), "Change $index of:\n$broken\nas:\n$changed")
+            // A move may add a line of its own, to a tune.
+            assertEquals(broken.lines().size - text.lines().size, changed.lines().size - expected.lines().size, "Change $index of:\n$broken\nas:\n$changed")
+        }
+    }
+
+    @Test
     fun `a generated text told to be in the standard notation by its lines converts to itself in every notation it is typed in`() = forEachGenerated { text ->
         for (written in listOf(text) + listOf(ChordNotation.GERMAN, ChordNotation.LATIN).map { ChordProNotation.convertText(text, ChordNotation.STANDARD, it) }) {
             if (ChordProNotation.isWrittenInStandard(written, ChordProLineScanner.read(written).toList())) {

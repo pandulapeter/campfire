@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.chordpro
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import kotlin.random.Random
 import kotlin.test.fail
 
@@ -23,6 +26,22 @@ internal fun forEachGeneratedSong(seeds: IntRange, iterations: Int, generate: Ra
             fail("Seed $seed, iteration $iteration, shrunk to:\n${shrunk.joinToString("\n")}\n---\n$failure", failure)
         }
     }
+}
+
+/** [text] with some of its directives written over several lines, where the song may read them so, each broken where it likes. */
+internal fun Random.withDirectivesOverSeveralLines(text: String): String {
+    if ('\\' in text) return text
+    val lines = ChordProLineScanner.scan(text).map { line ->
+        if (line.directive == null || !ChordProContinuations.mayContinue(line.environment) || nextInt(4) == 0) return@map line.raw
+        buildString {
+            line.raw.forEachIndexed { index, character ->
+                // The spaces a line begins with are its indentation, so none of the words' own is put there.
+                if (index > line.raw.indexOf('{') && !character.isWhitespace() && nextInt(8) == 0) append("\\\n").append(listOf("", " ", "\t", "    ").random(this@withDirectivesOverSeveralLines))
+                append(character)
+            }
+        }
+    }
+    return ChordProLines.joinLines(lines.toList(), original = text)
 }
 
 /** Whether [check] ends on this text without throwing: a crash of the code under test is a failure as a wrong answer is. */

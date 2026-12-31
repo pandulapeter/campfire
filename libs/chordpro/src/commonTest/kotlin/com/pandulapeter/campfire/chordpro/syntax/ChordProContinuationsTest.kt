@@ -55,6 +55,36 @@ class ChordProContinuationsTest {
     }
 
     @Test
+    fun `a definition written over several lines moves with its chord on the lines it is written on`() {
+        assertEquals(
+            "{define: Db \\\n  base-fret 4 frets x 1 3 3 3 1}\n[Db]a",
+            ChordProTransposer.transposeText("{define: B \\\n  base-fret 2 frets x 1 3 3 3 1}\n[B]a", 2),
+        )
+        val held = "{define: B \\\n  base-fret 2 frets x 1 3 3 3 1 \\\n    fingers 0 1 2 3 4 1}\n[B]a"
+        val moved = "{define: Db \\\n  base-fret 4 frets x 1 3 3 3 1 \\\n    fingers 0 1 2 3 4 1}\n[Db]a"
+        assertEquals(moved, ChordProTransposer.transposeText(held, 2))
+        assertEquals(
+            "{comment: [A\\\n7] then \\\n [D]}\n{start_of_grid: \\\n Intro}\n| A \\\n  D |\n{end_of_grid}",
+            ChordProTransposer.transposeText("{comment: [G\\\n7] then \\\n [C]}\n{start_of_grid: \\\n Intro}\n| G \\\n  C |\n{end_of_grid}", 2),
+        )
+    }
+
+    @Test
+    fun `a tune whose block begins on a line written over several moves`() {
+        assertEquals("{start_of_abc: \\\n  Tune}\nX:1\n%%transpose 2\nK:C\nC|", ChordProTransposer.transposeText("{start_of_abc: \\\n  Tune}\nX:1\nK:C\nC|", 2))
+    }
+
+    @Test
+    fun `an edit that takes the words a line begins or ends with leaves the rest its spaces`() {
+        val lines = listOf("a \\", "  bc \\", "\td}")
+        fun edited(vararg edits: LineEdit) = ChordProContinuations.withEdits(lines, edits.toList())
+        assertEquals("a bc d}", ChordProContinuations.joined(lines))
+        assertEquals(listOf("a \\", "  \\", "\td}"), edited(LineEdit(1..3, "")).also { assertEquals("a d}", ChordProContinuations.joined(it)) })
+        assertEquals(listOf("a \\", "  bxyz\\", "\t}"), edited(LineEdit(3..5, "xyz")))
+        assertEquals(lines, edited(LineEdit(0..6, "a bc d}")))
+    }
+
+    @Test
     fun `a picture named on a line written over several is one the song names`() {
         listOf("{image: src=a.png \\\n  width=50%}", "one \\\n{image: a.png}").forEach { text ->
             assertEquals(setOf("a.png"), ChordProImages.referencedSources(text))

@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordDefinition
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
+import com.pandulapeter.campfire.chordpro.syntax.withEdits
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -70,7 +71,7 @@ class ChordProDefinitionsTranspositionTest {
         assertEquals(listOf<Int?>(0, 9, 7, 8, 9), (move(c, 7).voicing as ChordVoicing.Fretted).frets, "G keeps the drone's G")
         assertEquals(listOf<Int?>(0, 9, 7, 8, 9), (ChordProDefinitions.sounding(move(c, 7)).voicing as ChordVoicing.Fretted).frets, "G draws the drone's G")
         val rename = { name: String -> ChordProTransposer.transposeChord(name, 2, preferFlats = false) }
-        val rewritten = ChordProDefinitions.rewrittenLine("{define: C frets 0 2 0 1 2}", "", rename, 2)
+        val rewritten = "{define: C frets 0 2 0 1 2}".let { it.withEdits(ChordProDefinitions.editsOf(it, "", rename, 2)) }
         assertEquals("{define: D frets 0 4 2 3 4}", rewritten, "the text keeps it as written")
         val readBack = ChordProParser.parse(rewritten).metadata.definitions.single()
         assertEquals(

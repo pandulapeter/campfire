@@ -51,24 +51,33 @@ internal object ChordProContinuations {
     }
 
     /**
-     * What [lines] come to where the line they are written as is to read [line]: as many of them, with what changed on the
-     * one the change starts on and every other end, indentation, and word where it was. Null where that would read otherwise.
+     * [lines] with [edits] of the line they are written as ([joined]) made where each stands: as many lines, indented and
+     * ending as they were, what replaces a word written over the end of one on the line that begins it.
      */
-    fun rewritten(lines: List<String>, line: String): List<String>? {
-        val indents = lines.mapIndexed { index, written -> if (index == 0) "" else written.takeWhile(Char::isWhitespace) }
-        val parts = lines.mapIndexed { index, written -> written.drop(indents[index].length).let { if (index < lines.lastIndex) it.removeSuffix(MARKER.toString()) else it } }
-        val before = parts.joinToString("")
-        val kept = before.commonPrefixWith(line).length
-        val keptAtEnd = before.drop(kept).commonSuffixWith(line.drop(kept)).length
+    fun withEdits(lines: List<String>, edits: List<LineEdit>): List<String> {
+        if (edits.isEmpty()) return lines
+        lines.singleOrNull()?.let { return listOf(it.withEdits(edits)) }
+        val indents = lines.mapIndexed { index, line -> if (index == 0) "" else line.takeWhile(Char::isWhitespace) }
+        val parts = lines.mapIndexedTo(mutableListOf()) { index, line -> line.drop(indents[index].length).let { if (index < lines.lastIndex) it.removeSuffix(MARKER.toString()) else it } }
+        val line = parts.joinToString("")
         val starts = parts.runningFold(0) { start, part -> start + part.length }
-        val changedPart = parts.indices.last { starts[it] <= kept }
-        val result = parts.mapIndexed { index, part ->
-            val head = part.take((kept - starts[index]).coerceAtLeast(0))
-            val tail = part.drop((before.length - keptAtEnd - starts[index]).coerceIn(head.length, part.length))
-            val changed = if (index == changedPart) line.substring(kept, line.length - keptAtEnd) else ""
-            indents[index] + head + changed + tail + if (index < parts.lastIndex) MARKER else ""
+        // From the last on, so that the ones before stay where they are.
+        edits.mapNotNull { it.trimmedOn(line) }.asReversed().forEach { edit ->
+            val first = parts.indices.last { starts[it] <= edit.range.first }
+            val end = edit.range.last + 1
+            for (index in parts.indices.reversed()) {
+                val from = maxOf(edit.range.first, starts[index]) - starts[index]
+                val until = minOf(end, starts[index + 1]) - starts[index]
+                if (index == first) parts[index] = parts[index].replaceRange(from, maxOf(from, until), edit.text) else if (from < until) parts[index] = parts[index].removeRange(from, until)
+            }
         }
-        return result.takeIf { joined(it) == line }
+        // The space a line now begins with would be taken for its indentation.
+        for (index in parts.lastIndex downTo 1) {
+            val word = parts[index].trimStart()
+            parts[index - 1] += parts[index].dropLast(word.length)
+            parts[index] = word
+        }
+        return parts.mapIndexed { index, part -> indents[index] + part + if (index < parts.lastIndex) MARKER else "" }
     }
 
     /**

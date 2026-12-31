@@ -47,8 +47,8 @@ public object AbcTranspositions {
     internal fun moved(text: String, semitones: Int): String {
         if (semitones == 0) return text
         val lines = ChordProLines.splitLines(text)
-        val scanned = ChordProLineScanner.scan(lines).toList()
-        val isTuneLine = BooleanArray(lines.size) { scanned[it].environment == ChordProVocabulary.ABC && scanned[it].directive == null }
+        val isTuneLine = BooleanArray(lines.size)
+        ChordProLineScanner.read(lines).forEach { isTuneLine[it.index] = it.environment == ChordProVocabulary.ABC && it.directive == null }
         val result = mutableListOf<String>()
         var index = 0
         var hasChanged = false

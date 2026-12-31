@@ -239,41 +239,37 @@ internal object ChordProChordRewriter {
      * value holds chords - and [rewriteTab] to each run of tablature as a whole, leaving every other character of the
      * text exactly where it was.
      *
-     * Every `{define}` and `{chord}` line is handed to [rewriteDefinition], with the directive's selector: a change of
+     * Every `{define}` and `{chord}` line is asked for its [definitionEdits], with the directive's selector: a change of
      * notation renames the chords it names, and a transposition moves its shape along the neck with them (see
-     * [ChordProDefinitions.rewrittenLine]). [moveKeyNote] is [ChordRewrite.moveKeyNote]'s.
+     * [ChordProDefinitions.editsOf]). [moveKeyNote] is [ChordRewrite.moveKeyNote]'s.
      */
     internal fun rewriteChordNamesInText(
         text: String,
         rewriteTab: (List<String>) -> List<String>,
         rename: (String) -> String,
-        rewriteDefinition: (rawLine: String, selector: String) -> String = { rawLine, _ -> rawLine },
+        definitionEdits: (line: String, selector: String) -> List<LineEdit> = { _, _ -> emptyList() },
         moveKeyNote: ((String) -> String)? = null,
     ): String {
         // The scanner reads the lines as the file has them, and the loop writes its rewrites into a copy, so a line is
-        // never read after it was rewritten.
+        // never read after it was rewritten. One written over several is read whole and rewritten where it is written.
         val writtenLines = ChordProLines.splitLines(text)
         val lines = writtenLines.toMutableList()
-        val continuedLines = lines.rewriteContinued(writtenLines) { rawLine, directive ->
-            ChordProDefinitions.selectorOf(directive.name)?.let { rewriteDefinition(rawLine, it) }
-                ?: rewrittenKey(rawLine, directive.withoutSelector(), moveKeyNote, rename)
-        }
         val tabLineIndices = mutableListOf<Int>() // The tab environment being collected: it is rewritten as a whole.
         var gridMargins: GridShapes.Margins? = null
-        ChordProLineScanner.scan(writtenLines).forEach { line ->
-            val index = line.index
+        ChordProLineScanner.read(writtenLines).forEach { line ->
             val rawLine = line.raw
             val environment = line.environment
             val directive = line.directive
+            fun edit(edits: List<LineEdit>) = ChordProContinuations.withEdits(line.writtenLines, edits).forEachIndexed { index, written -> lines[line.index + index] = written }
             when {
-                line.isSourceComment || index in continuedLines -> Unit
+                line.isSourceComment -> Unit
                 directive != null -> {
                     // A definition inside an environment handed to another program is that program's text. One with a
                     // selector is read whichever instrument it names, so it is renamed with the rest.
-                    if (!line.isDelegated) ChordProDefinitions.selectorOf(directive.name)?.let { lines[index] = rewriteDefinition(rawLine, it) }
+                    if (!line.isDelegated) ChordProDefinitions.selectorOf(directive.name)?.let { edit(definitionEdits(rawLine, it)) }
                     // A key or a comment written for one instrument is in the notation and the key of the rest of the file.
                     if (ChordProDirectives.hasSelectorSuffix(directive.name)) {
-                        rewrittenDirective(rawLine, directive.withoutSelector(), moveKeyNote, rename)?.let { lines[index] = it }
+                        directiveEdits(rawLine, directive.copy(name = directive.name.substringBeforeLast('-')), moveKeyNote, rename)?.let(::edit)
                         return@forEach
                     }
                     if (ChordProEnvironments.startOfEnvironment(directive.name) == GRID) gridMargins = GridShapes.marginsOf(directive.value)
@@ -285,50 +281,29 @@ internal object ChordProChordRewriter {
                         // moving them as one fingerboard would let the viewer and the editor disagree about the octave.
                         lines.rewriteTab(tabLineIndices, rewriteTab)
                     }
-                    rewrittenDirective(rawLine, directive, moveKeyNote, rename)?.let { lines[index] = it }
+                    directiveEdits(rawLine, directive, moveKeyNote, rename)?.let(::edit)
                 }
 
-                environment == TAB -> tabLineIndices += index
-                environment == GRID -> lines[index] = rewriteGridLine(rawLine, line.trimmed, gridMargins, rename)
+                environment == TAB -> tabLineIndices += line.index
+                environment == GRID -> edit(gridEdits(rawLine, line.trimmed, gridMargins, rename))
                 environment in ChordProEnvironments.delegateEnvironments -> Unit
-                else -> lines[index] = rewriteLineChords(rawLine, rename)
+                line.writtenLines.size > 1 -> edit(lyricsChordEdits(rawLine, rename))
+                else -> lines[line.index] = rewriteLineChords(rawLine, rename)
             }
         }
         lines.rewriteTab(tabLineIndices, rewriteTab) // An environment the file never closes.
         return ChordProLines.joinLines(lines, text)
     }
 
-    /**
-     * Has [rewrite] rewrite each directive of [writtenLines] that is written over several lines, as the song reads it, in as
-     * many lines as it had: a line of the result is the same line of the file. Answers the lines it has rewritten.
-     */
-    private fun MutableList<String>.rewriteContinued(writtenLines: List<String>, rewrite: (line: String, directive: ChordProDirectives.Directive) -> String?): Set<Int> {
-        if (writtenLines.none(ChordProContinuations::opensDirective)) return emptySet()
-        val indices = mutableSetOf<Int>()
-        ChordProLineScanner.read(writtenLines).forEach { line ->
-            val directive = line.directive?.takeIf { line.writtenLines.size > 1 && !line.isDelegated } ?: return@forEach
-            val rewritten = rewrite(line.raw, directive)?.let { ChordProContinuations.rewritten(line.writtenLines, it) } ?: return@forEach
-            rewritten.forEachIndexed { index, written ->
-                this[line.index + index] = written
-                indices += line.index + index
-            }
-        }
-        return indices
-    }
-
-    /** As the player it is written for reads it. */
-    private fun ChordProDirectives.Directive.withoutSelector() = if (ChordProDirectives.hasSelectorSuffix(name)) copy(name = name.substringBeforeLast('-')) else this
-
-    /** The line of a key, or of a directive whose value shows chords, with those renamed; null for any other directive. */
-    private fun rewrittenDirective(rawLine: String, directive: ChordProDirectives.Directive, moveKeyNote: ((String) -> String)?, rename: (String) -> String): String? =
-        rewrittenKey(rawLine, directive, moveKeyNote, rename)
+    /** What renames the key of the line, or the chords of a directive whose value shows them; null for any other directive. */
+    private fun directiveEdits(rawLine: String, directive: ChordProDirectives.Directive, moveKeyNote: ((String) -> String)?, rename: (String) -> String): List<LineEdit>? {
+        val key = (ChordProMetaItems.standardMeta(directive) ?: directive).takeIf { it.name == KEY }?.value?.takeIf { it.isNotEmpty() }
+        return when {
+            key != null -> listOf(keyEdit(rawLine, key) { ChordProKeyNames.renameKey(it, moveKeyNote, rename) })
             // The directive's name holds no brackets, so the line can be read as a line of lyrics whole.
-            ?: if (ChordProDirectives.hasChordsInValue(directive.name)) rewriteLyricsLineChords(rawLine, rename) else null
-
-    /** The line of a key with it renamed, null for any other directive. */
-    private fun rewrittenKey(rawLine: String, directive: ChordProDirectives.Directive, moveKeyNote: ((String) -> String)?, rename: (String) -> String): String? {
-        val key = (ChordProMetaItems.standardMeta(directive) ?: directive).takeIf { it.name == KEY }?.value?.takeIf { it.isNotEmpty() } ?: return null
-        return rewriteKeyLine(rawLine, key) { ChordProKeyNames.renameKey(it, moveKeyNote, rename) }
+            ChordProDirectives.hasChordsInValue(directive.name) -> lyricsChordEdits(rawLine, rename)
+            else -> null
+        }
     }
 
     /** Rewrites the collected lines of one tab environment in place and starts collecting the next one. */
@@ -400,22 +375,14 @@ internal object ChordProChordRewriter {
     }
 
     /** Applies [rename] to every `[chord]` of a raw line, leaving the annotations, the empty brackets and the text. */
-    internal fun rewriteLyricsLineChords(rawLine: String, rename: (String) -> String): String {
-        val brackets = ChordProDirectives.brackets(rawLine)
-        if (brackets.isEmpty()) return rawLine
-        return buildString(rawLine.length) {
-            var consumedUntil = 0
-            brackets.forEach { bracket ->
-                // The chord is the name the parser reads, without the markup written around or inside it.
-                val stripped = ChordProMarkup.strip(bracket.content)
-                val name = stripped.text.trim()
-                val isChord = name.isNotEmpty() && !name.startsWith(ANNOTATION_MARKER)
-                append(rawLine, consumedUntil, if (isChord) bracket.range.first else bracket.range.last + 1)
-                if (isChord) append(BRACKET_OPEN).append(renamedContent(bracket.content, stripped, name, rename)).append(BRACKET_CLOSE)
-                consumedUntil = bracket.range.last + 1
-            }
-            append(rawLine, consumedUntil, rawLine.length)
-        }
+    internal fun rewriteLyricsLineChords(rawLine: String, rename: (String) -> String): String = rawLine.withEdits(lyricsChordEdits(rawLine, rename))
+
+    private fun lyricsChordEdits(rawLine: String, rename: (String) -> String): List<LineEdit> = ChordProDirectives.brackets(rawLine).mapNotNull { bracket ->
+        // The chord is the name the parser reads, without the markup written around or inside it.
+        val stripped = ChordProMarkup.strip(bracket.content)
+        val name = stripped.text.trim()
+        if (name.isEmpty() || name.startsWith(ANNOTATION_MARKER)) return@mapNotNull null
+        LineEdit(bracket.range, "$BRACKET_OPEN${renamedContent(bracket.content, stripped, name, rename)}$BRACKET_CLOSE")
     }
 
     /**
@@ -435,27 +402,18 @@ internal object ChordProChordRewriter {
         return content.substring(0, leading) + renamed + content.substring(content.trimEnd().length)
     }
 
-    private fun rewriteGridLine(rawLine: String, trimmedLine: String, margins: GridShapes.Margins?, rename: (String) -> String): String {
+    private fun gridEdits(rawLine: String, trimmedLine: String, margins: GridShapes.Margins?, rename: (String) -> String): List<LineEdit> {
         // The ranges and the tokens are zipped by index, which is only safe because both are the same list of words:
         // parseGridTokens reads the line through ChordProTokens.words as well.
-        val matches = ChordProTokens.words(trimmedLine)
         val tokens = ChordProTokens.parseGridTokens(trimmedLine, margins)
-        val body = buildString {
-            var consumedUntil = 0
-            matches.forEachIndexed { index, match ->
-                append(trimmedLine, consumedUntil, match.range.first)
-                append(
-                    if (tokens[index] is GridToken.Chord) {
-                        ChordProTokens.cellChords(match.value).joinToString(ChordProTokens.GRID_CELL_CHORD_SEPARATOR, transform = rename)
-                    } else {
-                        match.value
-                    }
-                )
-                consumedUntil = match.range.last + 1
-            }
-            append(trimmedLine, consumedUntil, trimmedLine.length)
+        val indent = rawLine.length - rawLine.trimStart().length
+        return ChordProTokens.words(trimmedLine).mapIndexedNotNull { index, match ->
+            if (tokens[index] !is GridToken.Chord) return@mapIndexedNotNull null
+            LineEdit(
+                range = indent + match.range.first..indent + match.range.last,
+                text = ChordProTokens.cellChords(match.value).joinToString(ChordProTokens.GRID_CELL_CHORD_SEPARATOR, transform = rename),
+            )
         }
-        return rawLine.replaceTrimmedPart(trimmedLine, body)
     }
 
     /**
@@ -463,14 +421,8 @@ internal object ChordProChordRewriter {
      * keeps the spelling and the spacing the file gives it; the value is the last thing before the closing brace, give
      * or take whitespace, however the directive is written.
      */
-    private fun rewriteKeyLine(rawLine: String, key: String, renameKey: (String) -> String): String {
+    private fun keyEdit(rawLine: String, key: String, renameKey: (String) -> String): LineEdit {
         val valueEnd = rawLine.substring(0, rawLine.trimEnd().lastIndex).trimEnd().length
-        return rawLine.substring(0, valueEnd - key.length) + renameKey(key) + rawLine.substring(valueEnd)
-    }
-
-    /** Swaps the trimmed part of a line for [replacement], keeping the surrounding whitespace. */
-    private fun String.replaceTrimmedPart(trimmedLine: String, replacement: String): String {
-        val start = length - trimStart().length
-        return substring(0, start) + replacement + substring(start + trimmedLine.length)
+        return LineEdit(valueEnd - key.length..<valueEnd, renameKey(key))
     }
 }

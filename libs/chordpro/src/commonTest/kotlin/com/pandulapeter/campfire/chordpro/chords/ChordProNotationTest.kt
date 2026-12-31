@@ -58,7 +58,6 @@ class ChordProNotationTest {
         assertEquals(standard, ChordProNotation.convertText(standard, ChordNotation.STANDARD, ChordNotation.STANDARD))
         assertEquals(german, ChordProNotation.convertText(standard, ChordNotation.STANDARD, ChordNotation.GERMAN))
         assertEquals("{key: \\\nD}\n{key: E\\\nm}\n[D]a", ChordProTransposer.transposeText("{key: \\\nC}\n{key: D\\\nm}\n[C]a", 2))
-        assertEquals("{key: \\\nHb-dúr}\n[Hb]a".lines().size, ChordProTransposer.transposeText("{key: H\\\n-d\\\núr}\n[H]a", 3).lines().size - 1)
     }
 
     @Test

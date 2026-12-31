@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.LineEdit
 
 /**
  * A song's own chord shapes: ChordPro's `{define}` and `{chord}` directives.
@@ -202,8 +203,8 @@ public object ChordProDefinitions {
     }
 
     /**
-     * [rawLine], a `{define}` or `{chord}` directive whose selector is [selector], with the chords it names renamed by
-     * [rename] and, where it holds a fretted shape it can read, the shape moved by [semitones] the way [transposed]
+     * The edits of [rawLine], a `{define}` or `{chord}` directive whose selector is [selector], that rename the chords it
+     * names by [rename] and, where it holds a fretted shape it can read, move the shape by [semitones] the way [transposed]
      * moves it: the name, the base fret, the frets and the fingers each rewritten where it stands and every other
      * character of the line kept, a selector, a `display` and the spacing included. A base fret is written as a diagram
      * would draw the shape, and a line that had none counts its frets from the nut whatever they come to, so that
@@ -212,15 +213,15 @@ public object ChordProDefinitions {
      * root and stay as they are. A line that cannot be read is left byte for byte, as a tab that fits in no octave is, and
      * so is one whose shape no move keeps on the neck.
      */
-    internal fun rewrittenLine(rawLine: String, selector: String, rename: (String) -> String, semitones: Int = 0): String {
+    internal fun editsOf(rawLine: String, selector: String, rename: (String) -> String, semitones: Int = 0): List<LineEdit> {
         val trimmed = rawLine.trim()
         val indent = rawLine.length - rawLine.trimStart().length
-        val valueStart = ChordProDirectives.directiveValueStart(trimmed)?.let { it + indent } ?: return rawLine
+        val valueStart = ChordProDirectives.directiveValueStart(trimmed)?.let { it + indent } ?: return emptyList()
         val valueEnd = indent + trimmed.lastIndexOf('}')
-        if (valueEnd <= valueStart) return rawLine
+        if (valueEnd <= valueStart) return emptyList()
         val value = rawLine.substring(valueStart, valueEnd)
         val reading = read(value, selector.takeIf { it.isNotEmpty() })
-        if (reading == Reading.Invalid) return rawLine
+        if (reading == Reading.Invalid) return emptyList()
         val words = DefinitionWords.rangesIn(value)
         val replacements = mutableMapOf<Int, String>()
         val removals = mutableSetOf<Int>()
@@ -235,7 +236,7 @@ public object ChordProDefinitions {
         if (voicing != null && semitones.mod(12) != 0) {
             // The text keeps a fingering up to the five fingers the specification allows, where the page draws none past
             // the hand's four: dropping it from the file would lose it for good, since moving back could not bring it back.
-            val moved = voicing.moved(semitones, MAX_FINGER, shape.instrument.droneString)?.second ?: return rawLine
+            val moved = voicing.moved(semitones, MAX_FINGER, shape.instrument.droneString)?.second ?: return emptyList()
             val baseFretKeyword = keywordIndices.firstOrNull { keywordOf(value.substring(words[it])) == BASE_FRET }
             // A line with no base fret counts its frets from the nut whatever they are, so that moving it back writes
             // the line it was.
@@ -264,23 +265,16 @@ public object ChordProDefinitions {
                 }
             }
         }
-        val rewritten = buildString {
-            var consumedUntil = 0
-            words.forEachIndexed { word, range ->
-                if (word in removals) {
-                    // The whitespace in front of a word that goes goes with it.
-                    var cut = range.first
-                    while (cut > consumedUntil && value[cut - 1].isWhitespace()) cut--
-                    append(value, consumedUntil, cut)
-                } else {
-                    append(value, consumedUntil, range.first)
-                    append(replacements[word] ?: value.substring(range))
-                }
-                consumedUntil = range.last + 1
+        return words.mapIndexedNotNull { word, range ->
+            if (word in removals) {
+                // The whitespace in front of a word that goes goes with it.
+                var cut = range.first
+                while (cut > 0 && value[cut - 1].isWhitespace()) cut--
+                LineEdit(valueStart + cut..valueStart + range.last, "")
+            } else {
+                replacements[word]?.let { LineEdit(valueStart + range.first..valueStart + range.last, it) }
             }
-            append(value, consumedUntil, value.length)
         }
-        return rawLine.substring(0, valueStart) + rewritten + rawLine.substring(valueEnd)
     }
 
     /**

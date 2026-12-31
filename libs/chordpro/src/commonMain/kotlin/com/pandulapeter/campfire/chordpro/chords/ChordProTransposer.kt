@@ -175,7 +175,7 @@ public object ChordProTransposer {
             text = text,
             rewriteTab = { lines -> ChordProTabTransposer.transpose(lines, semitones - capo, rename) },
             rename = rename,
-            rewriteDefinition = { rawLine, selector -> ChordProDefinitions.rewrittenLine(rawLine, selector, rename, semitones) },
+            definitionEdits = { rawLine, selector -> ChordProDefinitions.editsOf(rawLine, selector, rename, semitones) },
             moveKeyNote = moveKeyNote,
         ),
         semitones = semitones,
