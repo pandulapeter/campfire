@@ -79,14 +79,13 @@ internal class EditorRoundTripTest {
 
     /**
      * Whether a line of the song's lyrics drawn within its viewport is part of [lyrics]: a line is drawn in runs, cut where
-     * its chords stand, so a run of a few letters at least, the zero-width space set where a chord stands in a run taken out,
-     * and the spaces its name reaches over, which no row may break at, read as spaces.
+     * its chords stand, so a run of a few letters at least.
      */
     private fun AppTestScope.isOnScreen(lyrics: String): Boolean {
         val viewport = songViewport() ?: return false
         val window = viewport.boundsInRoot
         return songPieces(viewport, 0f).any { piece ->
-            val run = piece.text.replace(ZERO_WIDTH_SPACE, "").replace(NO_BREAK_SPACE, " ").trim()
+            val run = wordsOf(piece.text)
             run.length >= MIN_RUN && run in lyrics &&
                 piece.bounds.top >= window.top && piece.bounds.bottom <= window.bottom
         }
@@ -101,5 +100,3 @@ private val WINDOW = TestWindow(width = 800.dp, height = 600.dp)
 private const val FIRST_VERSE = "There is a house in New Orleans You call the Rising Sun"
 private val INSERTED = (1..16).joinToString(separator = "") { "A line written above the one read $it\n" }
 private const val MIN_RUN = 4
-private const val ZERO_WIDTH_SPACE = "\u200B"
-private const val NO_BREAK_SPACE = "\u00A0"

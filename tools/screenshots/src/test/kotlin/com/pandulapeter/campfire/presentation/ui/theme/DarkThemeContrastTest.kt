@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.resources.tools
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.wordsOf
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
@@ -82,7 +83,7 @@ internal class DarkThemeContrastTest {
             "The dock's chip of C" to node(hasText(DOCK_CHORD)).boundsInRoot,
         )
         assertReadable(firstScreen)
-        val firstLine = SemanticsMatcher("reads \"$FIRST_LYRIC\"") { it.text.replace(ZERO_WIDTH_SPACE, "").replace(WHITESPACE, " ").trim() == FIRST_LYRIC }
+        val firstLine = SemanticsMatcher("reads \"$FIRST_LYRIC\"") { wordsOf(it.text) == FIRST_LYRIC }
         repeat(MAX_PAGES) {
             if (!isShown(firstLine)) {
                 onRoot().performKeyInput { pressKey(Key.DirectionDown) }
@@ -199,10 +200,6 @@ private const val MAX_PAGES = 8
 private const val COLORED_SONG = "{title: Evening}\n# Slowly\n\n[Am]Hold the line\n"
 private val COLORED_PARTS = listOf("title", "Evening", "Slowly", "Am", "Hold")
 private const val FIRST_LYRIC = "There is a house in New Orleans"
-
-/** What a line of the song is broken by where a chord stands inside a word, so that a line is read without it. */
-private const val ZERO_WIDTH_SPACE = "\u200B"
-private val WHITESPACE = Regex("\\s+")
 
 /** A chord House of the Rising Sun plays, which only its chip in the dock names as a text of its own. */
 private const val DOCK_CHORD = "C"

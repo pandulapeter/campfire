@@ -49,6 +49,13 @@ internal data class Piece(val text: String, val occurrence: Int, val bounds: Rec
     val key get() = text to occurrence
 }
 
+/**
+ * The words of [drawn], a line of lyrics as it is drawn, for comparing with the song's text: its chords leave a zero-width
+ * space where a row may end, and pad the words under them with non-breaking spaces, which also stand for the spaces a
+ * chord's name reaches over.
+ */
+internal fun wordsOf(drawn: String) = drawn.replace(ZERO_WIDTH_SPACE, "").replace(SPACES, " ").trim()
+
 private val isSongViewport = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
 /**
@@ -117,3 +124,7 @@ internal fun SemanticsNode.unclippedBounds() = Rect(offset = positionInRoot, siz
 
 private const val OPEN_TIMEOUT_MILLIS = 10_000L
 private const val DESCENT_SAMPLE = "gjpqy"
+private const val ZERO_WIDTH_SPACE = "\u200B"
+
+/** A regular expression's `\s` alone leaves out the non-breaking space on the JVM. */
+private val SPACES = Regex("[\\s\u00A0]+")
