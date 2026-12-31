@@ -11,26 +11,34 @@ package com.pandulapeter.campfire.screenshots
 
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
 
 /**
  * What tells one text of a song from every other: [version] is in its lyrics and made once, null in a song just created.
  *
  * @param savedTempo The one Save to song wrote, null for any other.
+ * @param key What the one chord is, in semitones over C.
  */
-internal data class SongText(val title: String, val version: Int?, val savedTempo: Int? = null) {
+internal data class SongText(val title: String, val version: Int?, val savedTempo: Int? = null, val key: Int = 0) {
 
-    fun written() = "{title: $title}\n\nVersion $version of these words\n"
+    fun written() = "{title: $title}\n${savedTempo?.let { "{tempo: $it}\n" }.orEmpty()}\n[${CHORDS[key]}]Version $version of these words\n"
+
+    fun transposed(semitones: Int) = copy(key = (key + semitones).mod(CHORDS.size))
 
     companion object {
         fun of(text: String) = SongText(
             title = TITLE.find(text)?.groupValues?.get(1).orEmpty(),
             version = VERSION.find(text)?.groupValues?.get(1)?.toInt(),
             savedTempo = TEMPO.find(text)?.groupValues?.get(1)?.toInt()?.takeIf { it >= LOWEST_SAVED_TEMPO },
+            key = CHORD.find(text)?.let { chord -> CHORDS.indexOf(chord.groupValues[1]).takeIf { it >= 0 } ?: FLATS.indexOf(chord.groupValues[1]) } ?: 0,
         )
 
         /** Every tempo saved is this or higher, and every other lower. */
         const val LOWEST_SAVED_TEMPO = 150
 
+        private val CHORDS = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+        private val FLATS = listOf("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+        private val CHORD = Regex("""\[([A-G][#b]?)\]""")
         private val TEMPO = Regex("""\{tempo: *(\d+)\}""")
         private val TITLE = Regex("""\{title: *([^}]*)\}""")
         private val VERSION = Regex("""Version (\d+) of these words""")
@@ -150,6 +158,24 @@ internal class NameModel {
             it.name = name
         }
         if (song.plays != Plays()) leftBehind[name] = song.plays
+    }
+
+    /** Every setlist's entry that transposes [song], each of which goes with its file's chords ([moveKey]). */
+    fun entriesTransposing(song: HeldSong) = (setlists + deletedSetlists).mapNotNull { it.entryOf(song) }.filter { it.plays.transposition != 0 }
+
+    /** The chords of [song]'s file moved by [semitones], taken off its own transposition and the one of [entries], so that it sounds there as it did. */
+    fun moveKey(song: HeldSong, entries: List<HeldEntry>, semitones: Int) {
+        fun Plays.moved() = copy(transposition = wrapTransposition(transposition - semitones))
+        song.text = song.text.transposed(semitones)
+        song.plays = song.plays.moved()
+        entries.forEach { it.plays = it.plays.moved() }
+    }
+
+    /** The file of [setlist] is gone or has another name, which nothing that names it was told: a sync run's doing. */
+    fun moveSetlist(setlist: HeldSetlist, fileName: String?) {
+        setlist.fileName = fileName
+        if (fileName == null) setlists -= setlist
+        deletions.filter { setlist in it.places }.forEach { it.isUnclear = true }
     }
 
     fun deleteSetlist(setlist: HeldSetlist) {

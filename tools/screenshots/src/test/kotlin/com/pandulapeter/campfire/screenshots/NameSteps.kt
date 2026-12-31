@@ -47,9 +47,15 @@ internal enum class NameAction(val weight: Int = 1) {
 
     /** A tempo set and at once moved into the song's file from the Tempo sheet, a song being renamed included. */
     SAVE_TO_SONG(weight = 4),
+
+    /** A transposition moved into the song's file while a setlist that transposes it too waits to be restored, which it then is. */
+    SAVE_KEY_TO_SONG(weight = 4),
     SYNC_CHANGES(weight = 3),
     SYNC_DELETES,
     SYNC_BRINGS(weight = 2),
+
+    /** Another device gives a setlist another name, or deletes it, while one of its songs is open from it. */
+    SYNC_MOVES_SETLIST(weight = 3),
     IMPORT(weight = 5),
 
     /** Import or Cancel in the review, each name already taken numbered or replaced. */

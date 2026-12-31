@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.source.local.api.EditorDraftLocalSource
 import com.pandulapeter.campfire.data.source.local.api.RecentlyDeletedLocalSource
@@ -24,6 +25,7 @@ import com.pandulapeter.campfire.data.source.local.api.UserPreferencesLocalSourc
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
@@ -427,6 +429,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 awaitDrawn("the setlist is written") { !isAnythingUnderWay() }
             }
             NameAction.SAVE_TO_SONG -> return saveToSong(pick)
+            NameAction.SAVE_KEY_TO_SONG -> return saveKeyToSong(pick)
+            NameAction.SYNC_MOVES_SETLIST -> return moveSetlistElsewhere(pick)
             NameAction.TEMPO, NameAction.CAPO, NameAction.TRANSPOSE, NameAction.RESET -> return play(step)
             NameAction.SYNC_CHANGES -> {
                 settle()
@@ -456,6 +460,8 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
 
     /** Updates the file name of [song] where its menu offers it. */
     private fun renameFile(song: HeldSong, pick: Int): Boolean {
+        // An editor whose song is gone shows whatever is given its name next, or saves its words over it, by which is quicker.
+        if (coveredEditors.any { model.isGone(it.fileName) }) return false
         // Under its own editor, a song is seldom left with a name to update.
         if (coveredEditors.any { it.fileName == song.fileName } && listedSong(song)?.canUpdateFileName == false && retitleFile(song, pick / 2)) {
             awaitDrawn("the title is listed") { listedSong(song)?.title == song.text.title }
@@ -546,6 +552,111 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             entry.plays = entry.plays.copy(tempo = null)
         }
         arePlaysWaiting = true
+        return true
+    }
+
+    /**
+     * Transposes a song in a setlist and outside it, and moves that into the file, which every second time an Undo takes
+     * back. The setlist is deleted before the move or between it and the Undo, and restored before that or at the end, its
+     * own transposition then being of the chords the file has.
+     */
+    private fun saveKeyToSong(pick: Int): Boolean {
+        settle()
+        val setlist = openSetlist(pick) ?: return false
+        val entry = setlist.entries.firstOrNull { it.song?.text?.version != null } ?: return false
+        val song = checkNotNull(entry.song)
+        val name = checkNotNull(song.fileName)
+        viewModel.overrides.stepTransposition(name, setlist.fileName, 1)
+        entry.plays = entry.plays.copy(transposition = wrapTransposition(entry.plays.transposition + 1))
+        settle()
+        fun delete() {
+            viewModel.setlistDeletionController.deleteSetlist(checkNotNull(setlist.fileName), setlist.description)
+            model.deleteSetlist(setlist)
+            settle()
+        }
+        fun restore() = performElse(NameStep(NameAction.RESTORE_SETLIST, waitMillis = 0, pick = model.deletedSetlists.indexOf(setlist))).also { settle() }
+        val between = pick / 6 % 3
+        if (between != DELETED_BETWEEN) delete()
+        walkToLists(pick)
+        settle()
+        if (song.fileName == null || model.isGone(name)) return true
+        navigator.openSong(checkNotNull(listedSong(song)))
+        draw()
+        awaitDrawn("the song is shown as its file is") { viewModel.songTextStore.songTexts.value[name]?.let(SongText::of) == song.text }
+        // The capo would go into the file as well.
+        viewModel.overrides.resetCapo(name, null)
+        song.plays = song.plays.copy(capo = null)
+        val semitones = 1 + pick % 3
+        viewModel.overrides.stepTransposition(name, null, semitones)
+        song.plays = song.plays.copy(transposition = wrapTransposition(song.plays.transposition + semitones))
+        settle()
+        val moved = song.plays.transposition
+        viewModel.overrides.saveIntoSong(name, null, SongSavePart.PLAYING)
+        val entries = model.entriesTransposing(song)
+        model.moveKey(song, entries, moved)
+        settle()
+        if (between == DELETED_BETWEEN) delete()
+        if (between == RESTORED_BETWEEN && !restore()) return true
+        if (moved != 0 && pick / 3 % 2 == 0) {
+            if (between == DELETED_BETWEEN) countOf(KEY_MOVED_BACK_INTO_DELETION)
+            if (between == RESTORED_BETWEEN) countOf(KEY_MOVED_BACK_AFTER_RESTORE)
+            viewModel.messageSink.messageQueue.value.map { it.value }.filterIsInstance<Message.MovedToSongFile>().last().undo()
+            model.moveKey(song, entries, -moved)
+            settle()
+        }
+        if (moved != 0 && between != DELETED_BETWEEN) countOf(KEY_MOVED_UNDER_DELETED_SETLIST)
+        return if (between == RESTORED_BETWEEN) true else restore()
+    }
+
+    /**
+     * The setlist a song is open from given another name by a sync run, or deleted by it: as a deletion and a new file, in
+     * either order or at once, half the time with the song's key moved into its file. A song played alike is open from the
+     * renamed setlist from then on; from one that is gone it plays as its file has it.
+     */
+    private fun moveSetlistElsewhere(pick: Int): Boolean {
+        walkToLists(pick)
+        settle()
+        if (!openInSetlist(pick)) return false
+        settle()
+        val details = top as? CampfireDestination.SongDetails ?: return false
+        val setlist = model.setlists.first { it.fileName == details.setlistFileName }
+        val name = navigator.currentSongFileName(details) ?: return false
+        // The list the song was opened from may be a moment behind the one it was just taken out of.
+        val entry = setlist.entries.firstOrNull { (it.song?.fileName ?: it.name) == name } ?: return false
+        val old = checkNotNull(setlist.fileName)
+        val movedSong = entry.song?.takeIf { pick / 4 % 2 == 0 && it.text.version != null }
+        if (movedSong != null && entry.plays.transposition == 0) {
+            viewModel.overrides.stepTransposition(name, old, 2)
+            entry.plays = entry.plays.copy(transposition = 2)
+            settle()
+        }
+        val file = File(app.dataDirectory, "library/setlists/$old")
+        var content = file.readText()
+        if (movedSong != null) {
+            movedSong.text = movedSong.text.transposed(entry.plays.transposition)
+            entry.plays = entry.plays.copy(transposition = 0)
+            val written = Regex("""("file": "${Regex.escape(name)}",\s*"transposition": )-?\d+""")
+            check(written.containsMatchIn(content)) { "the setlist's file reads otherwise: $content" }
+            content = content.replace(written, "$10")
+            arrive(name, movedSong.text)
+        }
+        val plays = entry.plays
+        val renamed = File(file.parentFile, "elsewhere_${nextVersion()}.setlist.json").takeIf { pick % 4 != 0 }
+        val halves = listOfNotNull(renamed?.let { { it.writeText(content); it.name } }, { check(file.delete()); old }).let { if (pick % 4 == 1) it.reversed() else it }
+        halves.forEachIndexed { index, half ->
+            val changed = half()
+            if (index == halves.lastIndex || pick % 4 != 2) refreshing = scope.launch { app.koin.get<SetlistRepository>().refresh(if (pick % 4 == 2) setOfNotNull(old, renamed?.name) else setOf(changed)) }
+            awaitDrawn("the setlist is read") { refreshing?.isActive != true }
+        }
+        model.moveSetlist(setlist, renamed?.name)
+        val from = if (renamed == null || movedSong != null) old else renamed.name
+        awaitDrawn("the open song plays as its setlist has it or as none does") {
+            val overrides = viewModel.overrides.playingOverrides.value
+            (top as CampfireDestination.SongDetails).setlistFileName == from &&
+                Plays(overrides.tempos[name, from], overrides.capos[name, from], overrides.transpositions[name, from]) == (if (from == old) Plays() else plays)
+        }
+        settle()
+        countOf(if (movedSong != null) KEY_MOVED_WITH_SETLIST else if (renamed == null) SETLIST_DELETED_UNDER_SONG else SETLIST_RENAMED_UNDER_SONG)
         return true
     }
 
@@ -693,16 +804,27 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         const val SYNCED_UNDER_EDITOR = "synced under its editor"
         const val REPLACED_UNDER_EDITOR = "replaced under its editor"
         const val SAVED_TO_SONG_IN_RENAME = "saved to a song in a rename"
+        const val KEY_MOVED_UNDER_DELETED_SETLIST = "a key moved under a deleted setlist"
+        const val KEY_MOVED_BACK_INTO_DELETION = "a key moved back into a setlist deleted since"
+        const val KEY_MOVED_BACK_AFTER_RESTORE = "a key moved back into a setlist restored since"
+        const val KEY_MOVED_WITH_SETLIST = "a setlist moved with a key under its song"
+        const val SETLIST_RENAMED_UNDER_SONG = "a setlist renamed under its song"
+        const val SETLIST_DELETED_UNDER_SONG = "a setlist deleted under its song"
         const val REPLACED = "replaced"
         const val NUMBERED_OR_NEW = "numbered or new"
         val OUTCOMES = listOf(
             COMPARED, OTHER_VERSION_KEPT, EDITED_IN_RENAME, PLAYED_IN_SETLIST, REPLACED, NUMBERED_OR_NEW,
             EDITOR_OVER_EDITOR, RENAMED_UNDER_EDITOR, SYNCED_UNDER_EDITOR, REPLACED_UNDER_EDITOR, SAVED_TO_SONG_IN_RENAME,
+            KEY_MOVED_UNDER_DELETED_SETLIST, KEY_MOVED_BACK_INTO_DELETION, KEY_MOVED_BACK_AFTER_RESTORE, KEY_MOVED_WITH_SETLIST, SETLIST_RENAMED_UNDER_SONG, SETLIST_DELETED_UNDER_SONG,
         )
 
         private const val DEBOUNCES_MILLIS = 700L
         private const val PLAYED_IN_SETLIST_ONE_IN = 3
         private const val LONG_AFTER_MILLIS = 5_000L
+
+        /** What becomes of the setlist between a key moved into a song's file and its Undo, of three. */
+        private const val RESTORED_BETWEEN = 1
+        private const val DELETED_BETWEEN = 2
         private const val MOST_SETLISTS = 4
 
         /** Titles that all want one of the first few [NAMES], some by another spelling and some by the number itself. */
