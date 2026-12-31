@@ -54,7 +54,13 @@ Its own `CLAUDE.md`.
 - Uploads use `add` for a new file and `update` with the expected revision, so a clobber is refused (`path/conflict` →
   `Conflict`); `autorename` off. An `update` over a file deleted since writes it again, its folder too; only a file
   written or re-added since conflicts. Deletes carry `parent_rev`; "already gone" is success, and a file changed since
-  is left for the next run.
+  is left for the next run. Conditional uploads are atomic (two at once never both won).
+- **A deletion is not atomic**: `parent_rev` is checked before the file goes, so an edit landing in the last half second
+  or so goes with it (about half of the aimed tries, `delete_batch` and `delete_v2` alike), and the answer names the old
+  revision. So the newest revision of each file deleted is asked for, and one other than that meant is put back
+  (`DropboxDeletedFiles.putBackEdit`) by an `add`, never `files/restore`, which overwrites a file made there since. Only
+  files this device's own job deleted are asked about, after the last job: one gone already may be another device's
+  deletion of its own edit, and so may anything a later run would find.
 - A download must match the `size` and `content_hash` its header names, or that file fails; one past its limit (the
   collection's, or the folder document cap) is refused before the body, not retried (`DropboxDownloads`). An
   undecodable answer (a 200 HTML page from something in between) is `SyncNetworkException`.
@@ -65,7 +71,8 @@ Its own `CLAUDE.md`.
 - Restoring (`DropboxDeletedFiles`): any refusal, a full account and a missing scope too (logged once), is "not restored".
 - A run's deletions go as `files/delete_batch` jobs: single deletions in parallel hit the folder write lock and crawl at
   ~1/s. A job runs at ~4–7 files/s and is not atomic: a listing meanwhile is a consistent snapshot of any fraction of
-  it. A listing right after another client's upload, rename, or deletion shows it.
+  it, and the look at each file it deleted at about four a second. A listing right after another client's upload,
+  rename, or deletion shows it.
 - Errors (`DropboxErrors`): 409 `too_many_write_operations` is retried, any other 409 but `insufficient_space` fails
   that one file. Every call is safe to resend but the longpoll, sent once; the watcher decides what its failure means.
 - The fields a decision rests on are required, and an answer without them is the network failing.

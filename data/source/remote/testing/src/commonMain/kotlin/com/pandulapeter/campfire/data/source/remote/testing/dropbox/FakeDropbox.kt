@@ -32,8 +32,8 @@ import kotlinx.serialization.json.contentOrNull
  *
  * The knobs are what Dropbox may do, and what the network may do on top: [answerInstead] for an error (a rate limit is
  * [FakeDropboxError.rateLimit]), [landsThenTimesOut] for a request that went through and whose answer never came,
- * [expireTokens], [expireCursors], [pageSize], [tellsFoldersWhole], [unrestorableRevisions], [refusedDeletions], [filesPerCheck], and
- * [beforeRequest] for another device's write between any two requests of one call. The direct operations ([write],
+ * [expireTokens], [expireCursors], [pageSize], [tellsFoldersWhole], [unrestorableRevisions], [refusedDeletions], [overlooksWrite],
+ * [filesPerCheck], and [beforeRequest] for another device's write between any two requests of one call. The direct operations ([write],
  * [delete], [forgetDeletedFiles]) are that other device, or the user in Dropbox's own app, or Dropbox itself.
  */
 class FakeDropbox {
@@ -82,6 +82,14 @@ class FakeDropbox {
     /** Whether Dropbox refuses to delete the file at a path, in a batch. */
     var refusedDeletions: (path: String) -> Boolean = { false }
 
+    /**
+     * Whether a batch overlooks that the file at a path was written over once since the revision its deletion names, and
+     * takes the newer version with it, its answer a success like any other. Dropbox does not check the revision and delete
+     * as one step: a write a few tenths of a second before the deletion was lost so in up to half of the tries. The version
+     * stays in the file's history.
+     */
+    var overlooksWrite: (path: String) -> Boolean = { false }
+
     /** Told of every file a batch deletion removed, with the request that started the batch. */
     var onBatchDeleted: (FakeDropboxRequest, FakeDropboxEntry) -> Unit = { _, _ -> }
 
@@ -116,6 +124,9 @@ class FakeDropbox {
 
     /** The versions of the file at [path], newest first. */
     fun revisionsOf(path: String) = revisions[lowerPath(path)].orEmpty().asReversed()
+
+    /** The version [revision] of whatever file it is one of, deleted since or not. */
+    internal fun version(revision: String) = revisions.values.firstNotNullOfOrNull { versions -> versions.firstOrNull { it.revision == revision } }
 
     fun linkOf(path: String) = links[lowerPath(path)]
 
@@ -234,7 +245,8 @@ class FakeDropbox {
         job.outcomes[position] = when {
             current == null -> "path_lookup/not_found"
             refusedDeletions(path) -> "path_write/no_write_permission"
-            expectedRevision != null && current.revision != expectedRevision -> "path_write/conflict/file"
+            expectedRevision != null && current.revision != expectedRevision && !(isWrittenOverOnce(path, expectedRevision) && overlooksWrite(path)) ->
+                "path_write/conflict/file"
             else -> {
                 delete(path)
                 onBatchDeleted(job.request, current)
@@ -242,6 +254,8 @@ class FakeDropbox {
             }
         }
     }
+
+    private fun isWrittenOverOnce(path: String, revision: String) = revisionsOf(path).getOrNull(1)?.revision == revision
 
     // The log of changes
 

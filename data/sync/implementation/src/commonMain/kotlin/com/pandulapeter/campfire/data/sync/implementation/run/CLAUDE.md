@@ -108,7 +108,10 @@
     confirmed the deletion, and nothing saved is lost (an edit still beats a deletion).
 - **What the service does, as the tests' `FakeDropbox` and `FakeSyncProvider` answer it** (Dropbox's behaviour): an upload
   expecting the revision of a file deleted since writes it again (its folder too), and only one written or re-added
-  since is a `Conflict`, so an edit uploaded over another device's deletion simply wins; a listing taken right after
+  since is a `Conflict`, so an edit uploaded over another device's deletion simply wins; a deletion
+  may take an edit that landed just before it, which the provider then puts back. **Known limit**: where the run is cut
+  off, or refused, between the deletion and that look, the edit stays lost, since no later run could tell it from an edit
+  another device deleted or renamed on purpose. A listing taken right after
   another client's upload, rename, or deletion shows it; a batch deletion is not atomic (~4 files/s), and a listing
   taken meanwhile is a consistent snapshot of any fraction of it.
 - **A listing that is wrong** (partial, or older than the folder), which Dropbox's has not been seen to be: before the

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
@@ -37,7 +38,8 @@ import kotlin.random.Random
  * requests alone. A batch deletion pauses between two looks at its job, and goes on to its end whatever becomes of the
  * device that asked for it. [listingFault] does nothing: Dropbox's listings were always current and whole when measured.
  * Given [faults], Dropbox also does on its own what a busy one was measured doing, answering one write in eight with a
- * rate limit, listing in pages of a few entries now and then, and expiring the access tokens, good for four hours, once.
+ * rate limit, listing in pages of a few entries now and then, taking an edit with a deletion that names the revision before
+ * it, and expiring the access tokens, good for four hours, once.
  */
 internal class DropboxCloud(
     private val dispatcher: CoroutineDispatcher,
@@ -56,6 +58,8 @@ internal class DropboxCloud(
     override val isReentrant = false
 
     override val sendsOneAtATime = true
+
+    override var onEditTaken: (ByteArray) -> Unit = {}
 
     override var onRequest: suspend (CloudRequest) -> Unit = {}
 
@@ -100,16 +104,20 @@ internal class DropboxCloud(
 
     init {
         dropbox.beforeRequest = ::beforeRequest
-        dropbox.landsThenTimesOut = { request -> lostAnswers.removeAll { it === request } }
+        dropbox.landsThenTimesOut = { request -> lostAnswers.removeAll { it === request }.also { if (it) deviceOf(request)?.deletion?.isDisturbed = true } }
         dropbox.answerInstead = { request ->
             when {
-                refusedRequests.removeAll { it === request } -> FakeDropboxError(status = 409, summary = "other")
+                refusedRequests.removeAll { it === request } -> {
+                    deviceOf(request)?.deletion?.isDisturbed = true
+                    FakeDropboxError(status = 409, summary = "other")
+                }
                 request.isWrite && faults?.nextInt(8) == 0 -> FakeDropboxError.rateLimit()
                 else -> null
             }
         }
         dropbox.refusedDeletions = { path -> path.substringAfterLast('/') in refusedDeletions }
-        dropbox.onBatchDeleted = { request, file -> file.key?.let { deviceOf(request)?.deletion?.deleted?.add(it) } }
+        dropbox.overlooksWrite = { faults?.nextBoolean() == true }
+        dropbox.onBatchDeleted = { request, file -> file.key?.let { deviceOf(request)?.deletion?.onDeleted(it, file) } }
     }
 
     override fun connect(): () -> SyncProvider {
@@ -152,6 +160,7 @@ internal class DropboxCloud(
 
     override fun purgeTrash(): Boolean {
         dropbox.forgetDeletedFiles()
+        devices.values.forEach { it.deletion?.isDisturbed = true }
         viewAt = null
         return true
     }
@@ -190,7 +199,7 @@ internal class DropboxCloud(
 
     /**
      * [delete] of [deletions], paused as [deletionPause] asks, which it takes, and every song, setlist, or file it removed
-     * told to [onDeleted], also where the device never heard how it ended.
+     * told to [onDeleted], also where the device never heard how it ended, whose [onEditTaken] is told what it can no longer ask.
      */
     private suspend fun deleting(
         device: DropboxDevice,
@@ -198,14 +207,15 @@ internal class DropboxCloud(
         delete: suspend (List<RemoteDeletion>) -> Map<RemoteDeletion, String>,
     ): Map<RemoteDeletion, String> {
         onDelete()
-        val batch = DeletionBatch(pause = deletionPause.also { deletionPause = null }?.takeIf { deletions.size > 1 }, size = deletions.size)
+        val batch = DeletionBatch(pause = deletionPause.also { deletionPause = null }?.takeIf { deletions.size > 1 }, deletions = deletions)
         device.deletion = batch
         return try {
-            delete(deletions)
+            delete(deletions).also { batch.isAnswered = true }
         } finally {
             dropbox.finishDeletions()
             device.deletion = null
             batch.deleted.forEach(onDeleted)
+            if (!batch.isAnswered || batch.isDisturbed) batch.takenEdits.forEach(onEditTaken)
         }
     }
 
@@ -219,15 +229,28 @@ internal class DropboxCloud(
         var deletion: DeletionBatch? = null
     }
 
-    /** A batch deletion of [size] files, stopped as [pause] asks between its first look at the job and its second. */
-    private class DeletionBatch(private var pause: FakeSyncProvider.DeletionPause?, private val size: Int) {
+    /** The batch deletion of [deletions], stopped as [pause] asks between its first look at the job and its second. */
+    private class DeletionBatch(private var pause: FakeSyncProvider.DeletionPause?, private val deletions: List<RemoteDeletion>) {
 
         val deleted = mutableListOf<SyncKey>()
+
+        /** The files it deleted in a newer version than the one named. */
+        val takenEdits = mutableListOf<ByteArray>()
+        var isAnswered = false
+
+        /** Whether an answer of it was lost or refused, or the history it asks for emptied. */
+        var isDisturbed = false
         private var checks = 0
+
+        fun onDeleted(key: SyncKey, file: FakeDropboxEntry) {
+            deleted += key
+            val named = deletions.firstOrNull { it.kind == key.kind && LibraryFiles.isSameLibraryName(it.name, key.name) }?.expectedRevision
+            if (key.kind.isDocument && named != null && file.revision != named) takenEdits += file.bytes!!
+        }
 
         /** How many files the look about to land lets the job delete, null for its usual pace. */
         suspend fun beforeCheck(): Int? {
-            if (checks++ == 0) return pause?.after?.invoke(size)
+            if (checks++ == 0) return pause?.after?.invoke(deletions.size)
             pause.also { pause = null }?.during?.invoke()
             return null
         }

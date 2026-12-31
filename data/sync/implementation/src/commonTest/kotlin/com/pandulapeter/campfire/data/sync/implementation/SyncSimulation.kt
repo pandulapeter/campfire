@@ -60,6 +60,8 @@ import kotlin.time.Instant
  * - no version a user saved or put back ([SimulatedPutBacks]), and nobody replaced or deleted since, is gone from every
  *   device and the folder: an edit beats a deletion, and a conflict keeps both versions, but for a setlist's day, of
  *   which it keeps one;
+ * - no version replaced or deleted on every device and in the folder comes back, unless a user puts it back, over a
+ *   folder whose listings are whole;
  * - no device and no folder holds one name in two spellings;
  * - no run, faulted, raced, or over several passes, deleted more on a side than the deletion guard lets through,
  *   counting what it deleted itself against the index it started from, unless an answer waived that side;
@@ -118,6 +120,13 @@ internal class SyncSimulation(
 
     /** Every version a user saved that no user has replaced or deleted since: what sync must never lose. */
     private val saved = mutableSetOf<String>()
+
+    /**
+     * Every version there was, and those of them that were nowhere after the last step: each was replaced or deleted on every
+     * device and in the folder, and only a user may put it back.
+     */
+    private val made = mutableSetOf<String>()
+    private val gone = mutableSetOf<String>()
 
     /** Those of [saved] put back as their device's last run had left them, and where: no change of a user's. */
     private val undone = mutableMapOf<String, Pair<Device, SyncKey>>()
@@ -202,6 +211,7 @@ internal class SyncSimulation(
             if (actor?.isSettlingSharedCopies == true && random.nextInt(4) == 0) stopElsewhere()
         }
         cloud.onSharedFileWritten = { shareId -> sharing.onCopyWritten(shareId, actor) }
+        cloud.onEditTaken = { bytes -> saved -= bytes.decodeToString() }
         cloud.onDeleteSharedFile = { dueFault(canRunElsewhere = false)?.let { strike(it, key = null) } }
     }
 
@@ -356,6 +366,7 @@ internal class SyncSimulation(
         // A save during the device's own run may come before the run lists the library, which then lists something.
         deletedByRun[device]?.listsAnything = true
         saved += version
+        made += version
         putBacks?.noteSaved(device, key, version, replacedVersion)
         log += "${device.label} saves ${key.name} = $version"
     }
@@ -499,6 +510,7 @@ internal class SyncSimulation(
             lostOutsideSync -= file.key.name
         }
         device.library.put(key, version.encodeToByteArray())
+        gone -= version
         deletedByRun[device]?.listsAnything = true
         notePutUnder(device, key, version)
         fun isDueElsewhere(on: Map<String, Set<Device>>) = on[version].orEmpty().any { it !== device }
@@ -551,6 +563,7 @@ internal class SyncSimulation(
 
             is SimulatedPutBacks.PutBack.DayGiven -> {
                 val undated = device.library.put(putBack.key, putBack.version.encodeToByteArray())!!.decodeToString()
+                gone -= putBack.version
                 // Its day alone is no change: another device's edit of a setlist the last run left takes its place.
                 if (saved.remove(undated) && !device.isAsIndexed(putBack.key, putBack.version.encodeToByteArray())) saved += putBack.version
                 log += "${device.label} reads ${putBack.key.name}, now ${putBack.version}"
@@ -852,13 +865,20 @@ internal class SyncSimulation(
         undone -= takenOver
     }
 
-    /** What holds between any two steps: no saved version is gone from everywhere, and no name is held twice. */
+    /**
+     * What holds between any two steps: no saved version is gone from everywhere, none gone from everywhere is back by itself,
+     * and no name is held twice.
+     */
     private fun checkAlways() {
         val view = cloud.view()
         val everywhere = devices.flatMap { it.library.files.values } + view.files.map { it.second.bytes }
         val held = everywhere.mapTo(mutableSetOf()) { it.decodeToString() }
         forgetYielded(held)
         check(held.containsAll(saved)) { "Saved versions lost from every device and the folder: ${saved - held}" }
+        val back = gone.intersect(held)
+        // A listing older than the folder brings one back until the next run, as Drive's may.
+        check(confirmsAbsences || back.isEmpty()) { "Versions replaced or deleted everywhere came back: $back" }
+        gone += made - held
         // The folder's history counts: a picture whose only song is a conflict copy a run left on one device, unsent,
         // may be deleted everywhere else meanwhile, and that device's next completed run asks it back from there.
         // Only an intact copy counts: a damaged one in the folder is no picture of anybody's.

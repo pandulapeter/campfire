@@ -58,6 +58,14 @@ internal interface TestCloud {
     val forgetsOwnWritesOnRestart: Boolean get() = false
 
     /**
+     * Told of a song's or setlist's bytes a deletion took with it though they were newer than what it was to delete, where
+     * the deleting device could not ask what it took, and so could not put it back: a run cut off there, or refused.
+     */
+    var onEditTaken: (ByteArray) -> Unit
+        get() = {}
+        set(_) = Unit
+
+    /**
      * One device connecting: the stored connection, from which each call of the answer starts a process of the app, with
      * a provider of its own over the same credentials. Connecting again is a disconnect and a new connection.
      */

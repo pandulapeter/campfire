@@ -1313,7 +1313,7 @@ abstract class TwoDeviceSyncTest {
             assertEquals(files.size, files.distinctBy { it.first.name }.size, "Names the folder holds more than once")
         }.associate { (key, file) -> key.name to file.bytes.decodeToString() }
 
-    private companion object {
+    internal companion object {
         /** The index a killed run started from, where [Device.killed] picks one of those it wrote. */
         val OLDEST_INDEX = object : Random() {
             override fun nextBits(bitCount: Int) = 0
@@ -1333,6 +1333,76 @@ class DropboxTwoDeviceSyncTest : TwoDeviceSyncTest() {
     override fun TestScope.newCloud() = DropboxCloud(StandardTestDispatcher(testScheduler))
 
     override fun TestScope.otherCloud() = DriveCloud(StandardTestDispatcher(testScheduler))
+
+    @Test
+    fun `an edit that lands just before another device’s deletion of the song beats it`() = cloudTest {
+        val (a, b) = devicesInStep()
+        editJustBeforeDeletion(a, b)
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Edited on B"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit deleted on purpose stays deleted though a run that deleted it here was killed`() = cloudTest {
+        val (a, b) = devicesInStep()
+        editedThenEnded(a, b) { b.library.files -= song(1) }
+
+        assertEverywhere(sharedContents() - "song_1.cho", a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit of a song renamed since stays under its new name alone though a run that followed it was killed`() = cloudTest {
+        val (a, b) = devicesInStep()
+        editedThenEnded(a, b) { b.library.files[song(9)] = b.library.files.remove(song(1))!! }
+
+        assertEverywhere(sharedContents() - "song_1.cho" + ("song_9.cho" to "Edited on B"), a, b)
+        assertConverges(a, b)
+    }
+
+    /** Song 1 edited on [b], and then [end]ed there, a run after each, which [a] follows in a run whose index is never written. */
+    private suspend fun editedThenEnded(a: Device, b: Device, end: () -> Unit) {
+        b.library.files[song(1)] = "Edited on B".encodeToByteArray()
+        b.sync(cloud)
+        end()
+        b.sync(cloud)
+        a.sync(cloud)
+        a.killed(OLDEST_INDEX)
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+    }
+
+    @Test
+    fun `an edit that lands just before the song is renamed on another device is kept under the old name`() = cloudTest {
+        val (a, b) = devicesInStep()
+        editJustBeforeDeletion(a, b)
+        a.library.files[song(9)] = "Song 1".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "Edited on B") + ("song_9.cho" to "Song 1"), a, b)
+        assertConverges(a, b)
+    }
+
+    /** Song 1 deleted on [a], whose run will delete it from the folder right after a run of [b] uploaded an edit of it. */
+    private fun editJustBeforeDeletion(a: Device, b: Device) {
+        (cloud as DropboxCloud).dropbox.overlooksWrite = { true }
+        a.library.files -= song(1)
+        b.library.files[song(1)] = "Edited on B".encodeToByteArray()
+        cloud.onDelete = {
+            cloud.onDelete = {}
+            val onRequest = cloud.onRequest
+            cloud.onRequest = {}
+            b.sync(cloud)
+            cloud.onRequest = onRequest
+        }
+    }
 }
 
 /** Google Drive's real provider on the in-memory Drive, whose names are exact and resolved by its listings. */

@@ -54,4 +54,8 @@ Seed a test folder from the demo library or a copy of the owner's songs.
 - An `update` upload with the revision of a file deleted since **writes** it (only a path re-added since conflicts).
 - A deleted shared copy's link stays dead even after a re-upload at the same path, so Stop sharing everything ends
   real links for good: ask the owner first, and share again afterwards.
+- A deletion naming a revision still deletes an edit that lands in the last half second before it (22 of 40 aimed
+  `delete_batch` tries), its answer naming the old revision. `files/list_revisions` then lists the edit first, and
+  `files/download` of `rev:<rev>` serves it. Two uploads expecting one revision never both won (0 of 20).
+- `files/list_revisions` six at once is limited (10 s) after some hundred calls, then goes at about four a second.
 - Listings were always current.

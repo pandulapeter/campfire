@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
@@ -39,8 +40,12 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlin.random.Random
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
@@ -93,7 +98,7 @@ internal class DropboxSyncProvider(
 
     private val downloads = DropboxDownloads(httpClientHolder = httpClientHolder, requests = requests, maxDocumentSize = configuration.maxDocumentSize)
 
-    private val deletedFiles = DropboxDeletedFiles(requests = requests, logger = logger)
+    private val deletedFiles = DropboxDeletedFiles(requests = requests, downloads = downloads, logger = logger)
 
     override suspend fun isConnected() = credentialsStore.load()?.takeIf { it.providerId == id.id }?.refreshToken?.isNotEmpty() == true
 
@@ -344,8 +349,37 @@ internal class DropboxSyncProvider(
         return RemoteWriteResult.Written(metadata.rev.ifEmpty { throw SyncNetworkException("Dropbox's answer named no revision.") })
     }
 
-    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> =
-        deletions.chunked(DELETE_BATCH_LIMIT).fold(emptyMap()) { failures, batch -> failures + deleteBatch(batch, onFinished) }
+    /** What the jobs took with them is looked for after the last one, so that the folder is half deleted as briefly as possible. */
+    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
+        val gone = mutableListOf<RemoteDeletion>()
+        val failures = deletions.chunked(DELETE_BATCH_LIMIT).fold(emptyMap<RemoteDeletion, String>()) { failures, batch -> failures + deleteBatch(batch, gone, onFinished) }
+        putBackTakenEdits(gone, onFinished)
+        return failures
+    }
+
+    /**
+     * One request for each of the files [gone], six at once until Dropbox asks for less, which it does within a few hundred
+     * (about four a second then). A look refused is only logged: the deletion was made, and no later run could tell an edit it
+     * took from one another device deleted on purpose.
+     */
+    private suspend fun putBackTakenEdits(gone: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit) = coroutineScope {
+        val permits = Semaphore(PARALLEL_LOOKS)
+        gone.forEach { deletion ->
+            launch {
+                permits.withPermit {
+                    val path = remotePath(deletion.kind, deletion.name)
+                    try {
+                        deletedFiles.putBackEdit(path, deletion.expectedRevision!!, deletion.kind.maxSize) { upload(path, it, expectedRevision = null) }
+                    } catch (exception: DropboxApiException) {
+                        logger.log("Dropbox did not say whether a deletion of \"$path\" took an edit: ${exception.errorSummary}")
+                    } catch (exception: SyncRemoteStorageFullException) {
+                        logger.log("Dropbox deleted a newer version of \"$path\" than it was asked to, and the account is too full to put it back.")
+                    }
+                    onFinished(1)
+                }
+            }
+        }
+    }
 
     /**
      * One `delete_batch` job. Dropbox takes a lock on the whole app folder for every write, so single deletions sent
@@ -354,20 +388,24 @@ internal class DropboxSyncProvider(
      * after another while it runs - so it shortens the time the folder spends half deleted rather than removing it.
      * Its entries can still be turned away as busy, and those go again in a job of their own after the same wait
      * [DropboxTransport.request] would give a single write. A job names its outcomes only once it has ended, so that is
-     * when they count as finished.
+     * when they count as finished, but for those it deleted at a revision, which join [gone] to be looked at first.
      */
-    private suspend fun deleteBatch(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
+    private suspend fun deleteBatch(deletions: List<RemoteDeletion>, gone: MutableList<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
         val failures = mutableMapOf<RemoteDeletion, String>()
         var pending = deletions
         var attempt = 0
         while (pending.isNotEmpty()) {
             val entries = awaitDeleteBatch(pending)
             val busy = mutableListOf<RemoteDeletion>()
+            val goneBefore = gone.size
             pending.forEachIndexed { position, deletion ->
                 val entry = entries.getOrNull(position)
                 val reason = when {
                     entry == null -> "no answer for this entry"
-                    entry.tag == "success" -> return@forEachIndexed
+                    entry.tag == "success" -> {
+                        if (deletion.expectedRevision != null) gone += deletion
+                        return@forEachIndexed
+                    }
                     else -> entry.failure?.tagPath().orEmpty()
                 }
                 when {
@@ -378,7 +416,7 @@ internal class DropboxSyncProvider(
                     else -> failures[deletion] = reason
                 }
             }
-            onFinished(pending.size - busy.size)
+            onFinished(pending.size - busy.size - (gone.size - goneBefore))
             if (busy.isNotEmpty()) {
                 delay(exponentialBackoffSeconds(attempt) * 1000L + Random.nextLong(SyncHttpTransport.RETRY_JITTER_MILLIS))
                 attempt++
@@ -444,6 +482,9 @@ internal class DropboxSyncProvider(
 
         /** The most entries Dropbox takes in one `delete_batch`. */
         const val DELETE_BATCH_LIMIT = 1000
+
+        /** How many deleted files' histories are read at once. */
+        const val PARALLEL_LOOKS = 6
 
         /** How often a running `delete_batch` job is asked about. It removes about seven files a second. */
         const val DELETE_BATCH_POLL_MILLIS = 1_000L

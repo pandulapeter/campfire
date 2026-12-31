@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropbox
+import com.pandulapeter.campfire.data.source.remote.testing.dropbox.FakeDropboxError
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
@@ -25,6 +26,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -50,7 +52,10 @@ class DropboxDeletionTest {
 
         val failures = providerOf(dropbox).delete(deletions)
 
-        assertEquals(listOf("files/delete_batch", "files/delete_batch/check", "files/delete_batch/check"), dropbox.requests.map { it.call })
+        assertEquals(listOf("files/delete_batch", "files/delete_batch/check", "files/delete_batch/check"), dropbox.requests.dropLast(1).map { it.call })
+        // The one this job deleted is looked at once, after it, and nothing else is asked.
+        assertEquals("files/list_revisions" to "/songs/song_1.cho", dropbox.requests.last().let { it.call to it.path })
+        assertEquals(4, dropbox.requests.size)
         // Gone already and changed since both count as done; only the real refusal is reported.
         assertEquals(expected = mapOf(deletions[3] to "path_write/no_write_permission"), actual = failures)
         assertEquals(listOf("song_3.cho", "song_4.cho"), dropbox.files().map { it.name }.sorted())
@@ -67,6 +72,53 @@ class DropboxDeletionTest {
 
         assertEquals(listOf(1, DropboxSyncProvider.DELETE_BATCH_LIMIT), finished.filter { it > 0 }.sorted())
         assertTrue(dropbox.files().isEmpty())
+    }
+
+    @Test
+    fun `a newer version a deletion took is put back`() = runTest {
+        val deletion = editedJustBeforeDeletion()
+
+        assertEquals(expected = emptyMap(), actual = providerOf(dropbox).delete(listOf(deletion)))
+
+        assertContentEquals(byteArrayOf(2), dropbox.entry("/songs/song_1.cho")?.bytes)
+    }
+
+    @Test
+    fun `a newer version a deletion took is not put back over a file made there since`() = runTest {
+        val deletion = editedJustBeforeDeletion()
+        dropbox.beforeRequest = { if (it.call == "files/download") dropbox.write("/songs/song_1.cho", byteArrayOf(3)) }
+
+        assertEquals(expected = emptyMap(), actual = providerOf(dropbox).delete(listOf(deletion)))
+
+        assertContentEquals(byteArrayOf(3), dropbox.entry("/songs/song_1.cho")?.bytes)
+    }
+
+    @Test
+    fun `a deletion whose file’s history cannot be read is made all the same`() = runTest {
+        val deletion = editedJustBeforeDeletion()
+        dropbox.answerInstead = { request -> FakeDropboxError(status = 409, summary = "other").takeIf { request.call == "files/list_revisions" } }
+
+        assertEquals(expected = emptyMap(), actual = providerOf(dropbox).delete(listOf(deletion)))
+
+        assertTrue(dropbox.files().isEmpty())
+    }
+
+    @Test
+    fun `an edit another device made and deleted before the deletion came to it stays deleted`() = runTest {
+        val deletion = editedJustBeforeDeletion()
+        dropbox.delete("/songs/song_1.cho")
+
+        assertEquals(expected = emptyMap(), actual = providerOf(dropbox).delete(listOf(deletion)))
+
+        assertTrue(dropbox.files().isEmpty())
+    }
+
+    /** The deletion of a song written again since, which Dropbox will not notice. */
+    private fun editedJustBeforeDeletion(): RemoteDeletion {
+        val revision = dropbox.write("/songs/song_1.cho", byteArrayOf(1)).revision
+        dropbox.write("/songs/song_1.cho", byteArrayOf(2))
+        dropbox.overlooksWrite = { true }
+        return RemoteDeletion(LibraryCollections.SONGS, "song_1.cho", expectedRevision = revision)
     }
 
     /** A job that never ends would hold the run, and the lock every other run waits on, until the app is closed. */

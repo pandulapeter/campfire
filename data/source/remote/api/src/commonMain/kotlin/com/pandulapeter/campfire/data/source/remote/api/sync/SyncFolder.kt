@@ -117,6 +117,9 @@ interface SyncFolder {
      * wanted, and so does one whose revision is no longer the expected one: it is left where it is, and the next run
      * sees it as a file that changed rather than one to destroy.
      *
+     * An edit that lands just before the deletion must outlive it: a service that may delete a newer version than the one
+     * expected looks for it once this device's own deletions are made, and puts it back.
+     *
      * All of a run's deletions come in one call on purpose. Another device that lists the folder while they are
      * under way sees some of the files gone and some still there, and the share it sees gone is what decides whether
      * it asks before following - so the shorter that stretch is, the less of a large deletion can reach a device

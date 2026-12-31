@@ -107,7 +107,7 @@ private fun FakeDropbox.route(request: HttpRequestData, described: FakeDropboxRe
         }
         "files/list_folder/continue" -> pageAnswer(cursor = described.text("cursor")!!)
         UPLOAD -> upload(described, request.bytes())
-        DOWNLOAD -> fileAt(described.path!!)?.let { file ->
+        DOWNLOAD -> downloaded(described.path!!)?.let { file ->
             Answer(200, file.bytes!!, mapOf("Content-Type" to "application/octet-stream", "Dropbox-API-Result" to json { putMetadata(file) }.toString()))
         } ?: conflict("path/not_found")
         "files/get_metadata" -> entry(described.path!!)?.let { ok { putEntry(it) } } ?: conflict("path/not_found")
@@ -153,6 +153,9 @@ private fun FakeDropbox.token(request: FakeDropboxRequest): Answer {
 }
 
 private fun FakeDropbox.fileAt(path: String) = entry(path)?.takeIf { !it.isFolder }
+
+/** The file at [path], or the version `rev:` and a revision name, a deleted file's too. */
+private fun FakeDropbox.downloaded(path: String) = if (path.startsWith("rev:")) version(path.removePrefix("rev:")) else fileAt(path)
 
 private fun FakeDropbox.pageAnswer(cursor: String?): Answer {
     val page = page(cursor) ?: return conflict("reset")
