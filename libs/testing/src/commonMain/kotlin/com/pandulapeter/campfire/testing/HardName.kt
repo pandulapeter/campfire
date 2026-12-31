@@ -32,6 +32,12 @@ enum class HardName(val text: String) {
     CYRILLIC("Йод, ёж і їжак"),
     CYRILLIC_DECOMPOSED("И\u0306од, е\u0308ж і і\u0308жак"),
 
+    /** The apostrophe Unicode has for the language, which is a letter to it. */
+    UKRAINIAN("П\u02BCять хвилин"),
+
+    /** The same name as [UKRAINIAN], as it is typed. */
+    UKRAINIAN_STRAIGHT_APOSTROPHE("П'ять хвилин"),
+
     /** `ά`, and a final sigma, which is another letter than the one its capital gives back. */
     GREEK("Όταν ο ΟΔΥΣΣΕΥΣ γυρνά πίσω, άνεμος"),
     HEBREW("שיר ארוך"),
@@ -44,6 +50,9 @@ enum class HardName(val text: String) {
 
     /** A zero width non-joiner inside a word. */
     PERSIAN("می\u200Cخواهم پرواز کنم"),
+
+    /** The same name as [PERSIAN], typed with the Arabic yeh and kaf. */
+    PERSIAN_ON_ARABIC_KEYS("\u0645\u064A\u200C\u062E\u0648\u0627\u0647\u0645 \u067E\u0631\u0648\u0627\u0632 \u0643\u0646\u0645"),
     KOREAN("한국의 노래"),
 
     /** The same name as [KOREAN], every syllable as its two or three letters. */

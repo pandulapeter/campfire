@@ -32,6 +32,13 @@ class LabelOrderTest {
     }
 
     @Test
+    fun `labels are ordered alike whichever keyboard typed their letters and apostrophes`() {
+        // The last letter alone tells them apart: a kaf of either form, and what follows an apostrophe of any.
+        listOf("\u06A9", "\u0643").forEach { kaf -> assertEquals(listOf("${kaf}\u0627", "\u06A9\u0628", "${kaf}\u062A"), listOf("${kaf}\u062A", "\u06A9\u0628", "${kaf}\u0627").sortedAlphabeticallyBy { it }) }
+        assertEquals(listOf("П´ята", "П’ятниця", "П'ять", "Паті"), listOf("Паті", "П'ять", "П’ятниця", "П´ята").sortedAlphabeticallyBy { it })
+    }
+
+    @Test
     fun `labels that differ only by case or accents keep a stable order`() {
         assertEquals(listOf("Eger", "eger", "éger"), listOf("éger", "eger", "Eger").sortedAlphabeticallyBy { it })
     }

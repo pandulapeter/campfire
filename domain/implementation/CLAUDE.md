@@ -59,8 +59,10 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
 ## Others with logic
 
 - `SetChordProTagUseCaseImpl` is the one `:libs:chordpro` wrapper, for the NFC fold (tag matching ignores case).
-- `NormalizeTextUseCaseImpl` uses `:data:model`'s `withoutAccent` table (shared with file names) and drops combining
-  marks; the marks and word-final letter forms of other scripts come from `ScriptFolding`, which file names never use.
+- `NormalizeTextUseCaseImpl` is `:domain:api`'s `foldedForSorting`, which the labels are sorted by too, never a folding of
+  their own: `:data:model`'s `withoutAccent` table (shared with file names), no combining marks, and the marks, the word-final
+  forms, and the letters, digits, and apostrophes two keyboards type as different characters from `ScriptFolding`, which
+  file names never use.
   `NormalizeSearchTextUseCaseImpl` also strips spaces, punctuation, and symbols, so it must never be used for sorting
   (`a b` would sort after `ab c`). Every title order (songs, setlists, a chart's songs, style names) compares by
   `:domain:api`'s `NaturalOrder`, numbers by value; never a plain `compareTo` on a title.

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.testing.HardName
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 internal class NormalizeSearchTextUseCaseImplTest {
@@ -59,6 +60,38 @@ internal class NormalizeSearchTextUseCaseImplTest {
     }
 
     @Test
+    fun `a persian word is found whichever keyboard typed its letters and digits`() {
+        listOf(
+            "\u06CC\u06A9\u06CC" to "\u064A\u0643\u064A",
+            "\u06CC\u06A9\u06CC" to "\u0649\u0643\u0649",
+            "\u0632\u062E\u0645\u06C0" to "\u0632\u062E\u0645\u0647\u0654",
+            "\u06F1\u06F2 \u0633\u062A\u0627\u0631\u0647" to "12 \u0633\u062A\u0627\u0631\u0647",
+            "\u06F1\u06F2" to "\u0661\u0662",
+            "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645" to "\u0645\u064A\u062E\u0648\u0627\u0647\u0645",
+        ).forEach { (persian, other) -> assertEquals(normalizeSearchText(persian), normalizeSearchText(other)) }
+    }
+
+    @Test
+    fun `a ukrainian word is found whichever apostrophe it is typed with or without one`() {
+        listOf("п'ят", "п’ят", "п\u02BCят", "пят").forEach { typed ->
+            listOf("П'ятниця", "П’ятниця", "П\u02BCятниця").forEach { title -> assertTrue(normalizeSearchText(title).startsWith(normalizeSearchText(typed)), "$typed in $title") }
+        }
+    }
+
+    @Test
+    fun `romanian commas and cedillas and hebrew geresh and quotes are found by each other`() {
+        assertEquals(normalizeSearchText("Știință și țară"), normalizeSearchText("Ştiinţă şi ţară"))
+        assertEquals(normalizeSearchText("ג\u05F3ורג\u05F3 צה\u05F4ל"), normalizeSearchText("ג'ורג' צה\"ל"))
+    }
+
+    @Test
+    fun `letters that only look alike are kept apart`() {
+        listOf("\u0622" to "\u0627", "ґ" to "г", "ї" to "і", "й" to "и", "є" to "е").forEach { (one, other) ->
+            assertNotEquals(normalizeSearchText(one), normalizeSearchText(other))
+        }
+    }
+
+    @Test
     fun `marks of other scripts are kept`() {
         assertEquals("नमस्ते", normalizeSearchText("नमस्ते"))
     }
@@ -85,8 +118,14 @@ internal class NormalizeSearchTextUseCaseImplTest {
             }
             assertEquals(folded, normalizeSearchText(folded), name.name)
         }
-        listOf(HardName.HUNGARIAN to HardName.HUNGARIAN_DECOMPOSED, HardName.CYRILLIC to HardName.CYRILLIC_DECOMPOSED, HardName.KOREAN to HardName.KOREAN_DECOMPOSED).forEach { (composed, decomposed) ->
-            assertEquals(normalizeSearchText(composed.text), normalizeSearchText(decomposed.text), composed.name)
+        listOf(
+            HardName.HUNGARIAN to HardName.HUNGARIAN_DECOMPOSED,
+            HardName.CYRILLIC to HardName.CYRILLIC_DECOMPOSED,
+            HardName.KOREAN to HardName.KOREAN_DECOMPOSED,
+            HardName.PERSIAN to HardName.PERSIAN_ON_ARABIC_KEYS,
+            HardName.UKRAINIAN to HardName.UKRAINIAN_STRAIGHT_APOSTROPHE,
+        ).forEach { (one, other) ->
+            assertEquals(normalizeSearchText(one.text), normalizeSearchText(other.text), one.name)
         }
     }
 }

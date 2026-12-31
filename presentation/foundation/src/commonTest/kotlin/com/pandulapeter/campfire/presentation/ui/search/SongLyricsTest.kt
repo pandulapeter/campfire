@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.search
 
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.api.text.foldedForSorting
 import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.testing.assertTakesTimeCapped
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
@@ -64,6 +65,14 @@ class SongLyricsTest {
         assertNotNull(lyrics("Don’t stop me NOW").find(query("dont stop")))
         assertNotNull(lyrics("Café über alles").find(query("cafe uber")))
         assertNotNull(lyrics("cafe uber").find(query("Café Über")))
+    }
+
+    @Test
+    fun `an apostrophe that is a letter to Unicode is no word of its own`() {
+        val folding = { text: String -> foldedForSorting(text).filter { it.isLetterOrDigit() } }
+        val line = "\u02BC \u02BC \u02BC Довга пісня про п\u02BCять старих кораблів у тихому морі"
+        val match = assertNotNull(SongLyrics.of(listOf(line), folding).find(LyricsQuery.of("п'ять старих", folding)))
+        assertEquals("…пісня про п\u02BCять старих кораблів у тихому морі", match.excerpt)
     }
 
     @Test

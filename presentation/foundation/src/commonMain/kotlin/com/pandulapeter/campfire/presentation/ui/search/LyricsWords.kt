@@ -73,7 +73,8 @@ private fun Char.isAsciiLetterOrDigit() = this in 'a'..'z' || this in 'A'..'Z' |
 private fun Char.isWordLetter() = if (this < '\u0080') {
     isAsciiLetterOrDigit()
 } else {
-    isLetterOrDigit() || when (category) {
+    // The modifier apostrophe is a letter to Unicode and an apostrophe to the search.
+    this != '\u02BC' && isLetterOrDigit() || when (category) {
         CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK -> true
         else -> false
     }
@@ -81,6 +82,6 @@ private fun Char.isWordLetter() = if (this < '\u0080') {
 
 /** The straight, typographic, and modifier apostrophes, the hyphens, the soft hyphen, the joiners, and the Hebrew geresh and gershayim. */
 private fun Char.isInsideWord() = when (this) {
-    '\'', '-', '`', '\u00B4', '\u2018', '\u2019', '\u2010', '\u2011', '\u00AD', '\u200C', '\u200D', '\u05F3', '\u05F4' -> true
+    '\'', '-', '`', '\u00B4', '\u02BC', '\u2018', '\u2019', '\u2010', '\u2011', '\u00AD', '\u200C', '\u200D', '\u05F3', '\u05F4' -> true
     else -> false
 }

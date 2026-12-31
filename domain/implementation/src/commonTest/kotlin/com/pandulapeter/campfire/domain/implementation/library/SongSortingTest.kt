@@ -45,6 +45,20 @@ class SongSortingTest {
     }
 
     @Test
+    fun `an artist and a title spelled with either form of a letter or an apostrophe stand together`() {
+        val artists = sections(
+            SortingMode.BY_ARTIST,
+            song("One", artist = "\u0645\u06CC\u06A9"), song("Two", artist = "\u0645\u064A\u0643"),
+            song("Three", artist = "Мар\u02BCяна"), song("Four", artist = "Мар’яна"), song("Five", artist = "Мар'яна"),
+            song("Six", artist = "Мар‘яна"), song("Seven", artist = "Мар´яна"), song("Eight", artist = "Мар`яна"),
+        )
+        assertEquals(listOf(listOf("Eight", "Five", "Four", "Seven", "Six", "Three"), listOf("One", "Two")), artists.map { section -> section.songs.map { it.title } })
+
+        val titles = sections(SortingMode.BY_TITLE, song("Паті"), song("П’ять"), song("П\u02BCята"), song("П'ятниця"))
+        assertEquals(listOf("П\u02BCята", "П'ятниця", "П’ять", "Паті"), titles.single().songs.map { it.title })
+    }
+
+    @Test
     fun `sort names decide the order and the initial while the header names the artist as written`() {
         val songs = arrayOf(
             song("Yesterday", artist = "The Beatles").copy(sortArtist = "Beatles, The"),

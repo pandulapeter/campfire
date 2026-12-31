@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.search
 
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
+import com.pandulapeter.campfire.domain.api.text.foldedForSorting
 import com.pandulapeter.campfire.testing.HardName
 import com.pandulapeter.campfire.testing.HardText
 import kotlin.test.Test
@@ -57,6 +58,15 @@ class SearchHighlightTest {
         assertEquals(listOf("ΟΔΟΣ"), marked("οδος", "ΟΔΟΣ ΟΝΕΙΡΩΝ"))
         assertEquals(listOf("οδος"), marked("ΟΔΟΣ", "οδος ονειρων"))
         assertEquals(listOf("ΟΝΕΙΡΩΝ", "ΟΔΟΣ"), marked("οδος ονειρων", "ΟΝΕΙΡΩΝ ΟΔΟΣ"))
+    }
+
+    @Test
+    fun `a word is marked whichever form of its letters and its apostrophe was typed`() {
+        val folding = { text: String -> foldedForSorting(text).filter { it.isLetterOrDigit() } }
+        fun marked(query: String, text: String) = assertNotNull(SearchHighlight.of(query, folding)).rangesIn(text).map(text::substring)
+        listOf("п'ят", "п’ят", "п\u02BCят").forEach { assertEquals(listOf("П\u02BCят"), marked(it, "О, П\u02BCятниця!")) }
+        assertEquals(listOf("\u064A\u0643\u064A"), marked("\u06CC\u06A9\u06CC", "( \u064A\u0643\u064A )"))
+        assertEquals(listOf("ніч", "П\u02BCятниця"), marked("п'ятниця ніч", "ніч, П\u02BCятниця"))
     }
 
     @Test
