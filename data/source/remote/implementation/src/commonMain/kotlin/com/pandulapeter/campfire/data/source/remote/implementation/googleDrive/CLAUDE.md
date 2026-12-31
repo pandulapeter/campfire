@@ -61,7 +61,8 @@ where the platform's keys are complete (the module's `CLAUDE.md`).
   each file by id, and a shared copy is never answered gone from a listing alone: every id the shared folder's listing
   now, the last listing, the registry's link, or anything this process saw names for the copy is asked by id.
   `incompleteSearch` fails the call. `stillHolds` answers a file only while its listed name is still the one asked
-  about: a conflict copy numbered aside is no longer held under its old name.
+  about (a conflict copy numbered aside is no longer held under its old name), with the revision it is at now, its
+  successor's where an edit replaced it.
 - **A restore writes a new file** with the trashed one's bytes, never untrashes it: the old revision may still be in a
   device's index, which would never download it again.
 - **No name is ever put in a query** (`q`): folders are asked by mark or parent, and files are found in listings.

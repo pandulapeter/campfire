@@ -298,7 +298,7 @@ class GoogleDriveFilesTest {
         time += 11.minutes
         assertEquals(expected = emptyList(), actual = device.list().files.map { it.name })
         val asked = listOf(RemoteDeletion(SONGS, "made.cho", made))
-        assertEquals(expected = asked.toSet(), actual = device.stillHolds(asked))
+        assertEquals(expected = asked.associateWith { made }, actual = device.stillHolds(asked))
     }
 
     @Test

@@ -54,7 +54,7 @@
 
   It is dropped with the index that says the file's upload was answered, or once a completed run has the file at the
   revision listed, which Drive is asked about first (`marksInStep`): recorded from a listing still showing a deleted
-  file, it would be deleted here by the next run. A mark without its file is dropped as a pass lists the library, and
+  or since edited file, it would be deleted or written over here by the next run. A mark without its file is dropped as a pass lists the library, and
   one on a name a download creates as it does (`SyncRun.onCreating`): an import marks its songs ahead, and may stop
   before them or find a run there first. Accepted: a deletion job still going in Dropbox after the same bytes went up
   again takes them once more; Drive's lag can bring back a song deleted up to 30 s before until the next run, whose
@@ -129,15 +129,16 @@
   that confirms absences.
   - A listing older than what this device last read or wrote is outside the contract (`SyncFolder.list`): one still
     naming a file deleted since makes a local file of the same bytes look in step, so it is never uploaded, and the
-    next run deletes it here; and, on Drive right after the app was killed, a text changed back to what a lagging listing
-    still shows looks in step, and gives way to the edit it took back. The simulation's stale listings go back no
+    next run deletes it here. The simulation's stale listings go back no
     further than the device's last run.
   - Drive's listings break that for other devices' deletions (one in sixteen still shows a file trashed up to 30 s
     before), and a rename back onto a name another device just renamed away from then lists at both names with the same
     bytes. So a file the index has never seen, the same on both sides, whose bytes the plan deletes remotely under
     another name (`SyncOperation.Resolve.isTwinOfDeletion`) is asked of `stillHolds` before it is recorded in step, and
-    uploaded over the revision listed if the folder no longer holds it. So is any such file on a device that has synced
-    with the folder before, which a restore right after its deletion makes: one request for each, and none from a
+    uploaded over the revision listed if the folder no longer holds it at that revision (`DocumentTransfers.inStep`): in
+    step with a version already deleted or edited, it would give way to that with no copy. So is any file found the
+    same on both sides but not as indexed, where the device has synced with the folder before or its user put the file
+    here (a restore, a text changed back): one request for each, and none from a
     provider that does not confirm absences (`SyncFolder.confirmsAbsences`), whose listings are whole.
 - **Failures**: only `SyncRunEndingException`s end a run. `CancellationException` is caught *first* and rethrown. A
   failed or still contested file is named beside `lastSyncedAt`, which any run that got to the end moves. A write refused

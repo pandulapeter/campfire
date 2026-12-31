@@ -207,12 +207,12 @@ class GoogleDriveCallsTest {
         val device = drive.provider().also { it.list() }
         val hidden = written(device.upload(SONGS, "hidden.cho", "h".encodeToByteArray(), expectedRevision = null))
         val replaced = written(device.upload(SONGS, "edited.cho", "1".encodeToByteArray(), expectedRevision = null))
-        written(device.upload(SONGS, "edited.cho", "2".encodeToByteArray(), expectedRevision = replaced))
+        val edited = written(device.upload(SONGS, "edited.cho", "2".encodeToByteArray(), expectedRevision = replaced))
         val deleted = written(device.upload(SONGS, "deleted.cho", "d".encodeToByteArray(), expectedRevision = null))
         drive.update(DriveRevision.idOf(deleted), trashed = true)
         drive.hiddenFromListings += DriveRevision.idOf(hidden)
         val asked = listOf(RemoteDeletion(SONGS, "hidden.cho", hidden), RemoteDeletion(SONGS, "edited.cho", replaced), RemoteDeletion(SONGS, "deleted.cho", deleted))
-        assertEquals(expected = asked.take(2).toSet(), actual = drive.provider().stillHolds(asked))
+        assertEquals(expected = mapOf(asked[0] to hidden, asked[1] to edited), actual = drive.provider().stillHolds(asked))
     }
 
     @Test
@@ -224,10 +224,10 @@ class GoogleDriveCallsTest {
         val second = written(editor.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = first))
         written(editor.upload(SONGS, "song.cho", "v3".encodeToByteArray(), expectedRevision = second))
         val asked = listOf(RemoteDeletion(SONGS, "song.cho", first))
-        assertEquals(expected = asked.toSet(), actual = asker.stillHolds(asked))
+        assertEquals(expected = asked.toSet(), actual = asker.stillHolds(asked).keys)
         editor.list()
         editor.delete(listOf(RemoteDeletion(SONGS, "song.cho", editor.list().files.single().revision)))
-        assertEquals(expected = emptySet(), actual = asker.stillHolds(asked))
+        assertEquals(expected = emptyMap(), actual = asker.stillHolds(asked))
     }
 
     @Test
@@ -238,10 +238,10 @@ class GoogleDriveCallsTest {
         val song = written(other.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
         val folder = drive.file(DriveRevision.idOf(song))!!.parents.single()
         val asked = listOf(RemoteDeletion(SONGS, "song.cho", song))
-        assertEquals(expected = asked.toSet(), actual = asker.stillHolds(asked))
+        assertEquals(expected = asked.toSet(), actual = asker.stillHolds(asked).keys)
         drive.update(folder, trashed = true)
         drive.update(DriveRevision.idOf(song), trashed = false)
-        assertEquals(expected = emptySet(), actual = asker.stillHolds(asked))
+        assertEquals(expected = emptyMap(), actual = asker.stillHolds(asked))
     }
 
     @Test
@@ -251,9 +251,9 @@ class GoogleDriveCallsTest {
         written(first.upload(SONGS, "song.cho", "first".encodeToByteArray(), expectedRevision = null))
         val later = written(second.upload(SONGS, "song.cho", "second".encodeToByteArray(), expectedRevision = null))
         assertEquals(expected = setOf("song.cho", "song (2).cho"), actual = second.list().files.map { it.name }.toSet())
-        assertEquals(expected = emptySet(), actual = second.stillHolds(listOf(RemoteDeletion(SONGS, "song.cho", later))))
+        assertEquals(expected = emptyMap(), actual = second.stillHolds(listOf(RemoteDeletion(SONGS, "song.cho", later))))
         assertEquals(
-            expected = setOf(RemoteDeletion(SONGS, "song (2).cho", later)),
+            expected = mapOf(RemoteDeletion(SONGS, "song (2).cho", later) to later),
             actual = second.stillHolds(listOf(RemoteDeletion(SONGS, "song (2).cho", later))),
         )
     }

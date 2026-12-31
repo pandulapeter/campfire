@@ -309,10 +309,10 @@ internal class FakeSyncProvider(
 
     val stillHoldsCalls = mutableListOf<List<RemoteDeletion>>()
 
-    override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> {
+    override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
         stillHoldsCalls += files
-        if (!confirmsAbsences) return emptySet()
-        return files.filterTo(mutableSetOf()) { stored(SyncKey(kind = it.kind, name = it.name)) in this.files }.also { onAnswered(files.size) }
+        if (!confirmsAbsences) return emptyMap()
+        return files.mapNotNull { file -> this.files[stored(SyncKey(kind = file.kind, name = file.name))]?.let { file to it.second } }.toMap().also { onAnswered(files.size) }
     }
 
     override suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean {

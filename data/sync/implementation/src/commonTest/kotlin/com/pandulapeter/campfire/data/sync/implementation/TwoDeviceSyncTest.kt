@@ -1465,8 +1465,100 @@ class GoogleDriveTwoDeviceSyncTest : TwoDeviceSyncTest() {
         assertConverges(a, b)
     }
 
+    @Test
+    fun `a text come back to while a lagging listing shows it is kept beside the edit another device made of it`() = cloudTest {
+        val (a, b) = devicesInStep()
+        twoEdits(b)
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        cloud.listingFault = ONE_EDIT_BEHIND
+        a.sync(cloud)
+
+        assertBothEditsAreKept(a, b)
+    }
+
+    @Test
+    fun `a text saved as a lagging listing shows it before its download is kept beside the later edit`() = cloudTest {
+        val (a, b) = devicesInStep()
+        twoEdits(b)
+        var reads = 0
+        // Read once for the plan, and again as the download begins.
+        a.library.onRead = { key -> if (key == song(1) && ++reads == 2) a.library.files[song(1)] = "An edit".encodeToByteArray() }
+        cloud.listingFault = ONE_EDIT_BEHIND
+        a.sync(cloud)
+        a.library.onRead = {}
+
+        assertBothEditsAreKept(a, b)
+    }
+
+    @Test
+    fun `a text saved as a lagging listing shows it while that is downloaded is kept beside the later edit`() = cloudTest {
+        val (a, b) = devicesInStep()
+        twoEdits(b)
+        cloud.onDownload = { key -> if (key == song(1)) a.library.files[song(1)] = "An edit".encodeToByteArray() }
+        cloud.listingFault = ONE_EDIT_BEHIND
+        a.sync(cloud)
+        cloud.onDownload = {}
+
+        assertBothEditsAreKept(a, b)
+    }
+
+    @Test
+    fun `a song edited and changed back and then deleted elsewhere is not brought back by a device whose listing lags`() = cloudTest {
+        val (a, b) = devicesInStep()
+        listOf("An edit", "Song 1").forEach { text ->
+            b.library.files[song(1)] = text.encodeToByteArray()
+            b.sync(cloud)
+        }
+        b.library.files -= song(1)
+        b.sync(cloud)
+        cloud.listingFault = ONE_WRITE_BEHIND
+        a.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() - "song_1.cho", a, b)
+        assertConverges(a, b)
+    }
+
+    private suspend fun twoEdits(device: Device) = listOf("An edit", "A later edit").forEach { text ->
+        device.library.files[song(1)] = text.encodeToByteArray()
+        device.sync(cloud)
+    }
+
+    private suspend fun assertBothEditsAreKept(a: Device, b: Device) {
+        a.sync(cloud)
+        b.sync(cloud)
+        assertEquals(setOf("An edit", "A later edit"), a.contents.filterKeys { it.startsWith("song_1") }.values.toSet())
+        assertEverywhere(a.contents, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a song put on a device still joining while a lagging listing shows it is kept beside another device’s edit of it`() = cloudTest {
+        val (a, _) = devicesInStep()
+        val joining = Device()
+        cloud.onRequest = { request -> request.dropConnection?.invoke() }
+        assertFailsWith<SyncNetworkException> { joining.attempt(cloud, SyncDeletionPolicy.ASK) }
+        cloud.onRequest = {}
+        cloud.restoreNetwork()
+        a.library.files[song(1)] = "An edit".encodeToByteArray()
+        a.sync(cloud)
+        joining.library.files[song(1)] = "Song 1".encodeToByteArray()
+        cloud.listingFault = ONE_EDIT_BEHIND
+        joining.sync(cloud)
+        joining.sync(cloud)
+        a.sync(cloud)
+
+        assertEquals(setOf("Song 1", "An edit"), a.contents.filterKeys { it.startsWith("song_1") }.values.toSet())
+        assertEverywhere(a.contents, a, joining)
+        assertConverges(a, joining)
+    }
+
     private companion object {
         /** A listing from before the last write, as Drive's may be for some seconds after another device's deletion. */
         val ONE_WRITE_BEHIND = FakeSyncProvider.ListingFault.Stale(writesAgo = 1, notBefore = 0)
+
+        /** The same from before the last edit, which is two writes on Drive: a new file, and the trash of the old one. */
+        val ONE_EDIT_BEHIND = FakeSyncProvider.ListingFault.Stale(writesAgo = 2, notBefore = 0)
     }
 }

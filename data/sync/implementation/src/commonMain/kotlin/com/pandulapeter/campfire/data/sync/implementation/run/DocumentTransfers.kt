@@ -49,10 +49,12 @@ internal class DocumentTransfers(
         // The two sides may already hold the same bytes - two devices given the same file, or a library that was
         // copied across by hand before sync was set up. Nothing has to travel for that, only the index.
         val local = libraryFileLocalSource.readLibraryFile(key.kind, key.name)
+        val isChanged = local != null && localHashOf(key, local) != pass.entryOf(key)?.localHash
         if (local != null && isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) {
-            return OperationOutcome(entries = mapOf(key to SyncIndexEntry(localHashOf(key, local), operation.revision)))
+            // A file nobody touched here has nothing to lose to whatever the listing is behind, and sent up it would undo that.
+            return if (isChanged || pass.run.markOf(key) != null) inStep(pass, key, local, operation.revision) else recorded(key, local, operation.revision)
         }
-        if (local != null && localHashOf(key, local) != pass.entryOf(key)?.localHash) {
+        if (isChanged) {
             // Not the file the last run saw. With an index entry it was edited since the listing; with none it was not
             // there at all when the run listed the library, so it appeared since - a conflict copy written earlier in
             // this pass, or a document the user made while the run was going. Either way it has changed on both sides, and
@@ -80,6 +82,7 @@ internal class DocumentTransfers(
             }
         }
         if (changed != null) {
+            if (changed.contentEquals(downloaded.bytes)) return inStep(pass, key, changed, downloaded.revision)
             return conflictResolver.resolveWith(
                 pass = pass,
                 key = key,
@@ -173,9 +176,9 @@ internal class DocumentTransfers(
         val key = operation.key
         val local = libraryFileLocalSource.readLibraryFile(key.kind, key.name) ?: return OperationOutcome()
         // The two sides changed to the same thing, which is not a conflict at all - the same edit made twice.
-        if (isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) return inStep(pass, operation, local, operation.revision)
+        if (isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) return inStep(pass, key, local, operation.revision, operation.isTwinOfDeletion)
         val remote = pass.downloadWithinLimit(key)
-        if (pass.mayBeListedAfterDeletion(operation) && remote.bytes.contentEquals(local)) return inStep(pass, operation, local, remote.revision)
+        if (remote.bytes.contentEquals(local)) return inStep(pass, key, local, remote.revision, operation.isTwinOfDeletion)
         // A new revision of the bytes the last run saw (a service rewriting a file, another device saving it unchanged)
         // changed nothing there, so this device's edit is the only change and goes up over that revision, never as a copy.
         // The same over what this device sent, whose answer never came, where the text here went on from it: one changed back
@@ -201,33 +204,33 @@ internal class DocumentTransfers(
     }
 
     /**
-     * Records the two sides in step, except a file the folder no longer holds though its listing showed it
-     * ([mayBeListedAfterDeletion]), which goes up instead: recorded in step, the next run would read its absence as a
-     * deletion and delete what may be the only copy, the one here. Uploaded over the revision listed, which writes a
-     * deleted file again.
+     * Records the two sides in step, except where the listing may have been older than the folder ([mayBeListedLate]) and the
+     * folder, asked, no longer holds the file at [revision]: it goes up over that revision instead, which writes a deleted file
+     * again and leaves an edited one to the next pass. Recorded in step, the next run would read the deletion or the edit as
+     * made after what is here, which may be the only copy.
      */
-    private suspend fun inStep(pass: SyncPass, operation: SyncOperation.Resolve, local: ByteArray, revision: String): OperationOutcome {
-        val key = operation.key
-        val provider = pass.run.provider
-        if (pass.mayBeListedAfterDeletion(operation)) {
+    private suspend fun inStep(pass: SyncPass, key: SyncKey, local: ByteArray, revision: String, isTwinOfDeletion: Boolean = false): OperationOutcome {
+        if (pass.mayBeListedLate(key, isTwinOfDeletion)) {
             val asked = RemoteDeletion(kind = key.kind, name = key.name, expectedRevision = revision)
-            if (asked !in provider.stillHolds(listOf(asked))) {
-                logger.log("Sync: the folder no longer holds a file its listing named, so it goes up again")
+            if (pass.run.provider.stillHolds(listOf(asked))[asked] != revision) {
+                logger.log("Sync: the folder no longer holds a file as its listing named it, so the one here goes up")
                 return upload(pass, SyncOperation.Upload(key, expectedRevision = revision))
             }
         }
-        return OperationOutcome(entries = mapOf(key to SyncIndexEntry(localHashOf(key, local), revision)))
+        return recorded(key, local, revision)
     }
 
+    private fun recorded(key: SyncKey, local: ByteArray, revision: String) =
+        OperationOutcome(entries = mapOf(key to SyncIndexEntry(localHashOf(key, local), revision)))
+
     /**
-     * Whether a file listed as here, that the index has never seen, may be one deleted from the folder a moment ago: a
-     * twin of a deletion ([SyncOperation.Resolve.isTwinOfDeletion]), or, on a device that has synced with this folder
-     * before, one put back here after its deletion. A device still joining meets its whole library that way, and is not
-     * made to ask about every file. Never of a provider whose listings are whole, which shows no such file and has no
-     * other answer ([SyncFolder.confirmsAbsences]).
+     * Whether [key], listed as it is here and not as the index has it, may be so only in a listing older than the folder: a twin
+     * of a deletion ([SyncOperation.Resolve.isTwinOfDeletion]), any file of a device that has synced with this folder before,
+     * and one its user put here ([CreatedFiles]). A device still joining meets its whole library that way, and is not made to
+     * ask about every file. Never of a provider whose listings are whole ([SyncFolder.confirmsAbsences]).
      */
-    private fun SyncPass.mayBeListedAfterDeletion(operation: SyncOperation.Resolve) =
-        run.provider.confirmsAbsences && (operation.isTwinOfDeletion || run.lastSyncedAt > 0 && operation.key !in index)
+    private suspend fun SyncPass.mayBeListedLate(key: SyncKey, isTwinOfDeletion: Boolean) =
+        run.provider.confirmsAbsences && (isTwinOfDeletion || run.lastSyncedAt > 0 || run.markOf(key) != null)
 
     /**
      * What the index has of [key], its half of this device unknown where the user put the file here after a run cut off: what

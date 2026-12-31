@@ -65,6 +65,18 @@ class SyncEngineAbsenceTest {
     }
 
     @Test
+    fun `the mark of a file put here stays where the folder has moved on from the revision listed`() = runTest {
+        val library = librarySongs(2)
+        val provider = FakeSyncProvider(files = library, confirmsAbsences = true)
+        val listed = provider.list().files
+        provider.upload(LibraryCollections.SONGS, song(1).name, "An edit".encodeToByteArray(), expectedRevision = "r1")
+
+        val settled = provider.marksInStep(marks = mapOf(song(1) to 1L, song(2) to 2L), index = syncedIndexOf(library).toIndex(LibraryCollections.all), listed = listed, logger = {})
+
+        assertEquals(mapOf(song(2) to 2L), settled)
+    }
+
+    @Test
     fun `a file the folder confirms gone is still deleted here`() = runTest {
         val library = librarySongs(10)
         val local = FakeLibraryFileLocalSource(files = library)
@@ -145,10 +157,10 @@ class SyncEngineAbsenceTest {
         val local = FakeLibraryFileLocalSource(files = library)
         val folder = FakeSyncProvider(files = library - song(3), confirmsAbsences = true)
         val provider = object : SyncFolder by folder {
-            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> {
+            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
                 local.files -= song(3)
                 local.files[song(3)] = library.getValue(song(3))
-                return emptySet()
+                return emptyMap()
             }
         }
 
@@ -164,7 +176,7 @@ class SyncEngineAbsenceTest {
         val library = librarySongs(10)
         val local = FakeLibraryFileLocalSource(files = library)
         val provider = object : SyncFolder by FakeSyncProvider(files = library - song(3)) {
-            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> = error("Refused")
+            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> = error("Refused")
         }
 
         val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
@@ -177,7 +189,7 @@ class SyncEngineAbsenceTest {
     fun `a folder that cannot be reached when asked ends the run`() = runTest {
         val library = librarySongs(10)
         val provider = object : SyncFolder by FakeSyncProvider(files = library - song(3)) {
-            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> = throw SyncNetworkException("Offline")
+            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> = throw SyncNetworkException("Offline")
         }
 
         assertFailsWith<SyncNetworkException> { synchronize(FakeLibraryFileLocalSource(files = library), provider, syncedIndexOf(library)) }

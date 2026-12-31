@@ -69,9 +69,6 @@ internal class ConflictResolver(
     ): SyncEngine.OperationOutcome {
         val provider = pass.run.provider
         val onLocalFileChanged = pass.run.onLocalFileChanged
-        if (remote.contentEquals(localBytes)) {
-            return SyncEngine.OperationOutcome(entries = mapOf(key to SyncIndexEntry(localContentHash(localBytes), revision)))
-        }
         // A demo file this device planted and nobody has touched since, met in this folder for the first time: the
         // folder's version is an older or newer demo that another device planted under the same name (or the user's
         // edit of one), and keeping both would be two copies of every demo file on every device. Nothing anybody wrote

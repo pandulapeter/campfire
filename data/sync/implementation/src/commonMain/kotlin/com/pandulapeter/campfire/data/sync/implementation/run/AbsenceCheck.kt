@@ -57,7 +57,7 @@ internal suspend fun List<SyncOperation>.withoutDeletionsTheFolderDenies(
                     onProgress(SyncProgress(completed = answered, total = asked.size, isChecking = true))
                 }
             }
-        }
+        }.keys
     } catch (exception: Exception) {
         if (exception is CancellationException || exception is SyncRunEndingException) throw exception
         logger.log("Sync: could not ask the folder about ${asked.size} files its listing left out, so none is deleted here: ${exception.message}")

@@ -22,7 +22,8 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
   a service with exact names maps them to ids.
 - Revisions are **opaque strings**, never parsed. Every run lists the whole folder (correct after an interrupted run).
 - A listing must be whole; a service that cannot promise it answers `stillHolds`, which the engine asks by revision
-  before deleting here what a listing left out (Dropbox's listings are whole, so it keeps the default: none).
+  before deleting here what a listing left out, and, by the revision answered, before taking a file for the version
+  listed (Dropbox's listings are whole, so it keeps the default: none).
 - An edit landing just before a deletion outlives it: a service that may delete it all the same looks for it and puts it
   back, inside `delete`.
 - `delete` and `stillHolds` report how many files are settled as they go (`onFinished`, `onAnswered`), each once, for

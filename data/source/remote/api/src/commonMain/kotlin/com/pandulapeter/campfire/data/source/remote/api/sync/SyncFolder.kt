@@ -152,11 +152,12 @@ interface SyncFolder {
     suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean
 
     /**
-     * Which of [files] the folder holds now, asked of each file rather than read from a listing: the engine asks before
-     * it deletes here a file the last [list] left out, each with the revision this device last knew of it, and keeps any
-     * file answered until a later listing settles it. A file answered is in the folder now, in that revision or a later
-     * one (for a service whose edits make new files, in the file that replaced it); one not answered is gone, as far as
-     * the service can tell.
+     * Which of [files] the folder holds now, with the revision each is at now, asked of each file rather than read from
+     * a listing: the engine asks before it deletes here a file the last [list] left out, each with the revision this
+     * device last knew of it, and keeps any file answered until a later listing settles it. A file answered is in the
+     * folder now, in that revision or a later one (for a service whose edits make new files, in the file that replaced
+     * it); one not answered is gone, as far as the service can tell. The revision tells a file a listing named from an
+     * older version of it, which the listing showed though it had been edited since.
      *
      * A service whose listings are whole, as [list] asks, answers none without a request, as this default does. One whose
      * listings may leave a file out (an eventually consistent search, a paging fault) must answer, or a run that lists
@@ -169,12 +170,13 @@ interface SyncFolder {
     suspend fun stillHolds(
         files: List<RemoteDeletion>,
         onAnswered: suspend (count: Int) -> Unit = {},
-    ): Set<RemoteDeletion> = emptySet()
+    ): Map<RemoteDeletion, String> = emptyMap()
 
     /**
      * Whether [stillHolds] answers truthfully, which a service whose listings may be wrong must. The engine then also
-     * asks it about a file a listing names, where a listing older than the folder could still show one another device
-     * deleted; one whose listings are whole is asked about nothing it lists, since its answer would be none.
+     * asks it about a file a listing names, where a listing older than the folder could still show one, or a version of one,
+     * another device deleted or edited; one whose listings are whole is asked about nothing it lists, since its answer
+     * would be none.
      */
     val confirmsAbsences: Boolean get() = false
 

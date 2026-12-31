@@ -84,7 +84,7 @@ internal class DriveDeletions(
      * collection's while it is live and marked as it. As many at once as deletions go: a library folder lost makes this
      * every file of the library.
      */
-    suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> = coroutineScope {
+    suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> = coroutineScope {
         val library = view.library()
         val permits = Semaphore(PARALLEL_DELETIONS)
         val foldersAsked = FoldersAsked()
@@ -105,10 +105,10 @@ internal class DriveDeletions(
                     val listedName = current?.let { view.knownFile(it.id)?.second ?: it.name }
                     val isHeld = current != null && !current.trashed && listedName != null && LibraryFiles.isSameLibraryName(listedName, deletion.name) &&
                         current.parents.any { it in folders || foldersAsked.isFolderOf(deletion.kind, it) }
-                    deletion.takeIf { isHeld }
+                    if (isHeld) deletion to DriveRevision.of(id = current.id, headRevisionId = current.headRevisionId.orEmpty()) else null
                 }.also { onAnswered(1) }
             }
-        }.awaitAll().filterNotNull().toSet()
+        }.awaitAll().filterNotNull().toMap()
     }
 
     /** The folders [stillHolds] asked about by id, each asked once. */

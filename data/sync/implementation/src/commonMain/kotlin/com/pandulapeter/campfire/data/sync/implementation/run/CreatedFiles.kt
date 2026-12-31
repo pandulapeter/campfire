@@ -59,7 +59,8 @@ internal suspend fun CreatedFiles.heldIn(listing: LocalListing, marks: Map<SyncK
 /**
  * Those of [marks] a completed run needs no more though it sent nothing of their files: [index] has them at the revision
  * [listed] named. A folder whose listings lag is asked first, since one recorded from a listing that still showed a deleted
- * file would be read as another device's deletion by the next run without its mark; unanswered, every mark stays.
+ * file, or an edited one as it was, would be read as another device's deletion or edit by the next run without its mark;
+ * unanswered, every mark stays.
  */
 internal suspend fun SyncFolder.marksInStep(
     marks: Map<SyncKey, Long>,
@@ -72,7 +73,8 @@ internal suspend fun SyncFolder.marksInStep(
     val inStep = index.filter { (key, entry) -> key.folded().let { it in marks && revisions[it] == entry.remoteRevision } }
         .map { (key, entry) -> RemoteDeletion(kind = key.kind, name = key.name, expectedRevision = entry.remoteRevision) }
     val held = if (inStep.isEmpty() || !confirmsAbsences) inStep else try {
-        stillHolds(inStep)
+        val held = stillHolds(inStep)
+        inStep.filter { held[it] == it.expectedRevision }
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
