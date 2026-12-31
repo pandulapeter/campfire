@@ -47,7 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * [pieceOfTuneNotes]). [tabLayout] is asked which lines of a tab are drawn where ([tabLinesAt]). [sections] are the
  * sections laid out, which a piece's [SongPiece.section] counts, and which name the song's text each was read from.
  * [roomUnder] is what of the screen under the song belongs to the step buttons ([StepButtonRoom.atBottom]), nothing for one read whole,
- * which is what [isReadWhole] says of a song that would have left the buttons room.
+ * and [isReadWhole] says that all of the song was laid out to be on the screen at once, with nothing to step to.
  */
 data class SongRows(
     val restingOffsets: List<Int> = emptyList(),
@@ -72,9 +72,6 @@ data class SongRows(
     val roomUnder: Int = 0,
     val isReadWhole: Boolean = false,
 ) {
-    /** These rows of a song that leaves the step buttons [atEnd] beside it and [atBottom] under it where it [isInset]. */
-    fun besideButtons(isInset: Boolean, atEnd: Int, atBottom: Int) = copy(roomUnder = if (isInset) atBottom else 0, isReadWhole = !isInset && atEnd + atBottom > 0)
-
     /**
      * These rows in the coordinates of a scroll that holds [topPadding] above them: everything that much further down,
      * except a stop at or above their top, which is rested on at the top of the scroll. The padding is read with the first

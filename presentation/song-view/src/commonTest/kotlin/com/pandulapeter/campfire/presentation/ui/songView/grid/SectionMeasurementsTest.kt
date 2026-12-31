@@ -32,7 +32,7 @@ class SectionMeasurementsTest {
 
     private fun search(): DecidedGrid {
         searchCount++
-        return DecidedGrid(emptyGrid(), isInset = false)
+        return DecidedGrid(emptyGrid(), isInset = false, isReadWhole = false)
     }
 
     @Test

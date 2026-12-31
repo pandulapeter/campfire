@@ -28,7 +28,7 @@ internal class SectionMeasurements(
 ) {
 
     private var lastGridKey: SectionGridKey? = null
-    private var lastGrid = DecidedGrid(emptyGrid(), isInset = false)
+    private var lastGrid = DecidedGrid(emptyGrid(), isInset = false, isReadWhole = false)
 
     /** The intrinsic height of the section at [index], [measurable], when it is [width] wide. */
     fun height(index: Int, width: Int, measurable: IntrinsicMeasurable): Int {
@@ -115,10 +115,11 @@ internal data class SectionGridKey(
     val turnsByColumn: Boolean,
 )
 
-/** The grid [SongSectionsLayout] decided on, and whether it leaves the step buttons their room. */
+/** The grid [SongSectionsLayout] decided on, whether it leaves the step buttons their room, and whether the song is read whole in it. */
 internal data class DecidedGrid(
     val grid: SectionGrid,
     val isInset: Boolean,
+    val isReadWhole: Boolean,
 ) {
 
     /** Whether [other] lays every section out in the same cell and in the same width as this one. */

@@ -20,7 +20,7 @@ import kotlin.test.assertEquals
 /** The glides are launched on the test's background scope and never run, so an offset is the jump a pass added. */
 class SectionGlidesTest {
 
-    private val grid = DecidedGrid(emptyGrid(), isInset = false)
+    private val grid = DecidedGrid(emptyGrid(), isInset = false, isReadWhole = false)
 
     @Test
     fun `a tune’s first rendering places the sections at once`() = runTest {

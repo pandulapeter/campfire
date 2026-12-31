@@ -166,7 +166,7 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
             heldSpreads = null,
             heldPageShifts = null,
         )
-        rows = songRowsOf(grid, units, placement, heights, dividerHeight, FADE, LayoutDirection.Ltr).besideButtons(isInset, atEnd = endInset, atBottom = bottomInset).belowPadding(topPadding)
+        rows = songRowsOf(grid, units, placement, heights, dividerHeight, FADE, LayoutDirection.Ltr).copy(roomUnder = roomUnder, isReadWhole = decided.isReadWhole).belowPadding(topPadding)
         val downWindow = ReadingWindow(top = FADE, bottom = 0, end = PAGE_PADDING, overlap = 2 * lineHeight)
         window = (if (rows.isAcross) downWindow.across(sides = 2 * PAGE_PADDING) else downWindow).above(rows)
         viewport = if (rows.isAcross) setup.width else setup.height

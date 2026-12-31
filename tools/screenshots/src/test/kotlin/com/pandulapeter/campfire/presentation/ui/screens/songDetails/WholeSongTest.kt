@@ -50,12 +50,17 @@ internal class WholeSongTest {
     fun `the same songs are read whole on a tablet however they are turned`() = assertSameWholeSongs(TestWindow.TABLET)
 
     @Test
-    fun `a song read whole shows no step buttons while the controls under it grow`() = runAppTest(window = TestWindow(width = 800.dp, height = 600.dp), libraryFiles = stacks.mapKeys { "songs/${it.key}" }) {
+    fun `a song read whole shows no step buttons while the controls under it grow`() = assertNoStepsWhileControlsGrow(next = null)
+
+    @Test
+    fun `a song read whole with another after it is only stepped past while the controls under it grow`() = assertNoStepsWhileControlsGrow(next = HOUSE_OF_THE_RISING_SUN)
+
+    private fun assertNoStepsWhileControlsGrow(next: String?) = runAppTest(window = TestWindow(width = 800.dp, height = 600.dp), libraryFiles = stacks.mapKeys { "songs/${it.key}" }) {
         val preferences = checkNotNull(viewModel.preferencesController.userPreferences.value).copy(areBackingTracksEnabled = false)
         var wholeCount = 0
         for (file in stacks.keys) {
             show(preferences.copy(areChordDiagramsEnabled = true), textScale = 1f)
-            if (!isReadWhole(file)) continue
+            if (!isReadWhole(file, next)) continue
             wholeCount++
             show(preferences.copy(areChordDiagramsEnabled = false), textScale = 1f)
             // Its columns are set again once the page rests, so for these frames they may be too tall for it.
@@ -91,11 +96,11 @@ internal class WholeSongTest {
     }
 
     /** Opens the song of [file] and answers whether nothing of it is left to step to, having checked that all of it is on screen then. */
-    private fun AppTestScope.isReadWhole(file: String): Boolean {
+    private fun AppTestScope.isReadWhole(file: String, next: String? = null): Boolean {
         runOnIdle {
             viewModel.navigator.updateBackStack {
                 removeAll { it is CampfireDestination.SongDetails }
-                add(CampfireDestination.SongDetails(listOf(file), setlistFileName = null, initialIndex = 0))
+                add(CampfireDestination.SongDetails(listOfNotNull(file, next), setlistFileName = null, initialIndex = 0))
             }
         }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { songScroll() != null }

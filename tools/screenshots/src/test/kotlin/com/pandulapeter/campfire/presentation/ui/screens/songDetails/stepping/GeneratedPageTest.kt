@@ -44,7 +44,7 @@ class GeneratedPageTest {
             assertEquals(isWhole, page.rows.isReadWhole, "What keeps the buttons away while the page grows: $page")
             val kept = GeneratedPage(sections, page.setup.copy(keepsButtons = true))
             assertTrue(kept.hasButtonRoom, "Buttons that are there whatever the song is stand over it: $kept")
-            assertFalse(kept.rows.isReadWhole, "Buttons that are there whatever the song is are kept away: $kept")
+            assertEquals(kept.maxValue == 0, kept.rows.isReadWhole, "What says that nothing is left to step to beside buttons that are always there: $kept")
         }
     }
 

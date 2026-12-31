@@ -19,14 +19,19 @@ package com.pandulapeter.campfire.presentation.ui.songView.grid
 internal fun SongGridSearch.decide(settledWidth: Int): DecidedGrid {
     val hasInsets = spec.endInset > 0 || spec.bottomInset > 0
     val isWholeSought = hasInsets && !spec.keepsInsets
-    if (isWholeSought) wholeWithoutInsets(settledWidth)?.let { return DecidedGrid(it, isInset = false) }
+    if (isWholeSought) wholeWithoutInsets(settledWidth)?.let { return DecidedGrid(it, isInset = false, isReadWhole = true) }
     val width = settledWidth - spec.endInset
-    if (!spec.turnsByColumn) return DecidedGrid(searchGrid(width).searched.grid, isInset = hasInsets)
+    if (!spec.turnsByColumn) return decided(searchGrid(width), isInset = hasInsets)
     // What all of the page does not hold, less of it does not either, so that is not searched for again.
     val paged = if (isWholeSought) null else searchGrid(width)
     val strip = if (paged?.isReadWithoutStepping() == true) null else stripFor(width - spec.columnGap)
-    return DecidedGrid(strip ?: (paged ?: searchGrid(width)).searched.grid, isInset = hasInsets)
+    if (strip != null) return DecidedGrid(strip, isInset = hasInsets, isReadWhole = false)
+    return decided(paged ?: searchGrid(width), isInset = hasInsets)
 }
+
+// A song in one column scrolls by itself, and has its buttons whether it fits the screen or not.
+private fun SongGridSearch.decided(layout: SegmentLayout, isInset: Boolean) =
+    DecidedGrid(layout.searched.grid, isInset = isInset, isReadWhole = !spec.isSingleColumn && layout.isReadWithoutStepping())
 
 /** The grid the song is read whole in with all of the page to itself, or null where it is stepped through even so. */
 private fun SongGridSearch.wholeWithoutInsets(settledWidth: Int): SectionGrid? {
