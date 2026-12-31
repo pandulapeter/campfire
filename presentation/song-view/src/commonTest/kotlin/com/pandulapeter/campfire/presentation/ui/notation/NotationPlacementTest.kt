@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.notation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class NotationPlacementTest {
 
@@ -97,11 +99,11 @@ class NotationPlacementTest {
         placement.place(first, widthPx = 1_000)
         assertEquals(400, placement.width())
 
-        placement.place(first, widthPx = 700)
+        placement.place(first, widthPx = 700, engravedFor = 400)
         assertEquals(350, placement.width())
-        placement.place(first, widthPx = 1_000)
+        placement.place(first, widthPx = 1_000, engravedFor = 350)
         assertEquals(350, placement.width())
-        placement.place(first, widthPx = 100)
+        placement.place(first, widthPx = 100, engravedFor = 350)
         assertEquals(300, placement.width())
     }
 
@@ -121,11 +123,16 @@ class NotationPlacementTest {
         val remembered = PlacedNotationWidth(400, isSettled = true)
         fun width() = placement.widthFor(tunes, narrowestWidth = 300, widestWidth = 2_000, availableWidth = 2_000, unitSize = 2f, remembered = remembered)
         assertEquals(400, width())
-        placement.place(first, widthPx = 1_000, engravedFor = 400)
-
+        // Drawn as its text first, where its engraving is no longer kept, in a narrower column than its staff is given.
+        placement.place(first, widthPx = 700)
         assertEquals(400, width())
+        placement.place(first, widthPx = 1_000, engravedFor = 400)
+        assertEquals(400, width())
+        assertFalse(placement.isFollowingDown)
+
         placement.place(first, widthPx = 700, engravedFor = 400)
         assertEquals(350, width())
+        assertTrue(placement.isFollowingDown)
     }
 
     @Test

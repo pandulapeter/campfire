@@ -356,9 +356,10 @@ internal fun rememberSongNotations(
         // Only a rendering that landed is remembered, never each frame of a pinch or a resize, whose every page would
         // put an entry of its own into the app-wide cache and push out where the other songs were placed. Nor is a step of
         // a swing, which the layout answers with another request, cancelling this: a song left halfway through one would
-        // open again in the middle of it, in full view, since its staves are kept.
+        // open again in the middle of it, in full view, since its staves are kept. Nor is a column narrowed for now, which
+        // the song would never widen from again.
         repeat(REST_FRAMES) { withFrameNanos { } }
-        if (request.width != base.width || placement.isSettled) cache?.rememberPlacedWidth(base, page, PlacedNotationWidth(request.width, placement.isSettled))
+        if (!placement.isFollowingDown && (request.width != base.width || placement.isSettled)) cache?.rememberPlacedWidth(base, page, PlacedNotationWidth(request.width, placement.isSettled))
     }
     val maxWidth = (widestWidth ?: narrowestWidth ?: 0) * unitSize
     val minWidth = (narrowestWidth ?: 0) * unitSize

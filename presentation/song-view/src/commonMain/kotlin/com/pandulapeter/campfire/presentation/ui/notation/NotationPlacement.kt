@@ -59,6 +59,12 @@ internal class NotationPlacement {
         private set
     private var settledWidth = 0
 
+    /** The width the swing ended at, which [settledWidth] is until it follows a narrower column down. */
+    private var swingEndWidth = 0
+
+    /** Whether the tunes are settled below where their swing ended, for a column that a fold, say, narrows for now. */
+    val isFollowingDown get() = isSettled && settledWidth < swingEndWidth
+
     /** Whether the last [widthFor] knew nothing of where the tunes go, and answered the narrowest column only for that. */
     var isGuessing = false
         private set
@@ -99,8 +105,8 @@ internal class NotationPlacement {
             engravedOrder.clear()
             placedFor.clear()
             search = null
-            isSettled = remembered?.isSettled == true
-            settledWidth = remembered?.width ?: 0
+            isSettled = false
+            remembered?.takeIf { it.isSettled }?.let { settleOn(it.width) }
             lastWidth = remembered?.width
             // One still waited for is of the page as it was, and may be a width this one never asks for.
             if (arrangement != this.arrangement || awaitedWidth != null) {
@@ -120,22 +126,19 @@ internal class NotationPlacement {
             placedFor[current.probe]?.let(current::record)
             if (current.isDone) {
                 search = null
-                settledWidth = current.fitting
-                isSettled = true
+                settleOn(current.fitting)
             }
         }
         val width = awaitedWidth ?: search?.probe ?: when {
-            // A placement of another engraving than the one settled on is one the layout has not yet replaced.
-            isSettled -> minOf(settledWidth, shown.filter { it.engravedFor == null || it.engravedFor == settledWidth }.minOfOrNull(::unitsOf) ?: settledWidth)
+            // A placement of another engraving than the one settled on is one the layout has not yet replaced, and one of the
+            // text, whose height is not the staff's, may be in a column the staff is never given.
+            isSettled -> minOf(settledWidth, shown.filter { it.engravedFor == settledWidth }.minOfOrNull(::unitsOf) ?: settledWidth)
                 .also { settledWidth = it }
             placed == null -> lastWidth ?: narrowestWidth
             placed != lastWidth && placed in engravedWidths -> {
                 val swing = engravedOrder.subList(engravedOrder.indexOf(placed), engravedOrder.size)
                 search = boundarySearchOf(swing, placedFor)
-                search?.probe ?: swing.min().also {
-                    settledWidth = it
-                    isSettled = true
-                }
+                search?.probe ?: swing.min().also(::settleOn)
             }
             else -> placed
         }.coerceIn(narrowestWidth, maxOf(narrowestWidth, widestWidth))
@@ -143,6 +146,12 @@ internal class NotationPlacement {
         if (engravedOrder.lastOrNull() != width) engravedOrder += width
         lastWidth = width
         return width
+    }
+
+    private fun settleOn(width: Int) {
+        settledWidth = width
+        swingEndWidth = width
+        isSettled = true
     }
 
     private data class Placed(val widthPx: Int, val engravedFor: Int?)
