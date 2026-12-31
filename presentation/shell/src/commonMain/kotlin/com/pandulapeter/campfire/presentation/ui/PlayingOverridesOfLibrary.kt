@@ -10,18 +10,21 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import androidx.lifecycle.viewModelScope
+import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
-import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.closeWithSetlist
 import com.pandulapeter.campfire.presentation.ui.dialogs.followSetlistRename
+import com.pandulapeter.campfire.presentation.ui.playing.OverrideStores
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.state.deletion.DeletionUseCases
 import com.pandulapeter.campfire.presentation.ui.state.setlists.OpenSetlists
+import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistUseCases
 
 /** The view model's [PlayingOverrides], over the holders built before it, with a song open from a setlist followed as [OpenSetlists] says. */
 internal fun CampfireViewModel.playingOverrides(
+    getUserPreferences: GetUserPreferencesUseCase,
     updateUserPreferences: UpdateUserPreferencesUseCase,
-    updateSetlist: UpdateSetlistUseCase,
+    setlistUseCases: SetlistUseCases,
     deletionUseCases: DeletionUseCases,
 ): PlayingOverrides {
     OpenSetlists(known = libraryState.knownSetlists, backStack = navigator.backStack, dialogs = dialogHost.openDialogs).start(
@@ -38,8 +41,14 @@ internal fun CampfireViewModel.playingOverrides(
         setlists = libraryState.knownSetlists,
         songsByFileName = libraryState.songsByFileName,
         songFiles = songTextStore,
-        updateUserPreferences = updateUserPreferences,
-        updateSetlist = { fileName, transform -> updateSetlist(fileName, transform) },
+        stores = OverrideStores(
+            setlists = libraryState.knownSetlists,
+            songsByFileName = libraryState.songsByFileName,
+            storedPreferences = getUserPreferences(),
+            storedSetlists = setlistUseCases.get(),
+            updateUserPreferences = updateUserPreferences,
+            updateSetlist = { fileName, transform -> setlistUseCases.update(fileName, transform) },
+        ),
         updateDeletedSetlists = deletionUseCases.updateDeletedSetlists,
         getRecentlyDeleted = deletionUseCases.recentlyDeleted.getRecentlyDeleted,
         messageSink = messageSink,

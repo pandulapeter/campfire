@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
@@ -31,6 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -719,19 +721,25 @@ class PlayingOverridesTest {
             setlists = setlists,
             songsByFileName = songs,
             songFiles = files,
-            updateUserPreferences = object : UpdateUserPreferencesUseCase {
-                override suspend fun invoke(update: (UserPreferences) -> UserPreferences) {
-                    if (isPreferencesFailing) throw IllegalStateException("The disk is full.")
-                    preferences.update(update)
-                }
-            },
-            updateSetlist = { fileName, transform ->
-                setlists.value.firstOrNull { it.fileName == fileName }?.let(transform)?.also { updated ->
-                    setlists.update { all -> all.map { if (it.fileName == fileName) updated else it } }
-                    // A sync run landing a change of its own to the entry on the same turn.
-                    syncedTransposition?.let { semitones -> setlists.update { all -> all.map { it.copy(entries = it.entries.map { entry -> entry.copy(transposition = semitones) }) } } }
-                }
-            },
+            stores = OverrideStores(
+                setlists = setlists,
+                songsByFileName = songs,
+                storedPreferences = preferences.map { DataState.Idle(it) },
+                storedSetlists = setlists.map { DataState.Idle(it) },
+                updateUserPreferences = object : UpdateUserPreferencesUseCase {
+                    override suspend fun invoke(update: (UserPreferences) -> UserPreferences) {
+                        if (isPreferencesFailing) throw IllegalStateException("The disk is full.")
+                        preferences.update(update)
+                    }
+                },
+                updateSetlist = { fileName, transform ->
+                    setlists.value.firstOrNull { it.fileName == fileName }?.let(transform)?.also { updated ->
+                        setlists.update { all -> all.map { if (it.fileName == fileName) updated else it } }
+                        // A sync run landing a change of its own to the entry on the same turn.
+                        syncedTransposition?.let { semitones -> setlists.update { all -> all.map { it.copy(entries = it.entries.map { entry -> entry.copy(transposition = semitones) }) } } }
+                    }
+                },
+            ),
             updateDeletedSetlists = object : UpdateDeletedSetlistsUseCase {
                 override suspend fun invoke(songFileName: String, ids: Set<String>?, transform: (Setlist.Entry) -> Setlist.Entry): List<RecentlyDeleted.Setlist> {
                     val changed = deletedSetlists.filter { (id, entry) -> (ids == null || id in ids) && entry.songFileName == songFileName }.mapValues { transform(it.value) }.filter { it.value != deletedSetlists[it.key] }

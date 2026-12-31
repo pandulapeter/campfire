@@ -31,14 +31,12 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.ClearCoverArtCacheUseCase
-import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.presentation.ui.state.deletion.DeletionUseCases
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionController
 import com.pandulapeter.campfire.presentation.ui.state.deletion.RecentlyDeletedController
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
-import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.EditSongsUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtCacheSizeUseCase
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
@@ -57,7 +55,6 @@ import com.pandulapeter.campfire.domain.api.sync.StartScheduledSynchronizationUs
 import com.pandulapeter.campfire.domain.api.sync.SynchronizeLibraryUseCase
 import com.pandulapeter.campfire.domain.api.sync.SynchronizeOnReturnUseCase
 import com.pandulapeter.campfire.domain.api.sync.WatchRemoteChangesUseCase
-import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
@@ -102,6 +99,7 @@ import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import com.pandulapeter.campfire.presentation.ui.screens.songs.SelectionEditing
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SONG_FILTER_KEY
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.SavedSongFilter
+import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistUseCases
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
 import com.pandulapeter.campfire.presentation.ui.state.songs.randomPicksDraw
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongListState
@@ -148,9 +146,7 @@ class CampfireViewModel(
     importWork: ImportWork,
     exportUseCases: ExportUseCases,
     songTextUseCases: SongTextUseCases,
-    private val createSetlist: CreateSetlistUseCase,
-    private val editSetlist: EditSetlistUseCase,
-    private val updateSetlist: UpdateSetlistUseCase,
+    setlistUseCases: SetlistUseCases,
     renameSongFile: RenameSongFileUseCase,
     saveSongContent: SaveSongContentUseCase,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
@@ -358,7 +354,7 @@ class CampfireViewModel(
         followNewSongCreated = navigator::followNewSongCreated,
     )
 
-    internal val overrides: PlayingOverrides = playingOverrides(updateUserPreferences, updateSetlist, deletionUseCases)
+    internal val overrides: PlayingOverrides = playingOverrides(libraryUseCases.getUserPreferences, updateUserPreferences, setlistUseCases, deletionUseCases)
 
     internal val metronomeController: MetronomeController = MetronomeController(
         scope = viewModelScope,
@@ -505,9 +501,9 @@ class CampfireViewModel(
         isImporting = importController.isImporting,
         dialogHost = dialogHost,
         messageSink = messageSink,
-        createSetlist = createSetlist,
-        editSetlist = editSetlist,
-        updateSetlist = updateSetlist,
+        createSetlist = setlistUseCases.create,
+        editSetlist = setlistUseCases.edit,
+        updateSetlist = setlistUseCases.update,
         normalizeSearchText = normalizeSearchText,
         changeUserPreferences = { preferencesController.changeUserPreferences(it) },
     )
@@ -519,7 +515,7 @@ class CampfireViewModel(
         messageSink = messageSink,
         screenData = libraryState.screenData,
         userPreferencesState = preferencesController.userPreferencesState,
-        transpositions = overrides.transpositions,
+        awaitTranspositions = overrides::awaitTranspositions,
         effectiveTempoOf = { songFileName, setlistFileName, reading -> overrides.effectiveTempoOf(songFileName, setlistFileName, reading) },
         effectiveCapoOf = { songFileName, setlistFileName, reading -> overrides.effectiveCapoOf(songFileName, setlistFileName, reading) },
         songRenderer = songRenderer,

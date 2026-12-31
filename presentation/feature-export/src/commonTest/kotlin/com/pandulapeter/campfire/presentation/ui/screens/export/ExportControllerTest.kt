@@ -403,7 +403,7 @@ class ExportControllerTest {
             messageSink = messageSink,
             screenData = MutableStateFlow(DataState.Loading(null)),
             userPreferencesState = MutableStateFlow(DataState.Loading(preferences)),
-            transpositions = MutableStateFlow(Transpositions()),
+            awaitTranspositions = { Transpositions() },
             effectiveTempoOf = { _, _, _ -> EffectiveTempo(bpm = 120, source = EffectiveTempo.Source.DEFAULT, songBpm = 120) },
             effectiveCapoOf = { _, _, reading -> reading?.capo?.let { EffectiveCapo(fret = it, songFret = it) } ?: capo },
             songRenderer = testSongRenderer(),

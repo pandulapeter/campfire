@@ -62,13 +62,15 @@ import kotlinx.coroutines.yield
  * that only the PDF's pages need: [read] answers the options, the link, and the library's own files, and [analysed] adds
  * what is printed.
  *
+ * @param awaitTranspositions Every song's transposition once the steps tapped just before the screen was opened are written,
+ *   since what is exported is read once (`PlayingOverrides.awaitTranspositions`).
  * @param effectiveTempoOf The tempo a song plays at where it is opened, see `PlayingOverrides.effectiveTempoOf`.
  * @param effectiveCapoOf The fret a song is capoed at where it is opened, see `PlayingOverrides.effectiveCapoOf`.
  */
 class PrintSourceReader(
     private val screenData: StateFlow<DataState<ScreenData>>,
     private val userPreferencesState: StateFlow<DataState<UserPreferences>>,
-    private val transpositions: StateFlow<Transpositions>,
+    private val awaitTranspositions: suspend () -> Transpositions,
     private val effectiveTempoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveTempo,
     private val effectiveCapoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveCapo,
     private val songRenderer: SongRenderer,
@@ -87,6 +89,7 @@ class PrintSourceReader(
         }
         val songs = songsByFileName()
         val setlistFileName = dialog.playedSetlistFileName
+        val transpositions = awaitTranspositions()
         val printSongs = entries.mapIndexed { index, entry ->
             val song = songs.songOf(entry.songFileName, dialog)
             PrintSong(
@@ -95,10 +98,10 @@ class PrintSourceReader(
                 artist = song?.artist,
                 filedArtist = song?.filedArtist,
                 index = if (setlist == null) null else index + 1,
-                transposition = transpositions.value[entry.songFileName, setlistFileName],
+                transposition = transpositions[entry.songFileName, setlistFileName],
                 song = null,
                 text = getSongContent(entry.songFileName)?.text,
-                asPlayed = songAsPlayedOf(playbackOf(entry.songFileName, setlistFileName, preferences), preferences, isKeyShown = setlistFileName != null),
+                asPlayed = songAsPlayedOf(playbackOf(entry.songFileName, setlistFileName, transpositions, preferences), preferences, isKeyShown = setlistFileName != null),
             )
         }
         // Several songs are titled by the screen, which counts them in the app's language.
@@ -144,6 +147,7 @@ class PrintSourceReader(
         // The library lists each song as the reader's instrument reads it (`Song.readBy`), so for another its text is read again.
         val otherInstrument = preferences?.instrument?.takeIf { it != readerPreferences?.instrument }
         val songs = songsByFileName()
+        val transpositions = awaitTranspositions()
         val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
         // Collected whether or not the export asks for the diagrams and their degrees, so that ticking them lays the pages out
         // again rather than reading the songs again.
@@ -162,7 +166,7 @@ class PrintSourceReader(
                 null
             }
             val song = songForPlayer ?: listed
-            val playback = playbackOf(printSong.fileName, dialog.playedSetlistFileName, preferences, songForPlayer)
+            val playback = playbackOf(printSong.fileName, dialog.playedSetlistFileName, transpositions, preferences, songForPlayer)
             // The pages name the chords as the screen does, what sounds or the shapes above the capo ([shapeNames]); the diagrams
             // are the shapes played above the capo, none on the keyboard, which prints the capo where the screen shows it.
             val transposition = playback.soundingTransposition
@@ -239,8 +243,14 @@ class PrintSourceReader(
      */
     private val DialogType.Export.playedSetlistFileName get() = setlist?.fileName ?: songSetlistFileName
 
-    private fun playbackOf(songFileName: String, setlistFileName: String?, preferences: UserPreferences?, reading: Song? = null) = SongPlayback(
-        transposition = transpositions.value[songFileName, setlistFileName],
+    private fun playbackOf(
+        songFileName: String,
+        setlistFileName: String?,
+        transpositions: Transpositions,
+        preferences: UserPreferences?,
+        reading: Song? = null,
+    ) = SongPlayback(
+        transposition = transpositions[songFileName, setlistFileName],
         capo = effectiveCapoOf(songFileName, setlistFileName, reading),
         tempo = effectiveTempoOf(songFileName, setlistFileName, reading),
         capoKeepsKey = preferences?.capoKeepsKey == true,

@@ -52,6 +52,7 @@ import kotlinx.coroutines.withContext
  * The export screen and every file the app hands out: the PDF of a song or a setlist, their own files, a backup of the
  * whole library, and the one transfer - an export or an import's picker - that may run at a time.
  *
+ * @param awaitTranspositions See `PlayingOverrides.awaitTranspositions`.
  * @param effectiveTempoOf The tempo a song plays at where it is opened, see `PlayingOverrides.effectiveTempoOf`.
  * @param effectiveCapoOf The fret a song is capoed at where it is opened, see `PlayingOverrides.effectiveCapoOf`.
  * @param pendingWrites What the export options are written by once they have held still, and on the way out.
@@ -62,7 +63,7 @@ class ExportController(
     private val messageSink: MessageSink,
     screenData: StateFlow<DataState<ScreenData>>,
     userPreferencesState: StateFlow<DataState<UserPreferences>>,
-    transpositions: StateFlow<Transpositions>,
+    awaitTranspositions: suspend () -> Transpositions,
     effectiveTempoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveTempo,
     effectiveCapoOf: (songFileName: String, setlistFileName: String?, reading: Song?) -> EffectiveCapo,
     songRenderer: SongRenderer,
@@ -84,7 +85,7 @@ class ExportController(
     val printSources = PrintSourceReader(
         screenData = screenData,
         userPreferencesState = userPreferencesState,
-        transpositions = transpositions,
+        awaitTranspositions = awaitTranspositions,
         effectiveTempoOf = effectiveTempoOf,
         effectiveCapoOf = effectiveCapoOf,
         songRenderer = songRenderer,

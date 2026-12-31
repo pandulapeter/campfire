@@ -15,6 +15,9 @@ The values a song is played with and where each is kept.
 
 - **The transposition wraps around the octave** (−5 to +6), when stepped and when read, so its buttons are never
   disabled.
+- **What is made of a song once waits for its steps** (`awaitTranspositions`, the export) and reads the transpositions where
+  they were written: a slow store or a write of the song's file can hold a step. The page only follows the stores, and
+  never shows a step ahead of them: one that fails would leave it wrong.
 
 ### Tempo and capo overrides
 
