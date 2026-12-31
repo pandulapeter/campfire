@@ -342,10 +342,7 @@ class EditorSession(
         leaveEditor()
     }
 
-    /**
-     * The confirmed "Revert" action of the editor: its text goes back to the file as last read or written, as one more step
-     * of its undo history.
-     */
+    /** The confirmed "Revert" action of the editor: its text goes back to the file as last read or written, as one more undo step. */
     fun revertEditorChanges() {
         dialogHost.dismissDialog()
         val editor = openEditors.lastOrNull() ?: return
