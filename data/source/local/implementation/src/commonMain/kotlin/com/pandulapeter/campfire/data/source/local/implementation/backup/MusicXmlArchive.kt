@@ -25,6 +25,12 @@ internal object MusicXmlArchive {
     private const val CONTAINER = "META-INF/container.xml"
 
     /**
+     * Whether [entryName] is what makes an archive one [read] looks into: asked first, since an archive may hold 200,000
+     * entries, whose names and files [read] lists all over again.
+     */
+    fun isContainer(entryName: String) = pathOf(entryName) == CONTAINER
+
+    /**
      * The songs of the archive holding [files] (the entries called [entryNames], in the same order, those left unread too), one
      * per score, a listed one that is unread or not there reported by its name, or null where it is none, as an e-book is, which
      * has a container too. A score naming no title is titled by [archiveName] (the archive's own name without its extension), or

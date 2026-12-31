@@ -150,11 +150,15 @@ internal class StreamingArchiveUnpack(
         // than as a list of files of no kind the import takes: the user knows the archive, not its insides.
         if (entries.isEmpty() && unread.any { it.reason == UnreadZipEntry.Reason.ENCRYPTED }) throw ProtectedArchiveException()
         val read = entries.map { it.toImportedFile() }
-        val whole = ArchiveEntryPolicy.backupOf(read, unread) ?: MusicXmlArchive.read(
-            entryNames = entries.map { it.name } + unread.map { it.name },
-            files = read + unread.map(ArchiveEntryPolicy::unreadFileOf),
-            archiveName = archiveName?.substringBeforeLast('.'),
-        )
+        val whole = ArchiveEntryPolicy.backupOf(read, unread) ?: if (entries.any { MusicXmlArchive.isContainer(it.name) }) {
+            MusicXmlArchive.read(
+                entryNames = entries.map { it.name } + unread.map { it.name },
+                files = read + unread.map(ArchiveEntryPolicy::unreadFileOf),
+                archiveName = archiveName?.substringBeforeLast('.'),
+            )
+        } else {
+            null
+        }
         whole?.let { files ->
             entries.mapNotNull { it.staged }.forEach { deleteArchive(it) }
             return Level(files = files, unread = emptyList(), directorySize = directory.centralDirectorySize)
