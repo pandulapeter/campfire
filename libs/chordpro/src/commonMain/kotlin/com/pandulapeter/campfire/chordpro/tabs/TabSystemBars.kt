@@ -217,11 +217,12 @@ internal object TabSystemBars {
         staff.forEachIndexed { string, line ->
             ChordProTabTransposer.fretRanges(line, start = maxOf(start, system.prefixes[string].bodyStart)).forEach { range ->
                 val bar = spans.lastAtMost(range.first) { it.first }.takeIf { it >= 0 && range.first <= spans[it].last } ?: return@forEach
-                val fret = line.substring(range).toIntOrNull() ?: return@forEach
+                val fret = line.substring(range).toIntOrNull()?.takeIf { it <= HIGHEST_NUMBER }
                 val before = line.getOrNull(range.first - 1)
                 val isSilent = before == HARMONIC || before == GHOST
                 val isLegato = before?.lowercaseChar() in TECHNIQUES && line.getOrNull(range.first - 2).let { it != null && (it.isAsciiDigit || it == GHOST_END) }
-                val note = openStrings?.getOrNull(string)?.takeUnless { isSilent }?.let { TabNote(string = string, fret = fret, pitch = it + fret, isLegato = isLegato) }
+                val open = openStrings?.getOrNull(string)
+                val note = if (open == null || fret == null || isSilent) null else TabNote(string = string, fret = fret, pitch = open + fret, isLegato = isLegato)
                 frets[bar] += Fret(string = string, columns = range.first - spans[bar].first..range.last - spans[bar].first, note = note)
             }
         }
@@ -274,6 +275,9 @@ internal object TabSystemBars {
     private const val HARMONIC = '<'
     private const val GHOST = '('
     private const val GHOST_END = ')'
+
+    /** Two digits, far past any neck: a longer number (a `-` left out between frets) holds its place in the bar and sounds nothing. */
+    private const val HIGHEST_NUMBER = 99
     private val REPEAT_DOTS = setOf(':', '-', '*', ' ')
 
     /** The letters written between two frets of a string: hammer-on, pull-off, slides, bend, and release. */

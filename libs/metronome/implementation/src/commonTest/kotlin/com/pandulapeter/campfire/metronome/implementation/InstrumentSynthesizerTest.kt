@@ -46,6 +46,23 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
+    fun `every voice plays any note at any rate or keeps silent`() = OUTPUT_RATES.forEach { sampleRate ->
+        InstrumentVoice.entries.forEach { voice ->
+            (NOTES + OUT_OF_HEARING).forEach { note ->
+                val hit = InstrumentHit(notes = listOf(note), durationMillis = 50, voice = voice, partners = listOf(note))
+                val loudest = InstrumentSynthesizer.render(hit, referencePitch = 440, sampleRate = sampleRate).maxOfOrNull { if (it.isNaN()) Float.NaN else abs(it) } ?: 0f
+                assertTrue(loudest < 1f, "$voice plays $note at $sampleRate Hz up to $loudest")
+            }
+        }
+    }
+
+    @Test
+    fun `a note no voice can play leaves the others of its hit heard`() = (InstrumentVoice.entries - InstrumentVoice.DRUMS).forEach { voice ->
+        val samples = render(InstrumentHit(notes = listOf(57, 160), durationMillis = 500, voice = voice))
+        assertTrue(rms(samples, from = SAMPLE_RATE / 10, frames = SAMPLE_RATE / 10) > 0.01f, "$voice")
+    }
+
+    @Test
     fun `a held voice holds while a struck note dies away`() {
         fun decay(voice: InstrumentVoice): Float {
             val samples = render(InstrumentHit(notes = listOf(60), durationMillis = 2_000, voice = voice))
@@ -120,6 +137,11 @@ class InstrumentSynthesizerTest {
 
     private companion object {
         const val SAMPLE_RATE = 48_000
+        val OUTPUT_RATES = listOf(8_000, 16_000, 22_050, 24_000, 44_100, 48_000, 96_000, 192_000)
+
+        /** Past the highest MIDI note, which a fret or a tune's octaves can ask for. */
+        val NOTES = 0..180
+        val OUT_OF_HEARING = listOf(Int.MIN_VALUE, -1_000, -200, -100, -20, 1_000, 20_000, Int.MAX_VALUE)
 
         /** What each voice is asked for at its fullest: a twelve-string's twelve strings, a keyboard's two hands. */
         val largestHits = mapOf(

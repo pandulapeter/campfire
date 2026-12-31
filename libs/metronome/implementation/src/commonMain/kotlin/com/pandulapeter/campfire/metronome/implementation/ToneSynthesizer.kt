@@ -48,6 +48,7 @@ internal object ToneSynthesizer {
         notes.forEach { note ->
             val step = referencePitch * 2.0.pow((note - A4) / 12.0) / sampleRate
             val audible = HARMONICS.indices.filter { (it + 1) * step < 0.5 }
+            if (audible.isEmpty()) return@forEach
             val total = audible.sumOf { HARMONICS[it] }
             for (frame in output.indices) {
                 var value = 0.0

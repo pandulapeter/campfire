@@ -71,18 +71,15 @@ internal class BrokenSongSoundTest {
     private class BrokenSong(private val text: String, private val renderer: AbcRenderer, private val counts: MutableMap<String, Int>) {
         private val song = ChordProParser.parse(text)
 
-        /** No tab is heard where a fret is past every neck: from about 70 on, the string it asks for keeps the whole backing from being heard. */
-        private val tabs = SoundSimulation.GUITAR.takeIf { text.lines().filter(STAFF_LINE::containsMatchIn).all { line -> FRET.findAll(line).all { it.value.length < 3 && it.value.toInt() <= HIGHEST_FRET } } }
-
         fun play() {
             val tunes = tunes()
-            val plays = songBackingPlaysOf(song, text, tabs, tunes)
-            val loop = loopOf(BackingSource(text, tabs = tabs, tunes = tunes))
+            val plays = songBackingPlaysOf(song, text, SoundSimulation.GUITAR, tunes)
+            val loop = loopOf(BackingSource(text, tabs = SoundSimulation.GUITAR, tunes = tunes))
             val heard = plays?.heard.orEmpty().size
             check((loop?.accompaniment?.bars ?: 0) == heard) { "the loop has ${loop?.accompaniment?.bars} bars, and the page lights $heard" }
             if (loop != null) hear(loop) else countOf(SILENT)
-            if (tabs != null) ChordProTabPlayback.tabsOf(song, tabs).take(MOST_TABS).forEach { tab ->
-                loopOf(BackingSource(text, tabs = tabs, onlyTab = tab.environment))?.let {
+            ChordProTabPlayback.tabsOf(song, SoundSimulation.GUITAR).take(MOST_TABS).forEach { tab ->
+                loopOf(BackingSource(text, tabs = SoundSimulation.GUITAR, onlyTab = tab.environment))?.let {
                     hear(it)
                     countOf(TAB_ALONE)
                 }
@@ -129,9 +126,6 @@ internal class BrokenSongSoundTest {
         const val RAREST_ONE_IN = 50
         const val LONGEST_MILLIS = 60_000L
         const val MOST_TABS = 2
-        const val HIGHEST_FRET = 24
-        val STAFF_LINE = Regex("-\\||\\|-|--")
-        val FRET = Regex("[0-9]+")
         const val PAGE_WIDTH = 800
         const val SAMPLE_RATE = 8_000
         const val FOLLOWED_SECONDS = 40L

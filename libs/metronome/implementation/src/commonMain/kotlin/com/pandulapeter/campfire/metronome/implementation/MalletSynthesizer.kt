@@ -38,6 +38,8 @@ internal object MalletSynthesizer {
 
     private fun addNote(output: FloatArray, frequency: Double, ringFrames: Int, releaseFrames: Int, voice: MalletVoice, gain: Float, sampleRate: Int) {
         val step = frequency / sampleRate
+        // At or above half the rate the note would fold back as another one.
+        if (step >= 0.5) return
         val ringScale = sqrt(MIDDLE_C_HZ / frequency).coerceIn(MIN_RING_SCALE, MAX_RING_SCALE)
         // A mode at or above half the rate would fold back as a pitch that is not the note's, so a high bar loses it.
         val overtoneLevel = if (frequency * voice.overtoneRatio < sampleRate / 2.0) voice.overtoneLevel else 0.0

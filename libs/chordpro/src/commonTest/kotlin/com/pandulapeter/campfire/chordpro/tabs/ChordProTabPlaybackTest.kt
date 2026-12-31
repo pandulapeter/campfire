@@ -111,6 +111,13 @@ class ChordProTabPlaybackTest {
     }
 
     @Test
+    fun `a number past every neck keeps its moment and sounds nothing`() {
+        fun fretsOf(number: String) = tabsOf("{time: 4/4}\n{sot}\n${guitarStaff("-$number--5--".padEnd(25, '-'))}\n{eot}").single().bars.single().moments.map { moment -> moment.notes.map { it.fret } }
+        listOf("24", "27", "75", "99").forEach { assertEquals(listOf(listOf(it.toInt()), listOf(5)), fretsOf(it), it) }
+        listOf("100", "753", "2147483647", "9999999999", "00000000000000000100").forEach { assertEquals(listOf(emptyList(), listOf(5)), fretsOf(it), it) }
+    }
+
+    @Test
     fun `a chord of one and two digit frets is one moment whichever end they are aligned to`() {
         listOf("-10-10--8-10", "-10-10-8--10", "-10-10-08-10").forEach { low ->
             val bar = tabsOf("{time: 4/4}\n" + riffOf(low)).single().bars.single()

@@ -100,7 +100,10 @@ internal object PluckSynthesizer {
         val lowPassDelay = atan2(voice.damping * sin(omega), 1 - voice.damping * cos(omega)) / omega
         val lowPassGain = lowPass / hypot(1 - voice.damping * cos(omega), voice.damping * sin(omega))
         val period = sampleRate / frequency - lowPassDelay
-        val length = floor(period - 0.5 - MIN_FRACTION).toInt().coerceAtLeast(2)
+        val length = floor(period - 0.5 - MIN_FRACTION).toInt()
+        // A string too high for a loop of two samples would have a fraction at which the all-pass grows without end, and one
+        // whose loop lasts over a second is no pitch anyone hears: neither sounds, whatever else is struck with it.
+        if (length !in 2..sampleRate) return
         val fraction = period - 0.5 - length
         val allPass = (1 - fraction) / (1 + fraction)
         val loss = (10.0.pow(-3.0 / (frequency * voice.ringSeconds)) / lowPassGain).coerceAtMost(1.0)

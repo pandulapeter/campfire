@@ -41,6 +41,8 @@ internal object FmSynthesizer {
 
     private fun addNote(output: FloatArray, frequency: Double, ringFrames: Int, releaseFrames: Int, voice: FmVoice, gain: Float, sampleRate: Int) {
         val step = frequency / sampleRate
+        // At or above half the rate the note would fold back as another one.
+        if (step >= 0.5) return
         val ringSeconds = voice.ringSeconds * sqrt(MIDDLE_C_HZ / frequency).coerceIn(MIN_RING_SCALE, MAX_RING_SCALE)
         val decay = decayPerFrame(ringSeconds, sampleRate)
         val tineDecay = decayPerFrame(voice.tineRingSeconds, sampleRate)
