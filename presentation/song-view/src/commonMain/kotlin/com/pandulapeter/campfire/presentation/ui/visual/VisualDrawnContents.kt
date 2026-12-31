@@ -177,7 +177,7 @@ private fun tunesOf(text: String, blocks: List<SongBlock>, drawn: Set<Int>): Map
  * Whether this line starts a tab (`{start_of_tab}`, `{sot}`): a run drawn from it is its tab's whole first run, so its
  * drawn systems are the tab's own from the first, as the backing counts them, and its light lines up.
  */
-private fun String.isTabStart() = trimStart().lowercase().let { it.startsWith("{start_of_tab") || it.startsWith("{sot") }
+internal fun String.isTabStart() = trimStart().lowercase().let { it.startsWith("{start_of_tab") || it.startsWith("{sot") }
 
 /**
  * The written lines of [content], wrapped in the start and end lines of [block] where it is the inside of its environment, under

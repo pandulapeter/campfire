@@ -106,7 +106,11 @@ class VisualSourceFieldStateTest {
 
     @Test
     fun `typing starts on an item’s second line where its first is a start line`() {
-        assertEquals(15, startCaretOf("{start_of_tab}\ne|--0--|\n{end_of_tab}"))
+        assertEquals(17, startCaretOf("{start_of_tab}\ne|--0--|\n{end_of_tab}"))
+        assertEquals(16, startCaretOf("{start_of_tab}\ne---0---\n{end_of_tab}"))
+        assertEquals(15, startCaretOf("{start_of_tab}\n-3-|--0--\n{end_of_tab}"))
+        assertEquals(15, startCaretOf("{start_of_tab}\nRiff twice\ne|--0--|\n{end_of_tab}"))
+        assertEquals(15, startCaretOf("{start_of_abc}\nX:1\n{end_of_abc}"))
         assertEquals(10, startCaretOf("{new_page}"))
         assertEquals(8, startCaretOf("# a note\n# more"))
     }

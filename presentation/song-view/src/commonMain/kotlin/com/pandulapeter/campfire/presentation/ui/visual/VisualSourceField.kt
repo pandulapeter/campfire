@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProLinesField
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberFieldProblems
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.songView.stringNameEndOf
 
 /**
  * An item of the Visual pane typed as written while [editing] names it (`VisualLineEditing.source`, its first line
@@ -174,9 +175,14 @@ private fun ItemActions(onMoved: (isUp: Boolean) -> Unit, canMove: (isUp: Boolea
 
 /**
  * Where the caret starts in an item's lines [written]: at the start of its second line where it has more than two (the
- * first is its start line, `{start_of_tab}`, which is seldom what is changed), else at the end of its first.
+ * first is its start line, `{start_of_tab}`, which is seldom what is changed), in a tab past the string's name and any bar after it,
+ * where its first fret goes, else at the end of its first.
  */
 internal fun startCaretOf(written: String): Int {
     val firstEnd = written.indexOf('\n').takeIf { it >= 0 } ?: return written.length
-    return if (written.count { it == '\n' } >= 2) firstEnd + 1 else firstEnd
+    if (written.count { it == '\n' } < 2) return firstEnd
+    val start = firstEnd + 1
+    if (!written.isTabStart()) return start
+    val nameEnd = start + stringNameEndOf(written.substring(start, written.indexOf('\n', start)))
+    return if (written[nameEnd] == '|') nameEnd + 1 else nameEnd
 }

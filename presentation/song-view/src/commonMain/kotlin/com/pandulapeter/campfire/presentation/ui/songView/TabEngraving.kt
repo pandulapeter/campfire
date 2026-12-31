@@ -54,4 +54,7 @@ internal object TabEngraving {
  * set in the regular weight, the frets after it in bold, as a tab staff labels its strings. A piece of a line cut off a
  * system has no name, the wrapper repeating the name on every system.
  */
-internal val TabRowLine.stringNameEnd get() = text.indexOfFirst { it == '-' || it == '|' }.let { if (it < 0) 0 else it }
+internal val TabRowLine.stringNameEnd get() = stringNameEndOf(text)
+
+/** [stringNameEnd] of a staff line written as [text]. */
+internal fun stringNameEndOf(text: String) = text.indexOfFirst { it == '-' || it == '|' }.let { if (it < 0) 0 else it }
