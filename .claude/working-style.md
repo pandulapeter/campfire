@@ -67,7 +67,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 - **Proportionate**: while iterating on a look the owner may reject, only compile and hand it over: no app launches,
   screenshots, new tests, or suite runs per attempt. Once a design is
   accepted, update the tests it broke and run the affected ones. Otherwise by risk: pure logic, its unit test; a visual
-  tweak, a compile and at most one look; the full suites before a commit, not per attempt.
+  tweak, a compile and at most one look; the changed modules' tests before a commit, every
+  module's once before landing, while the readers read.
 - **No manual check lists**: never write or keep lists of checks owed (in plans, review READMEs, memory, or the repo;
   no `MANUAL_CHECKS.md`, no per-platform test scripts). Verify what you can (tests, builds, the offscreen renderer, the
   emulator and simulator), automate what pays, and trust the rest. Name a hand check only where only a person or a

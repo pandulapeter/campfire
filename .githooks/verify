@@ -21,14 +21,15 @@ differs_beyond_markdown() {
     ! git diff --quiet "$@" -- . ':(exclude)*.md' ||
         [ -n "$(git ls-files --others --exclude-standard | grep -vE '\.md$' || true)" ]
 }
-# --branch checks the commit checked out instead, for commits made with CAMPFIRE_DEFER_GRADLE=1 (pre-commit): run once
-# on the last of them, with nothing staged or changed beside it, before they land.
+# --branch checks the commit checked out instead, with every module's unit tests: run once on the last commit, with
+# nothing staged or changed beside it, while its readers read. The landing runs it too, and Gradle then repeats only what a
+# fix or a rebase changed since.
 if [ "${1:-}" = --branch ]; then
     if differs_beyond_markdown HEAD; then
         echo "Files besides Markdown differ from the commit checked out and would be built along with it; commit or move them first." >&2
         exit 1
     fi
-    gradle_checks "$(git diff --name-only "$(git merge-base main HEAD)" HEAD)"
+    gradle_checks "$(git diff --name-only "$(git merge-base main HEAD)" HEAD)" desktopTest
     echo "Verified $(git rev-parse --short HEAD); the branch can land."
     exit 0
 fi
@@ -45,7 +46,8 @@ if differs_beyond_markdown; then
     exit 1
 fi
 tree=$(git write-tree)
-gradle_checks "$(staged_code)"
+code=$(staged_code)
+gradle_checks "$code" "$(unit_test_tasks "$code")"
 mkdir -p "$(verified_trees)"
 touch "$(verified_trees)/$tree"
 echo "Verified; a plain git commit of these staged files now skips Gradle."

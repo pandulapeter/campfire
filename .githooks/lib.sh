@@ -118,8 +118,25 @@ wasm_test_tasks() {
     done
 }
 
-# Spotless, the unit tests, the UI tests of the packages the given files change, and the web compilation of the common
-# tests they change, in one queued Gradle run.
+# What a commit runs of the unit tests: those of the modules the given files are in, with the desktop app compiled, so that
+# a caller the change broke in another module is found. The other modules' tests run once, before the branch lands
+# (verify --branch): one line in :data:model reaches nearly every module, minutes of simulations and PDF reading that it
+# seldom breaks. A file in no module (the version catalog, the build logic) can change any of them, so it runs them all.
+unit_test_tasks() {
+    tasks=":app:desktop:compileKotlin"
+    for folder in $(echo "$1" | sed -E 's#/src/.*#/src#; s#^[^/]*$#./&#; s#/[^/]*$##' | sort -u); do
+        while [ "$folder" != . ] && [ ! -f "$folder/build.gradle.kts" ]; do folder=$(dirname "$folder"); done
+        case "$folder" in .|gradle/*) echo desktopTest; return ;; esac
+        # The single-platform modules (the apps, the tools) have no such task.
+        if [ -d "$folder/src/commonMain" ] || [ -d "$folder/src/commonTest" ]; then
+            tasks="$tasks :$(echo "$folder" | tr / :):desktopTest"
+        fi
+    done
+    echo "$tasks"
+}
+
+# Spotless, the given unit test tasks, the UI tests of the packages the given files change, and the web compilation of the
+# common tests they change, in one queued Gradle run.
 gradle_checks() {
     tests=$(ui_test_args "$1")
     if [ -n "$tests" ]; then
@@ -127,5 +144,5 @@ gradle_checks() {
     fi
     wasm=$(wasm_test_tasks "$1")
     # shellcheck disable=SC2086 # the test filters and tasks are one word each, split on purpose
-    gradle_queued spotlessCheck desktopTest ${tests:+:tools:screenshots:test} $tests $wasm --quiet
+    gradle_queued spotlessCheck $2 ${tests:+:tools:screenshots:test} $tests $wasm --quiet
 }

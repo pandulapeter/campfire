@@ -150,7 +150,8 @@ def missing(lines, reads):
         return ""
     return (f"Its {lines} lines of product code lack {readers} read{'s' if readers > 1 else ''} as they now stand. Start "
             f"{'two fresh agents, apart' if readers > 1 else 'a fresh agent'}, told only to run `.githooks/land --brief` in "
-            "this worktree and do what it says.")
+            "this worktree and do what it says, and run `.githooks/verify --branch` here while they read, so that landing "
+            "has little left to test.")
 
 
 def branch():

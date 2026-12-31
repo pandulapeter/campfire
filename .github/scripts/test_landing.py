@@ -180,6 +180,7 @@ class LandingTest(unittest.TestCase):
 
     def test_what_is_missing_names_how_many_readers_to_start(self):
         self.assertIn("two fresh agents", missing(SMALL + 1, []))
+        self.assertIn(".githooks/verify --branch", missing(1, []))
         self.assertIn("a fresh agent", missing(SMALL + 1, [(3, "a", "clear", "-"), (3, "a", "found", "-")]))
 
     def test_the_hook_refuses_the_merge_into_the_main_checkout_only(self):

@@ -95,6 +95,21 @@ class BuildQueueTest(unittest.TestCase):
             self.assertLess(time.monotonic(), end, f"never saw '{line}' in {self.lines()}")
             time.sleep(0.02)
 
+    def unit_tests(self, *files):
+        return subprocess.run(["sh", "-c", '. .githooks/lib.sh; unit_test_tasks "$1"', "sh", "\n".join(files)], cwd=ROOT,
+                              check=True, capture_output=True, text=True).stdout.split()
+
+    def test_a_commit_tests_the_modules_it_changes(self):
+        app = ":app:desktop:compileKotlin"
+        self.assertEqual([app, ":data:model:desktopTest", ":presentation:music:desktopTest"], self.unit_tests(
+            "presentation/music/src/commonMain/kotlin/A.kt", "data/model/src/commonMain/kotlin/A.kt",
+            "data/model/src/commonTest/kotlin/ATest.kt", "data/model/build.gradle.kts"))
+        self.assertEqual([app], self.unit_tests("app/android/src/main/kotlin/A.kt", "tools/screenshots/src/test/kotlin/ATest.kt"))
+
+    def test_a_commit_outside_every_module_tests_them_all(self):
+        for file in ("gradle.properties", "gradle/libs.versions.toml", "gradle/build-logic/src/main/kotlin/A.kt", "gone/src/A.kt"):
+            self.assertEqual(["desktopTest"], self.unit_tests("data/model/src/commonMain/kotlin/A.kt", file), file)
+
     def test_a_landing_waits_for_one_build_and_goes_before_those_in_line(self):
         for name in ("one", "two", "three", "work"):
             self.held(name)

@@ -16,12 +16,14 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   design, without waiting for the
   user's hand check (subagents too). Stage your paths by name, never `git add -A` or `git add .` (the owner edits files
   such as notes while a session runs, and one was once swept into a commit; `git status --short` first, and mention what
-  you left), run `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every worktree,
-  recording the staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
+  you left), run `.githooks/verify` (the hook's checks and the tests of the modules and screens it changes, queued two
+  builds at a time across every worktree, recording the staged tree), then `git commit -m "…"` naming no paths, which the
+  hook then passes in seconds.
 - **Land with `.githooks/land`**, run in the worktree, one design at a time: it rebases, verifies, and fast-forwards
   `main`, and refuses product code that no fresh reader has read as it now stands. It says how many readers are missing:
   agents told only to run `.githooks/land --brief` there and do what it says, never your
-  account of the change, which is what they are to doubt.
+  account of the change, which is what they are to doubt. Every module's tests run once a branch, not once a commit:
+  start `.githooks/verify --branch` in the background together with the readers, never after them, then land.
   - What they find serious is fixed at the design, and the fix read again. A minor finding is fixed only where that takes
     something away or puts it right in place, else named in the report. One you can show wrong is answered with
     `--answer "<why>"`.
@@ -29,9 +31,9 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
     that is better than main's and that both reads left standing, name in the report what it does not cover, and land that.
   - A rebase conflict in a `CLAUDE.md` or a `strings.xml` keeps every sentence and key of both sides, never one side whole.
     A merge the main checkout's own uncommitted files refuse is the user's to resolve: ask. Never push unless asked.
-- **Commits landed together** (those of one cause, or of a lane) build once, not once per commit: commit each with
-  `CAMPFIRE_DEFER_GRADLE=1 git commit -m "…"` (the hook's fast checks still run), then land them, with nothing uncommitted.
-  A failure is fixed in a commit of its own on top.
+- **A commit about to land, and commits landed together** (those of one cause, or of a lane), build once, not once per
+  commit: commit each with `CAMPFIRE_DEFER_GRADLE=1 git commit -m "…"` (the hook's fast checks still run), then land as
+  above, with nothing uncommitted. A failure is fixed in a commit of its own on top.
 - **A subagent in a harness-isolated worktree cannot reach the main checkout** (its sandbox refuses `git -C`): it commits,
   rebases on `main`, and reports its branch; the parent lands it and removes the worktree and branch.
 - **Never touch another session's locks**: a `.git/index.lock` or a slot in `.git/gradle-slots` belongs to a running
