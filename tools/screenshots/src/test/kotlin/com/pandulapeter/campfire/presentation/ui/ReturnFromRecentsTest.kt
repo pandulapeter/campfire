@@ -87,11 +87,19 @@ internal class ReturnFromRecentsTest {
     }
 
     private fun AppTestScope.assertSetlistsListKept() {
+        awaitWholeList()
         onNode(hasScrollToIndexAction()).performScrollToIndex(LIST_INDEX)
         waitForIdle()
         val left = shownSongs()
         kill(isReturnedTo = true)
+        awaitWholeList()
         assertEquals(left, shownSongs())
+    }
+
+    /** The app is shown while the library is still read, a batch of songs at a time. */
+    private fun AppTestScope.awaitWholeList() {
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { viewModel.setlistsController.setlistsWithSongs.value.isLibraryRead }
+        waitForIdle()
     }
 
     @Test
