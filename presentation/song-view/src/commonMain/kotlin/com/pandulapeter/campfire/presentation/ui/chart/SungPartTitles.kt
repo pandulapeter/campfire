@@ -65,19 +65,22 @@ fun wordlessPartTitlesOf(song: ChordProSong, blocks: List<SongBlock>, labels: De
  * The name of each grid of [song] (by environment) that writes no label of its own: the first in a song section is named as
  * the song view heads that section ([labels], numbered as [sungPartTitlesOf] numbers), an unlabelled `{start_of_grid}` inside
  * `{start_of_intro}` is "Intro" there as it is in song details. Only the first unlabelled grid of a section takes its
- * name, as only that one is found by it (`ChordProSungSections.gridNamesOf`), so one name never heads two grids. Any other
- * unlabelled grid is what song details heads one standing alone as, "Grid", numbered where there are several of them.
+ * name, as only that one is found by it (`ChordProSungSections.gridNamesOf`), so one section never names two grids. Any other
+ * unlabelled grid is what song details heads one standing alone as, "Grid", numbered where there are several of them, past
+ * every name another grid has. A section keeps its name for its grid even where another grid is labelled so.
  */
 fun gridTitlesOf(song: ChordProSong, labels: DefaultSectionLabels): Map<Int, String> {
     val titles = mutableMapOf<Int, String>()
     // A section a comment cut in two is one section: a grid in its rest is its second, not a first of its own.
     var hasNamedOne = false
     val unnamed = mutableSetOf<Int>()
+    val names = mutableSetOf<String>()
     song.blocks.withNumberedSections(labels.copy(shouldNumberSections = true)).forEach { block ->
         val section = block as? ChordProBlock.Section ?: return@forEach
         if (!section.isContinuation) hasNamedOne = false
         val name = section.header(labels).takeUnless { it == UNNAMED_SECTION_HEADER || section.type == SectionType.Paragraph }
         section.lines.forEach { line ->
+            (line as? ChordProLine.Grid)?.label?.let(names::add)
             if (line !is ChordProLine.Grid || line.label != null || line.environment in titles || line.environment in unnamed) return@forEach
             if (name == null || hasNamedOne) {
                 unnamed += line.environment
@@ -87,6 +90,12 @@ fun gridTitlesOf(song: ChordProSong, labels: DefaultSectionLabels): Map<Int, Str
             }
         }
     }
-    unnamed.forEachIndexed { index, environment -> titles[environment] = labels.grid.withNumber((index + 1).takeIf { unnamed.size > 1 }) }
+    names += titles.values
+    val free = if (unnamed.size == 1 && labels.grid !in names) {
+        sequenceOf(labels.grid)
+    } else {
+        generateSequence(1) { it + 1 }.map(labels.grid::withNumber).filter { it !in names }
+    }
+    unnamed.zip(free.take(unnamed.size).toList()).forEach { (environment, name) -> titles[environment] = name }
     return titles
 }

@@ -123,6 +123,14 @@ class SongPartTest {
     }
 
     @Test
+    fun `an unlabelled grid is numbered past the names other grids have`() {
+        fun gridOf(label: String?, chord: String) = "{start_of_grid${label?.let { ": $it" }.orEmpty()}}\n| $chord |\n{end_of_grid}\n\n"
+        val several = gridOf("${labels.grid} 1", "G") + gridOf(null, "C") + gridOf(null, "D") + gridOf("${labels.grid} 3", "E")
+        assertEquals(mapOf(1 to "${labels.grid} 2", 2 to "${labels.grid} 4"), gridTitlesOf(ChordProParser.parse(several), labels))
+        assertEquals(mapOf(1 to "${labels.grid} 1"), gridTitlesOf(ChordProParser.parse(gridOf(labels.grid, "G") + gridOf(null, "C")), labels))
+    }
+
+    @Test
     fun `a grid offered to sing over is titled as its head while its name stays the one a directive finds it by`() {
         val text = "{start_of_intro}\n{start_of_grid}\n| G | C |\n{end_of_grid}\n{end_of_intro}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}"
         val names = ChordProSungSections.gridNamesOf(text)
