@@ -65,7 +65,7 @@ internal fun SongLineWithoutChords(
                 positionOf = positionOf,
             ),
         text = rememberFormattedText(rooms.line),
-        style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { lyricsStyleWithPictures(rooms, lyricsStyle, fontSize, textMeasurements) },
+        style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { unchordedLyricsStyleOf(rooms, lyricsStyle, fontSize, textMeasurements) },
         color = lyricsColor(line),
         onTextLayout = { layout = it },
     )

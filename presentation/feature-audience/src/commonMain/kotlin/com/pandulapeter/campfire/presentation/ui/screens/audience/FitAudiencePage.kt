@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.audience
 
 import com.pandulapeter.campfire.presentation.ui.screens.audience.MeasuredPage.MeasuredLine
+import com.pandulapeter.campfire.presentation.ui.songLayout.CONTINUATION_INDENT
 import kotlin.math.max
 import kotlin.math.min
 

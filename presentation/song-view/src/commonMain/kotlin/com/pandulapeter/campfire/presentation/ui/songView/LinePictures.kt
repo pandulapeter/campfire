@@ -35,6 +35,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.InlinePicture
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.pictures.songPictureRequest
+import com.pandulapeter.campfire.presentation.ui.songLayout.CONTINUATION_INDENT
+import com.pandulapeter.campfire.presentation.ui.songLayout.ContinuationTextIndent
 import com.pandulapeter.campfire.presentation.ui.songLayout.InlinePictureBox
 import com.pandulapeter.campfire.presentation.ui.songLayout.LineWithPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
@@ -51,11 +53,13 @@ import kotlin.math.ceil
 internal val LocalLinePictureWidth = compositionLocalOf { Float.POSITIVE_INFINITY }
 
 /**
- * What [LocalLinePictureWidth] is of lines in [lyricsStyle] in a column [columnWidth] wide: the same in all that no
- * picture can fill, so that no line is laid out again as they change.
+ * What [LocalLinePictureWidth] is of lines in [lyricsStyle] in a column [columnWidth] wide, on a row the line goes on in,
+ * which is set in: the same in all that no picture can fill, so that no line is laid out again as they change.
  */
-internal fun Density.linePictureWidthOf(lyricsStyle: TextStyle, columnWidth: Dp) =
-    widestLinePicture(em = lyricsStyle.fontSize.toPx(), columnWidth = if (columnWidth.isSpecified) columnWidth.toPx() else Float.POSITIVE_INFINITY)
+internal fun Density.linePictureWidthOf(lyricsStyle: TextStyle, columnWidth: Dp): Float {
+    val em = lyricsStyle.fontSize.toPx()
+    return widestLinePicture(em = em, columnWidth = if (columnWidth.isSpecified) columnWidth.toPx() - CONTINUATION_INDENT * em else Float.POSITIVE_INFINITY)
+}
 
 /** [line], its words set [fontSize] high, with room among them for its pictures, no wider than [LocalLinePictureWidth]. */
 @Composable
@@ -91,17 +95,18 @@ private fun rememberLinePicture(picture: InlinePicture, box: InlinePictureBox, t
 }
 
 /**
- * [lyricsStyle] for the line in [rooms] with no chord row over it, set [fontSize] high: as it is, or as much taller as its
- * pictures reach over its words, which then stand at its foot.
+ * [lyricsStyle] for the line in [rooms] with no chord row over it, set [fontSize] high, the rows it goes on in set in: as
+ * tall as it is, or as much taller as its pictures reach over its words, which then stand at its foot.
  */
-internal fun lyricsStyleWithPictures(rooms: LineWithPictureRooms, lyricsStyle: TextStyle, fontSize: Float, textMeasurements: SongTextMeasurements): TextStyle {
+internal fun unchordedLyricsStyleOf(rooms: LineWithPictureRooms, lyricsStyle: TextStyle, fontSize: Float, textMeasurements: SongTextMeasurements): TextStyle {
     val extra = rooms.boxes.extraRoom(fontSize, textMeasurements.lyricsAscent)
-    if (extra == 0f) return lyricsStyle
+    if (extra == 0f) return lyricsStyle.copy(textIndent = ContinuationTextIndent)
     val leading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
     return lyricsStyle.copy(
         // A multiple of the font size, as a chorded line's is.
         lineHeight = ((extra + textMeasurements.lyricsLineHeight) / fontSize).em,
         lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment(topRatio = extra / (extra + leading)), trim = LineHeightStyle.Trim.None),
+        textIndent = ContinuationTextIndent,
     )
 }
 

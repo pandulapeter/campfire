@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.drawing.ChordNames
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
+import com.pandulapeter.campfire.presentation.ui.songLayout.ContinuationTextIndent
 import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
@@ -202,7 +203,7 @@ private fun rememberPadding(
     }
 }
 
-/** The lyrics' style on a line with chords: as tall as its chords and words and the [distance] between them, the words [lift] nearer to the chords. */
+/** The lyrics' style on a line with chords: as tall as its chords and words and the [distance] between them, the words [lift] nearer to the chords, and the rows it goes on in set in. */
 private fun chordedLyricsStyleOf(
     line: ChordProLine.Lyrics,
     lyricsStyle: TextStyle,
@@ -232,6 +233,7 @@ private fun chordedLyricsStyleOf(
             alignment = lyricsAlignment,
             trim = LineHeightStyle.Trim.None,
         ),
+        textIndent = ContinuationTextIndent,
     )
 }
 

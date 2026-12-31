@@ -101,7 +101,8 @@ internal class SongDrawingsTest {
                 assertTrue(sign.isNotEmpty(), "The picture is off the page $place.")
                 val width = sign.maxOf { it.x } - sign.minOf { it.x }
                 val height = sign.maxOf { it.y } - sign.minOf { it.y }
-                assertEquals(3 * 40f / 31f, width / height, 0.1f, "The picture is cut to $width by $height $place")
+                // Its first and last row may each be half covered, and so not counted as red.
+                assertEquals(width * 31f / (3 * 40f), height, 3f, "The picture is cut to $width by $height $place")
             }
             tap(hasText(TITLE) and hasClickAction())
             waitForIdle()

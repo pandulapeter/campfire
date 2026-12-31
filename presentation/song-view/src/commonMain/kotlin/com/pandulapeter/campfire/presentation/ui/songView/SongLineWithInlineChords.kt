@@ -63,7 +63,7 @@ internal fun SongLineWithInlineChords(
     val pictureWidth = LocalLinePictureWidth.current
     val rooms = rememberPictureRooms(line, fontSize, textMeasurements)
     val pictures = rememberLinePictures(rooms, textMeasurements)
-    val style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { lyricsStyleWithPictures(rooms, lyricsStyle, fontSize, textMeasurements) }
+    val style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { unchordedLyricsStyleOf(rooms, lyricsStyle, fontSize, textMeasurements) }
     val drawnOf = remember(background, chordPaint, isRightToLeft, fontSize, pictureWidth, textMeasurements) {
         { written: ChordProLine.Lyrics ->
             written.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth).line.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)

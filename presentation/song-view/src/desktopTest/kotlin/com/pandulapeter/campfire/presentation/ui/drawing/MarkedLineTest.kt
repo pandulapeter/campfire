@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
+import com.pandulapeter.campfire.presentation.ui.songLayout.ContinuationTextIndent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -39,8 +40,12 @@ internal class MarkedLineTest {
     private val density = Density(1f)
     private val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), density, LayoutDirection.Ltr)
 
+    /** As a line of lyrics is drawn, the rows it goes on in set in. */
+    private fun styleOf(isRightToLeft: Boolean, size: Int = 20) =
+        TextStyle(fontSize = size.sp, textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr, textIndent = ContinuationTextIndent)
+
     private fun lineOf(text: String, width: Int = 2_000, isRightToLeft: Boolean = false, size: Int = 20): MarkedLine {
-        val style = TextStyle(fontSize = size.sp, textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr)
+        val style = styleOf(isRightToLeft, size)
         val layout = measurer.measure(text, style, constraints = Constraints(minWidth = width, maxWidth = width), density = density)
         return MarkedLine(density = density, places = WordPlaces(), layout = { layout })
     }
@@ -167,7 +172,7 @@ internal class MarkedLineTest {
     @Test
     fun `a circle around several words read from the right stays around them to the end of the last`() {
         fun around(text: String, words: String): List<Offset> {
-            val style = TextStyle(fontSize = 20.sp, textDirection = TextDirection.Rtl)
+            val style = styleOf(isRightToLeft = true)
             val layout = measurer.measure(text, style, constraints = Constraints(minWidth = 2_000, maxWidth = 2_000), density = density)
             val right = layout.getBoundingBox(text.indexOf(words)).right + 4f
             val left = layout.getBoundingBox(text.indexOf(words) + words.lastIndex).left - 4f
@@ -181,7 +186,7 @@ internal class MarkedLineTest {
             assertTrue(assertNotNull(mark.reach).distance < 0)
             assertNear(around(text, words), line.piecesOf(mark).single().points)
             listOf(200, 120, 60).forEach { width ->
-                val style = TextStyle(fontSize = 20.sp, textDirection = TextDirection.Rtl)
+                val style = styleOf(isRightToLeft = true)
                 val layout = measurer.measure(text, style, constraints = Constraints(minWidth = width, maxWidth = width), density = density)
                 val rows = layout.getLineForOffset(text.indexOf(words))..layout.getLineForOffset(text.indexOf(words) + words.lastIndex)
                 assertEquals(rows.toList(), lineOf(text, width, isRightToLeft = true).piecesOf(mark).map { it.row }, "$words in $width")
@@ -198,7 +203,7 @@ internal class MarkedLineTest {
 
     /** The words of [text] drawn [width] wide that the highlighter of [mark] is not over, each a quarter of a letter in from its edges. */
     private fun bareWordsOf(text: String, mark: LyricMark, width: Int, isRightToLeft: Boolean): List<String> {
-        val style = TextStyle(fontSize = 20.sp, textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr)
+        val style = styleOf(isRightToLeft)
         val layout = measurer.measure(text, style, constraints = Constraints(minWidth = width, maxWidth = width), density = density)
         val pieces = lineOf(text, width, isRightToLeft).piecesOf(mark)
         return Regex("\\S+").findAll(text).filterNot { word ->
@@ -233,7 +238,7 @@ internal class MarkedLineTest {
     @Test
     fun `a phrase in the other direction highlighted alone is what is highlighted where it is wrapped`() {
         val text = "יש בית Rising Sun of Orleans בניו אורלינס"
-        val style = TextStyle(fontSize = 20.sp, textDirection = TextDirection.Rtl)
+        val style = styleOf(isRightToLeft = true)
         val layout = measurer.measure(text, style, constraints = Constraints(minWidth = 700, maxWidth = 700), density = density)
         val left = layout.getBoundingBox(text.indexOf('R')).left
         val right = layout.getBoundingBox(text.lastIndexOf("s ")).right
@@ -245,7 +250,7 @@ internal class MarkedLineTest {
     }
 
     private fun lineBoundsOf(text: String, isRightToLeft: Boolean): Pair<Float, Float> {
-        val style = TextStyle(fontSize = 20.sp, textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr)
+        val style = styleOf(isRightToLeft)
         val layout = measurer.measure(text, style, constraints = Constraints(minWidth = 700, maxWidth = 700), density = density)
         return layout.getLineLeft(0) to layout.getLineRight(0)
     }

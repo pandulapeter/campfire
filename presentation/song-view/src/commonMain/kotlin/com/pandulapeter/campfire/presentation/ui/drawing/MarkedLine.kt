@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.songLayout.BREAK_OPPORTUNITY
+import com.pandulapeter.campfire.presentation.ui.songLayout.CONTINUATION_INDENT
+import com.pandulapeter.campfire.presentation.ui.songLayout.ContinuationTextIndent
 import com.pandulapeter.campfire.presentation.ui.songView.chordAnchorOf
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -96,7 +98,7 @@ internal class MarkedLine(
                 ?: return listOf(StrokePiece(0, mark.pointsFrom(Offset(layout.startOf(mark.position).x, firstBaselineOf(mark) ?: return emptyList()), fontSize)))
             return listOfNotNull(place.strokes.pieceOf(stroke, place.item))
         }
-        val rows = (0 until layout.lineCount).map { WordRow(left = layout.getLineLeft(it), right = layout.getLineRight(it), baseline = layout.getLineBaseline(it)) }
+        val rows = (0 until layout.lineCount).map { layout.wordRowOf(it) }
         mark.reach?.let { reach -> layout.mixedSpansOf(minOf(mark.position, reach.position), maxOf(mark.position, reach.position)) }?.let { spans ->
             return mark.piecesOver(spans = spans, start = layout.startOf(mark.position), rows = rows, fontSize = fontSize, isRightToLeft = layout.isRightToLeft)
         }
@@ -271,6 +273,19 @@ internal class MarkedLine(
         val offset = getOffsetForPosition(Offset(x, (getLineTop(row) + getLineBottom(row)) / 2))
         val position = places.writtenOf(offset)
         return if (position > 0 && startOf(position).row > row) position - 1 else position
+    }
+
+    /**
+     * The row [row] of the words. Android's text engine leaves how far a row is set in out of the edges it gives it, so the
+     * one it is read from is taken no nearer to the line's than that.
+     */
+    private fun TextLayoutResult.wordRowOf(row: Int): WordRow {
+        val indent = if (row > 0 && layoutInput.style.textIndent == ContinuationTextIndent) fontSize * CONTINUATION_INDENT else 0f
+        return WordRow(
+            left = if (isRightToLeft) getLineLeft(row) else getLineLeft(row).coerceAtLeast(indent),
+            right = if (isRightToLeft) getLineRight(row).coerceAtMost(size.width - indent) else getLineRight(row),
+            baseline = getLineBaseline(row),
+        )
     }
 
     private companion object {

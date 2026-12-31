@@ -38,6 +38,8 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 - A row with markup prints as one text with spans, laid out once so right-to-left lines keep their order. A line with
   any bold wraps measured in bold, so no bold word passes the column. **Bold is written into the text layer regular**:
   read back, a bold chord-name word would become a chord. Likewise a tab run's bold chord line.
+- **A lyric's wrapped rows start at the column's edge**, not set in as on screen: the import tells columns, sections, and
+  wrapped lines apart by the edge rows share, and read set-in ones back scrambled.
 - **Line spacing** (`PrintSettings.lineSpacing`, the export screen's own, never the reader's) scales a lyric row's chord
   and lyric lines alike, never the gaps between sections; the import reads its tightest and widest back
   (`PdfRoundTripTest`).

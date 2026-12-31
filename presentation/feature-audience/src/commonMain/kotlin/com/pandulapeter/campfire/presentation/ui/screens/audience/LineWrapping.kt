@@ -10,10 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.audience
 
 import com.pandulapeter.campfire.presentation.ui.screens.audience.MeasuredPage.MeasuredWord
+import com.pandulapeter.campfire.presentation.ui.songLayout.CONTINUATION_INDENT
 import kotlin.math.max
-
-/** How far the rows a line goes on in are set in, so that a line broken by the screen is not taken for two of the song's. */
-internal const val CONTINUATION_INDENT = 0.9f
 
 /** What the words of [range] take on one row, a chord that reaches past the words after its own included. */
 internal fun List<MeasuredWord>.rowWidth(range: IntRange): Float {
