@@ -538,7 +538,9 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     private fun pickKey(pick: Int, name: String, setlist: String?, song: HeldSong, plays: Plays): Int? {
         if (song.text.version == null) return null
         // The keys are offered once the song's own is known, by its chords.
-        awaitDrawn("the song is shown in the key of its file") { viewModel.songTextStore.songTexts.value[name]?.let(SongText::of)?.key == song.text.key }
+        awaitDrawn("the song is shown in the key of its file") {
+            viewModel.songTextStore.songTexts.value[name]?.let(SongText::of)?.key == song.text.key && name in viewModel.songTextStore.inferredKeys.keys.value
+        }
         val key = pick.mod(SEMITONES_PER_OCTAVE)
         viewModel.overrides.pickKeyChoice(
             songRenderer = viewModel.songRenderer,

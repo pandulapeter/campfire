@@ -35,4 +35,15 @@ class InferredSongKeysTest {
         assertEquals(1, walks)
         assertEquals(mapOf("preview" to "G", "a.cho" to "D"), keys.keys.value)
     }
+
+    @Test
+    fun `a renamed song keeps its key without being walked again and another song given its old name has none of it`() = runTest {
+        keys.inferFor(listOf("a.cho" to "[G]Hello"))
+        keys.followFileName(from = "a.cho", to = "b.cho")
+        assertEquals(mapOf("b.cho" to "G"), keys.keys.value)
+        keys.inferFor(listOf("b.cho" to "[G]Hello"))
+        assertEquals(1, walks)
+        keys.followFileName(from = "b.cho", to = null)
+        assertEquals(emptyMap(), keys.keys.value)
+    }
 }

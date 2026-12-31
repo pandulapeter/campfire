@@ -48,6 +48,19 @@ class InferredSongKeys(
     }
 
     /**
+     * Has the key of the song file [from] go on under its new name [to], since its text is held there without being read again, or
+     * forgets it where the file is deleted, [to] being null.
+     */
+    fun followFileName(from: String, to: String?) {
+        val text = inferredTexts[from]
+        val key = keys.value[from]
+        forget { it == from }
+        if (to == null || text == null) return
+        inferredTexts[to] = text
+        _keys.update { keys -> if (key == null) keys - to else keys + (to to key) }
+    }
+
+    /**
      * Forgets the key and the text of every name [isForgotten] matches, for names that stop meaning anything, as an
      * import preview's pages do once their review is over; one of them worked out again is walked again.
      */

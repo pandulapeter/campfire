@@ -176,12 +176,13 @@ class SongTextStore(
     }
 
     /**
-     * Has the text held and every write still waiting ([following]) go on under the name [to] of the song file [from], or go
-     * with it where it is deleted, [to] being null. The caller holds [songWriteMutex] from before the file goes until
-     * everything that names it in memory has followed.
+     * Has the text held, the key told from it, and every write still waiting ([following]) go on under the name [to] of the
+     * song file [from], or go with it where it is deleted, [to] being null. The caller holds [songWriteMutex] from before
+     * the file goes until everything that names it in memory has followed.
      */
     fun followFileName(from: String, to: String?) {
         nameChanges.update { it + (from to to) }
+        inferredKeys.followFileName(from = from, to = to)
         _songTexts.update { texts -> texts[from]?.let { text -> if (to == null) texts - from else texts - from + (to to text) } ?: texts }
     }
 
