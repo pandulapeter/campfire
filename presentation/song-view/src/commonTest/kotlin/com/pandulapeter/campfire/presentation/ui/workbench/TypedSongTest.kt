@@ -280,6 +280,27 @@ class TypedSongTest {
         assertTrue(changes > SONGS * CHANGES / 2, "Only $changes changes are typed before the field is gone")
     }
 
+    @Test
+    fun `the caret goes back where a change was made as it is undone and after it as it is done again`() = repeat(SONGS) { seed ->
+        val random = Random(seed)
+        // Few letters, so that most of what is typed doubles its neighbour.
+        val line = listOf("aab", "[G]ab[C]ba", "a[C][G]ba a", "[Am]abba").random(random)
+        val song = TypedSong("$line\n", line = 0, caret = 0, areChordsInline = random.nextBoolean())
+        song.select(random.nextInt(song.words.length + 1))
+        val before = song.heldCaret
+        val isTaking = song.caret > 0 && random.nextBoolean()
+        if (isTaking) song.backspace() else song.type(listOf("a", "b", "ab", "aa", "ba").random(random))
+        song.draw()
+        if (song.text == "$line\n") return@repeat
+        val after = song.heldCaret
+        val about = "seed $seed: $line at $before, then ${song.text}"
+        song.undo()
+        assertEquals("$line\n", song.text, about)
+        assertEquals(before, song.heldCaret, about)
+        song.redo()
+        assertEquals(after, song.heldCaret, about)
+    }
+
     /** Asserts that the field holds the words and chords of its line as the text writes it. */
     private fun assertMatches(song: TypedSong, about: String = "") {
         if (!song.isTyping) return

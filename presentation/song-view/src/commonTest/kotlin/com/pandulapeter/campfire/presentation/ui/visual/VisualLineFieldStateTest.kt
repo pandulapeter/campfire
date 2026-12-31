@@ -50,7 +50,27 @@ class VisualLineFieldStateTest {
         field.state.follow(lyricsOf("Boat"))
         assertEquals("Boat", field.state.lyrics.text)
         assertEquals(WORDS_START + "Boat", field.state.text.text.toString())
-        assertEquals(TextRange(WORDS_START.length + 4), field.state.text.selection)
+        assertEquals(TextRange(WORDS_START.length + 1), field.state.text.selection)
+    }
+
+    @Test
+    fun `the caret and the selection stay by their letters as the line changes elsewhere`() {
+        fun selectionAfter(old: String, start: Int, end: Int, new: String): TextRange {
+            val field = fieldOf(old, caret = 0)
+            field.state.text.edit { selection = TextRange(WORDS_START.length + start, WORDS_START.length + end) }
+            field.state.follow(lyricsOf(new))
+            return field.state.selection
+        }
+        // Typing undone and done again, letters doubling their neighbour too.
+        assertEquals(TextRange(3), selectionAfter("abcXYZdef", 6, 6, "abcdef"))
+        assertEquals(TextRange(6), selectionAfter("abcdef", 3, 3, "abcXYZdef"))
+        assertEquals(TextRange(2), selectionAfter("hello", 3, 3, "helo"))
+        assertEquals(TextRange(3), selectionAfter("helo", 2, 2, "hello"))
+        // Letters replaced around the caret, and letters changed before it, after it, and before a selection.
+        assertEquals(TextRange(10), selectionAfter("Paper boat here", 8, 8, "Paper ship here"))
+        assertEquals(TextRange(4), selectionAfter("Paper boat", 6, 6, "Big boat"))
+        assertEquals(TextRange(2), selectionAfter("Paper boat", 2, 2, "Paper ship"))
+        assertEquals(TextRange(4, 8), selectionAfter("Paper boat", 6, 10, "Big boat"))
     }
 
     @Test

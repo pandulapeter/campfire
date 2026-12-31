@@ -40,6 +40,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         private set
 
     private val steps = mutableListOf<String>()
+    private val undone = mutableListOf<String>()
     private var lastMerge: Any? = null
 
     private val edits = LaneEdits(
@@ -48,6 +49,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
             val changed = change(this.text)
             if (changed != this.text) {
                 if (merge == null || merge !== lastMerge) steps += this.text
+                undone.clear()
                 lastMerge = merge
                 this.text = changed
             }
@@ -101,6 +103,9 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
     val words get() = field.text.text.toString().removePrefix(VisualLineFieldState.WORDS_START)
     val caret get() = field.caret
 
+    /** Where the caret stands in what the field holds, the chords' stand-ins counted. */
+    val heldCaret get() = field.text.selection.start - VisualLineFieldState.WORDS_START.length
+
     /** The line typed into as the text writes it, a chord row's marks among its words, null while it is pending. */
     val written: ChordProLine.Lyrics? get() = editing.line?.let { line -> lines.first { it.line == line }.lyrics?.let(::withMarksAsWords) }
 
@@ -147,8 +152,13 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
 
     fun select(start: Int, end: Int = start) = field.text.edit { selection = TextRange(start + 1, end + 1) }
 
-    fun undo() {
-        text = steps.removeAt(steps.lastIndex)
+    fun undo() = step(from = steps, to = undone)
+
+    fun redo() = step(from = undone, to = steps)
+
+    private fun step(from: MutableList<String>, to: MutableList<String>) {
+        to += text
+        text = from.removeAt(from.lastIndex)
         lastMerge = null
         draw()
     }

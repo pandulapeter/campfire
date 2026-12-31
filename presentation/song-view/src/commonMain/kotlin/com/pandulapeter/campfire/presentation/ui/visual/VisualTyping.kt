@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.ui.text.TextRange
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -30,9 +31,26 @@ internal fun typedEditOf(old: String, new: String, caret: Int): TypedEdit {
         return TypedEdit(caret, caret - delta, "")
     }
     val prefix = old.commonPrefixWith(new).length
-    var suffix = 0
-    while (suffix < old.length - prefix && suffix < new.length - prefix && old[old.length - 1 - suffix] == new[new.length - 1 - suffix]) suffix++
+    // Neither end parts a surrogate pair, where a caret following the change would land.
+    val suffix = old.drop(prefix).commonSuffixWith(new.drop(prefix)).length
     return TypedEdit(prefix, old.length - suffix, new.substring(prefix, new.length - suffix))
+}
+
+/**
+ * Where a [selection] in [old] stands once another edit made [old] into [new] (an undo, or a redo): each end before the
+ * stretch that changed stays, one at its end or after it moves with the letters behind it, and one inside it goes to the
+ * end of what replaced it. The stretch is the one typing would have changed to make [new] into [old] with its caret at the
+ * selection ([typedEditOf]), so that an undo leads back to where the letters were typed, among letters like them too.
+ */
+internal fun followedSelection(old: String, new: String, selection: TextRange): TextRange {
+    val undone = typedEditOf(new, old, caret = selection.max)
+    val end = undone.start + undone.words.length
+    fun followed(offset: Int) = when {
+        offset >= end -> offset + new.length - old.length
+        offset <= undone.start -> offset
+        else -> undone.end
+    }
+    return TextRange(followed(selection.start), followed(selection.end))
 }
 
 /**

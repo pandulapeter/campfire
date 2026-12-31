@@ -107,11 +107,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             written.text in unread -> Unit
             else -> {
                 // Another edit (an undo, a chord moved) wrote the line; the next letter typed starts a step of its own.
+                val old = held
                 val selection = selectionInWords()
                 lyrics = written
                 text.edit {
                     replace(0, length, WORDS_START + held)
-                    this.selection = fieldSelectionOf(selection, held.length)
+                    this.selection = fieldSelectionOf(followedSelection(old, held, selection), held.length)
                 }
                 unread.clear()
                 run = null

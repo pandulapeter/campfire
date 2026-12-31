@@ -47,9 +47,10 @@ internal class VisualSourceFieldState(written: String, caret: Int) {
                 last = written
                 typed.value = written
                 text.edit {
-                    val kept = TextRange(selection.start.coerceAtMost(written.length), selection.end.coerceAtMost(written.length))
+                    // Of the field's own letters, the last typed of which may not have been handed on yet ([typedNow]).
+                    val followed = followedSelection(asCharSequence().toString(), written, selection)
                     replace(0, length, written)
-                    selection = kept
+                    selection = followed
                 }
                 unread.clear()
                 run = null

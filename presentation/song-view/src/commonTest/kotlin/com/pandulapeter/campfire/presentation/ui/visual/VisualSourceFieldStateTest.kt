@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -72,6 +73,22 @@ class VisualSourceFieldStateTest {
         state.follow("ab")
         assertEquals("ab", state.text.text.toString())
         assertEquals("ab", state.typed.value)
+    }
+
+    @Test
+    fun `the caret stays by its letters as an undo changes the lines before it`() {
+        val state = VisualSourceFieldState("A\nXYZBC", caret = 5)
+        state.follow("A\nBC")
+        assertEquals(TextRange(2), state.text.selection)
+        state.follow("A\nXYZBC")
+        assertEquals(TextRange(5), state.text.selection)
+        state.follow("New\nA\nXYZBC")
+        assertEquals(TextRange(9), state.text.selection)
+        // Letters typed that were not handed on yet.
+        state.text.edit { append("DEF") }
+        state.text.edit { selection = TextRange(length) }
+        state.follow("A")
+        assertEquals(TextRange(1), state.text.selection)
     }
 
     @Test
