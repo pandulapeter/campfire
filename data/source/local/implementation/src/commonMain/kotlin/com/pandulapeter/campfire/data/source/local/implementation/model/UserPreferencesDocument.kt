@@ -69,7 +69,6 @@ internal data class UserPreferencesDocument(
     val isAudiencePlayedSectionHighlighted: Boolean = true,
     val shouldNumberSections: Boolean = true,
     val areFoldButtonsShown: Boolean = true,
-    val areTitleLinksShown: Boolean = true,
     val areChordChangeLinesShown: Boolean = false,
     val areChordBackgroundsShown: Boolean = false,
     val areLyricsBold: Boolean = false,

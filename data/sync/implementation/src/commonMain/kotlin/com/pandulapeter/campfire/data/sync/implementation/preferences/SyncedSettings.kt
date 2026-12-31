@@ -103,7 +103,6 @@ internal object SyncedSettings {
         flag(SONG_CONTENTS, "chordBackgrounds", { it.areChordBackgroundsShown }) { copy(areChordBackgroundsShown = it) },
         flag(SONG_CONTENTS, "numberedSections", { it.shouldNumberSections }) { copy(shouldNumberSections = it) },
         flag(SONG_CONTENTS, "collapsibleSections", { it.areFoldButtonsShown }) { copy(areFoldButtonsShown = it) },
-        flag(SONG_CONTENTS, "titleLinks", { it.areTitleLinksShown }) { copy(areTitleLinksShown = it) },
         flag(SONG_CONTENTS, "audienceChords", { it.audienceSettings.areChordsShown }) {
             copy(audienceSettings = audienceSettings.copy(areChordsShown = it))
         },

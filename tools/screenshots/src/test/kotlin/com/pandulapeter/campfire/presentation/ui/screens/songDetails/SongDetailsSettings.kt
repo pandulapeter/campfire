@@ -169,6 +169,5 @@ private val songPreferences: List<Setting<UserPreferences>> = listOf(
     switch(UserPreferences::shouldConfirmNextSong) { copy(shouldConfirmNextSong = it) },
     switch(UserPreferences::shouldNumberSections) { copy(shouldNumberSections = it) },
     switch(UserPreferences::areFoldButtonsShown) { copy(areFoldButtonsShown = it) },
-    switch(UserPreferences::areTitleLinksShown) { copy(areTitleLinksShown = it) },
     switch(UserPreferences::areLyricsBold) { copy(areLyricsBold = it) },
 )

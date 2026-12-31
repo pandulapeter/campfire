@@ -689,8 +689,6 @@
     <string name="settings_number_sections_description">A saját név nélküli, ismétlődő részek sorszámot kapnak, például Versszak 1 és Versszak 2</string>
     <string name="settings_collapsible_sections">Összecsukható részek</string>
     <string name="settings_collapsible_sections_description">Azok a részek, amelyeket nem kell látnod, összecsukhatók, így csak a nevük marad látható. Kikapcsolva minden rész teljes egészében látszik, de az alkalmazás megjegyzi, melyikeket csuktad össze.</string>
-    <string name="settings_title_links">Hivatkozások a cím mellett</string>
-    <string name="settings_title_links_description">A dal hivatkozásai és csatolmányai a címe mellett is megjelennek, ha van hely. Az „A dalról” lapon mindig megtalálod őket.</string>
     <string name="settings_song_layout">Elrendezés</string>
     <string name="settings_song_layout_description">Az oldalak annyit mutatnak a dalból, amennyi a képernyőre kifér. A folyamatos nézet egy hasáb, amely magától is tud gördülni a dal tempójában. Az automatikus széles ablakban oldalakat, keskenyben egy hasábot használ.</string>
     <string name="settings_line_spacing">Sorköz</string>

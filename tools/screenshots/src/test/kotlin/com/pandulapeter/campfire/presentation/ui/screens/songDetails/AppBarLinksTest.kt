@@ -63,13 +63,6 @@ internal class AppBarLinksTest {
     }
 
     @Test
-    fun `the links leave the bar with their switch`() = runAppTest(window = WIDE, libraryFiles = LIBRARY) {
-        openLinkedSong()
-        runOnIdle { viewModel.preferencesController.setTitleLinksShown(false) }
-        waitUntil { onAllNodes(hasText("Video lesson")).fetchSemanticsNodes().isEmpty() }
-    }
-
-    @Test
     fun `an upright phone keeps the links out of its bar`() = runAppTest(libraryFiles = LIBRARY) {
         openLinkedSong()
         onNode(hasText("Video lesson")).assertDoesNotExist()

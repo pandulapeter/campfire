@@ -164,11 +164,6 @@ data class UserPreferences(
      * one is shown whole and offers no fold, the folds saved per song kept for when it is back on.
      */
     val areFoldButtonsShown: Boolean = true,
-    /**
-     * Whether song details' app bar holds the song's links and attachments beside its title, where it has the room. The
-     * About the song sheet lists them whatever this says.
-     */
-    val areTitleLinksShown: Boolean = true,
     /** Whether song details marks each chord's change with a line through its words. Only while the chords are over them. */
     val areChordChangeLinesShown: Boolean = false,
     /** Whether a song's chords are drawn on a rounded background in their colour, over the lyrics and among them alike. */

@@ -39,8 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.rememberSongInfoAttach
 /**
  * The links and the attachments of [song], read from its [songText], beside the app bar's title: a shortcut to what the
  * About the song sheet lists, scrolling sideways and fading out at both ends where there are more than fit. Crossfades
- * with the title as another song arrives, and is nothing at all for a song without any. A
- * window resized across the room they need, or their switch in the Preferences flipped, fades and folds them.
+ * with the title as another song arrives, and is nothing at all for a song without any. A window resized across the room
+ * they need fades and folds them.
  *
  * @param isOffered Whether the bar has the room for them and [song] is the library's: an import preview's is not yet, and
  *   its title opens no sheet either.
@@ -54,7 +54,7 @@ internal fun AppBarLinks(
     isReadOnly: Boolean,
     userPreferences: UserPreferences?,
 ) = AnimatedVisibility(
-    visible = isOffered && userPreferences?.areTitleLinksShown != false,
+    visible = isOffered,
     enter = fadeIn() + expandHorizontally(),
     exit = fadeOut() + shrinkHorizontally(),
 ) {
