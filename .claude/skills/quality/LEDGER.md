@@ -27,3 +27,14 @@ serious ones; how each was fixed is in git.
 | Storage and sync | one name in many hands | 2026-12-29, `6574db3842` | a text changed back during a sync was lost; a deletion was cut in two by the app closing |
 | Domain and import | scripts | 2026-12-29, `6574db3842` | the app's own exports refused; names over 255 bytes; chords misplaced behind Hindi |
 | Song page, lists, and settings | space | 2026-12-29, `6574db3842` | lists that resize their cards for ever |
+| Android | interruption | 2026-12-30, `cb5fd63ff0` | the app closed itself at every start on a full disk |
+| Android | broken input | 2026-12-30, `cb5fd63ff0` | a line of many chords closed the editor with a screen reader on |
+| Desktop | typing | 2026-12-30, `cb5fd63ff0` | none (a crash is Compose's) |
+| iOS | size | 2026-12-30, `cb5fd63ff0` | dozens of large pictures in a song took gigabytes |
+| Web | space | 2026-12-30, `cb5fd63ff0` | the tuner's reading and the editor's text out of sight on a phone on its side |
+| Playing and audio | presses | 2026-12-30, `cb5fd63ff0` | none |
+| Storage and sync | scripts | 2026-12-30, `cb5fd63ff0` | none |
+| Domain and import | slowness | 2026-12-30, `cb5fd63ff0` | an OnSong import stopped the web page |
+| Editor | update | 2026-12-30, `cb5fd63ff0` | none |
+| Platform shells | screen readers | 2026-12-30, `cb5fd63ff0` | none (one is Compose's) |
+| Song page, lists, and settings | one name in many hands | 2026-12-31, `35eebb2ee2` | typed text lost or written over another song in a rename, an import, or a second editor; a synced song lost under an untouched editor; the wrong key after a synced setlist rename, and in a setlist restored after Move to song file |

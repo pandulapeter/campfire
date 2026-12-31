@@ -19,7 +19,7 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
   that needs longer takes longer, or is reported as not done. The bar is that a review with fresh eyes finds nothing
   serious in what landed, so a next feature waits until the last one has been read, mended, and landed. Last measured
-  (`quality`, Finish): not yet since the landings are read, from 2026-12-29 on.
+  (`quality`, Finish) on 2026-12-31: none known in 77 landings from 2026-12-29 on; every serious find was in older code.
 - **A crash weighs as much as lost work**, and ways to cause one are hunted, never waited for: the privacy policy rules
   out crash reporting, so what no test or run of ours meets is known only from the few users who write.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
