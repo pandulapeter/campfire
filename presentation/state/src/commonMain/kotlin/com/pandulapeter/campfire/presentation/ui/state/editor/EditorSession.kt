@@ -325,13 +325,14 @@ class EditorSession(
      */
     fun saveEditorChangesAndLeave() {
         if (editorLeaveJob?.isActive == true) return
-        if (_editorDraft.value == null) return leaveEditorWithoutSaving()
+        val fileName = (_editorDraft.value ?: return leaveEditorWithoutSaving()).fileName
         val runningSave = currentSaveJob
         editorLeaveJob = scope.launch {
             val isSaved = writeUnsavedAfter(runningSave)
             when {
                 !isSaved -> dialogHost.dismissSheet(DialogType.UnsavedChanges)
                 dialogHost.visibleDialog.value == DialogType.UnsavedChanges -> leaveEditor()
+                fileName == NEW_SONG_FILE_NAME -> wholePage.messageAtSave()?.let { listOf(Message.SongSaved, it).forEach(messageSink::sendMessageOnce) }
             }
         }.also { currentSaveJob = it }
     }

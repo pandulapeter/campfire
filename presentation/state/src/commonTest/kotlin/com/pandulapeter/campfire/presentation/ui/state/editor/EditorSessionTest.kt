@@ -669,6 +669,19 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a page saved from the unsaved changes question that is dismissed meanwhile says that it was cropped`() = runTest {
+        val fixture = fixture()
+        fixture.session.openNewSongEditor(croppedPage(), null)
+        runCurrent()
+        fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
+        fixture.session.saveEditorChangesAndLeave()
+        fixture.dialogHost.dismissDialog()
+        runCurrent()
+        assertEquals(1, files.size)
+        assertEquals(listOf(Message.SongSaved, Message.PageCropped(cutAfterLines = null)), fixture.messages)
+    }
+
+    @Test
     fun `a cropped page that saving alone respelled is still as it was read`() = runTest {
         val fixture = fixture()
         respelledBySave = { it.replace("[G]", "[A]") }
