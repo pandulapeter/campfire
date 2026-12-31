@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.data.source.local.api.ImportStagingLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
+import com.pandulapeter.campfire.presentation.resources.error_operation_failed
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes
@@ -97,7 +98,7 @@ internal class AppExitTest {
     }
 
     @Test
-    fun `a preference the storage refused is written as the app leaves the front, and as it comes back`() = runAppTest {
+    fun `a preference the storage refused is said and written as the app leaves the front, and as it comes back`() = runAppTest {
         listOf<Pair<Boolean, () -> Unit>>(
             true to { viewModel.appExitController.onAppPaused() },
             false to { viewModel.pendingWrites.onAppStarted() },
@@ -108,6 +109,7 @@ internal class AppExitTest {
             File(document, "in the way").mkdirs()
             runOnIdle { viewModel.preferencesController.setPerformanceModeEnabled(value) }
             waitForLibrary { viewModel.preferencesController.userPreferencesState.value.let { it is DataState.Failure && it.data?.isPerformanceModeEnabled == value } }
+            waitForLibrary { onAllNodesWithText(string(Res.string.error_operation_failed)).fetchSemanticsNodes().isNotEmpty() }
             document.deleteRecursively()
             runOnIdle { tryAgain() }
             waitForLibrary { document.isFile }

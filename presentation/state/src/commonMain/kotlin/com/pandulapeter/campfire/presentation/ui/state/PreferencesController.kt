@@ -33,6 +33,8 @@ import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUse
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.withInstrument
 import com.pandulapeter.campfire.presentation.ui.instrument.model.withTuning
+import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.LibraryPersistence
@@ -61,6 +63,7 @@ class PreferencesController(
     getUserPreferences: GetUserPreferencesUseCase,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val requestPersistence: suspend () -> LibraryPersistence,
+    messageSink: MessageSink,
 ) {
 
     /**
@@ -117,6 +120,11 @@ class PreferencesController(
     val libraryPersistence = flow<LibraryPersistence?> { emit(requestPersistence()) }.asState(scope, null)
 
     init {
+        // A change the storage refused stays in effect, and is gone with the process unless a later write takes it along,
+        // so it is said. A failure with no preferences is the first read's.
+        scope.launch {
+            userPreferencesState.collect { if (it is DataState.Failure && it.data != null) messageSink.sendMessageOnce(Message.OperationFailed) }
+        }
         // The chord table of the player's tuning is read off the main thread as soon as the preferences name it, and
         // again for each tuning picked later. The first song opened builds its first page during composition, on the
         // main thread, and would otherwise read the table there: thousands of shapes, frames dropped in its opening

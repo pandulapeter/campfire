@@ -271,12 +271,8 @@ class CampfireViewModel(
     /** See [FontScaleController.magnifyByTouchpad]. */
     fun magnifyByTouchpad(factor: Float) = fontScaleController.magnifyByTouchpad(factor)
 
-    internal val preferencesController: PreferencesController = PreferencesController(
-        scope = viewModelScope,
-        getUserPreferences = libraryUseCases.getUserPreferences,
-        updateUserPreferences = updateUserPreferences,
-        requestPersistence = ::requestLibraryPersistence,
-    )
+    internal val preferencesController: PreferencesController =
+        PreferencesController(viewModelScope, libraryUseCases.getUserPreferences, updateUserPreferences, ::requestLibraryPersistence, messageSink)
 
     /** See [PreferencesController.userPreferences]. */
     val userPreferences: StateFlow<UserPreferences?> get() = preferencesController.userPreferences
