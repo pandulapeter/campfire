@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
@@ -21,12 +22,15 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
@@ -48,12 +52,14 @@ import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.suggestedChord
 import com.pandulapeter.campfire.screenshots.tap
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -132,6 +138,73 @@ internal class EditorVisualChordPickerTest {
         val line = onNode(hasContentDescription("[G]$SECOND_VERSE_WORDS")).fetchSemanticsNode().boundsInRoot
         val offered = onNode(offer).fetchSemanticsNode().positionInRoot.y
         assertTrue(offered > line.bottom, "The offer is at $offered over the line at $line.")
+    }
+
+    @Test
+    fun `the offer of backing stands over the song it came with and at its end once its only chord was taken`() = runPickerTest(
+        song = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n[G]$SECOND_VERSE_WORDS\n{end_of_verse}\n",
+        window = TestWindow.PHONE,
+        drawn = "[G]$SECOND_VERSE_WORDS",
+    ) {
+        val offer = hasText(string(Res.string.backing_add_everywhere_suggestion))
+        val line = hasContentDescription("[G]$SECOND_VERSE_WORDS")
+        fun isOfferOver() = onNode(offer).fetchSemanticsNode().positionInRoot.y < onNode(line).fetchSemanticsNode().positionInRoot.y
+        assertDrawn(offer)
+        assertTrue(isOfferOver(), "The offer the song was opened with is not over it.")
+        onNode(line).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() && onAllNodes(offer).fetchSemanticsNodes().isEmpty() }
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        tap(pickerChord("G") and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(offer)
+        assertTrue(!isOfferOver(), "The offer came over the line the chord was added to.")
+    }
+
+    @Test
+    fun `wherever a line fits above the least of the chord sheet it shows whole and elsewhere the sheet is as tall as its content`() = listOf(1f, 1.3f).forEach { textScale ->
+        (360..640 step 10).forEach { height ->
+            runPickerTest(LONG_SONG, window = TestWindow(width = 375.dp, height = height.dp), drawn = null, textScale = textScale) {
+                val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and !inSheet
+                val line = hasContentDescription(SECOND_VERSE_WORDS) and !inSheet
+                waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+                    // A line far down a window this short is not there to be scrolled to yet.
+                    val isThere = onAllNodes(line).fetchSemanticsNodes().isNotEmpty()
+                    if (!isThere) onAllNodes(page).onFirst().performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, SCROLL_STEP) }
+                    isThere
+                }
+                openPlace(line)
+                waitForIdle()
+                val pageTop = onAllNodes(page).onFirst().fetchSemanticsNode().boundsInRoot.top
+                val place = onNode(line).fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
+                val closeTop = onNode(hasContentDescription(string(Res.string.close)) and inSheet).fetchSemanticsNode().boundsInRoot.top
+                val contentHeight = onAllNodes(hasScrollAction() and inSheet).fetchSemanticsNodes().maxOf { it.boundsInRoot.height }
+                val spare = height - LEAST_SHEET - pageTop - place.height
+                val found = "At $height and $textScale: the line at $place under $pageTop, the sheet's button at $closeTop, its content $contentHeight tall."
+                if (spare >= SPARE_ROUNDING) assertTrue(place.top >= pageTop && place.bottom <= closeTop, found)
+                if (spare < 0) assertTrue(contentHeight > WHOLE_CONTENT, found)
+            }
+        }
+    }
+
+    @Test
+    fun `a window too short for a line above the sheet leaves it all of its height until it is turned`() = runPickerTest(LONG_SONG, window = TestWindow.PHONE_ON_ITS_SIDE) {
+        // A line far down a window this short is not there to be scrolled to yet.
+        val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyDescendant(hasContentDescription(FIRST_VERSE_LINE))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(page).onFirst().performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, SCROLL_STEP) }
+            onAllNodes(hasContentDescription(SECOND_VERSE_WORDS)).fetchSemanticsNodes().isNotEmpty()
+        }
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        waitForIdle()
+        // Its height rather than its place, since the renderer keeps a dialog where the window's size before put it.
+        val contentHeight = { onAllNodes(hasScrollAction() and inSheet).fetchSemanticsNodes().maxOf { it.boundsInRoot.height } }
+        assertTrue(contentHeight() > LEAST_CONTENT, "The sheet shows ${contentHeight()} of its content.")
+        resizeWindow(TestWindow.PHONE.width, TestWindow.PHONE.height)
+        waitForIdle()
+        val lineEnd = onNode(hasContentDescription(SECOND_VERSE_WORDS) and !inSheet).fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue(contentHeight() < TestWindow.PHONE.height.value - lineEnd, "The sheet shows ${contentHeight()} of its content under a line ending at $lineEnd.")
     }
 
     @Test
@@ -333,11 +406,12 @@ internal class EditorVisualChordPickerTest {
     private fun AppTestScope.assertDrawn(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher and !inSheet).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun runPickerTest(song: String = SONG, preferences: Map<String, JsonElement> = emptyMap(), window: TestWindow = TestWindow.DESKTOP, drawn: String = FIRST_VERSE_LINE, block: AppTestScope.() -> Unit) = runAppTest(
+    private fun runPickerTest(song: String = SONG, preferences: Map<String, JsonElement> = emptyMap(), window: TestWindow = TestWindow.DESKTOP, drawn: String? = FIRST_VERSE_LINE, textScale: Float = 1f, block: AppTestScope.() -> Unit) = runAppTest(
         libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = window,
         platform = ImpersonatedPlatform.WINDOWS,
         extraPreferences = preferences,
+        appearance = TestAppearance(textScale = textScale),
     ) {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
@@ -345,7 +419,7 @@ internal class EditorVisualChordPickerTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
-        assertDrawn(hasContentDescription(drawn))
+        if (drawn != null) assertDrawn(hasContentDescription(drawn))
         block()
     }
 
@@ -371,6 +445,19 @@ internal class EditorVisualChordPickerTest {
         const val FRAMES_INTO_CLOSING = 4
         const val MARK_MOVED = 8
         val LONG_SONG by lazy { SONG + (1..40).joinToString("\n", prefix = "\n{start_of_bridge}\n", postfix = "\n{end_of_bridge}\n") { "Ember number $it" } }
+
+        const val SCROLL_STEP = 40f
+
+        /** More than a sheet squeezed for a line above it is left with at the least. */
+        const val LEAST_CONTENT = 220f
+
+        /** What the sheet takes of the window at the least it is squeezed to, and nearly all of its content at any text size. */
+        const val LEAST_SHEET = 219f
+        const val WHOLE_CONTENT = 300f
+
+        /** How much more than its height a line may need to be given its room. */
+        const val SPARE_ROUNDING = 4f
+
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

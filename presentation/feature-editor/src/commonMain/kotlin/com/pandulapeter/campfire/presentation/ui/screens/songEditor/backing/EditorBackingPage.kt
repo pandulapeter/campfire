@@ -22,8 +22,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -142,8 +144,8 @@ internal fun EditorBackingPage(
                 tempo = null,
                 contentPadding = contentPadding,
                 pageLead = { padding -> EditorSongHeading(session = session, onEdit = if (preferences.isReadOnlyInEffect) null else songSheets::openDetails, contentPadding = padding) },
-                chartLead = { if (offer?.isAtHead == true) AddBackingCard(backing = backing, offer = offer) },
-                chartTail = { if (offer?.isAtHead == false) AddBackingCard(backing = backing, offer = offer) },
+                chartLead = { offer?.let { AddBackingCard(backing = backing, offer = it, isAtHead = true) } },
+                chartTail = { offer?.let { AddBackingCard(backing = backing, offer = it, isAtHead = false) } },
                 hasBacking = hasBacking,
                 takeStartPart = backing::takeStartPart,
             )
@@ -191,30 +193,32 @@ private fun BackingHosts(
 /**
  * Add backing to every section, never done by itself: whether it is offered ([isOffered], while the song has chords and no
  * grid, [isAddBackingOfferedFor], read from the draft), what the grids it makes are named ([labels]), and where the offer
- * stands ([isAtHead]): over the chart in a song that had it as the pane opened, else at the chart's end, since one coming
- * with the first chord added would push the line it was added to away from under the player's hand.
+ * stands ([isAtHead]): over the chart in a song opened with it, until the song has no chord left, else at the chart's end,
+ * since one coming with the first chord added would push the line it was added to away from under the player's hand.
  */
 private class AddBackingOffer(val isOffered: Boolean, val labels: List<String>, val isAtHead: Boolean)
 
 /**
- * The [AddBackingOffer] of the draft of [backing]. The editor opened to add
+ * The [AddBackingOffer] of the draft of [backing], null while it is still loading. The editor opened to add
  * backing (song details' offer, the player's own request) does it once the draft has its first text, where that text
  * has a section waiting for one, a grid in the song or not (song details offers the rest of a backing too): the draft
  * is unsaved, which a message says, since the player wrote nothing yet, and Undo takes it back.
  */
 @Composable
-private fun rememberAddBackingOffer(backing: EditorBacking): AddBackingOffer {
+private fun rememberAddBackingOffer(backing: EditorBacking): AddBackingOffer? {
     val draft = backing.session.draft
     val read by draft.text.collectAsStateWithLifecycle()
     val names = rememberDefaultSectionLabels()
-    // Whether it is offered and what it labels read every section of the song, which a letter typed into a lyric line
-    // changes nothing of, so they are kept across such letters.
+    // Whether it is offered, whether the song has a grid, and what it labels read every section of the song, which a letter
+    // typed into a lyric line changes nothing of, so they are kept across such letters.
     val offers = remember(draft, names) {
-        KeptAcrossLyricEdits { text -> draft.readingOf(text).let { isAddBackingOfferedFor(it) to addedBackingPartsOf(it, names) } }
+        KeptAcrossLyricEdits { text ->
+            val reading = draft.readingOf(text)
+            Triple(isAddBackingOfferedFor(reading), reading.gridSections.isNotEmpty(), addedBackingPartsOf(reading, names))
+        }
     }
-    val offer = read?.let(offers::of)
-    val isOffered = offer?.first == true
-    val labels = addedBackingLabelsOf(offer?.second.orEmpty())
+    val (isOffered, hasGrid, parts) = read?.let(offers::of) ?: Triple(false, false, emptyList())
+    val labels = addedBackingLabelsOf(parts)
     val currentLabels by rememberUpdatedState(labels)
     LaunchedEffect(backing) {
         // Null while the draft is still loading, which says nothing yet about the song's chords.
@@ -229,18 +233,24 @@ private fun rememberAddBackingOffer(backing: EditorBacking): AddBackingOffer {
             println("Visual backing not added from song details: nothing to back")
         }
     }
-    // Null while the draft is still loading, which says nothing yet about the song's chords.
-    val isAtHead = remember(backing, read == null) { isOffered }
+    if (read == null) return null
+    var isAtHead by remember(backing) { mutableStateOf(isOffered) }
+    // With a grid it is gone because its backing was made, and an Undo brings it back where it stood.
+    if (!isOffered && !hasGrid) isAtHead = false
     return AddBackingOffer(isOffered = isOffered, labels = labels, isAtHead = isAtHead)
 }
 
-/** The card of [offer], where it stands: a line saying backing can be made of the song's chords and a button doing it, one undo step. */
+/**
+ * The card of [offer] at one of the two places it can stand ([isAtHead]), shown at the one it does: a line saying backing can
+ * be made of the song's chords and a button doing it, one undo step. Composed at both, so that it folds away where it stood.
+ */
 @Composable
 private fun AddBackingCard(
     backing: EditorBacking,
     offer: AddBackingOffer,
+    isAtHead: Boolean,
 ) = AnimatedVisibility(
-    visible = offer.isOffered,
+    visible = offer.isOffered && offer.isAtHead == isAtHead,
     enter = fadeIn() + expandVertically(),
     exit = fadeOut() + shrinkVertically(),
 ) {

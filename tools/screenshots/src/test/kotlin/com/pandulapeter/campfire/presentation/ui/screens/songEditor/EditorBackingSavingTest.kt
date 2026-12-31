@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -106,6 +107,34 @@ internal class EditorBackingSavingTest {
     }
 
     @Test
+    fun `the offer over the song folds away as it is pressed and an Undo brings it back there`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to CHORDS_ONLY.encodeToByteArray()),
+    ) {
+        openEditBacking()
+        val offer = hasText(string(Res.string.backing_add_everywhere_suggestion))
+        fun offerHeight() = onAllNodes(offer).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.height
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { offerHeight() != null }
+        waitForIdle()
+        val height = checkNotNull(offerHeight())
+        val place = onNode(offer).fetchSemanticsNode().positionInRoot.y
+        mainClock.autoAdvance = false
+        onNode(hasText(string(Res.string.backing_add_everywhere)) and hasClickAction() and !inSheet).performClick()
+        val heights = buildList {
+            repeat(FOLDING_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                add(offerHeight())
+            }
+        }
+        mainClock.autoAdvance = true
+        assertTrue(heights.any { it != null && it > 0f && it < height }, "The offer went without folding: $heights of $height.")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { offerHeight() == null }
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction() and isEnabled())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { offerHeight() != null }
+        waitForIdle()
+        assertEquals(place, onNode(offer).fetchSemanticsNode().positionInRoot.y)
+    }
+
+    @Test
     fun `the style sheet’s Save as new keeps the style a song names as a style and leaves the song as it was`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray()),
     ) {
@@ -153,6 +182,10 @@ internal class EditorBackingSavingTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+
+        /** More than the offer takes to fold away. */
+        const val FOLDING_FRAMES = 60
+
         const val TITLE = "Campfire chart backing test"
         const val SONG_PATH = "songs/campfire_tests-editor_backing_saving.cho"
         const val SAVED_STYLE = "Campfire song style"

@@ -150,8 +150,8 @@ internal fun LyricChordSheet(
 
 /**
  * Keeps the sheet's content low enough for a lyric line and its chords to stand above the sheet on the [page], whose first
- * line is under the editor's bar and the song's pinned values. Where that leaves the sheet too little to pick from, as over
- * a keyboard in a short window, the line gives way.
+ * line is under the editor's bar and the song's pinned values, but no lower than leaves enough to pick from. Where no line
+ * fits above even that, as over a keyboard or in a short window, the sheet keeps all of its height.
  */
 @Composable
 private fun Modifier.lineRoomKeptAbove(page: SectionDragScroll): Modifier {
@@ -159,8 +159,12 @@ private fun Modifier.lineRoomKeptAbove(page: SectionDragScroll): Modifier {
     // The height the sheet can take at most ends under the system's bars already, which the page's top is measured from above.
     val inset = WindowInsets.safeDrawing.getTop(density)
     return layout { measurable, constraints ->
-        val room = (page.viewport.top - inset).coerceAtLeast(0f) + LINE_ROOM.toPx() * fontScale
-        val height = maxOf(constraints.maxHeight - room.roundToInt(), LEAST_HEIGHT.roundToPx())
+        val underPageTop = constraints.maxHeight - (page.viewport.top - inset).coerceAtLeast(0f)
+        val height = if (underPageTop - LEAST_HEIGHT.toPx() < LINE_HEIGHT.toPx() * fontScale) {
+            constraints.maxHeight
+        } else {
+            maxOf(underPageTop - LINE_ROOM.toPx() * fontScale, LEAST_HEIGHT.toPx()).roundToInt()
+        }
         val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = constraints.constrainHeight(height)))
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
@@ -168,6 +172,9 @@ private fun Modifier.lineRoomKeptAbove(page: SectionDragScroll): Modifier {
 
 /** What a line of lyrics takes with its chords over it and the margins around the two, at the usual text size. */
 private val LINE_ROOM = 88.dp
+
+/** What the line and its chords alone take of it, which they are given the page's top for where there is no room for the margins. */
+private val LINE_HEIGHT = 48.dp
 
 /** The least the content is squeezed to: the moves, the suggestions, and the start of the roots. */
 private val LEAST_HEIGHT = 200.dp

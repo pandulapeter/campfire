@@ -13,6 +13,9 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -36,7 +39,7 @@ import kotlin.math.roundToInt
  * Each frame's step is handed to the library as a drag of the distance the page moved, in the same frame, so the section
  * stays under the finger and passes the sections the page brings under it. The loop runs only while the finger is in a
  * zone and the page can still move that way: one waiting on every frame for the whole drag would keep a UI test from
- * ever idling. Its fields are read only in the gesture, never in composition.
+ * ever idling. [bottomInset] is read only in the gesture, never in composition.
  */
 class SectionDragScroll(private val scrollState: ScrollState) {
 
@@ -46,8 +49,8 @@ class SectionDragScroll(private val scrollState: ScrollState) {
      */
     val isScrolling get() = scrollState.isScrollInProgress
 
-    /** The page's viewport in the window, where the edges the finger is measured against are. */
-    var viewport = Rect.Zero
+    /** The page's viewport in the window, where the edges the finger is measured against are; a state. */
+    var viewport by mutableStateOf(Rect.Zero)
 
     /** The pixels at the viewport's bottom the page scrolls under (the navigation bar), no place to hold a section. */
     var bottomInset = 0f
