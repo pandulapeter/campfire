@@ -47,7 +47,7 @@ internal fun PassKeysToAppEffect(keys: AudienceKeys, appWindow: ComposeWindow?, 
         val focused = focusManager.focusedWindow
         val shown = audience()?.takeIf { it.window == focused }
         if (appWindow == null || focused == null || shown == null && focused != appWindow) return@KeyEventDispatcher false
-        when (keys.hear(event, over = focused) { if (shown == null) AudienceKeys.Listener.APP else listenerOf(event, shown, appWindow) }) {
+        when (keys.hear(event, isOverAudience = shown != null) { if (shown == null) AudienceKeys.Listener.APP else listenerOf(event, shown, appWindow) }) {
             AudienceKeys.Listener.APP -> if (shown == null) return@KeyEventDispatcher false else appWindow.hear(event)
             AudienceKeys.Listener.SYSTEM -> return@KeyEventDispatcher false
             AudienceKeys.Listener.AUDIENCE -> if (shown != null && event.id == KeyEvent.KEY_PRESSED) {
@@ -67,17 +67,20 @@ internal fun PassKeysToAppEffect(keys: AudienceKeys, appWindow: ComposeWindow?, 
  */
 @Composable
 internal fun ReleaseKeysWithFocusEffect(keys: AudienceKeys, window: ComposeWindow, appWindow: ComposeWindow?) = DisposableEffect(window, appWindow) {
-    val focusListener = object : WindowFocusListener {
-        override fun windowGainedFocus(event: WindowEvent) = Unit
-        override fun windowLostFocus(event: WindowEvent) {
-            if (event.oppositeWindow != null) return
-            keys.releaseForApp().forEach { code ->
-                appWindow?.hear(KeyEvent(appWindow, KeyEvent.KEY_RELEASED, System.currentTimeMillis(), 0, code, KeyEvent.CHAR_UNDEFINED))
-            }
+    val focusListener = whenFocusLeavesProgram {
+        keys.releaseForApp().forEach { code ->
+            appWindow?.hear(KeyEvent(appWindow, KeyEvent.KEY_RELEASED, System.currentTimeMillis(), 0, code, KeyEvent.CHAR_UNDEFINED))
         }
     }
     window.addWindowFocusListener(focusListener)
     onDispose { window.removeWindowFocusListener(focusListener) }
+}
+
+private fun whenFocusLeavesProgram(action: () -> Unit) = object : WindowFocusListener {
+    override fun windowGainedFocus(event: WindowEvent) = Unit
+    override fun windowLostFocus(event: WindowEvent) {
+        if (event.oppositeWindow == null) action()
+    }
 }
 
 private fun listenerOf(event: KeyEvent, audience: AudienceKeyWindow, appWindow: ComposeWindow) = when {
@@ -104,14 +107,25 @@ private fun ComposeWindow.hear(event: KeyEvent) {
 
 /**
  * Whose each key held down is: a press is decided as it is made, and belongs to that listener until the key is let go of,
- * whatever window hears the rest of it. What it repeats once the focus has moved to another window is nobody's, or the app,
+ * whatever window hears the rest of it. What it repeats once the focus has moved to the other window is nobody's, or the app,
  * which forgets what is held as its window loses the focus, would take it for another press.
+ *
+ * Nothing says that a press is a repeat but its time, and a release may never arrive (macOS keeps one made during a full
+ * screen's animation). Over the same window a press is taken for a repeat for as long as the first one may take; over the
+ * other only where it keeps the pace the key was repeating at, since a pedal's press lost is worse than one step too many.
  */
 internal class AudienceKeys {
 
     enum class Listener { APP, AUDIENCE, SYSTEM }
 
-    private class Press(var over: Any?, val listener: Listener, var heardAt: Long)
+    /** @param pace What the key last took to repeat, null until it has. */
+    private class Press(val isOverAudience: Boolean, val listener: Listener, var heardAt: Long, var pace: Long? = null, var hasMoved: Boolean = false) {
+
+        fun isRepeatedBy(event: KeyEvent, isOverAudience: Boolean): Boolean {
+            val silence = event.`when` - heardAt
+            return if (hasMoved || isOverAudience != this.isOverAudience) pace.let { it != null && silence <= 2 * it + PACE_SLACK_MILLIS } else silence <= LONGEST_REPEAT_MILLIS
+        }
+    }
 
     private val presses = mutableMapOf<Int, Press>()
     private var isTypingHeard = true
@@ -119,11 +133,11 @@ internal class AudienceKeys {
     /**
      * Who hears [event], or null for nobody.
      *
-     * @param over The window with the focus.
+     * @param isOverAudience Whether the audience's window has the focus, whichever it is by now, rather than the app's.
      * @param listenerOfPress Asked for a new press alone.
      */
-    fun hear(event: KeyEvent, over: Any, listenerOfPress: () -> Listener): Listener? = when (event.id) {
-        KeyEvent.KEY_PRESSED -> press(event, over, listenerOfPress).also { isTypingHeard = it == Listener.APP }
+    fun hear(event: KeyEvent, isOverAudience: Boolean, listenerOfPress: () -> Listener): Listener? = when (event.id) {
+        KeyEvent.KEY_PRESSED -> press(event, isOverAudience, listenerOfPress).also { isTypingHeard = it == Listener.APP }
         KeyEvent.KEY_RELEASED -> {
             isTypingHeard = true
             presses.remove(event.keyCode)?.listener ?: Listener.APP
@@ -132,17 +146,16 @@ internal class AudienceKeys {
         else -> Listener.APP.takeIf { isTypingHeard }
     }
 
-    private fun press(event: KeyEvent, over: Any, listenerOfPress: () -> Listener): Listener? {
-        // The release may never arrive (macOS keeps one made during a full screen's animation), so one pressed later than a
-        // key held down repeats is a press of its own.
-        val held = presses[event.keyCode]?.takeIf { event.`when` - it.heardAt <= LONGEST_REPEAT_MILLIS }
+    private fun press(event: KeyEvent, isOverAudience: Boolean, listenerOfPress: () -> Listener): Listener? {
+        val held = presses[event.keyCode]?.takeIf { it.isRepeatedBy(event, isOverAudience) }
         if (held != null) {
+            held.pace = event.`when` - held.heardAt
             held.heardAt = event.`when`
-            // Nor once the focus is back.
-            if (held.over !== over) held.over = null
-            return held.listener.takeIf { it != Listener.AUDIENCE && held.over != null }
+            // Nor is it anybody's once the focus is back.
+            if (held.isOverAudience != isOverAudience) held.hasMoved = true
+            return held.listener.takeIf { it != Listener.AUDIENCE && !held.hasMoved }
         }
-        return listenerOfPress().also { presses[event.keyCode] = Press(over, it, event.`when`) }
+        return listenerOfPress().also { presses[event.keyCode] = Press(isOverAudience, it, event.`when`) }
     }
 
     /** Forgets and returns the keys the app holds. */
@@ -155,5 +168,8 @@ internal class AudienceKeys {
     private companion object {
         /** The longest delay before the first repeat that a system's keyboard settings offer is just under this. */
         const val LONGEST_REPEAT_MILLIS = 2000L
+
+        /** What the focus's change may add to a repeat's time. */
+        const val PACE_SLACK_MILLIS = 100L
     }
 }

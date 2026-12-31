@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 class AudienceKeysTest {
 
     private val component = object : Component() {}
-    private val keys = AudienceKeys()
+    private var keys = AudienceKeys()
 
     @Test
     fun `a key held as the focus moves is heard no more until it is let go of`() {
@@ -56,33 +56,67 @@ class AudienceKeysTest {
         assertEquals(emptySet(), keys.releaseForApp())
     }
 
-    /** The keyboard over two windows, the focus moving between them at any moment, against the same keys pressed over the app alone. */
     @Test
-    fun `every press reaches the app once wherever the focus goes meanwhile`() = repeat(5_000) { seed ->
+    fun `a press over the other window is heard where the release of the last one was lost`() {
+        listOf(Listener.APP to KeyEvent.VK_PAGE_DOWN, Listener.AUDIENCE to KeyEvent.VK_ESCAPE).forEach { (listener, code) ->
+            press(at = 0, over = AUDIENCE, code = code, listener = listener)
+            assertEquals(Listener.APP, press(at = 700, over = APP, code = code))
+            // Held for a while, it is known by its pace.
+            press(at = 1_200, over = APP, code = code)
+            press(at = 1_230, over = APP, code = code)
+            assertNull(press(at = 1_260, over = AUDIENCE, code = code))
+            assertEquals(listener, press(at = 1_900, over = AUDIENCE, code = code, listener = listener))
+            release(at = 1_950, over = AUDIENCE, code = code)
+        }
+    }
+
+    /**
+     * The keyboard over two windows, the focus moving between them and to other programs at any moment and releases lost,
+     * against the same keys pressed over the app alone. A key repeats after a while, as a keyboard's does.
+     */
+    @Test
+    fun `every press reaches the one it is made for once wherever the focus goes meanwhile`() = repeat(5_000) { seed ->
         val random = Random(seed)
+        keys = AudienceKeys()
         val app = App()
         var focused = random.nextWindow()
-        val held = mutableSetOf<Int>()
+        val pressedAt = mutableMapOf<Int, Long>()
         val expected = mutableListOf<Int>()
         var now = 0L
         repeat(60) {
-            now += random.nextLong(20, 400)
             val code = CODES.random(random)
-            when (random.nextInt(4)) {
-                0 -> focused = random.nextWindow().also { if (focused == APP && it != APP) app.held.clear() }
-                1 -> if (held.add(code)) {
-                    val listener = if (code == KeyEvent.VK_ESCAPE && focused == AUDIENCE && random.nextBoolean()) Listener.AUDIENCE else Listener.APP
-                    if (listener == Listener.APP) expected += code
-                    app.hear(press(now, focused, code, listener), code)
+            when (random.nextInt(8)) {
+                // Not between a press and its first repeat, which over another window is taken for a press.
+                0, 1 -> if (pressedAt.values.all { now - it > FIRST_REPEAT_MILLIS + REPEAT_MILLIS }) {
+                    focused = random.nextWindow().also { if (focused == APP && it != APP) app.held.clear() }
                 }
-                2 -> if (held.remove(code) && release(now, focused, code) == Listener.APP) app.held -= code
-                // Only the last key pressed repeats, but whichever does, it is no other press.
-                else -> held.forEach { app.hear(press(now, focused, it), it) }
+                2, 3 -> if (code !in pressedAt) {
+                    pressedAt[code] = now
+                    val listener = listenerOf(code, focused)
+                    if (listener == Listener.APP) expected += code
+                    assertEquals(listener, press(now, focused, code, listener).also { app.hear(it, code) }, "Seed $seed")
+                }
+                4, 5 -> if (pressedAt.remove(code) != null && release(now, focused, code) == Listener.APP) app.held -= code
+                // Another program takes the focus, and hears whatever is let go of.
+                6 -> {
+                    app.held -= keys.releaseForApp()
+                    if (focused == APP) app.held.clear()
+                    pressedAt.clear()
+                    now += LONG_SILENCE_MILLIS
+                }
+                // Every release is lost to a full screen's animation, which the app is told of once that is over.
+                else -> if (pressedAt.isNotEmpty()) {
+                    app.held.clear()
+                    pressedAt.clear()
+                    now += LONG_SILENCE_MILLIS
+                }
             }
-            // Longer silences than a held key's are another press, which is not what is asked here.
-            held.forEach { press(now, focused, it).let { listener -> app.hear(listener, it) } }
+            repeat(random.nextInt(1, 30)) {
+                now += REPEAT_MILLIS
+                pressedAt.filterValues { now - it >= FIRST_REPEAT_MILLIS }.keys.forEach { app.hear(press(now, focused, it, listenerOf(it, focused)), it) }
+            }
         }
-        held.forEach { if (release(now, focused, it) == Listener.APP) app.held -= it }
+        pressedAt.keys.forEach { if (release(now, focused, it) == Listener.APP) app.held -= it }
         assertEquals(expected, app.presses, "Seed $seed")
         assertEquals(emptySet<Int>(), app.held, "Seed $seed")
     }
@@ -99,19 +133,29 @@ class AudienceKeysTest {
 
     private fun Random.nextWindow() = if (nextBoolean()) APP else AUDIENCE
 
+    private fun listenerOf(code: Int, over: String) = when {
+        over == APP -> Listener.APP
+        code == KeyEvent.VK_ESCAPE -> Listener.AUDIENCE
+        code == KeyEvent.VK_BACK_QUOTE -> Listener.SYSTEM
+        else -> Listener.APP
+    }
+
     private fun press(at: Long, over: String, code: Int = KeyEvent.VK_ESCAPE, listener: Listener = Listener.APP) = hear(KeyEvent.KEY_PRESSED, at, over, code, listener)
 
     private fun release(at: Long, over: String, code: Int = KeyEvent.VK_ESCAPE) = hear(KeyEvent.KEY_RELEASED, at, over, code)
 
     private fun hear(id: Int, at: Long, over: String, code: Int = KeyEvent.VK_ESCAPE, listener: Listener = Listener.APP) = keys.hear(
         event = if (id == KeyEvent.KEY_TYPED) KeyEvent(component, id, at, 0, KeyEvent.VK_UNDEFINED, 'a') else KeyEvent(component, id, at, 0, code, KeyEvent.CHAR_UNDEFINED),
-        over = over,
+        isOverAudience = over == AUDIENCE,
         listenerOfPress = { listener },
     )
 
     private companion object {
         const val APP = "app"
         const val AUDIENCE = "audience"
-        val CODES = listOf(KeyEvent.VK_ESCAPE, KeyEvent.VK_PAGE_DOWN, KeyEvent.VK_F)
+        val CODES = listOf(KeyEvent.VK_ESCAPE, KeyEvent.VK_PAGE_DOWN, KeyEvent.VK_F, KeyEvent.VK_BACK_QUOTE)
+        const val FIRST_REPEAT_MILLIS = 500L
+        const val REPEAT_MILLIS = 30L
+        const val LONG_SILENCE_MILLIS = 2_500L
     }
 }
