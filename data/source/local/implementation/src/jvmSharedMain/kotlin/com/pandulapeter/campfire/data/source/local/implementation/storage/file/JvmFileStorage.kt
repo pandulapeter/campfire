@@ -135,21 +135,25 @@ internal class JvmFileStorage(
         return file.readIfFile(entry.name)?.decodeLibraryText()?.let { ScannedFile.Text(info = info, text = it) } ?: ScannedFile.Missing
     }
 
+    /** Every entry of the directory but the temporary files of writes in progress. */
+    private fun listPaths(directory: StorageDirectory) = listAllPaths(directory).filterNot { it.fileName.toString().endsWith(TEMPORARY_FILE_SUFFIX) }
+
     /**
-     * Every entry of the directory but the temporary files of writes in progress. A directory that is not there yet is
-     * the same as an empty one. One that is there but cannot be listed is a failure and has to be reported as one:
-     * passing it off as an empty library would invite the user to create songs in a folder the app cannot read.
+     * Every entry of the directory. A directory that is not there yet is the same as an empty one. One that is there but
+     * cannot be listed is a failure and has to be reported as one: passing it off as an empty library would invite the
+     * user to create songs in a folder the app cannot read.
+     *
+     * Never [File.list], which on macOS spells an accented name otherwise than the file system does on some runtimes.
      */
-    private fun listPaths(directory: StorageDirectory): List<Path> {
+    private fun listAllPaths(directory: StorageDirectory): List<Path> {
         val directoryFile = directoryFile(directory)
-        val paths = try {
+        return try {
             Files.newDirectoryStream(directoryFile.toPath()).use { it.toList() }
         } catch (_: NoSuchFileException) {
             emptyList()
         } catch (exception: IOException) {
             throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".", exception)
         }
-        return paths.filterNot { it.fileName.toString().endsWith(TEMPORARY_FILE_SUFFIX) }
     }
 
     override suspend fun isDirectoryThere(directory: StorageDirectory) = withContext(Dispatchers.IO) {
@@ -158,8 +162,7 @@ internal class JvmFileStorage(
     }
 
     override suspend fun listNames(directory: StorageDirectory) = withContext(Dispatchers.IO) {
-        val directoryFile = directoryFile(directory)
-        directoryFile.list()?.map { it.toLibraryName() } ?: if (directoryFile.isDirectory) throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".") else emptyList()
+        listAllPaths(directory).map { it.fileName.toString().toLibraryName() }
     }
 
     override suspend fun info(directory: StorageDirectory, name: String) = withContext(Dispatchers.IO) {
