@@ -81,6 +81,10 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
   that holds its text as a value does it, one with a `TextFieldState` does not.
 - **Submitted, no target** ([CMP-11366]): on the desktop, Japanese, Chinese, and Korean input stops working in a text
   field once a sheet or dialog with a text field closes over it (Find in the editor, New song over the songs search).
+- **Not posted yet, no ticket found** (a sibling of [CMP-11366]): on the desktop, and by its source on the web, an accent
+  or a letter from an input method is written into a focused text field under a sheet or dialog that has no focused field
+  of its own, where plain keys are not. Seen with the filter sheet opened by code over the songs search. Pressing its
+  button takes the focus from the field first, so it should be rare.
 - **Submitted, no target** ([CMP-11367]): with VoiceOver on iOS, one swipe up or down on a slider without steps jumps to
   the end of its range (tempo, scrolling speed). Read in Compose's source, not run.
 - **Submitted, asked for in 1.13.x** ([CMP-11368]): each visit to the editor's Text pane keeps a whole closed song page
