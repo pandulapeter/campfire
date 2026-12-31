@@ -24,8 +24,13 @@ class LibrarySimulationTest {
 
     @Test
     fun `a library used at random and cut off anywhere holds what the user was promised`() {
-        // Each has a storage and an app of its own, so they run side by side.
-        runBlocking(Dispatchers.Default) { (1..SEEDS).map { seed -> async { LibrarySimulation(seed).run(STEPS) } }.awaitAll() }
+        // Each has a storage and an app of its own, so they run side by side. A failure is caught within its own seed: one
+        // that cancelled the others would carry the failure of each, which Gradle's report of it copies once for every
+        // level, filling the heap of the tests that run next.
+        val failures = runBlocking(Dispatchers.Default) {
+            (1..SEEDS).map { seed -> async { runCatching { LibrarySimulation(seed).run(STEPS) }.exceptionOrNull() } }.awaitAll().filterNotNull()
+        }
+        failures.firstOrNull()?.let { throw it }
     }
 
     private companion object {
