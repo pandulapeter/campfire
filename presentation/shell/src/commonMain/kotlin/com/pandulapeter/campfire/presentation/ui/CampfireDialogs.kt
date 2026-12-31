@@ -97,7 +97,7 @@ internal fun CampfireDialogs(
     // A slot of its own for every open dialog, keyed by its place, so that one a dialog was put over stays composed
     // under it - its sheet up, its draft and scroll position kept - and is only uncovered when that one goes.
     openDialogs.forEach { dialog ->
-        key(dialog.slotKey) {
+        key(dialog.slotKey, viewModel.dialogHost.savedStateKey(dialog)) {
             CompositionLocalProvider(LocalIsDialogCloseRequested provides (dialog == closeRequest)) {
                 CampfireDialog(viewModel = viewModel, dialog = dialog, urlOpener = urlOpener)
             }

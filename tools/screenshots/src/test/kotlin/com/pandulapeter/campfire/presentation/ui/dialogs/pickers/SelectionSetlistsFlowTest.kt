@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_choose_setlists
 import com.pandulapeter.campfire.presentation.resources.songs_select_multiple
 import com.pandulapeter.campfire.presentation.resources.songs_selection_actions
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
@@ -53,6 +54,22 @@ internal class SelectionSetlistsFlowTest {
         waitForLibrary { HOUSE_OF_THE_RISING_SUN !in setlist.readText() }
         waitForIdle()
         assertTrue(HOME_ON_THE_RANGE in setlist.readText(), "The song the setlist held before was taken out of it.")
+    }
+
+    @Test
+    fun `a sheet that Android ended the app under leaves nothing to the next selection of songs`() = runAppTest(
+        libraryFiles = mapOf(SETLIST_PATH to """{"title": "$SETLIST_TITLE", "songs": []}""".encodeToByteArray()),
+    ) {
+        fun tick(songFileName: String) {
+            runOnIdle { viewModel.dialogHost.showDialog(DialogType.SelectionSetlists(listOf(songFileName))) }
+            tap(hasText(SETLIST_TITLE) and hasClickAction() and hasAnyAncestor(isDialog()))
+            waitForLibrary { songFileName in File(dataDirectory, "library/$SETLIST_PATH").readText() }
+        }
+        tick(HOUSE_OF_THE_RISING_SUN)
+        kill(isReturnedTo = true)
+        waitForIdle()
+        tick(HOME_ON_THE_RANGE)
+        assertTrue(HOUSE_OF_THE_RISING_SUN in File(dataDirectory, "library/$SETLIST_PATH").readText(), "The first song was taken out.")
     }
 
     private companion object {

@@ -62,7 +62,6 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.languageName
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
 import com.pandulapeter.campfire.presentation.ui.components.SearchField
-import com.pandulapeter.campfire.presentation.ui.platform.savedWhereShort
 import com.pandulapeter.campfire.presentation.ui.platform.stateSavedWhereShort
 
 /**
@@ -96,11 +95,11 @@ fun SongPicker(
     val setlists by libraryState.setlists.collectAsStateWithLifecycle()
     val songs by libraryState.allSongs.collectAsStateWithLifecycle()
     val setlist = setlists.firstOrNull { it.fileName == dialog.setlist.fileName } ?: dialog.setlist
-    // Seeded from the setlist as the library has it and saved, rather than from the snapshot the dialog was opened
-    // with: the dialog outlives a recreated Activity, and a selection seeded again from that snapshot would show every
-    // song ticked before it unticked.
-    val initialSongFileNames = rememberSaveable(setlist.fileName, saver = savedWhereShort(autoSaver())) { setlist.entries.map { it.songFileName } }
-    var selectedSongFileNames by rememberSaveable(setlist.fileName, saver = stateSavedWhereShort(autoSaver())) { mutableStateOf(initialSongFileNames) }
+    // Seeded from the setlist as the library has it, and saved: the dialog outlives a recreated activity, and a selection seeded
+    // again from the snapshot the dialog was opened with would show every song ticked before it unticked.
+    var selectedSongFileNames by rememberSaveable(setlist.fileName, saver = stateSavedWhereShort(autoSaver())) {
+        mutableStateOf(setlist.entries.map { it.songFileName })
+    }
     var query by rememberSaveable { mutableStateOf("") }
     val selectedTags by songPickerState.songPickerSelectedTags.collectAsStateWithLifecycle()
     val selectedLanguages by songPickerState.songPickerSelectedLanguages.collectAsStateWithLifecycle()

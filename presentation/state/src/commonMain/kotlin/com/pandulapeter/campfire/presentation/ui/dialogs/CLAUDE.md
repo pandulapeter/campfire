@@ -28,7 +28,8 @@
 away and uncovers the one under it as it was (sheet, draft, scroll), never re-opened.
 
 - Slots are keyed by `slotKey`, built from names, never a class: `rememberSaveable` saves a sheet's typed values under
-  its hash, which must outlive the process.
+  its hash, which must outlive the process. A dialog with no `SavedDialog` starts anew in another process
+  (`DialogHost.savedStateKey`), never on what the last one of its kind saved.
 - What stacks over what is `stacksOver` (`DialogStack.kt`, tested), each only over the same target, one hop each, never
   over one of its own kind. `setVisibleDialog` derives the stack from the dialog alone: one already in the stack goes
   back to it, one that stacks over the top goes over it, anything else replaces the stack.

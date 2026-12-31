@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 /**
  * The dialog or sheet on screen, and what is open over the app besides it ([overlayState]). Whatever else a dialog
@@ -54,12 +55,21 @@ class DialogHost(
     private val _closeRequest = MutableStateFlow<DialogType?>(null)
     val closeRequest: StateFlow<DialogType?> = _closeRequest.asStateFlow()
 
+    /** Another number in every process, while an activity Android recreates keeps its host. */
+    private val process = Random.nextInt()
+
     /** How many dialogs have been put up, for [following] to tell that one has been since: two of a kind are equal. */
     private var shownCount = 0
 
     private val beforeDialogChangeListeners = mutableListOf<(previous: DialogType?, next: DialogType?) -> Unit>()
     private val afterDialogChangeListeners = mutableListOf<(previous: DialogType?, next: DialogType?) -> Unit>()
     private val openDialogsChangeListeners = mutableListOf<(before: List<DialogType>, after: List<DialogType>) -> Unit>()
+
+    /**
+     * What the saved state of [dialog] is kept under besides its place ([slotKey]). One that a restored process does not reopen
+     * ([toSavedDialog]) would leave what it saved to the next dialog of its kind, which may be about other songs.
+     */
+    fun savedStateKey(dialog: DialogType): Any? = if (dialog.toSavedDialog() == null) process else null
 
     /** Called before every change of [visibleDialog], in the order the listeners were added. */
     fun addBeforeDialogChange(listener: (previous: DialogType?, next: DialogType?) -> Unit) {
