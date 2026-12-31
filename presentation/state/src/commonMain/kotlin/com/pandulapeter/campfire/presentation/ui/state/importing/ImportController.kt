@@ -470,7 +470,7 @@ class ImportController(
      * The review's Follow: the shared copy it is of goes to [follow] rather than into the library, and what that answers
      * with is opened in its place, once it is listed; the review is back, saying so, where it answers with nothing.
      */
-    fun followReview(follow: suspend (link: SharedLink.CloudCopy, copy: StagedFile) -> FollowedItem?) {
+    fun followReview(follow: suspend (link: SharedLink.CloudCopy, copy: StagedFile) -> FollowOutcome?) {
         val review = reportState.report as? ImportReport.Review ?: return
         val link = review.followableLink ?: return
         val copy = activeRequest?.stagedSharedCopy ?: return

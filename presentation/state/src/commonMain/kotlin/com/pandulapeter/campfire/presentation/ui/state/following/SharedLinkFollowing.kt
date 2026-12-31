@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportControlle
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportUseCases
 import com.pandulapeter.campfire.presentation.ui.state.importing.LibraryItemToOpen
-import com.pandulapeter.campfire.presentation.ui.state.importing.FollowedItem
+import com.pandulapeter.campfire.presentation.ui.state.importing.FollowOutcome
 import com.pandulapeter.campfire.presentation.ui.state.importing.SONG_LOOKUP_TIMEOUT
 import com.pandulapeter.campfire.presentation.ui.state.importing.importSharedLink
 import com.pandulapeter.campfire.presentation.ui.state.importing.stage
@@ -158,10 +158,10 @@ class SharedLinkFollowing(
     }
 
     /** Null where [link] could not be followed, which one the lists are slow to hold is not. */
-    private suspend fun follow(link: SharedLink.CloudCopy, copy: StagedFile): FollowedItem? {
+    private suspend fun follow(link: SharedLink.CloudCopy, copy: StagedFile): FollowOutcome? {
         val isFollowed = useCases.follow(link, copy)
         println("Following: " + if (isFollowed) "follow a ${link.kind.name.lowercase()}" else "the link could not be followed")
-        return if (isFollowed) FollowedItem(awaitItem(link)) else null
+        return if (isFollowed) FollowOutcome(awaitItem(link)) else null
     }
 
     /** What the followed [link] brought, once the lists hold it; null should it never get there. */

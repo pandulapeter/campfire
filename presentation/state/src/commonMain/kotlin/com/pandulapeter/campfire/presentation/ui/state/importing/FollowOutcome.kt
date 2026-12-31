@@ -10,4 +10,4 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 /** What a link that is followed now brought: [item], null where the lists do not hold it yet, which says nothing against it. */
-class FollowedItem(val item: LibraryItemToOpen?)
+class FollowOutcome(val item: LibraryItemToOpen?)

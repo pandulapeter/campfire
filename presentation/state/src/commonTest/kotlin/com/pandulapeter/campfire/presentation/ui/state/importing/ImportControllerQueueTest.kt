@@ -967,7 +967,7 @@ class ImportControllerQueueTest {
             // The copy is there for as long as it takes to keep it.
             assertTrue(deletedStaging.isEmpty())
             followed += link to copy
-            FollowedItem(LibraryItemToOpen.Setlist("followed:key/gig.setlist.json", isArchived = false))
+            FollowOutcome(LibraryItemToOpen.Setlist("followed:key/gig.setlist.json", isArchived = false))
         }
         settle()
         assertEquals(listOf(sharedLink to stagedFromMemory.single()), followed)
