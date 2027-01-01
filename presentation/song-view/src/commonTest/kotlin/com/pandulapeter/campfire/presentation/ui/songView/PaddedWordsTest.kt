@@ -71,6 +71,21 @@ class PaddedWordsTest {
         }
     }
 
+    @Test
+    fun `a line of chords alone is drawn with the room of every chord`() = listOf(
+        "" to listOf(0 to "G"),
+        "" to listOf(0 to "G", 0 to "C", 0 to "Am"),
+        " " to listOf(0 to "C", 1 to "G"),
+        " " to listOf(0 to "C", 1 to "G", 1 to "D"),
+        "   " to listOf(2 to "C"),
+    ).forEach { (text, chords) ->
+        val line = ChordProLine.Lyrics(text = text, chords = chords.map { (position, name) -> ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = false) })
+        val padded = line.padLyricsToFitChords(chordWidths = chords.map { 10f }, gap = 2f, paddingWidth = 1f, measureWidth = { it.length.toFloat() }, widestJoined = 200f, paragraphDirection = null)
+        val drawing = PaddedWords(line = { line }, padOf = { { PaddedLine(roomed = line, padded = padded) } }, background = { Color.White }, wordsStart = VisualLineFieldState.WORDS_START)
+        val drawn = TextFieldState(VisualLineFieldState.WORDS_START + text).apply { edit { with(drawing) { transformOutput() } } }
+        assertEquals(padded.text, drawn.text.toString())
+    }
+
     /** Asserts that the field, with no recomposition since its last edit, draws [typed] after its padded words, its caret at the end. */
     private fun assertDrawn(typed: String) {
         val drawn = drawn(state.text.text.toString())

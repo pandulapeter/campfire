@@ -46,6 +46,10 @@ internal class PaddedWords(
         val line = line()
         // Read however the words turn out, so that the field draws again as any of them changes.
         val drawn = drawnOf(line, padOf(), background())
+        if (line.chords.isNotEmpty() && line.text.isBlank() && line.pictures.isEmpty() && asCharSequence().toString() == wordsStart + line.text) {
+            drawChordsAlone(line, drawn)
+            return
+        }
         leaveOut(wordsStart)
         // The value before the edit, which the line is no longer of, is drawn unpadded.
         if (asCharSequence().toString() != line.text) return
@@ -65,11 +69,32 @@ internal class PaddedWords(
         drawn.text.spanStyles.forEach { addStyle(it.item, it.start, it.end) }
     }
 
+    /**
+     * Draws [line], chords with no word under them, with the caret under the last of the chords standing at its place, where
+     * the words typed there go: the room of every chord before that one is part of what stands before the caret (the space
+     * between two chords, or [wordsStart]), since the field draws a caret before anything put in where it stands.
+     */
+    private fun TextFieldBuffer.drawChordsAlone(line: ChordProLine.Lyrics, drawn: Drawn) {
+        val text = drawn.text.text
+        var caret = 0
+        val carets = (0..line.text.length).map { position ->
+            val chord = line.chords.indexOfLast { it.position == position }
+            caret = if (chord >= 0) drawn.chordPositions[chord] else if (position == 0) 0 else caret + 1
+            caret
+        }
+        insert(length, text.substring(carets.last()))
+        for (position in line.text.length downTo 1) {
+            val at = wordsStart.length + position - 1
+            replace(at, at + 1, text.substring(carets[position - 1], carets[position]))
+        }
+        replace(0, wordsStart.length, text.substring(0, carets.first()))
+    }
+
     private fun drawnOf(line: ChordProLine.Lyrics, padOf: (ChordProLine.Lyrics) -> PaddedLine, background: Color): Drawn {
         last?.takeIf { it.line == line && it.padOf === padOf && it.background == background }?.let { return it }
         val padded = padOf(line)
         val text = formattedText(padded.padded.text, padded.padded.formatting, background)
-        return Drawn(line, padOf, background, padded.roomed, text).also { last = it }
+        return Drawn(line, padOf, background, padded.roomed, text, padded.padded.chords.map { it.position }).also { last = it }
     }
 
     private class Drawn(
@@ -78,5 +103,6 @@ internal class PaddedWords(
         val background: Color,
         val roomed: ChordProLine.Lyrics,
         val text: AnnotatedString,
+        val chordPositions: List<Int>,
     )
 }
