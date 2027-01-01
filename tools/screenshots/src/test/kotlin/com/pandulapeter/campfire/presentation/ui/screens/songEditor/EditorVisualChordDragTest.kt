@@ -17,10 +17,13 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -99,6 +102,27 @@ internal class EditorVisualChordDragTest {
         onNode(line).performTouchInput { up() }
     }
 
+    /** Its first edit writes a continued line on one line, so that every line under it goes one up in the text. */
+    @Test
+    fun `a chord of a continued line dragged while a line under it is typed into leaves no letter in another line`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to CONTINUED_SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openVisual()
+        onNode(hasContentDescription("Second line")).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasContentDescription(CONTINUED_LINE)).performTouchInput {
+            down(Offset(CHORD_INSET, CHORD_INSET))
+            (1..DRAG_STEPS).forEach { step -> moveTo(Offset(CHORD_INSET + DRAG_DISTANCE * step / DRAG_STEPS, CHORD_INSET)) }
+            up()
+        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(CONTINUED_LINE)).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        if (onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty()) onNode(hasSetTextAction() and isFocused()).performTextInput("x")
+        onNode(hasContentDescription("Third line")).assertExists("A letter typed into the second line went into the third.")
+    }
+
     private fun AppTestScope.openVisual() {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
@@ -128,5 +152,7 @@ internal class EditorVisualChordDragTest {
             {end_of_verse}
 
         """.trimIndent()
+        const val CONTINUED_LINE = VERSE_LINE
+        const val CONTINUED_SONG = "{title: $TITLE}\n\n{start_of_verse}\n[G]Paper boat \\\non the river\nSecond line\nThird line\n{end_of_verse}\n"
     }
 }

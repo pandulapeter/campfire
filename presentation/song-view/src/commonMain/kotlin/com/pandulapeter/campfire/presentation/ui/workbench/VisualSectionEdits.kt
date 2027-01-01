@@ -313,18 +313,27 @@ internal fun LaneEdits.notePlayersSet(comment: SongBlockContent.Comment, selecto
 /** The chord [bracket] of the line [line] taken out, as a screen reader's action on the line asks: whether any line of the text went with it. */
 internal fun LaneEdits.chordRemoved(line: Int, bracket: Int): Boolean {
     println("Visual chord removed")
-    var isLineRemoved = false
-    changeText { current ->
-        ChordProLyricChords.withChordRemoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket).also { isLineRemoved = hasFewerLines(it, than = current) }
-    }
-    return isLineRemoved
+    return chordsChanged(line, ::changeText) { ChordProLyricChords.withChordRemoved(it, line, bracket) }
+}
+
+/** The chord [bracket] of the line [line] dragged to [position] of its words: whether any line of the text went with it. */
+internal fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int): Boolean {
+    println("Visual chord moved")
+    return chordsChanged(line, ::changeLine) { ChordProLyricChords.withChordMoved(it, line, bracket, position) }
 }
 
 /** Whether an edit took a line out of the text [than], leaving [text]. */
 internal fun hasFewerLines(text: String, than: String) = text.count { it == '\n' } < than.count { it == '\n' }
 
-/** The mark [mark] of the chord row [line] dragged to [position] of its row, landing between two of its tokens. */
-internal fun LaneEdits.markMoved(line: Int, mark: Int, position: Int) {
+/** The mark [mark] of the chord row [line] dragged to [position] of its row, landing between two of its tokens: whether any line of the text went with it. */
+internal fun LaneEdits.markMoved(line: Int, mark: Int, position: Int): Boolean {
     println("Visual mark moved")
-    changeLine { current -> ChordProRowTokens.withMarkMoved(ChordProLyricWords.withLineUnbroken(current, line), line, mark, position) }
+    return chordsChanged(line, ::changeLine) { ChordProRowTokens.withMarkMoved(it, line, mark, position) }
+}
+
+/** [edit] made through [change] of the text with the continued line [line] written on one line: whether the text has fewer lines after it. */
+private fun chordsChanged(line: Int, change: ((String) -> String) -> Unit, edit: (String) -> String): Boolean {
+    var isLineGone = false
+    change { current -> edit(ChordProLyricWords.withLineUnbroken(current, line)).also { isLineGone = hasFewerLines(it, than = current) } }
+    return isLineGone
 }

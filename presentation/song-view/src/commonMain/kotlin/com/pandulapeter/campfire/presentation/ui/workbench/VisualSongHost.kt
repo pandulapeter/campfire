@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
@@ -256,6 +255,13 @@ private fun rememberVisualSongActions(
     val cropPasted = LocalPastedLyricsCrop.current
     val adding = rememberVisualAddActions(parts = parts, reading = reading, edits = edits, sheets = sheets, editing = editing, jumps = jumps)
     return remember(edits, session, sheets, editing, jumps, cropPasted, adding) {
+        // A line typed into is named by where it stands, which a line gone above it changes.
+        val endTypingIf = { isLineGone: Boolean ->
+            if (isLineGone && editing.isTyping) {
+                editing.stop()
+                endTyping()
+            }
+        }
         VisualSongActions(
             onPartClicked = { block ->
                 sheets.part = block
@@ -267,15 +273,9 @@ private fun rememberVisualSongActions(
             onItemClicked = sheets::itemOpened,
             lines = VisualLineActions(
                 onChordClicked = sheets::chordOpened,
-                onChordMoved = edits::chordMoved,
-                onMarkMoved = edits::markMoved,
-                onChordRemoved = { line, bracket ->
-                    // A line typed into is named by where it stands, which a line gone above it changes.
-                    if (edits.chordRemoved(line, bracket) && editing.isTyping) {
-                        editing.stop()
-                        endTyping()
-                    }
-                },
+                onChordMoved = { line, bracket, position -> endTypingIf(edits.chordMoved(line, bracket, position)) },
+                onMarkMoved = { line, mark, position -> endTypingIf(edits.markMoved(line, mark, position)) },
+                onChordRemoved = { line, bracket -> endTypingIf(edits.chordRemoved(line, bracket)) },
                 onWordsEdited = edits::wordsEdited,
                 onLineJoined = edits::lineJoined,
                 onLinesAdded = edits::linesAdded,
@@ -457,11 +457,6 @@ private val NOTHING_SUNG = SongSungLines(emptyMap())
 private fun LaneEdits.partDragged(block: Int, offset: Int) {
     println("Visual section dragged")
     changeText { current -> ChordProSongBlocks.withBlockMoved(current, block, offset) }
-}
-
-private fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int) {
-    println("Visual chord moved")
-    changeLine { current -> ChordProLyricChords.withChordMoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket, position) }
 }
 
 /**
