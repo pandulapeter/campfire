@@ -66,6 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.typedLinesOf
 import com.pandulapeter.campfire.presentation.ui.visual.barsOfferedTo
 import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
+import com.pandulapeter.campfire.presentation.ui.visual.rememberTypingEnd
 import com.pandulapeter.campfire.presentation.ui.visual.withSourceEdited
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPagePlace
@@ -186,7 +187,7 @@ internal fun VisualSongHost(
     )
     val currentBeat by rememberUpdatedState(beat)
     val readBeat = remember(session) { { currentBeat()?.takeIf { session.player.loop.value?.onlyTab == null } } }
-    val pageFollow = rememberPageFollow(sectionDragScroll, editing, sheets, isFollowing = gridBacking != null)
+    val pageFollow = rememberPageFollow(sectionDragScroll, editing, isSheetOpen = { sheets.isAnyOpen || openedBar != null || openedSection != null }, isFollowing = gridBacking != null)
     val press = remember { SongPress(isTyping = { editing.isTyping }) }
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
@@ -250,6 +251,7 @@ private fun rememberVisualSongActions(
     val currentNotation by rememberUpdatedState(notation)
     val currentOnBarOpened by rememberUpdatedState(onBarOpened)
     val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
+    val endTyping by rememberUpdatedState(rememberTypingEnd())
     val scope = rememberCoroutineScope()
     val cropPasted = LocalPastedLyricsCrop.current
     val adding = rememberVisualAddActions(parts = parts, reading = reading, edits = edits, sheets = sheets, editing = editing, jumps = jumps)
@@ -267,7 +269,13 @@ private fun rememberVisualSongActions(
                 onChordClicked = sheets::chordOpened,
                 onChordMoved = edits::chordMoved,
                 onMarkMoved = edits::markMoved,
-                onChordRemoved = edits::chordRemoved,
+                onChordRemoved = { line, bracket ->
+                    // A line typed into is named by where it stands, which a line gone above it changes.
+                    if (edits.chordRemoved(line, bracket) && editing.isTyping) {
+                        editing.stop()
+                        endTyping()
+                    }
+                },
                 onWordsEdited = edits::wordsEdited,
                 onLineJoined = edits::lineJoined,
                 onLinesAdded = edits::linesAdded,
@@ -320,12 +328,13 @@ private fun rememberVisualSongActions(
 }
 
 /**
- * The page itself following what plays, as song details' does, but never under anything typed into or while a chord is
- * picked; null while nothing is followed ([isFollowing] false).
+ * The page itself following what plays, as song details' does, but never under anything typed into or while a sheet of
+ * it is open; null while nothing is followed ([isFollowing] false).
  */
 @Composable
-private fun rememberPageFollow(sectionDragScroll: SectionDragScroll, editing: VisualLineEditing, sheets: OpenedLyricSheets, isFollowing: Boolean): VisualBackingFollow? {
-    val follow = remember(sectionDragScroll, editing, sheets) { VisualBackingFollow(sectionDragScroll) { editing.isTyping || sheets.chord != null } }.takeIf { isFollowing }
+private fun rememberPageFollow(sectionDragScroll: SectionDragScroll, editing: VisualLineEditing, isSheetOpen: () -> Boolean, isFollowing: Boolean): VisualBackingFollow? {
+    val currentIsSheetOpen by rememberUpdatedState(isSheetOpen)
+    val follow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.isTyping || currentIsSheetOpen() } }.takeIf { isFollowing }
     if (follow != null) LaunchedEffect(follow) { follow.watchReader() }
     if (follow != null) LaunchedEffect(follow) { follow.watchHeard() }
     return follow

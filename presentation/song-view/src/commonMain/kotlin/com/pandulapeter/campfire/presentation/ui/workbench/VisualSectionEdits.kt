@@ -310,11 +310,18 @@ internal fun LaneEdits.notePlayersSet(comment: SongBlockContent.Comment, selecto
     changeText { current -> ChordProConditionals.withSelectorOnLine(current, comment.line, selector) }
 }
 
-/** The chord [bracket] of the line [line] taken out, as a screen reader's action on the line asks. */
-internal fun LaneEdits.chordRemoved(line: Int, bracket: Int) {
+/** The chord [bracket] of the line [line] taken out, as a screen reader's action on the line asks: whether any line of the text went with it. */
+internal fun LaneEdits.chordRemoved(line: Int, bracket: Int): Boolean {
     println("Visual chord removed")
-    changeText { current -> ChordProLyricChords.withChordRemoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket) }
+    var isLineRemoved = false
+    changeText { current ->
+        ChordProLyricChords.withChordRemoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket).also { isLineRemoved = hasFewerLines(it, than = current) }
+    }
+    return isLineRemoved
 }
+
+/** Whether an edit took a line out of the text [than], leaving [text]. */
+internal fun hasFewerLines(text: String, than: String) = text.count { it == '\n' } < than.count { it == '\n' }
 
 /** The mark [mark] of the chord row [line] dragged to [position] of its row, landing between two of its tokens. */
 internal fun LaneEdits.markMoved(line: Int, mark: Int, position: Int) {

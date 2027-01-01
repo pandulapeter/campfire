@@ -93,9 +93,9 @@ internal fun VisualSong(
     val isTyping = editing.isTyping
     LaunchedEffect(linesMovedFromOutside) {
         // The line typed into is named by its index, which may now be another line's: typing ends, the focus going back
-        // to the editor as at Escape, which ends it too.
-        if (isTyping) typingEndFocus?.requestFocus()
+        // to the editor as at Escape. Ended first, as a field losing the focus may still write to the line it names.
         editing.stop()
+        if (isTyping) typingEndFocus?.requestFocus()
     }
     EndTypingOfItemGone(parts = parts, editing = editing)
     if (lane != null && isBackingShown) SungSuggestions(parts = parts, lane = lane, onTake = actions.onSuggestionTaken)

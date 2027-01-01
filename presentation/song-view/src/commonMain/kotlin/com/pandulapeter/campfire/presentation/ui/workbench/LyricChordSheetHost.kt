@@ -24,7 +24,6 @@ import com.pandulapeter.campfire.presentation.ui.visual.ChordMoves
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordSheet
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
-import com.pandulapeter.campfire.presentation.ui.visual.isEmptied
 import com.pandulapeter.campfire.presentation.ui.visual.pendingReadingPlaceOf
 import com.pandulapeter.campfire.presentation.ui.visual.bracketAddedAt
 import com.pandulapeter.campfire.presentation.ui.visual.isRunRightToLeftAt
@@ -121,14 +120,15 @@ internal fun LyricChordSheetHost(
         },
         onRemove = {
             val bracket = place.bracket
-            val isLineRemoved = lyrics != null && lyrics.chords.size == 1 && lyrics.copy(chords = emptyList()).isEmptied()
+            var isLineRemoved = false
+            val remove = { edit: (String) -> String -> changeLine { current -> edit(current).also { isLineRemoved = hasFewerLines(it, than = current) } } }
             if (bracket != null) {
                 println("Visual ${if (place.name?.startsWith(ANNOTATION_MARK) == true) "annotation" else "chord"} removed")
-                changeLine { current -> ChordProLyricChords.withChordRemoved(current, place.line, bracket) }
+                remove { current -> ChordProLyricChords.withChordRemoved(current, place.line, bracket) }
                 onRemoved(isLineRemoved)
             } else if (mark != null) {
                 println("Visual mark removed")
-                changeLine { current -> ChordProRowTokens.withMarkRemoved(current, place.line, mark) }
+                remove { current -> ChordProRowTokens.withMarkRemoved(current, place.line, mark) }
                 onRemoved(isLineRemoved)
             }
         },

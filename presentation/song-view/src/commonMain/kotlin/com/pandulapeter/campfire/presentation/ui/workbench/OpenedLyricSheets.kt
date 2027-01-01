@@ -42,6 +42,9 @@ internal class OpenedLyricSheets {
     var chord by mutableStateOf<LyricChordPlace?>(null)
         private set
 
+    /** Whether any of the sheets is open, each at a place on the page that is to be there as it closes. */
+    val isAnyOpen get() = part != null || note != null || change != null || picture != null || chord != null
+
     /** Whether [chord] was removed by its sheet, which is sliding out: its place then names the next chord of the line, or none. */
     var isChordRemoved by mutableStateOf(false)
         private set
