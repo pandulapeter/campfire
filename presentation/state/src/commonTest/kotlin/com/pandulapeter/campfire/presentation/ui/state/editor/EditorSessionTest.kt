@@ -173,7 +173,7 @@ class EditorSessionTest {
                     if (isWriteFailing) throw IllegalStateException("The disk is full.")
                     val held = files[content.fileName]
                     files[content.fileName] = content.text
-                    if (held == null || startingTextHash == null || songTextHash(held) == startingTextHash || held == content.text) return null
+                    if (held == null || songTextHash(held) == startingTextHash || held == content.text) return null
                     return conflictCopyName(content.fileName, 2).also { files[it] = held }
                 }
             },
@@ -2303,7 +2303,7 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a draft remembers what it was typed over and one that does not is saved as older versions did`() = runTest {
+    fun `a draft is saved beside a version made elsewhere whether it remembers what it was typed over or not`() = runTest {
         val before = editorOnSong()
         before.session.startRecovery()
         runCurrent()
@@ -2311,7 +2311,7 @@ class EditorSessionTest {
         before.session.storeEditorDraft()
         assertEquals(EditorDraft(fileName = "a.cho", text = "typed", startingTextHash = songTextHash("opened")), storedDraft)
 
-        listOf(storedDraft to setOf("a.cho", "a (2).cho"), EditorDraft(fileName = "a.cho", text = "typed") to setOf("a.cho")).forEach { (draft, expected) ->
+        listOf(storedDraft, EditorDraft(fileName = "a.cho", text = "typed")).forEach { draft ->
             storedDraft = draft
             backStack.removeRange(1, backStack.size)
             files.clear()
@@ -2321,8 +2321,7 @@ class EditorSessionTest {
             assertTrue(after.session.editorDraftRecovery.await())
             save(after, "typed")
             runCurrent()
-            assertEquals(expected, files.keys.toSet())
-            assertEquals("typed", files["a.cho"])
+            assertEquals(mapOf("a.cho" to "typed", "a (2).cho" to "synced"), files.toMap())
         }
     }
 
