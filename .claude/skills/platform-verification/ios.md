@@ -33,6 +33,9 @@
   …/SharedFrameworks/SimulatorKit.framework/SimulatorKit | grep -i indigo`.
 - Rotate with AppleScript against the simulator's own Device menu (`click menu item "Rotate Left" …`), not a synthetic
   keystroke: it targets one app and fails loudly.
+- On Xcode 27.3 touches are accepted but never arrive while DeviceHub runs, and quitting it shuts the simulator down:
+  boot the same one again without it. The Device menu is then gone, so rotate by sending the orientation through the HID
+  client too.
 - The web build runs in the simulator's Safari too: serve `productionExecutable` on localhost (`.wasm` as
   `application/wasm`) and `simctl openurl`.
 

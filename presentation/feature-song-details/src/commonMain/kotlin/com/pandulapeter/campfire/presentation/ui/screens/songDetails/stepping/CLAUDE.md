@@ -76,7 +76,8 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   read, which is the stop's first or, inside a tall stop, the one under the fade. **A new layout is placed with the
   reader already there**, snapped (`placeReflowed`), its sections gliding from where they were seen (`SectionGlideCarry`): one move, or the line read or
   played leaves the screen and comes back (tested). Where a followed backing would be off the screen there, the layout
-  opens at what plays. A layout of another width ends a fling's glide, the reader at the line it showed then. Only a pinch, and what that pass cannot do, waits until the layout has held still for 250 ms and
+  opens at what plays. On a page read downwards, a layout of another width ends a fling's glide, the reader at the line
+  it showed then. Only a pinch, and what that pass cannot do, waits until the layout has held still for 250 ms and
   scrolls, and **nothing scrolls while the bars still move** (`awaitViewportRest`): that layout stands only until their
   rest. Anchors are taken at rest and after each frame a song scrolls by itself, never from its own moves nor while a
   new layout waits to be followed, so a pinch through many layouts returns to the starting row.

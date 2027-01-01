@@ -43,3 +43,6 @@ serious ones; how each was fixed is in git.
 | chordpro | update | 2026-12-31, `7cb99f8a41` | the editor crashed as a part was removed after one ending in a backslash |
 | Domain and import | interruption | 2026-12-31, `7cb99f8a41` | none |
 | Desktop | slowness | 2027-01-01, `7c4c5a9f9f` | none, measured against 6.3.0 |
+| Editor | presses (the Visual pane, by reading) | 2027-01-01, `79130e831d` | a chord dragged on a continued line left the typing on a line that had moved |
+| Android | typing (the Visual pane and drawing) | 2027-01-01, `7ab4d93a0d` | the app closed as the phone was turned while fullscreen mode came or went |
+| iOS | typing (the Visual pane and drawing) | 2027-01-01, `7ab4d93a0d` | a phone turned while a flick glided opened the song at its first line |

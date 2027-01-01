@@ -19,8 +19,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
   that needs longer takes longer, or is reported as not done. The bar is that a review with fresh eyes finds nothing
   serious in what landed, so a next feature waits until the last one has been read, mended, and landed. Last measured
-  (`quality`, Finish) on 2027-01-01: three known in the 77 landings since 2026-12-31, each a rare sequence: two holes in
-  mends of renames under an open editor, and a wrong key where the capo is stepped the moment a key is picked.
+  (`quality`, Finish) on 2027-01-01: two known since the count before, both in the automatic song layout of 2026-12-30 and
+  both met by turning the phone in the middle of something else: a crash, and the reader's place lost.
 - **A crash weighs as much as lost work**, and ways to cause one are hunted, never waited for: the privacy policy rules
   out crash reporting, so what no test or run of ours meets is known only from the few users who write.
 - **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
