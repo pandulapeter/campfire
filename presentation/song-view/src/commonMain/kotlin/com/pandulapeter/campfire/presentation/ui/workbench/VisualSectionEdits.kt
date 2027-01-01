@@ -44,10 +44,12 @@ internal fun LaneEdits.sectionInserted(after: Int?, environment: String, label: 
         ChordProBlockSections.withSectionInserted(current, after, environment, label)?.let { it.copy(text = ChordProConditionals.withSelectorOnAdded(current, it.text, selector)) }
     }
 
-/** A `{chorus}` after the block [after]. */
-internal fun LaneEdits.chorusRepeated(after: Int) {
-    println("Visual chorus repeated")
-    changeText { current -> ChordProSongBlocks.withChorusRecalled(current, after) }
+/** A `{chorus}` after the block [after]: where it stands among the blocks, null where none was written. */
+internal fun LaneEdits.chorusRepeated(after: Int): Int? {
+    var added: Int? = null
+    changeText { current -> ChordProSongBlocks.withChorusRecalled(current, after).also { if (it != current) added = after + 1 } }
+    println(if (added == null) "Visual chorus not repeated" else "Visual chorus repeated")
+    return added
 }
 
 /**
@@ -228,22 +230,23 @@ internal fun LaneEdits.noteAddedAfterPart(after: Int?, words: String, style: Com
 
 /**
  * What Add puts after the part [after] ([PartAddition]), for the players [selector] names: a note's sheet opened first
- * ([onNote]), bars named as picked, an empty chart's starting bars, or an environment ([itemAdded]). Answers the lines of
- * an item written to be typed as written at once (a tab, a tune), null for anything else.
+ * ([onNote]), bars named as picked, an empty chart's starting bars, or an environment ([itemAdded]). Answers the part
+ * written, with the lines to be typed as written at once where it is a tab or a tune; null where none was.
  */
-internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: String?, onNote: (after: Int?) -> Unit): IntRange? = when (addition) {
+internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: String?, onNote: (after: Int?) -> Unit): AddedPart? = when (addition) {
     PartAddition.Note -> {
         onNote(after)
         null
     }
-    is PartAddition.Bars -> {
-        itemAdded(after, ChordProGridSections.linesOf(SongBackingText.startingChartOf(addition.label).single()), selector, "Visual bars added")
-        null
-    }
+    is PartAddition.Bars ->
+        itemAdded(after, ChordProGridSections.linesOf(SongBackingText.startingChartOf(addition.label).single()), selector, "Visual bars added")?.copy(typedLines = null)
     is PartAddition.Written -> itemAdded(after, addition.lines, selector, "Visual ${addition.kind} added")
     // A change is added after a line ([changeAdded]) or before a part ([changeAddedBefore]), never after a song's last.
     is PartAddition.Change -> null
 }
+
+/** A part written by Add ([partAdded]): its place among the blocks, and the lines of it typed as written at once, if any. */
+internal data class AddedPart(val block: Int, val typedLines: IntRange?)
 
 /**
  * A change of [setting] after the line at [after], at the value in force there (else the song's own, its header's in [reading]),
@@ -288,16 +291,17 @@ internal fun LaneEdits.changeRemoved(change: SongBlockContent.Change) {
 
 /**
  * The environment [lines] write (a tab's empty staff, a tune's header, a grid) after the part [after], for the players
- * [selector] names, logging [breadcrumb]: the lines of the item it is, as they are typed as written ([sourceLinesOf]).
+ * [selector] names, logging [breadcrumb]: where it stands, with the lines of the item it is, as they are typed as written
+ * ([sourceLinesOf]).
  */
-private fun LaneEdits.itemAdded(after: Int?, lines: List<String>, selector: String?, breadcrumb: String): IntRange? {
+private fun LaneEdits.itemAdded(after: Int?, lines: List<String>, selector: String?, breadcrumb: String): AddedPart? {
     var item: IntRange? = null
-    blocksAdded(breadcrumb) { current ->
+    val added = blocksAdded(breadcrumb) { current ->
         ChordProBlockSections.withEnvironmentAdded(current, after, lines)?.let { it.copy(text = ChordProConditionals.withSelectorOnAdded(current, it.text, selector)) }?.also { edit ->
             item = edit.blocks.firstOrNull()?.let { ChordProSongBlocks.blocksOf(edit.text).getOrNull(it) }?.let { block -> onlyItemOf(block)?.let { sourceLinesOf(block, it) } }
         }
     }
-    return item
+    return added?.let { AddedPart(block = it, typedLines = item) }
 }
 
 /** The comment [comment] written for the players [selector] names (null: any instrument), one undo step. */

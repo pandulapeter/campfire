@@ -53,6 +53,8 @@ to Text or is transposed.
   is added is selected at once (a note's sheet, a tab or tune typed as written; a picture lands once the editor keeps
   it, so it is not). It takes **Who it’s for** where its start line
   takes a selector; a split, a recall, and Add backing do not.
+- **A part added flashes** (`PartJumps.flash`, no other entrance), the page held still while it is typed into. A note, a
+  picture, and a change never flash: the tint would stand behind the whole part holding them.
 - A note's `{highlight}` stays as written until a look is picked.
 - **Each `{image}` is an item and opens its sheet**, never typed as written (an SVG is): only what the song view honours
   (`width` as a share of the column, `align`), written over what it replaces and keeping every other attribute. Pictures

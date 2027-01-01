@@ -45,7 +45,6 @@ import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
-import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHeard
@@ -81,7 +80,6 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualItemActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
-import com.pandulapeter.campfire.presentation.ui.visual.VisualAddActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
@@ -256,8 +254,8 @@ private fun rememberVisualSongActions(
     val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
     val scope = rememberCoroutineScope()
     val cropPasted = LocalPastedLyricsCrop.current
-    val writingFor = LocalWritingFor.current
-    return remember(edits, session, sheets, editing, jumps, cropPasted, writingFor) {
+    val adding = rememberVisualAddActions(parts = parts, reading = reading, edits = edits, sheets = sheets, editing = editing, jumps = jumps)
+    return remember(edits, session, sheets, editing, jumps, cropPasted, adding) {
         VisualSongActions(
             onPartClicked = { block ->
                 sheets.part = block
@@ -317,15 +315,7 @@ private fun rememberVisualSongActions(
                     if (top != null && inserted != 0) scope.launch { jumps.holdStill(PartJump.Lyrics(block + inserted), top) }
                 }
             },
-            adding = VisualAddActions(
-                onAdded = { after, addition ->
-                    // What is added is selected at once: a tab or a tune is typed as written.
-                    edits.partAdded(after, addition, selector = writingFor?.selector) { sheets.note = OpenedNote.AfterPart(it) }?.let { editing.startSource(it.first, it.count()) }
-                },
-                onChangeAddedBefore = { block, setting -> edits.changeAddedBefore(block, setting, currentReading)?.let { sheets.change = it } },
-                onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
-                onChorusRepeated = edits::chorusRepeated,
-            ),
+            adding = adding,
             barsOfferedTo = { section -> barsOfferedTo(section, currentReading, currentLane, currentParts) },
         )
     }

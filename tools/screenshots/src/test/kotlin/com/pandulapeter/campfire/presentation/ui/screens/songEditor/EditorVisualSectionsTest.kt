@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -46,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_chords_longer
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chorus_recall
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_intro
@@ -257,6 +259,36 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `a section added between two parts flashes alone as it is typed into`() = runSectionsTest {
+        openGapAdd(1)
+        tap(hasText(string(Res.string.visual_section)) and hasClickAction() and inMenu)
+        pressHoldingClock(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        val (added, above) = flashesSeenAt(pencilOf(string(Res.string.song_editor_section_bridge)), pencilOf(FIRST))
+        assertTrue(added, "The section added did not flash.")
+        assertTrue(!above, "The part above it flashed in its place.")
+        assertEquals(1, onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `bars added between two parts flash`() = runSectionsTest {
+        openGapAdd(1)
+        tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)
+        pressHoldingClock(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        val (added, above) = flashesSeenAt(pencilOf(string(Res.string.song_editor_section_bridge)), pencilOf(FIRST))
+        assertTrue(added, "The bars added did not flash.")
+        assertTrue(!above, "The part above them flashed in their place.")
+    }
+
+    @Test
+    fun `a chorus repeated at the song’s end flashes`() = runSectionsTest(LOWERCASE_CHORUS) {
+        openGapAdd(1)
+        tap(hasText(string(Res.string.visual_section)) and hasClickAction() and inMenu)
+        pressHoldingClock(hasText(string(Res.string.song_editor_insert_chorus_recall)) and hasClickAction() and inMenu)
+        val (added) = flashesSeenAt(pencilOf(text(Res.string.visual_part_repeated, string(Res.string.song_editor_section_chorus))))
+        assertTrue(added, "The repeat added did not flash.")
+    }
+
+    @Test
     fun `a part moved keeps its sheet and flashes where it stands once that is closed`() = runSectionsTest {
         openSheetOf(FIRST)
         tap(hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet)
@@ -304,6 +336,21 @@ internal class EditorVisualSectionsTest {
         assertTrue(!source, "The part the chords are of flashed in its place.")
         save()
         assertEquals("[G]Fire [C]light", songFile().readText().lines().first { "light" in it })
+    }
+
+    /** Opens Add on the hairline at [index] among those over the parts and after the last. */
+    private fun AppTestScope.openGapAdd(index: Int) {
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet and !inMenu)[index].performScrollTo().performClick()
+        waitForIdle()
+    }
+
+    /** Presses [entry] of an open menu, the clock then stopped once the menu has gone, before what it added has stopped flashing. */
+    private fun AppTestScope.pressHoldingClock(entry: SemanticsMatcher) {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        onNode(entry).performClick()
+        mainClock.advanceTimeUntil(TIMEOUT_MILLIS) { onAllNodes(inMenu).fetchSemanticsNodes().isEmpty() }
     }
 
     /** Types [words] into the line being typed into, then ends the typing. */

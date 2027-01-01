@@ -35,7 +35,6 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionSheet
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
-import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 
 /**
  * The sheet of the part at [opened] of the Visual pane's song ([VisualSectionSheet]), a part that is no grid: every edit
@@ -101,8 +100,7 @@ internal fun VisualSectionSheetHost(
         onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus && isChorusRecalledAfter(shownParts, part)) {
             {
                 if (!isGone) {
-                    edits.chorusRepeated(part.block)
-                    shownAfterClose(part.block + 1)
+                    edits.chorusRepeated(part.block)?.let(shownAfterClose)
                 }
             }
         } else {
@@ -142,7 +140,7 @@ internal fun VisualSectionSheetHost(
                     editing = editing,
                     isBackingShown = isBackingShown,
                     onNoteAdded = onNoteAdded,
-                    onTypedAfterClose = aftermath::perform,
+                    onTypedAfterClose = { written, start -> aftermath.typeInto(target = { jumpTargetOf(currentParts, written) }, start = start) },
                     onShownAfterClose = shownAfterClose,
                     onMerged = { gone = parts to part },
                     close = close,
@@ -172,7 +170,7 @@ internal fun VisualSectionSheetHost(
 
 /**
  * What a lyric section of the song's own can have done to it and around it ([LyricSectionActions]), each closing the sheet
- * ([close]): what is added typed into once it has slid out ([onTypedAfterClose]), anything else it wrote or changed shown
+ * ([close]): what is added typed into once it has slid out ([onTypedAfterClose], its place), anything else it wrote or changed shown
  * then ([onShownAfterClose], its place), the part merged away gone at once ([onMerged]).
  */
 @Composable
@@ -184,7 +182,7 @@ private fun OwnLyricActions(
     editing: VisualLineEditing,
     isBackingShown: Boolean,
     onNoteAdded: (after: Int?) -> Unit,
-    onTypedAfterClose: ((() -> Unit)?) -> Unit,
+    onTypedAfterClose: (block: Int, start: () -> Unit) -> Unit,
     onShownAfterClose: (block: Int) -> Unit,
     onMerged: () -> Unit,
     close: () -> Unit,
@@ -192,13 +190,12 @@ private fun OwnLyricActions(
     val writingFor = LocalWritingFor.current
     LyricSectionActions(
         onSectionAdded = { environment, label ->
-            onTypedAfterClose(edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, before = null)) } })
+            edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { onTypedAfterClose(it) { editing.startPending(PendingLine(it, before = null)) } }
             close()
         },
         onChorusRepeated = if (isChorusRecalledAfter(parts, part)) {
             {
-                edits.chorusRepeated(part.block)
-                onShownAfterClose(part.block + 1)
+                edits.chorusRepeated(part.block)?.let(onShownAfterClose)
                 close()
             }
         } else {
@@ -208,8 +205,9 @@ private fun OwnLyricActions(
         pictureAfter = { pictureLineAfter(part.songBlock) },
         isBarsOffered = isBackingShown,
         onAdded = { addition ->
-            onTypedAfterClose(edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } })
-            if (addition is PartAddition.Bars) onShownAfterClose(part.block + 1)
+            edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { (block, typedLines) ->
+                if (typedLines == null) onShownAfterClose(block) else onTypedAfterClose(block) { editing.startSource(typedLines.first, typedLines.count()) }
+            }
             close()
         },
         onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {
@@ -232,7 +230,7 @@ private fun OwnLyricActions(
 }
 
 /** Where the page shows the part at [block] of [parts]: a block holding grids is drawn as the lane's sections. */
-private fun jumpTargetOf(parts: SongChartParts, block: Int): PartJump =
+internal fun jumpTargetOf(parts: SongChartParts, block: Int): PartJump =
     (parts.parts.getOrNull(block) as? SongPart.Grids)?.sections?.firstOrNull()?.let(PartJump::Grid) ?: PartJump.Lyrics(block)
 
 /**

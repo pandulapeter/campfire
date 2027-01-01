@@ -72,10 +72,11 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
     }
 
     /**
-     * Flashes the part [target] that an edit made on a sheet closed over it changed, so that the eye finds what changed:
-     * where it stands while enough of it shows ([isPartInView]), the page held still; else taken to it first, as [jumpTo] does.
+     * Flashes the part [target] that an edit added or changed, so that the eye finds it: where it stands while enough of it
+     * shows ([isPartInView]), or the page is not to be moved ([isPageStill]: typed into, the page keeps what is typed over
+     * the keyboard, which a step would take it from); else taken to it first, as [jumpTo] does.
      */
-    suspend fun flash(target: PartJump) {
+    suspend fun flash(target: PartJump, isPageStill: Boolean = false) {
         val placed = parts[target] ?: return
         val coordinates = placed.coordinates?.takeIf { it.isAttached } ?: return
         val top = coordinates.positionInWindow().y
@@ -86,7 +87,7 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
             viewportTop = viewport.top,
             viewportBottom = viewport.bottom - scroll.bottomInset,
         )
-        if (isInView) placed.flash.flash() else stepAndFlash(target, coordinates)
+        if (isPageStill || isInView) placed.flash.flash() else stepAndFlash(target, coordinates)
     }
 
     private suspend fun stepAndFlash(target: PartJump, coordinates: LayoutCoordinates) {

@@ -39,6 +39,12 @@ internal class SheetAftermath(private val scope: CoroutineScope, private val jum
     /** Flashes what [target] names once the sheet is gone, asked only then: the edit is read by the page meanwhile. */
     fun flash(target: () -> PartJump) = perform { flashNow(target()) }
 
+    /** Starts typing into the part added at [target] once the sheet is gone ([start]), and flashes it where it then stands. */
+    fun typeInto(target: () -> PartJump, start: () -> Unit) = perform {
+        start()
+        flashNow(target(), isPageStill = true)
+    }
+
     fun moved() {
         isMoved = true
     }
@@ -49,11 +55,11 @@ internal class SheetAftermath(private val scope: CoroutineScope, private val jum
         val movedTo = standingOn.takeIf { isMoved }
         action = null
         isMoved = false
-        if (followed != null) followed() else movedTo?.let(::flashNow)
+        if (followed != null) followed() else movedTo?.let { flashNow(it) }
     }
 
-    private fun flashNow(target: PartJump) {
-        scope.launch { jumps?.flash(target) }
+    private fun flashNow(target: PartJump, isPageStill: Boolean = false) {
+        scope.launch { jumps?.flash(target, isPageStill) }
     }
 }
 
