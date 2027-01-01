@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -46,8 +45,8 @@ import com.pandulapeter.campfire.presentation.resources.visual_section
  * sheet opened for its words), a picture after the line [pictureAfter] (the picture menu, `PictureSourceMenu`, opening
  * where Add's did, its pictures written once kept; only where the editor picks them, [LocalVisualPicturePick]), a tab
  * (the empty staff the quick buttons' Tab writes, for the instrument the pane's tabs are read on, in the file's standard
- * notation), sheet music (the quick buttons' `abc` block, headed in the song's [metadata] key and meter), with the backing
- * ([LocalIsBarsOffered]) bars, named from the dropdown Add bars had ([SectionNameMenu]), which opens where Add's did
+ * notation), sheet music (the quick buttons' `abc` block, headed in the song's [metadata] key and meter), bars (read on the
+ * song's page whether or not a backing plays them), named from the dropdown Add bars had ([SectionNameMenu]), which opens where Add's did
  * too, and under a line ([isChangeOffered]) a tempo, time signature, or key change, as the quick buttons write one at the
  * caret: a line is a place in the song's flow, a part's own tempo and time signature are its sheet's, and a change
  * at the song's end would change nothing. Between two parts ([AddBetweenParts]) changes are offered too, holding from the
@@ -74,18 +73,14 @@ internal fun AddMenu(
     val sections = rememberOverflowMenuState()
     val onSection = onSectionAdded?.let { sections::open }
     val withBars = @Composable { anchor: @Composable (open: () -> Unit) -> Unit ->
-        if (LocalIsBarsOffered.current) {
-            val bars = rememberOverflowMenuState()
-            SectionNameMenu(
-                state = bars,
-                isFocusable = isFocusable,
-                title = stringResource(Res.string.visual_add_bars),
-                button = { AddEntries(metadata, onAdded, onSection = onSection, onPicture = onPicture, onBars = bars::open, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor) },
-                onPicked = { onAdded(PartAddition.Bars(it)) },
-            )
-        } else {
-            AddEntries(metadata, onAdded, onSection = onSection, onPicture = onPicture, onBars = null, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor)
-        }
+        val bars = rememberOverflowMenuState()
+        SectionNameMenu(
+            state = bars,
+            isFocusable = isFocusable,
+            title = stringResource(Res.string.visual_add_bars),
+            button = { AddEntries(metadata, onAdded, onSection = onSection, onPicture = onPicture, onBars = bars::open, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor) },
+            onPicked = { onAdded(PartAddition.Bars(it)) },
+        )
     }
     val withSections = @Composable {
         if (onSectionAdded == null) {
@@ -122,9 +117,6 @@ internal fun AddMenu(
 internal fun pictureLineAfter(block: SongBlock?): Int =
     block?.let { maxOf(it.lastLine, it.contents.maxOfOrNull { content -> content.lastLine } ?: it.lastLine) } ?: Int.MAX_VALUE
 
-/** Whether the Visual pane's Add offers bars: only with the Backing tracks on, as everything of the backing. */
-internal val LocalIsBarsOffered = staticCompositionLocalOf { false }
-
 /** Add's own entries; Section ([onSection]), Picture ([onPicture]), and Bars ([onBars]) open the menus hanging from the same place. */
 @Composable
 private fun AddEntries(
@@ -132,7 +124,7 @@ private fun AddEntries(
     onAdded: (PartAddition) -> Unit,
     onSection: (() -> Unit)?,
     onPicture: (() -> Unit)?,
-    onBars: (() -> Unit)?,
+    onBars: () -> Unit,
     isChangeOffered: Boolean,
     isFocusable: Boolean,
     button: @Composable (open: () -> Unit) -> Unit,
@@ -160,7 +152,7 @@ private fun AddEntries(
             text = stringResource(Res.string.song_editor_section_abc),
             onClick = { select { onAdded(PartAddition.Written(listOf("{start_of_abc}") + header + "{end_of_abc}", kind = "sheet music")) } },
         )
-        if (onBars != null) CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_bars), onClick = { select(onBars) })
+        CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_bars), onClick = { select(onBars) })
         if (isChangeOffered) {
             CHANGES.forEach { (label, setting) ->
                 CampfireMenuItem(modifier = item, text = stringResource(label), onClick = { select { onAdded(PartAddition.Change(setting)) } })

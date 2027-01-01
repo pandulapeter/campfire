@@ -56,7 +56,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalTabProblems
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.TuneBeatHeard
 import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
-import com.pandulapeter.campfire.presentation.ui.visual.LocalIsBarsOffered
 import com.pandulapeter.campfire.presentation.ui.visual.LocalSongPress
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPage
 import com.pandulapeter.campfire.presentation.ui.visual.SongPress
@@ -199,7 +198,6 @@ internal fun VisualSongHost(
         LocalPickedChordPlace provides remember(sheets.chord, sheets.isChordRemoved) { sheets.pickedPlace() },
         LocalVisualPage provides sectionDragScroll,
         LocalSongPress provides press,
-        LocalIsBarsOffered provides isBackingShown,
     ) {
         VisualSong(
             modifier = modifier.then(press.modifier).placeKeptAcrossWidths(jumps, sectionDragScroll, parts, isTyping = { editing.isTyping }).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),

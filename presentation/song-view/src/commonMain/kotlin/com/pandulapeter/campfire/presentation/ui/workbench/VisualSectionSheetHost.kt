@@ -203,7 +203,6 @@ private fun OwnLyricActions(
         },
         metadata = reading.song.metadata,
         pictureAfter = { pictureLineAfter(part.songBlock) },
-        isBarsOffered = isBackingShown,
         onAdded = { addition ->
             edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { (block, typedLines) ->
                 if (typedLines == null) onShownAfterClose(block) else onTypedAfterClose(block) { editing.startSource(typedLines.first, typedLines.count()) }

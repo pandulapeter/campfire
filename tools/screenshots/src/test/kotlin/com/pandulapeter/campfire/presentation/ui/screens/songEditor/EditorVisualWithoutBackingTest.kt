@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
@@ -33,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_solo
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -54,7 +56,7 @@ import kotlin.test.assertTrue
 
 /**
  * With the Backing tracks switched off the editor still offers Visual, the song edited as it is drawn, but nothing of the
- * backing: no transport, style, or tempo, no Chart heading or second key, no Add section, no grid hidden from the song,
+ * backing: no transport, style, or tempo, no Chart heading or second key, no grid hidden from the song,
  * and a section's sheet holds no backing; a part moved over the hidden grid passes it.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -116,10 +118,19 @@ internal class EditorVisualWithoutBackingTest {
         assertEquals(1, saved.split("{start_of_grid").size - 1, saved)
         assertTrue(Regex("\\{tempo: \\d+\\}").containsMatchIn(saved), saved)
 
-        // Add at the song's end offers no bars, which only the backing plays.
+        // Bars are added at the song's end and given a chord all the same, being read on the song's page too.
         onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet).onLast().performScrollTo().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_note))).fetchSemanticsNodes().isNotEmpty() }
-        assertNoneShown(hasText(string(Res.string.visual_bars)), "Add offered bars.")
+        tap(hasText(string(Res.string.visual_bars)) and hasClickAction())
+        tap(hasText(string(Res.string.song_editor_section_solo)) and hasClickAction())
+        assertDrawn(pencilOf(string(Res.string.song_editor_section_solo)))
+        // The bars come empty: the first of them, numbered after the two of the hidden grid, is given its chord.
+        val emptyBar = hasContentDescription(string(Res.string.backing_bar, 3))
+        tap(emptyBar and hasClickAction() and !inSheet)
+        tap(pickerChord("D") and inSheet)
+        closeSheet()
+        tap(saveButton)
+        waitForLibrary { file.readText().split("{start_of_grid").size == 3 && "| D |" in file.readText() }
     }
 
     private fun AppTestScope.pencilOf(title: String) = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction()

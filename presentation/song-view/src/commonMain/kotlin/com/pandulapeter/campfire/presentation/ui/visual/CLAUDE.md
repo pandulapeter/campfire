@@ -40,7 +40,8 @@ to Text or is transposed.
   part alone a new hidden grid of its chords, one undo step; the bars it played stay a choice.
 - **The backing is followed as song details follows it**, suspended by the reader's scroll and while typing; a part
   played over a grid by its own lines, a grid only where it plays at its place (`ChordLane.isFollowedAt`).
-- **With the Backing tracks off** only the song's editing stays: no suggestions, Add's Bars, styles, or backing;
+- **With the Backing tracks off** only the song's editing stays: no suggestions, styles, or backing. Bars are
+  the song's, read on its page with nothing playing, so Add offers them and they are edited whatever the switch says;
   every part keeps its tempo and time signature on its head and in its sheet, which the dock and metronome read anyway.
   A hidden grid is not drawn, and a part moved passes it, so the text keeps the order shown.
 
