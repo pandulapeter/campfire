@@ -18,10 +18,12 @@ import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.presentation.ui.navigation.BrowserRoutes
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.NavigationState
+import com.pandulapeter.campfire.presentation.ui.state.SongNames
 import com.pandulapeter.campfire.presentation.ui.state.setlists.ListedSetlists
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import com.pandulapeter.campfire.presentation.ui.state.isReadOnlyInEffect
+import com.pandulapeter.campfire.presentation.ui.state.setlistsSpeltAsLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -240,7 +242,9 @@ class LaunchState(
             .first { it != null && it !is DataState.Loading }
             ?.data
         val isPerformanceModeEnabled = userPreferencesState.first { it !is DataState.Loading }.data.isReadOnlyInEffect
-        val destination = resolve(state?.run { unfilteredSongs + followedSongs }.orEmpty(), state?.listedSetlists.orEmpty(), isPerformanceModeEnabled)
+        // The songs named as the library names them, as `LibraryState.knownSetlists` has them, which may not have caught up with the read yet.
+        val setlists = setlistsSpeltAsLibrary(setlists = state?.listedSetlists.orEmpty(), names = SongNames(state?.unfilteredSongs.orEmpty()))
+        val destination = resolve(state?.run { unfilteredSongs + followedSongs }.orEmpty(), setlists, isPerformanceModeEnabled)
         // A draft reopened on launch is unsaved text on screen, which an address does not get to replace.
         editorDraftRecovery.await()
         return destination

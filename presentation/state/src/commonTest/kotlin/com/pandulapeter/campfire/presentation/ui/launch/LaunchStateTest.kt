@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongOnScreen
 import com.pandulapeter.campfire.domain.api.library.ScreenData
@@ -21,6 +22,7 @@ import com.pandulapeter.campfire.domain.api.preferences.StoreUserPreferencesUseC
 import com.pandulapeter.campfire.domain.api.songs.NoteSongOnScreenUseCase
 import com.pandulapeter.campfire.domain.api.songs.TakeSongOnScreenUseCase
 import com.pandulapeter.campfire.presentation.CAMPFIRE_VERSION_NAME
+import com.pandulapeter.campfire.presentation.ui.navigation.BrowserRoutes
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.NavigationState
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
@@ -39,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -284,6 +287,30 @@ class LaunchStateTest {
         state.hasShownApp = true
         return pendingWrites
     }
+
+    @Test
+    fun `a setlist that spells its songs in another case or Unicode form is opened with every one of them`() = runTest {
+        val library = listOf(song, song.copy(fileName = "caf\u00e9.cho"))
+        val setlist = setlistOf("SONG.cho", "cafe\u0301.cho")
+        fun resolve(songs: List<Song>, setlists: List<Setlist>) = BrowserRoutes.resolve("setlist/gig/song", songs, setlists, current = metronome, isPerformanceModeEnabled = false)
+        val starts = mapOf<String, suspend LaunchState.() -> Unit>(
+            "the song closed on" to { reopenOnLaunch(takePath = { "setlist/gig/song" }, isNothingInFront = { true }) },
+            "a web address" to { navigateOnLaunch { songs, setlists, _ -> resolve(songs, setlists) } },
+            "an app link" to { navigateToLink { songs, setlists, _ -> resolve(songs, setlists) } },
+        )
+        screenData.value = DataState.Idle(screenData.value.data!!.copy(unfilteredSongs = library, setlists = listOf(setlist), listedSetlists = listOf(setlist)))
+        for ((name, start) in starts) {
+            val restored = mutableListOf<NavigationState>()
+            launchState(MutableStateFlow(songGroups(isLibraryRead = true, areRandomPicksAwaited = false))) { restored.add(it) }.start()
+            runCurrent()
+            assertEquals(library.map { it.fileName }, (restored.single().backStack.last() as CampfireDestination.SongDetails).songFileNames, name)
+        }
+    }
+
+    private fun setlistOf(vararg songFileNames: String) = Setlist(
+        fileName = "gig.setlist.json", title = "Gig", description = "", date = LocalDate(2026, 12, 31), isArchived = false,
+        entries = songFileNames.map { Setlist.Entry(it) }, size = 0,
+    )
 
     private val metronome = NavigationState(
         backStack = listOf(CampfireDestination.Songs, CampfireDestination.Metronome),
