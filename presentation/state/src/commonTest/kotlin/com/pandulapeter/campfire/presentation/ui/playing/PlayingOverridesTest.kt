@@ -46,6 +46,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
 
 /** Over a store that keeps whatever is written into it, as the preferences and the setlist files do. */
 class PlayingOverridesTest {
@@ -213,7 +214,8 @@ class PlayingOverridesTest {
      * to with time between them: the key picked is the one named, no step is lost, and each lands on what the last one left.
      */
     @Test
-    fun `whatever is asked for at once comes to what it does one by one`() = runTest {
+    fun `whatever is asked for at once comes to what it does one by one`() = runTest(timeout = 10.minutes) {
+        // Thousands of short lives of the page: more than runTest's own minute in the iOS simulator's debug binary.
         val places = listOf(null, SETLIST)
         val orders = Change.entries.flatMap { first -> Change.entries.flatMap { second -> Change.entries.map { listOf(first, second, it) } } }
         places.forEach { place ->
