@@ -73,6 +73,12 @@ internal class SongTextMeasurements(
         textMeasurer.measure(AnnotatedString(LINE_HEIGHT_SAMPLE), lyricsStyle.copy(lineHeight = TextUnit.Unspecified)).firstBaseline
     }
 
+    /** The room of a line of lyrics around words standing on [baseline], the room its style's line height adds shared out evenly. */
+    fun lyricsRowAround(baseline: Float): ClosedFloatingPointRange<Float> {
+        val top = baseline - lyricsAscent - (lyricsLineHeight - lyricsTextHeight) / 2f
+        return top..top + lyricsLineHeight
+    }
+
     private val svgPainter by lazy(LazyThreadSafetyMode.NONE) { SvgPainter(textMeasurer, lyricsStyle.fontFamily) }
     private val svgPaints = HashMap<SvgPicture, SvgPaint>()
     private val chordLayouts = HashMap<String, TextLayoutResult>()

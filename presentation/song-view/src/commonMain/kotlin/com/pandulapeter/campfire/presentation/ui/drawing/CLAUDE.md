@@ -30,6 +30,9 @@ song details'.
 - **A stroke beside two lines keeps its height** (`SectionStrokes.markOf`), a short bracket too: a letter written by hand looks
   the same, and one stretched away from the others of its word is worse than a bracket left as it was drawn.
 - **What a stroke belongs to is decided once, as the finger lifts, and never moves it**: it is drawn where it was drawn.
+- **A song with a stroke shown, or drawn on, keeps every chord row** (`keepsChordRows`), those a wrapped line has no use for
+  too, or a stroke would be on the words over it at another width. So a song with none moves as its tools open and as
+  they close with nothing drawn: at once, before the pen can touch it, the reader kept at their line.
 - **A stroke whose note is not shown is not drawn**, never moved to another: another part of a score, a tune not engraved,
   a chord hidden.
 - **What is not drawn owns nothing and keeps its strokes**: a hidden grid, a folded run, a part for another instrument;

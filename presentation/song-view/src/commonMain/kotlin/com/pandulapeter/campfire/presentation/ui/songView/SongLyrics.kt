@@ -159,7 +159,7 @@ fun SongLyrics(
     // one of these the sizes of a section are reused by content, so an edit or a transposition only measures the
     // sections it changed. The folds are not one of its keys but part of each chunk's content (UnitContent.foldedKeys),
     // and so is what a tune draws, so a fold or a rendering arriving only measures the chunks it changes again.
-    val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), linePictureWidth, LocalGridBacking.current != null, headsUnnamedSections, LocalChordsInline.current, LocalChordDistance.current, LocalChordBackgrounds.current) { SectionSizesPool<UnitContent>() }
+    val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), linePictureWidth, LocalGridBacking.current != null, headsUnnamedSections, LocalChordsInline.current, LocalChordDistance.current, LocalChordBackgrounds.current, LocalKeepsChordRows.current) { SectionSizesPool<UnitContent>() }
     val units = rememberSongUnits(sections, foldedSections, canCutSections, notations)
     val sectionMeasurements = rememberSectionMeasurements(units, sections, sectionSizesPool, foldedSections, notations)
     val sectionKeys = remember(sections) { sectionKeysOf(sections) }
@@ -173,8 +173,8 @@ fun SongLyrics(
     val centeringHold = if (onFoldToggled == null) null else rememberColumnCenteringHold(foldedSections)
     // A boolean rather than the width itself, which changes on every frame of a navigation rail animating.
     val isResizing = extraWidth > 0.dp
-    val notationArrival = notations.arrival
-    val isNotationArriving = rememberIsNotationArriving(notationArrival)
+    val arrival = rememberArrival(notations.arrival)
+    val isArriving = rememberIsArriving(arrival)
     Column(modifier = if (sectionGlides == null) modifier else modifier.appearingOnceEngraved(notations)) {
         // The song's body is laid out in the song's direction, its columns, sections, and chord diagrams too; the first
         // section's controls are the screen's, and SongSectionItem gives them back its direction.
@@ -206,7 +206,7 @@ fun SongLyrics(
                     viewportWidth = viewportWidth,
                     sectionGlides = sectionGlides,
                     glidesEveryMove = sectionMotion == SectionMotion.SPRING && !isResizing,
-                    arrival = notationArrival,
+                    arrival = arrival,
                     sectionMeasurements = sectionMeasurements,
                     lyricsLineHeight = halfChordedLineHeight(textMeasurements, lyricsStyle),
                     centeringHold = centeringHold,
@@ -219,7 +219,7 @@ fun SongLyrics(
                         cardKeys = cardKeys,
                         sectionGlides = sectionGlides,
                         sectionMotion = sectionMotion,
-                        placesAtOnce = isResizing || isNotationArriving,
+                        placesAtOnce = isResizing || isArriving,
                         isTextScaling = isTextScaling,
                         model = model,
                         chordDiagrams = chordDiagrams,

@@ -75,7 +75,7 @@ internal class SectionGlides(
     /**
      * Takes the [positions] the sections of [keys] are placed at in [grid], and starts a glide for every one whose
      * position moved: every one where [glidesEveryMove], otherwise only where the grid changed (see [SectionMotion]).
-     * A new [arrival] (`SongNotations.arrival`) places every one at once for the pass that first sees it. The [sizes]
+     * A new [arrival] ([rememberArrival]) places every one at once for the pass that first sees it. The [sizes]
      * the same keys are placed at, where one is not null (the cards'), change the same way: a card is only a
      * background, so growing it on the spring its neighbours move on re-arranges nothing in it, and a card that shrank or
      * grew at once would have its edge jump while everything around it glides.

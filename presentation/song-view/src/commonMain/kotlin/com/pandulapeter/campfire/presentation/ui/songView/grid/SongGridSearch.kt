@@ -190,7 +190,7 @@ internal class SongGridSearch(
         sectionMinWidthOf(units.unitSections[unit]).coerceAtMost(totalWidth - columnGapPx),
     )
 
-    // A chorded line that wraps counts twice, since its continuation carries a row of chords too. A line no wider than
+    // A row a line wraps onto counts twice where it holds a chord, as its row of chords is another. A line no wider than
     // its column wraps nothing, which is what most lines are, and is not measured again to find that out.
     private fun wrappedLinesOf(unit: Int, columnWidth: Int): Int {
         if (units.lineCount[unit] == 0 || spec.lyricsLineHeight <= 0) return 0
@@ -442,7 +442,8 @@ internal class SongGridSearch(
      * Whether the song might be read whole [totalWidth] wide: whether its lines, wrapped as little as they ever are, are no
      * more than the most columns there hold. It stops at the first line past that, so that a song far too long for the screen
      * is told apart after a screen of it, rather than by a search of its own. A picture or a tune may be shorter in
-     * a narrower column, so it is not counted.
+     * a narrower column, so it is not counted. So may a line whose chords come to share a row there, by that one chord row:
+     * a song read whole only for that is stepped through instead.
      */
     fun mightBeReadWhole(totalWidth: Int): Boolean {
         if (availableHeightPx <= 0) return false

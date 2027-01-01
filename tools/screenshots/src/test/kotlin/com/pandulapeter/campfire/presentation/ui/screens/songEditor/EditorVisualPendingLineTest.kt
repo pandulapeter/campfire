@@ -79,6 +79,17 @@ internal class EditorVisualPendingLineTest {
         assertEquals(listOf("Hello there"), verseOf(songFile().readText()))
     }
 
+    /** Both have the room of a chord row over them, though neither holds a chord. */
+    @Test
+    fun `the words typed into an empty section stand where its hint stood`() = runPendingLineTest(NEW_SONG) {
+        assertDrawn(emptyRow())
+        val hint = onNode(emptyRow()).fetchSemanticsNode().boundsInRoot
+        tap(emptyRow())
+        val field = typedLine().fetchSemanticsNode().boundsInRoot
+        assertEquals(hint.top, field.top, 1f)
+        assertEquals(hint.height, field.height, 1f)
+    }
+
     @Test
     fun `Enter at the end of a section’s last line starts a line typing fills`() = runPendingLineTest(SONG) {
         startTyping(PLAIN_LINE)

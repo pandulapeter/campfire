@@ -26,8 +26,36 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-/** A line of a made-up song: how wide it is unwrapped and how many rows it takes then, at a text size of one. */
-internal data class GeneratedLine(val width: Int, val rows: Int, val isTab: Boolean)
+/**
+ * A line of a made-up song: how wide each of its [words] is at a text size of one, and which of them have a chord, over
+ * whose rows alone there is a row more. A staff of tablature is one word of seven rows, which wraps nowhere.
+ */
+internal data class GeneratedLine(val words: List<Int>, val chords: Set<Int>, val isTab: Boolean) {
+
+    /**
+     * How many rows high the line is in a column [width] wide at [fontScale]: no fewer the narrower that is, but for the
+     * chords of two rows coming to stand over one.
+     */
+    fun rowsAt(width: Int, fontScale: Float): Int {
+        if (isTab) return TAB_ROWS
+        var chordedRow = -1
+        var chordedRowCount = 0
+        var row = 0
+        var end = 0
+        words.forEachIndexed { index, word ->
+            if (index > 0 && ((end + word) * fontScale).roundToInt() > width) {
+                row++
+                end = 0
+            }
+            end += word
+            if (index in chords && chordedRow != row) {
+                chordedRow = row
+                chordedRowCount++
+            }
+        }
+        return row + 1 + chordedRowCount
+    }
+}
 
 /** How a song is shown: the room of its page, the text size, and the way it is read. */
 internal data class GeneratedSetup(
@@ -47,7 +75,11 @@ internal data class GeneratedSetup(
 internal fun generatedSections(random: Random, widest: Int = if (random.nextInt(3) == 0) random.nextInt(60, 280) else 620): List<List<GeneratedLine>> = List(random.nextInt(1, 12)) {
     val isTab = widest > 500 && random.nextInt(10) == 0
     List(if (random.nextInt(6) == 0) random.nextInt(12, 50) else random.nextInt(1, 9)) {
-        GeneratedLine(width = if (isTab) 500 else random.nextInt(40, widest), rows = if (isTab) 7 else random.nextInt(1, 3), isTab = isTab)
+        // One word may be most of the line, as a few are in a narrow column.
+        val cuts = List(WORDS - 1) { random.nextInt(1, 100) }.sorted()
+        val width = if (isTab) 500 else random.nextInt(40, widest)
+        val words = if (isTab) listOf(width) else (listOf(0) + cuts + 100).map { it * width / 100 }.zipWithNext { start, end -> end - start }
+        GeneratedLine(words = words, chords = if (isTab || random.nextBoolean()) emptySet() else words.indices.filter { random.nextInt(3) == 0 }.toSet(), isTab = isTab)
     }
 }
 
@@ -104,9 +136,9 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
         val bottomInset = if (setup.isContinuous) 0 else with(density) { pageHeight.roundToPx() } - availableHeight
         val units = unitsOf(sections)
         val metrics = object : SectionMetrics {
-            override fun height(index: Int, width: Int) = lines[index].rows * lineHeight * if (lines[index].isTab) 1 else ((maxWidth(index) + width - 1) / width.coerceAtLeast(1))
-            override fun minWidth(index: Int) = if (lines[index].isTab) minOf(maxWidth(index), width) else maxWidth(index) / WORDS
-            override fun maxWidth(index: Int) = (lines[index].width * setup.fontScale).roundToInt()
+            override fun height(index: Int, width: Int) = lines[index].rowsAt(width, setup.fontScale) * lineHeight
+            override fun minWidth(index: Int) = lines[index].let { line -> if (line.isTab) minOf(maxWidth(index), width) else (line.words.max() * setup.fontScale).roundToInt() }
+            override fun maxWidth(index: Int) = (lines[index].words.sum() * setup.fontScale).roundToInt()
         }
         val endInset = if (setup.turnsByColumn || setup.isFullscreen) 0 else END_INSET
         val search = SongGridSearch(
@@ -228,7 +260,6 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
     }
 
     private companion object {
-        const val WORDS = 6
         const val GAP = 16
         const val FADE = 24
         const val PAGE_PADDING = 8
@@ -241,4 +272,6 @@ internal class GeneratedPage(sections: List<List<GeneratedLine>>, val setup: Gen
 }
 
 private const val LINE_HEIGHT = 24
+private const val TAB_ROWS = 7
+private const val WORDS = 6
 private const val LEAST_LINES = 5

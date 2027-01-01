@@ -188,8 +188,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
 - Strokes drawn on a song are in its file, each on the line of lyrics (the first of several), tab, grid, or notation
   nearest it, and none is refused for where it is; the tools take the app bar's place, never the dock's, so the page
-  does not move, and are not offered in read only mode, a preview, or a followed song; everything else the song offers
-  rests meanwhile: `ui/drawing`.
+  does not move under the pen (the rows of a song with no stroke yet move apart as they open), and are not offered in
+  read only mode, a preview, or a followed song; everything else the song offers rests meanwhile: `ui/drawing`.
 - The audience screen (a second screen or window) follows the performer's page and never steers, slows, or interrupts it:
   words fitted as large as they go, those outside the section a backing plays dimmed, on black or on white, none of the
   performer's drawings, black outside a song and in a blackout: `presentation/feature-audience`.

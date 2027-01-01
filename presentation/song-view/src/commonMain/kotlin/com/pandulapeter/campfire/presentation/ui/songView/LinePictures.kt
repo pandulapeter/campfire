@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -99,15 +98,9 @@ private fun rememberLinePicture(picture: InlinePicture, box: InlinePictureBox, t
  * tall as it is, or as much taller as its pictures reach over its words, which then stand at its foot.
  */
 internal fun unchordedLyricsStyleOf(rooms: LineWithPictureRooms, lyricsStyle: TextStyle, fontSize: Float, textMeasurements: SongTextMeasurements): TextStyle {
-    val extra = rooms.boxes.extraRoom(fontSize, textMeasurements.lyricsAscent)
-    if (extra == 0f) return lyricsStyle.copy(textIndent = ContinuationTextIndent)
-    val leading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
-    return lyricsStyle.copy(
-        // A multiple of the font size, as a chorded line's is.
-        lineHeight = ((extra + textMeasurements.lyricsLineHeight) / fontSize).em,
-        lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment(topRatio = extra / (extra + leading)), trim = LineHeightStyle.Trim.None),
-        textIndent = ContinuationTextIndent,
-    )
+    val isTaller = rooms.boxes.extraRoom(fontSize, textMeasurements.lyricsAscent) > 0f
+    val style = if (isTaller) lyricsStyle.merge(chordlessRowStyle(rooms.boxes, followsChords = false, fontSize, textMeasurements)) else lyricsStyle
+    return style.copy(textIndent = ContinuationTextIndent)
 }
 
 /** The pixels a picture [length] long is decoded at: a power of two, so that a pinch does not decode it again at every step. */

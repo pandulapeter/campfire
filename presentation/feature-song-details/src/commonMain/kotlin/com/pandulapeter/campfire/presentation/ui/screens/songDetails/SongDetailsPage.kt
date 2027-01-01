@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.drawing.LocalSongDrawing
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.keepsChordRows
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.LocalSongFullscreenStage
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.stepControlsRoom
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
@@ -21,6 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.pr
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
+import com.pandulapeter.campfire.presentation.ui.songView.LocalKeepsChordRows
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionGlideCarry
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
@@ -317,7 +319,7 @@ internal fun SongDetailsPage(
             SideEffect { flingBehavior.onPageComposed(if (isAcross) readingWindow.across(with(density) { (startPadding + endPadding).roundToPx() }) else readingWindow, isViewportSettled) }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSectionGlideCarry provides flingBehavior.glideCarry, flingBehavior.bringIntoViewSpec.provided(), LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalChordsInline provides frame.areChordsInline, LocalChordBackgrounds provides frame.hasChordBackgrounds, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
+            CompositionLocalProvider(LocalSectionGlideCarry provides flingBehavior.glideCarry, flingBehavior.bringIntoViewSpec.provided(), LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalKeepsChordRows provides keepsChordRows(song.fileName, built.first.text), LocalChordsInline provides frame.areChordsInline, LocalChordBackgrounds provides frame.hasChordBackgrounds, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

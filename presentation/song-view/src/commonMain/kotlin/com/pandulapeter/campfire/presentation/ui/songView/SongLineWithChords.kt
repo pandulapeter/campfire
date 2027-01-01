@@ -43,8 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
- * The lyrics are laid out with a line height that leaves room above every (wrapped) line for the chords,
- * which are then drawn at the horizontal position of the character they are attached to.
+ * The lyrics are laid out with a line height that leaves room for the chords above every (wrapped) row that holds one
+ * ([ChordedText]), which are then drawn at the horizontal position of the character they are attached to.
  * Whenever a chord is wider than the piece of lyrics beneath it, that piece is padded with non-breaking spaces so
  * that consecutive chords never overlap and the line wraps before the chords would run off the edge.
  * The chords are kept apart in the direction the line runs: a line whose content is right to left is drawn from the
@@ -107,13 +107,15 @@ internal fun SongLineWithChords(
     val description = remember(line) { line.withChordsInline() }
     // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
     val positionOf = remember(rooms, paddedLine) { { place: SungWordPlace -> paddedLine.chords.getOrNull(place.chord)?.position ?: rooms.places?.drawnOf(place.position) ?: place.position } }
+    val places = remember(rooms, paddedLine) { rooms.placesIn(WordPlaces(rooms.line.chords.map { it.position }, paddedLine.chords.map { it.position })) }
+    val chordPositions = remember(paddedLine) { paddedLine.chords.map { it.position } }
     val modifier = Modifier
         .fillMaxWidth()
         .semantics { contentDescription = description }
         .lyricMarks(
             line = line,
             layout = { lyricsLayout },
-            places = remember(rooms, paddedLine) { rooms.placesIn(WordPlaces(rooms.line.chords.map { it.position }, paddedLine.chords.map { it.position })) },
+            places = places,
             chords = remember(line, chordLayouts) { if (line.chords.isEmpty()) null else ChordNames.Above(line.chords.map { it.position }, chordLayouts) },
             isOpaque = chordPaint.hasBackgrounds,
         )
@@ -144,14 +146,14 @@ internal fun SongLineWithChords(
             colorOf = { it.colorOn(background, chordPaint.chordColor) },
             litColor = chordPaint.litColor,
             rowOf = { index ->
-                sungWordsRow(
+                if (hasChordRow(index, chordPositions)) sungWordsRow(
                     top = getLineTop(index),
                     bottom = getLineBottom(index),
                     chordLineHeight = chordLineHeight.toFloat(),
                     lyricsLineHeight = textMeasurements.lyricsLineHeight.toFloat(),
                     lyricsLeading = lyricsLeading.toFloat(),
                     lift = lift,
-                )
+                ) else textMeasurements.lyricsRowAround(getLineBaseline(index))
             },
             positionOf = positionOf,
         )
@@ -159,17 +161,20 @@ internal fun SongLineWithChords(
         lyricsLayout = layout
         placement?.placed(layout, rooms, paddedLine, chordRowHeight = chordLineHeight.toFloat(), wordsTop = chordLineHeight + distance - lift)
     }
-    if (field == null) {
-        Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
-    } else {
-        LyricLineFieldWords(
+    val color = lyricsColor(line)
+    when {
+        field != null -> LyricLineFieldWords(
             modifier = modifier,
             field = field,
             drawing = rememberPaddedWords(field, padOf, background),
-            style = style.copy(color = lyricsColor(line)),
+            style = style.copy(color = color),
             cursorColor = chordPaint.chordColor,
             onTextLayout = onTextLayout,
         )
+        // Every row keeps its chord row where chords are set, which is where they are dropped, and so does the hint of an
+        // empty part, which has none yet and is to stand where the words typed in its place will.
+        placement != null || line.chords.isEmpty() || LocalKeepsChordRows.current -> Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = color, onTextLayout = onTextLayout)
+        else -> ChordedText(modifier, paddedLine, chordPositions, rooms.boxes, style, color, textMeasurements, layout = { lyricsLayout }, onTextLayout = onTextLayout)
     }
 }
 
@@ -206,7 +211,7 @@ private fun rememberPadding(
 }
 
 /** The lyrics' style on a line with chords: as tall as its chords and words and the [distance] between them, the words [lift] nearer to the chords, and the rows it goes on in set in. */
-private fun chordedLyricsStyleOf(
+internal fun chordedLyricsStyleOf(
     line: ChordProLine.Lyrics,
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,

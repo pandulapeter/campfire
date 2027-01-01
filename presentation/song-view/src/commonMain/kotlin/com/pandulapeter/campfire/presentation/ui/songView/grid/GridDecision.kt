@@ -22,7 +22,7 @@ internal fun SongGridSearch.decide(settledWidth: Int): DecidedGrid {
     if (isWholeSought) wholeWithoutInsets(settledWidth)?.let { return DecidedGrid(it, isInset = false, isReadWhole = true) }
     val width = settledWidth - spec.endInset
     if (!spec.turnsByColumn) return decided(searchGrid(width), isInset = hasInsets)
-    // What all of the page does not hold, less of it does not either, so that is not searched for again.
+    // What all of the page does not hold, less of it hardly ever does (see mightBeReadWhole), so that is not searched for again.
     val paged = if (isWholeSought) null else searchGrid(width)
     val strip = if (paged?.isReadWithoutStepping() == true) null else stripFor(width - spec.columnGap)
     if (strip != null) return DecidedGrid(strip, isInset = hasInsets, isReadWhole = false)
