@@ -51,11 +51,11 @@ class TypedSongTest {
     }
 
     @Test
-    fun `a bracket typed over a whole line keeps it until what follows takes its place`() {
+    fun `a bracket typed over a whole line takes its place and then makes the chord`() {
         val song = TypedSong("Hello\n", line = 0, caret = 0)
         song.select(0, 5)
         song.type("[")
-        assertEquals("Hello\n", song.text)
+        assertEquals("&#91;\n", song.text)
         song.type("Am]my")
         assertEquals("[Am]my\n", song.text)
     }
@@ -223,7 +223,7 @@ class TypedSongTest {
     fun `a chord typed is a step that gives its letters back and a line pasted is one step`() {
         val typed = TypedSong("[G]Paper boat\n", line = 0, caret = 6)
         typed.type("[Am]my ")
-        listOf("[G]Paper [Am]boat\n", "[G]Paper Amboat\n", "[G]Paper boat\n").forEach { expected ->
+        listOf("[G]Paper [Am]boat\n", "[G]Paper &#91;Amboat\n", "[G]Paper boat\n").forEach { expected ->
             typed.undo()
             assertEquals(expected, typed.text)
         }

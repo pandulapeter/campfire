@@ -149,8 +149,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
      * Takes a change typed into the field ([buffer]) and hands it to [typing] as one change of its line: the words typed (a
      * run of typing one undo step), every word taken from a line left with no chord, a line break typed, or Backspace at the
      * start. A name typed in brackets becomes the chord [chordOf] reads in it ([ChordProTypedEdit]), an undo step of its
-     * own where its letters were words already, which undoing it gives back; other brackets are left out, the words in them
-     * kept, and so is [WORDS_START], which would be written into the file unseen; a no-break space is written as a space,
+     * own where its letters were words already, which undoing it gives back; any other bracket is one of the words.
+     * [WORDS_START] is left out, which would be written into the file unseen; a no-break space is written as a space,
      * as the field's words are wrapped and padded at spaces.
      */
     fun change(buffer: TextFieldBuffer, typing: LineTyping, chordOf: (name: String) -> String?) {
@@ -169,7 +169,6 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         }
         if (words == shown) return
         val selection = TextRange(shownOffsetOf(content, buffer.selection.start), shownOffsetOf(content, buffer.selection.end))
-        val heldSelection = TextRange(heldOfShown(shownOffsetOf(buffer.originalText, buffer.originalSelection.start)), heldOfShown(shownOffsetOf(buffer.originalText, buffer.originalSelection.end)))
         val shownEdit = typedEditOf(shown, words, selection.end.coerceIn(0, words.length))
         // Not where a word is corrected in its middle, or a letter typed over itself and a chord.
         val isCaretAfterTyped = selection == TextRange(shownEdit.start + shownEdit.words.length)
@@ -184,10 +183,10 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         }
         // The field itself says which chords the caret stands after where it holds them.
         val from = when {
-            areChordsInline -> ChordProTypingPlace(position = typed.start, chordsBefore = taken.start - typed.start, bracketAt = place?.bracketAt)
+            areChordsInline -> ChordProTypingPlace(position = typed.start, chordsBefore = taken.start - typed.start)
             // The first words of a line of chords alone are sung from the chord the caret stands at, never before it.
             lyrics.text.isBlank() && lyrics.chords.isNotEmpty() && '\n' !in written ->
-                ChordProTypingPlace(position = typed.start, chordsBefore = lyrics.chords.count { it.position <= typed.start }, bracketAt = place?.bracketAt)
+                ChordProTypingPlace(position = typed.start, chordsBefore = lyrics.chords.count { it.position <= typed.start })
             else -> place
         }
         val (edit, nextPlace) = ChordProTypedEdit.of(lyrics, typed.start, typed.end, written, from, chordOf)
@@ -208,13 +207,6 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             return
         }
         place = nextPlace
-        if (typed.words.isNotEmpty() && edit.words.isEmpty() && edit.chords.isEmpty()) {
-            // What writes nothing takes nothing either: the words selected are there until what follows a bracket typed
-            // over them takes their place, so a line is never emptied in between. The field keeps the bracket till it settles,
-            // and what follows is read with it.
-            settling = Settling(from = buffer.selection, shownCaret = selection.end, to = heldSelection)
-            return
-        }
         if (!isEdited) {
             isEdited = true
             println("Visual line edited")

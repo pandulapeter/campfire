@@ -189,12 +189,12 @@ class VisualLineFieldStateTest {
     }
 
     @Test
-    fun `brackets typed around no chord are left out and their words kept`() {
+    fun `brackets typed around no chord are words`() {
         val field = fieldOf("Paper boat", caret = 5)
         " [softly]]".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
         assertEquals(emptyList(), field.chords)
-        assertEquals("Paper softly boat", field.state.lyrics.text)
-        assertEquals(WORDS_START + "Paper softly boat", field.state.text.text.toString())
+        assertEquals("Paper [softly]] boat", field.state.lyrics.text)
+        assertEquals(WORDS_START + "Paper [softly]] boat", field.state.text.text.toString())
     }
 
     @Test
@@ -209,15 +209,22 @@ class VisualLineFieldStateTest {
     }
 
     @Test
-    fun `a bracket is closed only by one typed after it`() {
-        val field = fieldOf("Am boat", caret = 2)
+    fun `a bracket typed is seen until the one closing it makes the chord`() {
+        val field = fieldOf("boat", caret = 0)
+        val seen = "[Am]".map { letter ->
+            field.type { insert(selection.start, letter.toString()) }
+            field.state.text.text.toString().removePrefix(WORDS_START)
+        }
+        assertEquals(listOf("[boat", "[Aboat", "[Amboat", "boat"), seen)
+        assertEquals(listOf("Am" to true), field.chords)
+    }
+
+    @Test
+    fun `a pair closed by its first bracket makes the chord too`() {
+        val field = fieldOf("Am] boat", caret = 0)
         field.type { insert(selection.start, "[") }
-        field.state.text.edit { selection = TextRange(WORDS_START.length) }
-        field.type { insert(selection.start, "A") }
-        field.state.text.edit { selection = TextRange(WORDS_START.length + 4) }
-        field.type { insert(selection.start, "]") }
-        assertEquals(emptyList(), field.chords)
-        assertEquals("AAm boat", field.state.lyrics.text)
+        assertEquals(listOf("Am" to true), field.chords.map { it.first to true })
+        assertEquals(" boat", field.state.lyrics.text)
     }
 
     @Test
@@ -321,16 +328,14 @@ class VisualLineFieldStateTest {
     }
 
     @Test
-    fun `a bracket typed over words leaves them selected until what follows it`() {
+    fun `a bracket typed over words takes their place as any character does`() {
         val field = fieldOf("Paper boat", caret = 0)
-        field.state.text.edit { selection = TextRange(1, 6) }
         field.type {
             replace(1, 6, "[")
             selection = TextRange(2)
         }
-        assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
-        assertEquals(TextRange(1, 6), field.state.text.selection)
-        assertEquals(emptyList(), field.written)
+        assertEquals(WORDS_START + "[ boat", field.state.text.text.toString())
+        assertEquals(listOf(Written(0, 5, "[")), field.written)
     }
 
     @Test

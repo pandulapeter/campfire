@@ -86,8 +86,8 @@ to Text or is transposed.
 
 - **Words are typed in place**, one line at a time, the backdrop moving nothing; chords stay with their letters, over
   them or among them as the reader has them. Inline, typing goes on the side of a chord the caret is on, and Backspace
-  passes a chord, never takes it (its sheet does). A chord's name typed in brackets becomes the chord; any other
-  brackets are left out, never their words. No right-click menu.
+  passes a chord, never takes it (its sheet does). A chord's name typed in brackets becomes the chord as the
+  pair is closed; until then, and around anything else, brackets are words: what is typed is always seen. No right-click menu.
 - **A change of the field is one change of its line** (`ChordProTypedEdit`, made of the line drawn and of the line written
   alike), never applied bracket by bracket: a step in between can be an empty line, which leaves the text.
 - **A field's drawing changes only with its edits**: the words are padded from the line its own edit wrote, never from a

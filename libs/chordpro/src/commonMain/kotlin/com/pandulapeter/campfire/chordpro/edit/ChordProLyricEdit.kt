@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * One change of a lyric line: its words from [start] until [end] replaced by [words] (a line break in them splitting the
- * line there, no bracket among them), holding [chords], each at its place in them. [ChordProLyricWords] makes it, the same
+ * line there, a bracket being one of the words), holding [chords], each at its place in them. [ChordProLyricWords] makes it, the same
  * way, of the line as drawn and of the line as written.
  *
  * Where a chord of the line stands right where the words go, the edit has to say which side of them it keeps to: the
@@ -40,10 +40,9 @@ public data class ChordProLyricEdit(
 
 /**
  * Where typing stands in a lyric line: the caret at [position] after the line's first [chordsBefore] chords, which the
- * words alone do not tell where chords stand at the caret, and the place in the words of a bracket opened that none has
- * closed yet ([bracketAt]), what follows it maybe a chord's name.
+ * words alone do not tell where chords stand at the caret.
  */
-public data class ChordProTypingPlace(val position: Int, val chordsBefore: Int, val bracketAt: Int?)
+public data class ChordProTypingPlace(val position: Int, val chordsBefore: Int)
 
 /** What was typed as one change of a line ([edit]), and where typing then stands ([place]). */
 public data class ChordProTypedEdit(val edit: ChordProLyricEdit, val place: ChordProTypingPlace) {
@@ -52,9 +51,9 @@ public data class ChordProTypedEdit(val edit: ChordProLyricEdit, val place: Chor
 
         /**
          * The one change of the line [lyrics] (its marks, if any, among its words) that [typed] makes, put in over its words from
-         * [start] until [end], the typing before it standing at [place]. A name between two brackets becomes the chord
-         * [chordOf] reads in it, also one whose first letters are words of the line already, typed since the bracket was:
-         * the edit then starts at the bracket and takes them. Every other bracket is left out, the words in it kept.
+         * [start] until [end], the typing before it standing at [place]. Typing the bracket that closes a pair around a
+         * name makes it the chord [chordOf] reads in it, its letters and the other bracket being words of the line until
+         * then: the edit takes them too. Every other bracket is one of the words, as any character typed is.
          *
          * The words typed go after the chords the caret stands after, those just typed and those whose letters were just
          * taken, so that a syllable typed again keeps its chord; a caret put at a chord stands before it.
@@ -68,39 +67,40 @@ public data class ChordProTypedEdit(val edit: ChordProLyricEdit, val place: Chor
             chordOf: (name: String) -> String?,
         ): ChordProTypedEdit {
             var from = start
+            var to = end
             val words = StringBuilder()
             val chords = mutableListOf<ChordProLyricEdit.Chord>()
-            var bracketAt = place?.bracketAt?.takeIf { it <= start }
             typed.forEach { character ->
-                when (character) {
-                    '[' -> bracketAt = from + words.length
-                    ']' -> {
-                        val opened = bracketAt
-                        bracketAt = null
-                        if (opened != null && opened < from + words.length) {
-                            val isAmongTyped = opened >= from
-                            val letters = if (isAmongTyped) words.substring(opened - from) else lyrics.text.substring(opened, from) + words
-                            chordOf(letters)?.let { name ->
-                                words.setLength(if (isAmongTyped) opened - from else 0)
-                                if (!isAmongTyped) from = opened
-                                chords += ChordProLyricEdit.Chord(position = words.length, name = name)
-                            }
-                        }
-                    }
-                    else -> {
-                        if (character == '\n') bracketAt = null
-                        words.append(character)
-                    }
+                val name = if (character == ']') {
+                    val line = lyrics.text.substring(0, from) + words
+                    val opened = line.lastIndexOfAny(charArrayOf('[', ']', '\n'))
+                    // A chord typed just now stands between what is before it and what comes after, which are no one name.
+                    val isOneName = opened >= 0 && line[opened] == '[' && chords.none { from + it.position > opened }
+                    if (isOneName) chordOf(line.substring(opened + 1))?.also {
+                        words.setLength((opened - from).coerceAtLeast(0))
+                        from = minOf(from, opened)
+                    } else null
+                } else {
+                    null
+                }
+                if (name == null) words.append(character) else chords += ChordProLyricEdit.Chord(position = words.length, name = name)
+            }
+            if (words.endsWith('[')) {
+                val closed = lyrics.text.indexOfAny(charArrayOf('[', ']'), startIndex = end)
+                if (closed >= 0 && lyrics.text[closed] == ']') chordOf(lyrics.text.substring(end, closed))?.let { name ->
+                    words.setLength(words.length - 1)
+                    chords += ChordProLyricEdit.Chord(position = words.length, name = name)
+                    to = closed + 1
                 }
             }
-            val passed = lyrics.chords.count { it.position < end }
-            val chordsBefore = if (start == end && place?.position == start) {
-                place.chordsBefore.coerceIn(passed, lyrics.chords.count { it.position <= end })
+            val passed = lyrics.chords.count { it.position < to }
+            val chordsBefore = if (start == to && place?.position == start) {
+                place.chordsBefore.coerceIn(passed, lyrics.chords.count { it.position <= to })
             } else {
                 passed
             }
-            val edit = ChordProLyricEdit(start = from, end = end, words = words.toString(), chords = chords, chordsBefore = chordsBefore)
-            return ChordProTypedEdit(edit, ChordProTypingPlace(position = edit.caret, chordsBefore = chordsBefore + chords.size, bracketAt = bracketAt))
+            val edit = ChordProLyricEdit(start = from, end = to, words = words.toString(), chords = chords, chordsBefore = chordsBefore)
+            return ChordProTypedEdit(edit, ChordProTypingPlace(position = edit.caret, chordsBefore = chordsBefore + chords.size))
         }
     }
 }

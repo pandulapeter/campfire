@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
  * where the edit would make it start one (a bare `&` before typed `amp;`), so "Rock & Roll" stays as typed for every
  * program that does not read markup. A line written by an edit that would start with `#` (a source comment) or `{` (a
  * directive, a recall), or end in a backslash (going on in the next line), has that character written as a reference
- * too. ChordPro reads lyrics as Pango markup, so a reference is the one way it writes these characters.
+ * too, and so has every `[` and `]` typed, which would make a chord of the words up to the next bracket, now or once one is
+ * written. ChordPro reads lyrics as Pango markup, so a reference is the one way it writes these characters.
  */
 internal object ChordProTypedWords {
 
@@ -68,7 +69,7 @@ internal object ChordProTypedWords {
         for (index in at until line.length) if (!isTaken[index]) add(line[index], index)
         checkSegment()
         return Written(
-            characters = words.mapIndexed { index, character -> if (escapedTyped[index]) referenceOf(character) else character.toString() },
+            characters = words.mapIndexed { index, character -> if (escapedTyped[index] || character == '[' || character == ']') referenceOf(character) else character.toString() },
             escaped = escapedLine,
         )
     }

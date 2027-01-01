@@ -176,6 +176,19 @@ internal class EditorVisualPendingLineTest {
     }
 
     @Test
+    fun `brackets typed into an empty line are seen until they make a chord`() = runPendingLineTest(SONG) {
+        startLineOver(VERSE_LINE)
+        typedLine().performTextInput("[")
+        assertDrawn(hasContentDescription("["))
+        typedLine().performTextInput("G")
+        assertDrawn(hasContentDescription("[G"))
+        typedLine().performTextInput("]")
+        assertDrawn(hasContentDescription("[G]"))
+        save()
+        assertEquals(listOf("[G]", VERSE_LINE, SECOND_LINE, PLAIN_LINE), verseOf(songFile().readText()))
+    }
+
+    @Test
     fun `a chord sheet closed with nothing picked goes on typing in the empty line`() = runPendingLineTest(SONG) {
         startLineOver(VERSE_LINE)
         tap(chordAction())

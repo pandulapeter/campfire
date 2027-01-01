@@ -94,7 +94,7 @@ internal class EditorVisualTypingTest {
         typedLine().performKeyInput { pressKey(Key.Escape) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
         repeat(2) { onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } } }
-        assertDrawn(hasContentDescription("[G]Paper Am7boat on the river"))
+        assertDrawn(hasContentDescription("[G]Paper [Am7boat on the river"))
     }
 
     @Test
