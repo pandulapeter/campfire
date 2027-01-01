@@ -9,10 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -68,6 +74,24 @@ internal class EditorVisualFollowTest {
         assertTrue(isOnScreen(LAST_LINE), "The page left the verse played for the hidden grid it is played over.")
     }
 
+    @Test
+    fun `the page stays at the line a chord is picked for while the backing plays on`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openVisualPane()
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        onNode(hasContentDescription(FIRST_LINE)).performScrollTo()
+        waitForIdle()
+        onNode(hasContentDescription(FIRST_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * VERSES)
+        waitForIdle()
+        assertTrue(!isOnScreen(LAST_LINE), "The page left the line whose chord is being picked.")
+    }
+
     /** Whether the line [line] is drawn whole inside the window. */
     private fun AppTestScope.isOnScreen(line: String) = onAllNodes(hasContentDescription(line)).fetchSemanticsNodes().any { node ->
         val bounds = node.boundsInRoot
@@ -89,6 +113,8 @@ internal class EditorVisualFollowTest {
         const val SONG_PATH = "songs/campfire_tests-editor_visual_follow.cho"
         const val GRID_BARS = 2
         const val VERSES = 8
+        const val CHORD_INSET = 4f
+        const val FIRST_LINE = "[G]Paper boats number 1 on the [C]river"
         const val LAST_LINE = "[G]Embers in the [C]morning"
         val SONG = buildString {
             append("{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_grid: label=\"Intro\"}\n| G . . . | C . . . |\n{end_of_grid}\n\n")

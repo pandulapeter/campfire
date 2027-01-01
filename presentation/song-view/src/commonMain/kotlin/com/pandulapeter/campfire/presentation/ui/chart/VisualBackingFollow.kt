@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
  * (`BackingFollowEffect`): the grid section or the lyric line heard is brought onto the page as it starts. The reader
  * moving the page themselves (a drag, a fling, a wheel, a section held at an edge: any scroll of [scroll] but this one's
  * own) suspends it until another part is heard, the gestures only noticed, never taken; and nothing moves while a line
- * is typed into ([isTyping]), the field keeping its place under the caret.
+ * is typed into or a chord picked for it ([isLineHeld]), the line keeping its place under the caret or above the sheet.
  *
  * Every line played over a grid is followed, so they are all watched by one observer ([watchHeard]): Compose tells each
  * observer of every change of any state and copies the list of them for each one added, so that one a line would cost a
@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 @Stable
 internal class VisualBackingFollow(
     private val scroll: SectionDragScroll,
-    private val isTyping: () -> Boolean,
+    private val isLineHeld: () -> Boolean,
 ) {
     private var heard: Any? = null
     private var suspendedIn: Any? = null
@@ -82,7 +82,7 @@ internal class VisualBackingFollow(
         suspendedIn = part
     }
 
-    /** Brings what [requester] marks of the [part] heard into view, unless the reader or the typing holds the page. */
+    /** Brings what [requester] marks of the [part] heard into view, unless the reader or a line being edited holds the page. */
     private suspend fun follow(part: Any, requester: BringIntoViewRequester) {
         if (part != heard) {
             heard = part
@@ -91,7 +91,7 @@ internal class VisualBackingFollow(
                 suspendedIn = null
             }
         }
-        if (suspendedIn != null || isTyping() || scroll.isScrolling) return
+        if (suspendedIn != null || isLineHeld() || scroll.isScrolling) return
         isMoving = true
         try {
             requester.bringIntoView()

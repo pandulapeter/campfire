@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -113,6 +117,24 @@ internal class EditorVisualChordPickerTest {
         assertStandsOverSheet(line)
         // What the sheet has no height for is a scroll away.
         onNode(hasSetTextAction() and inSheet).performScrollTo()
+    }
+
+    @Test
+    fun `on the smallest phone an empty line stands above the sheet of its first chord`() = runPickerTest(LONG_SONG, window = TestWindow.PHONE) {
+        val line = hasContentDescription(SECOND_VERSE_WORDS)
+        onNode(line).performScrollTo()
+        onNode(line).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        val typed = hasSetTextAction() and isFocused() and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typed).fetchSemanticsNodes().isNotEmpty() }
+        onNode(typed).performTextInputSelection(TextRange(1))
+        onNode(typed).performKeyInput { pressKey(Key.Enter) }
+        tap(hasText(string(Res.string.song_editor_insert_chord)) and hasClickAction() and !inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        // The empty line, which has nothing to find it by, ends where the line under it starts.
+        val lineEnd = onNode(line and !inSheet).fetchSemanticsNode().positionInRoot.y
+        val sheetTop = onNode(hasContentDescription(string(Res.string.close)) and inSheet).fetchSemanticsNode().boundsInRoot.top
+        assertTrue(lineEnd <= sheetTop, "The empty line ends at $lineEnd with the sheet from $sheetTop.")
     }
 
     private fun AppTestScope.assertStandsOverSheet(line: SemanticsMatcher) {

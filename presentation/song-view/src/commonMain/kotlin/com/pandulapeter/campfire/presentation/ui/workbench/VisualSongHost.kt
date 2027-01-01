@@ -186,7 +186,7 @@ internal fun VisualSongHost(
     )
     val currentBeat by rememberUpdatedState(beat)
     val readBeat = remember(session) { { currentBeat()?.takeIf { session.player.loop.value?.onlyTab == null } } }
-    val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
+    val pageFollow = rememberPageFollow(sectionDragScroll, editing, sheets, isFollowing = gridBacking != null)
     val press = remember { SongPress(isTyping = { editing.isTyping }) }
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
@@ -320,12 +320,12 @@ private fun rememberVisualSongActions(
 }
 
 /**
- * The page itself following what plays, as song details' does, but never under anything typed into; null while nothing
- * is followed ([isFollowing] false).
+ * The page itself following what plays, as song details' does, but never under anything typed into or while a chord is
+ * picked; null while nothing is followed ([isFollowing] false).
  */
 @Composable
-private fun rememberPageFollow(sectionDragScroll: SectionDragScroll, editing: VisualLineEditing, isFollowing: Boolean): VisualBackingFollow? {
-    val follow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.isTyping } }.takeIf { isFollowing }
+private fun rememberPageFollow(sectionDragScroll: SectionDragScroll, editing: VisualLineEditing, sheets: OpenedLyricSheets, isFollowing: Boolean): VisualBackingFollow? {
+    val follow = remember(sectionDragScroll, editing, sheets) { VisualBackingFollow(sectionDragScroll) { editing.isTyping || sheets.chord != null } }.takeIf { isFollowing }
     if (follow != null) LaunchedEffect(follow) { follow.watchReader() }
     if (follow != null) LaunchedEffect(follow) { follow.watchHeard() }
     return follow
