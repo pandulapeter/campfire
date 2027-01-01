@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -73,15 +75,22 @@ internal fun RowScope.SongFullscreenControls(
     // which would keep the steps on to a setlist's other songs from it on a song of one page.
     val onlyPage = plainTextResource(Res.string.song_details_step_progress_page, 1.grouped(), 1.grouped())
         .takeIf { stepActions.isNotEmpty() && (stepper?.stopCount ?: 0) < 2 }
+    // The dots are drawn only as far as their own width goes, so it is that which is animated: where only the room around
+    // them were, those of a song that has just come to fit the screen would be cut off at once rather than fade away.
+    val dotsRoom = (DOT_ROOM * (stepper?.stopCount ?: 0)).coerceAtMost(MAX_DOTS_WIDTH)
+    val dotsWidth = if (LocalWindowPhase.current == WindowPhase.LANDING) {
+        dotsRoom
+    } else {
+        animateDpAsState(targetValue = dotsRoom, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)).value
+    }
     StepProgressIndicator(
         modifier = Modifier
             .semantics {
                 if (onlyPage != null) stateDescription = onlyPage
                 customActions = stepActions
             }
-            .then(if (LocalWindowPhase.current == WindowPhase.LANDING) Modifier else Modifier.animateContentSize())
             .padding(horizontal = 8.dp)
-            .width((DOT_ROOM * (stepper?.stopCount ?: 0)).coerceAtMost(MAX_DOTS_WIDTH))
+            .width(dotsWidth.coerceAtLeast(0.dp))
             .fillMaxHeight(),
         stepper = stepper,
         isHorizontal = true,

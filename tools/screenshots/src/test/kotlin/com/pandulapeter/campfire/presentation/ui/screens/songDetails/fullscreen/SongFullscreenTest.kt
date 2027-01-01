@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
 
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -32,6 +34,7 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -63,6 +66,7 @@ import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -248,6 +252,50 @@ internal class SongFullscreenTest {
         assertEquals(1, count(stepButton()))
     }
 
+    @Test
+    fun `the fullscreen dots fade away and back as another text size has the song fit its page or not`() = runAppTest(
+        platform = ImpersonatedPlatform.WINDOWS,
+        libraryFiles = mapOf("songs/$RESIZED_SONG_FILE" to RESIZED_SONG.encodeToByteArray()),
+    ) {
+        runOnIdle {
+            viewModel.preferencesController.changeUserPreferences { copy(areBackingTracksEnabled = false) }
+            viewModel.fontScaleController.setFontScale(UserPreferences.MAX_FONT_SCALE)
+            viewModel.navigator.updateBackStack { add(CampfireDestination.SongDetails(listOf(RESIZED_SONG_FILE), setlistFileName = null, initialIndex = 0)) }
+        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { count(hasProgressBar()) > 0 }
+        pressF()
+        assertFullscreen()
+        val dots = onNode(hasProgressBar()).fetchSemanticsNode().boundsInRoot
+        val shown = inkIn(dots)
+        assertTrue(shown > 0f, "There are no dots to begin with.")
+        assertChangesGradually(dots, from = shown, to = 0f, fontScale = UserPreferences.MIN_FONT_SCALE)
+        assertChangesGradually(dots, from = 0f, to = shown, fontScale = UserPreferences.MAX_FONT_SCALE)
+    }
+
+    /** Sets the text size to [fontScale], and follows what is drawn in [area] from what it is [from] to what it comes to. */
+    private fun AppTestScope.assertChangesGradually(area: Rect, from: Float, to: Float, fontScale: Float) {
+        mainClock.autoAdvance = false
+        runOnUiThread { viewModel.fontScaleController.setFontScale(fontScale) }
+        val frames = List(LANDING_FRAMES) {
+            mainClock.advanceTimeByFrame()
+            runWithoutImplicitWait { inkIn(area) }
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals(to, inkIn(area), absoluteTolerance = 1f, "The dots did not come to what they were to be.")
+        val between = maxOf(from, to) * 0.1f..maxOf(from, to) * 0.9f
+        assertTrue(frames.count { it in between } >= 3, "The dots were there or gone at once: $frames")
+    }
+
+    /** How much is drawn in [area] over the color of its corner. */
+    private fun AppTestScope.inkIn(area: Rect): Float {
+        val pixels = captureWindow().toPixelMap(area.left.toInt(), area.top.toInt(), area.width.toInt(), area.height.toInt())
+        val background = pixels[0, 0]
+        return (0 until pixels.width).sumOf { x ->
+            (0 until pixels.height).sumOf { y -> pixels[x, y].let { abs(it.red - background.red) + abs(it.green - background.green) + abs(it.blue - background.blue) }.toDouble() }
+        }.toFloat()
+    }
+
     /** Where the step buttons and the dots are, and how large: a button grows as it arrives, and the strip's dots widen. */
     private fun AppTestScope.stepControls() =
         listOf(stepButton(), hasProgressBar()).map { matcher -> onAllNodes(matcher).fetchSemanticsNodes().map { it.boundsInRoot } }
@@ -345,6 +393,10 @@ private const val FIRST_SONG_TITLE = "Home on the Range"
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val MAX_STEPS = 20
 private val SHORT_SONGS = listOf("Campfire short song one", "Campfire short song two")
+
+/** Read whole at the smallest text size and in several pages at the largest. */
+private const val RESIZED_SONG_FILE = "campfire_tests-resized.cho"
+private val RESIZED_SONG = "{title: Resized}\n{artist: Campfire Tests}\n\n" + ("{start_of_verse}\n" + "[E] [A] [E]\n".repeat(8) + "{end_of_verse}\n\n").repeat(4)
 
 private fun shortSongFile(title: String) = "campfire_tests-${title.lowercase().replace(' ', '_')}.cho"
 
