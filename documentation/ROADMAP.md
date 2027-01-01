@@ -81,7 +81,7 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
   that holds its text as a value does it, one with a `TextFieldState` does not.
 - **Submitted, no target** ([CMP-11366]): on the desktop, Japanese, Chinese, and Korean input stops working in a text
   field once a sheet or dialog with a text field closes over it (Find in the editor, New song over the songs search).
-- **Not posted yet, no ticket found** (a sibling of [CMP-11366]): on the desktop, and by its source on the web, an accent
+- **Submitted, no target** ([CMP-11371], a sibling of [CMP-11366]): on the desktop, and by its source on the web, an accent
   or a letter from an input method is written into a focused text field under a sheet or dialog that has no focused field
   of its own, where plain keys are not. Seen with the filter sheet opened by code over the songs search. Pressing its
   button takes the focus from the field first, so it should be rare.
@@ -121,5 +121,6 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 [CMP-11366]: https://youtrack.jetbrains.com/issue/CMP-11366
 [CMP-11367]: https://youtrack.jetbrains.com/issue/CMP-11367
 [CMP-11368]: https://youtrack.jetbrains.com/issue/CMP-11368
+[CMP-11371]: https://youtrack.jetbrains.com/issue/CMP-11371
 [Google 600040408]: https://issuetracker.google.com/issues/600040408
 [Google 601553069]: https://issuetracker.google.com/issues/601553069
