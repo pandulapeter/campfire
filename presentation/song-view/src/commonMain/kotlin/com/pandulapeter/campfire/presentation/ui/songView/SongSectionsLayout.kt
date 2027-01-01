@@ -108,7 +108,8 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
  *
  * Where [turnsByColumn] and the song is stepped through, it is laid out as a strip of columns as tall as the screen
  * instead, wider than it, which scrolls sideways (see [flowIntoStrip], [placeStrip]); such a scroll hands it no width of
- * its own, so it is told the viewport's ([viewportWidth], unspecified wherever the constraints say it).
+ * its own, so it is told the viewport's ([viewportWidth]). A song no longer stepped through so may be measured once more as
+ * that scroll did, with no width, and then takes this one too.
  *
  * [lyricsLineHeight] is the height of one line of lyrics in pixels, at the size the song is drawn at, with half of what the
  * reader's Chord distance adds to a chorded line: twice it is the height of that, which the flows are handed as what the empty space of a column is counted in, and a unit
@@ -172,9 +173,9 @@ internal fun SongSectionsLayout(
     ) { allMeasurables, constraints ->
         val unitCount = units.unitSections.size
         val measurables = allMeasurables.take(unitCount)
-        val liveWidth = if (viewportWidth.isSpecified) viewportWidth.roundToPx() else constraints.maxWidth
+        val liveWidth = if (turnsByColumn || !constraints.hasBoundedWidth) viewportWidth.roundToPx() else constraints.maxWidth
         val settledWidth = liveWidth + extraWidth.roundToPx()
-        val width = if (viewportWidth.isSpecified) liveWidth else minOf(liveWidth, settledWidth)
+        val width = if (turnsByColumn || !constraints.hasBoundedWidth) liveWidth else minOf(liveWidth, settledWidth)
         val columnGapPx = columnGap.roundToPx()
         val sectionGapPx = sectionGap.roundToPx()
         val rowGapPx = rowGap.roundToPx()

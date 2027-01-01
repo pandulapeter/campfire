@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 
 /**
@@ -203,7 +204,7 @@ fun SongLyrics(
                     canCutSections = canCutSections,
                     isSingleColumn = isSingleColumn,
                     turnsByColumn = turnsByColumn,
-                    viewportWidth = viewportWidth,
+                    viewportWidth = viewportWidth.takeOrElse { availableWidth - extraWidth },
                     sectionGlides = sectionGlides,
                     glidesEveryMove = sectionMotion == SectionMotion.SPRING && !isResizing,
                     arrival = arrival,
