@@ -11,12 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
 import com.pandulapeter.campfire.presentation.ui.songView.SectionGlideCarry
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
-import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.DecayAnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.calculateTargetValue
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.FlingBehavior
@@ -30,12 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.math.sign
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -126,6 +121,12 @@ internal class RowSnapFlingBehavior(
     /** The scroll as a new layout came to it, until [placeReflowed] has taken the reader along with that. */
     private var reflow: Reflow? = null
 
+    /** The fling that glides, which a layout of another width ends ([onRowsPlaced]). */
+    private var glide: Job? = null
+
+    /** Whether that ended [glide], whose last pixels are then no place of the reader's. */
+    private var isGlideCut = false
+
     /**
      * Where the page is to be instead of at a scroll it is about to be put at, for the backing it follows to be read there,
      * null where it is or where none is followed. Put by [BackingFollowEffect][com.pandulapeter.campfire.presentation.ui.screens.songDetails.BackingFollowEffect].
@@ -149,6 +150,12 @@ internal class RowSnapFlingBehavior(
         placedViewport = viewport
         isLaidOut = true
         if (placedRows == rows) return
+        // A glide runs on in the pixels of the layout it began in: the reader is where that one shows them now.
+        if (glide?.isActive == true && previousViewport?.width != viewport.width) {
+            Snapshot.withoutReadObservation { takePlace() }
+            isGlideCut = true
+            glide?.cancel()
+        }
         // Set in the layout pass that writes the rows rather than once keepReaderInPlace sees them, so that no frame of a
         // song scrolling by itself moves it in between. The place is read unobserved, or every rest of the scroll would lay
         // the song out again.
@@ -185,7 +192,7 @@ internal class RowSnapFlingBehavior(
         if (rows.isAcross != isAcross) return
         this.reflow = null
         val currentPlace = place ?: return
-        if (isBeingMoved) return
+        if (isHeld || scrollState.isScrollInProgress && !isGlideCut) return
         if (reflow.isHeightAlone) {
             val target = offsetOf(currentPlace, rows) ?: return
             placeAt(target)
@@ -280,7 +287,20 @@ internal class RowSnapFlingBehavior(
             window = readingWindow,
             maxValue = scrollState.maxValue,
         )
-        return flungTo(target.roundToInt()) { performFlingTo(start, target, decayTarget, initialVelocity) }
+        return flungTo(target.roundToInt()) {
+            glideUntilCut {
+                if (target == decayTarget) with(defaultFling) { performFling(initialVelocity) } else springTo(scrollState, start, target, initialVelocity)
+            }
+        }
+    }
+
+    private suspend fun glideUntilCut(fling: suspend () -> Float): Float = coroutineScope {
+        isGlideCut = false
+        var velocityLeft = 0f
+        // At once, or the glide would set off a frame after the finger let go.
+        glide = launch(start = CoroutineStart.UNDISPATCHED) { velocityLeft = fling() }
+        glide?.join()
+        velocityLeft
     }
 
     /** Has [move] take the song to [target], known to everything that follows the reader ([flingTarget]) from the start. */
@@ -291,38 +311,6 @@ internal class RowSnapFlingBehavior(
         } finally {
             flingTarget = null
         }
-    }
-
-    private suspend fun ScrollScope.performFlingTo(start: Float, target: Float, decayTarget: Float, initialVelocity: Float): Float {
-        if (target == decayTarget) return with(defaultFling) { performFling(initialVelocity) }
-        val distance = target - start
-        if (distance == 0f) return 0f
-        // A critically damped spring that sets off at exactly its angular frequency times the distance comes to rest
-        // along a plain exponential curve, which is what a decaying fling looks like. So the stiffness is picked from
-        // the velocity the finger left with, within bounds: a slow release still settles in a moment, and a fast one
-        // towards a divider close by does not overshoot it.
-        val isTowardsTarget = initialVelocity.sign == distance.sign
-        val angularFrequency = if (isTowardsTarget) (abs(initialVelocity) / abs(distance)).coerceIn(MIN_ANGULAR_FREQUENCY, MAX_ANGULAR_FREQUENCY) else MIN_ANGULAR_FREQUENCY
-        val velocity = if (isTowardsTarget) initialVelocity.coerceIn(-angularFrequency * abs(distance), angularFrequency * abs(distance)) else initialVelocity
-        var scrolled = 0f
-        AnimationState(initialValue = 0f, initialVelocity = velocity).animateTo(
-            targetValue = distance,
-            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = angularFrequency * angularFrequency),
-            sequentialAnimation = true,
-        ) {
-            val delta = value - scrolled
-            val consumed = scrollBy(delta)
-            scrolled += consumed
-            // The end of the song was reached before the divider was, so there is nothing left to move.
-            if (abs(delta - consumed) > 0.5f) cancelAnimation()
-        }
-        // The scroll keeps the fraction of a pixel a drag left it at, so the animation above, which is counted from the
-        // whole pixel, can end a pixel away from the target - and a pixel of the divider the song was to rest under
-        // shows. The scroll rounds its position to the pixel nearest the one asked for, so asking for the whole
-        // pixels still missing lands exactly on it.
-        val remainder = target - scrollState.value
-        if (remainder != 0f) scrollBy(remainder)
-        return 0f
     }
 
     /**
@@ -349,7 +337,8 @@ internal class RowSnapFlingBehavior(
         launch {
             snapshotFlow { scrollState.isScrollInProgress }.collect { isScrolling ->
                 if (isScrolling || isMoving) return@collect
-                if (isWhereStepped) keepWhereStepped() else if (scrollState.value != movedTo) takePlace()
+                if (isWhereStepped) keepWhereStepped() else if (scrollState.value != movedTo && !isGlideCut) takePlace()
+                isGlideCut = false
                 movedTo = null
             }
         }
@@ -470,21 +459,6 @@ internal class RowSnapFlingBehavior(
     }
 }
 
-/**
- * A scroll at [value] of [maxValue], sideways where it [isAcross], that a new layout came to, for the viewport's height alone
- * or not ([isHeightAlone]), and whether its sections glide there.
- */
-private class Reflow(val value: Int, val maxValue: Int, val isAcross: Boolean, var isHeightAlone: Boolean) {
-    var isGliding = false
-}
-
-/** Where a scroll at [value] of [maxValue] has the song's top left corner, from where the screen starts, or for a strip from the right where it ends. */
-internal fun songStartOf(value: Int, maxValue: Int, isAcross: Boolean, readsLeftwards: Boolean) = when {
-    !isAcross -> IntOffset(0, -value)
-    readsLeftwards -> IntOffset(value - maxValue, 0)
-    else -> IntOffset(-value, 0)
-}
-
 /** The [RowSnapFlingBehavior] of a song page scrolled by [scrollState]. */
 @Composable
 internal fun rememberRowSnapFlingBehavior(scrollState: ScrollState): RowSnapFlingBehavior {
@@ -493,6 +467,4 @@ internal fun rememberRowSnapFlingBehavior(scrollState: ScrollState): RowSnapFlin
     return remember(scrollState, decay, defaultFling) { RowSnapFlingBehavior(scrollState = scrollState, decay = decay, defaultFling = defaultFling) }
 }
 
-private const val MIN_ANGULAR_FREQUENCY = 12f
-private const val MAX_ANGULAR_FREQUENCY = 40f
 private const val LAYOUT_SETTLE_MILLIS = 250L

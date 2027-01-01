@@ -9,13 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_pause
@@ -79,6 +83,46 @@ internal class AutomaticSongLayoutTest {
         } finally {
             mainClock.autoAdvance = true
         }
+    }
+
+    @Test
+    fun `a phone turned on its side while a flick still glides keeps the reader’s place`() = runAppTest(
+        window = TestWindow.PHONE,
+        songs = listOf(LONG_SONG_FILE),
+        pageTurn = PageTurn.COLUMN,
+        songLayout = SongLayout.AUTOMATIC,
+    ) {
+        openSong(LONG_SONG_TITLE)
+        for (glided in listOf(50L, 300L, 600L, 1_000L)) {
+            flick(isOn = true)
+            waitForIdle()
+            mainClock.autoAdvance = false
+            flick(isOn = glided != 1_000L)
+            mainClock.advanceTimeBy(glided)
+            val read = linesRead()
+            resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
+            mainClock.advanceTimeBy(CHANGE_MILLIS)
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertTrue(linesRead().any { it in read }, "Turned $glided ms into a glide from $read to ${linesRead()}.")
+            fold()
+            waitForIdle()
+        }
+    }
+
+    private fun AppTestScope.flick(isOn: Boolean) {
+        onRoot().performTouchInput {
+            val (from, to) = if (isOn) 0.7f to 0.4f else 0.4f to 0.7f
+            swipe(start = Offset(centerX, height * from), end = Offset(centerX, height * to), durationMillis = 80)
+        }
+    }
+
+    /** The texts in view, those the song has only once. */
+    private fun AppTestScope.linesRead(): List<String> {
+        val window = onRoot().fetchSemanticsNode().boundsInRoot
+        val leaves = songScroll()?.leaves().orEmpty()
+        val once = leaves.groupBy { it.label() }.values.mapNotNull { it.singleOrNull() }
+        return once.filter { !it.boundsInRoot.isEmpty && it.boundsInRoot.center in window }.map { it.label() }
     }
 
     private fun AppTestScope.isShown(description: StringResource) =
