@@ -84,6 +84,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -2040,9 +2041,7 @@ class EditorSessionTest {
         fixture.session.onEditorTextChanged(EDITOR, "saved, typed")
         runCurrent()
         files["b.cho"] = checkNotNull(files.remove("a.cho"))
-        fixture.songTextStore.followFileName(from = "a.cho", to = "b.cho")
-        fixture.session.followSongRename("a.cho", "b.cho")
-        backStack[backStack.lastIndex] = backStack.last().followingSongRename("a.cho", "b.cho")
+        fixture.followRename()
         fixture.songTextStore.songWriteMutex.unlock()
         runCurrent()
         assertEquals(mapOf("b.cho" to "saved"), files.toMap())
@@ -2077,6 +2076,12 @@ class EditorSessionTest {
     private fun Fixture.coverWith(fileName: String) {
         backStack += CampfireDestination.SongDetails(songFileNames = listOf(fileName), setlistFileName = null, initialIndex = 0)
         session.onEditorClosed()
+    }
+
+    /** Everything that names a.cho in memory names b.cho, as once its file is renamed. */
+    private fun Fixture.followRename() {
+        songTextStore.followFileName(from = "a.cho", to = "b.cho")
+        session.followSongRename("a.cho", "b.cho") { backStack.indices.forEach { backStack[it] = backStack[it].followingSongRename("a.cho", "b.cho") } }
     }
 
     /** The editor on top shown with [text] in its field, which then takes what is asked of it; answers what the field holds. */
@@ -2122,8 +2127,7 @@ class EditorSessionTest {
         fixture.coverWith("a.cho")
         fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "retitled") }
         runCurrent()
-        fixture.session.followSongRename("a.cho", "b.cho")
-        backStack.indices.forEach { backStack[it] = backStack[it].followingSongRename("a.cho", "b.cho") }
+        fixture.followRename()
         fixture.songTextStore.updateSongTexts { mapOf("b.cho" to "retitled", "a.cho" to "another song") }
         backStack.removeAt(backStack.lastIndex)
         val field = fixture.show("opened")
@@ -2160,12 +2164,24 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a covered editor nothing was typed in has nothing unsaved once its song is changed and renamed`() = runTest(UnconfinedTestDispatcher()) {
+        listOf(false, true).forEach { isChanged ->
+            backStack.retainAll { it == CampfireDestination.Songs }
+            val fixture = coveredEditor()
+            if (isChanged) fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "retitled") }
+            fixture.followRename()
+            fixture.session.reopening.followSongRename("a.cho", "b.cho")
+            assertFalse(fixture.session.hasUnsavedEditorChanges.value, "changed: $isChanged")
+            assertNull(storedDraft, "changed: $isChanged")
+        }
+    }
+
+    @Test
     fun `a covered editor whose song is changed and renamed and then deleted elsewhere holds that song’s last text`() = runTest {
         val fixture = coveredEditor()
         fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "retitled") }
         runCurrent()
-        fixture.session.followSongRename("a.cho", "b.cho")
-        backStack.indices.forEach { backStack[it] = backStack[it].followingSongRename("a.cho", "b.cho") }
+        fixture.followRename()
         fixture.songTextStore.updateSongTexts { mapOf("b.cho" to "retitled", "a.cho" to "another song") }
         runCurrent()
         fixture.songTextStore.updateSongTexts { mapOf("a.cho" to "another song") }
@@ -2211,8 +2227,7 @@ class EditorSessionTest {
         files.remove("a.cho")
         files["b.cho"] = "new header"
         fixture.songTextStore.updateSongTexts { mapOf("b.cho" to "new header") }
-        fixture.session.followSongRename("a.cho", "b.cho")
-        backStack.indices.forEach { backStack[it] = backStack[it].followingSongRename("a.cho", "b.cho") }
+        fixture.followRename()
 
         fixture.session.openEditor("b.cho")
         val editorKey = backStack.filterIsInstance<CampfireDestination.SongEditor>().single().contentKey

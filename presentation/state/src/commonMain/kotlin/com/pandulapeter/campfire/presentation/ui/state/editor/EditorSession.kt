@@ -407,8 +407,7 @@ class EditorSession(
 
     /**
      * The first Save of a song that has no file yet: the text written as it is, named by its header, and the editor going on
-     * under the file's name in place, with the song's details screen put under it. A song with no title is not written, since
-     * its title names the file. The draft follows the file before the editor does, so that nothing asking in between hears it lost.
+     * under the file's name in place, with the song's details screen put under it. A song with no title, which names the file, is not written.
      */
     private suspend fun writeNewSong(text: String): Boolean {
         val fileText = fileTextOf(text)
@@ -425,8 +424,7 @@ class EditorSession(
                 }
             }
             bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = NEW_SONG_FILE_NAME, text = text)
-            followSongRename(from = NEW_SONG_FILE_NAME, to = fileName)
-            followNewSongCreated(fileName)
+            followSongRename(from = NEW_SONG_FILE_NAME, to = fileName) { followNewSongCreated(fileName) }
             editorKeyOf(fileName)?.let { songWriter.onWritten(it, writtenFileText) }
             // What was typed meanwhile is the file's from here on: a copy still of a new song would be saved as a second one.
             scope.launch { draftStore.store() }
@@ -435,8 +433,11 @@ class EditorSession(
         }
     }
 
-    /** What is typed in the song file [from], a new song with no file included, goes on under the name [to]. */
-    fun followSongRename(from: String, to: String) = _editorDraft.update { draft -> if (draft?.fileName == from) draft.copy(fileName = to) else draft }
+    /** What is typed in the song file [from] (or a new song) goes on under the name [to], after its editor does ([followStack]): a draft of no editor reads as unsaved. */
+    fun followSongRename(from: String, to: String, followStack: () -> Unit) {
+        followStack()
+        _editorDraft.update { draft -> if (draft?.fileName == from) draft.copy(fileName = to) else draft }
+    }
 
     /** Puts [writtenText] in the editor of [fileName] in place of the saved [text], unless it was typed over meanwhile. */
     private fun bringEditorTo(writtenText: String, fileName: String, text: String) {
