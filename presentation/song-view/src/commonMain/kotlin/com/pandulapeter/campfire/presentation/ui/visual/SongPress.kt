@@ -99,13 +99,13 @@ internal class PlacedRow {
 }
 
 /**
- * The line not yet written that the part at [block] shows: the one [editing] types into, or the one a press going on has
- * just ended the typing of, whose room it keeps ([heldWhilePressed]).
+ * The line not yet written that the part at [block] shows: the one [editing] types into, the one a chord is being picked for
+ * ([LocalPickedChordPlace]), or the one a press going on has just ended the typing of, whose room it keeps ([heldWhilePressed]).
  */
 @Composable
 internal fun rememberShownPending(block: Int, editing: PartLineEditing): PendingLine? {
     val press = LocalSongPress.current
     // Derived, as a row's height is.
     val held by remember(press, block) { derivedStateOf { (press.held?.place as? PendingLine)?.takeIf { it.block == block } } }
-    return editing.pending ?: held
+    return editing.pending ?: LocalPickedChordPlace.current?.place?.pending ?: held
 }

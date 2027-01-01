@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -104,6 +105,26 @@ internal fun TypedLineActions(
         LineMoveButton(modifier = unfocused, isUp = true, isEnabled = canMoveUp, shortcut = KeyShortcut.MOVE_LINE_UP, onClick = { onMoved(true) })
         LineMoveButton(modifier = unfocused, isUp = false, isEnabled = canMoveDown, shortcut = KeyShortcut.MOVE_LINE_DOWN, onClick = { onMoved(false) })
         LineMoreMenu(modifier = unfocused, onFormatted = onFormatted, isStyled = isStyled, onSectionSplit = onSectionSplit, onDuplicated = onDuplicated, onDeleted = onDeleted)
+    }
+}
+
+/**
+ * The one action of a line not yet written, Chord ([onChord]), as tall as [TypedLineActions], which take its place once the
+ * line is written: everything else they do is done to a written line.
+ */
+@Composable
+internal fun PendingLineActions(modifier: Modifier = Modifier, onChord: () -> Unit) = Row(
+    modifier = modifier.padding(vertical = 4.dp).heightIn(min = ICON_BUTTON_ROOM),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    CampfireTooltip(label = null, shortcut = KeyShortcut.ADD_CHORD) {
+        LineActionPill(
+            modifier = Modifier.focusProperties { canFocus = false },
+            icon = Res.drawable.ic_chords,
+            label = stringResource(Res.string.song_editor_insert_chord),
+            isLabelled = true,
+            onClick = onChord,
+        )
     }
 }
 

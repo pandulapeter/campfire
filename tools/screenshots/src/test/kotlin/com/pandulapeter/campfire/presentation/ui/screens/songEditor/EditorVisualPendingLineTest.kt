@@ -33,14 +33,19 @@ import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_type_the_words
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.suggestedChord
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
@@ -50,7 +55,8 @@ import kotlin.test.assertTrue
 /**
  * A line of the editor's Visual pane exists only on the screen until its first character is typed: a new song's verse
  * is typed into from nothing, Enter at a section's last line starts a line that typing fills, and a line whose words are
- * all taken leaves the text rather than a blank line, its section filled again from its empty row.
+ * all taken leaves the text rather than a blank line, its section filled again from its empty row. Chord under the empty line
+ * starts it with a chord instead, for a row of chords alone.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualPendingLineTest {
@@ -126,6 +132,99 @@ internal class EditorVisualPendingLineTest {
         assertTrue("New words\n{comment: $COMMENT}\n$SECOND_LINE" in songFile().readText())
     }
 
+    @Test
+    fun `a row of chords is made over a song’s first line with Chord alone`() = runPendingLineTest(SONG) {
+        startLineOver(VERSE_LINE)
+        tap(chordAction())
+        tap(suggestedChord("C") and inSheet)
+        waitForSheetClosed()
+        assertDrawn(hasContentDescription("[C]"))
+        // Typing goes on in the line written, so the next chord is one press away.
+        typedLine()
+        tap(chordAction())
+        tap(suggestedChord("G") and inSheet)
+        waitForSheetClosed()
+        save()
+        val verse = verseOf(songFile().readText())
+        assertEquals(listOf("C", "G"), Regex("\\[(.+?)]").findAll(verse.first()).map { it.groupValues[1] }.toList())
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE, PLAIN_LINE), verse.drop(1))
+    }
+
+    @Test
+    fun `words typed after a line’s first chord are sung from it`() = runPendingLineTest(SONG) {
+        startLineOver(VERSE_LINE)
+        tap(chordAction())
+        tap(suggestedChord("C") and inSheet)
+        waitForSheetClosed()
+        typedLine().performTextInput("Hello")
+        typedLine().performTextInput(" there")
+        save()
+        assertEquals(listOf("[C]Hello there", VERSE_LINE, SECOND_LINE, PLAIN_LINE), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `a press beside the chords of a line of chords alone types its words and one on a chord opens it`() = runPendingLineTest(CHORDS_SONG) {
+        onNode(hasContentDescription("[G]")).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_file_remove)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitForSheetClosed()
+        onNode(hasContentDescription("[G]")).performTouchInput { click(Offset(width / 2f, height / 2f)) }
+        typedLine().performTextInput("Hello")
+        assertDrawn(hasContentDescription("[G]Hello"))
+        save()
+        assertEquals(listOf("[G]Hello", PLAIN_LINE), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `a chord sheet closed with nothing picked goes on typing in the empty line`() = runPendingLineTest(SONG) {
+        startLineOver(VERSE_LINE)
+        tap(chordAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitForSheetClosed()
+        typedLine().performTextInput("New first")
+        assertDrawn(hasContentDescription("New first"))
+        save()
+        assertEquals(listOf("New first", VERSE_LINE, SECOND_LINE, PLAIN_LINE), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `the only chord of a line removed again leaves no blank line`() = runPendingLineTest(SONG) {
+        startLineOver(VERSE_LINE)
+        tap(chordAction())
+        tap(pickerChord("D") and inSheet)
+        assertDrawn(hasContentDescription("[D]"))
+        tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
+        waitForSheetClosed()
+        startTyping(PLAIN_LINE)
+        typedLine().performTextReplacement("Other words")
+        save()
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE, "Other words"), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `a section with no line is opened with a chord`() = runPendingLineTest(NEW_SONG) {
+        tap(emptyRow())
+        typedLine()
+        tap(chordAction())
+        tap(suggestedChord("G") and inSheet)
+        waitForSheetClosed()
+        save()
+        assertEquals(listOf("[G]"), verseOf(songFile().readText()))
+    }
+
+    /** Enter at the start of the line drawn as [line], which starts an empty one over it. */
+    private fun AppTestScope.startLineOver(line: String) {
+        startTyping(line)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START))
+        typedLine().performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private fun AppTestScope.chordAction() = hasText(string(Res.string.song_editor_insert_chord)) and hasClickAction() and !inSheet
+
+    private fun AppTestScope.waitForSheetClosed() = waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+
     private fun AppTestScope.commentTop() = onNode(hasText(COMMENT) and !inSheet).fetchSemanticsNode().boundsInRoot.top
 
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
@@ -187,6 +286,7 @@ internal class EditorVisualPendingLineTest {
         const val COMMENT = "Softly now"
         const val HEADER = "{title: $TITLE}\n{artist: Campfire Tests}\n\n"
         val SONG = "$HEADER{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n$PLAIN_LINE\n{end_of_verse}\n"
+        val CHORDS_SONG = "$HEADER{start_of_verse}\n[G]\n$PLAIN_LINE\n{end_of_verse}\n"
         val ONE_LINE_SONG = "$HEADER{start_of_verse}\n$PLAIN_LINE\n{end_of_verse}\n"
         val COMMENTED_SONG = "$HEADER$PLAIN_LINE\n{comment: $COMMENT}\n$SECOND_LINE\n"
 

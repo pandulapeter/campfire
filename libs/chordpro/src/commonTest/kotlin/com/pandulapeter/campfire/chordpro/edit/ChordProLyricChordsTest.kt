@@ -167,4 +167,9 @@ class ChordProLyricChordsTest {
             }
         }
     }
+
+    @Test
+    fun `a line’s only chord removed takes the line with it rather than leaving a blank one`() {
+        assertEquals("First words\nLast words", ChordProLyricChords.withChordRemoved("First words\n[G]\nLast words", line = 1, bracket = 0))
+    }
 }

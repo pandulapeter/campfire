@@ -105,8 +105,8 @@ public object ChordProLyricChords {
         val raw = lines.getOrNull(line) ?: return text
         val found = chordBracketsOf(raw).getOrNull(bracket) ?: return text
         val edited = raw.removeRange(found.range)
-        val before = lines.subList(0, if (edited.isBlank()) LyricMarkLines.startOf(lines, line) else line)
-        return ChordProLines.joinLines(before + edited + lines.subList(line + 1, lines.size), text)
+        if (edited.isBlank()) return ChordProLines.joinLines(lines.subList(0, LyricMarkLines.startOf(lines, line)) + lines.subList(line + 1, lines.size), text)
+        return ChordProLines.joinLines(lines.subList(0, line) + edited + lines.subList(line + 1, lines.size), text)
     }
 
     /** [text] with the chord [bracket] of the line [line] moved before the character at [position] of the line's lyrics. */

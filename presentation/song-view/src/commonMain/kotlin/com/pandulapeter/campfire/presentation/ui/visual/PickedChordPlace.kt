@@ -57,7 +57,14 @@ internal class PickedChordPlace(val place: LyricChordPlace, val readSheetTop: ()
     val line get() = place.line
 
     /** This place as the part at [part] counts its lines ([PartPlace]), null where it is in another part. */
-    fun ofPart(part: PartPlace) = if (part.holds(line)) PickedChordPlace(place.copy(line = part.ownLineOf(line)), readSheetTop, onCovered) else null
+    fun ofPart(part: PartPlace): PickedChordPlace? {
+        val own = when {
+            place.pending != null -> place.copy(pending = part.ownOf(place.pending)).takeIf { place.pending.block == part.block }
+            part.holds(line) -> place.copy(line = part.ownLineOf(line))
+            else -> null
+        }
+        return own?.let { PickedChordPlace(it, readSheetTop, onCovered) }
+    }
 }
 
 /** The place picked for, provided by the workbench while a lyric chord sheet is open, and by each part as its own; else null. */

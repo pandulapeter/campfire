@@ -52,8 +52,12 @@ internal class OpenedLyricSheets {
     /** The place of the chord opened, or being added, from the line typed into (its Chord), where typing goes on as the sheet closes. */
     private var typedAt: LyricChordPlace? = null
 
-    /** The chord sheet opened on [place], or closed where it is null. */
+    /**
+     * The chord sheet opened on [place], or closed where it is null. The first chord picked for a line not yet written
+     * writes it, and typing then goes on in the line written.
+     */
     fun chordOpened(place: LyricChordPlace?) {
+        if (place != null && typedAt?.pending != null) typedAt = place
         chord = place
         isChordRemoved = false
         if (place == null) {
@@ -68,8 +72,9 @@ internal class OpenedLyricSheets {
         typedAt = place
     }
 
-    /** The chord the sheet is open on removed by it, the sheet closing. */
-    fun chordRemoved() {
+    /** The chord the sheet is open on removed by it, the sheet closing, and its line with it where it held nothing else ([isLineRemoved]). */
+    fun chordRemoved(isLineRemoved: Boolean) {
+        if (isLineRemoved) typedAt = null
         isChordRemoved = true
     }
 

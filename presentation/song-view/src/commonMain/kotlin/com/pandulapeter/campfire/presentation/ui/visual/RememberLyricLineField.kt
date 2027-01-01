@@ -55,7 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * typed), at Escape, and as a touch keyboard is put away ([EndTypingWithKeyboard]), since a field left focused with
  * nothing to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its
  * keys are heard again. What is typed goes to [typing]. The line's actions under it ([row], null while none stand
- * there) count as the line for both the press and the keyboard; their keys ([LINE_SHORTCUTS]: Chord, Move up and down,
+ * there) count as the line for both the press and the keyboard; their keys ([shortcuts], for a written line [LINE_SHORTCUTS]: Chord, Move up and down,
  * a new section from here, Bold, Italic, and Underline) go to [onShortcut], press and release both taken, so that the
  * field never also selects by them. Up or Down is offered to [onArrow] first, which takes it where the caret stands on
  * the field's first or last row and typing goes on in the line above or below. Escape and Tab ([onTab]) leave the line
@@ -70,6 +70,7 @@ internal fun rememberLyricLineField(
     editing: PartLineEditing,
     typing: LineTyping,
     row: TypedLineRow? = null,
+    shortcuts: List<KeyShortcut> = LINE_SHORTCUTS,
     onShortcut: ((KeyShortcut) -> Unit)? = null,
     onArrow: ((isUp: Boolean) -> Boolean)? = null,
     onTab: ((isUp: Boolean) -> Boolean)? = null,
@@ -118,6 +119,7 @@ internal fun rememberLyricLineField(
         onDispose { overlayState.onValueTypingEnded() }
     }
     EndTypingWithKeyboard(field = state, onEnd = endTyping)
+    val currentShortcuts by rememberUpdatedState(shortcuts)
     val currentOnShortcut by rememberUpdatedState(onShortcut)
     val currentOnArrow by rememberUpdatedState(onArrow)
     val currentOnTab by rememberUpdatedState(onTab)
@@ -138,7 +140,7 @@ internal fun rememberLyricLineField(
                 if (it.isFocused) state.hasBeenFocused = true else if (state.hasBeenFocused) editing.end(session)
             }
             .onPreviewKeyEvent { keyEvent ->
-                val shortcut = LINE_SHORTCUTS.firstOrNull { it.matches(keyEvent) }
+                val shortcut = currentShortcuts.firstOrNull { it.matches(keyEvent) }
                 val onLineShortcut = currentOnShortcut
                 if (shortcut != null && onLineShortcut != null) {
                     // The key-up is taken too, as the editor's other shortcuts take it.
@@ -181,6 +183,9 @@ internal val LINE_SHORTCUTS = listOf(
     KeyShortcut.ITALIC,
     KeyShortcut.UNDERLINE,
 )
+
+/** The key of the one action under a line not yet written ([PendingLineActions]). */
+internal val PENDING_LINE_SHORTCUTS = listOf(KeyShortcut.ADD_CHORD)
 
 /** Up or Down with no modifier held, which moves the caret rather than selecting or scrolling. */
 internal fun isPlainArrow(keyEvent: KeyEvent) = (keyEvent.key == Key.DirectionUp || keyEvent.key == Key.DirectionDown) &&

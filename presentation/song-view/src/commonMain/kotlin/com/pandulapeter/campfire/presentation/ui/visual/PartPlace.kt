@@ -42,7 +42,7 @@ internal class PartPlace(val block: Int, private val readParts: () -> List<SongP
 
     fun textOf(lines: IntRange) = textLineOf(lines.first)..textLineOf(lines.last)
 
-    fun textOf(chord: LyricChordPlace) = chord.copy(line = textLineOf(chord.line))
+    fun textOf(chord: LyricChordPlace) = if (chord.pending == null) chord.copy(line = textLineOf(chord.line)) else chord.copy(pending = textOf(chord.pending))
 
     fun textOf(content: SongBlockContent) = content.movedBy(firstLine)
 }

@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.ANNOTATION_MARK
 import com.pandulapeter.campfire.presentation.ui.visual.ChordMoves
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordSheet
+import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
+import com.pandulapeter.campfire.presentation.ui.visual.isEmptied
 import com.pandulapeter.campfire.presentation.ui.visual.bracketAddedAt
 import com.pandulapeter.campfire.presentation.ui.visual.isRunRightToLeftAt
 import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
@@ -33,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
  * [key]): a pick renames the chord, or adds it, the sheet then picking for the chord added ([onOpened]). Each pick is
  * written into the draft's text as it is when it runs ([changeText]), the chord found by its line and bracket, a mark
  * by its line and its place among the row's marks (`ChordProRowTokens`); words are written as an annotation (`[*…]`).
+ * A chord picked for a line not yet written writes the line ([onLineAdded], answering its index in the text).
  * The chord moved by its sheet's buttons ([ChordMoves]) is one undo step with the presses before it.
  */
 @Composable
@@ -45,24 +48,37 @@ internal fun LyricChordSheetHost(
     notation: ChordNotation,
     changeText: (edit: (String) -> String) -> Unit,
     changeTextMerged: (merge: Any?, edit: (String) -> String) -> Unit,
+    onLineAdded: (place: PendingLine, line: String) -> Int?,
     onOpened: (LyricChordPlace?) -> Unit,
-    onRemoved: () -> Unit,
+    onRemoved: (isLineRemoved: Boolean) -> Unit,
     onTopMoved: (Float) -> Unit,
     page: SectionDragScroll,
     isLineRightToLeft: Boolean,
 ) {
     val place = opened ?: return
     val suggestions = remember(parts, grids, key, place) {
-        ChordSuggestions.atLyricPlace(parts.map { it.songBlock }, grids, key, place.line, place.position, place.bracket)
+        // A line not yet written is read as standing before the first chord of the line it goes before.
+        val pending = place.pending
+        ChordSuggestions.atLyricPlace(
+            blocks = parts.map { it.songBlock },
+            grids = grids,
+            key = key,
+            line = if (pending == null) place.line else pending.before ?: place.line,
+            position = if (pending == null) place.position else -1,
+            bracket = place.bracket,
+        )
     }
     val mark = place.mark
     // A line written over several is written on one by its first edit, as every writer edits one written line.
     val changeLine = { edit: (String) -> String -> changeText { current -> edit(ChordProLyricWords.withLineUnbroken(current, place.line)) } }
     val isAddedOnRow = place.bracket == null && mark == null && lyricsAt(parts, place.line)?.let(ChordProRowTokens::isChordRow) == true
-    val write = { name: String, how: String ->
+    val write: (name: String, how: String) -> Unit = { name, how ->
         val bracket = place.bracket
         val kind = if (name.startsWith(ANNOTATION_MARK)) "annotation" else "chord"
-        if (bracket == null) {
+        if (place.pending != null) {
+            println("Visual $kind added on a new line$how")
+            onLineAdded(place.pending, "[$name]")?.let { onOpened(LyricChordPlace(line = it, bracket = 0, position = 0, name = name)) }
+        } else if (bracket == null) {
             println("Visual $kind added$how")
             val added = lyricsAt(parts, place.line)?.let { bracketAddedAt(it, place.position) }
             changeLine { current -> ChordProLyricChords.withChordAdded(current, place.line, place.position, name) }
@@ -112,14 +128,15 @@ internal fun LyricChordSheetHost(
         },
         onRemove = {
             val bracket = place.bracket
+            val isLineRemoved = lyrics != null && lyrics.chords.size == 1 && lyrics.copy(chords = emptyList()).isEmptied()
             if (bracket != null) {
                 println("Visual ${if (place.name?.startsWith(ANNOTATION_MARK) == true) "annotation" else "chord"} removed")
                 changeLine { current -> ChordProLyricChords.withChordRemoved(current, place.line, bracket) }
-                onRemoved()
+                onRemoved(isLineRemoved)
             } else if (mark != null) {
                 println("Visual mark removed")
                 changeLine { current -> ChordProRowTokens.withMarkRemoved(current, place.line, mark) }
-                onRemoved()
+                onRemoved(isLineRemoved)
             }
         },
         onTopMoved = onTopMoved,

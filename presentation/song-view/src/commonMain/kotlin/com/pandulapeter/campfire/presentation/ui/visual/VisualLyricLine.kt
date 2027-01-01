@@ -77,7 +77,8 @@ import kotlin.math.roundToInt
  * chord row, a chord is added at the caret, by the line's Chord or its name typed in brackets.
  *
  * With no [line] it is a line not yet written ([VisualLineEditing.pending]): drawn with no words and no chord, its field
- * focused, no action under it and no gesture, until its first character writes it. Its field stays the line's as long as
+ * focused, no gesture, and Chord alone under it ([onPendingChord], [PendingLineActions]), until its first character or the
+ * chord picked writes it. Its field stays the line's as long as
  * [editing]'s session goes on, so the pending line and the line it is written as (or a line emptied and the pending
  * line it leaves) are one field to the keyboard.
  */
@@ -91,6 +92,7 @@ internal fun VisualLyricLine(
     editing: PartLineEditing,
     typing: (typed: () -> ChordProLine.Lyrics) -> LineTyping,
     edits: TypedLineEdits?,
+    onPendingChord: (() -> Unit)?,
     onChordClicked: (LyricChordPlace) -> Unit,
     onChordMoved: (bracket: Int, position: Int) -> Unit,
     onMarkMoved: (mark: Int, position: Int) -> Unit,
@@ -115,8 +117,9 @@ internal fun VisualLyricLine(
             imageSizes = imageSizes,
             editing = editing,
             typing = typing { state.lyrics },
-            row = row.takeIf { edits != null },
-            onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.selection) } },
+            row = row,
+            shortcuts = if (edits == null) PENDING_LINE_SHORTCUTS else LINE_SHORTCUTS,
+            onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.selection) } } ?: onPendingChord?.let { { _ -> it() } },
             onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && it.onArrow(isUp, state.caret) } },
             onTab = edits?.let { { isUp -> it.onArrow(isUp, 0) } },
         )
@@ -194,13 +197,15 @@ internal fun VisualLyricLine(
         }
         if (row != null && edits != null) {
             TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits)
+        } else if (row != null && onPendingChord != null) {
+            PendingLineActions(modifier = row.modifier, onChord = onPendingChord)
         }
     }
 }
 
 /** The line as the song view draws it for the reader's chords: over its words, or among them where they are [isInline]. */
 @Composable
-private fun DrawnLyricLine(
+internal fun DrawnLyricLine(
     line: ChordProLine.Lyrics,
     styles: VisualLineStyles,
     sung: SungLine?,
@@ -233,7 +238,8 @@ private fun DrawnLyricLine(
 
 /**
  * What a tap on the written line [line] does, at the character [position] and on the chord [chord] where there is one:
- * its words are typed into, the chord is opened, or the place pressed is offered a chord.
+ * its words are typed into, the chord is opened, or the place pressed is offered a chord; on a line of chords alone, words
+ * are typed wherever no chord is pressed, its Chord adding one then.
  */
 private fun onLineTapped(
     line: Int,
@@ -246,8 +252,10 @@ private fun onLineTapped(
     onChordClicked: (LyricChordPlace) -> Unit,
 ) {
     when {
-        areWordsEditable && isOverWords -> position?.let { editing.start(line, it) }
+        areWordsEditable && isOverWords && lyrics.text.isNotBlank() -> position?.let { editing.start(line, it) }
         chord != null -> onChordClicked(lyricChordPlaceOf(line, lyrics, chord))
+        // A line of chords alone is drawn with no row for words, so anywhere but on its chords is where they are typed.
+        areWordsEditable && lyrics.text.isBlank() -> editing.start(line, position ?: 0)
         areWordsEditable -> position?.let { onChordClicked(LyricChordPlace(line, null, ChordProLyricChords.pressedPlaceOf(lyrics, it), null)) }
         // A row of marks is selected, the place pressed where its Chord adds one.
         else -> editing.start(line, position ?: lyrics.text.length)

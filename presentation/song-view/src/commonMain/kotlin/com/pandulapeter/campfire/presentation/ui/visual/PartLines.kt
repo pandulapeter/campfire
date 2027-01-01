@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +39,8 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
 import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
+import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.chordOverhang
@@ -74,6 +77,7 @@ internal fun PartLines(
     val currentLines by rememberUpdatedState(lines)
     val readLines = remember { { currentLines } }
     val pending = rememberShownPending(block, editing)
+    val picked = LocalPickedChordPlace.current
     val endTyping = rememberTypingEnd()
     val contents = remember(songBlock, pending) { partContentsOf(songBlock, pending) }
     // A part is cut only where the pane draws the cut: never above a grid, whose bars it draws above every line.
@@ -85,9 +89,13 @@ internal fun PartLines(
             // would make a touch keyboard drop the word or syllable it is composing.
             key(if (row is PartRow.Line && row.isTyped) TypedRow(editing.session) else index) {
                 when (row) {
-                    // Left by a press still going on, which its room is kept for.
                     is PartRow.Line -> if (row.isPending && editing.pending == null) {
-                        Spacer(modifier = Modifier.heldWhilePressed(pending, isTyped = false))
+                        if (picked?.place?.pending != null) {
+                            PickedPendingLine(line = picked.line, styles = styles)
+                        } else {
+                            // Left by a press still going on, which its room is kept for.
+                            Spacer(modifier = Modifier.heldWhilePressed(pending, isTyped = false))
+                        }
                     } else {
                         PartLine(
                             place = LinePlace(block, row.at),
@@ -184,6 +192,7 @@ private fun PartLine(
                 styles = styles,
                 editing = editing,
                 typing = { typed -> CurrentLineTyping(editing, lineActions, endTyping, place, line, readLines, typed) },
+                onPendingChord = pending?.let { { lineActions.typed.onChordOpened(LyricChordPlace.onPending(it)) } },
                 edits = line?.let { typedLineEditsOf(editing, actions, endTyping, it, readLines, place, environment, isSplitOffered, metadata) },
                 onChordClicked = lineActions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },
@@ -191,6 +200,18 @@ private fun PartLine(
                 onChordRemoved = { bracket -> line?.let { lineActions.onChordRemoved(it.line, bracket) } },
             )
         }
+    }
+}
+
+/**
+ * The line not yet written that a chord is being picked for ([line], as its sheet names it): drawn empty, held as any line
+ * whose chord sheet is open, with the mark of where the pick lands ([pickedChordPlace]).
+ */
+@Composable
+private fun PickedPendingLine(line: Int, styles: VisualLineStyles) {
+    val placement = remember { LyricLinePlacement() }
+    Box(modifier = Modifier.fillMaxWidth().pickedChordPlace(line, EMPTY_LINE, styles.lyrics, placement).typedLineBackdrop(isEdited = true)) {
+        DrawnLyricLine(line = EMPTY_LINE, styles = styles, sung = null, isInline = LocalChordsInline.current, placement = placement, liftedChord = null, field = null)
     }
 }
 

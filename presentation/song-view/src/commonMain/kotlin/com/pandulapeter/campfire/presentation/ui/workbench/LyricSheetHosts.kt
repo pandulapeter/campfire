@@ -61,7 +61,16 @@ internal fun LyricSheetHosts(
         notation = notation,
         changeText = edits::changeLine,
         changeTextMerged = edits::changeLineMerged,
-        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.takeIf { lyricsAt(parts.parts, it.line) != null }?.let { editing.start(it.line, it.position) } },
+        onLineAdded = { place, line -> edits.linesAdded(place, listOf(line), merge = null) },
+        onOpened = { place ->
+            if (place != null) {
+                sheets.chordOpened(place)
+            } else {
+                sheets.chordClosed()?.let { typedAt ->
+                    if (typedAt.pending != null) editing.startPending(typedAt.pending) else if (lyricsAt(parts.parts, typedAt.line) != null) editing.start(typedAt.line, typedAt.position)
+                }
+            }
+        },
         onRemoved = sheets::chordRemoved,
         onTopMoved = { sheets.chordSheetTop = it },
         page = page,

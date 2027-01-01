@@ -35,6 +35,21 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `the first words of a line of chords alone go after the chord the caret stands at`() {
+        fun chordsAfterTyping(words: String, chords: List<Pair<String, Int>>, caret: Int): List<Pair<String, Int>> {
+            val line = ChordProLine.Lyrics(text = words, chords = chords.map { (name, position) -> ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = false) })
+            val field = Field(VisualLineFieldState(line, caret))
+            field.type { insert(selection.start, "He") }
+            field.type { insert(selection.start, "llo") }
+            assertEquals("Hello", field.state.lyrics.text.trim())
+            return field.state.lyrics.chords.map { it.name to it.position }
+        }
+        assertEquals(listOf("G" to 0), chordsAfterTyping("", listOf("G" to 0), caret = 0))
+        assertEquals(listOf("C" to 0, "G" to 6), chordsAfterTyping(" ", listOf("C" to 0, "G" to 1), caret = 0))
+        assertEquals(listOf("C" to 0, "G" to 1), chordsAfterTyping(" ", listOf("C" to 0, "G" to 1), caret = 1))
+    }
+
+    @Test
     fun `the draft catching up with what was typed puts nothing back`() {
         val field = fieldOf("Paper boat", caret = 10)
         field.type { insert(selection.start, "s") }

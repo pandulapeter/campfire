@@ -92,6 +92,8 @@ to Text or is transposed.
   alike), never applied bracket by bracket: a step in between can be an empty line, which leaves the text.
 - **A field's drawing changes only with its edits**: the words are padded from the line its own edit wrote, never from a
   recomposition, or a keyboard writing by offsets lands them where the padding moved them.
+- **On a line of chords alone, words are typed by a press anywhere but on a chord**, and go after the chord pressed
+  beside: it has no words row to press, and its Chord adds another chord.
 - **Every line can be selected**; a row of marks with no caret. **Its actions are one row, never wrapping** (a phone's
   keyboard leaves no height): Chord, Add, Move up, Move down, More (a dropdown, never a sheet). Nothing in it takes
   the focus.

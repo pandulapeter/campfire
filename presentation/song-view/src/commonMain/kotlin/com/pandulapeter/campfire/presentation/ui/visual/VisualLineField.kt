@@ -183,7 +183,13 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             return
         }
         // The field itself says which chords the caret stands after where it holds them.
-        val from = if (areChordsInline) ChordProTypingPlace(position = typed.start, chordsBefore = taken.start - typed.start, bracketAt = place?.bracketAt) else place
+        val from = when {
+            areChordsInline -> ChordProTypingPlace(position = typed.start, chordsBefore = taken.start - typed.start, bracketAt = place?.bracketAt)
+            // The first words of a line of chords alone are sung from the chord the caret stands at, never before it.
+            lyrics.text.isBlank() && lyrics.chords.isNotEmpty() && '\n' !in written ->
+                ChordProTypingPlace(position = typed.start, chordsBefore = lyrics.chords.count { it.position <= typed.start }, bracketAt = place?.bracketAt)
+            else -> place
+        }
         val (edit, nextPlace) = ChordProTypedEdit.of(lyrics, typed.start, typed.end, written, from, chordOf)
         if ('\n' in written) {
             buffer.revertAllChanges()

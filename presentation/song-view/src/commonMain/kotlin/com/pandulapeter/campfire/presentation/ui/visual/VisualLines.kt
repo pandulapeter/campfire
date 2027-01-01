@@ -22,13 +22,27 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
  * A chord of a lyric line of the Visual pane, a chord row's mark, or a place to add one: the [line] it is written on (its
  * index in the text), its [bracket] there (`ChordProLyricChords`; null for a mark or a chord not yet added), a mark's
  * place among its row's marks ([mark], `ChordProRowTokens`), its [position] in the line's words, and its [name] as its
- * bracket holds it (a chord in the standard notation, an annotation after its `*`; null for none yet).
+ * bracket holds it (a chord in the standard notation, an annotation after its `*`; null for none yet). A chord asked for on a
+ * line not yet written names that line instead ([pending], its [line] then none of the text's), until the pick that writes it.
  */
 @Immutable
-data class LyricChordPlace(val line: Int, val bracket: Int?, val position: Int, val name: String?, val mark: Int? = null) {
+internal data class LyricChordPlace(
+    val line: Int,
+    val bracket: Int?,
+    val position: Int,
+    val name: String?,
+    val mark: Int? = null,
+    val pending: PendingLine? = null,
+) {
 
     /** Whether this is a place to add a chord rather than one written. */
     val isAdded get() = bracket == null && mark == null
+
+    companion object {
+
+        /** The place a chord is asked for at on the line [pending], not yet written. */
+        fun onPending(pending: PendingLine) = LyricChordPlace(line = -1, bracket = null, position = 0, name = null, pending = pending)
+    }
 }
 
 /** Whether the chord at [chord] of [lyrics] is one the Visual pane edits as a chord: a chord or an annotation, never a mark. */
