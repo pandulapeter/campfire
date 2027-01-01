@@ -31,9 +31,11 @@ import androidx.compose.ui.text.MultiParagraphIntrinsics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
@@ -58,6 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.songLayout.widestLinePicture
 import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
+import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -77,6 +80,13 @@ internal class ChordedRowsTest {
     }
 
     private val resolver = createFontFamilyResolver()
+
+    /** The app's own face: the system's differ from one operating system to the next, and so would the rows and their heights. */
+    private val inter = FontFamily(
+        listOf("inter_regular" to FontWeight.Normal, "inter_bold" to FontWeight.Bold).map { (name, weight) ->
+            Font(identity = name, data = File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/$name.ttf").readBytes(), weight = weight)
+        },
+    )
 
     @Test
     fun `a line keeps every row and every letter's place in it as its empty chord rows go`() = forEachLine { case ->
@@ -222,6 +232,7 @@ internal class ChordedRowsTest {
         val density = Density(1f, fontScale = random.nextInt(7, 31) / 10f)
         private val measurer = TextMeasurer(resolver, LocaleList("en"), density, LayoutDirection.Ltr)
         private val style = TextStyle(
+            fontFamily = inter,
             fontSize = 16.sp,
             lineHeight = 24.sp,
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
