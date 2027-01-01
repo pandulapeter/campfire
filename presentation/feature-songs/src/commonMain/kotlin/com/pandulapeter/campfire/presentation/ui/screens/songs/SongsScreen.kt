@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -74,6 +75,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.allowsNewItemMe
 import com.pandulapeter.campfire.presentation.ui.components.appBar.animateAppBarReveal
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.Placeholder
+import com.pandulapeter.campfire.presentation.ui.components.SearchState
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHasLoadedLibrary
 import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToTop
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedLazyGridState
@@ -134,17 +136,7 @@ fun SongsScreen(
     var appBarReach by remember { mutableStateOf(0.dp) }
     // The ranked results of a search come in one group with no header, and a placeholder has only the Selection's.
     val isHeaderless = shownSongGroups.groups.run { isLedByPlaceholder(placeholder) || none { it.header != null } }
-    val appBarReveal = animateAppBarReveal(
-        searchState = holders.songListState.songsSearch,
-        isShownWithoutSearch = isHeaderless,
-    )
-    // Loading can replace a headerless placeholder with the first section. Before search has ever opened,
-    // lay that section out fully expanded on its first frame so the grid cannot retain a collapsed first row.
-    var hasOpenedSearch by remember { mutableStateOf(isSearchOpen) }
-    SideEffect { if (isSearchOpen) hasOpenedSearch = true }
-    val appBarProgress = remember(appBarReveal, isSearchOpen, hasOpenedSearch, isHeaderless) {
-        { if (isSearchOpen || hasOpenedSearch) appBarReveal.value else if (isHeaderless) 1f else 0f }
-    }
+    val appBarProgress = rememberAppBarProgress(songsSearch = holders.songListState.songsSearch, isSearchOpen = isSearchOpen, isHeaderless = isHeaderless)
     // The list inset and header height read one spring, which KeepCardsInPlaceAcrossSearch narrates its jump on, so
     // that the card it keeps stands still as the list moves under the bar.
     val appBarOverlap: () -> AppBarOverlap = remember(appBarProgress) {
@@ -241,6 +233,28 @@ fun SongsScreen(
         isBackEnabled = { isSelecting && !isSearchOpen && visibleDialog.value == null && !overlayState.isAnyMenuOpen },
         onBackCompleted = holders.songSelection::end,
     )
+}
+
+/**
+ * How far the app bar is filled in ([animateAppBarReveal]), except that before the search has ever opened it is there or
+ * not at once: loading can replace a headerless placeholder with the first section, which is laid out fully expanded on
+ * its first frame, so that the grid cannot retain a collapsed first row.
+ *
+ * One lambda for good, which reads what changes where the list is laid out and drawn: every row is handed what is made of
+ * it, so a new one would compose them all again in the frames the search is opening in.
+ */
+@Composable
+private fun rememberAppBarProgress(songsSearch: SearchState, isSearchOpen: Boolean, isHeaderless: Boolean): () -> Float {
+    val appBarReveal = animateAppBarReveal(
+        searchState = songsSearch,
+        isShownWithoutSearch = isHeaderless,
+    )
+    val hasOpenedSearch = remember { mutableStateOf(isSearchOpen) }
+    SideEffect { if (isSearchOpen) hasOpenedSearch.value = true }
+    val isHeaderlessBeforeSearch = rememberUpdatedState(isHeaderless)
+    return remember(appBarReveal) {
+        { if (hasOpenedSearch.value) appBarReveal.value else if (isHeaderlessBeforeSearch.value) 1f else 0f }
+    }
 }
 
 /**
