@@ -74,7 +74,13 @@ internal fun Project.configureKotlinMultiplatform(
                 instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
         }
-        jvm("desktop")
+        jvm("desktop") {
+            // Lambdas as classes of the jar rather than made by the JVM on their first use: the desktop app loads the song
+            // view's ahead of the first song opened (SongViewClasses.kt), which takes about a thousand of them.
+            compilerOptions {
+                freeCompilerArgs.addAll("-Xlambdas=class", "-Xsam-conversions=class")
+            }
+        }
         iosArm64()
         // The common tests run on the simulator from a debug test binary, Kotlin's default, unless campfire.iosTestBuildType
         // asks for one built as the app's release framework is, with Kotlin/Native's optimizations on: the code that ships,

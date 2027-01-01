@@ -22,12 +22,16 @@
 
 ## Warm-up (`ui/SongViewWarmUp.kt`)
 
-- The first song details open of a JVM session costs several times a later one. Once the library is read, the parts
-  needing no composition (the back stack serializer, a demo song's lyrics model) run on `Dispatchers.Default`, sharing
-  no state with the window and only printing a failure. Desktop only: Android has its Baseline Profile, iOS and the web
-  are compiled ahead of time.
-- Never warm up by composing the song view offscreen: its scene has its own font cache, and a few renders stay below
-  the JIT's thresholds, so it would warm little of what the window then runs.
+- The first song details open of a JVM session costs several times a later one, most of it loading classes. Once the
+  library is read, what needs no composition (the song view's classes, the back stack serializer, a demo song's lyrics
+  model) runs on `Dispatchers.Default`, sharing no state with the window and only printing a failure. Desktop only:
+  Android has its Baseline Profile, iOS and the web are compiled ahead of time.
+- The classes are loaded, never initialized, beside the window: two threads initializing classes that need each other
+  wait for one another forever.
+- Lambdas are compiled as classes on the desktop (`-Xlambdas=class` in `gradle/build-logic`), or the JVM makes each on its
+  first use, on the window's thread, where nothing can load it ahead.
+- Never warm up by composing the song view offscreen: two scenes on two threads race within Compose, and the app's own
+  shared measurements are the main thread's alone.
 
 ## Keys (`CampfireViewModel.handleKeyEvent`)
 

@@ -25,10 +25,10 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /**
  * Runs, once and in the background, the part of the first song details open of a JVM session that needs no
- * composition: the back stack serializer `Navigator.persistBackStack` builds on the click, and the parser and model
- * classes the first page's in-place model loads, over a bundled demo song. Nothing it makes is kept or shared with the
- * window; what it leaves behind is classes loaded and linked, and the serializer cached. Only the desktop's: Android has
- * its Baseline Profile, and iOS and the web are compiled ahead of time.
+ * composition: its classes loaded ([loadSongViewClasses]), the back stack serializer `Navigator.persistBackStack` builds on
+ * the click, and the parser and model the first page's in-place model uses, over a bundled demo song. Nothing it makes is
+ * kept or shared with the window; what it leaves behind is classes loaded and linked, and the serializer cached. Only the
+ * desktop's: Android has its Baseline Profile, and iOS and the web are compiled ahead of time.
  *
  * A warm-up must never take the app down, so whatever it throws is printed (which reaches `campfire.log`) and dropped.
  */
@@ -53,6 +53,7 @@ internal suspend fun warmUpSongView(songRenderer: SongRenderer, labels: DefaultS
             notation = spelling.notation.toChordNotation(),
             searchesShapes = true,
         )
+        val _ = loadSongViewClasses()
     } catch (exception: CancellationException) {
         throw exception
     } catch (throwable: Throwable) {
