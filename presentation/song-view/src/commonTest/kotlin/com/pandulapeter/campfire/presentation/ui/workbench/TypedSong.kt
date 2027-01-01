@@ -168,6 +168,20 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
 
     fun select(start: Int, end: Int = start) = field.text.edit { selection = TextRange(start + 1, end + 1) }
 
+    /** The caret moved to [start] of what the field holds, or what is up to [end] selected, by a press or an arrow, the field hearing of it as the frame after does. */
+    fun moveCaret(start: Int, end: Int = start) {
+        select(start, end)
+        settle()
+        pairLeft(isEnding = false)
+    }
+
+    /** The line about to be left for another. */
+    fun leave() = pairLeft(isEnding = true)
+
+    private fun pairLeft(isEnding: Boolean) {
+        if (isTyping) field.pairLeft(typing, { typedChordOf(it, notation) }, isEnding)
+    }
+
     fun undo() = step(from = steps, to = undone)
 
     fun redo() = step(from = undone, to = steps)

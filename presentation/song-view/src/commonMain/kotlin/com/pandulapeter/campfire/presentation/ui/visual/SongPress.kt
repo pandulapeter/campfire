@@ -44,6 +44,9 @@ internal class SongPress(private val isTyping: () -> Boolean) {
     /** The row that was typed into as a pointer last went down, and its height then; null while nothing is pressed. */
     private var pressed by mutableStateOf<HeldPlace?>(null)
 
+    /** Whether a pointer that went down while a line was typed into still is. */
+    val isDown get() = pressed != null
+
     /** The row whose height is held, never one while anything is typed into: the hold is room, and takes no field's place. */
     val held get() = pressed.takeUnless { isTyping() }
 

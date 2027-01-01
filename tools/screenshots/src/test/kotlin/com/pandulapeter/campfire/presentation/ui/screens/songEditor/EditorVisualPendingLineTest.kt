@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
@@ -25,11 +27,13 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -177,6 +181,17 @@ internal class EditorVisualPendingLineTest {
     }
 
     @Test
+    fun `the caret of a line of chords alone stands under the chord its words go after`() = runPendingLineTest(CHORD_ROW_SONG) {
+        onNode(hasContentDescription("[G][C]")).performTouchInput { click(Offset(width / 2f, height / 2f)) }
+        typedLine()
+        val before = caretLeft()
+        typedLine().performTextInput("i")
+        val after = caretLeft()
+        // The letter's own width apart, both under the second chord.
+        assertTrue(before > CHORD_INSET && after - before in 1..LETTER_WIDTH, "The caret went from $before to $after as a letter was typed.")
+    }
+
+    @Test
     fun `brackets typed into an empty line are seen until they make a chord`() = runPendingLineTest(SONG) {
         startLineOver(VERSE_LINE)
         typedLine().performTextInput("[")
@@ -187,6 +202,51 @@ internal class EditorVisualPendingLineTest {
         assertDrawn(hasContentDescription("[G]"))
         save()
         assertEquals(listOf("[G]", VERSE_LINE, SECOND_LINE, PLAIN_LINE), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `a pair of brackets filled in afterwards makes the chord as the line is left`() = runPendingLineTest(SONG) {
+        startLineOver(VERSE_LINE)
+        typedLine().performTextInput("[]")
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + 1))
+        typedLine().performTextInput("Am")
+        typedLine().performTextInput("7")
+        assertDrawn(hasContentDescription("[Am7]"))
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        save()
+        assertEquals(listOf("[Am7]", VERSE_LINE, SECOND_LINE, PLAIN_LINE), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `brackets filled in make the chord as another line is pressed`() = runPendingLineTest(SONG) {
+        startTyping(PLAIN_LINE)
+        typeChordIntoBrackets(at = "Plain ".length)
+        onNode(hasContentDescription(SECOND_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        assertDrawn(hasContentDescription("Plain [Am7]words"))
+        typeChordIntoBrackets(at = 0)
+        onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        save()
+        assertEquals(listOf(VERSE_LINE, "[Am7][C]Drifting down to the sea", "Plain [Am7]words"), verseOf(songFile().readText()))
+    }
+
+    @Test
+    fun `a chord pressed beside brackets filled in is the one opened`() = runPendingLineTest(TWO_CHORDS_SONG) {
+        startTyping("Paper boat [C]home")
+        typeChordIntoBrackets(at = 0)
+        val chordLeft = letterLeft("[Am7]Paper boat ")
+        onNode(typedField).performMouseInput {
+            moveTo(Offset(chordLeft + CHORD_INSET, CHORD_INSET))
+            press()
+            advanceEventTime(PRESS_MILLIS)
+            release()
+            exit()
+        }
+        tap(pickerChord("D") and inSheet)
+        pressBack()
+        waitForSheetClosed()
+        save()
+        assertEquals(listOf("&#91;Am7&#93;Paper boat [D]home"), verseOf(songFile().readText()))
     }
 
     @Test
@@ -238,6 +298,35 @@ internal class EditorVisualPendingLineTest {
         typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START))
         typedLine().performKeyInput { pressKey(Key.Enter) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** How far from the line's start the caret is drawn: the one column of its words' row filled from top to bottom, as the caret blinks on. */
+    private fun AppTestScope.caretLeft(): Int {
+        repeat(BLINK_STEPS) {
+            val bounds = typedLine().fetchSemanticsNode().boundsInRoot
+            val bottom = bounds.bottom.toInt() - CARET_BOTTOM
+            val pixels = captureWindow().toPixelMap(startX = bounds.left.toInt(), startY = bottom - CARET_HEIGHT, width = bounds.width.toInt(), height = CARET_HEIGHT)
+            val background = pixels[pixels.width - 1, 0]
+            (0 until pixels.width).firstOrNull { x -> (0 until CARET_HEIGHT).all { y -> pixels[x, y] != background } }?.let { return it }
+            mainClock.advanceTimeBy(BLINK_STEP_MILLIS)
+        }
+        error("No caret was drawn.")
+    }
+
+    /** Brackets typed [at] a letter of the line typed into, a chord's name then typed between them, where the caret stays. */
+    private fun AppTestScope.typeChordIntoBrackets(at: Int) {
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + at))
+        typedLine().performTextInput("[]")
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + at + 1))
+        typedLine().performTextInput("Am7")
+        waitForIdle()
+    }
+
+    /** How far from its start the letter after [words] stands in the line typed into. */
+    private fun AppTestScope.letterLeft(words: String): Float {
+        val layouts = mutableListOf<TextLayoutResult>()
+        val _ = typedLine().fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        return layouts.single().getHorizontalPosition(FIELD_WORDS_START + words.length, usePrimaryDirection = true)
     }
 
     private fun AppTestScope.chordAction() = hasText(string(Res.string.song_editor_insert_chord)) and hasClickAction() and !inSheet
@@ -300,6 +389,12 @@ internal class EditorVisualPendingLineTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+        const val LETTER_WIDTH = 10
+        const val CARET_HEIGHT = 10
+        const val CARET_BOTTOM = 8
+        const val PRESS_MILLIS = 200L
+        const val BLINK_STEPS = 20
+        const val BLINK_STEP_MILLIS = 100L
 
         /** The character the field of a line typed into holds before its words, which hears Backspace at their start. */
         const val FIELD_WORDS_START = 1
@@ -311,7 +406,9 @@ internal class EditorVisualPendingLineTest {
         const val COMMENT = "Softly now"
         const val HEADER = "{title: $TITLE}\n{artist: Campfire Tests}\n\n"
         val SONG = "$HEADER{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n$PLAIN_LINE\n{end_of_verse}\n"
+        val TWO_CHORDS_SONG = "$HEADER{start_of_verse}\nPaper boat [C]home\n{end_of_verse}\n"
         val CHORDS_SONG = "$HEADER{start_of_verse}\n[G]\n$PLAIN_LINE\n{end_of_verse}\n"
+        val CHORD_ROW_SONG = "$HEADER{start_of_verse}\n[G][C]\n$PLAIN_LINE\n{end_of_verse}\n"
         val ONE_LINE_SONG = "$HEADER{start_of_verse}\n$PLAIN_LINE\n{end_of_verse}\n"
         val COMMENTED_SONG = "$HEADER$PLAIN_LINE\n{comment: $COMMENT}\n$SECOND_LINE\n"
 

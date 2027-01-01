@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberCoveredTextToolbar
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
@@ -119,9 +120,9 @@ internal fun VisualLyricLine(
             typing = typing { state.lyrics },
             row = row,
             shortcuts = if (edits == null) PENDING_LINE_SHORTCUTS else LINE_SHORTCUTS,
-            onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.selection) } } ?: onPendingChord?.let { { _ -> it() } },
-            onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && it.onArrow(isUp, state.caret) } },
-            onTab = edits?.let { { isUp -> it.onArrow(isUp, 0) } },
+            onShortcut = edits?.onShortcutIn(state) ?: onPendingChord?.let { { _ -> it() } },
+            onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && editing.leaving().let { _ -> it.onArrow(isUp, state.caret) } } },
+            onTab = edits?.let { { isUp -> editing.leaving().let { _ -> it.onArrow(isUp, 0) } } },
         )
     }
     val drawn = fieldState?.lyrics ?: lyrics
@@ -140,7 +141,7 @@ internal fun VisualLyricLine(
     val currentLyrics by rememberUpdatedState(drawn)
     val currentLine by rememberUpdatedState(line?.line)
     val currentAreWordsEditable by rememberUpdatedState(areWordsEditable)
-    val isTypedInto by rememberUpdatedState(field != null)
+    val currentFieldState by rememberUpdatedState(fieldState)
     val currentOnChordClicked by rememberUpdatedState(onChordClicked)
     val currentOnChordMoved by rememberUpdatedState(onChordMoved)
     val currentOnMarkMoved by rememberUpdatedState(onMarkMoved)
@@ -161,11 +162,16 @@ internal fun VisualLyricLine(
                             placement = placement,
                             isPageScrolling = { page?.isScrolling == true },
                             chordAt = chordAt,
-                            isLeftToField = { point -> isTypedInto && isOverWords(point) },
-                            onPressed = overlayState::takePress,
+                            isLeftToField = { point -> currentFieldState != null && isOverWords(point) },
+                            onPressed = {
+                                overlayState.takePress()
+                                // Its chords and places are pressed as they stand, which a chord made now would move.
+                                currentFieldState?.keepPair()
+                            },
                             onTap = { point ->
                                 // A line not yet written has no gestures, so there is always a line here.
                                 currentLine?.let {
+                                    if (currentFieldState == null) editing.leaving()
                                     onLineTapped(it, currentLyrics, currentAreWordsEditable, isOverWords(point), placement.positionAt(point), chordAt(point), editing, currentOnChordClicked)
                                 }
                             },
@@ -195,12 +201,24 @@ internal fun VisualLyricLine(
                 DraggedChordName(modifier = Modifier.align(AbsoluteAlignment.TopLeft), name = shown.chords[chord.index].name, chord = chord, styles = styles)
             }
         }
-        if (row != null && edits != null) {
-            TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits)
-        } else if (row != null && onPendingChord != null) {
-            PendingLineActions(modifier = row.modifier, onChord = onPendingChord)
-        }
+        if (row != null) ActionsUnderLine(row = row, fieldState = fieldState, editing = editing, edits = edits, onPendingChord = onPendingChord)
     }
+}
+
+/** The actions under a line typed into or selected, those of one not yet written where it has no [edits]. */
+@Composable
+private fun ActionsUnderLine(row: TypedLineRow, fieldState: VisualLineFieldState?, editing: PartLineEditing, edits: TypedLineEdits?, onPendingChord: (() -> Unit)?) {
+    if (edits != null) {
+        TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits, onPlaceTaken = { fieldState?.keepPair() })
+    } else if (onPendingChord != null) {
+        PendingLineActions(modifier = row.modifier, onChord = onPendingChord)
+    }
+}
+
+/** What the keys of the actions under a line typed into in the field [state] do, as [onShortcut] does them. */
+private fun TypedLineEdits.onShortcutIn(state: VisualLineFieldState): (KeyShortcut) -> Unit = { shortcut ->
+    if (shortcut == KeyShortcut.ADD_CHORD) state.keepPair()
+    onShortcut(shortcut, state.selection)
 }
 
 /** The line as the song view draws it for the reader's chords: over its words, or among them where they are [isInline]. */
@@ -283,13 +301,16 @@ private fun lineSemantics(
 
 /**
  * The actions under a line typed into or selected ([TypedLineActions]), each acting at the caret, the [selection]'s start,
- * where it needs one; a style over the selection, offered where the line's words are typed into ([isStyled]).
+ * where it needs one ([onPlaceTaken] told before one a sheet or a menu is opened for); a style over the selection, offered where the line's words are typed into ([isStyled]).
  */
 @Composable
-private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolean, row: TypedLineRow, edits: TypedLineEdits) = TypedLineActions(
+private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolean, row: TypedLineRow, edits: TypedLineEdits, onPlaceTaken: () -> Unit) = TypedLineActions(
     modifier = row.modifier,
     metadata = edits.metadata,
-    onChord = { edits.onChord(selection().start) },
+    onChord = {
+        onPlaceTaken()
+        edits.onChord(selection().start)
+    },
     onAdded = edits.onAdded,
     canMoveUp = edits.line.canMove(true),
     canMoveDown = edits.line.canMove(false),
@@ -299,7 +320,10 @@ private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolea
     isStyled = isStyled,
     onDuplicated = { edits.line.onDuplicated(selection().start) },
     onDeleted = edits.line.onDeleted,
-    pictureAfter = edits.pictureAfter,
+    pictureAfter = {
+        onPlaceTaken()
+        edits.pictureAfter()
+    },
     pictures = edits.pictures,
 )
 

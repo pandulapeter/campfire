@@ -85,6 +85,9 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     /** Where typing stands in the line since the last change, null where none was made yet. */
     private var place: ChordProTypingPlace? = null
 
+    /** The pair of brackets among the words whose inside was last typed into, the caret in it since ([pairLeft]). */
+    private var pair: TextRange? = null
+
     private val unread = mutableListOf<String>()
     private var isEdited = false
 
@@ -123,6 +126,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
                 unread.clear()
                 run = null
                 place = null
+                pair = null
             }
         }
     }
@@ -193,6 +197,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         if ('\n' in written) {
             buffer.revertAllChanges()
             place = null
+            pair = null
             // Lines pasted are read as the Text pane reads a paste, a song's worth of them going into sections; a line
             // break typed, or one line pasted with one, is a line break.
             when {
@@ -214,11 +219,46 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         val isChordOfWritten = edit.start < typed.start || edit.end > typed.end
         run = if (isChordOfWritten) null else TypingRun.of(run, TypedEdit(edit.start, edit.end, edit.words))
         lyrics = ChordProLyricWords.lyricsEdited(lyrics, edit)
+        pair = pairAround(lyrics.text, nextPlace.position)
         // A line of nothing but spaces would be a blank one in the text, which ends a paragraph.
         val isEmptied = lyrics.isEmptied()
         unread += if (isEmptied) "" else lyrics.text
         if (isEmptied) typing.emptied(run) else typing.edited(edit, run)
         buffer.write(words, if (held == words) selection else if (isCaretAfterTyped) TextRange(edit.caret + if (areChordsInline) nextPlace.chordsBefore else 0) else null)
+    }
+
+    /**
+     * Makes the chord [chordOf] reads in the pair of brackets last typed into, as typing its closing one again would, once
+     * the caret has left it or the typing ends ([isEnding]): what is in it is a name still being typed until then, `[A]` on
+     * its way to `[Am7]`. An undo step of its own, which gives the letters back. Typing goes on after
+     * the chord, or before it where the caret left the pair on that side.
+     */
+    fun pairLeft(typing: LineTyping, chordOf: (name: String) -> String?, isEnding: Boolean = false) {
+        val left = pair ?: return
+        val selected = selection
+        // What is selected, the brackets perhaps among it, is about to be taken or replaced as it stands.
+        if (!isEnding && (text.composition != null || !selected.collapsed || selected.start in left.start + 1..<left.end)) return
+        pair = null
+        val (edit, nextPlace) = ChordProTypedEdit.of(lyrics, left.end - 1, left.end, typed = "]", place = null, chordOf = chordOf)
+        if (edit.chords.isEmpty()) return
+        println("Visual chord made of the brackets left")
+        val heldBefore = selectionInHeld()
+        run = null
+        place = nextPlace.takeIf { selected.start in left.start + 1..left.end }
+        lyrics = ChordProLyricWords.lyricsEdited(lyrics, edit)
+        unread += lyrics.text
+        typing.edited(edit, run = null)
+        val moved = { offset: Int, heldOffset: Int ->
+            // The chords the field shows before the caret stay before it, the one made with them.
+            val chords = if (areChordsInline) maxOf(heldOffset - offset, nextPlace.chordsBefore - 1) + 1 else 0
+            if (offset <= left.start) heldOffset else ChordProLyricWords.positionAfterEdit(offset, edit.start, edit.end, edit.words.length) + chords
+        }
+        text.edit { setWords(held, TextRange(moved(selected.start, heldBefore.start), moved(selected.end, heldBefore.end))) }
+    }
+
+    /** Leaves the brackets last typed into as the words they are, for a chord or a place about to be picked by where it stands among them. */
+    fun keepPair() {
+        pair = null
     }
 
     /**
@@ -327,6 +367,15 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         const val WORDS_START = "​"
 
         private const val NO_BREAK_SPACE = '\u00A0'
+
+        /** The pair of brackets of [words] that [caret] stands in, with no bracket between them and it, or null. */
+        private fun pairAround(words: String, caret: Int): TextRange? {
+            val open = words.lastIndexOfAny(BRACKETS, startIndex = caret - 1).takeIf { caret > 0 && it >= 0 && words[it] == '[' } ?: return null
+            val close = words.indexOfAny(BRACKETS, startIndex = caret).takeIf { it >= 0 && words[it] == ']' } ?: return null
+            return TextRange(open, close + 1)
+        }
+
+        private val BRACKETS = charArrayOf('[', ']')
 
         /** The field's selection of [selection] in words [length] long, never before [WORDS_START]. */
         private fun fieldSelectionOf(selection: TextRange, length: Int) = TextRange(

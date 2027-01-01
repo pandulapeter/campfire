@@ -38,7 +38,7 @@ to Text or is transposed.
   new hidden grid every like part is played over too. Nothing plays, and the part holds still as the grid comes in.
 - **New bars from this part's chords**, in the part's sheet in Add backing's place once it plays something, gives that
   part alone a new hidden grid of its chords, one undo step; the bars it played stay a choice.
-- **The backing is followed as song details follows it**, suspended by the reader's scroll, while typing, and while a chord is picked; a part
+- **The backing is followed as song details follows it**, suspended by the reader's scroll, while typing, and while a sheet is open; a part
   played over a grid by its own lines, a grid only where it plays at its place (`ChordLane.isFollowedAt`).
 - **With the Backing tracks off** only the song's editing stays: no suggestions, styles, or backing. Bars are
   the song's, read on its page with nothing playing, so Add offers them and they are edited whatever the switch says;
@@ -87,7 +87,8 @@ to Text or is transposed.
 - **Words are typed in place**, one line at a time, the backdrop moving nothing; chords stay with their letters, over
   them or among them as the reader has them. Inline, typing goes on the side of a chord the caret is on, and Backspace
   passes a chord, never takes it (its sheet does). A chord's name typed in brackets becomes the chord as the
-  pair is closed; until then, and around anything else, brackets are words: what is typed is always seen. No right-click menu.
+  pair is closed, or as the caret leaves one whose inside was typed into, never while it is in it (`[A]` may be on its way
+  to `[Am7]`), nor under a press or a pick, which name what they act on by where it stands; until then, and around anything else, brackets are words: what is typed is always seen. No right-click menu.
 - **A change of the field is one change of its line** (`ChordProTypedEdit`, made of the line drawn and of the line written
   alike), never applied bracket by bracket: a step in between can be an empty line, which leaves the text.
 - **A field's drawing changes only with its edits**: the words are padded from the line its own edit wrote, never from a

@@ -78,6 +78,15 @@ internal class PartLineEditing(private val song: VisualLineEditing, private val 
 
     fun startPending(pending: PendingLine) = song.startPending(place.textOf(pending))
 
+    /** Has the field typed into write what it still has to ([VisualLineEditing.onLeaving]), before typing goes on in another line. */
+    fun leaving() {
+        song.onLeaving?.invoke()
+    }
+
+    fun onLeaving(write: (() -> Unit)?) {
+        song.onLeaving = write
+    }
+
     fun end(session: Int) = song.end(session)
 
     fun typedAhead(words: String) = song.typedAhead(words)

@@ -74,6 +74,12 @@ internal class VisualLineEditing {
 
     private var ahead = ""
 
+    /**
+     * What the field typed into still has to write before typing goes on in another line, set by the field: the next line's
+     * session, once started, is no longer its own to write in.
+     */
+    var onLeaving: (() -> Unit)? = null
+
     /** Whether anything is typed into: a line, written or pending, or an item as written. */
     val isTyping get() = line != null || pending != null || source != null
 

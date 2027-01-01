@@ -87,9 +87,15 @@ internal fun rememberLyricLineField(
     val currentImageSizes by rememberUpdatedState(imageSizes)
     val chordOf = remember { { name: String -> typedChordOf(name, currentNotation) } }
     LaunchedEffect(state, written) { state.follow(written) }
-    // What is typed ahead stays in a field typing has left, as the keyboard wrote it.
+    val press = LocalSongPress.current
+    // What is typed ahead stays in a field typing has left, as the keyboard wrote it. No letter moves under a pointer.
     LaunchedEffect(state) {
-        snapshotFlow { Triple(state.text.text, state.text.selection, state.text.composition) }.collect { if (editing.session == session) state.settle() }
+        snapshotFlow { listOf(state.text.text, state.text.selection, state.text.composition, press.isDown) }.collect {
+            if (editing.session == session) {
+                state.settle()
+                if (!press.isDown) state.pairLeft(currentTyping, chordOf)
+            }
+        }
     }
     LaunchedEffect(state) {
         focusRequester.requestFocus()
@@ -107,6 +113,7 @@ internal fun rememberLyricLineField(
             }
         }
     }
+    WriteBeforeLeaving(editing, session) { state.pairLeft(currentTyping, chordOf, isEnding = true) }
     DisposableEffect(overlayState, state) {
         overlayState.onValueTypingStarted(
             bounds = {
@@ -137,6 +144,8 @@ internal fun rememberLyricLineField(
             .onGloballyPositioned { coordinates = it }
             .focusRequester(focusRequester)
             .onFocusChanged {
+                // Typing gone on in another line already has moved what the brackets left would be written to.
+                if (!it.isFocused && state.hasBeenFocused && editing.session == session) state.pairLeft(currentTyping, chordOf, isEnding = true)
                 if (it.isFocused) state.hasBeenFocused = true else if (state.hasBeenFocused) editing.end(session)
             }
             .onPreviewKeyEvent { keyEvent ->
@@ -169,6 +178,17 @@ internal fun rememberLyricLineField(
             inputTransformation = { if (editing.session == session) state.change(this, currentTyping, chordOf) else state.typedAhead(this, editing::typedAhead) },
             modifier = modifier,
         )
+    }
+}
+
+/** Has [write] write what the field of [session] still has to before typing goes on in another line ([VisualLineEditing.onLeaving]). */
+@Composable
+private fun WriteBeforeLeaving(editing: PartLineEditing, session: Int, write: () -> Unit) {
+    val currentWrite by rememberUpdatedState(write)
+    DisposableEffect(editing, session) {
+        editing.onLeaving { if (editing.session == session) currentWrite() }
+        // The next line's field may have set its own by now.
+        onDispose { if (editing.session == session) editing.onLeaving(null) }
     }
 }
 

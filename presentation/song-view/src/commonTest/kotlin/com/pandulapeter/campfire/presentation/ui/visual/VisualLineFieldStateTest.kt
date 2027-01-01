@@ -328,6 +328,43 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `brackets filled in or corrected make the chord once the caret leaves them and not before`() {
+        val filled = fieldOf("[] boat", caret = 1)
+        "Am7".forEach { letter ->
+            filled.type { insert(selection.start, letter.toString()) }
+            filled.leavePair()
+        }
+        assertEquals("[Am7] boat", filled.state.lyrics.text)
+        filled.moveCaret(7)
+        assertEquals(listOf("Am7" to true), filled.chords)
+        assertEquals(" boat", filled.state.lyrics.text)
+        assertEquals(WORDS_START + " boat", filled.state.text.text.toString())
+        assertEquals(2, filled.state.caret)
+        val corrected = fieldOf("Paper [Anm]boat", caret = 9)
+        corrected.type { delete(selection.start - 1, selection.start) }
+        corrected.leavePair()
+        assertEquals(emptyList(), corrected.chords)
+        corrected.leavePair(isEnding = true)
+        assertEquals(listOf(6 to "Am"), corrected.state.lyrics.chords.map { it.position to it.name })
+        assertEquals("Paper boat", corrected.state.lyrics.text)
+    }
+
+    @Test
+    fun `brackets left are words where they name no chord or were not typed into or a chord is picked in them`() {
+        val field = fieldOf("[Am] soft [] boat", caret = 2)
+        field.moveCaret(11)
+        "low".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
+        field.moveCaret(0)
+        assertEquals("[Am] soft [low] boat", field.state.lyrics.text)
+        field.moveCaret(3)
+        field.type { insert(selection.start, "7") }
+        field.state.keepPair()
+        field.moveCaret(0)
+        assertEquals("[Am7] soft [low] boat", field.state.lyrics.text)
+        assertEquals(emptyList(), field.chords)
+    }
+
+    @Test
     fun `a bracket typed over words takes their place as any character does`() {
         val field = fieldOf("Paper boat", caret = 0)
         field.type {
@@ -370,35 +407,44 @@ class VisualLineFieldStateTest {
         /** Edits the field as the user would, then lets it take the change as its input transformation does, and settles it as the frame after does. */
         fun type(isSettled: Boolean = true, edit: TextFieldBuffer.() -> Unit) = take(edit).also { if (isSettled) state.settle() }
 
+        private val typing = object : LineTyping {
+            override fun edited(edit: ChordProLyricEdit, run: TypingRun?) {
+                written += Written(edit.start, edit.end, edit.words)
+                chords += edit.chords.map { it.name to (run == null) }
+                runs += run
+            }
+
+            override fun emptied(run: TypingRun?) {
+                emptied++
+            }
+
+            override fun broken(edit: ChordProLyricEdit) {
+                breaks += Written(edit.start, edit.end, edit.words)
+            }
+
+            override fun pasted(text: String) {
+                pastes += text
+            }
+
+            override fun joined() {
+                joins++
+            }
+        }
+
+        private val chordOf = { name: String -> name.takeIf { ChordProChords.parse(it) != null } }
+
+        /** What the field does once its change is settled, or as it loses the focus. */
+        fun leavePair(isEnding: Boolean = false) = state.pairLeft(typing, chordOf, isEnding)
+
+        /** Puts the caret at [offset] of the words, as a press does. */
+        fun moveCaret(offset: Int) {
+            state.text.edit { selection = TextRange(WORDS_START.length + offset) }
+            leavePair()
+        }
+
         private fun take(edit: TextFieldBuffer.() -> Unit) = state.text.edit {
             edit()
-            state.change(
-                buffer = this,
-                typing = object : LineTyping {
-                    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) {
-                        written += Written(edit.start, edit.end, edit.words)
-                        chords += edit.chords.map { it.name to (run == null) }
-                        runs += run
-                    }
-
-                    override fun emptied(run: TypingRun?) {
-                        emptied++
-                    }
-
-                    override fun broken(edit: ChordProLyricEdit) {
-                        breaks += Written(edit.start, edit.end, edit.words)
-                    }
-
-                    override fun pasted(text: String) {
-                        pastes += text
-                    }
-
-                    override fun joined() {
-                        joins++
-                    }
-                },
-                chordOf = { name -> name.takeIf { ChordProChords.parse(it) != null } },
-            )
+            state.change(buffer = this, typing = typing, chordOf = chordOf)
         }
     }
 

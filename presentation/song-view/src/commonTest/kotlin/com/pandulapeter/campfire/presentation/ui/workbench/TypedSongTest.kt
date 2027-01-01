@@ -70,6 +70,52 @@ class TypedSongTest {
         assertEquals("{start_of_verse}\nOne\n my\n{end_of_verse}\n", song.text)
     }
 
+    @Test
+    fun `brackets filled in and left are the chord typed with its brackets and what is typed next goes on beside it`() = repeat(SONGS) { seed ->
+        val random = Random(seed)
+        val line = listOf("Oh boat", "[G]Paper boat", "Oh [C][G]my boat", "a", "[G][C]").random(random)
+        val areChordsInline = random.nextBoolean()
+        // With no words and the chords over them, a caret has no side of one: words go after the last.
+        val isBefore = random.nextInt(3) == 0 && (areChordsInline || line != "[G][C]")
+        val (filled, typed) = List(2) { TypedSong("$line\n", line = 0, caret = 0, areChordsInline = areChordsInline) }
+        val caret = random.nextInt(filled.words.length + 1)
+        listOf(filled, typed).forEach { it.moveCaret(caret) }
+        // The words before the chord are typed first where the caret is to leave the brackets on that side.
+        if (isBefore) typed.type("my ")
+        typed.type("[Am]")
+        filled.type("[]")
+        filled.draw()
+        filled.moveCaret(filled.heldCaret - 1)
+        "Am".forEach { letter ->
+            filled.type(letter.toString())
+            filled.moveCaret(filled.heldCaret)
+        }
+        val about = "seed $seed: $line at $caret, before $isBefore, inline $areChordsInline"
+        filled.moveCaret(filled.heldCaret + if (isBefore) -3 else 1)
+        filled.type("my ")
+        if (!isBefore) typed.type("my ")
+        assertEquals(typed.text, filled.text, about)
+        assertMatches(filled, about)
+    }
+
+    @Test
+    fun `brackets filled in and selected are taken as the words they are`() = listOf(true, false).forEach { areChordsInline ->
+        listOf(6..11 to "Paper newboat\n", 0..15 to "new\n").forEach { (selected, replaced) ->
+            val (taken, typedOver) = List(2) { TypedSong("Paper boat\n", line = 0, caret = 6, areChordsInline = areChordsInline) }
+            listOf(taken, typedOver).forEach { song ->
+                song.type("[]")
+                song.moveCaret(7)
+                song.type("Am7")
+                song.moveCaret(selected.first, selected.last)
+            }
+            taken.backspace()
+            assertEquals(replaced.replace("new", ""), taken.text.ifEmpty { "\n" })
+            typedOver.type("new")
+            assertEquals(replaced, typedOver.text)
+            assertMatches(typedOver)
+        }
+    }
+
     private fun stroke(at: Int, more: String = "") = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"$at\"$more path=\"0 0 9 9\"}"
 
     private fun down(lines: Int, at: Int = 0) = stroke(at, " down=\"$lines\" drop=\"900\"")
@@ -260,11 +306,11 @@ class TypedSongTest {
                 changes++
                 // No caret stands within a letter and its marks.
                 val places = (0..song.words.length).filter { it == song.words.length || Graphemes.clusterStart(song.words, it) == it }
-                when (random.nextInt(15)) {
+                when (random.nextInt(17)) {
                     0, 1 -> places.random(random).let { start ->
                         // What was typed is drawn long before a hand selects any of it.
                         song.draw()
-                        song.select(start, if (random.nextBoolean()) start else places.filter { it >= start }.random(random))
+                        song.moveCaret(start, if (random.nextBoolean()) start else places.filter { it >= start }.random(random))
                     }
                     2, 3 -> if (places.size > 1) {
                         if (song.caret == 0) song.select(places.last())
@@ -279,7 +325,7 @@ class TypedSongTest {
                         val end = places.filter { it >= start }.random(random)
                         history += "cut $start-$end"
                         song.draw()
-                        song.select(start, end)
+                        song.moveCaret(start, end)
                         if (start != end) {
                             cut = song.words.substring(start, end).filterNot { it == CHORD_STAND_IN }
                             song.backspace()
@@ -303,6 +349,14 @@ class TypedSongTest {
                     9 -> if (random.nextInt(4) == 0) SHEETS.random(random).let { pasted ->
                         history += "($pasted)@${song.caret}"
                         song.insert(pasted)
+                    }
+                    10 -> {
+                        history += "left@${song.caret}"
+                        song.leave()
+                    }
+                    11 -> places.random(random).let { place ->
+                        history += "to $place"
+                        song.moveCaret(place)
                     }
                     else -> TYPED.random(random).let { typed ->
                         history += "$typed@${song.caret}"
