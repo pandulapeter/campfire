@@ -90,9 +90,9 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 - **Submitted, asked for in 1.13.x** ([CMP-11368]): each visit to the editor's Text pane keeps a whole closed song page
   in memory until the song is left (57 MB of a 2,800-line song on the desktop, up to 190 MB on iOS). Fixed in androidx
   1.14.0-alpha03; once a JetBrains release has it, repeat ten visits on iOS.
-- **Written, not submitted yet**: on the web, a pen's stroke ends halfway with a dot where the page changes beside the canvas
-  while it is drawn: Chrome then sends a mouse's `pointerenter`, which Compose takes for the pen lifted. Met once, by the web
-  flows on a slow machine, which wait for a screen standing still since.
+- **Submitted, no target** ([CMP-11372]): on the web, a pen's stroke can end halfway with a dot, as Chrome sends a mouse's
+  event under the pen and Compose takes the pen for lifted. Met once, by the web flows on a slow machine, which wait for
+  a screen standing still since.
 - **Submitted, no target** ([Google 601553069]): a composable that returns early from what an inline call is made on
   crashes (`Start/end imbalance`) where that call's lambda is composable, as in
   `ifEmpty { return }.map { stringResource(it.label) }`. The one entry here that is worked around, on the owner's word: it
@@ -125,5 +125,6 @@ Waiting for a fix in Compose, never worked around unless the entry says so. Each
 [CMP-11367]: https://youtrack.jetbrains.com/issue/CMP-11367
 [CMP-11368]: https://youtrack.jetbrains.com/issue/CMP-11368
 [CMP-11371]: https://youtrack.jetbrains.com/issue/CMP-11371
+[CMP-11372]: https://youtrack.jetbrains.com/issue/CMP-11372
 [Google 600040408]: https://issuetracker.google.com/issues/600040408
 [Google 601553069]: https://issuetracker.google.com/issues/601553069
