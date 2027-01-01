@@ -333,11 +333,11 @@ async function thumbnail() {
 
 /**
  * Waits for a node matching the pattern on a screen that settled - the same nodes and the same picture twice in a row, as
- * Maestro waits for the screen to settle - and presses it: a press while a sheet slides in lands on whatever is under
+ * Maestro waits for the screen to settle - and returns it: a press while a sheet slides in lands on whatever is under
  * the finger then. The mirror tells its places a moment after the picture stands still, so the two looks are further apart
- * than that. A blinking cursor only makes it look again. [at] says where on the node: its middle unless given.
+ * than that. A blinking cursor only makes it look again.
  */
-async function tap(pattern, at = (node) => node) {
+async function waitForSettled(pattern) {
     const startedAt = Date.now();
     let before = null;
     for (;;) {
@@ -352,7 +352,12 @@ async function tap(pattern, at = (node) => node) {
         before = now;
         await new Promise((resolve) => setTimeout(resolve, 400));
     }
-    const { x, y } = at(await waitFor(pattern));
+    return await waitFor(pattern);
+}
+
+/** Presses a node matching the pattern once the screen settled. [at] says where on the node: its middle unless given. */
+async function tap(pattern, at = (node) => node) {
+    const { x, y } = at(await waitForSettled(pattern));
     await click(x, y);
 }
 
@@ -633,7 +638,8 @@ try {
         await tap(/^Draw on the song$/);
         await waitFor(/^Save$/);
         const asksBeforeLeaving = '!!window.campfireUnloadWarning';
-        const line = await waitFor(/^Verse 1$/);
+        // A mirror still changing under a pen sends a mouse's event into its stroke, which Compose ends it at (ROADMAP.md, Blocked).
+        const line = await waitForSettled(/^Verse 1$/);
         const across = [0, 20, 40, 60, 80].map((x) => ({ x: line.x + x, y: line.y + 60 }));
         const pen = (type, point, buttons) => page('Input.dispatchMouseEvent', { type, ...point, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, pointerType: 'pen', clickCount: 1 });
         for (const point of across) await pen('mouseMoved', point, 0);
