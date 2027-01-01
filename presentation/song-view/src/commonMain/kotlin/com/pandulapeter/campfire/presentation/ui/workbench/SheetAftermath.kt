@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
@@ -42,7 +43,11 @@ internal class SheetAftermath(private val scope: CoroutineScope, private val jum
     /** Starts typing into the part added at [target] once the sheet is gone ([start]), and flashes it where it then stands. */
     fun typeInto(target: () -> PartJump, start: () -> Unit) = perform {
         start()
-        flashNow(target(), isPageStill = true)
+        scope.launch {
+            // Away from the viewport the part is a placeholder until it is typed into, whose flash would leave with it.
+            withFrameNanos { }
+            jumps?.flash(target(), isPageStill = true)
+        }
     }
 
     fun moved() {
@@ -55,11 +60,11 @@ internal class SheetAftermath(private val scope: CoroutineScope, private val jum
         val movedTo = standingOn.takeIf { isMoved }
         action = null
         isMoved = false
-        if (followed != null) followed() else movedTo?.let { flashNow(it) }
+        if (followed != null) followed() else movedTo?.let(::flashNow)
     }
 
-    private fun flashNow(target: PartJump, isPageStill: Boolean = false) {
-        scope.launch { jumps?.flash(target, isPageStill) }
+    private fun flashNow(target: PartJump) {
+        scope.launch { jumps?.flash(target) }
     }
 }
 

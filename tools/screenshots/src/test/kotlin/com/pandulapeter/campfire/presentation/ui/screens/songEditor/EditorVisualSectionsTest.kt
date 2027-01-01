@@ -259,6 +259,16 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `a section added from a part’s sheet flashes once it has closed`() = runSectionsTest {
+        openSheetOf(FIRST)
+        tap(hasText(string(Res.string.visual_add_section_below)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (added) = flashesSeenAt(pencilOf(string(Res.string.song_editor_section_bridge)))
+        assertTrue(added, "The section added did not flash once the sheet had closed.")
+    }
+
+    @Test
     fun `a section added between two parts flashes alone as it is typed into`() = runSectionsTest {
         openGapAdd(1)
         tap(hasText(string(Res.string.visual_section)) and hasClickAction() and inMenu)
