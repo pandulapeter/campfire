@@ -21,7 +21,7 @@ Paste into App Store Connect's pt-BR localization of the macOS version. The name
 ## Promotional text (170 characters max)
 
 ```
-Novo na 6.3.1: músicas em tela cheia, layout automático, ajustes redesenhados, nomes para ordenar títulos e artistas e PDFs para outros músicos.
+Novidades da 6.3.1: layout automático, músicas em tela cheia, acesso direto a qualquer música do repertório, tom escolhido pelo nome e ajustes redesenhados.
 ```
 
 ## Description (4,000 characters max)

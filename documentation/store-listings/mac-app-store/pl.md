@@ -21,7 +21,7 @@ Paste into App Store Connect's pl localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 6.3.1: piosenki na pełnym ekranie, układ automatyczny, przeprojektowane ustawienia, nazwy do sortowania i pliki PDF dla innych muzyków.
+Nowości w 6.3.1: układ automatyczny, piosenki na pełnym ekranie, szybkie przejście do każdej piosenki setlisty, wybór tonacji po nazwie i przeprojektowane ustawienia.
 ```
 
 ## Description (4,000 characters max)

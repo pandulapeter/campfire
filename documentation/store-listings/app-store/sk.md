@@ -32,7 +32,7 @@ Texty, setlisty a ladička
 ## Promotional text (170 characters max)
 
 ```
-Novinky vo verzii 6.3.1: piesne na celú obrazovku, automatické rozloženie, prepracované nastavenia, vlastné názvy na zoradenie a PDF pre iných hráčov.
+Novinky v 6.3.1: automatické rozloženie, piesne na celú obrazovku, rýchly prechod na ktorúkoľvek pieseň setlistu, výber tóniny podľa názvu a prepracované nastavenia.
 ```
 
 ## Description (4,000 characters max)

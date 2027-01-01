@@ -30,7 +30,7 @@ Lyrics, setlists, and a tuner
 ## Promotional text (170 characters max)
 
 ```
-New in 6.3.1: fullscreen songs, a layout that follows the window's width, redesigned settings, sort names for titles and artists, and PDFs for other players.
+New in 6.3.1: an automatic song layout, fullscreen songs, a quick way to any song of a setlist, keys picked by name, and redesigned settings.
 ```
 
 ## Description (4,000 characters max)
@@ -133,9 +133,12 @@ https://campfire-songbook.com/
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
 New in 6.3.1:
-• Fullscreen, in the toolbar of a song's page, or in its menu where the toolbar has no room: only the song and a slim strip of controls stay on screen; the button in the strip leaves it.
+• Fullscreen, in the toolbar or the menu of a song's page: only the song and a slim strip stay on screen; the strip's button leaves it.
 • Settings → Song → Layout: Automatic shows pages in a wide window and one scrolling column in a narrow one.
-• Settings is a list of pages instead of a row of tabs, with Sync on a page of its own.
+• In a setlist's song, tap the song counter (such as 3 / 12) at the bottom: it lists the songs to jump to.
+• Tap the key at the top of a song's page: all twelve keys are listed to pick from.
+• Song editor → Visual: Duplicate line, in a line's menu; the chord being edited is outlined.
+• In a narrow window, Settings is a list of its pages; Sync has a page of its own.
 • Title for sorting and Artist for sorting, in Edit song details: tap a song's title on its page, then the details in the "About the song" sheet.
 • Share or export, in a song's or setlist's menu: a PDF has its own instrument, tuning, and notation, under Chords and instrument.
 

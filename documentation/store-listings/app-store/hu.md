@@ -32,7 +32,7 @@ Dalszövegek, listák, hangoló
 ## Promotional text (170 characters max)
 
 ```
-Új a 6.3.1-ben: dalok teljes képernyőn, automatikus elrendezés, újratervezett beállítások, rendezési nevek címekhez és előadókhoz, és PDF más zenészeknek.
+Új a 6.3.1-ben: automatikus elrendezés, dalok teljes képernyőn, ugrás a lista bármelyik dalára, hangnemválasztás név szerint és újratervezett beállítások.
 ```
 
 ## Description (4,000 characters max)

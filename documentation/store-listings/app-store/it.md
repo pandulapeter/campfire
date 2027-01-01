@@ -32,7 +32,7 @@ Testi, scalette e accordatore
 ## Promotional text (170 characters max)
 
 ```
-Novità della 6.3.1: canzoni a schermo intero, layout automatico, impostazioni ridisegnate, nomi per ordinare titoli e artisti e PDF per altri musicisti.
+Novità della 6.3.1: layout automatico, canzoni a schermo intero, accesso diretto a ogni canzone della scaletta, tonalità scelta per nome e impostazioni ridisegnate.
 ```
 
 ## Description (4,000 characters max)

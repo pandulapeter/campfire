@@ -21,7 +21,7 @@ Information stay as in the English file.
 ## Promotional text (170 characters max)
 
 ```
-Neu in 6.3.1: Songs im Vollbild, automatisches Layout, neu gestaltete Einstellungen, Sortiernamen für Titel und Interpreten und PDFs für andere Musiker.
+Neu in 6.3.1: automatisches Layout, Songs im Vollbild, direkter Sprung zu jedem Song der Setlist, Tonart nach Namen wählen und neu gestaltete Einstellungen.
 ```
 
 ## Description (4,000 characters max)

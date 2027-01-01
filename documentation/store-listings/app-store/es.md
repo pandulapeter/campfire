@@ -33,7 +33,7 @@ Letras, repertorios y afinador
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 6.3.1: canciones a pantalla completa, disposición automática, ajustes rediseñados, nombres para ordenar títulos y artistas, y PDF para otros músicos.
+Novedades de la 6.3.1: disposición automática, canciones a pantalla completa, salto a cualquier canción del repertorio, tonalidad por su nombre y ajustes rediseñados.
 ```
 
 ## Description (4,000 characters max)

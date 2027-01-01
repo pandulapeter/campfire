@@ -32,7 +32,7 @@ Chansons, setlists, accordeur
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 6.3.1 : chansons en plein écran, mise en page automatique, réglages repensés, noms de tri pour titres et artistes, et PDF pour d'autres musiciens.
+Nouveau en 6.3.1 : mise en page automatique, plein écran, accès direct à chaque chanson d'une setlist, choix de la tonalité par son nom et réglages repensés.
 ```
 
 ## Description (4,000 characters max)

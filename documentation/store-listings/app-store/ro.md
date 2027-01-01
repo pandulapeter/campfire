@@ -32,7 +32,7 @@ Versuri, liste și acordor
 ## Promotional text (170 characters max)
 
 ```
-Nou în 6.3.1: cântece pe ecran complet, dispunere automată, setări regândite, nume de sortare pentru titluri și artiști și PDF-uri pentru alți muzicieni.
+Nou în 6.3.1: dispunere automată, cântece pe ecran complet, salt direct la orice cântec din listă, tonalitate aleasă după nume și setări regândite.
 ```
 
 ## Description (4,000 characters max)

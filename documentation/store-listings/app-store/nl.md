@@ -32,7 +32,7 @@ Songteksten, setlists en tuner
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 6.3.1: nummers op volledig scherm, automatische indeling, vernieuwde instellingen, sorteernamen voor titels en artiesten en PDF's voor andere muzikanten.
+Nieuw in 6.3.1: automatische indeling, nummers op volledig scherm, direct naar elk nummer van een setlist, toonsoort op naam kiezen en vernieuwde instellingen.
 ```
 
 ## Description (4,000 characters max)
