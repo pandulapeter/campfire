@@ -51,7 +51,7 @@
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes
   (a `<br>`'s space, a symbol). Words typed or added never change what kind of line it is (`ChordProTypedWords`):
-  brackets are left out, a leading `#` or `{` and a trailing `\` are written as character references, and so is a `<`
+  a bracket, a leading `#` or `{`, and a trailing `\` are written as character references, and so is a `<`
   or a `&` only where the reader would start a tag or a reference there once the edit is made (one already in the line
   as itself too, a bare `&` before typed `amp;`), so "Rock & Roll" stays plain for programs that do not read markup.
   A join never moves chords by surprise: refused for a line of no words (it is removed instead) and across anything

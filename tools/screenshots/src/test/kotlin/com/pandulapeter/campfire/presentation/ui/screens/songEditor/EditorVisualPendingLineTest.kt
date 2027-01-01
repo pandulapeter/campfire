@@ -14,6 +14,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -193,6 +194,7 @@ internal class EditorVisualPendingLineTest {
         startLineOver(VERSE_LINE)
         tap(chordAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }
+        assertNothingTypedInto()
         pressBack()
         waitForSheetClosed()
         typedLine().performTextInput("New first")
@@ -207,8 +209,12 @@ internal class EditorVisualPendingLineTest {
         tap(chordAction())
         tap(pickerChord("D") and inSheet)
         assertDrawn(hasContentDescription("[D]"))
+        // The empty line is the one written, never drawn beside it.
+        assertNothingTypedInto()
         tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
         waitForSheetClosed()
+        // Nor does typing move on to the line that took its place.
+        assertNothingTypedInto()
         startTyping(PLAIN_LINE)
         typedLine().performTextReplacement("Other words")
         save()
@@ -237,6 +243,12 @@ internal class EditorVisualPendingLineTest {
     private fun AppTestScope.chordAction() = hasText(string(Res.string.song_editor_insert_chord)) and hasClickAction() and !inSheet
 
     private fun AppTestScope.waitForSheetClosed() = waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+
+    private fun AppTestScope.assertNothingTypedInto() {
+        waitForIdle()
+        onAllNodes(hasSetTextAction() and !inSheet).assertCountEquals(0)
+        onAllNodes(chordAction()).assertCountEquals(0)
+    }
 
     private fun AppTestScope.commentTop() = onNode(hasText(COMMENT) and !inSheet).fetchSemanticsNode().boundsInRoot.top
 

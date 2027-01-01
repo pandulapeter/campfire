@@ -97,8 +97,8 @@ import kotlinx.coroutines.launch
  * sung syllable is lit, the part heard filled, and what was played dimmed as on song details, the page following the
  * backing once ([BackingFollower], over [visualGridBackingOf]); a part's name in another's head takes the page to it
  * ([PartJumps]: the workbench's where it provides them, so that the side panel's notes link to the song too). Without the
- * backing ([isBackingShown] false) only the song's own editing is offered, the parts' timings kept: no suggestions, Add
- * section, or styles, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
+ * backing ([isBackingShown] false) only the song's own editing is offered, the parts' timings kept: no suggestions or
+ * styles, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
  */
 @Composable
 internal fun VisualSongHost(

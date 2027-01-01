@@ -192,7 +192,13 @@ private fun PartLine(
                 styles = styles,
                 editing = editing,
                 typing = { typed -> CurrentLineTyping(editing, lineActions, endTyping, place, line, readLines, typed) },
-                onPendingChord = pending?.let { { lineActions.typed.onChordOpened(LyricChordPlace.onPending(it)) } },
+                onPendingChord = pending?.let {
+                    {
+                        // No keyboard on the screen goes away and ends the typing where there is a real one.
+                        endTyping()
+                        lineActions.typed.onChordOpened(LyricChordPlace.onPending(it))
+                    }
+                },
                 edits = line?.let { typedLineEditsOf(editing, actions, endTyping, it, readLines, place, environment, isSplitOffered, metadata) },
                 onChordClicked = lineActions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },
