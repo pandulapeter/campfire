@@ -21,11 +21,11 @@ appId: com.pandulapeter.campfire
     timeout: 120000
 - waitForAnimationToEnd:
     timeout: 10000
-# The app opens on the song where it was ended on it, as after most of these flows, and on the songs list otherwise. On the
-# song, its title in the bar is a button of its own.
+# The app opens on the song where it was ended on it, as after most of these flows, and on the songs list otherwise,
+# told by its New song button: the song's own title and menu are named as they are in the list.
 - runFlow:
     when:
-      notVisible: "Song actions"
+      visible: "New song"
     commands:
       - tapOn: "Typed Song"
 - extendedWaitUntil:
