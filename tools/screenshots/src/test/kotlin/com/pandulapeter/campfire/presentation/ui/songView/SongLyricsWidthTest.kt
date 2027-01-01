@@ -30,9 +30,9 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 internal class SongLyricsWidthTest {
 
-    /** As a phone turned upright has it for one pass: no longer read sideways, and still measured as the scroll across had it. */
+    /** As a phone turned upright has it for one pass: no longer read sideways, still measured as the scroll across had it, its page on its way to its width. */
     @Test
-    fun `a song handed no width takes the one it is to settle at`() = runComposeUiTest {
+    fun `a song handed no width takes the one its page has now`() = runComposeUiTest {
         var width = 0
         setContent {
             CampfireTheme(uiMode = null, themeColor = null, accentColor = null, backgroundWarmth = 0) { _, _, _ ->
@@ -50,11 +50,18 @@ internal class SongLyricsWidthTest {
                     )
                 }
                 Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    SongLyrics(modifier = Modifier.onSizeChanged { width = it.width }, model = model, availableWidth = 360.dp, availableHeight = 600.dp, canCutSections = true)
+                    SongLyrics(
+                        modifier = Modifier.onSizeChanged { width = it.width },
+                        model = model,
+                        availableWidth = 360.dp,
+                        availableHeight = 600.dp,
+                        extraWidth = 40.dp,
+                        canCutSections = true,
+                    )
                 }
             }
         }
         waitForIdle()
-        assertEquals(with(density) { 360.dp.roundToPx() }, width)
+        assertEquals(with(density) { 320.dp.roundToPx() }, width)
     }
 }
