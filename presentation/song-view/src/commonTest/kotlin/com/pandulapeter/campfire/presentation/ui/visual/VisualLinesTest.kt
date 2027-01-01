@@ -106,6 +106,14 @@ class VisualLinesTest {
         assertEquals(LyricChordPlace(2, 0, 0, "G"), caretChordPlaceOf(2, row, 0))
     }
 
+    @Test
+    fun `a chord on a line not yet written is read before the line under it or after its part’s last`() {
+        val block = parts.indexOfFirst { part -> part.songBlock.lines.any { it.line == 3 } }
+        val lines = parts[block].songBlock.lines.filter { it.lyrics != null }.map { it.line }
+        assertEquals(lines.first() to -1, pendingReadingPlaceOf(parts, PendingLine(block, before = lines.first())))
+        assertEquals(lines.last() to Int.MAX_VALUE, pendingReadingPlaceOf(parts, PendingLine(block, before = lines.last() + 1)))
+    }
+
     private fun chord(position: Int, name: String) = ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = false)
 
     private fun mark(position: Int, name: String) = ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = true, isMark = true)

@@ -110,6 +110,17 @@ internal fun joinedLineOf(lines: List<SongBlockLine>, index: Int): SongBlockLine
 internal fun lyricsAt(parts: List<SongPart>, line: Int): ChordProLine.Lyrics? =
     parts.firstNotNullOfOrNull { part -> part.songBlock.lines.firstOrNull { it.line == line }?.lyrics }
 
+/**
+ * Where a chord on the line [pending], not yet written, is read among the written ones, as a line and a place in its words:
+ * before the first chord of the line it goes before, else after the last of its part's line above it; null where its part
+ * has neither.
+ */
+internal fun pendingReadingPlaceOf(parts: List<SongPart>, pending: PendingLine): Pair<Int, Int>? {
+    val lines = parts.getOrNull(pending.block)?.songBlock?.lines.orEmpty().filter { it.lyrics != null }
+    val before = pending.before ?: 0
+    return lines.firstOrNull { it.line >= before }?.let { it.line to -1 } ?: lines.lastOrNull()?.let { it.line to Int.MAX_VALUE }
+}
+
 /** The part among [parts] drawing the chord lane's section [section]. */
 internal fun partOfSection(parts: List<SongPart>, section: Int): SongPart.Grids? =
     parts.firstOrNull { it is SongPart.Grids && section in it.sections } as? SongPart.Grids

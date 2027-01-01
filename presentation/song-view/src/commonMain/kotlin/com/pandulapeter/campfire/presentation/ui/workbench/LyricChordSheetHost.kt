@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordSheet
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.isEmptied
+import com.pandulapeter.campfire.presentation.ui.visual.pendingReadingPlaceOf
 import com.pandulapeter.campfire.presentation.ui.visual.bracketAddedAt
 import com.pandulapeter.campfire.presentation.ui.visual.isRunRightToLeftAt
 import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
@@ -57,16 +58,8 @@ internal fun LyricChordSheetHost(
 ) {
     val place = opened ?: return
     val suggestions = remember(parts, grids, key, place) {
-        // A line not yet written is read as standing before the first chord of the line it goes before.
-        val pending = place.pending
-        ChordSuggestions.atLyricPlace(
-            blocks = parts.map { it.songBlock },
-            grids = grids,
-            key = key,
-            line = if (pending == null) place.line else pending.before ?: place.line,
-            position = if (pending == null) place.position else -1,
-            bracket = place.bracket,
-        )
+        val (line, position) = place.pending?.let { pendingReadingPlaceOf(parts, it) } ?: (place.line to place.position)
+        ChordSuggestions.atLyricPlace(parts.map { it.songBlock }, grids, key, line, position, place.bracket)
     }
     val mark = place.mark
     // A line written over several is written on one by its first edit, as every writer edits one written line.
@@ -77,7 +70,7 @@ internal fun LyricChordSheetHost(
         val kind = if (name.startsWith(ANNOTATION_MARK)) "annotation" else "chord"
         if (place.pending != null) {
             println("Visual $kind added on a new line$how")
-            onLineAdded(place.pending, "[$name]")?.let { onOpened(LyricChordPlace(line = it, bracket = 0, position = 0, name = name)) }
+            onLineAdded(place.pending, ChordProLyricChords.withChordAdded(text = "", line = 0, position = 0, name = name))?.let { onOpened(LyricChordPlace(line = it, bracket = 0, position = 0, name = name)) }
         } else if (bracket == null) {
             println("Visual $kind added$how")
             val added = lyricsAt(parts, place.line)?.let { bracketAddedAt(it, place.position) }

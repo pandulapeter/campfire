@@ -211,7 +211,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             isEdited = true
             println("Visual line edited")
         }
-        val isChordOfWritten = edit.start < typed.start
+        val isChordOfWritten = edit.start < typed.start || edit.end > typed.end
         run = if (isChordOfWritten) null else TypingRun.of(run, TypedEdit(edit.start, edit.end, edit.words))
         lyrics = ChordProLyricWords.lyricsEdited(lyrics, edit)
         // A line of nothing but spaces would be a blank one in the text, which ends a paragraph.

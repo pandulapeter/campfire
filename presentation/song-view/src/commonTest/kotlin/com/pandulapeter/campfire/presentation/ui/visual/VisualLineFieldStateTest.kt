@@ -223,7 +223,7 @@ class VisualLineFieldStateTest {
     fun `a pair closed by its first bracket makes the chord too`() {
         val field = fieldOf("Am] boat", caret = 0)
         field.type { insert(selection.start, "[") }
-        assertEquals(listOf("Am" to true), field.chords.map { it.first to true })
+        assertEquals(listOf("Am" to true), field.chords)
         assertEquals(" boat", field.state.lyrics.text)
     }
 
