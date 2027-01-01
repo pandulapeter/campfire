@@ -34,6 +34,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
@@ -611,8 +612,8 @@ internal class SongDrawingTest {
         try {
             tap(hasContentDescription(string(Res.string.save)))
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.error_operation_failed))).fetchSemanticsNodes().isNotEmpty() }
-            waitForIdle()
-            onNode(hasContentDescription(string(Res.string.save))).assertIsEnabled()
+            // The failure is said before the strokes are kept beside the file, and Save waits for that.
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.save)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             onNode(hasText(string(Res.string.export_song_saved))).assertDoesNotExist()
             pressBack()
             waitForIdle()
