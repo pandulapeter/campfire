@@ -107,7 +107,8 @@ internal fun CampfireContent(
     val railCapacity by remember(windowInfo, density, railLabelHeight, expandedRailLabelHeight) {
         derivedStateOf {
             val insets = railInsets.value
-            val railHeight = windowInfo.containerDpSize.height - with(density) { (insets.getTop(density) + insets.getBottom(density)).toDp() }
+            // In the interface's dp, as the items are drawn (ProvideInterfaceScale), not the window's own.
+            val railHeight = with(density) { (windowInfo.containerSize.height - insets.getTop(density) - insets.getBottom(density)).toDp() }
             railCapacityIn(
                 railHeight = railHeight,
                 railLabelHeight = railLabelHeight,

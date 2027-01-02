@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.scales
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.resources.tuner
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -42,6 +43,20 @@ internal class ToolsItemTest {
     fun `a rail tall enough for every item keeps every tool on it`() = runAppTest(window = TestWindow(width = RAIL_WIDTH, height = 560.dp)) {
         onNodeWithText(string(Res.string.tools)).assertDoesNotExist()
         tools().forEach { onNodeWithText(it).assertExists() }
+    }
+
+    /** The desktop draws every item smaller than a phone does, so a shorter window holds them all. */
+    @Test
+    fun `a desktop window tall enough for every item as it is drawn there keeps every tool on the rail`() = runAppTest(
+        window = TestWindow(width = RAIL_WIDTH, height = DESKTOP_RAIL_HEIGHT),
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        onNodeWithText(string(Res.string.tools)).assertDoesNotExist()
+        tools().forEach { onNodeWithText(it).assertExists() }
+        val settings = onNode(hasText(string(Res.string.settings)) and hasClickAction())
+        settings.assertIsDisplayed()
+        val bottom = settings.fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue(bottom <= DESKTOP_RAIL_HEIGHT.value, "Settings ends at $bottom, below the window.")
     }
 
     @Test
@@ -71,6 +86,9 @@ internal class ToolsItemTest {
 
 /** Tall enough for every item at the usual text size, and too short for them at twice it. */
 private val LARGE_TEXT_RAIL_HEIGHT = 500.dp
+
+/** Just tall enough for every item at the desktop's interface scale, and too short for them without it. */
+private val DESKTOP_RAIL_HEIGHT = 420.dp
 
 /** Wide enough for a rail rather than a navigation bar, which groups the tools at any height. */
 private val RAIL_WIDTH = 800.dp
