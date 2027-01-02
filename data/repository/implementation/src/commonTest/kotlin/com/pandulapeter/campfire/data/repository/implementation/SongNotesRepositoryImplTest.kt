@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.data.source.local.api.SongNotesLocalSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -223,7 +224,7 @@ class SongNotesRepositoryImplTest {
     }
 
     @Test
-    fun `a fold cut off before the copy was emptied is made good by the next load`() = runTest {
+    fun `a fold cut off before the copy was emptied leaves the notes in both and nothing to do`() = runTest {
         val copy = putCopy("There")
         local.unwritable = copy.fileName
         repository().loadNotesIfNeeded()
@@ -233,7 +234,36 @@ class SongNotesRepositoryImplTest {
         local.unwritable = null
         repository().loadNotesIfNeeded()
 
-        assertEquals(mapOf(NAME to folded, copy.fileName to copy.emptied()), local.documents.toMap())
+        assertEquals(setOf("There"), textsOf(NAME))
+        assertEquals(mapOf(NAME to folded, copy.fileName to copy), local.documents.toMap())
+    }
+
+    @Test
+    fun `whatever order sync brings the versions of a document in and folds come between none of their notes is lost`() = runTest {
+        repeat(200) { seed ->
+            val random = Random(seed)
+            local.documents.clear()
+            // What the folder holds under the document's name and its numbers; this device starts with any one of them, in step.
+            val folder = List(3) { putCopy("Version $it", number = it + 2) }.mapIndexed { index, version ->
+                if (index == 0) version.copy(fileName = NAME) else version
+            }
+            local.documents.clear()
+            var inStep = folder.random(random).copy(fileName = NAME)
+            local.documents[NAME] = inStep
+            val repository = repository()
+            repository.loadNotesIfNeeded()
+            folder.shuffled(random).forEach { arriving ->
+                val here = local.documents[arriving.fileName]
+                // As the engine does: a file changed here since keeps its name, and the other version is numbered.
+                val kept = if (here == null || here == inStep) arriving else arriving.copy(fileName = conflictCopyName(NAME, 9))
+                local.documents[kept.fileName] = kept
+                if (kept.fileName == NAME) inStep = kept
+                if (random.nextBoolean()) repository.refresh(setOf(kept.fileName))
+            }
+            repository.rescan()
+
+            assertEquals(setOf("Version 0", "Version 1", "Version 2"), textsOf(NAME), "seed $seed")
+        }
     }
 
     private class FakeSongNotesLocalSource : SongNotesLocalSource {

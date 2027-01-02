@@ -130,15 +130,20 @@ internal class SongNotesRepositoryImpl(
     }
 
     /**
-     * Puts what sync kept in a numbered copy, as it does for a document changed on two devices, into the document itself, and
-     * empties the copy. In this order, so that a kill in between leaves the notes twice, which the next fold makes good: one made
-     * twice changes nothing. A copy whose document cannot be read or would grow too large stays as it is, for a later load.
+     * Puts what sync kept in a numbered copy, as it does for a document changed on two devices, into the document itself, and then
+     * empties the copy. A copy whose document cannot be read or would grow too large stays as it is, for a later load.
+     *
+     * **One the document already holds all of is never emptied**, though it looks spent: sync may be about to replace a document
+     * nobody changed here with the version the copy was kept beside (two files of one name on Google Drive, a conflict being
+     * resolved), and the copy is then the only one left. A document the fold wrote into is a change made here, which sync keeps.
      *
      * In the order of their names, so that every device folding the same copies writes the same bytes. A picture only a copy still
      * showed is left to the next process's [tidyPicturesOnce].
      */
     private suspend fun foldCopies() {
-        val copies = currentState.data.orEmpty().filter { it.isCopyToFold }.map { it.fileName }.sorted()
+        val listed = currentState.data.orEmpty().associateBy { it.fileName }
+        val copies = listed.values.filter { it.isCopyToFold && it.foldedInto(listed[it.documentFileName]) != listed[it.documentFileName] }
+            .map { it.fileName }.sorted()
         if (copies.isEmpty()) return
         writing {
             copies.forEach { fileName ->
@@ -152,7 +157,8 @@ internal class SongNotesRepositoryImpl(
         val copy = songNotesLocalSource.load(fileName)?.takeIf { it.isCopyToFold } ?: return
         val document = songNotesLocalSource.load(copy.documentFileName)
         val folded = copy.foldedInto(document)
-        if (folded != document) save(folded)
+        if (folded == document) return
+        save(folded)
         save(copy.emptied())
         logger.log("Folded the notes \"$fileName\" into the document they are a copy of.")
     }

@@ -211,8 +211,9 @@ for good. Places are worked out off the main thread, once per pair of base and t
   Until then the tests pass the collections of each device, which also gives them a device of an older version.
 - **The engine does not learn to merge.** It keeps both versions of a document changed on both sides, as it does a song's, and
   `SongNotesRepository` folds the numbered copy into the document its name was numbered from (`SongNotes.mergedInto`), then
-  empties the copy, at every load and refresh. Nothing in `ConflictResolver` changes for songs and setlists; a kill in
-  between is made good by the next load, since a fold made twice changes nothing; and it covers what an engine's merge could
+  empties the copy, at every load and refresh. A copy its document already holds all of is not emptied: sync may be about to
+  replace that document, unchanged here, with another version, and the copy is then the last of this one. Nothing in
+  `ConflictResolver` changes for songs and setlists; a kill in between leaves the notes in both; and it covers what an engine's merge could
   not: Google Drive has no conditional write, so two devices writing at once, or a second `notes` folder there, leave two
   files that the provider numbers itself (`DriveListing`). Copies are emptied without naming their items as removed, as a
   moved document is; an unreadable, newer, or too large one is left as it is, for a later load, and fails no run. For this
@@ -231,7 +232,8 @@ for good. Places are worked out off the main thread, once per pair of base and t
   as something deleted in the cloud, or a `notes` folder moved away would take every note from every device unasked: they are
   judged as a whole of their own, so that even the only document asks, since nothing but Delete library deletes one.
 - Notes' file names are hashes, so Settings never lists them among what could not be synced or was kept twice.
-- **Accepted**: an emptied copy per conflict stays for good. Google Drive makes the folder of every collection at the first
+- **Accepted**: an emptied copy per conflict stays for good. So does one its document held all of already, with its notes
+  and their pictures, which the document's `removed` keeps from coming back; a rename folds the old name's copies first. Google Drive makes the folder of every collection at the first
   listing, notes or not. An offline device's changed notes outlive a Delete library made elsewhere, and may find a song
   imported again. An older version's Delete library or move to another service leaves the notes' folders behind.
 - **A rename takes its notes along** in the same step (`RenameSongFileUseCase`, and the editor's Save that renames):
@@ -294,8 +296,8 @@ Each lands with its tests, and none is visible to users before step 7.
    3. The two collections, in the tests alone (see above): the pruning of private pictures held while a run downloads them
       ahead of their documents, the observer's refresh, and the cases in `TwoDeviceSyncTest` and `SyncSimulationTest` (both
       devices adding, one removing while the other adds, a rename there and back, by an older version and by a sender too, a
-      killed run, a lost answer, two writes at once and two `notes` folders on Drive). The simulated devices run the real fold
-      and pruning, and once all are settled, every item added anywhere and removed nowhere is on every device, every one
+      killed run, a run failing or a fold made between the download of a copy and of its document, a lost answer, two writes at
+      once and two `notes` folders on Drive). The simulated devices run the real fold and pruning, and once all are settled, every item added anywhere and removed nowhere is on every device, every one
       removed is on none, and no song's picture is gone. Thousands of seeds by hand.
 4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
    copy, and the library's zip and its import.
