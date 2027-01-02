@@ -38,6 +38,10 @@ internal class LineRewording private constructor(private val kept: List<Pair<Int
 
         /** How [before] became [after], null unless at least half of the letters of both are kept: a new line sharing a word is another line. */
         fun of(before: String, after: String): LineRewording? {
+            if (before.isEmpty() || before.length.toLong() * after.length > MAX_COMPARISONS) return null
+            val letters = lettersOf(before)
+            // Divided into words or syllables otherwise, if at all: no word need be there, and every letter is.
+            if (letters == lettersOf(after)) return LineRewording(listOf(before.indices to after.indices), keptLetters = letters.length, before = before, after = after)
             val words = wordsOf(before)
             val wordsNow = wordsOf(after)
             val kept = Array(words.size + 1) { IntArray(wordsNow.size + 1) }
@@ -54,9 +58,9 @@ internal class LineRewording private constructor(private val kept: List<Pair<Int
             var word = 0
             var now = 0
             while (word < words.size && now < wordsNow.size) {
-                val letters = alike[word][now]
+                val paired = alike[word][now]
                 when {
-                    letters > 0 && kept[word][now] == letters + kept[word + 1][now + 1] -> pairs += words[word++].range to wordsNow[now++].range
+                    paired > 0 && kept[word][now] == paired + kept[word + 1][now + 1] -> pairs += words[word++].range to wordsNow[now++].range
                     kept[word][now] == kept[word][now + 1] -> now++
                     else -> word++
                 }
@@ -74,6 +78,12 @@ internal class LineRewording private constructor(private val kept: List<Pair<Int
 
         private fun placesOf(word: String, other: String) = MovedLines.placesInOrder(word.map { it.lowercase() }, other.map { it.lowercase() })
 
+        /** What [words] are whatever their case, punctuation, and spaces. */
+        fun lettersOf(words: String) = words.filter(Char::isLetterOrDigit).lowercase()
+
+        /** Two lines of a thousand characters, far over any song's. */
+        private const val MAX_COMPARISONS = 1_000_000L
+
         private class Word(val range: IntRange, val letters: String)
 
         /** The words of [line] with a letter in them. */
@@ -84,7 +94,7 @@ internal class LineRewording private constructor(private val kept: List<Pair<Int
                 val isInWord = index < line.length && !line[index].isWhitespace()
                 if (isInWord && start < 0) start = index
                 if (!isInWord && start >= 0) {
-                    val letters = line.substring(start, index).filter(Char::isLetterOrDigit).lowercase()
+                    val letters = lettersOf(line.substring(start, index))
                     if (letters.isNotEmpty()) words += Word(start until index, letters)
                     start = -1
                 }

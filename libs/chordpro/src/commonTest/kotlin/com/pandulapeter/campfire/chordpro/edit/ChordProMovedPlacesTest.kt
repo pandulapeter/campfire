@@ -103,6 +103,22 @@ class ChordProMovedPlacesTest {
     }
 
     @Test
+    fun `a line alike another one taken out keeps what is its own`() {
+        listOf("[Am] [G]" to "[F] [C]", "Hey, hey" to "Hey hey!").forEach { (gone, kept) ->
+            assertEquals(listOf(null, 0, 1), listOf(0, 1, 2).map(ChordProMovedPlaces("$gone\n$kept\nHello there", "$kept\nHello there")::lineOf), kept)
+        }
+        // Moved up a tone, the first row is what the second one was.
+        assertEquals(listOf<Int?>(0, 1, 2), listOf(0, 1, 2).map(ChordProMovedPlaces("[C]\n[D]\nHello", "[D]\n[E]\nHello")::lineOf))
+    }
+
+    @Test
+    fun `a stroke stays on its syllable as the words are divided otherwise`() {
+        val before = "Hal - le - lu - jah"
+        assertEquals(listOf(0, 3, 7), listOf("Hal", "le", "jah").map { markIn(before, "Hallelujah", line = 0, mark = stroke.copy(position = before.indexOf(it))).position })
+        assertEquals(5, markIn("every day", "everyday", line = 0, mark = stroke.copy(position = "every ".length)).position)
+    }
+
+    @Test
     fun `a line written over several is one line and a stroke on any part of it follows its words`() {
         val before = "Hello my \\\ndear old friend\nAfter"
         val current = "New\nHello my \\\nvery dear old friend\nAfter"
@@ -115,6 +131,9 @@ class ChordProMovedPlacesTest {
         val lines = List(200) { "Word$it goes along the winding river number $it" }
         val places = ChordProMovedPlaces(lines.joinToString("\n"), lines.joinToString("\n") { it.replace(" along", ", Along") + "!" })
         assertEquals(lines.indices.toList<Int?>(), lines.indices.map(places::lineOf))
+        // No line has the letters it had.
+        val respelled = ChordProMovedPlaces(lines.joinToString("\n"), lines.joinToString("\n") { it.replace("winding river", "wïnding rivér") })
+        assertEquals(lines.indices.toList<Int?>(), lines.indices.map(respelled::lineOf))
         assertEquals("Word7 goes, ".length, places.markOf(7, stroke.copy(position = "Word7 goes ".length)).position)
     }
 
@@ -192,7 +211,9 @@ class ChordProMovedPlacesTest {
             fun line() = if (random.nextInt(6) == 0) "[Am] [G]" else List(random.nextInt(1, 6)) { words.random(random) }.joinToString(" ")
             val before = List(random.nextInt(1, 12)) { if (random.nextInt(5) == 0) "" else line() }
             val current = before.flatMap { line ->
-                when (random.nextInt(8)) {
+                when (random.nextInt(10)) {
+                    8 -> if (line.endsWith(']')) listOf(line) else listOf(line.replace(" ", ", ").uppercase())
+                    9 -> if (line.endsWith(']')) listOf(line) else listOf(line.replaceFirst(" ", " \\\n"))
                     0 -> emptyList()
                     1 -> listOf(line(), line)
                     2 -> when {
@@ -205,7 +226,10 @@ class ChordProMovedPlacesTest {
                 }
             }
             val places = ChordProMovedPlaces(before.joinToString("\n"), current.joinToString("\n"))
-            val found = before.indices.filter { before[it].isNotEmpty() }.mapNotNull { line -> places.lineOf(line)?.let { line to it } }
+            // One written over several is at the first of them.
+            val starts = current.runningFold(0) { start, line -> start + line.lines().size }
+            fun lineOf(line: Int) = places.lineOf(line)?.let(starts::indexOf)
+            val found = before.indices.filter { before[it].isNotEmpty() }.mapNotNull { line -> lineOf(line)?.let { line to it } }
             val context = "Seed $seed:\n${before.joinToString("\n")}\n---\n${current.joinToString("\n")}\n---\n$found"
             assertEquals(found.size, found.distinctBy { it.second }.size, context)
             assertTrue(found.all { (_, now) -> current.getOrNull(now).orEmpty().isNotEmpty() }, context)
@@ -220,7 +244,7 @@ class ChordProMovedPlacesTest {
                 // A line of chords alone may be found as another of them.
                 val now = current.map { if (it.endsWith(']')) "[Am] [G]" else it.removePrefix("[G]") }
                 if (now.count { it == line } < before.count { it == line }) return@forEach
-                before.indices.filter { before[it] == line }.forEach { assertEquals(line, now[assertNotNull(places.lineOf(it), context)], context) }
+                before.indices.filter { before[it] == line }.forEach { assertEquals(line, now[assertNotNull(lineOf(it), context)], context) }
             }
         }
     }
