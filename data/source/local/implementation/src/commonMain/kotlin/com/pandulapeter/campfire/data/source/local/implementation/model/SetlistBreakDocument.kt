@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
+import com.pandulapeter.campfire.chordpro.ChordProDuration
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -33,7 +34,7 @@ internal data class SetlistBreakDocument(
 
 /**
  * Reads a list of breaks as far as it is one: a value that is no list, a member that is no object, and a title that is no
- * text each lose only themselves, as [SetlistDocument]'s other optional fields do, since none of them may make the
+ * text and a duration that is none are each passed over, as [SetlistDocument]'s other optional fields do, since none of them may make the
  * setlist unreadable.
  */
 @OptIn(ExperimentalSerializationApi::class)
@@ -49,8 +50,9 @@ internal object SetlistBreaksSerializer : KSerializer<List<SetlistBreakDocument>
         .map { members ->
             SetlistBreakDocument(
                 title = members.textOf(TITLE_KEY).orEmpty(),
-                duration = members.textOf(DURATION_KEY),
-                unknownFields = JsonObject(members - setOf(TITLE_KEY, DURATION_KEY)),
+                duration = members.durationOf(DURATION_KEY),
+                // A title or a length written by hand that does not read as one stays in the file until another takes its place.
+                unknownFields = JsonObject(members.filterNot { (key, _) -> (key == TITLE_KEY && members.textOf(key) != null) || (key == DURATION_KEY && members.durationOf(key) != null) }),
             )
         }
 
@@ -59,14 +61,16 @@ internal object SetlistBreaksSerializer : KSerializer<List<SetlistBreakDocument>
             value.map { document ->
                 JsonObject(
                     buildMap {
+                        putAll(document.unknownFields)
                         if (document.title.isNotEmpty()) put(TITLE_KEY, JsonPrimitive(document.title))
                         document.duration?.let { put(DURATION_KEY, JsonPrimitive(it)) }
-                        putAll(document.unknownFields)
                     },
                 )
             },
         ),
     )
+
+    private fun JsonObject.durationOf(key: String) = textOf(key)?.takeIf { ChordProDuration.parse(it) != null }
 
     private fun JsonObject.textOf(key: String) = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
 }

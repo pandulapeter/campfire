@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.data.model.setlist.SetlistItem
  * after it, else at the end. A setlist holding the song again already stays as it is.
  *
  * The breaks before the song stayed in the setlist when it left, so none comes back with it: it stands after those of them
- * that are still there.
+ * that are still there, and after those of the songs before it that are gone as well, which stand in the same gap.
  *
  * Null where [before] held other songs and the setlist now holds others than those alone: its title may have been given to a
  * new one since, which the song was never in. One left with no song at all is the one whose songs were all deleted.
@@ -30,14 +30,34 @@ internal fun List<SetlistItem>.withSongRestored(before: List<Setlist.Entry>, fil
     if (any { it is SetlistItem.Song } && others.isNotEmpty() && none { item -> others.any { item.names(it.songFileName) } }) return null
     // By its place rather than by its new name, which may be one that another song deleted out of [before] had.
     val index = before.indexOfFirst { it.names(fileName) }.takeIf { it >= 0 } ?: return this
-    val previous = before.take(index).asReversed().firstNotNullOfOrNull { neighbor -> indexOfLast { it.names(neighbor.songFileName) }.takeIf { it >= 0 } }
+    val previousIndex = before.take(index).indexOfLast { neighbor -> any { it.names(neighbor.songFileName) } }
+    val previous = before.getOrNull(previousIndex)?.let { neighbor -> indexOfLast { it.names(neighbor.songFileName) } }
     val next = before.drop(index + 1).firstNotNullOfOrNull { neighbor -> indexOfFirst { it.names(neighbor.songFileName) }.takeIf { it >= 0 } }
-    // The start of the breaks standing between the songs on either side of its place.
-    val gapStart = previous?.plus(1) ?: (take(next ?: size).indexOfLast { it is SetlistItem.Song } + 1)
-    val restored = before[index]
-    val breaksBefore = drop(gapStart).zip(restored.breaks).takeWhile { (item, setlistBreak) -> (item as? SetlistItem.Break)?.setlistBreak == setlistBreak }.size
-    val position = gapStart + breaksBefore
-    return take(position) + SetlistItem.Song(restored.copy(songFileName = restoredFileName, breaks = emptyList())) + drop(position)
+    // Everything standing between the songs on either side of its place, whatever was put there since included.
+    val gapStart = previous?.plus(1) ?: 0
+    val gap = subList(gapStart, maxOf(gapStart, next ?: size))
+    val breaksBefore = before.subList(previousIndex + 1, index + 1).flatMap { it.breaks }
+    val restored = SetlistItem.Song(before[index].copy(songFileName = restoredFileName, breaks = emptyList()))
+    val position = gapStart + gap.positionAfter(breaksBefore, isNextToPrevious = previous != null)
+    return take(position) + restored + drop(position)
+}
+
+/**
+ * Where a song that had [breaksBefore] between it and the nearest song before it that is left stands in this gap: after those of
+ * them that are still there. A song put back there alone may be between them. Past the last of them it goes
+ * after the songs there, unless that is where the song before it is ([isNextToPrevious]).
+ */
+private fun List<SetlistItem>.positionAfter(breaksBefore: List<Setlist.Break>, isNextToPrevious: Boolean): Int {
+    var matched = 0
+    var position = 0
+    forEachIndexed { index, item ->
+        val match = breaksBefore.drop(matched).indexOfFirst { (item as? SetlistItem.Break)?.setlistBreak == it }
+        if (match >= 0) {
+            matched += match + 1
+            position = index + 1
+        }
+    }
+    return if (isNextToPrevious) position else position + drop(position).takeWhile { it is SetlistItem.Song }.size
 }
 
 private fun SetlistItem.names(fileName: String) = this is SetlistItem.Song && entry.names(fileName)

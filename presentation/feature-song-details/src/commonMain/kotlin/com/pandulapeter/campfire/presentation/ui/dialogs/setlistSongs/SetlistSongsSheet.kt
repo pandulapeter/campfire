@@ -77,7 +77,7 @@ fun SetlistSongsSheet(
     val songsBeingRenamed by songTextStore.songsBeingRenamed.collectAsStateWithLifecycle()
     val setlist = setlists.firstOrNull { it.fileName == dialog.setlistFileName }
     val songs = rememberLibrarySongs(destination, songLookup, songsBeingRenamed).orEmpty()
-    val slots = remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, songs.map { song -> song.fileName }) } }
+    val slots = remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, it.closingBreaks, songs.map { song -> song.fileName }) } }
     // The one a turn still under way goes to, else the one on screen.
     val currentSongFileName = navigator.setlistJump.request?.takeIf { it.songDetailsId == destination.id }?.songFileName ?: navigator.currentSongFileName(destination)
     CampfireBottomSheet(
@@ -111,6 +111,7 @@ fun SetlistSongsSheet(
                     )
                 }
             }
+            items(items = slots?.closingBreaks.orEmpty()) { SetlistBreakItem(it) }
         }
     }
 }
@@ -140,7 +141,7 @@ private fun SetlistSongItem(
     onClick = onPicked,
 )
 
-/** A break of the setlist before the song under it, which there is no going to. */
+/** A break of the setlist between the songs around it, which there is no going to. */
 @Composable
 private fun SetlistBreakItem(setlistBreak: Setlist.Break) = Text(
     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

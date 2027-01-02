@@ -17,16 +17,18 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
  *
  * @param noteByPage The note on each page's place, empty for none.
  * @param breaksByPage The breaks between each page's song and that of the page before it, those of the entries with no page included.
+ * @param closingBreaks The breaks after the last page's song, found in the same way.
  */
 internal data class SetlistSlots(
     val slotByPage: List<Int>,
     val entryCount: Int,
     val noteByPage: List<String>,
     val breaksByPage: List<List<Setlist.Break>>,
+    val closingBreaks: List<Setlist.Break> = emptyList(),
 )
 
 /** A missing page invalidates the numbering, while absent entries still count toward the total. */
-internal fun buildSetlistSlots(entries: List<Setlist.Entry>, songFileNames: List<String>): SetlistSlots? {
+internal fun buildSetlistSlots(entries: List<Setlist.Entry>, closingBreaks: List<Setlist.Break>, songFileNames: List<String>): SetlistSlots? {
     val entryIndexByFileName = mutableMapOf<String, Int>()
     entries.forEachIndexed { index, entry ->
         if (entry.songFileName !in entryIndexByFileName) entryIndexByFileName[entry.songFileName] = index
@@ -40,5 +42,6 @@ internal fun buildSetlistSlots(entries: List<Setlist.Entry>, songFileNames: List
             val previous = if (page == 0) -1 else slotByPage[page - 1]
             if (previous < slot) entries.subList(previous + 1, slot + 1).flatMap { it.breaks } else emptyList()
         },
+        closingBreaks = entries.drop((slotByPage.lastOrNull() ?: -1) + 1).flatMap { it.breaks } + closingBreaks,
     )
 }

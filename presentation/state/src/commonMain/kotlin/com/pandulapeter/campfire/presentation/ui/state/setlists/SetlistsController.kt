@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.itemCount
 import com.pandulapeter.campfire.data.model.setlist.keepingSongs
 import com.pandulapeter.campfire.data.model.setlist.withItemOrder
+import com.pandulapeter.campfire.data.model.setlist.withSongsAtEnd
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
@@ -278,7 +279,7 @@ class SetlistsController(
     fun addSongToSetlist(songFileName: String, setlistFileName: String) = messageSink.launchLibraryChange("add a song to a setlist") {
         updateEditableSetlist(setlistFileName) { setlist ->
             if (setlist.entries.none { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) }) {
-                setlist.copy(entries = setlist.entries + newSetlistEntry(songFileName, userPreferences.value))
+                setlist.withSongsAtEnd(listOf(newSetlistEntry(songFileName, userPreferences.value)))
             } else {
                 setlist
             }

@@ -19,13 +19,13 @@ class SetlistSlotsTest {
     @Test
     fun `preserves positions including missing entries`() {
         val entries = listOf("first.cho", "missing.cho", "last.cho").map { Setlist.Entry(it) }
-        assertEquals(slots(listOf(0, 2), 3), buildSetlistSlots(entries, listOf("first.cho", "last.cho")))
+        assertEquals(slots(listOf(0, 2), 3), buildSetlistSlots(entries, closingBreaks = emptyList(), listOf("first.cho", "last.cho")))
     }
 
     @Test
     fun `duplicate names use first entry`() {
         val entries = listOf("song.cho", "song.cho").map { Setlist.Entry(it) }
-        assertEquals(slots(listOf(0), 2), buildSetlistSlots(entries, listOf("song.cho")))
+        assertEquals(slots(listOf(0), 2), buildSetlistSlots(entries, closingBreaks = emptyList(), listOf("song.cho")))
     }
 
     @Test
@@ -38,8 +38,15 @@ class SetlistSlotsTest {
         )
         assertEquals(
             SetlistSlots(slotByPage = listOf(0, 2), entryCount = 3, noteByPage = listOf("Capo", ""), breaksByPage = listOf(emptyList(), listOf(first, second, third))),
-            buildSetlistSlots(entries, listOf("first.cho", "last.cho")),
+            buildSetlistSlots(entries, closingBreaks = emptyList(), listOf("first.cho", "last.cho")),
         )
+    }
+
+    @Test
+    fun `the breaks after the last page are its own and those of the missing songs after it`() {
+        val (first, second) = listOf("First", "Second").map { Setlist.Break(title = it) }
+        val entries = listOf(Setlist.Entry("first.cho"), Setlist.Entry("missing.cho", breaks = listOf(first)))
+        assertEquals(listOf(first, second), buildSetlistSlots(entries, closingBreaks = listOf(second), listOf("first.cho"))?.closingBreaks)
     }
 
     private fun slots(slotByPage: List<Int>, entryCount: Int) =
@@ -48,7 +55,7 @@ class SetlistSlotsTest {
     @Test
     fun `unavailable pager song invalidates all slots`() {
         val entries = listOf(Setlist.Entry("present.cho"))
-        assertNull(buildSetlistSlots(entries, listOf("present.cho", "removed.cho")))
-        assertNull(buildSetlistSlots(emptyList(), listOf("renaming.cho")))
+        assertNull(buildSetlistSlots(entries, closingBreaks = emptyList(), listOf("present.cho", "removed.cho")))
+        assertNull(buildSetlistSlots(emptyList(), closingBreaks = emptyList(), listOf("renaming.cho")))
     }
 }

@@ -494,7 +494,7 @@ internal class PrintLayoutTest {
         val settings = PrintSettings(includeSongSheets = false, showKey = false)
         fun List<PrintText>.rows() = groupBy { it.y }.values.map { row -> row.joinToString("") { it.text }.filterNot { it in '\u2066'..'\u2069' } }
         val printed = layoutPrintDocument(source, settings, labels.copy(unnamedBreak = "Break"), ::measure).pages.single().texts.rows()
-        assertEquals(listOf("Concert", "1. First", "Artist", "Capo on", "Interval · 20:00", "Break", "2. Last", "Artist", "Encore"), printed)
+        assertEquals(listOf("Concert", "1. First", "Artist", "Capo on", "Interval · 20:00", "Break", "2. Last", "Artist", "Encore"), printed.dropLast(1), "Above the page’s number")
         assertFalse("Capo on" in layout(source, settings.copy(showOverviewDetails = false)).pages.single().texts.map { it.text })
     }
 

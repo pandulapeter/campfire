@@ -301,13 +301,12 @@ internal class LibrarySimulation(private val seed: Int) {
         fun isFollower(entry: Setlist.Entry) = follows != null && follows.any { LibraryFiles.isSameLibraryName(it, entry.songFileName) }
         // The song under two spellings of its name is one entry under its new one.
         fun Setlist.withoutFollower() = entries.firstOrNull(::isFollower).let { first ->
-            copy(entries = entries.filter { it === first || !isFollower(it) }.map { if (it === first) it.copy(songFileName = "") else it })
+            copy(entries = entries.map { if (it === first) it.copy(songFileName = "") else it }).without(::isFollower)
         }
-        fun Setlist.withoutTheSong() = copy(entries = entries.filterNot { follows != null && LibraryFiles.isSameLibraryName(it.songFileName, operation.song) })
         before.setlists.forEach { (name, setlist) ->
             val now = actual.setlists[name]
             val isAllowed = now == setlist || operation.setlists[name]?.invoke(now) == true ||
-                (now != null && follows != null && (now.withoutFollower() == setlist.withoutFollower() || (operation.deletedSong != null && now == setlist.withoutTheSong())))
+                (now != null && follows != null && (now.withoutFollower() == setlist.withoutFollower() || (operation.deletedSong != null && now == setlist.withoutSong(operation.song))))
             assertTrue(isAllowed, "The setlist $name was $setlist and is $now")
         }
         (actual.setlists - before.setlists.keys).values.forEach { assertTrue(operation.newSetlist(it), "A setlist nobody made: $it") }
@@ -563,11 +562,8 @@ internal class LibrarySimulation(private val seed: Int) {
                 expected.copy(
                     songs = expected.songs - name + (renamed to text),
                     setlists = expected.setlists.mapValues { (_, setlist) ->
-                        setlist.copy(
-                            entries = setlist.entries
-                                .map { if (LibraryFiles.isSameLibraryName(it.songFileName, name)) it.copy(songFileName = renamed) else it }
-                                .distinctBy { it.songFileName },
-                        )
+                        setlist.copy(entries = setlist.entries.map { if (LibraryFiles.isSameLibraryName(it.songFileName, name)) it.copy(songFileName = renamed) else it })
+                            .withoutRepeats { it.songFileName }
                     },
                     overrides = expected.overrides.withoutSong(name, movedTo = renamed),
                 )
@@ -640,8 +636,8 @@ internal class LibrarySimulation(private val seed: Int) {
     private fun restoreSong(deletion: SongDeletion): Operation {
         val record = latest(deletion) as RecentlyDeleted.Song
         val name = record.song.fileName
-        fun isGain(before: Setlist, now: Setlist?) = now != null && before.copy(entries = emptyList()) == now.copy(entries = emptyList()) &&
-            now.entries.size == before.entries.size + 1 && now.entries.indices.any { now.entries.filterIndexed { index, _ -> index != it } == before.entries }
+        fun isGain(before: Setlist, now: Setlist?) = now != null && now.entries.size == before.entries.size + 1 &&
+            now.entries.any { gained -> now.without { it === gained } == before }
         return Operation(
             name = "bring back $name",
             newSong = { it == deletion.text },
@@ -739,15 +735,23 @@ internal class LibrarySimulation(private val seed: Int) {
         copy(songFileName = "", breaks = emptyList()) == other.copy(songFileName = "", breaks = emptyList())
 
     /** The setlist once the song [name] is out of it, the breaks before it left where they stood: before the next song, or at the end. */
-    private fun Setlist.withoutSong(name: String): Setlist {
+    private fun Setlist.withoutSong(name: String) = without { LibraryFiles.isSameLibraryName(it.songFileName, name) }
+
+    private fun Setlist.without(isOut: (Setlist.Entry) -> Boolean): Setlist {
         var left = emptyList<Setlist.Break>()
         val kept = entries.mapNotNull { entry ->
             val breaks = left + entry.breaks
-            val isTheSong = LibraryFiles.isSameLibraryName(entry.songFileName, name)
-            left = if (isTheSong) breaks else emptyList()
-            if (isTheSong) null else entry.copy(breaks = breaks)
+            val isKept = !isOut(entry)
+            left = if (isKept) emptyList() else breaks
+            if (isKept) entry.copy(breaks = breaks) else null
         }
         return copy(entries = kept, closingBreaks = left + closingBreaks)
+    }
+
+    /** The setlist with the first entry of each [key] alone, which is what two names of one song come to. */
+    private fun Setlist.withoutRepeats(key: (Setlist.Entry) -> String): Setlist {
+        val seen = mutableSetOf<String>()
+        return without { !seen.add(key(it)) }
     }
 
     private val Setlist.breaks get() = entries.flatMap { it.breaks } + closingBreaks
@@ -877,12 +881,16 @@ internal class LibrarySimulation(private val seed: Int) {
 
     /**
      * One spelling for every entry, since a song comes back into a setlist under the name of its file, and one order for a
-     * setlist that is [reordered].
+     * setlist that is [reordered], whose breaks are then compared by themselves.
      */
     private fun LibraryContents.withFoldedEntries() = copy(
         setlists = setlists.mapValues { (name, setlist) ->
             val entries = setlist.entries.map { it.copy(songFileName = LibraryFiles.identityKey(it.songFileName)) }
-            setlist.copy(entries = if (setlistIds[name] in reordered) entries.sortedBy { it.songFileName } else entries)
+            if (setlistIds[name] in reordered) {
+                setlist.copy(entries = entries.map { it.copy(breaks = emptyList()) }.sortedBy { it.songFileName }, closingBreaks = setlist.breaks)
+            } else {
+                setlist.copy(entries = entries)
+            }
         },
     )
 
@@ -1160,7 +1168,7 @@ internal class LibrarySimulation(private val seed: Int) {
             // Two entries whose songs are one in the library become one.
             fun landedAs(name: String) = landed[Arrival(entry.origin, name)]
             val isOneLeftOut = sent.entries.any { landed.containsKey(Arrival(entry.origin, it.songFileName)) && landedAs(it.songFileName) == null }
-            val played = sent.entries.distinctBy { LibraryFiles.identityKey(landedAs(it.songFileName) ?: it.songFileName) }.filter { landedAs(it.songFileName) != null }
+            val played = sent.withoutRepeats { LibraryFiles.identityKey(landedAs(it.songFileName) ?: it.songFileName) }.entries.filter { landedAs(it.songFileName) != null }
                 .map { it.copy(songFileName = versionOf(sentSongs.getValue(Arrival(entry.origin, it.songFileName))).orEmpty()) }
             val plays = now.entries.map { it.copy(songFileName = versionOf(actual.songs[it.songFileName]).orEmpty()) }.iterator()
             // A song left out is still named, and the library's song of the name may be another one of the setlist's.

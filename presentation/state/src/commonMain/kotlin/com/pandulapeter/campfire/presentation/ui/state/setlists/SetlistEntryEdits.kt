@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.setlist.keepingSongs
+import com.pandulapeter.campfire.data.model.setlist.withSongsAtEnd
 
 /**
  * The setlist with [songFileName] ticked in or out, as one tick of the song picker asks: a song ticked in goes to the
@@ -24,7 +25,7 @@ import com.pandulapeter.campfire.data.model.setlist.keepingSongs
  * Unicode form, kept as it is.
  */
 internal fun Setlist.withSongTicked(songFileName: String, isTicked: Boolean, preferences: UserPreferences?): Setlist = when {
-    isTicked && entries.none { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) } -> copy(entries = entries + newSetlistEntry(songFileName, preferences))
+    isTicked && entries.none { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) } -> withSongsAtEnd(listOf(newSetlistEntry(songFileName, preferences)))
     isTicked -> this
     else -> keepingSongs { !LibraryFiles.isSameLibraryName(it.songFileName, songFileName) }
 }
@@ -36,7 +37,7 @@ internal fun Setlist.withSongTicked(songFileName: String, isTicked: Boolean, pre
 internal fun Setlist.withSongsAdded(songFileNames: List<String>, preferences: UserPreferences?): Setlist {
     val named = entries.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.songFileName) }
     val added = songFileNames.distinct().filterNot { LibraryFiles.identityKey(it) in named }
-    return if (added.isEmpty()) this else copy(entries = entries + added.map { newSetlistEntry(it, preferences) })
+    return if (added.isEmpty()) this else withSongsAtEnd(added.map { newSetlistEntry(it, preferences) })
 }
 
 /** The setlist without the entries of [songFileNames], which is how the selection's sheet takes back what it added. */

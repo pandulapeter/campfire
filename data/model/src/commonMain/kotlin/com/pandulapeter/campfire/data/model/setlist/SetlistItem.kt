@@ -92,6 +92,9 @@ fun Setlist.withDistinctSongs(keyOf: (Setlist.Entry) -> String = { it.songFileNa
     return keepingSongs { seen.add(keyOf(it)) }
 }
 
+/** The setlist with [added] after everything it holds, its closing breaks included, which then stand before the first of them. */
+fun Setlist.withSongsAtEnd(added: List<Setlist.Entry>): Setlist = withItems(items + added.map { SetlistItem.Song(it) })
+
 /** The setlist with [setlistBreak] after the row [itemId] ([SetlistItem.id]), or at its end where that is null or has left the setlist. */
 fun Setlist.withBreakAfter(itemId: String?, setlistBreak: Setlist.Break): Setlist {
     val items = items

@@ -108,7 +108,7 @@ fun SetlistsScreen(
                 modifier = Modifier.fillMaxSize().underAppBar { appBarReveal.value },
                 setlistsController = holders.setlistsController,
                 libraryState = holders.libraryState,
-                newerVersionItem = { state, hasLoaded, fade -> newerVersionItem(holders.newerVersionFiles, holders.openUrl, state, hasLoaded, fade) },
+                newerVersionItem = rememberNewerVersionItem(holders.newerVersionFiles, holders.openUrl),
                 sharedSetlistKeysFlow = holders.sharedSetlistKeys,
                 userPreferencesFlow = holders.userPreferences,
                 preferencesController = holders.preferencesController,

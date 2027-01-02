@@ -87,7 +87,7 @@ import org.jetbrains.compose.resources.painterResource
  * @param targetPage The song the pager is on its way to, which is what decides whether there is anywhere left to step.
  * @param onPositionClicked Opens the songs of the setlist to go to another of them, from their name and place, which are
  *   then a pill; null where there is no other to go to.
- * @param nextSongTitle The title of the next song while a step to it waits for its confirmation, else null.
+ * @param nextSong The next song while a step to it waits for its confirmation, else null.
  * @param start What stands before the buttons (the dock's instrument card, where it has nothing beside it in the dock),
  *   cut short where the buttons and the label would otherwise have less than [SETLIST_CONTROLS_MIN_WIDTH].
  * @param end What stands after them (the dock's tempo chip, where it and the card fit around them).
@@ -101,7 +101,7 @@ internal fun SongPagerControls(
     targetPage: Int,
     pageCount: Int,
     contentPadding: PaddingValues,
-    nextSongTitle: String?,
+    nextSong: NextSong?,
     onPositionClicked: (() -> Unit)?,
     onStep: (Int) -> Unit,
     onConfirmNextSong: () -> Unit,
@@ -110,7 +110,7 @@ internal fun SongPagerControls(
 ) = Surface(
     modifier = modifier,
     color = animateColorAsState(
-        if (nextSongTitle == null) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.secondaryContainer,
+        if (nextSong == null) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.secondaryContainer,
     ).value,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -133,7 +133,7 @@ internal fun SongPagerControls(
                 currentPage = currentPage,
                 targetPage = targetPage,
                 pageCount = pageCount,
-                nextSongTitle = nextSongTitle,
+                nextSong = nextSong,
                 onPositionClicked = onPositionClicked,
                 onStep = onStep,
                 onConfirmNextSong = onConfirmNextSong,
@@ -145,7 +145,7 @@ internal fun SongPagerControls(
 
 /**
  * The previous and next buttons and between them the setlist's place (after its [setlistTitle] where it is given), or
- * the next song waiting for the press that goes on to it ([nextSongTitle]).
+ * the next song waiting for the press that goes on to it ([nextSong]).
  */
 @Composable
 private fun PagerButtonRow(
@@ -155,7 +155,7 @@ private fun PagerButtonRow(
     currentPage: Int,
     targetPage: Int,
     pageCount: Int,
-    nextSongTitle: String?,
+    nextSong: NextSong?,
     onPositionClicked: (() -> Unit)?,
     onStep: (Int) -> Unit,
     onConfirmNextSong: () -> Unit,
@@ -177,11 +177,11 @@ private fun PagerButtonRow(
         )
         AnimatedContent(
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            targetState = nextSongTitle,
+            targetState = nextSong,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             contentAlignment = Alignment.Center,
-        ) { title ->
-            if (title == null) {
+        ) { shownNextSong ->
+            if (shownNextSong == null) {
                 SetlistPosition(
                     setlistTitle = setlistTitle,
                     setlistSlots = setlistSlots,
@@ -192,7 +192,7 @@ private fun PagerButtonRow(
                 )
             } else {
                 NextSongPrompt(
-                    title = title,
+                    nextSong = shownNextSong,
                     onClick = onConfirmNextSong,
                 )
             }
@@ -307,13 +307,13 @@ internal fun songPositionText(setlistSlots: SetlistSlots?, page: Int, pageCount:
 }
 
 /**
- * The song the next step goes to ([title]), and that it takes one more: the title over the hint, so that it has all the
- * bar's width. Beside it, a large text size would leave neither enough to be read, so the two stop growing where they fill
+ * The [nextSong] the next step goes to, and that it takes one more, or the breaks on the way: the title over them, so that it has
+ * all the bar's width. Beside it, a large text size would leave neither enough to be read, so the two stop growing where they fill
  * the bar instead. A polite live region, as it appears on its own.
  */
 @Composable
 private fun NextSongPrompt(
-    title: String,
+    nextSong: NextSong,
     onClick: () -> Unit,
 ) {
     val titleStyle = MaterialTheme.typography.labelLarge
@@ -328,8 +328,13 @@ private fun NextSongPrompt(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            NextSongTitle(title = title, style = titleStyle)
-            StepAgainHint(style = hintStyle, color = hintColor)
+            NextSongTitle(title = nextSong.title, style = titleStyle)
+            // The title keeps its line to itself, so the breaks on the way to it take the hint's.
+            if (nextSong.breaks == null) {
+                StepAgainHint(style = hintStyle, color = hintColor)
+            } else {
+                Text(text = nextSong.breaks, style = hintStyle, color = hintColor, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

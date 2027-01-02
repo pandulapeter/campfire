@@ -117,17 +117,17 @@ class SetlistRowsTest {
     fun `a drag settles once the library has its order`() {
         val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf("a", "b", "c"))
 
-        assertTrue(dragged.isSettledBy(first))
-        assertFalse(dragged.copy(itemIds = listOf("b", "a", "c")).isSettledBy(first))
+        assertTrue(dragged.isSettledBy(first, isDragging = false))
+        assertFalse(dragged.copy(itemIds = listOf("b", "a", "c")).isSettledBy(first, isDragging = false))
     }
 
     @Test
     fun `a drag is given up for a setlist that changed its songs or went or was archived`() {
         val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf("b", "a"))
 
-        assertTrue(dragged.isSettledBy(first))
-        assertTrue(dragged.isSettledBy(null))
-        assertTrue(dragged.copy(itemIds = listOf("b", "a", "c")).isSettledBy(first.copy(setlist = first.setlist.copy(isArchived = true))))
+        assertTrue(dragged.isSettledBy(first, isDragging = false))
+        assertTrue(dragged.isSettledBy(null, isDragging = false))
+        assertTrue(dragged.copy(itemIds = listOf("b", "a", "c")).isSettledBy(first.copy(setlist = first.setlist.copy(isArchived = true)), isDragging = false))
     }
 
     @Test
@@ -154,8 +154,8 @@ class SetlistRowsTest {
         val moved = null.afterMove(from = key("first", breakId), to = key("first", "c"), setlists = listOf(setlist))
 
         assertEquals(listOf("a", "b", "c", breakId), moved?.itemIds)
-        assertFalse(moved!!.isSettledBy(setlist))
-        assertTrue(moved.isSettledBy(setlist.copy(setlist = setlist.setlist.withItemOrder(moved.itemIds))))
+        assertFalse(moved!!.isSettledBy(setlist, isDragging = false))
+        assertTrue(moved.isSettledBy(setlist.copy(setlist = setlist.setlist.withItemOrder(moved.itemIds)), isDragging = false))
     }
 
     @Test
@@ -164,8 +164,18 @@ class SetlistRowsTest {
         val ids = setlist.rows(dragOrder = null).map { it.id }
         val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf(ids[0], ids[2], ids[3], ids[4], ids[1]))
 
-        assertFalse(dragged.isSettledBy(setlist))
-        assertTrue(dragged.isSettledBy(setlist.copy(setlist = setlist.setlist.withItemOrder(dragged.itemIds))))
+        assertFalse(dragged.isSettledBy(setlist, isDragging = false))
+        assertTrue(dragged.isSettledBy(setlist.copy(setlist = setlist.setlist.withItemOrder(dragged.itemIds)), isDragging = false))
+    }
+
+    @Test
+    fun `a break held past one that reads the same keeps the order it was dragged into`() {
+        val setlist = first.withBreaks(before = "b", interval, interval)
+        val ids = setlist.rows(dragOrder = null).map { it.id }
+        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf(ids[0], ids[2], ids[1], ids[3], ids[4]))
+
+        assertFalse(dragged.isSettledBy(setlist, isDragging = true))
+        assertTrue(dragged.isSettledBy(setlist, isDragging = false))
     }
 
     private val interval = Setlist.Break(title = "Interval", length = 20.minutes)

@@ -169,10 +169,12 @@ internal fun DraggedSetlist?.afterMove(from: SetlistItemKey, to: SetlistItemKey,
  * Whether the drawn order can be given up for [setlist], the dragged one as the library has it now: once the library
  * agrees with it, and just as readily when the setlist turns out to hold different rows than the drag was working
  * from, when it has gone or when it has been archived, since an archived setlist is never reordered. Agreeing is
- * the order changing nothing rather than naming the same ids: two breaks that read the same swap theirs as they swap places.
+ * the order changing nothing rather than naming the same ids: two breaks that read the same swap theirs as they swap places,
+ * which is not for the row still under the finger ([isDragging]) to follow.
  */
-internal fun DraggedSetlist.isSettledBy(setlist: SetlistWithSongs?): Boolean {
+internal fun DraggedSetlist.isSettledBy(setlist: SetlistWithSongs?, isDragging: Boolean): Boolean {
     if (setlist == null || setlist.setlist.isArchived) return true
     val libraryOrder = setlist.setlist.items.map { it.id }
-    return libraryOrder.toSet() != itemIds.toSet() || setlist.setlist.withItemOrder(itemIds).items.map { it.id } == libraryOrder
+    if (libraryOrder == itemIds || libraryOrder.toSet() != itemIds.toSet()) return true
+    return !isDragging && setlist.setlist.withItemOrder(itemIds).items.map { it.id } == libraryOrder
 }

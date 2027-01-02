@@ -87,8 +87,8 @@ internal fun rememberSetlistReorder(
     // Watched through a snapshot flow rather than read here as an effect key: a read in this composition would
     // recompose the whole list on every move.
     LaunchedEffect(Unit) {
-        snapshotFlow { draggedSetlist.value to latestSetlists.value }.collect { (dragged, setlists) ->
-            if (dragged != null && dragged.isSettledBy(setlists.firstOrNull { it.setlist.fileName == dragged.setlistFileName })) draggedSetlist.value = null
+        snapshotFlow { Triple(draggedSetlist.value, latestSetlists.value, draggingSetlistFileName.value != null) }.collect { (dragged, setlists, isDragging) ->
+            if (dragged != null && dragged.isSettledBy(setlists.firstOrNull { it.setlist.fileName == dragged.setlistFileName }, isDragging)) draggedSetlist.value = null
         }
     }
     return remember(reorderableState) {

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -48,6 +48,19 @@ internal class SetlistEntryEditsTest {
         listOf("a", "c"),
         setlist.withSongTicked(songFileName = "b", isTicked = false, preferences = null).entries.map { it.songFileName },
     )
+
+    @Test
+    fun `songs ticked in or added go after a break that ends the setlist`() {
+        val interval = Setlist.Break(title = "Interval")
+        val closed = setlist.copy(closingBreaks = listOf(interval))
+        listOf(
+            closed.withSongTicked(songFileName = "d", isTicked = true, preferences = null),
+            closed.withSongsAdded(listOf("d"), preferences = null),
+        ).forEach { added ->
+            assertEquals(setlist.entries + Setlist.Entry(songFileName = "d", breaks = listOf(interval)), added.entries)
+            assertEquals(emptyList(), added.closingBreaks)
+        }
+    }
 
     @Test
     fun `a song another device added is kept through a tick`() {

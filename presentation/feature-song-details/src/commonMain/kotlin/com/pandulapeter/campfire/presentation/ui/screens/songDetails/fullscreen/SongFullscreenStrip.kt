@@ -65,25 +65,26 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.NameBeforeNote
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.NextSong
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * What is left of the app bar in the fullscreen mode, as low as one line of text: the [song] read and the way out of the
  * mode ([onLeave]). While a step past the song's end waits for the press that confirms it, the strip says which song that
- * press goes to ([nextSongTitle]) in the setlist's pager bar's place, and goes on to it when selected ([onConfirmNextSong]).
+ * press goes to ([nextSong]) in the setlist's pager bar's place, and goes on to it when selected ([onConfirmNextSong]).
  * [controls] are the song's own (`SongFullscreenControls`). The audience screen keeps its mark here, as nothing else on the screen would say that there is one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SongFullscreenStrip(
     song: FullscreenSong,
-    nextSongTitle: String?,
+    nextSong: NextSong?,
     audienceController: AudienceController,
     controls: @Composable RowScope.() -> Unit,
     onConfirmNextSong: () -> Unit,
     onLeave: () -> Unit,
 ) {
-    val background by animateColorAsState(if (nextSongTitle == null) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.secondaryContainer)
+    val background by animateColorAsState(if (nextSong == null) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.secondaryContainer)
     val lineHeight = with(LocalDensity.current) { drawnLineHeight(MaterialTheme.typography.labelLarge) }
     Row(
         modifier = Modifier
@@ -95,11 +96,11 @@ internal fun SongFullscreenStrip(
     ) {
         AnimatedContent(
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            targetState = nextSongTitle to song,
+            targetState = nextSong to song,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             contentAlignment = Alignment.CenterStart,
-        ) { (nextTitle, shownSong) ->
-            if (nextTitle == null) {
+        ) { (next, shownSong) ->
+            if (next == null) {
                 SongLine(modifier = Modifier.padding(start = HORIZONTAL_PADDING), song = shownSong)
             } else {
                 StripText(
@@ -109,7 +110,7 @@ internal fun SongFullscreenStrip(
                         .semantics { liveRegion = LiveRegionMode.Polite }
                         .padding(start = HORIZONTAL_PADDING)
                         .wrapContentHeight(),
-                    text = textResource(Res.string.song_details_up_next, nextTitle),
+                    text = textResource(Res.string.song_details_up_next, next.title).let { title -> next.breaks?.let { listOf(title, it).joinIsolated(SEPARATOR) } ?: title },
                 )
             }
         }

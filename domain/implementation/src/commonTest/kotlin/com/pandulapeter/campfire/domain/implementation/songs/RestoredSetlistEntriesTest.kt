@@ -84,6 +84,23 @@ class RestoredSetlistEntriesTest {
     }
 
     @Test
+    fun `neighbouring songs deleted together come back to their own sides of the breaks in any order`() {
+        val first = Setlist.Entry("a.cho", breaks = listOf(Setlist.Break(title = "Opening")))
+        val second = Setlist.Entry("b.cho", breaks = listOf(Setlist.Break(title = "Interval")))
+        val third = Setlist.Entry("c.cho", breaks = listOf(Setlist.Break(title = "Encore")))
+        val all = setlistItemsOf(listOf(first, second, third))
+        fun List<SetlistItem>.without(song: Setlist.Entry) = filterNot { it is SetlistItem.Song && it.entry.songFileName == song.songFileName }
+        fun List<SetlistItem>.restored(song: Setlist.Entry, before: List<SetlistItem>) = withSongRestored(setlistEntriesOf(before), song.songFileName, song.songFileName)
+
+        listOf(first to second, second to first, second to third, third to second).forEach { (one, other) ->
+            val withoutOne = all.without(one)
+            val withoutBoth = withoutOne.without(other)
+            assertEquals(all, withoutBoth.restored(one, before = all)?.restored(other, before = withoutOne))
+            assertEquals(all, withoutBoth.restored(other, before = withoutOne)?.restored(one, before = all))
+        }
+    }
+
+    @Test
     fun `a break taken out or edited since the deletion does not come back with the song`() {
         val before = listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho", breaks = listOf(Setlist.Break(title = "Break"))), Setlist.Entry("b.cho"))
         val renamed = Setlist.Break(title = "Pause")
@@ -93,6 +110,19 @@ class RestoredSetlistEntriesTest {
             listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho"), Setlist.Entry("b.cho", breaks = listOf(renamed))),
             listOf(Setlist.Entry("a.cho"), Setlist.Entry("b.cho", breaks = listOf(renamed))).withSongRestored(before, "x.cho", "x.cho"),
         )
+    }
+
+    @Test
+    fun `a song stands after the break that is left of the two before it`() {
+        val (pause, set) = listOf("Break", "Second set").map { Setlist.Break(title = it) }
+        val before = listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho", breaks = listOf(pause, set)), Setlist.Entry("b.cho"))
+
+        listOf(pause, set).forEach { left ->
+            assertEquals(
+                listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho", breaks = listOf(left)), Setlist.Entry("b.cho")),
+                listOf(Setlist.Entry("a.cho"), Setlist.Entry("b.cho", breaks = listOf(left))).withSongRestored(before, "x.cho", "x.cho"),
+            )
+        }
     }
 
     private fun entries(vararg names: String) = names.map { Setlist.Entry("$it.cho") }

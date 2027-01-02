@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -29,8 +28,8 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.headerKeyOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.isKeyShown
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.nextSongOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songPositionText
-import com.pandulapeter.campfire.presentation.ui.state.setlists.setlistBreakText
 
 /**
  * [SongFullscreenStrip] for the song of [songs] the pager is on: with the key that sounds wherever the app bar's chip
@@ -73,22 +72,10 @@ internal fun SongDetailsFullscreenStrip(
             key = key?.takeIf { it.isNotBlank() }?.let { textResource(Res.string.song_details_dock_key_short, it) },
             capo = capo?.let { stringResource(Res.string.song_details_capo_short, it) },
         ),
-        nextSongTitle = nextSongTitleOf(songs, pagerState, steps, setlistSlots),
+        nextSong = nextSongOf(songs, pagerState, steps, setlistSlots),
         audienceController = holders.audienceController,
         controls = { SongFullscreenControls(steps, dock, onBackingPlayed = holders.preferencesController::rememberSongBackingPlayed) },
         onConfirmNextSong = { steps.stepForward(null) },
         onLeave = { holders.navigator.songFullscreen.leave() },
     )
-}
-
-/**
- * The title of the song the next press goes on to, while a step past the end of the one read waits for it to confirm that, after the
- * setlist's breaks on the way to it ([setlistSlots]).
- */
-@Composable
-internal fun nextSongTitleOf(songs: List<Song>, pagerState: PagerState, steps: SongDetailsSteps, setlistSlots: SetlistSlots?): String? {
-    val nextPage = pagerState.targetPage + 1
-    val title = songs.getOrNull(nextPage)?.title?.takeIf { steps.nextSongConfirmation.armedPage == pagerState.targetPage } ?: return null
-    val breaks = setlistSlots?.breaksByPage?.getOrNull(nextPage).orEmpty().map { setlistBreakText(it) }
-    return if (breaks.isEmpty()) title else (breaks + title).joinIsolated(" · ")
 }

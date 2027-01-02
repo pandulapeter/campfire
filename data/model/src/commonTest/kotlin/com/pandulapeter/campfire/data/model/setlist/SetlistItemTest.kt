@@ -98,6 +98,14 @@ class SetlistItemTest {
     }
 
     @Test
+    fun `songs added go after the closing breaks`() {
+        val setlist = setlist(a).copy(closingBreaks = listOf(pause)).withSongsAtEnd(listOf(b, c))
+
+        assertEquals(listOf(a, b.copy(breaks = listOf(pause)), c), setlist.entries)
+        assertEquals(emptyList(), setlist.closingBreaks)
+    }
+
+    @Test
     fun `no edit of the songs loses or doubles a break or moves it past another`() = repeat(500) { seed ->
         val random = Random(seed)
         fun breaks() = List(random.nextInt(3)) { Setlist.Break(title = listOf("", "Break", "Set").random(random), length = listOf(null, 5.minutes).random(random)) }
@@ -107,6 +115,7 @@ class SetlistItemTest {
         assertEquals(before.allBreaks(), before.withDistinctSongs().allBreaks())
         assertEquals(before.allBreaks(), before.keepingSongs { random.nextBoolean() }.allBreaks())
         val distinct = before.withDistinctSongs()
+        assertEquals(before.items + SetlistItem.Song(Setlist.Entry("new.cho")), before.withSongsAtEnd(listOf(Setlist.Entry("new.cho"))).items)
         val shuffled = distinct.withItemOrder(distinct.items.map { it.id }.shuffled(random).drop(random.nextInt(2)))
         assertEquals(distinct.allBreaks().groupingBy { it }.eachCount(), shuffled.allBreaks().groupingBy { it }.eachCount())
         assertEquals(distinct.entries.map { it.songFileName }.sorted(), shuffled.entries.map { it.songFileName }.sorted())

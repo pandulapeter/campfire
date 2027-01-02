@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.delete
 import com.pandulapeter.campfire.presentation.resources.setlists
@@ -27,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_delete_setlist
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.math.abs
@@ -39,6 +41,8 @@ internal class RemovalGlideTest {
 
     @Test
     fun `the setlists under a deleted one glide up with their headers`() = runAppTest(
+        // Tall enough for the last setlist's summary under its header.
+        window = TestWindow(width = 360.dp, height = 900.dp),
         setlists = listOf("campfire_tests-two_songs.setlist.json", "campfire_tests-an_evening_by_the_fire.setlist.json", "campfire_tests-page_counts.setlist.json"),
     ) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
@@ -73,6 +77,7 @@ internal class RemovalGlideTest {
     private fun AppTestScope.assertGlidesTogether(header: String, headed: String) {
         val start = topsOf(header).min()
         val gap = topsOf(headed).max() - start
+        assertTrue(gap > 0, "$headed is above its header, so it is another one's.")
         val travel = mutableSetOf<Float>()
         // The file is deleted off the test's clock, so the frames are counted from the first that moves.
         val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS

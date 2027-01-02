@@ -41,7 +41,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.AppBarOrFullscreenStrip
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.PagerBarOutsideFullscreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.SongDetailsFullscreenStrip
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.nextSongTitleOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.rememberSongFullscreenStage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -300,7 +299,7 @@ fun SongDetailsScreen(
  */
 @Composable
 private fun rememberSetlistSlots(setlist: Setlist?, songs: List<Song>) =
-    remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, songs.map { song -> song.fileName }) } }
+    remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, it.closingBreaks, songs.map { song -> song.fileName }) } }
 
 /** What the pages keep clear: the start of [contentPadding], the end of [songPadding], which is beside the side panel, and [bottom]. */
 @Composable
@@ -366,7 +365,7 @@ private fun SetlistPagerBar(
     targetPage = pagerState.targetPage,
     pageCount = songs.size,
     contentPadding = contentPadding,
-    nextSongTitle = nextSongTitleOf(songs, pagerState, steps, setlistSlots),
+    nextSong = nextSongOf(songs, pagerState, steps, setlistSlots),
     onPositionClicked = onPositionClicked,
     onStep = steps.pageStepper::step,
     onConfirmNextSong = { steps.stepForward(null) },
