@@ -103,13 +103,14 @@ internal class SongNotesRepositoryImpl(
         upkeepHolds.update { it + 1 }
         try {
             // A fold or a tidying under way ends first, so that the block never sees one half done.
-            writeMutex.withLock { }
+            withContext(NonCancellable) { writeMutex.withLock { } }
             return block()
         } finally {
             if (upkeepHolds.updateAndGet { it - 1 } == 0) {
                 withContext(NonCancellable) {
                     foldCopies()
-                    writing { if (isTidyingOwed) deleteUnnamedPictures() }
+                    // Asked without the library's lock, which another writer may hold for long while nothing is owed.
+                    if (writeMutex.withLock { isTidyingOwed }) writing { if (isTidyingOwed) deleteUnnamedPictures() }
                 }
             }
         }

@@ -12,10 +12,16 @@ package com.pandulapeter.campfire.data.sync.implementation
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.song.Song
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class LibrarySyncObserverTest {
 
@@ -65,6 +71,29 @@ class LibrarySyncObserverTest {
 
         assertEquals(1 to 1, during)
         assertEquals(0 to 0, imageRepository.pruningHolds to songNotesRepository.upkeepHolds)
+    }
+
+    @Test
+    fun `a run stopped while the notes are read before it still begins and hears of it`() = runTest {
+        val isRead = CompletableDeferred<Unit>()
+        val stopped = LibrarySyncObserver(songRepository, setlistRepository, styleRepository, RecordingSongNotesRepository { isRead.await() }, imageRepository)
+        var hasHeard = false
+        val run = launch {
+            stopped.duringRun {
+                try {
+                    awaitCancellation()
+                } catch (exception: CancellationException) {
+                    hasHeard = true
+                    throw exception
+                }
+            }
+        }
+        runCurrent()
+        run.cancel()
+        isRead.complete(Unit)
+        run.join()
+
+        assertTrue(hasHeard)
     }
 
     @Test

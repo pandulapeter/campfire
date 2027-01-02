@@ -59,14 +59,15 @@ internal class RunDeletions {
 /**
  * What of this plan goes though the deletions in the folder wait for an answer, because this run carries out the one about this
  * device. Where the index remembers the question ([isRemembered], a missing folder) that is everything else. Any other question is
- * remembered by nothing but its proportion, which documents new to the index, not among [knownKeys], would dilute until a later
- * run deleted the rest unasked: they wait too, and so does every conflict, whose copy is one.
+ * remembered by nothing but what raised it, the proportion deleted or a library with no document left, so only what the answer
+ * asks for goes: the deletions here, and the uploads of documents among [knownKeys] and of the files they name. Anything that
+ * brings a document here or is new to the index waits, or a later run would delete the rest unasked.
  */
 internal fun List<SyncOperation>.besideQuestionAboutFolder(knownKeys: Set<SyncKey>, isRemembered: Boolean) = filter { operation ->
     when (operation) {
         is SyncOperation.DeleteRemote -> false
         is SyncOperation.DeleteLocal -> true
-        is SyncOperation.Resolve -> isRemembered
-        else -> isRemembered || !operation.key.kind.isDocument || operation.key in knownKeys
+        is SyncOperation.Upload -> isRemembered || !operation.key.kind.isDocument || operation.key in knownKeys
+        else -> isRemembered
     }
 }

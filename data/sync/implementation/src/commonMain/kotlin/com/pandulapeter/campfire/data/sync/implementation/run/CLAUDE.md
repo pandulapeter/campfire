@@ -99,8 +99,8 @@
     answer raises no question of its own.
   - An answer about this device is carried out, but for the cloud's deletions, before a question about the cloud is
     returned, or the two would alternate for ever. Every index saved meanwhile names a missing folder; any other question
-    is remembered by nothing but its proportion, so documents new to the index wait too, or they would dilute it until a
-    later run deleted the rest unasked (`besideQuestionAboutFolder`). Never the mirror image, for the same reason.
+    is remembered by nothing but what raised it, so downloads, conflicts, and documents new to the index wait too, or a
+    later run would delete the rest unasked (`besideQuestionAboutFolder`). Never the mirror image, for the same reason.
   - Remote deletions go to `SyncProvider.delete` in one call, so the folder is half deleted (what another device's guard
     sees) as briefly as possible.
   - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling):

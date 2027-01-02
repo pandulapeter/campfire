@@ -409,6 +409,44 @@ class SyncEngineDeletionGuardTest {
     }
 
     @Test
+    fun `an answer to keep what the cloud lost is carried out while everything new to either side waits for the other question`() = runTest {
+        val songs = librarySongs(8)
+        val setlists = (1..8).associate { SyncKey(LibraryCollections.SETLISTS, "gig_$it.setlist.json") to "{}".encodeToByteArray() }
+        val edited = song(1) to "Edited here".encodeToByteArray()
+        val made = song(30) to "Made here".encodeToByteArray()
+        val here = setlists + edited + made
+        val inFolder = songs + (song(1) to "Edited there".encodeToByteArray()) + (song(20) to "Made there".encodeToByteArray())
+        val local = FakeLibraryFileLocalSource(files = here)
+        val provider = FakeSyncProvider(files = inFolder)
+        var document = syncedIndexOf(songs + setlists)
+
+        listOf(SyncDeletionPolicy.KEEP_AND_UPLOAD, SyncDeletionPolicy.ASK).forEach { policy ->
+            val result = synchronize(local, provider, document, onIndexChanged = { document = it() }, deletionPolicy = policy)
+
+            assertEquals(SyncDeletionDirection.REMOTE, assertIs<SyncEngine.Result.DeletionsNeedConfirmation>(result).direction)
+            assertEquals(here.keys, local.files.keys.toSet())
+            assertEquals(inFolder.keys + setlists.keys, provider.files.keys.toSet())
+        }
+    }
+
+    @Test
+    fun `the question about a library with no song left stays open though the other answer was carried out`() = runTest {
+        val songs = librarySongs(3)
+        val notes = marginalia(1)
+        val local = FakeLibraryFileLocalSource(files = notes)
+        val provider = FakeSyncProvider(files = songs + (song(1) to "Edited there".encodeToByteArray()))
+        var document = syncedIndexOf(songs + notes)
+
+        listOf(SyncDeletionPolicy.DELETE_LOCALLY, SyncDeletionPolicy.ASK).forEach { policy ->
+            val result = synchronize(local, provider, document, onIndexChanged = { document = it() }, collections = COLLECTIONS_WITH_MARGINALIA, deletionPolicy = policy)
+
+            assertEquals(SyncDeletionDirection.REMOTE, assertIs<SyncEngine.Result.DeletionsNeedConfirmation>(result).direction)
+            assertEquals(emptySet(), local.files.keys.toSet())
+            assertEquals(songs.keys, provider.files.keys.toSet())
+        }
+    }
+
+    @Test
     fun `a run with no index never asks`() = runTest {
         val result = synchronize(FakeLibraryFileLocalSource(files = emptyMap()), FakeSyncProvider(), SyncIndexDocument())
 

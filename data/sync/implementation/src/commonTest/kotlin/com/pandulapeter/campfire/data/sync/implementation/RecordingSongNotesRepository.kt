@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Counts what sync tells the private notes about, and the runs they hold their upkeep back for; nothing else of it is sync's to call. */
-internal class RecordingSongNotesRepository : SongNotesRepository {
+internal class RecordingSongNotesRepository(private val onLoadIfNeeded: suspend () -> Unit = {}) : SongNotesRepository {
 
     var rescanCount = 0
     val refreshed = mutableListOf<String>()
@@ -29,7 +29,10 @@ internal class RecordingSongNotesRepository : SongNotesRepository {
 
     override val notes: Flow<DataState<List<SongNotes>>> = MutableStateFlow(DataState.Idle(emptyList()))
 
-    override suspend fun loadNotesIfNeeded(): List<SongNotes>? = emptyList()
+    override suspend fun loadNotesIfNeeded(): List<SongNotes>? {
+        onLoadIfNeeded()
+        return emptyList()
+    }
 
     override suspend fun rescan() {
         rescanCount++

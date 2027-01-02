@@ -18,7 +18,9 @@ import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongNotesRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncLibraryObserver
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
 
 /**
@@ -58,7 +60,8 @@ internal class LibrarySyncObserver(
 
     override suspend fun <T> duringRun(block: suspend () -> T): T = imageRepository.withPruningHeld {
         // Folds what a run cut off with the process left behind, before this one may delete the document it is a copy of.
-        songNotesRepository.loadNotesIfNeeded()
+        // A Stop meanwhile is the run's to hear, which records it, and nothing of the run has begun yet.
+        withContext(NonCancellable) { songNotesRepository.loadNotesIfNeeded() }
         songNotesRepository.withUpkeepHeld(block)
     }
 
