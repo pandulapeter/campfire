@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings.midi
 
+import com.pandulapeter.campfire.presentation.resources.midi_access_refused
 import com.pandulapeter.campfire.presentation.ui.midi.midiSongCount
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,13 +59,15 @@ internal fun MidiSections(
             )
         }
     }
-    AddMidiDeviceSection(listing = listing, midiController = midiController)
+    val isAccessRefused by midiController.isAccessRefused.collectAsStateWithLifecycle()
+    AddMidiDeviceSection(listing = listing, isAccessRefused = isAccessRefused, midiController = midiController)
 }
 
 /** The outputs there are now, each adding the device behind it, or what keeps them from being listed. */
 @Composable
 private fun AddMidiDeviceSection(
     listing: MidiListing?,
+    isAccessRefused: Boolean,
     midiController: MidiController,
 ) = SettingsSection(title = stringResource(Res.string.midi_add_device)) {
     SettingsMessage(text = stringResource(Res.string.midi_intro))
@@ -73,7 +76,7 @@ private fun AddMidiDeviceSection(
         text = stringResource(
             when {
                 listing == null || outputs.isNotEmpty() -> Res.string.midi_add_device_hint
-                listing == MidiListing.NotAllowed -> Res.string.midi_access_needed
+                listing == MidiListing.NotAllowed -> if (isAccessRefused) Res.string.midi_access_refused else Res.string.midi_access_needed
                 listing is MidiListing.Unavailable -> Res.string.midi_unavailable
                 else -> Res.string.midi_no_outputs
             }

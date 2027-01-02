@@ -2333,6 +2333,7 @@
     <string name="midi_no_outputs">Nem található MIDI-kimenet. Csatlakoztasd és kapcsold be az eszközödet, és itt megjelenik.</string>
     <string name="midi_unavailable">A rendszer MIDI-szolgáltatása nem válaszol.</string>
     <string name="midi_access_needed">A Campfire-nek engedélyre van szüksége a MIDI használatához.</string>
+    <string name="midi_access_refused">A MIDI használata el lett utasítva. Engedélyezd a Campfire számára a böngésző vagy a rendszer beállításaiban, majd próbáld újra.</string>
     <string name="midi_allow">MIDI engedélyezése</string>
     <string name="midi_device_name">Név</string>
     <string name="midi_output">Kimenet</string>

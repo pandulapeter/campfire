@@ -2345,6 +2345,7 @@
     <string name="midi_no_outputs">خروجی MIDI پیدا نشد. دستگاهتان را وصل و روشن کنید تا اینجا دیده شود.</string>
     <string name="midi_unavailable">MIDI سیستم پاسخ نمی‌دهد.</string>
     <string name="midi_access_needed">Campfire برای استفاده از MIDI به اجازهٔ شما نیاز دارد.</string>
+    <string name="midi_access_refused">دسترسی به MIDI رد شد. آن را برای Campfire در تنظیمات مرورگر یا سیستم مجاز کنید و دوباره امتحان کنید.</string>
     <string name="midi_allow">اجازه به MIDI</string>
     <string name="midi_device_name">نام</string>
     <string name="midi_output">خروجی</string>

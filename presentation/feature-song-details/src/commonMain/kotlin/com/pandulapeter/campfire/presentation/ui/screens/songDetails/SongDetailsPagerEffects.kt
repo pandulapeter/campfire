@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -55,7 +55,7 @@ internal fun LoadSongTexts(
  */
 @Composable
 internal fun FollowPager(
-    onPageSettled: (CampfireDestination.SongDetails, String) -> Unit,
+    onPageSettled: (CampfireDestination.SongDetails, String, List<String>) -> Unit,
     onPageChanged: (CampfireDestination.SongDetails, String, SongTiming?) -> Unit,
     destination: CampfireDestination.SongDetails,
     songs: List<Song>,
@@ -68,8 +68,12 @@ internal fun FollowPager(
     var isInitialPageSettled by rememberSaveable { mutableStateOf(songs.isNotEmpty()) }
     LaunchedEffect(songs.size) {
         if (!isInitialPageSettled && songs.isNotEmpty()) {
-            isInitialPageSettled = true
-            pagerState.scrollToPage(destination.initialIndex.coerceIn(0, songs.lastIndex))
+            try {
+                pagerState.scrollToPage(destination.initialIndex.coerceIn(0, songs.lastIndex))
+            } finally {
+                // Even where a finger took the pager over on its way.
+                isInitialPageSettled = true
+            }
         }
     }
     // Where the pager has come to rest is where the user is, which the web build's address names. Not before the
@@ -79,9 +83,10 @@ internal fun FollowPager(
     val latestDestination by rememberUpdatedState(destination)
     LaunchedEffect(pagerState, isInitialPageSettled) {
         if (isInitialPageSettled) {
-            snapshotFlow { latestSongs.getOrNull(pagerState.settledPage)?.fileName }.collect { fileName ->
+            // With the songs around it, so that a page the library moved is told from one the player turned (SettledSongs).
+            snapshotFlow { latestSongs.map { it.fileName }.let { it.getOrNull(pagerState.settledPage) to it } }.collect { (fileName, shown) ->
                 // A preview's pages name no file, and its address is the import's.
-                if (fileName != null && latestDestination.importPreview == null) onPageSettled(latestDestination, fileName)
+                if (fileName != null && latestDestination.importPreview == null) onPageSettled(latestDestination, fileName, shown)
             }
         }
     }

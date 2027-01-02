@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -50,6 +50,9 @@ internal enum class NameAction(val weight: Int = 1) {
     /** A key picked by its name, which sets the transposition rather than stepping it, to the one it has included. */
     PICK_KEY(weight = 3),
     RESET,
+
+    /** The number of the song on screen for a MIDI device, which is the library's where the song is open in a setlist too. */
+    MIDI(weight = 3),
 
     /** A tempo set and at once moved into the song's file from the Tempo sheet, a song being renamed included. */
     SAVE_TO_SONG(weight = 4),

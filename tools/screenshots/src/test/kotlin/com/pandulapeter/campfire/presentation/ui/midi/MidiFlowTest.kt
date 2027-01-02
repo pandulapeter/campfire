@@ -68,6 +68,10 @@ internal class MidiFlowTest {
             openSong()
             waitUntil(timeoutMillis = WAIT_MILLIS) { sentCount.get() == 2 * sentBefore }
             assertEquals(412, korg.songBookEntry)
+            // Typed over the number that is there.
+            openMidiSheet()
+            onNode(hasSetTextAction()).performTextInput("35")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 35 }
             assertEquals(emptyList(), korg.unexpected)
         }
     }

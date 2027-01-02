@@ -2412,6 +2412,7 @@
     <string name="midi_no_outputs">לא נמצאו יציאות MIDI. לאחר חיבור המכשיר והדלקתו הוא יופיע כאן.</string>
     <string name="midi_unavailable">ה־MIDI של המערכת לא מגיב.</string>
     <string name="midi_access_needed">ל־Campfire דרושה הרשאה להשתמש ב־MIDI.</string>
+    <string name="midi_access_refused">הגישה ל־MIDI נדחתה. יש לאשר אותה ל־Campfire בהגדרות הדפדפן או המערכת ולנסות שוב.</string>
     <string name="midi_allow">אישור MIDI</string>
     <string name="midi_device_name">שם</string>
     <string name="midi_output">יציאה</string>

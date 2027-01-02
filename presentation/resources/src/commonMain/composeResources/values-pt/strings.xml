@@ -2335,6 +2335,7 @@
     <string name="midi_no_outputs">Nenhuma saída MIDI encontrada. Conecte e ligue seu dispositivo, e ele aparecerá aqui.</string>
     <string name="midi_unavailable">O MIDI do sistema não está respondendo.</string>
     <string name="midi_access_needed">O Campfire precisa da sua permissão para usar MIDI.</string>
+    <string name="midi_access_refused">O uso de MIDI foi recusado. Permita-o para o Campfire nos ajustes do navegador ou do sistema e tente de novo.</string>
     <string name="midi_allow">Permitir MIDI</string>
     <string name="midi_device_name">Nome</string>
     <string name="midi_output">Saída</string>

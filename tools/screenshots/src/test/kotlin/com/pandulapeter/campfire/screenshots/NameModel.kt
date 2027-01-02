@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -48,9 +48,9 @@ internal data class SongText(val title: String, val version: Int?, val savedTemp
     }
 }
 
-/** How a song is played where it is opened, null and 0 for as its file says. */
-internal data class Plays(val tempo: Int? = null, val capo: Int? = null, val transposition: Int = 0) {
-    fun orElse(other: Plays) = Plays(tempo ?: other.tempo, capo ?: other.capo, transposition.takeIf { it != 0 } ?: other.transposition)
+/** How a song is played where it is opened, null and 0 for as its file says, and its number for a MIDI device, which no setlist has. */
+internal data class Plays(val tempo: Int? = null, val capo: Int? = null, val transposition: Int = 0, val midi: Int? = null) {
+    fun orElse(other: Plays) = Plays(tempo ?: other.tempo, capo ?: other.capo, transposition.takeIf { it != 0 } ?: other.transposition, midi ?: other.midi)
 }
 
 /** A song of the library, whatever its file is called: [fileName] is null until the name the app gave it is read back. */

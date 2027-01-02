@@ -2415,6 +2415,7 @@
     <string name="midi_no_outputs">Nu s-a găsit nicio ieșire MIDI. Conectează și pornește dispozitivul, iar el va apărea aici.</string>
     <string name="midi_unavailable">Sistemul MIDI nu răspunde.</string>
     <string name="midi_access_needed">Campfire are nevoie de permisiunea ta pentru a folosi MIDI.</string>
+    <string name="midi_access_refused">Accesul la MIDI a fost refuzat. Permite-l pentru Campfire în setările browserului sau ale sistemului, apoi încearcă din nou.</string>
     <string name="midi_allow">Permite MIDI</string>
     <string name="midi_device_name">Nume</string>
     <string name="midi_output">Ieșire</string>

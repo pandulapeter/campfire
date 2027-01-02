@@ -2408,6 +2408,7 @@
     <string name="midi_no_outputs">Nenalezeny žádné výstupy MIDI. Připoj a zapni zařízení a objeví se tady.</string>
     <string name="midi_unavailable">Systémové MIDI neodpovídá.</string>
     <string name="midi_access_needed">Campfire potřebuje tvé povolení používat MIDI.</string>
+    <string name="midi_access_refused">Přístup k MIDI byl odmítnut. Povol ho pro Campfire v nastavení prohlížeče nebo systému a zkus to znovu.</string>
     <string name="midi_allow">Povolit MIDI</string>
     <string name="midi_device_name">Název</string>
     <string name="midi_output">Výstup</string>

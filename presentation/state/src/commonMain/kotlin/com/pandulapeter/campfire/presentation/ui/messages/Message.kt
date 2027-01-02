@@ -270,11 +270,11 @@ sealed interface Message {
     data class LinkNotOpened(val url: String) : Message
 
     /**
-     * MIDI devices a song's sound did not get to, each by its name with what kept it. The snackbar's action is [sendAgain], or
-     * [openSettings] where only the devices' page can help.
+     * MIDI devices a song's sound did not get to, each by its name with what kept it. The snackbar's action is [sendAgain], which
+     * asks for the permission first where that is what was missing ([isAccessMissing]).
      */
-    class MidiDevicesNotReached(val devices: List<Pair<String, MidiDeviceState>>, val sendAgain: () -> Unit, val openSettings: () -> Unit) : Message {
-        val isMendedInSettings get() = devices.all { (_, state) -> state == MidiDeviceState.NOT_ALLOWED || state == MidiDeviceState.AMBIGUOUS }
+    class MidiDevicesNotReached(val devices: List<Pair<String, MidiDeviceState>>, val sendAgain: () -> Unit) : Message {
+        val isAccessMissing get() = devices.any { (_, state) -> state == MidiDeviceState.NOT_ALLOWED }
     }
 
     /** The click stopped, or did not start, without being asked to. */

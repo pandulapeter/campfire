@@ -2334,6 +2334,7 @@
     <string name="midi_no_outputs">Δεν βρέθηκαν έξοδοι MIDI. Σύνδεσε και άνοιξε τη συσκευή σου και θα εμφανιστεί εδώ.</string>
     <string name="midi_unavailable">Το MIDI του συστήματος δεν ανταποκρίνεται.</string>
     <string name="midi_access_needed">Το Campfire χρειάζεται την άδειά σου για να χρησιμοποιήσει το MIDI.</string>
+    <string name="midi_access_refused">Το MIDI απορρίφθηκε. Επίτρεψέ το για το Campfire στις ρυθμίσεις του προγράμματος περιήγησης ή του συστήματος και δοκίμασε ξανά.</string>
     <string name="midi_allow">Να επιτρέπεται το MIDI</string>
     <string name="midi_device_name">Όνομα</string>
     <string name="midi_output">Έξοδος</string>

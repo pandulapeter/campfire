@@ -50,7 +50,6 @@ class MidiControllerTest {
         ),
     )
     private val midi = RecordingMidi()
-    private var settingsOpenings = 0
     private lateinit var messageSink: MessageSink
     private lateinit var pendingWrites: PendingWrites
 
@@ -67,7 +66,6 @@ class MidiControllerTest {
                 }
             },
             messageSink = messageSink,
-            openMidiSettings = { settingsOpenings++ },
             pendingWrites = pendingWrites,
         )
     }
@@ -145,17 +143,20 @@ class MidiControllerTest {
     }
 
     @Test
-    fun `several devices are one message and one that only Settings mends leads there`() = runTest {
+    fun `several devices are one message and only its button asks for a permission that is missing`() = runTest {
         val controller = controller()
         midi.answers["korg"] = MidiSending.Failed(MidiFailure.NotAllowed)
         midi.answers["helix"] = MidiSending.Ambiguous
         controller.onSongOpened("a.cho")
         runCurrent()
         assertEquals(2, message?.devices?.size)
-        assertEquals(true, message?.isMendedInSettings)
-        message?.openSettings?.invoke()
-        assertEquals(1, settingsOpenings)
+        assertEquals(true, message?.isAccessMissing)
         assertEquals(0, midi.accessRequests)
+        midi.sent.clear()
+        message?.sendAgain?.invoke()
+        runCurrent()
+        assertEquals(1, midi.accessRequests)
+        assertEquals(2, midi.sent.size)
     }
 
     @Test
@@ -202,6 +203,17 @@ class MidiControllerTest {
         assertFalse(pendingWrites.isHoldingUnwritten)
         assertNull(preferences.value?.midiNumbers?.get("b.cho"))
         assertTrue(midi.sent.isEmpty())
+    }
+
+    @Test
+    fun `Send again right after typing writes the number and sends it once`() = runTest {
+        val controller = controller()
+        controller.typeNumbers("c.cho", "helix", listOf(12))
+        controller.sendAgain("c.cho", "helix", listOf(12))
+        advanceTimeBy(DELAY * 2)
+        runCurrent()
+        assertEquals(listOf(12), preferences.value?.midiNumbers?.get("c.cho")?.get("helix"))
+        assertEquals(1, midi.sent.size)
     }
 
     @Test

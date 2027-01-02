@@ -45,8 +45,6 @@ import kotlin.uuid.Uuid
 /**
  * The player's MIDI devices, each told which of its sounds goes with a song as the song is opened ([onSongOpened]), or as the
  * player asks. Nothing else sends: what the player did not do must never change a sound on stage.
- *
- * @param openMidiSettings Opens the page a device is set up on, for a failure only that page mends.
  */
 class MidiController(
     private val scope: CoroutineScope,
@@ -54,7 +52,6 @@ class MidiController(
     private val userPreferences: StateFlow<UserPreferences?>,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val messageSink: MessageSink,
-    private val openMidiSettings: () -> Unit,
     private val pendingWrites: PendingWrites,
 ) {
 
@@ -106,6 +103,12 @@ class MidiController(
         scope.launch { sendSong(songFileName, deviceIds = null, isAsked = false) }
     }
 
+    /** [send] from the sheet of the song [songFileName], with what was typed there and waits yet, which is then sent once. */
+    fun sendAgain(songFileName: String, deviceId: String, numbers: List<Int?>) {
+        val place = NumberPlace(songFileName, deviceId)
+        if (typedNumbers[place] == null) send(deviceId, numbers) else settle(place)
+    }
+
     /** Sends [numbers] to the device [deviceId], whose row says what came of it; nothing where they are not a whole sound. */
     fun send(deviceId: String, numbers: List<Int?>) {
         scope.launch { sendAll(listOfNotNull(userPreferences.filterNotNull().first().soundOf(deviceId, numbers))) }
@@ -143,16 +146,25 @@ class MidiController(
     private suspend fun write(place: NumberPlace, numbers: List<Int?>) =
         updateUserPreferences { it.withMidiNumbers(place.songFileName, place.deviceId, numbers) }
 
+    private val _isAccessRefused = MutableStateFlow(false)
+
+    /** Whether the system answered no when asked, which a browser goes on doing without asking the user again. */
+    val isAccessRefused: StateFlow<Boolean> = _isAccessRefused.asStateFlow()
+
     /** Asks for the permission to use MIDI where the system wants the user asked. Only for a button of theirs. */
     fun requestAccess() {
-        scope.launch { midi.requestAccess() }
+        scope.launch { askForAccess() }
+    }
+
+    private suspend fun askForAccess() {
+        _isAccessRefused.value = !midi.requestAccess()
     }
 
     /** Sets up the device behind [output], named after it until the player names it. */
     fun addDevice(output: MidiOutput) {
         println("MIDI: device added")
         val id = Uuid.random().toString()
-        change { copy(midiDevices = midiDevices + (id to MidiDevice(name = output.name)), midiOutputs = midiOutputs + (id to output.picked)) }
+        change { copy(midiDevices = midiDevices + (id to MidiDevice(name = output.name.ifBlank { UNNAMED })), midiOutputs = midiOutputs + (id to output.picked)) }
     }
 
     /** Changes how the device [deviceId] is set up, which sends nothing. */
@@ -206,8 +218,13 @@ class MidiController(
         messageSink.sendMessage(
             Message.MidiDevicesNotReached(
                 devices = notReached.map { (sound, problem) -> sound.deviceName to problem },
-                sendAgain = { scope.launch { sendSong(songFileName, deviceIds = notReached.mapTo(mutableSetOf()) { (sound, _) -> sound.deviceId }, isAsked = true) } },
-                openSettings = openMidiSettings,
+                sendAgain = {
+                    scope.launch {
+                        // The press of a button that says so, which a browser wants before it asks.
+                        if (notReached.any { (_, problem) -> problem == MidiDeviceState.NOT_ALLOWED }) askForAccess()
+                        sendSong(songFileName, deviceIds = notReached.mapTo(mutableSetOf()) { (sound, _) -> sound.deviceId }, isAsked = true)
+                    }
+                },
             ),
         )
     }
@@ -239,6 +256,9 @@ class MidiController(
 
     private companion object {
         val LISTING_INTERVAL = 1.seconds
+
+        /** For an output the system has no name for. */
+        const val UNNAMED = "MIDI"
 
         /** In place of a system's error, for one that has not answered. */
         const val NO_ANSWER = Int.MIN_VALUE

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.playing
 
+import com.pandulapeter.campfire.presentation.ui.midi.rememberTypedNumbers
 import com.pandulapeter.campfire.presentation.ui.midi.areWholeSoundOf
 import androidx.compose.runtime.key
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -24,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,7 +59,8 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 /**
  * Which sound of each MIDI device goes with a song, from its menu: the number as the device calls it, sent once it has held
  * still, so that the player hears whether it is the right one while setting it. A row for each device with an output here.
- * Nothing to save: Enter in the last field closes the sheet and sends at once what the wait was for. In read only mode the
+ * Nothing to save: Enter goes on to the next device, and in the last field closes the sheet, sending at once what the wait
+ * was for. In read only mode the
  * numbers are only said, and can be sent again.
  */
 @Composable
@@ -74,7 +75,7 @@ fun MidiSheet(
     val listing by midiController.listing.collectAsStateWithLifecycle()
     val lastSendings by midiController.lastSendings.collectAsStateWithLifecycle()
     val devices = userPreferences?.midiDevicesHere.orEmpty()
-    val focusRequester = rememberFirstFieldFocusRequester(isFocused = !isReadOnly && devices.values.any { it.numberRanges.isNotEmpty() })
+    val firstRequester = rememberFirstFieldFocusRequester(isFocused = !isReadOnly && devices.values.any { it.numberRanges.isNotEmpty() })
     CampfireBottomSheet(
         title = stringResource(Res.string.midi),
         subtitle = songLabel(dialog.song),
@@ -93,20 +94,23 @@ fun MidiSheet(
                 .padding(top = 12.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            val firstTyped = devices.entries.firstOrNull { it.value.numberRanges.isNotEmpty() }?.key
+            val typedIds = devices.filterValues { it.numberRanges.isNotEmpty() }.keys.toList()
+            val requesters = remember(typedIds) { typedIds.mapIndexed { index, _ -> if (index == 0) firstRequester else FocusRequester() } }
             devices.forEach { (id, device) ->
                 key(id) {
+                    val place = typedIds.indexOf(id)
                     MidiDeviceRow(
                         device = device,
                         numbers = userPreferences?.midiNumbers?.get(dialog.song.fileName)?.get(id).orEmpty(),
                         state = userPreferences?.midiOutputs?.get(id)?.let { midiDeviceStateOf(output = it, listing = listing, lastSending = lastSendings[id]) },
                         isReadOnly = isReadOnly,
-                        focusRequester = focusRequester.takeIf { id == firstTyped },
+                        focusRequester = requesters.getOrNull(place),
+                        isLast = place == typedIds.lastIndex,
                         onNumbersChanged = { midiController.typeNumbers(songFileName = dialog.song.fileName, deviceId = id, numbers = it) },
-                        onSend = { numbers -> midiController.send(deviceId = id, numbers = numbers) },
+                        onSend = { numbers -> midiController.sendAgain(songFileName = dialog.song.fileName, deviceId = id, numbers = numbers) },
                         onDone = {
                             midiController.settleTypedNumbers()
-                            sheet.close()
+                            requesters.getOrNull(place + 1)?.requestFocus() ?: sheet.close()
                         },
                     )
                 }
@@ -123,12 +127,12 @@ private fun MidiDeviceRow(
     state: MidiDeviceState?,
     isReadOnly: Boolean,
     focusRequester: FocusRequester?,
+    isLast: Boolean,
     onNumbersChanged: (List<Int?>) -> Unit,
     onSend: (List<Int?>) -> Unit,
     onDone: () -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    var typed by remember(device.kindId) { mutableStateOf<List<Int?>?>(null) }
-    val current = typed ?: numbers
+    var typed by rememberTypedNumbers(device.kindId, numbers)
     val ranges = device.numberRanges
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -150,8 +154,8 @@ private fun MidiDeviceRow(
         if (ranges.isNotEmpty()) {
             MidiSendButton(
                 label = stringResource(Res.string.midi_send_again),
-                isEnabled = current.areWholeSoundOf(device),
-                onClick = { onSend(current) },
+                isEnabled = typed.areWholeSoundOf(device),
+                onClick = { onSend(typed) },
             )
         }
     }
@@ -170,6 +174,7 @@ private fun MidiDeviceRow(
             device = device,
             numbers = numbers,
             focusRequester = focusRequester,
+            isLast = isLast,
             onNumbersChanged = {
                 typed = it
                 onNumbersChanged(it)

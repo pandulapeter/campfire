@@ -150,7 +150,7 @@ class Navigator(
         get() = backStack.lastOrNull() == CampfireDestination.Settings && settingsCategory != null
 
     /** Reported by the song details screens, see [onSongDetailsPageSettled], and read by [navigationState]. */
-    val settledSongs = SettledSongs(top = { backStack.lastOrNull() })
+    val settledSongs = SettledSongs(stack = { backStack })
 
     /** The searches of the screens, as the keys that reach them from outside the composition see them. */
     val searches = ScreenSearches(
@@ -219,10 +219,10 @@ class Navigator(
         )
     }
 
-    /** Reported by the song details screen whenever its pager comes to rest, see [settledSongs]. */
-    fun onSongDetailsPageSettled(destination: CampfireDestination.SongDetails, songFileName: String) {
+    /** Reported by the song details screen whenever its pager comes to rest or the songs it holds ([shown]) change, see [settledSongs]. */
+    fun onSongDetailsPageSettled(destination: CampfireDestination.SongDetails, songFileName: String, shown: List<String> = destination.songFileNames) {
         if (backStack.any { it is CampfireDestination.SongDetails && it.id == destination.id }) {
-            settledSongs.settle(id = destination.id, songFileName = songFileName)
+            settledSongs.settle(id = destination.id, songFileName = songFileName, shown = shown)
         }
     }
 

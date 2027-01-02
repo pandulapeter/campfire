@@ -14,8 +14,6 @@ import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUse
 import com.pandulapeter.campfire.midi.api.Midi
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.midi.MidiController
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
-import com.pandulapeter.campfire.presentation.ui.sync.openSettingsOn
 
 /** The view model's [MidiController], told of each song opened and of its sheet closing by the holders built before it. */
 internal fun CampfireViewModel.midiController(midi: Midi, updateUserPreferences: UpdateUserPreferencesUseCase) = MidiController(
@@ -24,7 +22,6 @@ internal fun CampfireViewModel.midiController(midi: Midi, updateUserPreferences:
     userPreferences = preferencesController.userPreferences,
     updateUserPreferences = updateUserPreferences,
     messageSink = messageSink,
-    openMidiSettings = { navigator.openSettingsOn(SettingsCategory.MIDI) },
     pendingWrites = pendingWrites,
 ).also { controller ->
     navigator.settledSongs.onSongOpened = controller::onSongOpened

@@ -115,6 +115,54 @@ class SettledSongsTest {
     }
 
     @Test
+    fun `a stack restored under the editor opens nothing as the editor is left`() = runTest {
+        navigator().updateBackStack {
+            add(screen("a.cho"))
+            add(CampfireDestination.SongEditor(fileName = "a.cho"))
+        }
+        val restored = navigator()
+        restored.popBackStack()
+        restored.onSongDetailsPageSettled(restored.backStack.last() as CampfireDestination.SongDetails, "a.cho")
+        assertTrue(opened.isEmpty())
+    }
+
+    @Test
+    fun `a song taken from under the player opens nothing and the next one they turn to does`() = runTest {
+        val navigator = navigator()
+        val pager = screen("a.cho", "b.cho", "c.cho")
+        navigator.open(pager, "b.cho")
+        navigator.onSongDetailsPageSettled(pager, "c.cho", shown = listOf("a.cho", "c.cho"))
+        navigator.updateBackStack { add(CampfireDestination.Settings) }
+        navigator.popBackStack()
+        navigator.onSongDetailsPageSettled(pager, "c.cho", shown = listOf("a.cho", "c.cho"))
+        assertEquals(listOf("b.cho"), opened)
+        navigator.onSongDetailsPageSettled(pager, "a.cho", shown = listOf("a.cho", "c.cho"))
+        assertEquals(listOf("b.cho", "a.cho"), opened)
+    }
+
+    @Test
+    fun `a song taken out before the one read opens nothing though the pager finds its page again only after`() = runTest {
+        val navigator = navigator()
+        val pager = screen("a.cho", "b.cho", "c.cho")
+        navigator.open(pager, "b.cho")
+        navigator.onSongDetailsPageSettled(pager, "c.cho", shown = listOf("b.cho", "c.cho"))
+        navigator.onSongDetailsPageSettled(pager, "b.cho", shown = listOf("b.cho", "c.cho"))
+        assertEquals(listOf("b.cho"), opened)
+        navigator.onSongDetailsPageSettled(pager, "c.cho", shown = listOf("b.cho", "c.cho"))
+        assertEquals(listOf("b.cho", "c.cho"), opened)
+    }
+
+    @Test
+    fun `a screen closing as its song is gone opens nothing under it`() = runTest {
+        val navigator = navigator()
+        navigator.open(screen("a.cho"), "a.cho")
+        navigator.open(screen("b.cho"), "b.cho")
+        navigator.settledSongs.closeByItself { navigator.popBackStack() }
+        navigator.onSongDetailsPageSettled(navigator.backStack.last() as CampfireDestination.SongDetails, "a.cho")
+        assertEquals(listOf("a.cho", "b.cho"), opened)
+    }
+
+    @Test
     fun `the song a start goes back to by itself is not opened`() = runTest {
         val navigator = navigator()
         val pager = screen("a.cho", "b.cho")

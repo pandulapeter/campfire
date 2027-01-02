@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.midi
 
+import com.pandulapeter.campfire.presentation.ui.components.changedTo
+import com.pandulapeter.campfire.presentation.ui.platform.numericPlatformImeOptions
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardActions
@@ -46,7 +51,8 @@ import org.jetbrains.compose.resources.StringResource
  *
  * @param numbers What the fields start with. From then on they hold what is typed.
  * @param focusRequester Focuses the first field.
- * @param onDone Enter in the last field.
+ * @param isLast Whether nothing is typed after these, for what the keyboard's action says.
+ * @param onDone The keyboard's action in the last field.
  */
 @Composable
 fun MidiNumberFields(
@@ -54,25 +60,28 @@ fun MidiNumberFields(
     device: MidiDevice,
     numbers: List<Int?>,
     focusRequester: FocusRequester? = null,
+    isLast: Boolean = true,
     onNumbersChanged: (List<Int?>) -> Unit,
     onDone: () -> Unit,
 ) {
     val ranges = device.numberRanges
-    var texts by rememberSaveable(device.kindId) { mutableStateOf(ranges.indices.map { numbers.getOrNull(it)?.toString().orEmpty() }) }
+    // Opened selected, so that a number typed takes the place of the one there.
+    var values by rememberSaveable(device.kindId, stateSaver = VALUES_SAVER) {
+        mutableStateOf(ranges.indices.map { index -> numbers.getOrNull(index)?.toString().orEmpty().let { TextFieldValue(it, TextRange(0, it.length)) } })
+    }
     val focusManager = LocalFocusManager.current
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ranges.forEachIndexed { index, range ->
-            val text = texts.getOrElse(index) { "" }
-            val isOutOfRange = text.isNotEmpty() && text.toIntOrNull() !in range
+            val value = values.getOrElse(index) { TextFieldValue() }
+            // One left out while another is there sends nothing, which is said as one out of range is.
+            val isOutOfRange = if (value.text.isEmpty()) values.any { it.text.isNotEmpty() } else value.text.toIntOrNull() !in range
             OutlinedTextField(
                 modifier = Modifier.weight(1f).then(if (index == 0 && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-                value = text,
+                value = value,
                 onValueChange = { typed ->
-                    val digits = typed.filter(Char::isDigit).take(range.last.toString().length)
-                    if (digits != text) {
-                        texts = ranges.indices.map { if (it == index) digits else texts.getOrElse(it) { "" } }
-                        onNumbersChanged(texts.map(String::toIntOrNull))
-                    }
+                    val changed = value.changedTo(typed, maxLength = range.last.toString().length, keepsLonger = false, clean = { it.filter { character -> character in '0'..'9' } })
+                    values = ranges.indices.map { if (it == index) changed else values.getOrElse(it) { TextFieldValue() } }
+                    if (changed.text != value.text) onNumbersChanged(values.map { it.text.toIntOrNull() })
                 },
                 label = { FieldLabel(stringResource(device.numberLabel(index))) },
                 isError = isOutOfRange,
@@ -81,16 +90,24 @@ fun MidiNumberFields(
                 textStyle = LocalTextStyle.current.forSingleLineField(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
-                    imeAction = if (index == ranges.lastIndex) ImeAction.Done else ImeAction.Next,
+                    imeAction = if (isLast && index == ranges.lastIndex) ImeAction.Done else ImeAction.Next,
+                    platformImeOptions = numericPlatformImeOptions,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                    onNext = { if (index == ranges.lastIndex) onDone() else focusManager.moveFocus(FocusDirection.Next) },
                     onDone = { onDone() },
                 ),
             )
         }
     }
 }
+
+private val VALUES_SAVER = listSaver<List<TextFieldValue>, String>(save = { values -> values.map { it.text } }, restore = { texts -> texts.map { TextFieldValue(it, TextRange(it.length)) } })
+
+/** The numbers typed for a device of the kind [kindId], [numbers] until any is, kept as the fields keep their text. */
+@Composable
+fun rememberTypedNumbers(kindId: String, numbers: List<Int?>) =
+    rememberSaveable(kindId, stateSaver = listSaver<List<Int?>, String>(save = { typed -> typed.map { it?.toString().orEmpty() } }, restore = { texts -> texts.map(String::toIntOrNull) })) { mutableStateOf(numbers) }
 
 /** What the number typed in the place [index] is called, by the kind's own words. */
 fun MidiDevice.numberLabel(index: Int): StringResource = when {

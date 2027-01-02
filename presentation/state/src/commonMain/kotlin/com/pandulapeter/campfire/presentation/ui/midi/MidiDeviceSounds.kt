@@ -59,3 +59,7 @@ fun List<Int?>.areWholeSoundOf(device: MidiDevice) =
 
 /** The one output of [listing] this is, null where it is not there or several could be it. */
 fun MidiDeviceOutput.listedFor(listing: MidiListing?) = (listing as? MidiListing.Found)?.let { target.findIn(it.outputs).singleOrNull() }
+
+/** This device picking its sound as [changed] does, under the name it has by now, which a sync may have changed meanwhile. */
+fun MidiDevice.setUpAs(changed: MidiDevice) =
+    copy(kindId = changed.kindId, channel = changed.channel, firstProgram = changed.firstProgram, firstBank = changed.firstBank)

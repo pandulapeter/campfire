@@ -2334,6 +2334,7 @@
     <string name="midi_no_outputs">Geen MIDI-uitgangen gevonden. Sluit je apparaat aan en zet het aan, dan verschijnt het hier.</string>
     <string name="midi_unavailable">De MIDI van het systeem reageert niet.</string>
     <string name="midi_access_needed">Campfire heeft je toestemming nodig om MIDI te gebruiken.</string>
+    <string name="midi_access_refused">MIDI is geweigerd. Sta het toe voor Campfire in de instellingen van je browser of systeem en probeer het opnieuw.</string>
     <string name="midi_allow">MIDI toestaan</string>
     <string name="midi_device_name">Naam</string>
     <string name="midi_output">Uitgang</string>

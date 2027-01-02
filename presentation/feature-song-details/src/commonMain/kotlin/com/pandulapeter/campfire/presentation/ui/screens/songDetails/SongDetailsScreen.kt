@@ -396,7 +396,7 @@ private fun SongDetailsEffects(
     val isImportPreview = destination.importPreview != null
     val songs = resolvedSongs.orEmpty()
     LaunchedEffect(resolvedSongs?.isEmpty()) {
-        if (shouldCloseSongDetails(isImportPreview, resolvedSongs, holders.navigator.backStack.lastOrNull(), destination)) onBack()
+        if (shouldCloseSongDetails(isImportPreview, resolvedSongs, holders.navigator.backStack.lastOrNull(), destination)) holders.navigator.settledSongs.closeByItself(onBack)
     }
     CloseImportPreviewWithoutReview(
         importReport = holders.importReportState.importReport,

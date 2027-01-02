@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings.midi
 
+import com.pandulapeter.campfire.presentation.ui.midi.rememberTypedNumbers
+import com.pandulapeter.campfire.presentation.ui.midi.setUpAs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,7 +98,7 @@ internal fun MidiDeviceSection(
             device = device,
             onChanged = { changed ->
                 val count = songCount()
-                if (count == 0) midiController.changeDevice(deviceId) { changed } else showDialog(DialogType.ChangeMidiDevice(deviceId = deviceId, changed = changed, songCount = count))
+                if (count == 0) midiController.changeDevice(deviceId) { setUpAs(changed) } else showDialog(DialogType.ChangeMidiDevice(deviceId = deviceId, changed = changed, songCount = count))
             },
             onChannelChanged = { channel -> midiController.changeDevice(deviceId) { copy(channel = channel) } },
         )
@@ -226,7 +226,7 @@ private fun MidiTest(
     state: MidiDeviceState?,
     onSend: (List<Int?>) -> Unit,
 ) = SettingsSubsection(title = stringResource(Res.string.midi_test)) {
-    var numbers by remember(device.kindId) { mutableStateOf(emptyList<Int?>()) }
+    var numbers by rememberTypedNumbers(device.kindId, emptyList())
     val isWhole = numbers.areWholeSoundOf(device)
     Column {
         Column(

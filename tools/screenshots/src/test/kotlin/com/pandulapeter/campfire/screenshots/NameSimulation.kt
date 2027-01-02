@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -470,14 +470,14 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
                 val entry = setlist.entryOf(song)
                 awaitPlaysWritten()
                 viewModel.setlistsController.setSetlistSong(checkNotNull(setlist.fileName), checkNotNull(song.fileName), isTicked = entry == null)
-                if (entry == null) setlist.entries += HeldEntry(song, name = null, plays = song.plays) else model.untick(setlist, entry)
+                if (entry == null) setlist.entries += HeldEntry(song, name = null, plays = song.plays.copy(midi = null)) else model.untick(setlist, entry)
                 // It is put in as it plays by the time it is written, for which the virtual time does not wait.
                 awaitDrawn("the setlist is written") { !isAnythingUnderWay() }
             }
             NameAction.SAVE_TO_SONG -> return saveToSong(pick)
             NameAction.SAVE_KEY_TO_SONG -> return saveKeyToSong(pick)
             NameAction.SYNC_MOVES_SETLIST -> return moveSetlistElsewhere(pick)
-            NameAction.TEMPO, NameAction.CAPO, NameAction.TRANSPOSE, NameAction.PICK_KEY, NameAction.RESET -> return play(step)
+            NameAction.TEMPO, NameAction.CAPO, NameAction.TRANSPOSE, NameAction.PICK_KEY, NameAction.RESET, NameAction.MIDI -> return play(step)
             NameAction.SYNC_CHANGES -> {
                 settle()
                 val song = pickSyncedSong(pick) ?: return false
@@ -574,12 +574,18 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
         val entry = setlist?.let { fileName -> model.setlists.firstOrNull { it.fileName == fileName }?.entryOf(song) ?: return false }
         val plays = entry?.plays ?: song.plays
         val overrides = viewModel.overrides
+        if (step.action == NameAction.MIDI) {
+            song.plays = song.plays.copy(midi = pick % 100)
+            viewModel.midiController.typeNumbers(songFileName = name, deviceId = MIDI_DEVICE, numbers = listOf(song.plays.midi))
+            arePlaysWaiting = true
+            return true
+        }
         val changed = when (step.action) {
             NameAction.TEMPO -> plays.copy(tempo = 60 + pick % 50).also { overrides.setTempo(name, setlist, checkNotNull(it.tempo)) }
             NameAction.CAPO -> plays.copy(capo = 1 + pick % 5).also { overrides.stepCapo(name, setlist, checkNotNull(it.capo) - (plays.capo ?: 0)) }
             NameAction.TRANSPOSE -> plays.copy(transposition = wrapTransposition(plays.transposition + 1)).also { overrides.stepTransposition(name, setlist, 1) }
             NameAction.PICK_KEY -> plays.copy(transposition = pickKey(pick, name, setlist, song, plays) ?: return false)
-            else -> Plays().also {
+            else -> Plays(midi = plays.midi).also {
                 overrides.resetTempo(name, setlist)
                 overrides.resetCapo(name, setlist)
                 overrides.resetTransposition(name, setlist)
@@ -938,14 +944,14 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
             setlists = viewModel.libraryState.setlists.value,
             deleted = app.koin.get<RecentlyDeletedLocalSource>().loadRecords().readable,
             playsShown = { name, setlist ->
-                viewModel.overrides.run { Plays(tempos.value[name, setlist], capos.value[name, setlist], transpositions.value[name, setlist]) }
+                viewModel.overrides.run { Plays(tempos.value[name, setlist], capos.value[name, setlist], transpositions.value[name, setlist], if (setlist == null) viewModel.userPreferences.value?.midiNumbers?.get(name)?.get(MIDI_DEVICE)?.first() else null) }
             },
             playsStored = { name -> preferences.playsOf(name) },
-            storedNames = preferences.run { tempos.keys + capos.keys + transpositions.keys },
+            storedNames = preferences.run { tempos.keys + capos.keys + transpositions.keys + midiNumbers.keys },
         )
     }
 
-    private fun UserPreferences.playsOf(name: String) = Plays(tempos[name], capos[name], transpositions[name] ?: 0)
+    private fun UserPreferences.playsOf(name: String) = Plays(tempos[name], capos[name], transpositions[name] ?: 0, midiNumbers[name]?.get(MIDI_DEVICE)?.first())
 
     /** What the screens hold that is not the library's: a song that is gone, or a text that is not its own. */
     private fun screenDifference(): String? {
@@ -969,6 +975,7 @@ internal class NameSimulation(private val steps: List<NameStep>, private val cou
     }
 
     companion object {
+        const val MIDI_DEVICE = "device"
         const val COMPARED = "compared"
         const val OTHER_VERSION_KEPT = "other version kept"
         const val EDITED_IN_RENAME = "edited in a rename"
