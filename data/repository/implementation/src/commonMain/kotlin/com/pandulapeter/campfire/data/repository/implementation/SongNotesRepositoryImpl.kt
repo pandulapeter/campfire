@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.image.ImageIntake
+import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.notes.NewSongNote
 import com.pandulapeter.campfire.data.model.notes.NotedSong
 import com.pandulapeter.campfire.data.model.notes.SongNote
@@ -30,6 +31,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
+import kotlin.concurrent.Volatile
 
 /**
  * Written as [StyleRepositoryImpl] writes its files: every change holds [writeMutex] and then [libraryFileLock] from reading the
@@ -53,7 +55,8 @@ internal class SongNotesRepositoryImpl(
 
     private val writeMutex = Mutex()
 
-    /** Guarded by [writeMutex]. */
+    /** Set under [writeMutex]; read without it first, so that only the first read of the process waits for its turn. */
+    @Volatile
     private var havePicturesBeenTidied = false
 
     override fun fileNameOf(item: SongNotes) = item.fileName
@@ -97,7 +100,7 @@ internal class SongNotesRepositoryImpl(
         return writing {
             // Read first: a document that cannot be written to must not leave the picture behind.
             val current = currentNotesOf(song)
-            if (imageLocalSource.imageSize(ImageShelf.NOTES, name) != bytes.size.toLong()) imageLocalSource.writeImage(ImageShelf.NOTES, name, bytes)
+            if (!imageLocalSource.holdsContent(ImageShelf.NOTES, name, IncomingContent.Bytes(bytes))) imageLocalSource.writeImage(ImageShelf.NOTES, name, bytes)
             val picture = NewSongNote(line = line, content = SongNote.Content.Picture(fileName = name, width = width))
             save(current.changed(song = song, text = text, added = listOf(picture), removedIds = emptySet()))
             ImageIntake.Accepted(name)
@@ -119,29 +122,31 @@ internal class SongNotesRepositoryImpl(
         return notes
     }
 
-    private suspend fun tidyPicturesOnce() = writing {
-        if (!havePicturesBeenTidied) {
-            havePicturesBeenTidied = true
-            deleteUnnamedPictures()
+    private suspend fun tidyPicturesOnce() {
+        if (havePicturesBeenTidied) return
+        writing {
+            if (!havePicturesBeenTidied) {
+                havePicturesBeenTidied = true
+                deleteUnnamedPictures()
+            }
         }
     }
 
     /**
-     * Judged by the documents as the folder holds them, never by the cache, and only where every one of them can be read and holds
-     * nothing a later version put there, which may name a picture too: a picture exists nowhere else. No document at all means the folder was taken away, since none is ever deleted while the library is not.
+     * Judged by the documents as the folder holds them, never by the cache, and only where every one of them can be read, and
+     * sparing what a later version's members may name ([SongNotes.mayBeNamedUnknown]): a picture exists nowhere else. No document at all means the folder was taken away, since none is ever deleted while the library is not.
      */
     private suspend fun deleteUnnamedPictures() =
         logger.recovering(describe = { "Could not tidy the private pictures: ${it::class.simpleName}" }, fallback = {}) {
             val stored = imageLocalSource.listImageNames(ImageShelf.NOTES)
             if (stored.isEmpty()) return@recovering
             val documents = songNotesLocalSource.loadAll()
-            val isEverythingKnown = documents.unreadable.isEmpty() && documents.readable.none { it.hasUnknownItems }
-            if (documents.readable.isEmpty() || !isEverythingKnown) {
-                logger.log("Kept ${stored.size} private pictures: not every document of notes could be read whole.")
+            if (documents.readable.isEmpty() || documents.unreadable.isNotEmpty()) {
+                logger.log("Kept ${stored.size} private pictures: not every document of notes could be read.")
                 return@recovering
             }
             val named = documents.readable.flatMapTo(hashSetOf()) { it.pictureFileNames }
-            stored.filter { it !in named }.forEach { imageLocalSource.deleteImage(ImageShelf.NOTES, it) }
+            stored.filter { name -> name !in named && documents.readable.none { it.mayBeNamedUnknown(name) } }.forEach { imageLocalSource.deleteImage(ImageShelf.NOTES, it) }
         }
 
     private suspend fun <T> writing(block: suspend () -> T): T = writeMutex.withLock {

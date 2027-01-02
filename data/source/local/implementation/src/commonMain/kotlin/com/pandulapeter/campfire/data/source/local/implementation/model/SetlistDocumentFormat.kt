@@ -104,6 +104,4 @@ internal object SetlistDocumentFormat {
         val withSongs = if (document.songs.isEmpty()) known else known + (SONGS_KEY to songs)
         return json.encodeToString(JsonElement.serializer(), JsonObject(withSongs + document.unknownFields))
     }
-
-    private fun JsonObject.without(keys: Set<String>) = JsonObject(filterKeys { it !in keys })
 }

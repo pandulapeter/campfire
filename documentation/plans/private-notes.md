@@ -169,7 +169,7 @@ content.
   back would find every one of its notes among the removed. At worst a device offline since brings the old document
   back, which is then merged into the new one and changes nothing.
 - `removed` holds 10,000 ids, far past a song's. Over that some go, which ones being arbitrary, and the worst is an
-  erased stroke back from a device offline since.
+  erased stroke back from a copy that still held it.
 - **An item keeps the base it was made on for good**, so several may be there; one no item names goes. A few kilobytes
   each, and the strokes of one sitting share one. Bases are never moved on to a newer text: a line that comes back
   brings its notes back, and two devices never write one item differently.
@@ -270,7 +270,7 @@ Each lands with its tests, and none is visible to users before step 7.
 4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
    copy, and the library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
-6. **The mode**: the two sides, Note and Picture, the strip, the draft, moving between the sides, what lost its place;
+6. **The mode**: the two sides, Note and Picture, the strip, the draft, moving between the sides, an undo that puts a removed picture back (its file goes with the removal today), what lost its place;
    every platform, keyboard and screen reader included, at phone width and at 800 × 600. An offscreen test opens the mode in every row of "Where the strip stands", in
    pages and in one column, at 320 dp, on a short window, and at the largest text size, and holds that no line is
    covered, that the page stays where what rests is high enough, and that every line can still be reached and drawn on.

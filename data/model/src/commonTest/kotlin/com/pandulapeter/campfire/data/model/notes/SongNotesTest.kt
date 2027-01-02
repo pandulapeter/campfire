@@ -26,7 +26,19 @@ class SongNotesTest {
     private fun SongNotes.without(vararg texts: String) =
         changed(song = SONG, text = "Another text", added = emptyList(), removedIds = items.filter { it.text in texts }.mapTo(hashSetOf()) { it.id })
 
-    private val SongNote.text get() = (content as SongNote.Content.Text).text
+    private val SongNote.text
+        get() = when (val content = content) {
+            is SongNote.Content.Text -> content.text
+            is SongNote.Content.Stroke -> content.attributes
+            is SongNote.Content.Picture -> content.fileName
+            SongNote.Content.Unknown -> ""
+        }
+
+    private fun contentOf(text: String, random: Random) = when (random.nextInt(3)) {
+        0 -> SongNote.Content.Text(text)
+        1 -> SongNote.Content.Stroke(text)
+        else -> SongNote.Content.Picture(fileName = text, width = "50%".takeIf { random.nextBoolean() })
+    }
 
     private val SongNotes.texts get() = items.map { it.text }.sorted()
 
@@ -85,7 +97,12 @@ class SongNotesTest {
                 when (random.nextInt(4)) {
                     0, 1 -> "$step".let { text ->
                         added += text
-                        devices[device] = devices[device].with(text, song = "Text ${random.nextInt(4)}")
+                        devices[device] = devices[device].changed(
+                            song = SONG,
+                            text = "Text ${random.nextInt(4)}",
+                            added = listOf(NewSongNote(line = random.nextInt(5).takeIf { it > 0 }, content = contentOf(text, random))),
+                            removedIds = emptySet(),
+                        )
                     }
                     2 -> devices[device].texts.randomOrNull(random)?.let { text ->
                         removed += text
@@ -101,9 +118,20 @@ class SongNotesTest {
 
             assertEquals((added - removed).sorted(), folder.texts, "seed $seed")
             devices.forEach { assertEquals(folder, it, "seed $seed") }
-            assertEquals(folder.items.mapTo(hashSetOf()) { it.base }, folder.bases.keys.toHashSet<String?>(), "seed $seed")
+            assertEquals(folder.items.mapNotNull { it.base }.distinct().sorted(), folder.bases.keys.toList(), "seed $seed")
         }
     }
+
+    @Test
+    fun `a text only a later version’s member names is kept`() {
+        val notes = empty.with("Old", song = "Before").with("New", song = "After")
+        val before = notes.bases.entries.single { it.value == "Before" }.key
+        val item = SongNote(id = "z", base = null, line = null, content = SongNote.Content.Unknown, unknownFields = """{"over":["$before"]}""")
+
+        assertEquals(setOf("Before", "After"), notes.copy(items = notes.items + item).tidiedWithout("Old").bases.values.toSet())
+    }
+
+    private fun SongNotes.tidiedWithout(text: String) = copy(items = items.filterNot { it.content == SongNote.Content.Text(text) }).tidied()
 
     @Test
     fun `no more ids of what was taken out are kept than the document has room for`() {

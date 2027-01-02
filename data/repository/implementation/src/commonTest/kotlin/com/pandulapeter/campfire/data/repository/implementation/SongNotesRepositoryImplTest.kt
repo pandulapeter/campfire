@@ -105,6 +105,17 @@ class SongNotesRepositoryImplTest {
     }
 
     @Test
+    fun `a picture damaged where it is kept is put right as it is added again`() = runTest {
+        val repository = repository()
+        val name = assertIs<ImageIntake.Accepted>(repository.addPicture(SONG, TEXT, line = 0, bytes = PHOTO, width = null)).name
+        pictures[name] = ByteArray(PHOTO.size)
+
+        repository.addPicture(SONG, TEXT, line = 0, bytes = PHOTO, width = null)
+
+        assertContentEquals(PHOTO, pictures[name])
+    }
+
+    @Test
     fun `what is no picture is refused and changes nothing`() = runTest {
         val answer = repository().addPicture(SONG, TEXT, line = 0, bytes = "text".encodeToByteArray(), width = null)
 
@@ -124,7 +135,7 @@ class SongNotesRepositoryImplTest {
     }
 
     @Test
-    fun `no picture goes while a document that may show it cannot be read whole or none is there`() = runTest {
+    fun `no picture goes while a document that may show it cannot be read or names it in its own way or none is there`() = runTest {
         pictures[STRAY] = PHOTO
         repository().loadNotesIfNeeded()
         assertEquals(setOf(STRAY), pictures.keys)
@@ -136,7 +147,7 @@ class SongNotesRepositoryImplTest {
 
         local.failures.clear()
         local.documents[NAME] = local.documents.getValue(NAME).let { notes ->
-            notes.copy(items = notes.items + SongNote(id = "z", base = null, line = null, content = SongNote.Content.Unknown))
+            notes.copy(items = notes.items.map { it.copy(unknownFields = """{"thumbnail":"$STRAY"}""") })
         }
         repository().loadNotesIfNeeded()
         assertEquals(setOf(STRAY), pictures.keys)

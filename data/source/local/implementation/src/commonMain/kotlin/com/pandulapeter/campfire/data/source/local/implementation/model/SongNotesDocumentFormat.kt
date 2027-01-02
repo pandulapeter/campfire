@@ -74,7 +74,7 @@ internal object SongNotesDocumentFormat {
         }
         return SongNotes(
             fileName = fileName,
-            song = document[SONG].textOrNull()?.let { NotedSong(fileName = it, title = document[TITLE].textOrNull().orEmpty(), artist = document[ARTIST].textOrNull().orEmpty()) },
+            song = document.text(SONG)?.let { NotedSong(fileName = it, title = document.text(TITLE).orEmpty(), artist = document.text(ARTIST).orEmpty()) },
             bases = document[BASES]?.let { bases -> requireNotNull(bases as? JsonObject) { "The notes' bases are not an object." } }.orEmpty()
                 .mapValues { (_, text) -> requireNotNull(text.textOrNull()) { "One of the notes' bases is not a text." } },
             items = document.array(ITEMS).map { it.toItem() },
@@ -143,12 +143,8 @@ internal object SongNotesDocumentFormat {
     private fun JsonObject.array(key: String) =
         this[key]?.let { value -> requireNotNull(value as? JsonArray) { "The notes' \"$key\" is not a list." } }.orEmpty()
 
+    /** Null where there is none; one that is no text refuses the document, which would otherwise lose it at the next write. */
+    private fun JsonObject.text(key: String) = this[key]?.let { value -> requireNotNull(value.textOrNull()) { "The notes' \"$key\" is not a text." } }
+
     private fun JsonElement?.textOrNull() = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
-
-    private fun JsonObject.without(keys: Set<String>) = JsonObject(filterKeys { it !in keys })
-
-    private fun JsonObject.toFieldsText() = if (isEmpty()) "" else toString()
-
-    /** Only ever what [toFieldsText] wrote. */
-    private fun String.toFields() = if (isEmpty()) JsonObject(emptyMap()) else json.parseToJsonElement(this) as JsonObject
 }

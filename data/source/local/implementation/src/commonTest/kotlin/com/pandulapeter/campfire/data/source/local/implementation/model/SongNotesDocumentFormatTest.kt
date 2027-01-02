@@ -70,7 +70,10 @@ class SongNotesDocumentFormatTest {
     fun `the order things stand in and what is there twice do not change what is written`() {
         val items = listOf("""{"note": "One", "id": "a"}""", """{"id": "b", "line": 0, "note": "Two", "base": "b"}""", """{"id": "c", "note": "Gone"}""")
         val removed = ""","removed": ["c", "z", "c"]}"""
+        val bases = listOf(""""b": "Words"""", """"a": "Others"""")
+        fun twoBases(bases: List<String>) = decode("""{"bases": {${bases.joinToString()}}, "items": [${items[1]}, {"id": "d", "line": 0, "note": "", "base": "a"}]}""")
 
+        assertEquals(SongNotesDocumentFormat.encode(twoBases(bases)), SongNotesDocumentFormat.encode(twoBases(bases.reversed())))
         assertEquals(
             SongNotesDocumentFormat.encode(decode(document(items.joinToString()).dropLast(1) + removed)),
             SongNotesDocumentFormat.encode(decode(document((items.reversed() + items).joinToString()).dropLast(1) + removed)),
@@ -86,7 +89,7 @@ class SongNotesDocumentFormatTest {
     fun `what is no notes document is refused whole`() {
         listOf(
             "", "[]", "{", """{"version": "1"}""", """{"items": {}}""", """{"items": ["a"]}""", """{"items": [{"note": "No id"}]}""",
-            """{"bases": {"b": 1}}""", """{"bases": []}""", """{"removed": [1]}""", "[".repeat(1_000),
+            """{"song": {"file": "a.cho"}}""", """{"song": "a.cho", "title": 1}""", """{"bases": {"b": 1}}""", """{"bases": []}""", """{"removed": [1]}""", "[".repeat(1_000),
         ).forEach { text -> assertFailsWith<IllegalArgumentException>(text) { decode(text) } }
     }
 

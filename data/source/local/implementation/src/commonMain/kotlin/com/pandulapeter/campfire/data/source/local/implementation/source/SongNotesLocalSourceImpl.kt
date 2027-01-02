@@ -56,8 +56,9 @@ internal class SongNotesLocalSourceImpl(
     }
 
     override suspend fun load(fileName: String) = withContext(Dispatchers.Default) {
-        val file = fileStorage.info(StorageDirectory.NOTES, fileName) ?: return@withContext null
-        if (file.size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be notes.")
+        val size = fileStorage.info(StorageDirectory.NOTES, fileName)?.size ?: 0
+        if (size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be notes.")
+        // Asked whatever the line above found: only a read tells a file that is not there from one that cannot be looked at.
         fileStorage.readText(StorageDirectory.NOTES, fileName)?.let { SongNotesDocumentFormat.decode(fileName, it) }
     }
 

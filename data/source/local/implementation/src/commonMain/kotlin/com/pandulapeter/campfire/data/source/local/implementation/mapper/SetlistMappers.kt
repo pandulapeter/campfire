@@ -17,9 +17,9 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistB
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistSongDocument
+import com.pandulapeter.campfire.data.source.local.implementation.model.toFields
+import com.pandulapeter.campfire.data.source.local.implementation.model.toFieldsText
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 
 /**
  * Whether the document names a day that reads as one, a day of every year (`--12-24`) included. [toModel] gives one
@@ -133,12 +133,3 @@ private const val LEAP_YEAR = 2000
 
 /** 2096 to 2104: a century that is no leap year puts eight years between two of them. */
 private const val YEARS_BETWEEN_LEAP_DAYS = 8
-
-private fun JsonObject.toFieldsText() = if (isEmpty()) "" else toString()
-
-/** The model's text is only ever one this mapper wrote, but it is a public field, and a save is no place to fail. */
-private fun String.toFields() = if (isEmpty()) JsonObject(emptyMap()) else try {
-    Json.parseToJsonElement(this) as? JsonObject ?: JsonObject(emptyMap())
-} catch (_: IllegalArgumentException) {
-    JsonObject(emptyMap())
-}

@@ -39,7 +39,11 @@ data class SongNotes(
     /** The private pictures shown here, by their names in `library/note-pictures`. */
     val pictureFileNames get() = items.mapNotNull { (it.content as? SongNote.Content.Picture)?.fileName }
 
-    val hasUnknownItems get() = items.any { it.content == SongNote.Content.Unknown }
+    /**
+     * Whether a later version's item or member says [name] anywhere, which may be how it names a picture or a text of [bases]: what
+     * this version cannot tell is unneeded is kept.
+     */
+    fun mayBeNamedUnknown(name: String) = name in unknownFields || items.any { name in it.unknownFields }
 
     /**
      * These notes with [added] put on [text], the whole of [song] as it is now, and without the items whose ids are in
@@ -75,7 +79,7 @@ data class SongNotes(
         val named = kept.mapNotNullTo(hashSetOf()) { it.base }
         return copy(
             song = song.takeIf { kept.isNotEmpty() },
-            bases = bases.keys.filter { it in named }.sorted().associateWith(bases::getValue),
+            bases = bases.keys.filter { it in named || mayBeNamedUnknown(it) }.sorted().associateWith(bases::getValue),
             items = kept,
             removed = gone.sorted().take(MAX_REMOVED),
         )
@@ -84,8 +88,8 @@ data class SongNotes(
     companion object {
 
         /**
-         * Far past what is ever taken off one song. Over it some are forgotten, which ones being arbitrary, and the worst that
-         * comes of it is an erased stroke back from a device that was offline since.
+         * Far past what is ever taken off one song. Over it some are forgotten, which ones being arbitrary (the newest too), and the
+         * worst that comes of it is an erased stroke back from a copy that still held it when the two were merged.
          */
         const val MAX_REMOVED = 10_000
 
