@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Dp
  * A [Surface], so that it blocks touches from reaching the screen it covers during a transition. It reaches the window's
  * top, under the status bar: none of the top level screens has a top app bar, so each places itself against the top
  * inset its content padding carries ([KeyboardAwarePadding]), its fixed controls below it and what it scrolls going on
- * up under it, faded out there.
+ * up under it, faded out or painted over there.
  */
 @Composable
 internal fun TopLevelScreenSurface(

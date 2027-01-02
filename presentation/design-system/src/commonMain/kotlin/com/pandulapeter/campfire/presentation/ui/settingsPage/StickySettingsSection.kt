@@ -61,7 +61,7 @@ private fun Modifier.stickyTitleBackdrop(
     place: PinnedTitlePlace,
 ) = drawWithCache {
     val fadeHeight = EDGE_FADE_SIZE.toPx()
-    val roomAbove = titles.topRoom.toPx()
+    val roomAbove = titles.topRoomPixels(this).toFloat()
     val fade = Brush.verticalGradient(
         colors = listOf(titles.backgroundColor, titles.backgroundColor.copy(alpha = 0f)),
         startY = size.height,

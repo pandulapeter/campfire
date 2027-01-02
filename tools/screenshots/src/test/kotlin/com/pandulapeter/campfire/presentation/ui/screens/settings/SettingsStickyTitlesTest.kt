@@ -43,6 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_random_picks_de
 import com.pandulapeter.campfire.presentation.resources.settings_song_details_lookup_description
 import com.pandulapeter.campfire.presentation.resources.settings_songs_description
 import com.pandulapeter.campfire.presentation.resources.settings_tuner_description
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SystemChrome
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -166,7 +167,16 @@ internal class SettingsStickyTitlesTest {
             assertNothingShowsAbove(app)
         }
 
-    /** Scrolls the page whose first section is titled [firstTitle] on a little at a time, looking at the status bar's room over it. */
+    /** A desktop draws the interface at 0.85, where what is painted above a title and behind it meet between two pixels. */
+    @Test
+    fun `no line shows above the pinned titles at a density that is not whole`() =
+        runAppTest(window = LOW_WIDE_WINDOW, chrome = SystemChrome.IPhone, platform = ImpersonatedPlatform.MACOS) {
+            openSettingsCategory(string(Res.string.settings_features))
+            assertNothingShowsAbove(hasText(string(Res.string.settings_group_screens)))
+            assertNothingShowsAbove(hasText(string(Res.string.settings_category_group_app)))
+        }
+
+    /** Scrolls the page whose first section is titled [firstTitle] on a little at a time, looking at the room over it. */
     private fun AppTestScope.assertNothingShowsAbove(firstTitle: SemanticsMatcher) {
         val title = onNode(firstTitle).fetchSemanticsNode().boundsInRoot
         val statusBar = SystemChrome.IPhone.statusBar.value.toInt()
@@ -177,7 +187,9 @@ internal class SettingsStickyTitlesTest {
                 swipe(start = start, end = start.copy(y = start.y - SCROLL_STEP), durationMillis = 1_000L)
             }
             waitForIdle()
-            val pixels = captureWindow().toPixelMap(startX = title.left.toInt(), startY = 0, width = title.width.toInt(), height = statusBar)
+            // A title on its way out is drawn above its pinned place itself, so then only the status bar's room is empty.
+            val emptyHeight = if (topOf(firstTitle) == title.top) title.top.toInt() else statusBar
+            val pixels = captureWindow().toPixelMap(startX = title.left.toInt(), startY = 0, width = title.width.toInt(), height = emptyHeight)
             val colors = (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }.toSet()
             assertEquals(1, colors.size, "Something shows above the pinned title after ${step + 1} scrolls.")
         }

@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_PAGE_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.collapsingVertically
+import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.presentation.ui.settingsPage.LocalStickySectionTitles
@@ -71,9 +72,11 @@ internal fun SettingsCategoryPane(
             .fillMaxHeight()
             .stickySectionTitlesViewport(stickyTitles)
             .bounceVerticalScroll(scrollState)
-            .padding(contentPadding)
+            // The room at the top is one padding with the inset, rounded as the titles' pinned place is, or the first would
+            // move by a pixel as it is pinned.
+            .padding(contentPadding.only(start = true, top = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING))
             .width(SETTINGS_CATEGORY_PANE_WIDTH)
-            .padding(start = TOOL_PAGE_PADDING, end = 12.dp, top = PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),
+            .padding(start = TOOL_PAGE_PADDING, end = 12.dp, bottom = PAGE_TOP_PADDING),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CompositionLocalProvider(LocalStickySectionTitles provides stickyTitles) {

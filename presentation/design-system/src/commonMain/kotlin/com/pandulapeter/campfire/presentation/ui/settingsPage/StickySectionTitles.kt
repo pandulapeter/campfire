@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -47,6 +48,16 @@ class StickySectionTitles(
 ) {
     /** How far below the page's top edge a pinned title rests. */
     internal val pinTop get() = topInset + topRoom
+
+    /**
+     * [topRoom] in whole pixels, which is where a pinned title's backdrop starts above it and the paint over the inset
+     * ends. Titles are placed on whole pixels, so at a density that is not whole two edges worked out apart would leave
+     * a row of pixels between them that neither covers.
+     */
+    internal fun topRoomPixels(density: Density) = with(density) { topRoom.roundToPx() }
+
+    /** How far down the page is painted over above a pinned title's own backdrop, see [topRoomPixels]. */
+    internal fun coveredInsetPixels(density: Density) = with(density) { pinTop.roundToPx() } - topRoomPixels(density)
 
     /**
      * The page's viewport, which the sections measure their places in. A state, so that a section placed before it is
@@ -77,7 +88,7 @@ fun rememberStickySectionTitles(
  */
 fun Modifier.stickySectionTitlesViewport(titles: StickySectionTitles) = onPlaced { titles.viewport = it }.drawWithContent {
     drawContent()
-    drawRect(color = titles.backgroundColor, size = Size(size.width, titles.topInset.toPx()))
+    drawRect(color = titles.backgroundColor, size = Size(size.width, titles.coveredInsetPixels(this).toFloat()))
 }
 
 /**
