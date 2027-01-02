@@ -94,6 +94,31 @@ class ChordProMovedPlacesTest {
     }
 
     @Test
+    fun `a line of chords alone is found whatever became of its chords and the blank lines around it`() {
+        val before = "First line\n\n[Am][G]\n\nSecond line\n[C] [D]"
+        listOf("[Bm][A]", "[Am] [G] [C]", "[Am][G]").forEach { intro ->
+            val places = ChordProMovedPlaces(before, "First line\n\n\n$intro\n\nSecond line\n[C]  [D] [G]")
+            assertEquals(listOf<Int?>(0, 3, 5, 6), listOf(0, 2, 4, 5).map(places::lineOf), intro)
+        }
+    }
+
+    @Test
+    fun `a line written over several is one line and a stroke on any part of it follows its words`() {
+        val before = "Hello my \\\ndear old friend\nAfter"
+        val current = "New\nHello my \\\nvery dear old friend\nAfter"
+        assertEquals(1, ChordProMovedPlaces(before, current).lineOf(0))
+        assertEquals("Hello my very ".length, markIn(before, current, line = 0, mark = stroke.copy(position = "Hello my ".length)).position)
+    }
+
+    @Test
+    fun `every line of a long song is found once its punctuation and its case changed throughout`() {
+        val lines = List(200) { "Word$it goes along the winding river number $it" }
+        val places = ChordProMovedPlaces(lines.joinToString("\n"), lines.joinToString("\n") { it.replace(" along", ", Along") + "!" })
+        assertEquals(lines.indices.toList<Int?>(), lines.indices.map(places::lineOf))
+        assertEquals("Word7 goes, ".length, places.markOf(7, stroke.copy(position = "Word7 goes ".length)).position)
+    }
+
+    @Test
     fun `equal lines corrected alike each stay in their own place`() {
         val before = "Oh\nHaleluja\nHaleluja\nHaleluja\nAmen"
         val places = ChordProMovedPlaces(before, before.replace("Haleluja", "Hallelujah"))
@@ -143,6 +168,8 @@ class ChordProMovedPlacesTest {
         val spread = text.replace("Four five six", "Four five six\nAn added line").replace("Seven eight", "Seven, eight")
         assertEquals(down.copy(fall = LyricMark.Fall(lines = 3, distance = 800)), markIn(text, spread, line = 1, mark = down))
         assertEquals(down, markIn(text, text, line = 1, mark = down))
+        val toNine = down.copy(fall = LyricMark.Fall(lines = 2, distance = 800, position = 12))
+        assertEquals(toNine.copy(fall = LyricMark.Fall(lines = 2, distance = 800, position = 16)), markIn(text, text.replace("Seven eight", "Oh, Seven eight"), line = 1, mark = toNine))
     }
 
     @Test
@@ -162,13 +189,17 @@ class ChordProMovedPlacesTest {
         val words = "love light river home again tonight never say a little heart of stone".split(' ')
         repeat(1_500) { seed ->
             val random = Random(seed)
-            fun line() = List(random.nextInt(1, 6)) { words.random(random) }.joinToString(" ")
+            fun line() = if (random.nextInt(6) == 0) "[Am] [G]" else List(random.nextInt(1, 6)) { words.random(random) }.joinToString(" ")
             val before = List(random.nextInt(1, 12)) { if (random.nextInt(5) == 0) "" else line() }
             val current = before.flatMap { line ->
                 when (random.nextInt(8)) {
                     0 -> emptyList()
                     1 -> listOf(line(), line)
-                    2 -> if (line.isEmpty()) listOf(line) else listOf(line.dropLast(1))
+                    2 -> when {
+                        line.isEmpty() -> listOf(line)
+                        line.endsWith(']') -> listOf("$line [C]")
+                        else -> listOf(line.dropLast(1))
+                    }
                     3 -> listOf("[G]$line")
                     else -> listOf(line)
                 }
@@ -178,7 +209,7 @@ class ChordProMovedPlacesTest {
             val context = "Seed $seed:\n${before.joinToString("\n")}\n---\n${current.joinToString("\n")}\n---\n$found"
             assertEquals(found.size, found.distinctBy { it.second }.size, context)
             assertTrue(found.all { (_, now) -> current.getOrNull(now).orEmpty().isNotEmpty() }, context)
-            found.forEach { (line, now) ->
+            found.filter { (line, _) -> '[' !in before[line] }.forEach { (line, now) ->
                 repeat(before[line].length + 1) { at ->
                     val moved = places.markOf(line, stroke.copy(position = at)).position
                     assertTrue(moved in 0..current[now].removePrefix("[G]").length, "$at of $line is at $moved\n$context")
@@ -186,7 +217,8 @@ class ChordProMovedPlacesTest {
             }
             // A line there as often as before is never taken for gone, nor for another one.
             before.filter { it.isNotEmpty() }.distinct().forEach { line ->
-                val now = current.map { it.removePrefix("[G]") }
+                // A line of chords alone may be found as another of them.
+                val now = current.map { if (it.endsWith(']')) "[Am] [G]" else it.removePrefix("[G]") }
                 if (now.count { it == line } < before.count { it == line }) return@forEach
                 before.indices.filter { before[it] == line }.forEach { assertEquals(line, now[assertNotNull(places.lineOf(it), context)], context) }
             }

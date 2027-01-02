@@ -80,11 +80,14 @@ internal object MarkPlaces {
         return ChordProLines.splitLines(text).withIndex().filter { it.index !in strokes }
     }
 
-    /** Where the strokes going down over several lines of [text] end in [current] ([LyricMark.fall]), [reworded] being where more of its lines are. */
-    class MovedFalls(text: String, current: String, reworded: Map<Int, Int> = emptyMap()) {
+    /** Where the strokes going down over several lines of [text] end in [current] ([LyricMark.fall]), by where its lines are. */
+    class MovedFalls(text: String, current: String, places: Map<Int, Int>? = null) {
         private val lines = ChordProLyricMarks.lyricLinesBelow(ChordProLyricMarks.lyricLinesOf(text))
         private val linesNow = ChordProLyricMarks.lyricLinesBelow(ChordProLyricMarks.lyricLinesOf(current))
-        private val places = movedLines(text, current, lines.keys, runs = emptyList(), runsNow = emptyList()) + reworded
+        private val places = places ?: movedLines(text, current, lines.keys, runs = emptyList(), runsNow = emptyList())
+
+        /** The line of the one text the stroke [mark] on the line [from] of it goes down to, null for one staying on its line. */
+        fun lastOf(mark: LyricMark, from: Int): Int? = mark.fall?.let { fall -> lines[from]?.getOrNull(fall.lines) }
 
         /** The stroke [mark] on the line [from] of the one, now the line [to] of the other. */
         fun moved(mark: LyricMark, from: Int, to: Int): LyricMark {

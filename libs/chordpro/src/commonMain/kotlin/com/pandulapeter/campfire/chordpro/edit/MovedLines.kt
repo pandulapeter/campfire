@@ -17,16 +17,16 @@ internal object MovedLines {
     /**
      * Where each of [wanted], places in [before], is in [after], one that is gone left out and no two at one place. The lines
      * keep their order, so that one of several equal ones is still told from the others by what stands around it; one out of
-     * that order (its part was moved) is the equal one nearest that is no other line's.
+     * that order (its part was moved) is the equal one nearest that is no other line's. Two lines are equal where [wordsOf] is.
      */
-    fun placesOf(before: List<String>, after: List<String>, wanted: Set<Int>): Map<Int, Int> {
+    fun placesOf(before: List<String>, after: List<String>, wanted: Set<Int>, wordsOf: (String) -> String = ::wordsOf): Map<Int, Int> {
         val shorter = minOf(before.size, after.size)
         var start = 0
         while (start < shorter && before[start] == after[start]) start++
         var end = 0
         while (end < shorter - start && before[before.lastIndex - end] == after[after.lastIndex - end]) end++
-        val changedBefore = before.subList(start, before.size - end).map(::wordsOf)
-        val changedAfter = after.subList(start, after.size - end).map(::wordsOf)
+        val changedBefore = before.subList(start, before.size - end).map(wordsOf)
+        val changedAfter = after.subList(start, after.size - end).map(wordsOf)
         val inOrder = placesInOrder(changedBefore, changedAfter)
         val free by lazy { FreePlaces(changedAfter, taken = inOrder.filter { it >= 0 }.toSet()) }
         return buildMap {
