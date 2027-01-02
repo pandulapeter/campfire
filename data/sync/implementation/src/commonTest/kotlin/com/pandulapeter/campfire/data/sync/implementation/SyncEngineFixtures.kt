@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -116,7 +116,7 @@ internal suspend fun synchronize(
     collections = LibraryCollections.all,
     largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
     folderDocument = preferencesDocument(local),
-    imageWritesGate = { block -> block(HeldContentFiles(named = heldPictures(), restorable = restorablePictures())) },
+    imageWritesGates = mapOf(LibraryCollections.FILES to { block -> block(HeldContentFiles(named = heldPictures(), restorable = restorablePictures())) }),
 ).synchronize(
     provider = provider,
     document = document,

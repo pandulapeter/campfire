@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -25,9 +25,8 @@ import kotlinx.coroutines.coroutineScope
  *
  * @param largeFiles The library files within their limit that a run still moves alone (over `SyncEngine`'s
  *   `largeFileThreshold`).
- * @param imageReferences The content files each referencing document of this device names ([SyncReferences]), or null
- *   where such a document could not be read (or was too large to be), which may name any of them: the planner then
- *   deletes no content file on either side.
+ * @param references The content files the documents of this device name; where one that may name any of a collection
+ *   could not be read (or was too large to be), the planner deletes no file of that collection on either side.
  * @param missingFolders The document collections whose folder was not there at all, which lists as an empty one.
  */
 internal class LocalListing(
@@ -35,7 +34,7 @@ internal class LocalListing(
     val tooLarge: Set<SyncKey>,
     val unreadable: Set<SyncKey>,
     val largeFiles: Set<SyncKey>,
-    val imageReferences: Map<SyncKey, Set<String>>?,
+    val references: ContentReferences,
     val missingFolders: Set<SyncCollection>,
 )
 
@@ -75,17 +74,16 @@ internal suspend fun readLocalListing(
     val read = reads.filterIsInstance<LocalRead.Read>()
     val imageStates = images.map { LocalFileState(key = SyncKey(kind = it.kind, name = it.name), hash = localImageHash(it.size)) }
     if (read.isEmpty() && failures.isNotEmpty() && imageStates.isEmpty()) throw failures.first().exception
-    val isEveryReferencingDocumentRead = (tooLarge.map { it.kind } + failures.map { it.key.kind }).none { it in references }
     LocalListing(
         states = read.map { it.state } + imageStates,
         tooLarge = tooLarge.mapTo(mutableSetOf()) { SyncKey(kind = it.kind, name = it.name) },
         unreadable = failures.mapTo(mutableSetOf()) { it.key },
         largeFiles = images.filter { it.size > largeFileThreshold }.mapTo(mutableSetOf()) { SyncKey(kind = it.kind, name = it.name) },
-        imageReferences = if (isEveryReferencingDocumentRead) {
-            read.filter { it.state.key.kind in references }.associate { it.state.key to it.imageReferences }
-        } else {
-            null
-        },
+        references = ContentReferences(
+            byDocument = read.filter { it.state.key.kind in references }.associate { it.state.key to it.names },
+            unread = (tooLarge.map { it.kind } + failures.map { it.key.kind }).filterTo(hashSetOf()) { it in references },
+            references = references,
+        ),
         missingFolders = missingFolders,
     )
 }
@@ -102,14 +100,14 @@ private suspend fun readLocalState(
     libraryFileLocalSource.readLibraryFile(key.kind, key.name)?.let { bytes ->
         LocalRead.Read(
             state = LocalFileState(key = key, hash = localHashOf(key, bytes)),
-            imageReferences = references[key.kind]?.of(bytes).orEmpty(),
+            names = references[key.kind]?.of(bytes).orEmpty(),
         )
     } ?: LocalRead.Absent
 }
 
 /** What reading one listed file came to. [Absent] is a file deleted since the listing, which really is gone. */
 private sealed interface LocalRead {
-    class Read(val state: LocalFileState, val imageReferences: Set<String>) : LocalRead
+    class Read(val state: LocalFileState, val names: Set<String>) : LocalRead
     data object Absent : LocalRead
     class Failed(val key: SyncKey, val exception: Exception) : LocalRead
 }

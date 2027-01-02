@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -30,7 +30,7 @@ import kotlin.test.assertIs
 
 /**
  * The library of an app that is not Campfire, a notes app's, which the engine has to serve by its seams alone: notes
- * name the files they show by a `see:<name>;` token ([references]), and a checklist's `ticked:…;` token is filled in by
+ * name the files they show by a `see:<name>;` token, checklists theirs of another collection ([references]), and a checklist's `ticked:…;` token is filled in by
  * every device on its own ([conflictPolicies]); its settings are `NotesSettingsCodec`'s. Nothing here is read the way
  * Campfire reads its songs or setlists.
  */
@@ -47,13 +47,19 @@ internal object OtherAppLibrary {
         role = SyncCollection.Role.CONTENT_FILE,
     )
 
-    val collections = SyncCollections(all = listOf(NOTES, CHECKLISTS, BLOBS))
+    /** What checklists name by the same token as notes name [BLOBS], under the same names: a clip and a blob are never one file. */
+    val CLIPS = SyncCollection(id = "clips", matches = LibraryFiles::isLibraryFileName, maxSize = MAX_SIZE, role = SyncCollection.Role.CONTENT_FILE)
+
+    val collections = SyncCollections(all = listOf(NOTES, CHECKLISTS, BLOBS, CLIPS))
 
     private val named = Regex("see:([^;]+);")
 
     val references = mapOf(
-        NOTES to SyncReferences { document -> named.findAll(document.decodeToString()).mapTo(mutableSetOf()) { it.groupValues[1] } },
+        NOTES to SyncReferences(BLOBS, ::filesNamedBy),
+        CHECKLISTS to SyncReferences(CLIPS, ::filesNamedBy),
     )
+
+    private fun filesNamedBy(document: ByteArray) = named.findAll(document.decodeToString()).mapTo(mutableSetOf()) { it.groupValues[1] }
 
     private val ticked = Regex("ticked:[^;]*;")
 
@@ -73,6 +79,9 @@ internal object OtherAppLibrary {
 
     /** A content file named for [bytes], as the engine checks every transfer of one against. */
     fun blob(bytes: ByteArray) = SyncKey(kind = BLOBS, name = localContentHash(bytes).take(16) + ".png")
+
+    /** The clip of the same [bytes], and so of the same name, as [blob]. */
+    fun clip(bytes: ByteArray) = blob(bytes).copy(kind = CLIPS)
 
     /** An index that says the last run saw [files] as they are, here and at the revision the fake holds. */
     fun syncedIndexOf(vararg files: Pair<SyncKey, ByteArray>) = SyncIndexDocument.of(
@@ -99,7 +108,6 @@ internal object OtherAppLibrary {
                 collections = collections,
                 largeFileThreshold = MAX_SIZE,
                 folderDocument = MergedFolderDocument(NotesSettingsCodec(), local, Logger.Standard),
-                imageWritesGate = { block -> block(HeldContentFiles()) },
             ).synchronize(
                 provider = provider,
                 document = document,

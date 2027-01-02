@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -36,8 +36,8 @@ import kotlinx.coroutines.withContext
  * the library, and is replaced by an intact one from the other side wherever there is one. That check is also what
  * stands in for the hash [readLocalListing] does not take of a content file.
  *
- * [imageWritesGate] is the app's gate around storing a content file and writing the document that names it (Campfire's
- * `ImageRepository.withImagesKept`): [deleteLocally] decides inside it, so that a document saved during the run naming
+ * [imageWritesGates] are, by content collection, the app's gate around storing a content file and writing the document
+ * that names it (Campfire's `ImageRepository.withImagesKept`): [deleteLocally] decides inside it, so that a document saved during the run naming
  * a file this run was about to delete either is on disk when the deletion looks, or is written after the file is gone
  * and stores it again.
  */
@@ -46,35 +46,41 @@ internal class ImageTransfers(
     private val libraryFileLock: LibraryFileLock,
     private val references: Map<SyncCollection, SyncReferences>,
     private val logger: Logger,
-    private val imageWritesGate: suspend (suspend (held: HeldContentFiles) -> Unit) -> Unit,
+    private val imageWritesGates: Map<SyncCollection, ContentWritesGate>,
     private val batchSize: Int,
 ) {
 
     /**
-     * The folder's copies found not to be what their names say, by name, with the content hash the folder gave them: one
+     * The folder's copies found not to be what their names say, with the content hash the folder gave them: one
      * is not downloaded again while the listing shows it unchanged, which would fetch the whole file on every run and
      * every change of the folder only to refuse it again. In memory for the life of the process (the engine is one), and
      * forgotten once the listing shows other content under the name or none.
      */
-    private val damagedInFolder = mutableMapOf<String, String>()
+    private val damagedInFolder = mutableMapOf<SyncKey, String>()
     private val damagedInFolderLock = Mutex()
 
     /**
      * The pass's deletions of content files here, as one batch: the plan knew what the documents named when the run
      * listed the library, which says nothing about a document saved since. So what every referencing document here names
-     * is read again, under the library's lock and inside [imageWritesGate], and a file one names now goes back up
+     * is read again, under the library's lock and inside its collection's gate, and a file one names now goes back up
      * instead; where a referencing document cannot be read, nothing is deleted. A file an unsaved document names
      * ([HeldContentFiles.named]) is kept the same way, and one only a restorable document names is left here, for the app
      * to move away after the run. A file changed since the listing goes up too, as [sendUp] decides.
      */
-    suspend fun deleteLocally(pass: SyncPass, operations: List<SyncOperation>): List<Pair<SyncOperation, SyncEngine.OperationOutcome>> {
-        if (operations.isEmpty()) return emptyList()
+    suspend fun deleteLocally(pass: SyncPass, operations: List<SyncOperation>): List<Pair<SyncOperation, SyncEngine.OperationOutcome>> =
+        operations.groupBy { it.key.kind }.flatMap { (content, ofContent) -> deleteLocally(pass, content, ofContent) }
+
+    private suspend fun deleteLocally(
+        pass: SyncPass,
+        content: SyncCollection,
+        operations: List<SyncOperation>,
+    ): List<Pair<SyncOperation, SyncEngine.OperationOutcome>> {
         var decided = emptyList<Pair<SyncOperation, SyncEngine.OperationOutcome?>>()
-        imageWritesGate { held ->
+        throughGateOf(content) { held ->
             decided = libraryFileLock.withLock {
                 // What the editor's unsaved text names counts as named: a Save after this would otherwise name a picture
                 // gone from every device.
-                val named = namedNow()?.plus(held.named)
+                val named = namedNow(content)?.plus(held.named)
                 val restorable = held.restorable
                 if (named == null || restorable == null) return@withLock operations.map { it to SyncEngine.OperationOutcome() }
                 operations.map { operation ->
@@ -87,6 +93,9 @@ internal class ImageTransfers(
             operation to (outcome ?: sendUp(pass, SyncOperation.Upload(operation.key, expectedRevision = null)))
         }
     }
+
+    private suspend fun throughGateOf(content: SyncCollection, block: suspend (held: HeldContentFiles) -> Unit) =
+        imageWritesGates[content]?.invoke(block) ?: block(HeldContentFiles())
 
     /** Null where the picture goes back up instead. Must be called under [libraryFileLock]. */
     private suspend fun deleteUnlessNamed(pass: SyncPass, key: SyncKey, named: Set<String>): SyncEngine.OperationOutcome? {
@@ -101,11 +110,11 @@ internal class ImageTransfers(
     }
 
     /**
-     * Every content file a document here names as the files are now ([references]), or null where one cannot be read. Read
-     * [batchSize] at a time, as [readLocalListing] reads them, since an editor's Save waits on the locks this runs under.
+     * Every file of [content] a document here names as the files are now ([references]), or null where one cannot be
+     * read. Read [batchSize] at a time, as [readLocalListing] reads them, since an editor's Save waits on the locks this runs under.
      */
-    private suspend fun namedNow(): Set<String>? = try {
-        val documents = libraryFileLocalSource.loadLibraryFiles().filter { it.kind in references }
+    private suspend fun namedNow(content: SyncCollection): Set<String>? = try {
+        val documents = libraryFileLocalSource.loadLibraryFiles().filter { references[it.kind]?.target == content }
         if (documents.any { it.size > it.kind.maxSize }) return null
         coroutineScope {
             documents.chunked(batchSize).flatMapTo(mutableSetOf()) { batch ->
@@ -132,7 +141,7 @@ internal class ImageTransfers(
         if (isKnownDamaged(pass, key)) return damagedFolderCopy(pass, key, "the cloud folder's copy is still the damaged one, not downloaded again")
         val downloaded = pass.downloadToWrite(key)
         if (!isIntact(key, downloaded.bytes)) {
-            pass.run.provider.contentHashOf(downloaded.bytes)?.let { hash -> damagedInFolderLock.withLock { damagedInFolder[key.name] = hash } }
+            pass.run.provider.contentHashOf(downloaded.bytes)?.let { hash -> damagedInFolderLock.withLock { damagedInFolder[key] = hash } }
             return damagedFolderCopy(pass, key, "the cloud folder's copy is not the file its name says")
         }
         val isWritten = libraryFileLock.withLock {
@@ -161,8 +170,8 @@ internal class ImageTransfers(
 
     /** Whether the folder's copy is one found damaged before, unchanged since; forgets every other one first. */
     private suspend fun isKnownDamaged(pass: SyncPass, key: SyncKey) = damagedInFolderLock.withLock {
-        damagedInFolder.entries.removeAll { (name, hash) -> pass.remoteFiles[SyncKey(kind = key.kind, name = name)]?.contentHash != hash }
-        key.name in damagedInFolder
+        damagedInFolder.entries.removeAll { (damaged, hash) -> pass.remoteFiles[damaged]?.contentHash != hash }
+        key in damagedInFolder
     }
 
     /**
@@ -174,8 +183,8 @@ internal class ImageTransfers(
      */
     private suspend fun damagedFolderCopy(pass: SyncPass, key: SyncKey, reason: String): SyncEngine.OperationOutcome {
         var isHeld = false
-        imageWritesGate { held -> isHeld = key.name in held.named }
-        val isNamed = isHeld || pass.imageReferences?.values?.any { key.name in it } != false
+        throughGateOf(key.kind) { held -> isHeld = key.name in held.named }
+        val isNamed = isHeld || pass.references.namedIn(key.kind)?.contains(key.name) != false
         return if (isNamed) failed(key, reason) else SyncEngine.OperationOutcome()
     }
 

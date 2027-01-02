@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -27,7 +27,7 @@ internal object LibrarySyncRules {
      * their songs are read only for planted files ([documentReferences]).
      */
     val references: Map<SyncCollection, SyncReferences> = mapOf(
-        LibraryCollections.SONGS to SyncReferences { document -> libraryFilesNamedBy(document.decodeLibraryText()) },
+        LibraryCollections.SONGS to SyncReferences(LibraryCollections.FILES) { document -> libraryFilesNamedBy(document.decodeLibraryText()) },
     )
 
     /**

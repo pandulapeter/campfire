@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -86,8 +86,8 @@ internal class SyncRun(
 /**
  * What stays the same for one pass of a run: the [index] the pass was planned from, the cloud folder's files as it
  * listed them, and what [preparePass] worked out. [largeFiles] are the ones large on either side (over `SyncEngine`'s
- * `largeFileThreshold`), and [imageReferences] what the referencing documents here named when the pass listed them
- * (`LocalListing.imageReferences`).
+ * `largeFileThreshold`), and [references] what the referencing documents here named when the pass listed them
+ * (`LocalListing.references`).
  * [missingFolders] are those of the question this pass is carried out ahead of, and empty in any other: every index the
  * pass reports names them, so that a run cut short still leaves them asked about.
  * [plantedFilesGoUp] is in every one of them too, see `SyncIndexDocument.plantedFilesGoUp`.
@@ -99,7 +99,7 @@ internal class SyncPass(
     val caseCollisions: Set<SyncKey>,
     val syncedPreferences: JsonObject?,
     val largeFiles: Set<SyncKey>,
-    val imageReferences: Map<SyncKey, Set<String>>?,
+    val references: ContentReferences,
     val missingFolders: Set<SyncCollection>,
     val plantedFilesGoUp: Boolean,
 ) {

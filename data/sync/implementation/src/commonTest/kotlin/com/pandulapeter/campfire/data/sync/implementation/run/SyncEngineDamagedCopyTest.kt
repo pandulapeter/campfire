@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -46,7 +46,7 @@ class SyncEngineDamagedCopyTest {
         collections = LibraryCollections.all,
         largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
         folderDocument = preferencesDocument(local),
-        imageWritesGate = { it(HeldContentFiles(named = heldByEditor, restorable = restorable)) },
+        imageWritesGates = mapOf(LibraryCollections.FILES to { it(HeldContentFiles(named = heldByEditor, restorable = restorable)) }),
     )
     private var heldByEditor = emptySet<String>()
     private var restorable: Set<String>? = emptySet()

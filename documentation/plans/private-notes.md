@@ -286,7 +286,7 @@ Each lands with its tests, and none is visible to users before step 7.
 2. **The document** (done): model, format, merge, and its frozen fixture; the local source, the repository, and pruning of
    pictures; the system backup's rules, which the new folders could not do without.
 3. **Sync**, in three landings, so that what could harm the libraries there are today lands alone:
-   1. Content files' names kept by collection, with nothing of notes in it and nothing changed for a library: the tests there
+   1. (done) Content files' names kept by collection, with nothing of notes in it and nothing changed for a library: the tests there
       are stay as they are, and the planner before and after gives the same plans for random libraries (checked once, not
       kept).
    2. Numbered notes documents and the fold, and the collections that do not count as the library.

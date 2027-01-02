@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -75,7 +75,7 @@ class SyncPlannerReferencesTest {
     }
 
     @Test
-    fun `a checklist coming down holds no deletion back as checklists name nothing`() {
+    fun `a checklist coming down holds no deletion back of a file only notes name`() {
         val plan = plan(
             local = listOf(LocalFileState(BLOB, localImageHash(10))),
             remote = listOf(RemoteFileState(CHECKLIST, "r1", contentHash = null)),
@@ -85,6 +85,33 @@ class SyncPlannerReferencesTest {
 
         assertEquals(setOf(SyncOperation.Download(CHECKLIST, "r1"), SyncOperation.DeleteLocal(BLOB)), plan.operations.toSet())
         assertFalse(plan.holdsDeletionsBack)
+    }
+
+    @Test
+    fun `a file is deleted though a document that names files of another collection names one of its name`() = assertEquals(
+        expected = listOf<SyncOperation>(SyncOperation.DeleteLocal(BLOB)),
+        actual = plan(
+            local = listOf(LocalFileState(CHECKLIST, "a"), LocalFileState(BLOB, localImageHash(10)), LocalFileState(CLIP, localImageHash(10))),
+            remote = listOf(RemoteFileState(CHECKLIST, "r1", contentHash = null), RemoteFileState(CLIP, "r1", contentHash = null)),
+            index = mapOf(
+                CHECKLIST to SyncIndexEntry("a", "r1"),
+                BLOB to SyncIndexEntry(localImageHash(10), "r1"),
+                CLIP to SyncIndexEntry(localImageHash(10), "r1"),
+            ),
+            notes = mapOf(CHECKLIST to NAMING),
+        ).operations,
+    )
+
+    @Test
+    fun `an unreadable document holds back only the deletions in the collection its kind names files of`() {
+        val plan = SyncPlanner.planned(
+            local = listOf(LocalFileState(BLOB, localImageHash(10)), LocalFileState(CLIP, localImageHash(10))),
+            remote = emptyList(),
+            index = mapOf(BLOB to SyncIndexEntry(localImageHash(10), "r1"), CLIP to SyncIndexEntry(localImageHash(10), "r1")),
+            references = ContentReferences(byDocument = emptyMap(), unread = setOf(CHECKLIST.kind), references = OtherAppLibrary.references),
+        )
+
+        assertEquals(listOf<SyncOperation>(SyncOperation.DeleteLocal(BLOB)), plan.operations)
     }
 
     /** Plans with what the notes held here ([notes], by their bytes) name, read by the other app's own [SyncReferences]. */
@@ -105,6 +132,7 @@ class SyncPlannerReferencesTest {
         val NOTE = note("groceries")
         val CHECKLIST = checklist("packing")
         val BLOB = SyncKey(BLOBS, "0123456789abcdef.png")
+        val CLIP = BLOB.copy(kind = OtherAppLibrary.CLIPS)
         val NAMING = "Groceries;see:${BLOB.name};".encodeToByteArray()
     }
 }

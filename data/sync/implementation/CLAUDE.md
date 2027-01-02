@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -23,8 +23,9 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
   own too, and kept both in a conflict; `CONTENT_FILE`s are named by their content, hashed by size, never a conflict,
   kept while a document names them, and restored from the folder's history. → `LibraryCollections` (`songs`, `setlists`,
   `styles`, `files`).
-- **References** (`run/SyncReferences`, by collection): which content files a document names; a collection in the map
-  is a referencing one, whose unreadable or oversized document holds back every content file deletion.
+- **References** (`run/SyncReferences`, by collection): which content files a document names, and the one content
+  collection they are in; a collection in the map is a referencing one, whose unreadable or oversized document holds back
+  every deletion in that collection, and in no other: names are never pooled across content collections.
   **Conflict policies** (`run/ConflictPolicy`, by collection): parts a conflict may ignore. → `LibrarySyncRules` (songs
   through `libraryFilesNamedBy`, setlists' day through `SetlistComparison`).
 - **Library observer** (`scheduling/SyncLibraryObserver`): what re-reading the files means for the app, and what it
@@ -39,7 +40,7 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
   `MergedFolderDocument` through a `MergedFolderDocumentCodec`. → `preferences/SyncedPreferencesCodec`.
 - **Created files** (`run/CreatedFiles`): the documents the user put where the device held none. →
   `LibraryCreatedFiles`, over `CreatedLibraryFiles` of `:data:source:local:api`.
-- **Constructor values**: `imageWritesGate` (`ImageRepository.withImagesKept`), the planted demo hash (a lambda over
+- **Constructor values**: `imageWritesGates`, by content collection (`ImageRepository.withImagesKept`), the planted demo hash (a lambda over
   `UserPreferencesRepository`, which Koin cannot inject), the document references (`run/DocumentReferences`: the songs a
   setlist names, through `SetlistComparison`, read only for planted files), the large file threshold. `DataSyncModule`
   builds all of it.

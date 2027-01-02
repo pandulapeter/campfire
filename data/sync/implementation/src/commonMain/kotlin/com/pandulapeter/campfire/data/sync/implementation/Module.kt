@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -93,11 +93,13 @@ object DataSyncModule {
         collections = LibraryCollections.all,
         largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
         folderDocument = folderDocument,
-        imageWritesGate = { block ->
-            imageRepository.withImagesKept { writer ->
-                block(HeldContentFiles(named = writer.heldNames, restorable = recentlyDeletedRepository.heldFileNames()))
-            }
-        },
+        imageWritesGates = mapOf(
+            LibraryCollections.FILES to { block ->
+                imageRepository.withImagesKept { writer ->
+                    block(HeldContentFiles(named = writer.heldNames, restorable = recentlyDeletedRepository.heldFileNames()))
+                }
+            },
+        ),
     )
 
     /**

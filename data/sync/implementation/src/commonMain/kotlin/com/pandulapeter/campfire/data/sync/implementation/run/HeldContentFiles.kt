@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+/** Runs the block with the files of one content collection the app holds, while none of them or of the documents naming them is written. */
+internal typealias ContentWritesGate = suspend (suspend (held: HeldContentFiles) -> Unit) -> Unit
+
 /**
- * The content files the app keeps although no document of the library names them.
+ * The files of one content collection the app keeps although no document of the library names them.
  *
  * @param named What an unsaved document names (in Campfire, the editor's open text): treated as a document's, so such a
  *   file is wanted in the folder too.

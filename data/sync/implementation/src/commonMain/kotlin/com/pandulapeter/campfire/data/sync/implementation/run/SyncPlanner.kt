@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -45,32 +45,18 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
  */
 internal object SyncPlanner {
 
-    /** The operations of [planned], for a caller that needs nothing else of the plan. */
-    fun plan(
-        local: List<LocalFileState>,
-        remote: List<RemoteFileState>,
-        index: Map<SyncKey, SyncIndexEntry>,
-        imageReferences: Map<SyncKey, Set<String>>? = emptyMap(),
-        referencing: Set<SyncCollection>,
-    ): List<SyncOperation> = planned(local, remote, index, imageReferences, referencing).operations
-
-    /**
-     * @param imageReferences The content files each referencing document of this device names, null where some such
-     *   document could not be read.
-     * @param referencing The collections whose documents name content files, whether or not this device holds any.
-     */
+    /** @param references What the documents of this device name. */
     fun planned(
         local: List<LocalFileState>,
         remote: List<RemoteFileState>,
         index: Map<SyncKey, SyncIndexEntry>,
-        imageReferences: Map<SyncKey, Set<String>>?,
-        referencing: Set<SyncCollection>,
+        references: ContentReferences,
     ): SyncPlan {
         val localByKey = local.associateBy { it.key }
         val remoteByKey = remote.associateBy { it.key }
         val kept = (localByKey.keys + remoteByKey.keys + index.keys).mapNotNull { key ->
             operationFor(key = key, local = localByKey[key], remote = remoteByKey[key], indexEntry = index[key])
-        }.withImagesKept(imageReferences, referencing)
+        }.withImagesKept(references)
         val operations = kept.operations.withOverwrittenBytesKept(localByKey, remote, index)
         // Renames only: a content file has none, and its index hash is its size, which two such files may share.
         val deletedRemotely = operations.filterIsInstance<SyncOperation.DeleteRemote>()
@@ -135,24 +121,30 @@ internal object SyncPlanner {
      * What this device's documents name is known only for the ones it holds, and which ones it holds is what a pass that
      * brings one down or deletes one on either side is changing: one coming down may name a file this plan would delete,
      * and one deleted here may still be kept by an edit made during the run. So such a pass deletes no content file at
-     * all, on either side, and neither does one where a referencing document could not be read ([imageReferences]
-     * null): the deletions wait for a run that knows every document it will hold. A document this pass deletes here does
-     * not keep its files either, which would only send them back up for the next run to delete again. A plan whose
+     * all, on either side, and neither does one where a referencing document could not be read: the
+     * deletions wait for a run that knows every document it will hold. A document this pass deletes here does not keep
+     * its files either, which would only send them back up for the next run to delete again. A plan whose
      * deletions wait only for the documents to settle says so ([SyncPlan.holdsDeletionsBack]); one waiting for an
      * unreadable document does not, since the next run would wait as well.
+     *
+     * All of it is judged for each content collection on its own, by the documents that name files of that one
+     * ([ContentReferences]).
      */
-    private fun List<SyncOperation>.withImagesKept(imageReferences: Map<SyncKey, Set<String>>?, referencing: Set<SyncCollection>): SyncPlan {
-        val referencingOperations = filter { it.key.kind in referencing }
+    private fun List<SyncOperation>.withImagesKept(references: ContentReferences): SyncPlan {
+        val referencingOperations = filter { references.targetOf(it.key.kind) != null }
         // A document deleted from the folder counts too: another device's edit may beat that deletion, and bring it back
         // naming a file deleted beside it (a device of a version that knows no content files, which never puts one back).
-        val isReferencingSetChanging = referencingOperations.any { it !is SyncOperation.Upload && it !is SyncOperation.Forget }
+        val changing = referencingOperations.filter { it !is SyncOperation.Upload && it !is SyncOperation.Forget }
+            .mapTo(hashSetOf()) { references.targetOf(it.key.kind) }
         val leaving = referencingOperations.filterIsInstance<SyncOperation.DeleteLocal>().mapTo(mutableSetOf()) { it.key }
-        val kept = imageReferences?.filterKeys { it !in leaving }?.values?.flatten()?.toSet()
-        val mayDelete = kept != null && !isReferencingSetChanging
+        val keptIn = mapTo(hashSetOf()) { it.key.kind }.filter { it.role == SyncCollection.Role.CONTENT_FILE }
+            .associateWith { content -> references.namedIn(content) { it !in leaving } }
         var holdsDeletionsBack = false
         val operations = mapNotNull { operation ->
             val key = operation.key
+            val kept = keptIn[key.kind]
             val isKept = kept?.contains(key.name) == true
+            val mayDelete = kept != null && key.kind !in changing
             when {
                 key.kind.role != SyncCollection.Role.CONTENT_FILE -> operation
                 operation is SyncOperation.DeleteLocal -> when {

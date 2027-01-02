@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -96,13 +96,16 @@ internal class SyncEngine(
      * a `KEEP_AND_UPLOAD` makes new here, and written into every index with the fields this version owns in it.
      */
     private val folderDocument: MergedFolderDocument<*>,
-    /** Runs the deletion of content files here exclusively of the app's writes of such a file and the document naming it. */
-    imageWritesGate: suspend (suspend (held: HeldContentFiles) -> Unit) -> Unit = { it(HeldContentFiles()) },
+    /**
+     * By content collection, what runs the deletion of its files here exclusively of the app's writes of such a file and the
+     * document naming it; one missing holds nothing besides, its files and documents written under [libraryFileLock] together.
+     */
+    imageWritesGates: Map<SyncCollection, ContentWritesGate> = emptyMap(),
 ) {
 
     private val conflictResolver = ConflictResolver(libraryFileLocalSource, libraryFileLock, conflictPolicies, plantedContentHash, logger)
-    private val imageTransfers = ImageTransfers(libraryFileLocalSource, libraryFileLock, references, logger, imageWritesGate, READ_BATCH_SIZE)
-    private val lostFileRestorer = LostFileRestorer(libraryFileLocalSource, collections, references, logger)
+    private val imageTransfers = ImageTransfers(libraryFileLocalSource, libraryFileLock, references, logger, imageWritesGates, READ_BATCH_SIZE)
+    private val lostFileRestorer = LostFileRestorer(libraryFileLocalSource, references, logger)
     private val documentTransfers = DocumentTransfers(libraryFileLocalSource, libraryFileLock, conflictResolver, logger)
     private val remoteDeletions = RemoteDeletions(::failedOutcome)
 
@@ -212,8 +215,7 @@ internal class SyncEngine(
                 local = local,
                 remote = remote,
                 index = planningIndex,
-                imageReferences = localListing.imageReferences,
-                referencing = references.keys,
+                references = localListing.references,
             )
             // Before the deletion guard counts them, so that a listing that was wrong raises no question either.
             val (plan, goUp) = planned.operations.withoutDeletionsTheFolderDenies(
@@ -258,7 +260,7 @@ internal class SyncEngine(
                 caseCollisions = caseCollisions,
                 syncedPreferences = syncedPreferences,
                 largeFiles = localListing.largeFiles + remote.filter { it.size > largeFileThreshold }.map { it.key },
-                imageReferences = localListing.imageReferences,
+                references = localListing.references,
                 missingFolders = question?.missingFolders.orEmpty(),
                 plantedFilesGoUp = goUp,
             )
