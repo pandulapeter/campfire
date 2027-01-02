@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -227,7 +227,6 @@ class MidiSenderTest {
         assertEquals(MidiSending.Sent, sendEntry(511))
         assertEquals(2, assertIs<MidiListing.Found>(midi.outputs()).outputs.size)
         assertFalse(stuck.isCompleted)
-        assertEquals(0, test.currentTime)
         assertEquals(MidiSending.NotAnswering, stuck.await())
         assertEquals(2_000, test.currentTime)
         stompOutput.hang.release()
@@ -320,7 +319,14 @@ class MidiSenderTest {
     /** Runs [test] over a system with [outputs], then waits for every port to be closed and checks what the devices got. */
     private fun midiTest(vararg outputs: SimulatedOutput, test: suspend Setup.() -> Unit) = runTest {
         val setup = Setup(test = this, ports = SimulatedMidiPorts(testScheduler.timeSource, *outputs))
-        setup.test()
+        try {
+            setup.test()
+        } catch (error: Throwable) {
+            // A hang ignores cancellation, so a test failing during one would never end.
+            outputs.forEach { it.hang.release() }
+            setup.ports.listingHang.release()
+            throw error
+        }
         advanceUntilIdle()
         setup.ports.verify()
     }

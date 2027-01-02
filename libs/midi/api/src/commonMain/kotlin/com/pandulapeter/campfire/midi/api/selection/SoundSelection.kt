@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -107,11 +107,16 @@ public sealed class SoundSelection {
             PARAMETER_FINE_CONTROLLER to fine,
             VALUE_COARSE_CONTROLLER to numbers.single() / splitBy,
             VALUE_FINE_CONTROLLER to numbers.single() % splitBy,
-        ).map { (controller, value) -> MidiStep(MidiMessage.controlChange(channel, controller, value)) }
+        ).mapIndexed { index, (controller, value) ->
+            MidiStep(MidiMessage.controlChange(channel, controller, value), pauseBefore = if (index == 0) Duration.ZERO else PAUSE_BETWEEN)
+        }
 
         public companion object {
             /** An entry of the SongBook of Korg's Pa arrangers, by the Pa1000's manual ("Choosing the SongBook Entries via MIDI"). */
             public val KORG_PA_SONG_BOOK: Parameter = Parameter(coarse = 2, fine = 64, splitBy = 100)
+
+            /** What a Pa1000 is known to follow. Nobody notices the three of them as a song opens. */
+            private val PAUSE_BETWEEN = 45.milliseconds
 
             private const val PARAMETER_COARSE_CONTROLLER = 99
             private const val PARAMETER_FINE_CONTROLLER = 98

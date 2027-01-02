@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -27,9 +27,9 @@ class SoundSelectionTest {
     }
 
     @Test
-    fun `a parameter is sent without a pause`() {
+    fun `a parameter’s messages leave the device time between them`() {
         val steps = assertNotNull(SoundSelection.Parameter.KORG_PA_SONG_BOOK.stepsFor(15, listOf(511)))
-        assertEquals(setOf(Duration.ZERO), steps.map(MidiStep::pauseBefore).toSet())
+        assertEquals(listOf(Duration.ZERO, 45.milliseconds, 45.milliseconds, 45.milliseconds), steps.map(MidiStep::pauseBefore))
     }
 
     @Test
