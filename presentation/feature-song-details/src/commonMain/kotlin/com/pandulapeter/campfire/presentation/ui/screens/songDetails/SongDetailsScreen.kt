@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.AppBarOrFullscreenStrip
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.PagerBarOutsideFullscreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.SongDetailsFullscreenStrip
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.ignoringSecondClickOfFullscreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.rememberPaddingOutsideFullscreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.rememberSongFullscreenStage
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.sharedBy
@@ -190,7 +191,7 @@ fun SongDetailsScreen(
     AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
     Column(
         modifier = modifier
-            .fillMaxSize().keepScreenOn().sharedBy(fullscreen.pagesRoom)
+            .fillMaxSize().keepScreenOn().sharedBy(fullscreen.pagesRoom).ignoringSecondClickOfFullscreen { holders.navigator.songFullscreen.isOn(destination) }
             .drawingShortcuts(drawingMode, isUncovered)
             .songDetailsKeyboardShortcuts(
                 currentPageScrollState = { steps.current.scrollState },

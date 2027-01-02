@@ -10,8 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.tween
@@ -26,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
@@ -39,9 +36,6 @@ import com.pandulapeter.campfire.presentation.ui.components.topBarEdges
  * What stands over the song: its [appBar], or in the fullscreen mode the [strip], which fades in as the bar slides out over the
  * screen's top edge, and out as it slides back in. The height glides from one's to the other's, telling the pages' room
  * ([PagesRoom]) the heights of both. The strip is drawn over the pages, as its button's touch target hangs down over them.
- *
- * Only what is drawn of the bar slides: its room stays where it was and takes the presses until the bar is gone, or the second
- * one of a double click on its fullscreen button would go through to the page and step the song.
  */
 @Composable
 internal fun AppBarOrFullscreenStrip(
@@ -54,9 +48,9 @@ internal fun AppBarOrFullscreenStrip(
         modifier = if (stage.isFullscreen) Modifier.zIndex(1f) else Modifier,
         transitionSpec = {
             val change = if (targetState) {
-                fadeIn(tween(durationMillis = ARRIVING_MILLIS, delayMillis = LEAVING_MILLIS)) togetherWith ExitTransition.None
+                fadeIn(tween(durationMillis = ARRIVING_MILLIS, delayMillis = LEAVING_MILLIS)) togetherWith slideOutVertically(barGlide(IntOffset.VisibilityThreshold)) { -it }
             } else {
-                EnterTransition.None togetherWith fadeOut(tween(durationMillis = LEAVING_MILLIS))
+                slideInVertically(barGlide(IntOffset.VisibilityThreshold)) { -it } togetherWith fadeOut(tween(durationMillis = LEAVING_MILLIS))
             }
             change using SizeTransform(clip = false) { _, _ -> barGlide(IntSize.VisibilityThreshold) }
         },
@@ -67,15 +61,8 @@ internal fun AppBarOrFullscreenStrip(
                 CompositionLocalProvider(LocalSettledContentEdges provides LocalSettledContentEdges.current.takeIf { stage.isFullscreen }, content = strip)
             }
         } else {
-            Box(modifier = Modifier.measuredHeight { stage.pagesRoom.appBarHeight = it }.pointerInput(Unit) {}) {
-                Box(
-                    modifier = Modifier.animateEnterExit(
-                        enter = slideInVertically(barGlide(IntOffset.VisibilityThreshold)) { -it },
-                        exit = slideOutVertically(barGlide(IntOffset.VisibilityThreshold)) { -it },
-                    ),
-                ) {
-                    CompositionLocalProvider(LocalSettledContentEdges provides if (stage.isFullscreen) appBarEdges else LocalSettledContentEdges.current, content = appBar)
-                }
+            Box(modifier = Modifier.measuredHeight { stage.pagesRoom.appBarHeight = it }) {
+                CompositionLocalProvider(LocalSettledContentEdges provides if (stage.isFullscreen) appBarEdges else LocalSettledContentEdges.current, content = appBar)
             }
         }
     }

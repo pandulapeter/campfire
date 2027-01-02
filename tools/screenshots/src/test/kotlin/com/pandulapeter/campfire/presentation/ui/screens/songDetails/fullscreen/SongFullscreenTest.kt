@@ -55,6 +55,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_song_positi
 import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_page
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -102,14 +103,15 @@ internal class SongFullscreenTest {
     }
 
     @Test
-    fun `a second click where the fullscreen button was does not step the song`() = listOf(SystemChrome.None, SystemChrome.AndroidPhone).forEach { chrome ->
+    fun `a second click where the fullscreen button was neither steps the song nor plays it`() = listOf(SystemChrome.None, SystemChrome.AndroidPhone).forEach { chrome ->
         runAppTest(platform = ImpersonatedPlatform.WINDOWS, chrome = chrome) {
             openSong()
             repeat(3) {
                 onRoot().performKeyInput { pressKey(Key.DirectionDown) }
                 waitForIdle()
             }
-            val button = onNode(hasContentDescription(string(Res.string.song_details_fullscreen))).fetchSemanticsNode().boundsInRoot.center
+            // The half of it the strip’s play button comes to.
+            val button = onNode(hasContentDescription(string(Res.string.song_details_fullscreen))).fetchSemanticsNode().boundsInRoot.let { Offset(x = it.center.x + it.width / 4, y = it.center.y) }
             onRoot().performTouchInput { click(button) }
             waitForIdle()
             assertEquals(0, count(readsPage(0)), "The song is on its first page, with nowhere to step back to.")
@@ -124,8 +126,29 @@ internal class SongFullscreenTest {
                 waitForIdle()
                 assertFullscreen()
                 assertEquals(afterOne, lyricsInView().map { it.lyrics() }, "A second click after $gap ms stepped the song.")
+                val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+                assertTrue(metronome.playback.value !is MetronomePlayback.Playing, "A second click after $gap ms played the song.")
             }
         }
+    }
+
+    @Test
+    fun `a second click where the button leaving the mode was opens no menu, and a later one does`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        pressF()
+        val button = onNode(hasContentDescription(string(Res.string.song_details_fullscreen_leave))).fetchSemanticsNode().boundsInRoot.center
+        val menuEntry = hasText(string(Res.string.songs_edit_song)) and hasClickAction()
+        mainClock.autoAdvance = false
+        onRoot().performTouchInput { click(button) }
+        mainClock.advanceTimeBy(200)
+        onRoot().performTouchInput { click(button) }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertNotFullscreen()
+        assertEquals(0, count(menuEntry), "The second click opened the menu.")
+        mainClock.advanceTimeBy(600)
+        onRoot().performTouchInput { click(button) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { count(menuEntry) > 0 }
     }
 
     @Test
