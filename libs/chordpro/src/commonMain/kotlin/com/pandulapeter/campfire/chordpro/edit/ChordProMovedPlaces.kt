@@ -66,16 +66,24 @@ public class ChordProMovedPlaces(text: String, current: String) {
     private fun placeIn(line: Int, position: Int) = changes[line]?.moved(position) ?: position
 
     /**
-     * Where each line of [before] is in [after], -1 for one that is gone. Lines whose words are as they were are found first, and
-     * the others between them, so that one of several alike is told from the rest by the words around it.
+     * Where each line of [before] is in [after], -1 for one that is gone. Lines with the letters they had are found first, and
+     * the others between them, so that one of several alike is mostly told from the rest by the words around it. A row of chords
+     * alone that is not there went elsewhere with its part, and is known by its chords.
      */
     private fun placesOf(before: List<ChordProLine.Lyrics>, after: List<ChordProLine.Lyrics>): IntArray {
-        val worded = before.indices.filterNot { with(RewordedLines) { before[it].isOfChordsAlone } }
-        val wordedNow = after.indices.filterNot { with(RewordedLines) { after[it].isOfChordsAlone } }
         val places = IntArray(before.size) { -1 }
-        MovedLines.placesOf(worded.map { before[it].text }, wordedNow.map { after[it].text }, worded.indices.toSet(), wordsOf = { it })
-            .forEach { (line, place) -> places[worded[line]] = wordedNow[place] }
-        RewordedLines.of(before, after, places).forEach { (line, place) -> places[line] = place }
+        fun find(nameOf: (ChordProLine.Lyrics) -> String?) {
+            val taken = places.toSet()
+            val missing = before.indices.filter { places[it] < 0 && nameOf(before[it]) != null }
+            val free = after.indices.filter { it !in taken && nameOf(after[it]) != null }
+            MovedLines.placesOf(missing.map { nameOf(before[it]).orEmpty() }, free.map { nameOf(after[it]).orEmpty() }, missing.indices.toSet(), wordsOf = { it })
+                .forEach { (line, place) -> places[missing[line]] = free[place] }
+        }
+        with(RewordedLines) {
+            find { line -> if (line.isOfChordsAlone) null else LineRewording.lettersOf(line.text).ifEmpty { line.text } }
+            of(before, after, places).forEach { (line, place) -> places[line] = place }
+            find { line -> if (line.isOfChordsAlone) line.chords.joinToString(" ") { it.name } else null }
+        }
         return places
     }
 

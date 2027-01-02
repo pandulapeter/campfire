@@ -103,10 +103,8 @@ class ChordProMovedPlacesTest {
     }
 
     @Test
-    fun `a line alike another one taken out keeps what is its own`() {
-        listOf("[Am] [G]" to "[F] [C]", "Hey, hey" to "Hey hey!").forEach { (gone, kept) ->
-            assertEquals(listOf(null, 0, 1), listOf(0, 1, 2).map(ChordProMovedPlaces("$gone\n$kept\nHello there", "$kept\nHello there")::lineOf), kept)
-        }
+    fun `a row of chords below one taken out keeps what is its own`() {
+        assertEquals(listOf(null, 0, 1), listOf(0, 1, 2).map(ChordProMovedPlaces("[Am] [G]\n[F] [C]\nHello there", "[F] [C]\nHello there")::lineOf))
         // Moved up a tone, the first row is what the second one was.
         assertEquals(listOf<Int?>(0, 1, 2), listOf(0, 1, 2).map(ChordProMovedPlaces("[C]\n[D]\nHello", "[D]\n[E]\nHello")::lineOf))
     }
@@ -142,6 +140,31 @@ class ChordProMovedPlacesTest {
             val expected = line - linesOf(before).indexOfFirst { it.first == part } + linesOf(after).indexOfFirst { it.first == part }
             assertEquals(expected, places.lineOf(line), "Seed $seed, line $line:\n${linesOf(before)}\n$current")
         }
+    }
+
+    @Test
+    fun `every line of a section is found wherever it moved with its rows of chords and its punctuation changed`() = repeat(1_000) { seed ->
+        val random = Random(seed)
+        // A row of chords of its own in each, or two alike would be as good as each other.
+        val sections = List(random.nextInt(2, 6)) { part ->
+            listOf("First words of part$part", "[Am] [G] [C$part]", "Then others in part$part").filterIndexed { line, _ -> line == 0 || random.nextInt(4) > 0 }
+        }
+        val isRepunctuated = random.nextBoolean()
+        val order = sections.indices.shuffled(random)
+        fun textOf(parts: List<List<String>>) = parts.joinToString("\n\n") { lines -> "{sov}\n${lines.joinToString("\n")}\n{eov}" }
+        fun lineNow(line: String) = if (isRepunctuated && !line.endsWith(']')) "$line!" else line
+        val before = textOf(sections)
+        val current = textOf(order.map { sections[it].map(::lineNow) })
+        val places = ChordProMovedPlaces(before, current)
+        sections.flatten().forEach { line ->
+            assertEquals(current.lines().indexOf(lineNow(line)), places.lineOf(before.lines().indexOf(line)), "Seed $seed, $line:\n$before\n---\n$current")
+        }
+    }
+
+    @Test
+    fun `a solo of chords alone is found where it was moved to`() {
+        val before = "{sov}\nFirst words here\n{eov}\n{start_of_solo}\n[Am] [G]\n{end_of_solo}\n{soc}\nThird thing\n{eoc}"
+        assertEquals(7, ChordProMovedPlaces(before, "{sov}\nFirst words here\n{eov}\n{soc}\nThird thing\n{eoc}\n{start_of_solo}\n[Am] [G]\n{end_of_solo}").lineOf(4))
     }
 
     @Test
@@ -221,6 +244,9 @@ class ChordProMovedPlacesTest {
         assertEquals(down.copy(fall = LyricMark.Fall(lines = 3, distance = 800)), markIn(text, spread, line = 1, mark = down))
         assertEquals(down, markIn(text, text, line = 1, mark = down))
         val toNine = down.copy(fall = LyricMark.Fall(lines = 2, distance = 800, position = 12))
+        // The line it goes down to was reworded, and is not the last of its section.
+        val toFour = down.copy(fall = LyricMark.Fall(lines = 1, distance = 400))
+        assertEquals(toFour.copy(fall = LyricMark.Fall(lines = 2, distance = 400)), markIn(text, text.replace("Four five six", "An added line\nFour and five six"), line = 1, mark = toFour))
         assertEquals(toNine.copy(fall = LyricMark.Fall(lines = 2, distance = 800, position = 16)), markIn(text, text.replace("Seven eight", "Oh, Seven eight"), line = 1, mark = toNine))
     }
 
