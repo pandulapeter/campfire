@@ -134,7 +134,8 @@ class SyncEngineReferencesTest {
         val engine = engine(local)
         val first = synchronize(local, cloud, syncedIndexOf(CHECKLIST to NAMING), engine)
         cloud.files[CLIP] = BLOB_BYTES to "r1"
-        synchronize(local, cloud, first.index, engine)
+        val second = synchronize(local, cloud, first.index, engine)
+        synchronize(local, cloud, second.index, engine)
 
         assertEquals(emptyList(), first.summary.failed)
         assertEquals(1, cloud.downloadCounts[BLOB])
