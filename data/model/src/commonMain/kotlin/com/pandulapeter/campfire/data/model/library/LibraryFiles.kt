@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -42,6 +42,9 @@ object LibraryFiles {
      * by its content, and so still offer a backup's styles as songs.
      */
     const val STYLE_EXTENSION = ".style"
+
+    /** What its reader put on one song for themselves, see `SongNotes`. */
+    const val NOTES_EXTENSION = ".notes.json"
 
     const val ARCHIVE_EXTENSION = ".zip"
 
@@ -259,8 +262,12 @@ object LibraryFiles {
     private fun isContentName(name: String, extensions: List<String>): Boolean {
         val extension = extensions.firstOrNull { name.endsWith(it) } ?: return false
         val digits = name.length - extension.length
-        return digits in MIN_IMAGE_NAME_DIGITS..MAX_IMAGE_NAME_DIGITS && (0 until digits).all { name[it] in '0'..'9' || name[it] in 'a'..'f' }
+        return isHex(name, length = digits, lengths = MIN_IMAGE_NAME_DIGITS..MAX_IMAGE_NAME_DIGITS)
     }
+
+    /** Whether the first [length] characters of [name] are lowercase hex digits, as many as [lengths] allows. */
+    private fun isHex(name: String, length: Int, lengths: IntRange) =
+        length in lengths && (0 until length).all { name[it] in '0'..'9' || name[it] in 'a'..'f' }
 
     /**
      * Whether [name] is a file some tool wrote for itself rather than one somebody put there: macOS leaves an
@@ -284,6 +291,12 @@ object LibraryFiles {
 
     /** The same question about the styles folder. */
     fun isStyleFileName(name: String) = !isHiddenFileName(name) && name.endsWith(STYLE_EXTENSION, ignoreCase = true)
+
+    /**
+     * The same question about the notes folder, whose files are named by the whole SHA-256 of the song they are about in
+     * lowercase hex (`SongNotes.fileNameFor`), so anything else there was put there by hand and is left alone.
+     */
+    fun isNotesFileName(name: String) = name.endsWith(NOTES_EXTENSION) && isHex(name, length = name.length - NOTES_EXTENSION.length, lengths = 64..64)
 
     /**
      * What stands between the artist and the title in a song's normalized file name, the one piece of a library name

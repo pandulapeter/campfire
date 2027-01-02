@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -195,10 +195,10 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 ## Backup
 
 `data_extraction_rules.xml` (API 31+) and `full_backup_content.xml` (API 28–30) **must say the same thing**: an
-allow-list of `library/songs/`, `library/setlists/`, `library/styles/`, and `preferences/preferences.json`. No
-`<exclude>`s (lint rejects one outside an included path), so the widgets' `widget/` (the snapshot and its covers) stays
+allow-list of `library/songs/`, `library/setlists/`, `library/styles/`, `library/notes/`, and `preferences/preferences.json`.
+No `<exclude>`s (lint rejects one outside an included path), so the widgets' `widget/` (the snapshot and its covers) stays
 out by not being listed.
-The 25 MB quota is all or nothing, which is why the songs' pictures (`library/files/`) stay out: a restored library
+The 25 MB quota is all or nothing, which is why the pictures (`library/files/`, `library/note-pictures/`) stay out: a restored library
 shows their placeholders until sync or an import brings them back.
 
 ## Build and resources

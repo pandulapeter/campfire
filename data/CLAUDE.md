@@ -24,6 +24,10 @@ library/styles/*.style                 one backing style the user saved per file
                                        import one from a backup as a song: an unknown text name is read by its content)
 library/files/<sha256 hex>.<ext>       the pictures songs show and the files they attach, named by content, deleted
                                        once no song names them
+library/notes/<hash>.notes.json        what the reader put on one song for themselves (`SongNotes`), named by the song's
+                                       identity; emptied, never deleted
+library/note-pictures/<sha256 hex>.<ext> the pictures those show, never in `library/files/`, where a version that does not
+                                       know the notes deletes what no song names
 preferences/preferences.json           UserPreferences; never exported (.bad keeps the last undecodable one)
 preferences/sync-credentials.json      desktop and web; Keystore (sync-credentials.bin) / Keychain on Android / iOS
 preferences/sync-index.json            what sync last saw of both sides, file by file
@@ -63,8 +67,8 @@ window.properties                      desktop only: where the window was left; 
 campfire.log / campfire.log.1          desktop only, here (the other platforms keep it elsewhere, ui/platform)
 ```
 
-The Android/iOS system backup copies `library/` (its songs, setlists, and styles; Android without `library/files/`,
-whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
+The Android/iOS system backup copies `library/` (its songs, setlists, styles, and notes; Android without the pictures
+of `library/files/` and `library/note-pictures/`, whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
 credentials, the sync index and its marks, the shared links mirror and journal, the editor draft and its pictures, the
 song on screen, the Backing screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot
 and covers, `covers/`, `exports/`, `imports/`, or `followed/`

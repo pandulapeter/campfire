@@ -10,7 +10,8 @@
 
 # Plan: private notes, pictures, and drawings on a song
 
-**Status:** step 1 is built (`ChordProMovedPlaces`, in `:libs:chordpro`), and nothing uses it yet; step 2 is next.
+**Status:** steps 1 (`ChordProMovedPlaces`, in `:libs:chordpro`) and 2 (`SongNotes` in `:data:model`, `SongNotesRepository`)
+are built, and nothing uses either yet; step 3 is next.
 Written on 2027-01-02 from reading the code, and reviewed twice by a second reader.
 
 ## Goal
@@ -261,13 +262,13 @@ Each lands with its tests, and none is visible to users before step 7.
 1. **Places** (done): take the finding of places out of `withMarksMoved`, and add the reworded line for the private side
    alone. Tests for each row of the table, and that what the save of a song's drawings writes stays the same byte for
    byte.
-2. **The document**: model, format, merge, and its frozen fixture; the local source, the repository, and pruning of
-   pictures.
-3. **Sync**: kept names by collection, the merging policy, the two collections, and their cases in `TwoDeviceSyncTest`
+2. **The document** (done): model, format, merge, and its frozen fixture; the local source, the repository, and pruning of
+   pictures; the system backup's rules, which the new folders could not do without.
+3. **Sync**: the pruning of private pictures held while a run downloads them ahead of their documents, kept names by collection, the merging policy, the two collections, and their cases in `TwoDeviceSyncTest`
    and `SyncSimulationTest` (both devices adding, one removing while the other adds, a rename there and back, by an
    older version and by a sender too, a killed run).
-4. **Library life**: rename, delete and restore, Delete library, unfollow, Save a copy, backup rules, and the
-   library's zip and its import.
+4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
+   copy, and the library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
 6. **The mode**: the two sides, Note and Picture, the strip, the draft, moving between the sides, what lost its place;
    every platform, keyboard and screen reader included, at phone width and at 800 × 600. An offscreen test opens the mode in every row of "Where the strip stands", in

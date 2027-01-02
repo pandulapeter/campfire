@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -16,14 +16,14 @@ import kotlin.test.assertTrue
 
 /**
  * The iOS device backup's allow-list, which has to agree with `data/CLAUDE.md`'s library layout and with
- * Android's backup rules: the songs, the setlists, the styles, the pictures, and `preferences.json`.
+ * Android's backup rules: the songs, the setlists, the styles, the reader's notes, the pictures, and `preferences.json`.
  */
 class DeviceBackupTest {
 
     @Test
-    fun `the songs and setlists and styles are in the device backup and the folders of this installation are not`() {
+    fun `the songs and setlists and styles and notes are in the device backup and the folders of this installation are not`() {
         assertEquals(
-            setOf(StorageDirectory.SONGS, StorageDirectory.SETLISTS, StorageDirectory.STYLES),
+            setOf(StorageDirectory.SONGS, StorageDirectory.SETLISTS, StorageDirectory.STYLES, StorageDirectory.NOTES, StorageDirectory.NOTE_PICTURES),
             StorageDirectory.entries.filter { isInDeviceBackup(it, "a-b.cho") }.toSet() - StorageDirectory.FILES,
         )
     }

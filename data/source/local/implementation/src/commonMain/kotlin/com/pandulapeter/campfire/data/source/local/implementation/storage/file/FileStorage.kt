@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -31,6 +31,12 @@ enum class StorageDirectory {
      * of their songs.
      */
     FILES,
+
+    /** What the reader put on songs for themselves, a document per song (`LibraryFiles.isNotesFileName`). Part of the library. */
+    NOTES,
+
+    /** The pictures the documents of [NOTES] show, named by their content; in the iOS backup alone, as those of [FILES] are. */
+    NOTE_PICTURES,
     PREFERENCES,
 
     /**
@@ -311,6 +317,8 @@ internal val StorageDirectory.pathSegments: List<String>
         StorageDirectory.SETLISTS -> listOf(LIBRARY_DIRECTORY, "setlists")
         StorageDirectory.STYLES -> listOf(LIBRARY_DIRECTORY, "styles")
         StorageDirectory.FILES -> listOf(LIBRARY_DIRECTORY, "files")
+        StorageDirectory.NOTES -> listOf(LIBRARY_DIRECTORY, "notes")
+        StorageDirectory.NOTE_PICTURES -> listOf(LIBRARY_DIRECTORY, "note-pictures")
         StorageDirectory.DRAFT_IMAGES -> listOf("editor-draft-images")
         StorageDirectory.PREFERENCES -> listOf("preferences")
         StorageDirectory.COVERS -> listOf("covers")
@@ -330,5 +338,5 @@ internal fun isValidFileName(name: String) =
 
 internal fun requireValidFileName(name: String) = require(isValidFileName(name)) { "Invalid file name: \"$name\"." }
 
-/** Songs, setlists, styles, and the songs' pictures sit next to each other so that they can be exported as a single archive. */
+/** Songs, setlists, styles, the songs' pictures, and the reader's notes on them sit next to each other so that they can be exported as a single archive. */
 private const val LIBRARY_DIRECTORY = "library"

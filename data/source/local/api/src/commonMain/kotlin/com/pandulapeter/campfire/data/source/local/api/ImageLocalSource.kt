@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,9 +13,10 @@ import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 
 /**
- * The files songs keep, the pictures they show and the files attached to them, by name, on one of two shelves: the
- * library's (`library/files`), which syncs, exports, and holds only what a saved song names, and the editor draft's,
- * where a file picked for unsaved text waits for Save. Named for pictures, which it held first.
+ * The files songs keep, the pictures they show and the files attached to them, by name, on one of three shelves: the
+ * library's (`library/files`), which syncs, exports, and holds only what a saved song names, the editor draft's,
+ * where a file picked for unsaved text waits for Save, and that of the reader's private notes ([ImageShelf.NOTES]). Named
+ * for pictures, which it held first.
  *
  * Only names `LibraryFiles.isLibraryFileName` accepts are listed or deleted: anything else in either folder (a storage's
  * temporary file, something put there by hand) is not this source's. A read answers null only for a picture that is not
@@ -89,4 +90,10 @@ interface ImageLocalSource {
 enum class ImageShelf {
     LIBRARY,
     DRAFT,
+
+    /**
+     * The pictures the reader put on songs for themselves (`library/note-pictures`), kept while one of `SongNotes` names them. Apart
+     * from [LIBRARY], where a version that does not know the notes would find no song naming them and delete them on every device.
+     */
+    NOTES,
 }

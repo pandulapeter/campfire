@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -25,7 +25,7 @@ Skipped or unreadable files are logged to the injected `Logger`.
   cache halved a 7.5 s start, but a library of hundreds gains well under a second, for a stored copy of every `Song`
   field that must never go stale. The cost is the parsing, about 2 ms a song there: make that cheaper instead.
 - **Directories**: Android's backup rules in `:app:android` name `library/songs/`, `library/setlists/`,
-  `library/styles/`, and `preferences/preferences.json` by path (never `library/files/`, `data/CLAUDE.md`); moving a
+  `library/styles/`, `library/notes/`, and `preferences/preferences.json` by path (never the pictures, `data/CLAUDE.md`); moving a
   directory or renaming the file means changing those XML files. iOS backs up whole directories, so the storage marks
   what `isInDeviceBackup` leaves out, after every write, move, copy, and take (the mark is a file attribute an atomic
   write drops and a rename or a copy keeps); each directory's first use in a process reconciles the marks.

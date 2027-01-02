@@ -1,0 +1,124 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2027.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.model.notes
+
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class SongNotesTest {
+
+    private val empty = SongNotes.emptyFor(SONG.fileName)
+
+    private fun SongNotes.with(text: String, line: Int? = 0, song: String = "Some words") =
+        changed(song = SONG, text = song, added = listOf(NewSongNote(line, SongNote.Content.Text(text))), removedIds = emptySet())
+
+    private fun SongNotes.without(vararg texts: String) =
+        changed(song = SONG, text = "Another text", added = emptyList(), removedIds = items.filter { it.text in texts }.mapTo(hashSetOf()) { it.id })
+
+    private val SongNote.text get() = (content as SongNote.Content.Text).text
+
+    private val SongNotes.texts get() = items.map { it.text }.sorted()
+
+    @Test
+    fun `a note keeps the text it was put on and one on the whole song keeps none`() {
+        val notes = empty.with("Wait", line = 3).with("Ask Anna", line = null)
+
+        val (placed, whole) = notes.items.sortedBy { it.line == null }
+        assertEquals("Some words", notes.bases[placed.base])
+        assertEquals(3, placed.line)
+        assertNull(whole.base)
+        assertEquals(1, notes.bases.size)
+    }
+
+    @Test
+    fun `a text no note was put on any more is let go and the last note takes the names of the song along`() {
+        val notes = empty.with("Old", song = "Before").with("New", song = "After")
+
+        assertEquals(listOf("After"), notes.without("Old").bases.values.toList())
+        val emptied = notes.without("Old", "New")
+        assertEquals(SongNotes(notes.fileName, song = null, bases = emptyMap(), items = emptyList(), removed = emptied.removed), emptied)
+        assertEquals(notes.items.map { it.id }, emptied.removed)
+    }
+
+    @Test
+    fun `what two devices added is kept and what either took out is gone`() {
+        val shared = empty.with("Common").with("Wrong")
+        val here = shared.without("Wrong").with("Here")
+        val there = shared.with("There", song = "Changed words")
+
+        assertEquals(listOf("Common", "Here", "There"), here.mergedInto(there).texts)
+        assertEquals(here.mergedInto(there), there.mergedInto(here))
+    }
+
+    @Test
+    fun `notes emptied on one device keep only what was added on the other meanwhile`() {
+        val shared = empty.with("First")
+        val emptied = shared.without("First")
+
+        assertTrue(shared.mergedInto(emptied).items.isEmpty())
+        val added = shared.with("Second")
+        assertEquals(listOf("Second"), added.mergedInto(emptied).texts)
+        assertEquals(SONG, added.mergedInto(emptied).song)
+    }
+
+    @Test
+    fun `however changes and merges follow one another every device ends with the same notes and none comes back or is lost`() {
+        repeat(300) { seed ->
+            val random = Random(seed)
+            val devices = MutableList(3) { empty }
+            var folder = empty
+            val added = mutableSetOf<String>()
+            val removed = mutableSetOf<String>()
+            repeat(40) { step ->
+                val device = random.nextInt(devices.size)
+                when (random.nextInt(4)) {
+                    0, 1 -> "$step".let { text ->
+                        added += text
+                        devices[device] = devices[device].with(text, song = "Text ${random.nextInt(4)}")
+                    }
+                    2 -> devices[device].texts.randomOrNull(random)?.let { text ->
+                        removed += text
+                        devices[device] = devices[device].without(text)
+                    }
+                    else -> {
+                        folder = devices[device].mergedInto(folder)
+                        devices[device] = folder
+                    }
+                }
+            }
+            repeat(2) { devices.indices.forEach { folder = devices[it].mergedInto(folder).also { merged -> devices[it] = merged } } }
+
+            assertEquals((added - removed).sorted(), folder.texts, "seed $seed")
+            devices.forEach { assertEquals(folder, it, "seed $seed") }
+            assertEquals(folder.items.mapTo(hashSetOf()) { it.base }, folder.bases.keys.toHashSet<String?>(), "seed $seed")
+        }
+    }
+
+    @Test
+    fun `no more ids of what was taken out are kept than the document has room for`() {
+        val notes = empty.copy(removed = List(SongNotes.MAX_REMOVED + 5) { "id$it" })
+
+        assertEquals(SongNotes.MAX_REMOVED, notes.tidied().removed.size)
+    }
+
+    @Test
+    fun `a song has one document under every spelling of its name and a followed one has its own`() {
+        assertEquals(SongNotes.fileNameFor("café.cho"), SongNotes.fileNameFor("CAFE\u0301.cho"))
+        assertNotEquals(SongNotes.fileNameFor("café.cho"), SongNotes.fileNameFor("followed:0a1b/café.cho"))
+    }
+
+    private companion object {
+        val SONG = NotedSong(fileName = "the_animals-house.cho", title = "House", artist = "The Animals")
+    }
+}

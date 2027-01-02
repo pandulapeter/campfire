@@ -1,0 +1,182 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2027.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.repository.implementation
+
+import com.pandulapeter.campfire.data.model.image.ImageIntake
+import com.pandulapeter.campfire.data.model.image.ImageRefusal
+import com.pandulapeter.campfire.data.model.notes.NewSongNote
+import com.pandulapeter.campfire.data.model.notes.NewerSongNotesException
+import com.pandulapeter.campfire.data.model.notes.NotedSong
+import com.pandulapeter.campfire.data.model.notes.SongNote
+import com.pandulapeter.campfire.data.model.notes.SongNotes
+import com.pandulapeter.campfire.data.repository.implementation.base.testEnvironment
+import com.pandulapeter.campfire.data.source.local.api.ImageShelf
+import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
+import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
+import com.pandulapeter.campfire.data.source.local.api.SongNotesLocalSource
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class SongNotesRepositoryImplTest {
+
+    private val local = FakeSongNotesLocalSource()
+    private val images = FakeImageLocalSource()
+    private val pictures get() = images.shelves.getValue(ImageShelf.NOTES)
+
+    private fun TestScope.repository() = SongNotesRepositoryImpl(
+        songNotesLocalSource = local,
+        imageLocalSource = images,
+        libraryFileLock = LibraryFileLock(),
+        libraryChanges = LibraryChanges(),
+        environment = testEnvironment(),
+    )
+
+    private suspend fun SongNotesRepositoryImpl.add(text: String) =
+        changeNotes(SONG, TEXT, added = listOf(NewSongNote(line = 0, content = SongNote.Content.Text(text))), removedIds = emptySet())
+
+    private suspend fun SongNotesRepositoryImpl.remove(song: NotedSong, vararg ids: String) =
+        changeNotes(song, TEXT, added = emptyList(), removedIds = ids.toSet())
+
+    private suspend fun SongNotesRepositoryImpl.listed() = notes.first().data
+
+    @Test
+    fun `a change is made on what the file holds and is listed`() = runTest {
+        val repository = repository()
+        repository.loadNotesIfNeeded()
+        repository.add("Here")
+        // What a sync run wrote behind the repository's back.
+        local.documents[NAME] = local.documents.getValue(NAME)
+            .changed(SONG, TEXT, added = listOf(NewSongNote(line = null, content = SongNote.Content.Text("There"))), removedIds = emptySet())
+
+        val changed = repository.add("Here too")
+
+        assertEquals(setOf("Here", "There", "Here too"), changed.items.mapTo(hashSetOf()) { (it.content as SongNote.Content.Text).text })
+        assertEquals(changed, local.documents[NAME])
+        assertEquals(listOf(changed), repository.listed())
+    }
+
+    @Test
+    fun `taking off what is not there writes nothing`() = runTest {
+        repository().remove(SONG, "nothing")
+
+        assertTrue(local.documents.isEmpty())
+    }
+
+    @Test
+    fun `nothing is written over a document that cannot be read and no picture is left beside it`() = runTest {
+        local.failures[NAME] = NewerSongNotesException()
+        val repository = repository()
+
+        assertFailsWith<NewerSongNotesException> { repository.add("Here") }
+        assertFailsWith<NewerSongNotesException> { repository.addPicture(SONG, TEXT, line = 0, bytes = PHOTO, width = null) }
+
+        assertTrue(local.documents.isEmpty())
+        assertTrue(pictures.isEmpty())
+    }
+
+    @Test
+    fun `a picture is kept while any song shows it`() = runTest {
+        val repository = repository()
+        val name = assertIs<ImageIntake.Accepted>(repository.addPicture(SONG, TEXT, line = 0, bytes = PHOTO, width = "50%")).name
+        repository.addPicture(OTHER_SONG, TEXT, line = null, bytes = PHOTO, width = null)
+        assertContentEquals(PHOTO, repository.loadPicture(name))
+
+        repository.remove(SONG, local.documents.getValue(NAME).items.single().id)
+        assertEquals(setOf(name), pictures.keys)
+
+        repository.remove(OTHER_SONG, local.documents.getValue(SongNotes.fileNameFor(OTHER_SONG.fileName)).items.single().id)
+        assertTrue(pictures.isEmpty())
+        assertNull(repository.loadPicture(name))
+    }
+
+    @Test
+    fun `what is no picture is refused and changes nothing`() = runTest {
+        val answer = repository().addPicture(SONG, TEXT, line = 0, bytes = "text".encodeToByteArray(), width = null)
+
+        assertEquals(ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE), answer)
+        assertTrue(local.documents.isEmpty())
+        assertTrue(pictures.isEmpty())
+    }
+
+    @Test
+    fun `a picture a killed process left unnamed goes with the first read`() = runTest {
+        repository().add("Here")
+        pictures[STRAY] = PHOTO
+
+        repository().loadNotesIfNeeded()
+
+        assertTrue(pictures.isEmpty())
+    }
+
+    @Test
+    fun `no picture goes while a document that may show it cannot be read whole or none is there`() = runTest {
+        pictures[STRAY] = PHOTO
+        repository().loadNotesIfNeeded()
+        assertEquals(setOf(STRAY), pictures.keys)
+
+        local.failures["another.notes.json"] = NewerSongNotesException()
+        repository().add("Here")
+        repository().loadNotesIfNeeded()
+        assertEquals(setOf(STRAY), pictures.keys)
+
+        local.failures.clear()
+        local.documents[NAME] = local.documents.getValue(NAME).let { notes ->
+            notes.copy(items = notes.items + SongNote(id = "z", base = null, line = null, content = SongNote.Content.Unknown))
+        }
+        repository().loadNotesIfNeeded()
+        assertEquals(setOf(STRAY), pictures.keys)
+    }
+
+    @Test
+    fun `a refresh takes in what sync wrote`() = runTest {
+        val repository = repository()
+        repository.loadNotesIfNeeded()
+        repository.add("Here")
+        val synced = local.documents.getValue(NAME).let { it.changed(SONG, TEXT, added = emptyList(), removedIds = setOf(it.items.single().id)) }
+        local.documents[NAME] = synced
+
+        repository.refresh(setOf(NAME))
+
+        assertEquals(listOf(synced), repository.listed())
+    }
+
+    private class FakeSongNotesLocalSource : SongNotesLocalSource {
+
+        val documents = mutableMapOf<String, SongNotes>()
+
+        /** Documents that are there and cannot be read, and why. */
+        val failures = mutableMapOf<String, Exception>()
+
+        override suspend fun loadAll() = SongNotesLocalSource.LoadedNotes(readable = documents.values.toList(), unreadable = failures.keys.toSet())
+
+        override suspend fun load(fileName: String): SongNotes? = failures[fileName]?.let { throw it } ?: documents[fileName]
+
+        override suspend fun save(notes: SongNotes) {
+            documents[notes.fileName] = notes
+        }
+    }
+
+    private companion object {
+        val SONG = NotedSong(fileName = "house.cho", title = "House", artist = "The Animals")
+        val OTHER_SONG = NotedSong(fileName = "other.cho", title = "Other", artist = "")
+        val NAME = SongNotes.fileNameFor(SONG.fileName)
+        val PHOTO = png(width = 40, height = 30)
+        const val TEXT = "Some words"
+        const val STRAY = "0123456789abcdef.png"
+    }
+}

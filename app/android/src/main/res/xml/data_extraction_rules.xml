@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -21,9 +21,10 @@
   shared-links.json and shared-links-journal.json describe the same account's folder, and go with the index.
   editor-draft.json is a copy of unsaved text, which belongs to this device's session rather than to the library.
   The covers/ copies are downloaded again from the address each song names, and the widgets' snapshot and its covers (widget/),
-  which name songs and setlists, are written again by the app from the restored library. The songs' pictures (library/files/) stay
-  behind too: the backup stops altogether past 25 MB, which a few photos would cost the user's songs, and a restored
-  library shows each missing picture's placeholder until sync or an import brings it back. There are no <exclude> rules for them
+  which name songs and setlists, are written again by the app from the restored library. The songs' pictures (library/files/)
+  and those of the reader's notes (library/note-pictures/) stay behind too: the backup stops altogether past 25 MB, which a
+  few photos would cost the user's songs, and a restored library shows each missing picture's placeholder until sync or an
+  import brings it back. There are no <exclude> rules for them
   because lint (FullBackupContent, fatal, so it fails a release build) rejects an exclude that is not inside an
   included path.
 
@@ -43,6 +44,9 @@
             path="library/styles/" />
         <include
             domain="file"
+            path="library/notes/" />
+        <include
+            domain="file"
             path="preferences/preferences.json" />
     </cloud-backup>
     <device-transfer>
@@ -55,6 +59,9 @@
         <include
             domain="file"
             path="library/styles/" />
+        <include
+            domain="file"
+            path="library/notes/" />
         <include
             domain="file"
             path="preferences/preferences.json" />

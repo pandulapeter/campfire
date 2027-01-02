@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -22,6 +22,9 @@
     <include
         domain="file"
         path="library/styles/" />
+    <include
+        domain="file"
+        path="library/notes/" />
     <include
         domain="file"
         path="preferences/preferences.json" />

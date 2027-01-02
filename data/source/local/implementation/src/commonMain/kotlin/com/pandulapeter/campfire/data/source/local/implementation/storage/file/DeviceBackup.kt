@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -16,7 +16,7 @@ internal const val PREFERENCES_DOCUMENT_NAME = "preferences.json"
 
 /**
  * Whether the file called [name] in [directory] goes into the device backup, as `data/CLAUDE.md`'s library layout lists
- * it: the songs, the setlists, the styles, the pictures songs show, and the preferences document. Everything else
+ * it: the songs, the setlists, the styles, the reader's own notes, the pictures either show, and the preferences document. Everything else
  * describes this installation rather than the user's work (the sync index, the shared links' mirror and journal, the
  * editor's draft, an unreadable preferences document's copy), can be downloaded again (the covers), or comes and goes
  * (the imports and exports, what was deleted recently), and a file nobody listed here is left out, the safe way to
@@ -26,7 +26,7 @@ internal const val PREFERENCES_DOCUMENT_NAME = "preferences.json"
  * one, and the desktop and the web have no backup.
  */
 internal fun isInDeviceBackup(directory: StorageDirectory, name: String) = when (directory) {
-    StorageDirectory.SONGS, StorageDirectory.SETLISTS, StorageDirectory.STYLES -> true
+    StorageDirectory.SONGS, StorageDirectory.SETLISTS, StorageDirectory.STYLES, StorageDirectory.NOTES, StorageDirectory.NOTE_PICTURES -> true
     StorageDirectory.FILES -> LibraryFiles.isLibraryImageName(name) || !LibraryFiles.isLibraryAttachmentName(name)
     StorageDirectory.PREFERENCES -> name == PREFERENCES_DOCUMENT_NAME
     StorageDirectory.DRAFT_IMAGES, StorageDirectory.COVERS, StorageDirectory.EXPORTS, StorageDirectory.IMPORTS,
