@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,8 @@ internal fun DeviceFrame(
     shadow: Dp = 0.dp,
 ) {
     val screenHeight = screenWidth * screen.height / screen.width
+    val (widthPx, heightPx) = with(LocalDensity.current) { screenWidth.roundToPx() to screenHeight.roundToPx() }
+    val reducedScreen = remember(screen, widthPx, heightPx) { screen.reducedTo(targetWidth = widthPx, targetHeight = heightPx) }
     val long = maxOf(screenWidth, screenHeight)
     val bezel = long * kind.bezel
     val body = if (isLight) Color(0xFFD9D5E2) else Color(0xFF0A090D)
@@ -66,7 +70,7 @@ internal fun DeviceFrame(
                 .padding(bezel),
         ) {
             Image(
-                bitmap = screen,
+                bitmap = reducedScreen,
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.size(screenWidth, screenHeight).clip(RoundedCornerShape(long * kind.innerRadius)),

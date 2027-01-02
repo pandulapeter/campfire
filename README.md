@@ -15,10 +15,12 @@ Campfire keeps your repertoire ready for rehearsal and the stage, on whatever sc
 
 [Website](https://campfire-songbook.com/) · [Download](#get-campfire)
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="documentation/screenshots/hero-dark.webp">
   <img src="documentation/screenshots/hero-light.webp" width="100%" alt="Campfire on three devices: Amazing Grace on a tablet, with its chord grid, sheet music, and picking pattern beside the verses and the chord diagrams, a song and its backing style in the editor on a laptop behind it, and the song list on a phone.">
 </picture>
+</p>
 
 - **Every platform.** Android, iOS, iPadOS, Windows, macOS, Linux, and the browser, in 16 languages.
 - **Works offline.** Songs are stored on your device, so a venue without signal is no problem.
@@ -27,10 +29,12 @@ Campfire keeps your repertoire ready for rehearsal and the stage, on whatever sc
 
 ## What it does
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="documentation/screenshots/features-dark.webp">
   <img src="documentation/screenshots/features-light.webp" width="100%" alt="Three phones: a backing track playing from its step grid, a setlist with its countdown and running time, and the tuner over the sheet music of a song.">
 </picture>
+</p>
 
 - **Bring your songs in.** Campfire has no song catalogue: the library is yours. Open a PDF, a Word document, a ChordPro file, or a MusicXML score, paste a chord sheet or the address of a web page, or move a whole library over from another songbook app's backup. Everything is converted on your device.
 - **While you play.** Songs are laid out in as many columns as fit at your text size. Turn pages with a tap, a key, or a pedal, or let the song scroll by itself. A second screen shows the lyrics to the audience.
