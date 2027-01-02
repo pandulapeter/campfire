@@ -22,11 +22,12 @@ A reader writes, draws, and puts pictures on a song for themselves. It works the
   or goes out with the song.
 
 **Decided by the owner (2027-01-02):** typed notes, pictures, and drawings are all in it; they sync between the
-reader's own devices from the first release; on the reader's own songs a clearly visible choice says private or
-shared. It ships whole: the steps below may land one by one, but nothing is offered in a release before all of them
-are in.
+reader's own devices from the first release; a clearly visible choice says private or shared, on every song of the
+reader's own, shared already or not; it may stand where the dock rests, in every layout the preferences can make; the
+mode and its switch are called "Notes and drawings", the choice "Only me" and "With the song". It ships whole: the
+steps below may land one by one, but nothing is offered in a release before all of them are in.
 
-Everything else here is open to a better argument. "For the owner" at the end lists what is theirs to pick.
+Everything else here is open to a better argument.
 
 ## The one rule
 
@@ -47,26 +48,19 @@ Two simpler ways were rejected:
 
 ## What the user sees
 
-Names in quotes are suggestions.
+Wordings in quotes other than the decided names are suggestions.
 
 - **One mode, the one there is.** The menu's "Draw on the song" becomes "Notes and drawings", and is offered on
   followed songs too. Its tools: pen, highlighter, eraser, and, new, **Note** and **Picture**. On a phone they are in
   the tool menu that is there already. Read only mode and import previews still offer none of it.
-- **Who sees it, always on screen while the mode is on**, on a strip over the dock, which rests meanwhile and keeps
-  its room, so opening the tools does not move the page. A phone's bar is full, and an icon alone would not be clear
-  enough. A song with no dock makes room for the strip as the tools open, as its chord rows already do, never covering
-  lines that could not be drawn on then.
-  - **A song that is shared**, alone or in a shared setlist: a segmented choice with an icon and words, **"Only me" |
-    "With the song"**, and under it what the pick means: "Stays on your devices", or "Goes out with the link you
-    shared". It starts on "Only me" each time the song is opened: sent by mistake cannot be taken back, kept private
-    by mistake can be sent.
+- **Who sees it, always on screen while the mode is on**, on a strip under the song ("Where the strip stands"). A phone's
+  bar is full, and an icon alone would not be clear enough.
+  - **A song of one's own**: a segmented choice with an icon and words, **"Only me" | "With the song"**, and with it what
+    the pick means: "Stays on your devices"; "In the song, and in any copy you share"; or, for a song known to be shared,
+    alone or in a shared setlist, "Goes out with the link you shared".
+  - **What it starts on**: "Only me" where the song is shared, since sent by mistake cannot be taken back and kept private
+    by mistake can be sent; "With the song" elsewhere, as drawing works today. A pick holds for that song until it is left.
   - **A followed song**: no choice, the strip says "Only you see this".
-  - **Any other song**: what is added goes into the song's file as drawing does today, and the strip says so: "In the
-    song, and in any copy you share" (a link made on another device may not be known here yet). Its "Only for me"
-    button turns it into the choice above, for somebody preparing a song to share. Who never shares has nothing to
-    decide.
-  - A song that holds anything private always shows the choice, or the reader's own strokes would be faded with
-    nothing to say why.
 - **The tools work on the picked side only.** Strokes of the other side are faded to 60 % and cannot be erased or
   removed, so nobody rubs out the sender's. "Remove all" names the side it empties. The song's own comments and
   pictures do not fade; on a song of one's own, a tap on one with its tool opens it in the same sheet, to change or
@@ -104,6 +98,36 @@ Names in quotes are suggestions.
   them along, still private.
 - **The audience screen** never shows any of it, a private picture included.
 - The Drawings switch in Settings becomes "Notes and drawings". Like every switch it only hides.
+
+## Where the strip stands
+
+**One rule: the strip is a row of its own at the bottom of the song's column, over whatever rests there, and the page
+gives up only what that is too low for.** The dock's rows and the setlist's pager bar rest while the song is drawn on and
+keep their room, so usually the page does not move at all. Only the preferences decide which case it is:
+
+| Under the song | The strip |
+|---|---|
+| The dock, in one row or two | over it; the page stays |
+| The dock and a setlist's pager bar | over the two together; the page stays |
+| The pager bar alone, or with the dock's controls on it | over it; the page stays |
+| A side panel, and the scale suggestions under the song | over the suggestions, as wide as the song; the panel rests as it is |
+| A side panel and a pager bar | over the bar, as wide as the song; the panel rests as it is |
+| A side panel alone | nothing to stand over: the page gives the strip its room |
+| Nothing (every dock switch off, or a song with nothing for the dock), no setlist | the page gives the strip its room |
+
+- "The page stays" holds while what rests there is as high as the strip. A low one (a dock of one row, the scale
+  suggestions, or the largest text size) has the page give the difference.
+- Where the page gives room, it does so at once as the tools open, before a pen can touch it, the reader kept at their
+  line, as a song with no stroke already makes room for its chord rows; and takes it back as they close.
+  Never a strip floating over lines, which could then not be drawn on. Strokes hang from words, so none moves by it.
+- It is the same in pages, by the column, and in one column scrolling by itself, whose controls and step buttons stand
+  above it, and mirrored where the app is written from the right. Fullscreen has no case: drawing is not in it.
+- The strip covers the bottom inset as the dock does. Its explanation stands beside the choice where the width allows,
+  else under it where the room it stands in does, else it is left to the tooltip and the screen reader (a short window):
+  the two words of the choice are never cut short or made icons, at 320 dp and the largest text size included, where
+  they take a line each.
+- The layout is asked again whenever it changes under the tools: a device turned, a window resized, a preference synced
+  from another device.
 
 ## What is stored
 
@@ -244,7 +268,9 @@ Each lands with its tests, and none is visible to users before step 7.
    library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
 6. **The mode**: the two sides, Note and Picture, the strip, the draft, moving between the sides, what lost its place;
-   every platform, keyboard and screen reader included, at phone width and at 800 × 600.
+   every platform, keyboard and screen reader included, at phone width and at 800 × 600. An offscreen test opens the mode in every row of "Where the strip stands", in
+   pages and in one column, at 320 dp, on a short window, and at the largest text size, and holds that no line is
+   covered, that the page stays where what rests is high enough, and that every line can still be reached and drawn on.
 7. **Offered**: the menu entry on followed songs, the Share screen's line, files and PDF, Settings' name for it,
    strings in every language, and the documentation: the root `CLAUDE.md` (drawings on a followed song, what sync
    carries), `ui/drawing`, `ui/state/following`, `data/CLAUDE.md`, and the sync engine's "a file changed on both sides
@@ -255,13 +281,3 @@ Each lands with its tests, and none is visible to users before step 7.
 - Notes seen by some people only, or answered: it would need accounts and a server.
 - A private note inside a line, or one per setlist entry (a setlist has its own note on a song's place).
 - Private changes to the words or chords of a followed song: that is Save a copy.
-
-## For the owner
-
-- **What it is called**: "Notes and drawings" for the mode and the switch, "Only me" and "With the song" for the
-  choice.
-- **The strip stands over the resting dock.** A ruling says the drawing tools take the app bar's place, never the
-  dock's, so that the page does not move. Opening the tools does not move it here either, but this is a control where
-  the ruling allowed none.
-- **A song that is not shared shows no choice at first**, only where what is added goes and "Only for me". The choice
-  could stand there on every song instead, at the cost of a decision for people who never share.
