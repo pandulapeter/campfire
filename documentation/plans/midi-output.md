@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,8 +9,8 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 3e
-below** (Linux), and 2 has what is left to prove of the native library. This is written to be picked up by
+**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 4a
+below**, and 2 has what is left to prove of the native library. This is written to be picked up by
 a session that has read nothing else: what is built is described where it is, and only what is still to do is here, with
 what a review should look at first ("Open to challenge").
 
@@ -48,8 +48,8 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
   open, send, close. Above it is `Midi`, what the app calls: `outputs()`, and `send(sender, target, steps)`, answered
   with a `MidiSending`. `MidiTarget` is an output as it was picked (what "What is stored" keeps on this installation),
   and its `findIn` tells the sheet and Settings whether it is connected. `Midi.isSupported` says whether the platform
-  can send (all but Linux and the browsers without Web MIDI), and so whether the page is there.
-- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and those of macOS and Windows (over
+  can send (all but the browsers without Web MIDI), and so whether the page is there.
+- **`:libs:midi:implementation`**: `MidiSender`, which is `Midi` over any `MidiPorts`, and those of macOS, Windows, and Linux (over
   the native helper), iOS, Android, and the web. Koin has both `Midi` and `MidiPorts` (`MidiModule`, in the app's
   graph): a UI test overrides `MidiPorts` with the simulator, and `offlineDefinitions` (`app/di`) with none.
 - **`./gradlew :libs:midi:implementation:simulateMidiDevice --args="korg"`** (or `stomp`, `synth`) stands a simulated
@@ -62,8 +62,8 @@ Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/m
 Choices of the sessions that built this, not the owner's, and what each costs:
 
 - **An output with an ID is found by it alone; one without by its exact name, then without what the system changes at each
-  plugging in** (`MidiTarget`). So on Windows, Android, and the web, of two alike with the one
-  picked unplugged, the other gets its sounds: names alone cannot tell them apart. On Android and the web, outputs of
+  plugging in** (`MidiTarget`). So on Windows, Linux, Android, and the web, of two alike with the one
+  picked unplugged, the other gets its sounds: names alone cannot tell them apart. On Linux, Android, and the web, outputs of
   one name are numbered in the order they are listed, so with both connected each can be picked, until that order changes.
 - **The newest waiting sound is per `sender`, not per output** (`OutputQueue`). A song without a number for a device
   does not take back the one before it that still waits for that device.
@@ -102,19 +102,20 @@ No screen is built before all of them send.
 No feed of changes is built: the page and the sheet ask `outputs()` once a second while they are on screen, never
 otherwise. Only the MIDI page's own button calls `requestAccess()`.
 
-**iOS, Android, and the web** are built, and each was read back on the platform itself: a virtual output on the iOS
+**Linux, iOS, Android, and the web** are built, and each was read back on the platform itself: a virtual output and a virtual
+raw device (the path of a real one) of ALSA in a virtual machine, a virtual output on the iOS
 simulator, a `MidiDeviceService` on the emulator (Android 17), and a real Chrome sending to a virtual output of macOS,
 by hand. Not known yet:
 
 - **No hardware on any of them**, and no version of Android or iOS older than the newest. Android opens and closes the
   device for every sound, which costs more over USB than to a service.
+- **On Linux**, an output another program holds is read as in use from ALSA's documented error, not seen. Programs that
+  put their process number in their output's name (FluidSynth) have to be picked again after each start.
 - **Access withdrawn in the browser** while the page is open reads as no outputs, not as access refused.
 - **Firefox** was not run, nor Chrome's own prompt pressed. DevTools' `midi` permission alone is refused by today's Chrome,
   which wants `midiSysex` with it; whether a user can end up with only the first, and be asked as a song opens, is to be
   checked by hand once there is a page.
 - **iOS in the background** and after its MIDI server restarts: the client is made once and never again.
-
-**3e. Linux**: as "The platforms" says, in a virtual machine.
 
 **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
 otherwise by hand, a device that goes and comes back is noticed, and `MidiSenderTest` passes there. Whether Bluetooth
@@ -293,8 +294,8 @@ when the top screen's pair differs from it, and nothing else sends by itself, so
   still a preview. Its known faults: a send to a removed device waiting five seconds (fixed in February 2026), and a "2-
   " that climbs at each reconnect of identical devices. Korg's old USB driver can hide devices, which is worth a line in
   the help. A Helix needs Line 6's driver.
-- **Linux**: ALSA's sequencer, loaded with `dlopen`, which lists Bluetooth and software outputs too. GitHub's
-  runners cannot test it, so it is tried in a virtual machine.
+- **Linux**: ALSA's sequencer, which lists Bluetooth and software outputs too. GitHub's runners have none, so it is tried
+  in a virtual machine.
 - Nothing native is loaded, and no MIDI client created, before `Midi` is first asked for its outputs or to send: so the
   app does neither before the MIDI page is opened or a device has an output.
 - **Privacy**: Campfire makes no request, but an output can be a network session the user set up in the system. The root

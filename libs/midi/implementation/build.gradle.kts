@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -68,7 +68,7 @@ val compileMidiHelper = tasks.register<CompileMidiHelper>("compileMidiHelper") {
     outputDirectory = layout.buildDirectory.dir("midiHelper")
 }
 
-/** What the tests listen with on macOS, never shipped. */
+/** What the tests listen with on macOS and Linux, never shipped. */
 val compileMidiReceiver = tasks.register<CompileMidiHelper>("compileMidiReceiver") {
     sources = layout.projectDirectory.dir("src/desktopTest/native")
     javaHome = jniHeadersHome

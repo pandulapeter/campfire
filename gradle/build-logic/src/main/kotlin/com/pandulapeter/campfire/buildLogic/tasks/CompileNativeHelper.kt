@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -96,6 +96,16 @@ abstract class CompileNativeHelper(
         )
     }
 
+    /** With the C compiler Linux calls `cc`. What else [source] needs it loads itself, as it may not be there. */
+    protected fun compileWithCc(source: File, include: File, library: File) {
+        if (!succeeds("cc", "--version")) return skip("there is no C compiler (cc)")
+        run(
+            "cc", "-shared", "-fPIC", "-Os", "-Wall", "-Werror", "-s",
+            "-I${include.path}", "-I${include.resolve("linux").path}",
+            "-o", library.path, source.path, "-ldl", "-lpthread",
+        )
+    }
+
     /** With MSVC, for x64 alone. The options are asked for only once there is a compiler to give them to. */
     protected fun compileWithMsvc(
         source: File,
@@ -146,7 +156,7 @@ abstract class CompileNativeHelper(
         logger.warn(message)
     }
 
-    protected fun succeeds(vararg command: String) = output(*command) != null
+    private fun succeeds(vararg command: String) = output(*command) != null
 
     /** What [command] prints, or null where it cannot be started or fails. */
     private fun output(vararg command: String): String? = try {
@@ -162,7 +172,7 @@ abstract class CompileNativeHelper(
         null
     }
 
-    protected fun run(vararg command: String) {
+    private fun run(vararg command: String) {
         execOperations.exec { commandLine(*command) }
     }
 }

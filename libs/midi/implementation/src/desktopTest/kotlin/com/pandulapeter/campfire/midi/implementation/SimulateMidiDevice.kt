@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -22,7 +22,7 @@ import kotlin.time.TimeSource
  * Stands a simulated device behind an output of the system, for the real app to list and send to, and prints what it gets
  * and the sound it is on: `./gradlew :libs:midi:implementation:simulateMidiDevice --args="korg"`, until it is stopped.
  *
- * On macOS the output is a virtual one made here, called what the second argument says. On Windows, which has none, it is
+ * On macOS and Linux the output is a virtual one made here, called what the second argument says. On Windows, which has none, it is
  * the far end of a loopMIDI cable of that name, read through Java, so that our own native code is not checked by itself.
  */
 fun main(arguments: Array<String>) {

@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -41,9 +41,8 @@ knows no kinds of device, no setups, and no songs. Below it is one `MidiPorts` a
 
 ## The native helper (`NativeMidi`, `src/desktopMain/native/`)
 
-- JNI over CoreMIDI and WinMM (`campfiremidi`), built by this module's `compileMidiHelper` and packaged by `:app:desktop`.
+- JNI over CoreMIDI, WinMM, and ALSA (`campfiremidi`), built by this module's `compileMidiHelper` and packaged by `:app:desktop`.
   Not `javax.sound.midi`, which on macOS never lists a device connected after launch and on Windows drops every error.
-  Linux has no source in `native/`, and so no helper.
 - **It keeps no state of its own** beyond macOS's client, gives errors as the system's numbers (`midiFailureOf` reads them,
   tested), and blocks as long as the system does. The function names are the C side's contract (`proguard-rules.pro`).
 - **An output is opened only if it is still called what it was listed as**: a WinMM number is another device's once one is
@@ -52,4 +51,8 @@ knows no kinds of device, no setups, and no songs. Below it is one `MidiPorts` a
   It is never attached to the JVM, whose exit waits for threads in native code. `MIDISend` accepts an endpoint whose device
   is gone, so each send checks it first.
 - **Windows**: never `midiOutReset`, which silences held notes. x64 only, as the app is.
-- `DesktopMidiPortsTest` runs on the real system, never sending to an output it did not make itself.
+- **Linux**: ALSA's sequencer, loaded with `dlopen`, so that a system without it only cannot send. A client is made for each
+  listing and each sound. The output is connected to first, or a device's port is not open, and the message is then
+  sent to the port itself: sent to whoever is connected, it would be lost without an error once the device is gone. Two
+  devices alike get one name, so they are numbered as on Android.
+- `DesktopMidiPortsTest` runs on the real system, skipped on a Linux whose kernel has no sequencer, as GitHub's runners,, never sending to an output it did not make itself.

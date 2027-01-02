@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,7 +13,7 @@ import java.io.File
 
 /**
  * The desktop's MIDI helper: a small JNI library of the app's own (`campfiremidi`, built from `native/` beside this source
- * set by `compileMidiHelper`) over the system's MIDI, CoreMIDI on macOS and WinMM on Windows. The packages carry it as an
+ * set by `compileMidiHelper`) over the system's MIDI, CoreMIDI on macOS, WinMM on Windows, and ALSA on Linux. The packages carry it as an
  * app resource, the folder the launcher names in `compose.application.resources.dir`.
  *
  * Every function may block, for good where a driver hangs. An error is the system's own number, 0 being none.

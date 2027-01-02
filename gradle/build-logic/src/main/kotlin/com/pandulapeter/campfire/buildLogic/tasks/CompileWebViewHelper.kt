@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -42,22 +42,13 @@ abstract class CompileWebViewHelper : CompileNativeHelper(
 
     override fun compile(system: String, sources: File, include: File, output: File) = when (system) {
         "macos" -> compileForMac(sources.resolve("macos/CampfireWebView.m"), include, output.resolve("libcampfirewebview.dylib"))
-        "linux" -> compileForLinux(sources.resolve("linux/CampfireWebView.c"), include, output.resolve("libcampfirewebview.so"))
+        "linux" -> compileWithCc(sources.resolve("linux/CampfireWebView.c"), include, output.resolve("libcampfirewebview.so"))
         "windows" -> compileForWindows(sources.resolve("windows/CampfireWebView.cpp"), include, output.resolve("campfirewebview.dll"))
         else -> skip("no web view helper is made for $system")
     }
 
     private fun compileForMac(source: File, include: File, library: File) =
         compileWithClang(source, include, library, "-fobjc-arc", "-framework", "Foundation", "-framework", "WebKit")
-
-    private fun compileForLinux(source: File, include: File, library: File) {
-        if (!succeeds("cc", "--version")) return skip("there is no C compiler (cc)")
-        run(
-            "cc", "-shared", "-fPIC", "-Os", "-Wall", "-Werror", "-s",
-            "-I${include.path}", "-I${include.resolve("linux").path}",
-            "-o", library.path, source.path, "-ldl", "-lpthread",
-        )
-    }
 
     private fun compileForWindows(source: File, include: File, library: File) {
         val sdk = lazy { webView2Sdk() }

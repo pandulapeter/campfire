@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -20,8 +20,8 @@ the seam to the system's outputs below that (`MidiPorts`). The plan is `document
 - **An output is opened as it was listed, never by a number kept**: on Windows a number is another device's once one is
   unplugged.
 - **An output picked by its identity is never replaced by one of the same name** (`MidiTarget`): of two devices alike with
-  one unplugged, the other would get its sounds. Without identities (Windows, Android, the web, and another program's on
+  one unplugged, the other would get its sounds. Without identities (Windows, Linux, Android, the web, and another program's on
   macOS and iOS) the very name picked comes first, then the name without what changes at each plugging in ("2- " on
   Windows, "#417" on Android), and several left are refused, never guessed
-  between. Android's and the web's listings number outputs of one name, or neither could ever be sent to; the number is
+  between. Android's, the web's, and Linux's listings number outputs of one name, or neither could ever be sent to; the number is
   their order alone, so two devices alike can change places once one is plugged in again.

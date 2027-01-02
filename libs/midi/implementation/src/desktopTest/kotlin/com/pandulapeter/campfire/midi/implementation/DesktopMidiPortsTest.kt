@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.midi.api.selection.SoundSelection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
@@ -31,7 +33,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/** The native helper over the system's own MIDI, on the systems that have one (Linux has none yet). */
+/** The native helper over the system's own MIDI, on the systems that have one. */
 class DesktopMidiPortsTest {
 
     private val system = System.getProperty("os.name")
@@ -39,9 +41,9 @@ class DesktopMidiPortsTest {
     private val midi = MidiImpl(ports)
 
     @Test
-    fun `only macOS and Windows can send and only with the helper`() {
+    fun `a system can send only with the helper`() {
         val hasHelper = File(System.getProperty("compose.application.resources.dir")).list().orEmpty().isNotEmpty()
-        assertEquals(hasHelper && (system.startsWith("Mac") || system.startsWith("Windows")), ports.isSupported)
+        assertEquals(hasHelper, ports.isSupported)
     }
 
     @Test
@@ -71,21 +73,12 @@ class DesktopMidiPortsTest {
 
     @Test
     fun `a device connected later is found and gets its sound and is gone once it is`() = onSupported {
-        if (!system.startsWith("Mac")) return@onSupported
+        // Windows has no outputs of a program's own.
+        assumeFalse(system.startsWith("Windows"))
         val name = "Campfire test ♯ ${ProcessHandle.current().pid()}"
         // The client is made before the device is there, which is what a listing that went stale would not survive.
         assertTrue(outputs().none { it.name == name })
-        val device = ProcessBuilder(
-            ProcessHandle.current().info().command().get(),
-            "-Dcampfire.midiReceiver=${System.getProperty("campfire.midiReceiver")}",
-            "-Dstdout.encoding=UTF-8",
-            "-Dsun.jnu.encoding=UTF-8",
-            "-cp",
-            System.getProperty("java.class.path"),
-            "com.pandulapeter.campfire.midi.implementation.SimulateMidiDeviceKt",
-            "korg",
-            name,
-        ).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        val device = simulatedDevice(name)
         try {
             val lines = device.inputStream.bufferedReader()
             assertEquals("READY $name", lines.readLine())
@@ -106,7 +99,27 @@ class DesktopMidiPortsTest {
             port.close()
             assertEquals(MidiSending.Failed(MidiFailure.Missing), midi.send("korg", MidiTarget(name, output.uniqueId), steps))
         } finally {
-            device.destroyForcibly()
+            // Waited for, or the next test may list what is about to go.
+            device.destroyForcibly().waitFor()
+        }
+    }
+
+    @Test
+    fun `two devices of one name can each be sent to`() = onSupported {
+        assumeTrue(system == "Linux")
+        val name = "Campfire twin ${ProcessHandle.current().pid()}"
+        val devices = List(2) { simulatedDevice(name) }
+        try {
+            val readers = devices.map { it.inputStream.bufferedReader() }
+            readers.forEach { assertEquals("READY $name", it.readLine()) }
+            val twins = waitFor { outputs().filter { it.name.startsWith(name) }.takeIf { it.size == 2 } }
+            assertEquals(listOf(name, "$name 2"), twins.map { it.name })
+            val steps = listOf(7, 8).map { assertNotNull(SoundSelection.Parameter.KORG_PA_SONG_BOOK.stepsFor(channel = 15, values = listOf(it))) }
+            twins.zip(steps).forEach { (twin, steps) -> assertEquals(MidiSending.Sent, midi.send("korg", MidiTarget(twin.name), steps)) }
+            val entries = readers.map { reader -> List(4) { reader.readLine() }.last().substringAfterLast(' ') }
+            assertEquals(setOf("7", "8"), entries.toSet())
+        } finally {
+            devices.forEach { it.destroyForcibly().waitFor() }
         }
     }
 
@@ -117,9 +130,29 @@ class DesktopMidiPortsTest {
         assertEquals(MidiFailure.InUse, midiFailureOf(7))
         assertEquals(MidiFailure.Missing, midiFailureOf(-10842))
         assertEquals(MidiFailure.Refused(-50), midiFailureOf(-50))
+        assertEquals(MidiFailure.Missing, midiFailureOf(-19))
+        assertEquals(MidiFailure.InUse, midiFailureOf(-16))
+        assertEquals(MidiFailure.Refused(-13), midiFailureOf(-13))
     }
 
-    private fun onSupported(test: suspend () -> Unit) = runBlocking { if (ports.isSupported) test() }
+    /** A hosted Linux runner's kernel has no sequencer. */
+    private fun onSupported(test: suspend () -> Unit) = runBlocking {
+        assumeTrue(ports.isSupported)
+        assumeTrue(system != "Linux" || ports.outputs() is MidiListing.Found)
+        test()
+    }
+
+    private fun simulatedDevice(name: String): Process = ProcessBuilder(
+        ProcessHandle.current().info().command().get(),
+        "-Dcampfire.midiReceiver=${System.getProperty("campfire.midiReceiver")}",
+        "-Dstdout.encoding=UTF-8",
+        "-Dsun.jnu.encoding=UTF-8",
+        "-cp",
+        System.getProperty("java.class.path"),
+        "com.pandulapeter.campfire.midi.implementation.SimulateMidiDeviceKt",
+        "korg",
+        name,
+    ).redirectError(ProcessBuilder.Redirect.INHERIT).start()
 
     private suspend fun outputs() = assertIs<MidiListing.Found>(ports.outputs()).outputs
 
