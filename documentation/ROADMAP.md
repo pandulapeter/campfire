@@ -13,9 +13,10 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- **Private notes on a followed song**: notes, pictures, and drawings of the reader's own on a song followed through a
-  shared link, kept apart from the sender's copy, so that the sender's changes still arrive. An idea so far: how they
-  stay in place as the song changes under them is open.
+- **Private notes, pictures, and drawings on a song**: the reader's own, on a song followed through a shared link, where the
+  sender's changes still arrive under them, and on a shared song of their own, where each is either theirs alone or goes
+  out with the song. Kept beside the song, never in its text, and the same on all of the reader's devices.
+  Plan: [private-notes.md](plans/private-notes.md)
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
   their make. A song has a number per device, and the device's setup turns it into messages. Started: all that sends,
   on every platform but Linux, and a simulator of devices are in `libs/midi`; no screen uses it yet. Linux next, then the

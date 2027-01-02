@@ -1,0 +1,267 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2027.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+
+# Plan: private notes, pictures, and drawings on a song
+
+**Status:** not started. Written on 2027-01-02 from reading the code, and reviewed twice by a second reader; nothing
+here has been run.
+
+## Goal
+
+A reader writes, draws, and puts pictures on a song for themselves. It works the same on two kinds of songs:
+
+- **a followed song**, which is its sender's, whose later changes must still arrive under the reader's notes;
+- **a song of the reader's own library that is shared**, where the reader says of each note whether it is theirs alone
+  or goes out with the song.
+
+**Decided by the owner (2027-01-02):** typed notes, pictures, and drawings are all in it; they sync between the
+reader's own devices from the first release; on the reader's own songs a clearly visible choice says private or
+shared. It ships whole: the steps below may land one by one, but nothing is offered in a release before all of them
+are in.
+
+Everything else here is open to a better argument. "For the owner" at the end lists what is theirs to pick.
+
+## The one rule
+
+**A private note is never in a song's text.** It is kept beside the song, and only the page (and a PDF that asks for
+it) is handed both. So whatever reads a song's text (a shared link, an export, Save a copy, search, the editor, the
+comparison of a followed song with the library's) cannot leak one, with nothing to remember in each of them. The one
+reader of the page itself is the audience screen, which "On the page" keeps clear of it.
+
+Two simpler ways were rejected:
+
+- **A `private` mark on a stroke in the song's file**, left out as a link is built. A version of the app that does not
+  know it, on another device of the same user, rebuilds the link with everything in it (`shared/CLAUDE.md` accepts
+  just that for drawings left out), and so does handing the file on. What was sent cannot be taken back.
+- **Putting the private lines into the text as it is shown** (in `SongTextStore`). Every reader of that text would
+  have to take them out again, the written line numbers that strokes, folded sections, and the editor use would no
+  longer be the file's, and a note between two lines would cut a stroke that goes down over both (`DRAWING_FORMAT.md`,
+  `down`).
+
+## What the user sees
+
+Names in quotes are suggestions.
+
+- **One mode, the one there is.** The menu's "Draw on the song" becomes "Notes and drawings", and is offered on
+  followed songs too. Its tools: pen, highlighter, eraser, and, new, **Note** and **Picture**. On a phone they are in
+  the tool menu that is there already. Read only mode and import previews still offer none of it.
+- **Who sees it, always on screen while the mode is on**, on a strip over the dock, which rests meanwhile and keeps
+  its room, so opening the tools does not move the page. A phone's bar is full, and an icon alone would not be clear
+  enough. A song with no dock makes room for the strip as the tools open, as its chord rows already do, never covering
+  lines that could not be drawn on then.
+  - **A song that is shared**, alone or in a shared setlist: a segmented choice with an icon and words, **"Only me" |
+    "With the song"**, and under it what the pick means: "Stays on your devices", or "Goes out with the link you
+    shared". It starts on "Only me" each time the song is opened: sent by mistake cannot be taken back, kept private
+    by mistake can be sent.
+  - **A followed song**: no choice, the strip says "Only you see this".
+  - **Any other song**: what is added goes into the song's file as drawing does today, and the strip says so: "In the
+    song, and in any copy you share" (a link made on another device may not be known here yet). Its "Only for me"
+    button turns it into the choice above, for somebody preparing a song to share. Who never shares has nothing to
+    decide.
+  - A song that holds anything private always shows the choice, or the reader's own strokes would be faded with
+    nothing to say why.
+- **The tools work on the picked side only.** Strokes of the other side are faded to 60 % and cannot be erased or
+  removed, so nobody rubs out the sender's. "Remove all" names the side it empties. The song's own comments and
+  pictures do not fade; on a song of one's own, a tap on one with its tool opens it in the same sheet, to change or
+  remove, so that what was added here can be put right here.
+- **A note**: pick the tool, tap a line, type in a sheet, Done. The sheet is a small one of its own, sharing the text
+  field of the editor's (`VisualNoteSheet`, whose style and order of lines mean nothing here). The note stands above
+  that line, or above the whole tab, grid, or notation. Tapped on the header, it belongs to the song as a whole and
+  can never lose its place. Notes open only inside the mode: outside it a tap turns the page, and must not open a
+  sheet on stage.
+- **A picture**: pick the tool, tap a line, then Photos or Files, through the editor's picker and `PictureFitter`
+  (which also cuts the place a photo was taken at). A private one is no larger than a picture within a line may be (12
+  em by 8 em, `ui/songView`), and a private note no longer than six lines on the page, the rest in its sheet, since
+  either is part of its line, which cannot be cut between pages. A tap on the picture in the mode shows it whole.
+- **A private note or picture carries a small lock** and is read out as "Only you see this". Private strokes have no
+  mark of their own outside the mode: a lock beside each would cover the words.
+- **Changing one's mind**: the sheet of a private note or picture on a song of one's own has "Put in the song", after
+  which it is a comment or a picture of the song like any other. For strokes, the mode's menu has "Keep all drawings
+  to myself" and "Put my drawings in the song", each one step to undo. Keeping to oneself what a link already carried
+  updates the link, and says that copies already imported keep it.
+- **Saving**: a private note or picture is saved by its sheet's "Done", since it changes no song; undo, redo, and
+  Discard do not reach it. With the song picked, the button says "Add to song", and it waits for Save as strokes do,
+  leaving with something unsaved asking as today. **Every Save that adds something to a shared song says "Saved, and
+  goes out with the link"**, so that a choice left on the wrong side is noticed.
+- **What lost its place**: where a line is gone, its notes are neither shown elsewhere nor deleted. A quiet line under
+  the song's header says "2 of your notes have no place in this version"; it opens a sheet showing each with the words
+  it stood over, where a note can be read, copied, or removed.
+- **Share** (the Link format): where the song has private notes, one line says "3 private notes stay with you".
+  "Include drawings" stays as it is, for what is in the song's file.
+- **Files and PDF**: "Include my private notes" is offered where there are any, and is off each time. On, they are
+  written into the exported file or drawn in the PDF. A followed song's PDF offers it; its link stays the sender's
+  own.
+- **Export library** is a backup, so there they are included unless unticked, and the line under the box says that
+  whoever gets the zip can read them.
+- **Unfollow** says how many notes go with it and offers "Save a copy" in the same question. **Save a copy** brings
+  them along, still private.
+- **The audience screen** never shows any of it, a private picture included.
+- The Drawings switch in Settings becomes "Notes and drawings". Like every switch it only hides.
+
+## What is stored
+
+`library/notes/<name>.notes.json`, one document per song, and `library/note-pictures/<sha256 hex>.<ext>`, named by
+content.
+
+```json
+{
+  "version": 1,
+  "song": "the_animals-house_of_the_rising_sun.cho",
+  "title": "House of the Rising Sun", "artist": "The Animals",
+  "bases": { "<hash>": "the song's text as it was when something was put on it" },
+  "items": [
+    { "id": "k3f9…", "base": "<hash>", "line": 14, "stroke": "tool=\"pen\" color=\"red\" at=\"6\" path=\"…\"" },
+    { "id": "p81c…", "base": "<hash>", "line": 14, "note": "Wait for the drums" },
+    { "id": "zz07…", "note": "Ask Anna for the intro" },
+    { "id": "m2qa…", "base": "<hash>", "line": 30, "picture": "<sha256>.jpg", "width": "50%" }
+  ],
+  "removed": ["a91b…"]
+}
+```
+
+- `<name>` is the hash of the song's identity (`LibraryFiles.identityKey`, or the followed name `followed:<key>/<file
+  name>`, which is no file name); `song` says it in words. This is the one stored place a followed name may be
+  written, and the rule in `ui/state/following/CLAUDE.md` gains that exception.
+- **An item never changes.** Editing one removes it and adds another under a new `id`. That makes two devices'
+  versions mergeable with neither a clock nor a common ancestor: every item of either, but those either has `removed`.
+  The same edit made on two devices leaves two notes, the safe direction. Everything else (`song`, `title`, `artist`,
+  unknown members) is the folder's. Items and ids are written sorted by `id`, so that two devices merging the same two
+  versions write the same bytes.
+- **A document is emptied, never deleted.** What the user removes (an eraser's stroke, Remove, Unfollow, deleting the
+  song) moves its ids to `removed`; a document left with no items drops its bases, `song`, `title`, and `artist` too.
+  So a note added meanwhile on a device that was offline is all that comes back, and sync's question about many
+  deletions is asked only where files are really lost. Only Delete library deletes the files. What is put back (an
+  undone erasing, a restored song) gets new ids.
+- **A move removes nothing.** A rename, or finding a song again, takes the items and `removed` along under the same
+  ids, and leaves the old document empty without naming them in its own `removed`. Otherwise a song renamed there and
+  back would find every one of its notes among the removed. At worst a device offline since brings the old document
+  back, which is then merged into the new one and changes nothing.
+- `removed` holds 10,000 ids, far past a song's. Over that some go, which ones being arbitrary, and the worst is an
+  erased stroke back from a device offline since.
+- **An item keeps the base it was made on for good**, so several may be there; one no item names goes. A few kilobytes
+  each, and the strokes of one sitting share one. Bases are never moved on to a newer text: a line that comes back
+  brings its notes back, and two devices never write one item differently.
+- Unknown members and unknown kinds of items are kept. A later `version` is neither shown nor written.
+- A stroke is written as `x_campfire_mark` is (`DRAWING_FORMAT.md`), so the drawing format does not change.
+- **"With the song" needs no new format**: a stroke is today's directive, a note a `{comment}`, a picture an
+  `{image}`, which other programs read too. Put above a line that a stroke goes down over, they cut that stroke, as a
+  comment typed in the editor does today.
+- Pictures get a folder of their own because a version that does not know the notes would find no song naming them in
+  `library/files/` and delete them on every device. They are deleted once no notes document names them.
+
+## Finding the place again
+
+`ChordProLyricMarks.withMarksMoved` does most of this already. It is split into finding the places and writing them,
+and the first half becomes a public function: from a base, the text now, and lines, to where each line is, and what
+its stroke is there. What it does for each change:
+
+| The song changes | |
+|---|---|
+| Chords, lines added or removed, sections reordered | followed today (`MovedLines`) |
+| A tab in another key | followed today where as many tabs are there as before |
+| The marked line is reworded | **lost today**: lines are matched by their exact words. New: a line not found is compared, by `WordChange`, with the unmatched lines between its matched neighbours, and taken where one alone is enough alike |
+| The marked line is removed | no place; it returns with the line |
+| A repeated line, its twins moved | may land on a twin (accepted) |
+
+**The reworded line is found for private notes only**, whose places are worked out at each reading and never written
+down. The save of a library song's own drawings keeps matching exact words: a wrong guess there would be in the file
+for good. Places are worked out off the main thread, once per pair of base and text, in time proportional to the song
+(the usual proportion test).
+
+## Sync and storage
+
+- Two collections (`LibraryCollections`): `NOTES`, a document, and `NOTE_PICTURES`, content files named by it
+  (`LibrarySyncRules.references`). Older versions leave folders they do not know alone, as they did `styles` and
+  `files`. The names kept are told apart by collection (`SyncPlanner` has one set for all), or a picture both a song
+  and a note show would be deleted and downloaded in turn for ever.
+- **The engine learns to merge**: today a document changed on both sides is kept twice, and a second notes file would
+  belong to no song. `ConflictPolicy` gets an optional merge, asked in `ConflictResolver` before a copy is made; the
+  result is written only over the bytes compared and uploaded against the revision read, a conflict starting over. An
+  unreadable or newer side is never merged: each side keeps its version, and the run names the file as failed.
+- **A rename takes its notes along** in the same step (`RenameSongFileUseCase`, and the editor's Save that renames):
+  written into the new name's document first, then emptied from the old, so that a kill between the two leaves them
+  twice, never lost.
+- **Notes whose song is gone find it again**, since an older version, or a sender, renames the song alone. They are
+  merged into the notes of the song whose text shares the most lines with their `bases`, more than half of them, title
+  and artist deciding between equals. Only within the library, or within the one link, never from one to the other;
+  and only once the link's copy was read here, or, with sync on, a run has completed that failed on no song, since
+  notes may arrive before their song. With no such song they wait. Two devices doing it at once move the same ids, so
+  they agree.
+- **Moving between private and with the song** is two files: the side it goes to is written first, so that a kill
+  leaves it twice, never lost.
+- **Deleting a song** puts its notes with it on the shelf for 30 days, and Restore brings both back, as does the
+  delete's Undo.
+- **An import of the library's zip** follows each song to the name it gets (`_2`, or the one it is skipped for), and
+  gives its items new ids, leaving out those equal to one already there: under their old ids, notes removed since the
+  backup would vanish without a word.
+- **Never removed by inference**: a song the sender takes out of a setlist, or a link that ends, keeps its notes for
+  when it is back. Only Remove, Unfollow, deleting the song, and Delete library take them, and on every device, which
+  Unfollow's question says.
+- **The system backup** includes both folders (Android's two XML files without the pictures, as for `library/files/`;
+  iOS's `isInDeviceBackup`).
+- **A process that is killed**: the drawing draft writes a library song's file by its name, which a followed song has
+  none of. The private side gets a draft of its own, the items not saved yet, put into the notes document at the next
+  start; merging makes that safe whatever arrived meanwhile.
+
+## On the page
+
+- **Notes are a layer beside the model, as the strokes being drawn are** (`LocalSongDrawing`), handed to the page by
+  written line. A note or a picture is laid out as part of the line, run, or header it stands above, never as an item
+  or a section of its own. So it takes room and may move a page's end, but breaks neither the section nor a stroke
+  over several lines, and is never counted by section numbers, folding, the backing, or the chords found. The model's
+  inputs and sections stay free of it.
+- **Unlike a stroke it has a height**, so the layer is part of the keys measurements are cached by (`ui/songView`), or
+  old heights would stand. A line's top (`SongRows.lineTops`), by which steps, scrolling by itself, and the backing
+  go, stays that of its words, a page beginning at its note all the same. Checked first in step 5, since how a column
+  finds the heights of its items was not read to the end.
+- A note of any kind rebuilds the page as a saved drawing does today; `keepsChordRows` counts private strokes too.
+- **The audience screen is handed the performer's own sections** (`AudiencePageReader`, `AudienceFrameSource`), drawn
+  as they are where its chords are off, with places counted in items. That is why the layer may touch neither. It
+  follows the performer's page, whose end a note may have moved, but a test holds that nothing private ever reaches
+  its frame, chords on and off.
+- `SongDrawing` holds the two sides, and takes what it draws on and what it may erase from the picked one.
+
+## Steps
+
+Each lands with its tests, and none is visible to users before step 7.
+
+1. **Places**: take the finding of places out of `withMarksMoved`, and add the reworded line for the private side
+   alone. Tests for each row of the table, and that what the save of a song's drawings writes stays the same byte for
+   byte.
+2. **The document**: model, format, merge, and its frozen fixture; the local source, the repository, and pruning of
+   pictures.
+3. **Sync**: kept names by collection, the merging policy, the two collections, and their cases in `TwoDeviceSyncTest`
+   and `SyncSimulationTest` (both devices adding, one removing while the other adds, a rename there and back, by an
+   older version and by a sender too, a killed run).
+4. **Library life**: rename, delete and restore, Delete library, unfollow, Save a copy, backup rules, and the
+   library's zip and its import.
+5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
+6. **The mode**: the two sides, Note and Picture, the strip, the draft, moving between the sides, what lost its place;
+   every platform, keyboard and screen reader included, at phone width and at 800 × 600.
+7. **Offered**: the menu entry on followed songs, the Share screen's line, files and PDF, Settings' name for it,
+   strings in every language, and the documentation: the root `CLAUDE.md` (drawings on a followed song, what sync
+   carries), `ui/drawing`, `ui/state/following`, `data/CLAUDE.md`, and the sync engine's "a file changed on both sides
+   is never merged" in all the places that say it.
+
+## Not in it
+
+- Notes seen by some people only, or answered: it would need accounts and a server.
+- A private note inside a line, or one per setlist entry (a setlist has its own note on a song's place).
+- Private changes to the words or chords of a followed song: that is Save a copy.
+
+## For the owner
+
+- **What it is called**: "Notes and drawings" for the mode and the switch, "Only me" and "With the song" for the
+  choice.
+- **The strip stands over the resting dock.** A ruling says the drawing tools take the app bar's place, never the
+  dock's, so that the page does not move. Opening the tools does not move it here either, but this is a control where
+  the ruling allowed none.
+- **A song that is not shared shows no choice at first**, only where what is added goes and "Only for me". The choice
+  could stand there on every song instead, at the cost of a decision for people who never share.
