@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -30,7 +30,7 @@ internal class FakeSetlistFiles(vararg initial: Setlist) :
     /** The setlist named [fileName] as its file holds it now. */
     operator fun get(fileName: String) = setlists.value.firstOrNull { it.fileName == fileName }
 
-    override suspend fun invoke(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>) = Setlist(
+    override suspend fun invoke(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>, closingBreaks: List<Setlist.Break>) = Setlist(
         fileName = "${title.lowercase()}.setlist.json",
         title = title,
         description = description,

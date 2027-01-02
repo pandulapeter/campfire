@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -104,7 +104,7 @@ internal class SetlistLocalSourceImpl(
         }
     }
 
-    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>): Setlist {
+    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>, closingBreaks: List<Setlist.Break>): Setlist {
         val fileName = fileStorage.uniqueName(StorageDirectory.SETLISTS, setlistFileName(title))
         val setlist = Setlist(
             fileName = fileName,
@@ -114,6 +114,7 @@ internal class SetlistLocalSourceImpl(
             isCountdownShown = isCountdownShown,
             isArchived = false,
             entries = entries,
+            closingBreaks = closingBreaks,
             size = 0,
         )
         return saveSetlist(setlist)
@@ -127,7 +128,7 @@ internal class SetlistLocalSourceImpl(
      * edited by hand is read by (`toModel`).
      */
     override suspend fun saveSetlist(setlist: Setlist): Setlist {
-        val deduplicated = setlist.copy(entries = setlist.entries.respelled(fileStorage::listedNameOf))
+        val deduplicated = setlist.respelled(fileStorage::listedNameOf)
         val text = SetlistDocumentFormat.encode(deduplicated.toDocument())
         fileStorage.writeText(directory = StorageDirectory.SETLISTS, name = deduplicated.fileName, text = text)
         // Every platform writes the text as UTF-8 with nothing before it, so this is the file's size without asking
@@ -189,7 +190,7 @@ internal class SetlistLocalSourceImpl(
 
     /** The one place a setlist's document becomes the setlist everything above holds, its songs named as they are listed. */
     private fun SetlistDocument.toListedModel(fileName: String, size: Long) = toModel(fileName, size = size, undatedDay = today())
-        .let { it.copy(entries = it.entries.respelled(fileStorage::listedNameOf)) }
+        .respelled(fileStorage::listedNameOf)
 
     private fun today() = Clock.System.todayIn(TimeZone.currentSystemDefault())
 }

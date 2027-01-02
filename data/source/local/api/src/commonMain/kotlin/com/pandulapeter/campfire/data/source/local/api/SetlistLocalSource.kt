@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -36,7 +36,7 @@ interface SetlistLocalSource {
      * Writes a setlist of [entries] under a file name derived from the title, suffixed until it is free, and returns it,
      * carrying the size of its file. File naming is the storage layer's business, so callers only supply what goes inside.
      */
-    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry> = emptyList()): Setlist
+    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry> = emptyList(), closingBreaks: List<Setlist.Break> = emptyList()): Setlist
 
     /** Writes [setlist] under the file name it carries and returns it carrying the size of the file it became. */
     suspend fun saveSetlist(setlist: Setlist): Setlist

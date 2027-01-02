@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.withDistinctSongs
 import com.pandulapeter.campfire.data.model.song.Song
 
 /**
@@ -36,8 +37,8 @@ internal fun setlistsSpeltAsLibrary(setlists: List<Setlist>, names: SongNames): 
                     } else {
                         byIdentity[LibraryFiles.identityKey(entry.songFileName)]?.let { entry.copy(songFileName = it) } ?: entry
                     }
-                }.distinctBy { it.songFileName },
-            )
+                },
+            ).withDistinctSongs()
         }
     }
 }

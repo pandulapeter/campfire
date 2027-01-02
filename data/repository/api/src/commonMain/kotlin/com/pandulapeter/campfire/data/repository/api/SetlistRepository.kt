@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -48,7 +48,7 @@ interface SetlistRepository {
     suspend fun refresh(fileNames: Set<String>)
 
     /** Writes a new setlist of [entries] under a free file name, in one write, and returns it. */
-    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry> = emptyList()): Setlist
+    suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry> = emptyList(), closingBreaks: List<Setlist.Break> = emptyList()): Setlist
 
     /**
      * Changes one setlist as a single step: read the latest from its file, transform, write. Every change to a

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.keepingSongs
 
 /**
  * The deletions among these that name the song now called [newFileName], naming it by that. A deletion's [fileName] is
@@ -34,6 +35,8 @@ internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName
         any { it.names(fileName) } -> filterNot { it.isNamesake() }.map { if (it.names(fileName)) it.copy(songFileName = newFileName) else it }
         else -> this
     }
+    // The namesake leaves by way of the setlist, so that the breaks before it stay where they stood.
+    fun Setlist.renamed() = keepingSongs { entry -> !entry.isNamesake() || entries.none { it.names(fileName) } }.let { it.copy(entries = it.entries.renamed()) }
     return mapNotNull { entry ->
         val named = namesakes.filter { it.deletedAt >= entry.deletedAt }.minByOrNull { it.deletedAt }
         val renamed = when {
@@ -41,7 +44,7 @@ internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName
                 song = entry.song.copy(fileName = newFileName, setlists = entry.song.setlists.map { it.copy(entries = it.entries.renamed()) }),
             )
             named?.id != restoredId -> entry
-            entry is RecentlyDeleted.Setlist -> entry.copy(setlist = entry.setlist.copy(entries = entry.setlist.entries.renamed()))
+            entry is RecentlyDeleted.Setlist -> entry.copy(setlist = entry.setlist.renamed())
             entry is RecentlyDeleted.Song -> {
                 val isItsName = LibraryFiles.isSameLibraryName(entry.song.fileName, newFileName)
                 entry.copy(song = entry.song.copy(setlists = entry.song.setlists.map { it.copy(entries = it.entries.renamed(isNamesakeKept = isItsName)) }))

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.model.setlist
 
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration
 
 /**
  * One `*.setlist.json` file in the library. The transposition of a song lives in the entry rather than in the user
@@ -58,6 +59,8 @@ data class Setlist(
      * dropped from the file and synced away from every device. Opaque to everything but the storage layer.
      */
     val unknownFields: String = "",
+    /** The breaks after the last song, which have no song to be kept on; the rest are its [Entry.breaks]. See [items]. */
+    val closingBreaks: List<Break> = emptyList(),
 ) {
 
     data class Entry(
@@ -76,6 +79,26 @@ data class Setlist(
          */
         val capo: Int? = null,
         /** The same as [Setlist.unknownFields], for one entry. */
+        val unknownFields: String = "",
+        /**
+         * What the player is to remember as the song comes up in this setlist ("Switch to sound 4"), in their own words and
+         * empty for most. It belongs to the song's place here, not to the song.
+         */
+        val note: String = "",
+        /**
+         * The breaks right before the song, in their order. Kept on the song rather than in a list of their own, so that a
+         * version of the app that knows nothing of them keeps each in its place whatever it does to the songs around it.
+         */
+        val breaks: List<Break> = emptyList(),
+    )
+
+    /** A named pause between two songs, or the start of a set: it parts the songs around it wherever they are listed. */
+    data class Break(
+        /** Empty where the user gave it no name, which is shown as a plain break. */
+        val title: String = "",
+        /** How long it lasts, null where nothing says. */
+        val length: Duration? = null,
+        /** The same as [Setlist.unknownFields], for one break. */
         val unknownFields: String = "",
     )
 }

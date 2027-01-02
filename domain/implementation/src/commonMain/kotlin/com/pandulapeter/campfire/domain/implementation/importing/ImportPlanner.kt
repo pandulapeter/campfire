@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.withFilesOf
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.withDistinctSongs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -293,10 +294,8 @@ internal object ImportPlanner {
      * file, as the storage keeps them - the first, with its transposition, tempo and capo, as the storage does.
      */
     fun Setlist.withSongFileNames(songFileNames: Map<String, String>) = copy(
-        entries = entries
-            .map { entry -> entry.copy(songFileName = songFileNames[entry.songFileName] ?: entry.songFileName) }
-            .distinctBy { it.songFileName },
-    )
+        entries = entries.map { entry -> entry.copy(songFileName = songFileNames[entry.songFileName] ?: entry.songFileName) },
+    ).withDistinctSongs()
 
     private fun planInOrder(
         incoming: List<IncomingSetlist>,
@@ -375,7 +374,8 @@ internal object ImportPlanner {
     private fun Setlist.holdsTheSameAs(other: Setlist, isOtherDated: Boolean) =
         title == other.title && description == other.description &&
             (!isOtherDated || (date == other.date && isCountdownShown == other.isCountdownShown)) &&
-            isArchived == other.isArchived && entries.byIdentity() == other.entries.byIdentity() && unknownFields == other.unknownFields
+            isArchived == other.isArchived && entries.byIdentity() == other.entries.byIdentity() &&
+            closingBreaks == other.closingBreaks && unknownFields == other.unknownFields
 
     private fun List<Setlist.Entry>.byIdentity() = map { it.copy(songFileName = LibraryFiles.identityKey(it.songFileName)) }
 

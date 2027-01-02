@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -48,6 +48,12 @@ internal data class SetlistDocument(
     val priority: Int = 0,
     val isArchived: Boolean = false,
     val songs: List<SetlistSongDocument> = emptyList(),
+    /**
+     * The breaks after the last song. Beside [songs] rather than among them, as [SetlistSongDocument.breaks] are on a song: every
+     * older version drops an entry naming no file, and keeps a member it does not know.
+     */
+    @Serializable(with = SetlistBreaksSerializer::class)
+    val closingBreaks: List<SetlistBreakDocument> = emptyList(),
     /** What the file held besides the fields above, filled and written by [SetlistDocumentFormat] rather than the serializer. */
     @Transient val unknownFields: JsonObject = JsonObject(emptyMap()),
 )
@@ -65,6 +71,11 @@ internal data class SetlistSongDocument(
     /** The fret the song is capoed at, left out of the file where it is null, exactly as [tempo] is. */
     @Serializable(with = OptionalCapoSerializer::class)
     val capo: Int? = null,
+    @Serializable(with = OptionalTextSerializer::class)
+    val note: String? = null,
+    /** The breaks right before the song. */
+    @Serializable(with = SetlistBreaksSerializer::class)
+    val breaks: List<SetlistBreakDocument> = emptyList(),
     /** The same as [SetlistDocument.unknownFields], for one entry. */
     @Transient val unknownFields: JsonObject = JsonObject(emptyMap()),
 )

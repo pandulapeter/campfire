@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -15,6 +15,11 @@ import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.withSongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.SetlistItem
+import com.pandulapeter.campfire.data.model.setlist.items
+import com.pandulapeter.campfire.data.model.setlist.setlistEntriesOf
+import com.pandulapeter.campfire.data.model.setlist.setlistItemsOf
+import com.pandulapeter.campfire.data.model.setlist.withItems
 import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
@@ -53,11 +58,11 @@ internal class RestoreSongUseCaseImpl(
         // Every setlist is attempted, even after one fails.
         val setlistsRestored = song.setlists.map { place ->
             attempt {
-                fun List<Setlist.Entry>.withSong() = withSongRestored(before = place.entries, fileName = song.fileName, restoredFileName = fileName)
-                fun Setlist.withSong() = this.entries.withSong()?.let { copy(entries = it) }
+                fun List<SetlistItem>.withSong() = withSongRestored(before = place.entries, fileName = song.fileName, restoredFileName = fileName)
+                fun Setlist.withSong() = items.withSong()?.let { withItems(it) }
                 // One deleted as the last of its setlist stays alone in its place: it comes back whatever the setlist holds by
                 // then, which naming this song beside it would end.
-                recentlyDeletedRepository.updatePlaces(place, restoredId = deleted.id) { if (it.size > 1) it.withSong() else null }
+                recentlyDeletedRepository.updatePlaces(place, restoredId = deleted.id) { if (it.size > 1) setlistItemsOf(it).withSong()?.let { items -> setlistEntriesOf(items) } else null }
                 // Deleted after the song, it may wait to be restored itself. What the library has under its name is then another
                 // one, unless the deletion was cut off before the file went: that one is the same still, but for its size.
                 val waiting = recentlyDeletedRepository.updateSetlist(place.setlistFileName, deletedSince = place.since ?: deleted.deletedAt) { it.withSong() }

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
 import com.pandulapeter.campfire.testing.HardName
@@ -26,6 +27,8 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.serialization.json.JsonArray
 
 /** A setlist file can carry fields a later version, or its user, added, and changing the setlist here must not drop them. */
 internal class SetlistDocumentFormatTest {
@@ -169,7 +172,63 @@ internal class SetlistDocumentFormatTest {
         assertEquals(JsonPrimitive(1), Json.parseToJsonElement(rewritten).jsonObject["version"])
     }
 
+    @Test
+    fun `notes and breaks come back as they were written`() {
+        val rewritten = SetlistDocumentFormat.encode(SetlistDocumentFormat.decode(WITH_BREAKS).toModel("s.setlist.json", size = 0, undatedDay = DAY).toDocument())
+
+        assertEquals(Json.parseToJsonElement(WITH_BREAKS), Json.parseToJsonElement(rewritten))
+    }
+
+    @Test
+    fun `notes and breaks are read where they stand`() {
+        val setlist = SetlistDocumentFormat.decode(WITH_BREAKS).toModel("s.setlist.json", size = 0, undatedDay = DAY)
+
+        assertEquals(listOf("", "Switch to sound 4"), setlist.entries.map { it.note })
+        assertEquals(listOf(emptyList(), listOf("Break" to 20.minutes, "Second set" to null)), setlist.entries.map { entry -> entry.breaks.map { it.title to it.length } })
+        assertEquals(listOf("Encore" to 5.minutes), setlist.closingBreaks.map { it.title to it.length })
+    }
+
+    @Test
+    fun `a note or a break that is not one loses only itself`() {
+        listOf("5", "\"x\"", "{}", "null", "[5,\"x\",null,[]]").forEach { value ->
+            val document = SetlistDocumentFormat.decode("""{"title":"S","closingBreaks":$value,"songs":[{"file":"a.cho","transposition":2,"breaks":$value}]}""")
+
+            assertEquals(emptyList(), document.closingBreaks)
+            assertEquals(SetlistSongDocument(file = "a.cho", transposition = 2), document.songs.single())
+        }
+        assertNull(SetlistDocumentFormat.decode("""{"title":"S","songs":[{"file":"a.cho","note":{"a":1}}]}""").songs.single().note)
+        assertEquals(
+            listOf(Setlist.Break()),
+            SetlistDocumentFormat.decode("""{"title":"S","closingBreaks":[{"title":7,"duration":"about ten"}]}""").toModel("s.setlist.json", size = 0, undatedDay = DAY).closingBreaks,
+        )
+    }
+
+    @Test
+    fun `an entry left out as it is read leaves its breaks behind`() {
+        val text = """{"title":"S","songs":[{"file":"a.cho"},{"file":"","breaks":[{"title":"x"}]},{"file":"a.cho","breaks":[{"title":"y"}]},{"file":"b.cho"}]}"""
+        val setlist = SetlistDocumentFormat.decode(text).toModel("s.setlist.json", size = 0, undatedDay = DAY)
+
+        assertEquals(listOf("a.cho" to emptyList(), "b.cho" to listOf("x", "y")), setlist.entries.map { entry -> entry.songFileName to entry.breaks.map { it.title } })
+    }
+
+    /** What every version from 4.2.3 to 6.3.1 does: it keeps the members it does not know, on the setlist and on each song. */
+    @Test
+    fun `an older version moving - adding - and renaming songs keeps every note and break`() {
+        val written = Json.parseToJsonElement(WITH_BREAKS).jsonObject
+        val songs = written.getValue("songs").jsonArray.map { it.jsonObject }
+        val edited = songs.reversed().map { JsonObject(it + ("file" to JsonPrimitive("renamed_" + it.getValue("file").jsonPrimitive.content))) } + JsonObject(mapOf("file" to JsonPrimitive("new.cho")))
+        val setlist = SetlistDocumentFormat.decode(JsonObject(written + ("songs" to JsonArray(edited))).toString()).toModel("s.setlist.json", size = 0, undatedDay = DAY)
+
+        assertEquals(listOf("renamed_b.cho", "renamed_a.cho", "new.cho"), setlist.entries.map { it.songFileName })
+        assertEquals("Switch to sound 4", setlist.entries.first().note)
+        assertEquals(listOf("Break", "Second set"), setlist.entries.first().breaks.map { it.title })
+        assertEquals(listOf("Encore"), setlist.closingBreaks.map { it.title })
+    }
+
     private companion object {
+        val WITH_BREAKS = """{"title":"S","date":"2027-01-30","songs":[{"file":"a.cho"},{"file":"b.cho","transposition":2,"note":"Switch to sound 4",
+            "breaks":[{"title":"Break","duration":"20:00","color":"red"},{"title":"Second set"}]}],"closingBreaks":[{"title":"Encore","duration":"5:00"}]}"""
+
         val DAY = LocalDate(2026, 1, 1)
     }
 }

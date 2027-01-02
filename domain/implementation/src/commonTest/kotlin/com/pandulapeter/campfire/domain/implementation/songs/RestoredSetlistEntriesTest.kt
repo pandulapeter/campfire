@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.domain.implementation.songs
 
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.SetlistItem
+import com.pandulapeter.campfire.data.model.setlist.setlistEntriesOf
+import com.pandulapeter.campfire.data.model.setlist.setlistItemsOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -67,9 +70,37 @@ class RestoredSetlistEntriesTest {
         assertEquals(before.map { if (it.songFileName == "x.cho") it.copy(songFileName = "x_(2).cho") else it }, entries("a", "b").withSongRestored(besideAnother, fileName = "x.cho", restoredFileName = "x_(2).cho"))
     }
 
+    @Test
+    fun `a deletion undone leaves the breaks around the song as they were wherever it stood`() {
+        val pause = Setlist.Break(title = "Break")
+        val set = Setlist.Break(title = "Second set")
+        val songs = listOf(Setlist.Entry("a.cho", breaks = listOf(set)), Setlist.Entry("b.cho", note = "Sound 4", breaks = listOf(pause, set)), Setlist.Entry("c.cho", breaks = listOf(pause)), Setlist.Entry("d.cho"))
+        val items = setlistItemsOf(songs, closingBreaks = listOf(pause))
+
+        songs.forEach { song ->
+            val deleted = items.filterNot { it is SetlistItem.Song && it.entry.songFileName == song.songFileName }
+            assertEquals(items, deleted.withSongRestored(before = songs, fileName = song.songFileName, restoredFileName = song.songFileName))
+        }
+    }
+
+    @Test
+    fun `a break taken out or edited since the deletion does not come back with the song`() {
+        val before = listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho", breaks = listOf(Setlist.Break(title = "Break"))), Setlist.Entry("b.cho"))
+        val renamed = Setlist.Break(title = "Pause")
+
+        assertEquals(listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho"), Setlist.Entry("b.cho")), entries("a", "b").withSongRestored(before, "x.cho", "x.cho"))
+        assertEquals(
+            listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho"), Setlist.Entry("b.cho", breaks = listOf(renamed))),
+            listOf(Setlist.Entry("a.cho"), Setlist.Entry("b.cho", breaks = listOf(renamed))).withSongRestored(before, "x.cho", "x.cho"),
+        )
+    }
+
     private fun entries(vararg names: String) = names.map { Setlist.Entry("$it.cho") }
 
     private fun names(entries: List<Setlist.Entry>?) = entries?.map { it.songFileName.removeSuffix(".cho") }
 
     private fun List<Setlist.Entry>.restored() = withSongRestored(before, fileName = "x.cho", restoredFileName = "x.cho")
+
+    private fun List<Setlist.Entry>.withSongRestored(before: List<Setlist.Entry>, fileName: String, restoredFileName: String) =
+        setlistItemsOf(this).withSongRestored(before = before, fileName = fileName, restoredFileName = restoredFileName)?.let(::setlistEntriesOf)
 }

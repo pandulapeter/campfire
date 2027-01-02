@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -306,7 +306,7 @@ internal class RecordingSetlistRepository : SetlistRepository {
 
     override suspend fun adoptImported(setlists: Collection<Setlist>) = throw UnsupportedOperationException()
 
-    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>): Setlist =
+    override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean, entries: List<Setlist.Entry>, closingBreaks: List<Setlist.Break>): Setlist =
         throw UnsupportedOperationException()
 
     override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? =

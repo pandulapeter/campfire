@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -25,6 +25,9 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.setlist.items
+import com.pandulapeter.campfire.data.model.setlist.keepingSongs
+import com.pandulapeter.campfire.data.model.setlist.withItemOrder
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
@@ -337,7 +340,7 @@ class SetlistsController(
         // the entries on, and the copy is made of the setlist as it is.
         val current = setlists.value.firstOrNull { it.fileName == setlist.fileName }
             ?: error("The setlist to duplicate is gone.")
-        createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = current.entries)
+        createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = current.entries, closingBreaks = current.closingBreaks)
     }
 
     /** Archiving is the way a setlist that has been played is put away without the songs in it being lost. */
@@ -349,7 +352,7 @@ class SetlistsController(
     /** The transposition of the song travels in the entry, so removing it takes the transposition with it. */
     fun removeSongFromSetlist(songFileName: String, setlistFileName: String) = messageSink.launchLibraryChange("remove a song from a setlist") {
         updateEditableSetlist(setlistFileName) { setlist ->
-            setlist.copy(entries = setlist.entries.filterNot { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) })
+            setlist.keepingSongs { !LibraryFiles.isSameLibraryName(it.songFileName, songFileName) }
         } ?: messageSink.sendMessage(Message.OperationFailed)
     }
 
@@ -358,17 +361,17 @@ class SetlistsController(
      * from [setlists], which only catches up once the previous write has been round tripped through the repository,
      * would be recomputed from an order one or more moves out of date.
      *
-     * [songFileNames] is the order the screen was showing, which a sync run or another write may have overtaken by the
-     * time this one runs, so it is merged into the setlist as the library has it then ([withSongOrder]).
+     * [itemIds] is the order of songs and breaks the screen was showing (`SetlistItem.id`), which a sync run or another write
+     * may have overtaken by the time this one runs, so it is merged into the setlist as the library has it then ([withItemOrder]).
      *
      * [onNotWritten] is called when nothing was written: the write failed, the setlist is gone, or it is archived and
      * so refused the order. A drag's screen holds the order it drew until the library agrees with it, which a write
      * that never happened would leave it waiting for.
      */
-    fun reorderSetlist(setlistFileName: String, songFileNames: List<String>, onNotWritten: () -> Unit = {}) = messageSink.launchLibraryChange("reorder a setlist") {
+    fun reorderSetlist(setlistFileName: String, itemIds: List<String>, onNotWritten: () -> Unit = {}) = messageSink.launchLibraryChange("reorder a setlist") {
         var isWritten = false
         try {
-            isWritten = updateEditableSetlist(setlistFileName) { it.withSongOrder(songFileNames) }?.isArchived == false
+            isWritten = updateEditableSetlist(setlistFileName) { it.withItemOrder(itemIds) }?.isArchived == false
         } finally {
             if (!isWritten) onNotWritten()
         }
@@ -379,7 +382,7 @@ class SetlistsController(
         updateSetlist(fileName) { setlist ->
             if (setlist.isArchived) setlist else transform(setlist)
         }.also { setlist ->
-            if (reorderingSetlistFileName == fileName && (setlist == null || setlist.isArchived || setlist.entries.size < 2)) {
+            if (reorderingSetlistFileName == fileName && (setlist == null || setlist.isArchived || setlist.items.size < 2)) {
                 reorderingSetlistFileName = null
             }
         }

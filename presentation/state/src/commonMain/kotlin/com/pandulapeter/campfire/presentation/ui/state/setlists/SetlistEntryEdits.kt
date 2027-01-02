@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.setlists
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.keepingSongs
 
 /**
  * The setlist with [songFileName] ticked in or out, as one tick of the song picker asks: a song ticked in goes to the
@@ -25,7 +26,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 internal fun Setlist.withSongTicked(songFileName: String, isTicked: Boolean, preferences: UserPreferences?): Setlist = when {
     isTicked && entries.none { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) } -> copy(entries = entries + newSetlistEntry(songFileName, preferences))
     isTicked -> this
-    else -> copy(entries = entries.filterNot { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) })
+    else -> keepingSongs { !LibraryFiles.isSameLibraryName(it.songFileName, songFileName) }
 }
 
 /**
@@ -41,5 +42,5 @@ internal fun Setlist.withSongsAdded(songFileNames: List<String>, preferences: Us
 /** The setlist without the entries of [songFileNames], which is how the selection's sheet takes back what it added. */
 internal fun Setlist.withSongsTakenOut(songFileNames: Collection<String>): Setlist {
     val takenOut = songFileNames.mapTo(hashSetOf(), LibraryFiles::identityKey)
-    return copy(entries = entries.filterNot { LibraryFiles.identityKey(it.songFileName) in takenOut })
+    return keepingSongs { LibraryFiles.identityKey(it.songFileName) !in takenOut }
 }

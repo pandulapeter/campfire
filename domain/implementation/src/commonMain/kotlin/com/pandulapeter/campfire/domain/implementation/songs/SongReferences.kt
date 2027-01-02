@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.songs
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.withSongRenamed
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.setlist.keepingSongs
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import kotlinx.coroutines.CancellationException
@@ -46,14 +47,12 @@ internal suspend fun followSongReferences(
     attempt { setlistRepository.loadSetlistsNaming(fileName) }.orEmpty().forEach { setlist ->
         attempt {
             setlistRepository.updateSetlist(setlist.fileName) { latest ->
-                latest.copy(
-                    // An entry spelling the song in another case or Unicode form names the same file.
-                    entries = if (newFileName == null) {
-                        latest.entries.filterNot { LibraryFiles.isSameLibraryName(it.songFileName, fileName) }
-                    } else {
-                        latest.entries.map { entry -> if (LibraryFiles.isSameLibraryName(entry.songFileName, fileName)) entry.copy(songFileName = newFileName) else entry }
-                    },
-                )
+                // An entry spelling the song in another case or Unicode form names the same file.
+                if (newFileName == null) {
+                    latest.keepingSongs { !LibraryFiles.isSameLibraryName(it.songFileName, fileName) }
+                } else {
+                    latest.copy(entries = latest.entries.map { entry -> if (LibraryFiles.isSameLibraryName(entry.songFileName, fileName)) entry.copy(songFileName = newFileName) else entry })
+                }
             }
         }
     }

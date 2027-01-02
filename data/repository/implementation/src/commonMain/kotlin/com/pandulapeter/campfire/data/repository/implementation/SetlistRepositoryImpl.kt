@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -123,8 +123,9 @@ internal class SetlistRepositoryImpl(
         date: LocalDate,
         isCountdownShown: Boolean,
         entries: List<Setlist.Entry>,
+        closingBreaks: List<Setlist.Break>,
     ): Setlist = writing {
-        setlistLocalSource.createSetlist(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = entries).also { created ->
+        setlistLocalSource.createSetlist(title = title, description = description, date = date, isCountdownShown = isCountdownShown, entries = entries, closingBreaks = closingBreaks).also { created ->
             recentlyDeletedRepository.forgetSetlist(created.fileName)
             putInCache(created)
             libraryChanges.onLibraryChanged()

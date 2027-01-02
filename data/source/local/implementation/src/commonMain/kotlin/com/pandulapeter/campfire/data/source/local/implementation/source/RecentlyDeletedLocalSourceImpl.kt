@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -94,7 +94,8 @@ internal class RecentlyDeletedLocalSourceImpl(
                 deletedAt = document.deletedAt,
                 size = size,
                 setlist = setlist.toModel(undatedDay = Clock.System.todayIn(TimeZone.currentSystemDefault()))
-                    .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName), entries = it.entries.respelled(fileStorage::listedNameOf)) },
+                    .respelled(fileStorage::listedNameOf)
+                    .let { it.copy(fileName = fileStorage.listedNameOf(it.fileName)) },
             )
         }
     }
