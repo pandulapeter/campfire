@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -58,7 +58,7 @@ fun SettingsScreen(
     urlOpener: (String) -> Unit,
 ) {
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
-    val categories = settingsCategories(userPreferences = userPreferences, isAudienceScreenSupported = holders.audienceController.targets.collectAsStateWithLifecycle().value != null)
+    val categories = settingsCategories(userPreferences = userPreferences, isAudienceScreenSupported = holders.audienceController.targets.collectAsStateWithLifecycle().value != null, isMidiSupported = holders.midiController.isSupported)
     val navigator = holders.navigator
     LaunchedEffect(categories, layout.isWide) {
         // A category that cannot work is left out, and an address that names it, or one whose feature is switched off

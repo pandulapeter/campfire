@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.messages
 
+import com.pandulapeter.campfire.presentation.ui.midi.midiNotReachedText
+import com.pandulapeter.campfire.presentation.resources.midi_send_again
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarDuration
@@ -200,6 +202,7 @@ fun Messages(
         is Message.SetlistBreakRemoved -> current.undo
         else -> null
     }
+    val midiNotReached = head?.value as? Message.MidiDevicesNotReached
     val updateUrl = if (head?.value == Message.NewerVersionNeeded) updatePageUrl(appBuild) else null
     val unfollowableKeys by sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
     val linkToFollow = (head?.value as? Message.AlreadyInLibrary)?.followableLink?.takeIf { FollowedName.keyOf(it) !in unfollowableKeys }
@@ -209,6 +212,7 @@ fun Messages(
         undo != null -> stringResource(Res.string.song_editor_undo)
         alreadyFollowed != null -> stringResource(Res.string.followed_save_copy)
         updateUrl != null -> stringResource(Res.string.app_update_update)
+        midiNotReached != null -> stringResource(if (midiNotReached.isMendedInSettings) Res.string.settings else Res.string.midi_send_again)
         else -> null
     }
     LaunchedEffect(head?.index) {
@@ -229,6 +233,7 @@ fun Messages(
                     undo != null -> undo()
                     alreadyFollowed != null -> followedLinksController.saveCopy(alreadyFollowed.key)
                     updateUrl != null -> urlOpener(updateUrl)
+                    midiNotReached != null -> if (midiNotReached.isMendedInSettings) midiNotReached.openSettings() else midiNotReached.sendAgain()
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.
@@ -270,6 +275,7 @@ private fun messageText(current: Message?): String? =
         Message.BackingNothingToPlay -> stringResource(Res.string.backing_nothing_to_play)
         Message.NothingToDrawOn -> stringResource(Res.string.drawing_nothing_here)
         Message.DrawingNotKept -> stringResource(Res.string.drawing_not_kept)
+        is Message.MidiDevicesNotReached -> midiNotReachedText(current)
         Message.AudienceScreenGone -> stringResource(Res.string.audience_screen_gone)
         Message.AudienceWindowBlocked -> stringResource(Res.string.audience_window_blocked)
         Message.SongExported, Message.SongSaved -> stringResource(Res.string.export_song_saved)

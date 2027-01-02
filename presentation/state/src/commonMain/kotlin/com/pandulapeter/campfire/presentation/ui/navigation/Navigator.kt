@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -150,12 +149,8 @@ class Navigator(
     val isSettingsBackToStart
         get() = backStack.lastOrNull() == CampfireDestination.Settings && settingsCategory != null
 
-    /**
-     * The song each song details screen on the back stack has settled on, by [CampfireDestination.SongDetails.id]: the
-     * pager is the screen's own, and its page is the one thing about where the user is that the destination does not
-     * say. Reported by the screen, see [onSongDetailsPageSettled], and read by [navigationState].
-     */
-    private val songDetailsCurrentSongs = mutableStateMapOf<String, String>()
+    /** Reported by the song details screens, see [onSongDetailsPageSettled], and read by [navigationState]. */
+    val settledSongs = SettledSongs(top = { backStack.lastOrNull() })
 
     /** The searches of the screens, as the keys that reach them from outside the composition see them. */
     val searches = ScreenSearches(
@@ -188,7 +183,7 @@ class Navigator(
         if (isNavigationTransitionRunning && !isPredictiveBackCompleted) navigationGeneration++
         val previousTop = backStack.lastOrNull()
         backStack.update()
-        backStack.songDetailsIds().let { ids -> songDetailsCurrentSongs.keys.retainAll(ids) }
+        settledSongs.onBackStackChanged(backStack.songDetailsIds())
         backStack.lastTool()?.let { lastTool = it }
         backStackListeners.forEach { it(previousTop, backStack) }
         persistBackStack()
@@ -224,10 +219,10 @@ class Navigator(
         )
     }
 
-    /** Reported by the song details screen whenever its pager comes to rest, see [songDetailsCurrentSongs]. */
+    /** Reported by the song details screen whenever its pager comes to rest, see [settledSongs]. */
     fun onSongDetailsPageSettled(destination: CampfireDestination.SongDetails, songFileName: String) {
         if (backStack.any { it is CampfireDestination.SongDetails && it.id == destination.id }) {
-            songDetailsCurrentSongs[destination.id] = songFileName
+            settledSongs.settle(id = destination.id, songFileName = songFileName)
         }
     }
 
@@ -238,7 +233,7 @@ class Navigator(
      */
     fun followSongRename(from: String, to: String) {
         backStack.replaceEach { it.followingSongRename(from = from, to = to) }
-        songDetailsCurrentSongs.entries.filter { it.value == from }.forEach { songDetailsCurrentSongs[it.key] = to }
+        settledSongs.followRename(from = from, to = to)
         persistBackStack()
     }
 
@@ -252,7 +247,7 @@ class Navigator(
 
     /** The file name of the song the given details screen is showing, which is where it was opened until it is paged. */
     fun currentSongFileName(destination: CampfireDestination.SongDetails) =
-        songDetailsCurrentSongs[destination.id] ?: destination.songFileNames.getOrNull(destination.initialIndex) ?: destination.songFileNames.firstOrNull()
+        settledSongs[destination.id] ?: destination.songFileNames.getOrNull(destination.initialIndex) ?: destination.songFileNames.firstOrNull()
 
     /** Whether the screen on top is a details screen showing the song file [fileName], see [songEditorEntries]. */
     fun isSongShownOnTop(fileName: String) = (backStack.lastOrNull() as? CampfireDestination.SongDetails)?.let(::currentSongFileName) == fileName

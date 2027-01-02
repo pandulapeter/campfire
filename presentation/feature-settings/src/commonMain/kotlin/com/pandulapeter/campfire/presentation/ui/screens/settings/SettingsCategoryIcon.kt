@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.resources.ic_midi
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -40,6 +41,7 @@ internal fun SettingsCategoryIcon(
     SettingsCategory.BACKING -> PreferencesPageIcon(page = PreferencesPage.BACKING, isKeyboard = isKeyboard)
     SettingsCategory.AUDIENCE -> PreferencesPageIcon(page = PreferencesPage.AUDIENCE, isKeyboard = isKeyboard)
     SettingsCategory.SYNC -> Icon(painter = painterResource(Res.drawable.ic_sync), contentDescription = null)
+    SettingsCategory.MIDI -> Icon(painter = painterResource(Res.drawable.ic_midi), contentDescription = null)
     SettingsCategory.LIBRARY -> Icon(painter = painterResource(Res.drawable.ic_folder), contentDescription = null)
     SettingsCategory.FEATURES -> Icon(painter = painterResource(Res.drawable.ic_toggle_on), contentDescription = null)
     SettingsCategory.ABOUT -> Icon(painter = painterResource(Res.drawable.ic_info), contentDescription = null)

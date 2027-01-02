@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.presentation.ui.state.MusicDevices
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -57,12 +58,10 @@ import com.pandulapeter.campfire.domain.api.sync.SynchronizeLibraryUseCase
 import com.pandulapeter.campfire.domain.api.sync.SynchronizeOnReturnUseCase
 import com.pandulapeter.campfire.domain.api.sync.WatchRemoteChangesUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
-import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksUseCases
 import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
-import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.metronome.soundLifetimeOf
@@ -168,8 +167,7 @@ class CampfireViewModel(
     followedLinksUseCases: FollowedLinksUseCases,
     /** What the screens draw a song, a key and a search with, see [SongRenderer]. */
     internal val songRenderer: SongRenderer,
-    private val metronome: Metronome,
-    private val tuner: Tuner,
+    musicDevices: MusicDevices,
     /** What survives the system killing the process while the app is in the background, see [SavedStateStore]. */
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -358,7 +356,7 @@ class CampfireViewModel(
 
     internal val metronomeController: MetronomeController = MetronomeController(
         scope = viewModelScope,
-        metronome = metronome,
+        metronome = musicDevices.metronome,
         backStack = navigator.backStack,
         currentSongFileName = { navigator.currentSongFileName(it) },
         dialogHost = dialogHost,
@@ -371,6 +369,7 @@ class CampfireViewModel(
         pendingWrites = pendingWrites,
     )
 
+    internal val midiController = midiController(musicDevices.midi, updateUserPreferences)
     internal val backingStyles: BackingStyles = BackingStyles(
         scope = viewModelScope,
         session = metronomeController.backingSession,
@@ -530,7 +529,7 @@ class CampfireViewModel(
 
     internal val tunerController: TunerController = TunerController(
         scope = viewModelScope,
-        tuner = tuner,
+        tuner = musicDevices.tuner,
         userPreferences = userPreferences,
         pendingWrites = pendingWrites,
         backStack = navigator.backStack,
@@ -539,8 +538,8 @@ class CampfireViewModel(
 
     internal val appExitController: AppExitController = AppExitController(
         scope = viewModelScope,
-        metronome = metronome,
-        tuner = tuner,
+        metronome = musicDevices.metronome,
+        tuner = musicDevices.tuner,
         dialogHost = dialogHost,
         backStack = navigator.backStack,
         editorSession = editorSession,
@@ -601,6 +600,7 @@ class CampfireViewModel(
         backStack = navigator.backStack,
         navigationState = navigator::navigationState,
         restoreNavigationState = navigator::restoreNavigationState,
+        onReopened = navigator.settledSongs::takeAsOpened,
     )
 
     init {
@@ -611,7 +611,7 @@ class CampfireViewModel(
             navigator = navigator,
             dialogHost = dialogHost,
             userPreferences = preferencesController.userPreferencesState.map { it.data },
-            metronomePlayback = metronome.playback,
+            metronomePlayback = musicDevices.metronome.playback,
             tunerListening = tunerController.tunerState.map { it.listening },
             isImporting = importController.isImporting,
             songFilter = _songFilter,

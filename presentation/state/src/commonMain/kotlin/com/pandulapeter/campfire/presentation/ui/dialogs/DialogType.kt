@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import com.pandulapeter.campfire.data.model.preferences.MidiDevice
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
@@ -247,6 +248,18 @@ sealed interface DialogType {
     data class Tempo(val song: Song, override val setlistFileName: String?) : DialogType, OfSetlist {
         override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
     }
+
+    /** Which sound of each MIDI device goes with [song], opened from the song's menu. */
+    data class Midi(val song: Song) : DialogType
+
+    /** What the MIDI device [deviceId], now [name], is called. */
+    data class MidiDeviceName(val deviceId: String, val name: String) : DialogType
+
+    /** Asked before the MIDI device [deviceId] is removed, wherever the library is synced to. */
+    data class RemoveMidiDevice(val deviceId: String, val name: String) : DialogType
+
+    /** Asked before the MIDI device [deviceId] is set up as [changed], which has the [songCount] songs with a number for it pick other sounds. */
+    data class ChangeMidiDevice(val deviceId: String, val changed: MidiDevice, val songCount: Int) : DialogType
 
     /** The songs of the setlist [setlistFileName] being read, opened from its place in song details' pager bar to go to another of them. */
     data class SetlistSongs(override val setlistFileName: String) : DialogType, OfSetlist {

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.resources.midi
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -36,6 +37,7 @@ internal fun SettingsCategory.label() = stringResource(
         SettingsCategory.AUDIENCE -> Res.string.preferences_page_audience
         SettingsCategory.FEATURES -> Res.string.settings_features
         SettingsCategory.SYNC -> Res.string.settings_group_sync
+        SettingsCategory.MIDI -> Res.string.midi
         SettingsCategory.LIBRARY -> Res.string.settings_library
         SettingsCategory.ABOUT -> Res.string.settings_about
     }

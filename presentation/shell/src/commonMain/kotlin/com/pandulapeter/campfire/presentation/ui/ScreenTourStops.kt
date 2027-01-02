@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.data.model.preferences.MidiDevice
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
@@ -88,6 +89,10 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.ChordNames(capo = 0) to overSong,
         DialogType.Playing(song = song, setlistFileName = null) to overSong,
         DialogType.Tempo(song = song, setlistFileName = null) to overSong,
+        DialogType.Midi(song = song) to overSong,
+        DialogType.MidiDeviceName(deviceId = "", name = TOUR_DEVICE) to listOf(CampfireDestination.Settings),
+        DialogType.RemoveMidiDevice(deviceId = "", name = TOUR_DEVICE) to listOf(CampfireDestination.Settings),
+        DialogType.ChangeMidiDevice(deviceId = "", changed = MidiDevice(name = TOUR_DEVICE), songCount = 2) to listOf(CampfireDestination.Settings),
         DialogType.SetlistSongs(setlistFileName = setlist.fileName) to listOf(CampfireDestination.SongDetails(songFileNames = setlist.entries.map { it.songFileName }, setlistFileName = setlist.fileName, initialIndex = 0)),
         DialogType.Tuner to overSong,
         DialogType.AudienceScreen to overSong,
@@ -147,6 +152,7 @@ internal val screenTourImport = listOf("one", "two").map { name ->
     "screen_tour-$name.cho" to "{title: Screen tour $name}\n\n[$TOUR_CHORD]La la la\n"
 }
 
+private const val TOUR_DEVICE = "Korg Pa1000"
 private const val TOUR_CHORD = "Am"
 private const val TOUR_SCALE = "natural_minor"
 private const val TOUR_PICTURE = "screen_tour.png"

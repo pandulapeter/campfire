@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.presentation.ui.dialogs.playing.MidiSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.midi.MidiDeviceDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteLibraryDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSetlistConfirmation
@@ -136,7 +138,7 @@ private fun CampfireDialog(
 
         is DialogType.SongInfo -> SongInfoDialog(viewModel = viewModel, dialog = dialog, onDismiss = dismissSheet, urlOpener = urlOpener)
 
-        is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo, is DialogType.SetlistSongs -> SongPlayingSheets(viewModel = viewModel, dialog = dialog)
+        is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo, is DialogType.Midi, is DialogType.SetlistSongs -> SongPlayingSheets(viewModel = viewModel, dialog = dialog)
 
         is DialogType.ChordReference -> ChordReferenceSheet(preferencesController, viewModel.metronomeController.phrasePlayer, dialogHost, dialog)
 
@@ -230,7 +232,7 @@ private fun CampfireDialog(
             dialog = dialog,
         )
 
-        DialogType.ClearCoverArtCache, DialogType.RecentlyDeleted, is DialogType.ForgetDeleted -> OnThisDeviceDialog(viewModel, dialog, dismissSheet)
+        DialogType.ClearCoverArtCache, DialogType.RecentlyDeleted, is DialogType.ForgetDeleted, is DialogType.MidiDeviceName, is DialogType.RemoveMidiDevice, is DialogType.ChangeMidiDevice -> OnThisDeviceDialog(viewModel, dialog, dismissSheet)
 
         is DialogType.SendProcessLog -> SendProcessLogDialog(
             isAfterCrash = dialog.isAfterCrash,
@@ -335,6 +337,7 @@ private fun SongPlayingSheets(
             onTunerClicked = viewModel::openTunerSheet,
             dialog = dialog,
         )
+        is DialogType.Midi -> MidiSheet(viewModel.midiController, viewModel.preferencesController, viewModel.dialogHost, dialog)
         is DialogType.SetlistSongs -> SetlistSongsSheet(viewModel.navigator, viewModel.libraryState, viewModel.songTextStore, viewModel.dialogHost, dialog)
         else -> Unit
     }
@@ -420,7 +423,7 @@ private fun OnThisDeviceDialog(viewModel: CampfireViewModel, dialog: DialogType,
     DialogType.RecentlyDeleted -> RecentlyDeletedSheet(viewModel.recentlyDeletedController, viewModel.dialogHost::showDialog, dismissSheet)
     is DialogType.ForgetDeleted -> ForgetDeletedConfirmation(dialog, viewModel.recentlyDeletedController::forget, viewModel.dialogHost::dismissDialog)
     DialogType.ClearCoverArtCache -> ClearCoverArtCacheConfirmation(viewModel = viewModel)
-    else -> Unit
+    else -> MidiDeviceDialog(viewModel.midiController, dialog, onDismissSheet = dismissSheet, onDismiss = viewModel.dialogHost::dismissDialog)
 }
 
 @Composable

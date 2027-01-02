@@ -131,6 +131,7 @@ internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
     libraryState = libraryState,
     messageSink = messageSink,
     metronomeController = metronomeController,
+    midiController = midiController,
     navigator = navigator,
     pastedSongController = pastedSongController,
     preferencesController = preferencesController,
@@ -215,6 +216,7 @@ internal fun CampfireViewModel.songDetailsHolders(openUrl: (String) -> Unit) = S
     openTunerSheet = this::openTunerSheet,
     openUrl = openUrl,
     backingStyles = backingStyles,
+    isMidiSupported = midiController.isSupported,
 )
 
 /** The holders the export screen takes. */

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.resources.settings_summary_midi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Badge
@@ -85,6 +86,7 @@ internal fun SettingsCategoryList(
 private fun SettingsCategory.summary(syncController: SyncController) = when (this) {
     SettingsCategory.GENERAL -> stringResource(Res.string.settings_summary_general)
     SettingsCategory.SYNC -> syncSummary(syncController)
+    SettingsCategory.MIDI -> stringResource(Res.string.settings_summary_midi)
     SettingsCategory.LIBRARY -> stringResource(Res.string.settings_summary_library)
     SettingsCategory.FEATURES -> stringResource(Res.string.settings_summary_features)
     SettingsCategory.SONG -> stringResource(Res.string.settings_summary_song)

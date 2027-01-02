@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -53,6 +53,9 @@ class MessageSink(
     fun sendMessageOnce(message: Message) {
         if (messageQueue.value.none { it.value == message }) sendMessage(message)
     }
+
+    /** Takes back every message that [isOutdated], waiting or on screen: what it says is no longer so, or its action's place is gone. */
+    fun withdraw(isOutdated: (Message) -> Boolean) = _messageQueue.update { queue -> queue.filterNot { isOutdated(it.value) } }
 
     /** [fallback] for a write that failed with [exception], unless the device ran out of room, which is said instead. */
     fun sendFailure(exception: Throwable, fallback: Message) = sendMessage(if (exception.isOutOfSpace()) Message.StorageFull else fallback)

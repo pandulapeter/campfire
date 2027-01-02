@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,7 +10,7 @@
 
 # :presentation — ui/screens/settings
 
-Ten categories in three groups (App, Playing, Campfire): a list whose pages open in its place, else, past
+Eleven categories in three groups (App, Playing, Campfire): a list whose pages open in its place, else, past
 `MAX_COLUMN_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane beside the open page; the layouts crossfade across
 the breakpoint. **Never a row of tabs** (the owner's): a phone's showed three of them, and none says what it holds. No
 search either: the list's lines show where everything is, and a search would need synonyms in every language.

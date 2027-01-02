@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -28,7 +28,7 @@ internal enum class SettingsCategoryGroup(val title: StringResource) {
 
 internal val SettingsCategory.group
     get() = when (this) {
-        SettingsCategory.GENERAL, SettingsCategory.SYNC, SettingsCategory.LIBRARY, SettingsCategory.FEATURES -> SettingsCategoryGroup.APP
+        SettingsCategory.GENERAL, SettingsCategory.SYNC, SettingsCategory.MIDI, SettingsCategory.LIBRARY, SettingsCategory.FEATURES -> SettingsCategoryGroup.APP
         SettingsCategory.SONG,
         SettingsCategory.CHORDS,
         SettingsCategory.METRONOME,

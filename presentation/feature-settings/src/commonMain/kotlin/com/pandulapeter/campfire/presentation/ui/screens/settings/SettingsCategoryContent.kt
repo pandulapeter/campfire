@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.ui.screens.settings.midi.MidiSections
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -76,6 +77,7 @@ internal fun SettingsCategoryContent(
                     onConnectSyncProvider = holders.connectSyncProvider,
                 )
             }
+            SettingsCategory.MIDI -> MidiSections(midiController = holders.midiController, userPreferences = userPreferences, showDialog = holders.dialogHost::showDialog)
             SettingsCategory.LIBRARY -> LibrarySections(
                 firstRunController = holders.firstRunController,
                 showDialog = holders.dialogHost::showDialog,

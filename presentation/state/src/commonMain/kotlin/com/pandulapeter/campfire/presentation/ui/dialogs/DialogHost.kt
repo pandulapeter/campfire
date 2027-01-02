@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -229,6 +229,7 @@ class DialogHost(
             is DialogType.ChordShape -> song.fileName
             is DialogType.Playing -> song.fileName
             is DialogType.Tempo -> song.fileName
+            is DialogType.Midi -> song.fileName
             // The editor's draft is the editor's to keep, whatever became of the file it was opened on.
             is DialogType.SongEdit -> song.fileName.takeIf { target is SongEditTarget.File }
             else -> null

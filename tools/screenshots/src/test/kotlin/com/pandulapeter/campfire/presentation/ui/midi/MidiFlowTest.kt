@@ -1,0 +1,117 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2027.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.midi
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.performTextInput
+import com.pandulapeter.campfire.midi.api.MidiPorts
+import com.pandulapeter.campfire.midi.testing.SimulatedMidiPorts
+import com.pandulapeter.campfire.midi.testing.SimulatedOutput
+import com.pandulapeter.campfire.midi.testing.device.KorgPa
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.midi
+import com.pandulapeter.campfire.presentation.resources.midi_kind_korg
+import com.pandulapeter.campfire.presentation.resources.midi_send_again
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
+import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import org.koin.dsl.module
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.TimeSource
+
+/** A keyboard set up in Settings, given a song's entry on its sheet, and following the song from then on, over simulated MIDI. */
+@OptIn(ExperimentalTestApi::class)
+internal class MidiFlowTest {
+
+    private var korg = KorgPa()
+    private var output = SimulatedOutput(name = KEYBOARD, device = korg)
+    private var ports = SimulatedMidiPorts(TimeSource.Monotonic, output)
+    private val fakes = module { single<MidiPorts> { ports } }
+
+    /** Messages that reached the keyboard, counted on the app's threads and read on the test's. */
+    private val sentCount = AtomicInteger()
+
+    @Test
+    fun `a keyboard set up in Settings opens the entry typed for a song each time the song is opened`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
+        korg = KorgPa()
+        output = SimulatedOutput(name = KEYBOARD, device = korg)
+        ports = SimulatedMidiPorts(TimeSource.Monotonic, output)
+        sentCount.set(0)
+        runAppTest(window = window, extraFakes = listOf(fakes)) {
+            output.beforeMessage = { sentCount.incrementAndGet() }
+            setUpKeyboard()
+            openSong()
+            openMidiSheet()
+            onNode(hasSetTextAction()).performTextInput("412")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 412 }
+            pressBack()
+            pressBack()
+            val sentBefore = sentCount.get()
+            openSong()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sentCount.get() == 2 * sentBefore }
+            assertEquals(412, korg.songBookEntry)
+            assertEquals(emptyList(), korg.unexpected)
+        }
+    }
+
+    @Test
+    fun `a keyboard that is not there is named over the song in fullscreen and read only mode too and Send again reaches it`() =
+        runAppTest(extraFakes = listOf(fakes)) {
+            output.beforeMessage = { sentCount.incrementAndGet() }
+            setUpKeyboard()
+            openSong()
+            openMidiSheet()
+            onNode(hasSetTextAction()).performTextInput("7")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 7 }
+            pressBack()
+            pressBack()
+            output.isPluggedIn = false
+            runOnIdle { viewModel.preferencesController.setPerformanceModeEnabled(true) }
+            openSong()
+            runOnIdle { viewModel.navigator.songFullscreen.enter() }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(KEYBOARD, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            val sentBefore = sentCount.get()
+            output.isPluggedIn = true
+            tap(hasText(string(Res.string.midi_send_again)) and hasClickAction())
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sentCount.get() == 2 * sentBefore }
+            assertEquals(emptyList(), korg.unexpected)
+        }
+
+    private fun AppTestScope.setUpKeyboard() {
+        openSettingsCategory(string(Res.string.midi))
+        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(KEYBOARD) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(KEYBOARD) and hasClickAction())
+        val korgPreset = hasText(string(Res.string.midi_kind_korg)) and isSelectable()
+        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(korgPreset).fetchSemanticsNodes().isNotEmpty() }
+        tap(korgPreset)
+        repeat(2) { pressBack() }
+    }
+
+    private fun AppTestScope.openMidiSheet() {
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.midi)) and hasClickAction())
+    }
+
+    private companion object {
+        const val KEYBOARD = "Pa1000 KEYBOARD"
+        const val WAIT_MILLIS = 10_000L
+    }
+}

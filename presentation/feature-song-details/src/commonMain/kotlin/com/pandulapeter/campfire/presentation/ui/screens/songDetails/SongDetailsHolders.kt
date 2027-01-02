@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -70,4 +70,5 @@ data class SongDetailsHolders(
     val openTunerSheet: () -> Unit,
     val openUrl: (String) -> Unit,
     val backingStyles: BackingStyles,
+    val isMidiSupported: Boolean,
 )

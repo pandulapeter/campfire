@@ -18,10 +18,9 @@ What's planned for Campfire, grouped by area.
   out with the song. Kept beside the song, never in its text, and the same on all of the reader's devices.
   Plan: [private-notes.md](plans/private-notes.md)
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
-  their make. A song has a number per device, and the device's setup turns it into messages. Started: all that sends,
-  on every platform, and a simulator of devices are in `libs/midi`; no screen uses it yet. Next are the
-  screens on all of them, one list of every song with its number, learning the message a device sends, the song's tempo,
-  and a footswitch turning Campfire's pages.
+  their make. A song has a number per device, and the device's setup turns it into messages. The first version is built
+  on every platform, tried only on simulated devices so far. Next are real instruments, one list of every song with its
+  number, learning the message a device sends, the song's tempo, and a footswitch turning Campfire's pages.
   Plan: [midi-output.md](plans/midi-output.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Not in the next release, and begins with a test on a real TV that may end it.

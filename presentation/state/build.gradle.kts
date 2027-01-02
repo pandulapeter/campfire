@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -26,6 +26,8 @@ kotlin {
             implementation(project(":libs:abc:api"))
             // The click is the app's rather than a screen's, and is handed a complete pattern by the view model.
             implementation(project(":libs:metronome:api"))
+            // The song's sound on the player's MIDI devices.
+            implementation(project(":libs:midi:api"))
             implementation(project(":libs:tuner:api"))
             // The destinations are Navigation 3 keys, which every module that opens one sees.
             api(libs.androidx.navigation3.ui)
@@ -38,6 +40,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(project(":libs:testing"))
+            implementation(project(":libs:midi:testing"))
         }
         desktopTest {
             // The round-trip tests read the song corpus :libs:chordpro's own round trips run over.

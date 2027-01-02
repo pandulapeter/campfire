@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -44,6 +44,7 @@ kotlin {
                 // A share's subject is read as a page title, the chord sheet's own rule.
                 implementation(project(":libs:chord-sheet"))
                 implementation(project(":libs:metronome:api"))
+                implementation(project(":libs:midi:api"))
                 implementation(project(":libs:tuner:api"))
                 implementation(libs.koin.compose.viewmodel)
                 implementation(libs.koin.core.viewmodel)

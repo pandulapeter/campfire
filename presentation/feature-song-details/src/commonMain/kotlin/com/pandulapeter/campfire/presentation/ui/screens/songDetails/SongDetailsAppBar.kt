@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.presentation.ui.midi.midiDevicesHere
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.AppBarFullscreenButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import androidx.compose.foundation.layout.PaddingValues
@@ -100,7 +102,7 @@ internal fun SongDetailsAppBar(
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
     val enterFullscreen: () -> Unit = { holders.navigator.songFullscreen.enter() }
-    val toolActions = songToolActions(onFullscreenClicked = enterFullscreen.takeUnless { appBarButtons.isFullscreenShown || destination.importPreview != null }, onDrawClicked = onDrawClicked, onAudienceScreenClicked = audience.onPickerClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
+    val toolActions = songToolActions(onFullscreenClicked = enterFullscreen.takeUnless { appBarButtons.isFullscreenShown || destination.importPreview != null }, onDrawClicked = onDrawClicked, onMidiClicked = openMidiOf(currentSong, destination, userPreferences, holders), onAudienceScreenClicked = audience.onPickerClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
             CampfireIconButton(icon = painterResource(Res.drawable.ic_back), label = stringResource(Res.string.back), onClick = onBack)
@@ -168,6 +170,13 @@ internal fun SongDetailsAppBar(
             )
         },
     )
+}
+
+/** Opens the MIDI sheet of [song], null where it has none: no device has an output here, or the song is not one of the library's own. */
+private fun openMidiOf(song: Song?, destination: CampfireDestination.SongDetails, userPreferences: UserPreferences?, holders: SongDetailsHolders): (() -> Unit)? {
+    if (song == null || destination.importPreview != null || FollowedName.isFollowed(song.fileName) || !holders.isMidiSupported) return null
+    if (userPreferences?.midiDevicesHere.isNullOrEmpty()) return null
+    return { holders.dialogHost.showDialog(DialogType.Midi(song)) }
 }
 
 /** What of [settledWidth] is left between the start and end of [contentPadding]. */

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -33,6 +33,9 @@ internal val unvariedPreferences = mapOf(
     UserPreferences::audienceSettings to "the audience's screen, no layout of the app's (`AudienceScreenTest`)",
     UserPreferences::isAttachmentsEnabled to "a group of the About the song sheet and a button of the editor (`AttachmentsSwitchTest`)",
     UserPreferences::areTooltipsEnabled to "what a hover shows (`TooltipTest`)",
+    UserPreferences::midiDevices to "a page of Settings, an entry of the song's menu, and its sheet (`MidiFlowTest`)",
+    UserPreferences::midiOutputs to "which devices have that entry (`MidiFlowTest`)",
+    UserPreferences::midiNumbers to "what that sheet's fields hold (`MidiFlowTest`)",
     // Heard or seen only while something plays, whose own tests vary them.
     UserPreferences::shouldAutoScrollThroughSetlist to "a playing column (`AutoScrollTest`)",
     UserPreferences::isAutoScrollLeadInEnabled to "a playing column (`AutoScrollTest`)",

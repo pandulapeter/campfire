@@ -9,10 +9,10 @@
 -->
 # Plan: MIDI messages sent as a song opens
 
-**Status:** started on 2026-12-28. The first pieces are in `libs/midi`, used by nothing yet; **the next step is 4a
-below**, and 2 has what is left to prove of the native library. This is written to be picked up by
-a session that has read nothing else: what is built is described where it is, and only what is still to do is here, with
-what a review should look at first ("Open to challenge").
+**Status:** started on 2026-12-28. The first version is built on every platform and tested against simulated devices; **no
+real instrument has been driven by it yet**, which is the next step ("What only a device can show"), and 6 comes after it. This
+is written to be picked up by a session that has read nothing else: what is built is described where it is, and only what is
+still to do is here, with what a review should look at first ("Open to challenge").
 
 ## Goal
 
@@ -40,7 +40,11 @@ own that takes a song file being read for the song being opened, and sends its S
 
 ## What is built
 
-Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/midi/testing` first.
+Read the `CLAUDE.md` of `ui/midi` (`:presentation:state`), `libs/midi/api`, `libs/midi/implementation`, and
+`libs/midi/testing` first: what the app does, and when it sends, is the first one's.
+
+- **In the app**: `MidiController`, `SettledSongs` (`ui/navigation`), the Settings page (`ui/screens/settings/midi`), and the
+  song's sheet (`ui/dialogs/playing/MidiSheet.kt`). `MidiFlowTest` (`tools/screenshots`) goes through all of it.
 
 - **`:libs:midi:api`**: `MidiMessage` and `MidiStep` (a message and the pause before it); `SoundSelection`, the kinds,
   which turn the numbers typed into messages (`Program` with an optional `Bank`, and `Parameter`, whose
@@ -82,7 +86,7 @@ Choices of the sessions that built this, not the owner's, and what each costs:
 
 Built for both systems. macOS is tested end to end (a virtual output in another process gets the Korg's four messages,
 and is noticed as it comes and goes). CI's Windows runner builds the helper with MSVC, lists the
-outputs, asks each to open, and closes it (`DesktopMidiPortsTest`), but shows no arriving byte. Step 3 can go on meanwhile:
+outputs, asks each to open, and closes it (`DesktopMidiPortsTest`), but shows no arriving byte:
 
 - **What arrives on Windows** needs a loopback: by hand on the owner's machine with loopMIDI and `simulateMidiDevice`
   (its KDoc says how).
@@ -96,8 +100,6 @@ outputs, asks each to open, and closes it (`DesktopMidiPortsTest`), but shows no
   JDK's `jni.h` and a `jni_md.h` written for Windows. It finds what does not compile, not what does not work.
 
 ### 3. The other platforms
-
-No screen is built before all of them send.
 
 No feed of changes is built: the page and the sheet ask `outputs()` once a second while they are on screen, never
 otherwise. Only the MIDI page's own button calls `requestAccess()`.
@@ -114,35 +116,18 @@ by hand. Not known yet:
 - **Access withdrawn in the browser** while the page is open reads as no outputs, not as access refused.
 - **Firefox** was not run, nor Chrome's own prompt pressed. DevTools' `midi` permission alone is refused by today's Chrome,
   which wants `midiSysex` with it; whether a user can end up with only the first, and be asked as a song opens, is to be
-  checked by hand once there is a page.
+  checked by hand.
 - **iOS in the background** and after its MIDI server restarts: the client is made once and never again.
 
 **Each is done** once a sound sent through `Midi` is read back on the platform itself, by a test where a runner can and
 otherwise by hand, a device that goes and comes back is noticed, and `MidiSenderTest` passes there. Whether Bluetooth
 outputs need pairing or a permission in the app is found out for each, and not built before it is known.
 
-### 4. The devices
+### 4. What only a device can show
 
-- **4a.** `SoundSelection.Parameter` leaves 45 ms before each message but the first, the timing known to work on a Pa1000
-  (today it sends all four at once), with `SoundSelectionTest`. Nobody notices the 135 ms as a song opens.
-- **4b.** The stored setups, this installation's outputs, and their sync, with the format's tests and no UI: two devices
-  editing, an unknown kind, a remnant (below), an older version's base, and a removal against an edit of each field.
-- **4c.** Settings → MIDI, listing and adding, on every platform at once, a phone's width included.
-- **4d.** Test. The owner's devices are then tried on every platform they can be connected to, and what they do corrects
-  the models.
-
-### 5. The song's number
-
-- **5a.** The stored numbers, with the format's tests: two devices editing, a `null`, a longer list, a rename, a
-  deletion undone, Delete library, and an older version's base.
-- **5b.** Sending as a song opens, with no UI: one test over the simulator for each line of the table under "Sending".
-- **5c.** The sheet.
-- **5d.** The message for a device not reached, in fullscreen and read only mode too, and a UI test that opens a song
-  and finds the simulated Korg on its entry (`tools/screenshots`).
-
-**This completes the first version**, on every platform, the first the user with the Korg sees. The release notes name
-only what was tried. Campfire on a Korg stays unproven until its user answers, and so does whichever of Windows' two
-MIDI stacks the owner's machine does not run.
+On every platform the owner's two devices can be connected to, from Settings → MIDI → Test; what they do corrects the
+simulator's models. The release notes name only what was tried. Campfire on a Korg stays unproven until its user answers, and so
+does whichever of Windows' two MIDI stacks the owner's machine does not run.
 
 ### 6. After the first version
 
@@ -153,35 +138,18 @@ opened for each. No import of a mapping file: the 37 he has are typed.
 Then learning; then the song's tempo and Campfire controlled by MIDI, in an order still to be picked (the control is the
 smaller one, and would be used on every song). Each has its section below, and comes to every platform before the next.
 
-## What the player does
+## How a device picks its sound
 
-1. **Settings → MIDI → Add device**: pick the output from the live list, then how the device picks its sound, in plain
-   words. The device is named after its output, and the name can be changed on the spot: an output may be called after
-   the adapter in between ("USB Uno MIDI Interface") and not the instrument.
-2. **Test**, on the same page: type a number, and the device changes to it. This is where the channel (shown as 1 to 16)
-   and the first number (0 or 1) are put right. "Nothing happened?" lists what is usually off on the device: its MIDI
-   channel, receiving program changes, and MIDI over USB, and for a preset what its manual asks for (on a Korg Pa: the
-   channel set to Control, and Style Play or Song Play mode).
-3. **In a song, the menu's MIDI entry** opens a sheet with a row per device: type the number, and it is sent once the
-   field has held still for half a second, so **the player hears whether it is right as they set it**. The bytes are
-   never shown there.
-4. From then on, opening the song sends it. With forty songs to set, the sheet opens with its field focused and Enter
-   closes it, sending at once what the half second was waiting for. A field left empty removes the number and sends
-   nothing.
-
-**How a device picks its sound is offered as presets**, a kind with its options filled in: "Program number", "Bank and
-program", and "Korg Pa SongBook".
+**Presets**, a kind with its options filled in: "Program number", "Bank and program", and "Korg Pa SongBook".
 
 - The options of `Parameter` are not shown until a second device needs them. A brand gets a preset only where its manual
   documents the messages or someone has tried it. Whatever has no preset takes one of the first two, then learning.
 - **Two numbers, never "bank × 128 + program"**: nobody should do that sum. A Helix's `16B` still has to be typed as the
   program number its preset list shows beside it; formats copying each display are not planned.
-- **"Bank and program" sends the bank as controller 0, with controller 32 as 0** (to check against the Nord Stage 4's
-  manual before building). The other way round is a second preset, once a device needs it, not an option.
-- **A song's numbers are kept as typed.** Changing a device's first number or its preset once songs have numbers for it
-  asks first, naming how many will send something else. A number the new preset cannot read sends nothing, and the sheet
-  says so.
+- **"Bank and program" sends the bank as controller 0, with controller 32 as 0** (still to check against the Nord Stage 4's
+  manual). The other way round is a second preset, once a device needs it, not an option.
 - **More kinds** (a control change, a note) come when someone needs lights or Ableton Live.
+- **A followed song's number** belongs in the link's own record later, beside its key and tempo (`ui/state/following`).
 
 ## What is stored
 
@@ -222,62 +190,6 @@ program", and "Korg Pa SongBook".
   version loses its number.
 - **A device removed here while another device edited it** merges to the edited fields alone (`FolderDocumentJson`). A
   setup without a readable `name` and `kind` is such a remnant: never shown, sends nothing, and written out as removed.
-
-## Where it is in the app
-
-- **Settings → MIDI**, in the App group beside Sync, since it is about a connection made once: not a page of the
-  Preferences sheet, whose six buttons already fill a phone's width. Only where the platform can send.
-- **No switch in Features**: with no device set up nothing shows anywhere else, and a device whose output is "None" is
-  off.
-- **The MIDI sheet** (`ui/dialogs/playing`), from song details' menu, there once a device has an output here. A row per
-  such device: its number or two, whether it is connected, and "Send again" as an outlined tonal pill. Not a row of the
-  Playing sheet, which goes with the chords and opens nothing in read only mode, and nothing in the dock.
-- **"Sent", never "received"**: MIDI has no answer.
-- **Read only mode** sends, and its sheet offers only "Send again", since that mode is the one used on stage.
-- **Setlists** use the library's number, unlike key, tempo, and capo: it describes the player's gear, not an
-  arrangement. A number of a setlist's own can follow if asked for.
-- **Fullscreen mode** (`screens/songDetails/fullscreen`) sends as the screen does without it. Its strip gets nothing of
-  MIDI's and the menu is not there, so the sheet waits until the mode is left; the message about a device not reached is
-  shown there too, with its "Send again".
-- **Import previews and the editor** send nothing and have no entry.
-- **Followed songs** send nothing in the first version, and their menu has no MIDI entry: a followed name must never
-  enter the per-song maps. Their number belongs in the link's own record later, beside their key and tempo
-  (`ui/state/following`).
-
-## Sending
-
-**What was last sent for is one value in `Navigator`**, beside `songDetailsCurrentSongs`, which already knows the song
-every details screen rests on: the pair of the screen's `id` and the song's file name. `onSongDetailsPageSettled` sends
-when the top screen's pair differs from it, and nothing else sends by itself, so nothing new watches the pager.
-
-| Situation | Behaviour |
-|---|---|
-| Song details opened on a song, or the pager settling on one | Sends, the same number as the last song's too: the player may have changed the device by hand |
-| A page swiped past | Nothing |
-| Another song and back | Sends again |
-| A start from a widget, a shortcut, a file, or a web address | It is an open: sends |
-| The app started again, its back stack restored | Nothing: the pair is seeded with the top song screen |
-| A song's screen closed, uncovering another song's | Sends the uncovered one's |
-| The web's Back and Forward (`restoreNavigationState`) | As the screens they lead to |
-| Back from the editor, Settings, or a sheet; fullscreen mode entered or left; a resized window | Nothing |
-| The song renamed | Nothing: `followSongRename` rewrites the pair |
-| The file saved, a number changed by a sync, a setup edited, an output coming back | Nothing |
-| An import preview | Never sets the pair; the song it becomes sends once it is written |
-| Access to MIDI not granted in this browser session | Sends and asks nothing; reads as a device not reached, whose action leads to the MIDI page |
-
-- **How it goes out is built** (`libs/midi/implementation`): whole, one sound at a time for an output, only the newest
-  of those waiting, given up on after two seconds, and never sent later by itself. The caller passes the device's ID as
-  the `sender`, so that two devices set up on one output do not take each other's place, and calls `send` as a song
-  opens, on "Send again", and in Test alike.
-- **An output that is gone, in use, or not answering** (every `MidiSending` but `Sent` and `Superseded`) gives a message
-  over the song naming the device, with "Send again" on it, once until a send succeeds, and stays on its row in the
-  sheet and in Settings. There is one message whatever the number of devices ("2 devices not reached"), replaced by the
-  next song's, never stacked; "once" is counted per device for the app's run. `Superseded` shows nothing. `Ambiguous`
-  asks for the output to be picked again. An output in use says that another program holds it, since a bridge or a DAW
-  left running is the likely cause on Windows.
-- **The log keeps what was sent**: `MidiSender` logs each sound's output, bytes, and outcome. Still to be logged are the
-  outputs found (as Settings lists them) and a device's kind and options. A user whose device does not react can then
-  send a log that says whether Campfire, the setup, or the device is wrong.
 
 ## The platforms
 

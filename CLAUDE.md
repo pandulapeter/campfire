@@ -206,6 +206,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   `libs/metronome/implementation`.
 - The Backing screen plays a draft of its own, a ChordPro text kept on the device, never in the library; a built-in
   style picked is a copy, and every edit reaches the loop from the next beat: `ui/screens/backing`, `ui/backing`.
+- MIDI devices (an instrument, an effects unit, lights) are sent a song's sound only as the song is opened or the player asks,
+  never because of a sync, a save, or an edit; the numbers are the library's own data, never in the song file: `ui/midi`.
 - The tuner asks for the microphone only on a tap, listens only while on screen, and keeps nothing: `ui/tuner`.
 - The scale and chord sheets play their notes once, plucked on the metronome's clock, and stop with their sheet:
   `ui/phrase`.

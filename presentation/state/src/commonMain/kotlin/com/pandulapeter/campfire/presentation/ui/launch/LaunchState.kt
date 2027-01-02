@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
  * @param editorDraftRecovery Completed with whether the editor was reopened on a stored draft.
  * @param navigationState See `Navigator.navigationState`.
  * @param restoreNavigationState See `Navigator.restoreNavigationState`.
+ * @param onReopened Called once [reopenOnLaunch] has opened a place again, which the player did not turn to.
  */
 class LaunchState(
     private val scope: CoroutineScope,
@@ -57,6 +58,7 @@ class LaunchState(
     private val backStack: List<CampfireDestination>,
     private val navigationState: () -> NavigationState,
     private val restoreNavigationState: (NavigationState) -> Boolean,
+    private val onReopened: () -> Unit,
 ) {
 
     /**
@@ -191,6 +193,7 @@ class LaunchState(
                     }
                 }
                 val isReopened = destination != null && isOpenedForNothingElse() && restoreNavigationState(destination)
+                if (isReopened) onReopened()
                 println(if (isReopened) "Opened where the app was closed" else "Not opened where the app was closed")
             } finally {
                 // Else whatever took the launch over lets the launch screen go.
