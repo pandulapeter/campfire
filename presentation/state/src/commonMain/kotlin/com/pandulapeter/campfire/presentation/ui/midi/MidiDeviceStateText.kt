@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.midi
 
+import com.pandulapeter.campfire.presentation.resources.midi_access_refused
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -44,6 +45,7 @@ fun MidiDeviceState.text() = stringResource(
 /** One device by its name with what kept the sound from it, and several by their number alone, being read on stage. */
 @Composable
 internal fun midiNotReachedText(message: Message.MidiDevicesNotReached): String {
+    if (message.isRefused) return stringResource(Res.string.midi_access_refused)
     val (name, state) = message.devices.singleOrNull()
         ?: return pluralTextResource(Res.plurals.midi_devices_not_reached, message.devices.size, message.devices.size.grouped())
     return listOf(name, state.text()).joinIsolated(" · ")

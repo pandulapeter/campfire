@@ -218,10 +218,14 @@ class MidiController(
         messageSink.sendMessage(
             Message.MidiDevicesNotReached(
                 devices = notReached.map { (sound, problem) -> sound.deviceName to problem },
+                isAccessRefused = _isAccessRefused.value,
                 sendAgain = {
+                    val countAsPressed = openedCount
                     scope.launch {
                         // The press of a button that says so, which a browser wants before it asks.
                         if (notReached.any { (_, problem) -> problem == MidiDeviceState.NOT_ALLOWED }) askForAccess()
+                        // Turned to another song while the system was asking.
+                        if (countAsPressed != openedCount) return@launch
                         sendSong(songFileName, deviceIds = notReached.mapTo(mutableSetOf()) { (sound, _) -> sound.deviceId }, isAsked = true)
                     }
                 },

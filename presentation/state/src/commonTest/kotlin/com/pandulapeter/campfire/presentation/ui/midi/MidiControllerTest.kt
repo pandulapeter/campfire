@@ -206,6 +206,35 @@ class MidiControllerTest {
     }
 
     @Test
+    fun `a permission given after the player turned to another song sends nothing of the one before`() = runTest {
+        val controller = controller()
+        midi.answers["korg"] = MidiSending.Failed(MidiFailure.NotAllowed)
+        controller.onSongOpened("a.cho")
+        runCurrent()
+        val sendAgain = checkNotNull(message).sendAgain
+        sendAgain()
+        controller.onSongOpened("b.cho")
+        midi.sent.clear()
+        runCurrent()
+        assertEquals(1, midi.accessRequests)
+        assertEquals(1, midi.sent.size)
+    }
+
+    @Test
+    fun `a permission refused is said so once asked for and no more offered`() = runTest {
+        val controller = controller()
+        midi.answers["korg"] = MidiSending.Failed(MidiFailure.NotAllowed)
+        midi.isAccessGiven = false
+        controller.onSongOpened("a.cho")
+        runCurrent()
+        assertEquals(false, message?.isRefused)
+        message?.sendAgain?.invoke()
+        runCurrent()
+        assertEquals(true, message?.isRefused)
+        assertTrue(controller.isAccessRefused.value)
+    }
+
+    @Test
     fun `Send again right after typing writes the number and sends it once`() = runTest {
         val controller = controller()
         controller.typeNumbers("c.cho", "helix", listOf(12))
@@ -249,7 +278,9 @@ class MidiControllerTest {
         var gate: CompletableDeferred<Unit>? = null
         var accessRequests = 0
 
-        override suspend fun requestAccess() = true.also { accessRequests++ }
+        var isAccessGiven = true
+
+        override suspend fun requestAccess() = isAccessGiven.also { accessRequests++ }
 
         override suspend fun outputs() = MidiListing.Found(emptyList())
 

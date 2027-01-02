@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import kotlin.random.Random
 import androidx.lifecycle.SavedStateHandle
 import androidx.compose.runtime.mutableIntStateOf
 import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryState
@@ -150,6 +151,58 @@ class SettledSongsTest {
         assertEquals(listOf("b.cho"), opened)
         navigator.onSongDetailsPageSettled(pager, "c.cho", shown = listOf("b.cho", "c.cho"))
         assertEquals(listOf("b.cho", "c.cho"), opened)
+    }
+
+    /** Songs taken out and put in around the player, who pages and looks into Settings: only a page they turned is an opening. */
+    @Test
+    fun `whatever the library does only the pages the player turns open songs`() = runTest {
+        repeat(300) { seed ->
+            val random = Random(seed)
+            val navigator = navigator()
+            opened.clear()
+            val songs = MutableList(8) { "$it.cho" }
+            val pager = screen(*songs.toTypedArray())
+            var isOn = songs.random(random)
+            val isReopened = random.nextBoolean()
+            navigator.updateBackStack { add(pager) }
+            if (isReopened) navigator.settledSongs.takeAsOpened()
+            fun settle(songFileName: String) = navigator.onSongDetailsPageSettled(pager, songFileName, shown = songs.toList())
+            settle(isOn)
+            val turnedTo = if (isReopened) mutableListOf() else mutableListOf(isOn)
+            repeat(12) { step ->
+                when (random.nextInt(4)) {
+                    0 -> {
+                        isOn = songs.random(random).also { if (it != isOn) turnedTo += it }
+                        settle(isOn)
+                    }
+                    1 -> {
+                        navigator.updateBackStack { add(CampfireDestination.Settings) }
+                        navigator.popBackStack()
+                    }
+                    else -> {
+                        val page = songs.indexOf(isOn)
+                        if (random.nextBoolean() || songs.size < 2) songs.add(random.nextInt(songs.size + 1), "new $step.cho") else songs.removeAt(random.nextInt(songs.size))
+                        // The pager stays on the page's number for a moment, and then finds its song where that is still there.
+                        val atPage = songs[page.coerceAtMost(songs.lastIndex)]
+                        settle(atPage)
+                        if (isOn in songs) settle(isOn) else isOn = atPage
+                    }
+                }
+                assertEquals(turnedTo, opened, "Seed $seed, step $step")
+            }
+        }
+    }
+
+    @Test
+    fun `a song uncovered later than by the closing of one that is gone is opened`() = runTest {
+        val navigator = navigator()
+        navigator.open(screen("a.cho"), "a.cho")
+        navigator.updateBackStack { add(CampfireDestination.Settings) }
+        navigator.open(screen("b.cho"), "b.cho")
+        navigator.settledSongs.closeByItself { navigator.popBackStack() }
+        assertEquals(listOf("a.cho", "b.cho"), opened)
+        navigator.popBackStack()
+        assertEquals(listOf("a.cho", "b.cho", "a.cho"), opened)
     }
 
     @Test

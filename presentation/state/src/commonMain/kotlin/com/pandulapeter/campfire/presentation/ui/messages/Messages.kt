@@ -213,7 +213,7 @@ fun Messages(
         undo != null -> stringResource(Res.string.song_editor_undo)
         alreadyFollowed != null -> stringResource(Res.string.followed_save_copy)
         updateUrl != null -> stringResource(Res.string.app_update_update)
-        midiNotReached != null -> stringResource(if (midiNotReached.isAccessMissing) Res.string.midi_allow else Res.string.midi_send_again)
+        midiNotReached != null && !midiNotReached.isRefused -> stringResource(if (midiNotReached.isAccessMissing) Res.string.midi_allow else Res.string.midi_send_again)
         else -> null
     }
     LaunchedEffect(head?.index) {

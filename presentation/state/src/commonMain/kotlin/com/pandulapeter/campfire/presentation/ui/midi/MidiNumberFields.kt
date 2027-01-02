@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.midi
 
+import com.pandulapeter.campfire.presentation.ui.songInfo.typedDigits
 import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.platform.numericPlatformImeOptions
 import androidx.compose.ui.text.TextRange
@@ -79,7 +80,7 @@ fun MidiNumberFields(
                 modifier = Modifier.weight(1f).then(if (index == 0 && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                 value = value,
                 onValueChange = { typed ->
-                    val changed = value.changedTo(typed, maxLength = range.last.toString().length, keepsLonger = false, clean = { it.filter { character -> character in '0'..'9' } })
+                    val changed = value.changedTo(typed, maxLength = range.last.toString().length, keepsLonger = false, clean = ::typedDigits)
                     values = ranges.indices.map { if (it == index) changed else values.getOrElse(it) { TextFieldValue() } }
                     if (changed.text != value.text) onNumbersChanged(values.map { it.text.toIntOrNull() })
                 },
@@ -104,10 +105,12 @@ fun MidiNumberFields(
 
 private val VALUES_SAVER = listSaver<List<TextFieldValue>, String>(save = { values -> values.map { it.text } }, restore = { texts -> texts.map { TextFieldValue(it, TextRange(it.length)) } })
 
-/** The numbers typed for a device of the kind [kindId], [numbers] until any is, kept as the fields keep their text. */
+/** The numbers typed for a device of the kind [kindId], null until any is, kept as the fields keep their text. */
 @Composable
-fun rememberTypedNumbers(kindId: String, numbers: List<Int?>) =
-    rememberSaveable(kindId, stateSaver = listSaver<List<Int?>, String>(save = { typed -> typed.map { it?.toString().orEmpty() } }, restore = { texts -> texts.map(String::toIntOrNull) })) { mutableStateOf(numbers) }
+fun rememberTypedNumbers(kindId: String) = rememberSaveable(
+    kindId,
+    stateSaver = listSaver<List<Int?>?, String>(save = { typed -> typed.orEmpty().map { it?.toString().orEmpty() } }, restore = { texts -> texts.map(String::toIntOrNull) }),
+) { mutableStateOf(null) }
 
 /** What the number typed in the place [index] is called, by the kind's own words. */
 fun MidiDevice.numberLabel(index: Int): StringResource = when {

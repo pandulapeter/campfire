@@ -271,10 +271,12 @@ sealed interface Message {
 
     /**
      * MIDI devices a song's sound did not get to, each by its name with what kept it. The snackbar's action is [sendAgain], which
-     * asks for the permission first where that is what was missing ([isAccessMissing]).
+     * asks for the permission first where that is what was missing ([isAccessMissing]). There is none where asking has been
+     * refused already ([isAccessRefused]): only the system's own settings help then.
      */
-    class MidiDevicesNotReached(val devices: List<Pair<String, MidiDeviceState>>, val sendAgain: () -> Unit) : Message {
+    class MidiDevicesNotReached(val devices: List<Pair<String, MidiDeviceState>>, private val isAccessRefused: Boolean, val sendAgain: () -> Unit) : Message {
         val isAccessMissing get() = devices.any { (_, state) -> state == MidiDeviceState.NOT_ALLOWED }
+        val isRefused get() = isAccessMissing && isAccessRefused
     }
 
     /** The click stopped, or did not start, without being asked to. */

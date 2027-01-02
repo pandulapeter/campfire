@@ -16,9 +16,9 @@ import androidx.compose.runtime.mutableStateMapOf
  * the screen's own, and its page is the one thing about where the user is that the destination does not say.
  *
  * It also tells [onSongOpened] of a song the player has turned to: the screen on top rests on another pair of screen and song
- * than the last one told of. A song opened twice is opened twice, while a screen uncovered by the editor or Settings settles
+ * than where the player was. A song opened twice is opened twice, while a screen uncovered by the editor or Settings settles
  * again on the song it was left on, which is not. Nor is a song the library put there, by a sync or a deletion taking the one
- * before it from under the player, nor one the app went back to by itself ([taken]).
+ * before it from under the player, nor one the app went back to by itself: the player is there without having turned to it.
  *
  * @param stack The back stack now.
  */
@@ -32,11 +32,8 @@ class SettledSongs(private val stack: () -> List<CampfireDestination>) {
     /** The songs each screen's pager had as it last settled. */
     private val shownSongs = mutableMapOf<String, List<String>>()
 
-    /** The last one told of. */
-    private var opened: Place? = null
-
-    /** Where the player is without having turned to it, null once they have turned to another. */
-    private var taken: Place? = null
+    /** Where the player is, whether they turned to it or were put there. */
+    private var current: Place? = null
     private var isClosingByItself = false
 
     init {
@@ -50,14 +47,18 @@ class SettledSongs(private val stack: () -> List<CampfireDestination>) {
     fun settle(id: String, songFileName: String, shown: List<String>) {
         val shownBefore = shownSongs.put(id, shown)
         songs[id] = songFileName
-        if (shownBefore != null && shownBefore != shown && topmostSongScreen?.id == id) take(Place(id, songFileName)) else tellIfOpened()
+        when {
+            shownBefore == null || shownBefore == shown -> tellIfOpened()
+            // Where the song the player is on is still there, the pager is only on another until it has found it again.
+            current?.id == id && current?.songFileName !in shown -> current = Place(id, songFileName)
+        }
     }
 
     /** Forgets every screen but [ids], those of a back stack that has just changed, which may have uncovered a song. */
     fun onBackStackChanged(ids: Set<String>) {
         songs.keys.retainAll(ids)
         shownSongs.keys.retainAll(ids)
-        if (isClosingByItself) takeAsOpened() else tellIfOpened()
+        if (isClosingByItself) songOnTop()?.let { current = it } else tellIfOpened()
     }
 
     /** Runs [close], which closes a screen whose songs are all gone: the player did not turn to the song it uncovers. */
@@ -74,8 +75,7 @@ class SettledSongs(private val stack: () -> List<CampfireDestination>) {
     fun followRename(from: String, to: String) {
         songs.entries.filter { it.value == from }.forEach { songs[it.key] = to }
         shownSongs.entries.forEach { entry -> entry.setValue(entry.value.map { if (it == from) to else it }) }
-        opened = opened?.renamed(from, to)
-        taken = taken?.renamed(from, to)
+        current = current?.let { if (it.songFileName == from) it.copy(songFileName = to) else it }
     }
 
     /**
@@ -84,33 +84,21 @@ class SettledSongs(private val stack: () -> List<CampfireDestination>) {
      * it settles on is taken, whichever it is.
      */
     fun takeAsOpened() {
-        topmostSongScreen?.let { take(Place(it.id, songs[it.id])) }
+        stack().asReversed().firstNotNullOfOrNull { it.asSongOfLibrary() }?.let { current = Place(it.id, songs[it.id]) }
     }
 
-    private val topmostSongScreen get() = stack().lastOrNull { it is CampfireDestination.SongDetails && it.importPreview == null } as CampfireDestination.SongDetails?
+    private fun CampfireDestination.asSongOfLibrary() = (this as? CampfireDestination.SongDetails)?.takeIf { it.importPreview == null }
 
-    /** Back on the one told of, as where a song put in or taken out before it moved the pager for a moment, nothing is taken. */
-    private fun take(place: Place) {
-        taken = place.takeIf { it != opened }
-    }
+    /** Null where no song is on top, or its screen has not settled yet. */
+    private fun songOnTop() = stack().lastOrNull()?.asSongOfLibrary()?.let { screen -> songs[screen.id]?.let { Place(screen.id, it) } }
 
     private fun tellIfOpened() {
-        val screen = topmostSongScreen?.takeIf { it == stack().last() } ?: return
-        val now = Place(screen.id, songs[screen.id] ?: return)
-        when {
-            now == opened -> taken = null
-            now == taken -> Unit
-            taken == Place(screen.id, songFileName = null) -> take(now)
-            else -> {
-                taken = null
-                opened = now
-                onSongOpened(songs.getValue(screen.id))
-            }
-        }
+        val now = songOnTop() ?: return
+        val before = current
+        current = now
+        if (now != before && before != Place(now.id, songFileName = null)) onSongOpened(songs.getValue(now.id))
     }
 
     /** @param songFileName Null for a screen that has not settled yet. */
-    private data class Place(val id: String, val songFileName: String?) {
-        fun renamed(from: String, to: String) = if (songFileName == from) copy(songFileName = to) else this
-    }
+    private data class Place(val id: String, val songFileName: String?)
 }

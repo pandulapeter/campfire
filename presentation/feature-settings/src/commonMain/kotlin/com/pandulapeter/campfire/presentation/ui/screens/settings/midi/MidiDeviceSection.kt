@@ -226,14 +226,15 @@ private fun MidiTest(
     state: MidiDeviceState?,
     onSend: (List<Int?>) -> Unit,
 ) = SettingsSubsection(title = stringResource(Res.string.midi_test)) {
-    var numbers by rememberTypedNumbers(device.kindId, emptyList())
+    var typed by rememberTypedNumbers(device.kindId)
+    val numbers = typed.orEmpty()
     val isWhole = numbers.areWholeSoundOf(device)
     Column {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            MidiNumberFields(device = device, numbers = emptyList(), onNumbersChanged = { numbers = it }, onDone = { if (isWhole) onSend(numbers) })
+            MidiNumberFields(device = device, numbers = emptyList(), onNumbersChanged = { typed = it }, onDone = { if (isWhole) onSend(numbers) })
             MidiSendButton(modifier = Modifier.align(Alignment.End), label = stringResource(Res.string.midi_send), isEnabled = isWhole, onClick = { onSend(numbers) })
         }
         AnimatedSettingsRow(value = state.takeIf { it == MidiDeviceState.SENT }) {

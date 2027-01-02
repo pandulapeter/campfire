@@ -132,7 +132,8 @@ private fun MidiDeviceRow(
     onSend: (List<Int?>) -> Unit,
     onDone: () -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    var typed by rememberTypedNumbers(device.kindId, numbers)
+    var typed by rememberTypedNumbers(device.kindId)
+    val current = typed ?: numbers
     val ranges = device.numberRanges
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -154,8 +155,8 @@ private fun MidiDeviceRow(
         if (ranges.isNotEmpty()) {
             MidiSendButton(
                 label = stringResource(Res.string.midi_send_again),
-                isEnabled = typed.areWholeSoundOf(device),
-                onClick = { onSend(typed) },
+                isEnabled = current.areWholeSoundOf(device),
+                onClick = { onSend(current) },
             )
         }
     }

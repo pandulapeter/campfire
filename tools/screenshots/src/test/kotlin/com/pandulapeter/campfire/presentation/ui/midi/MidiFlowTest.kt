@@ -9,6 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.midi
 
+import com.pandulapeter.campfire.data.repository.api.SongRepository
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import kotlinx.coroutines.runBlocking
+import org.koin.mp.KoinPlatform
+import java.io.File
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -70,7 +78,7 @@ internal class MidiFlowTest {
             assertEquals(412, korg.songBookEntry)
             // Typed over the number that is there.
             openMidiSheet()
-            onNode(hasSetTextAction()).performTextInput("35")
+            onNode(hasSetTextAction()).performTextInput("۳۵")
             waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 35 }
             assertEquals(emptyList(), korg.unexpected)
         }
@@ -96,6 +104,41 @@ internal class MidiFlowTest {
             output.isPluggedIn = true
             tap(hasText(string(Res.string.midi_send_again)) and hasClickAction())
             waitUntil(timeoutMillis = WAIT_MILLIS) { sentCount.get() == 2 * sentBefore }
+            assertEquals(emptyList(), korg.unexpected)
+        }
+
+    @Test
+    fun `songs a sync takes out of the setlist being played send nothing and the next one turned to does`() =
+        runAppTest(
+            libraryFiles = ('a'..'d').associate { "songs/nobody-$it.cho" to "{title: Song $it}\n{artist: Nobody}\n\nOne line of $it\n".encodeToByteArray() } +
+                ("setlists/friday.setlist.json" to """{"title": "Friday", "songs": [${('a'..'d').joinToString { """{"file": "nobody-$it.cho"}""" }}]}""".encodeToByteArray()),
+            extraFakes = listOf(fakes),
+        ) {
+            output.beforeMessage = { sentCount.incrementAndGet() }
+            setUpKeyboard()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.setlistsController.setlistsWithSongs.value.setlists.any { it.songs.size > 3 } }
+            val setlist = viewModel.setlistsController.setlistsWithSongs.value.setlists.first { it.songs.size > 3 }
+            val names = setlist.songs.map { it.fileName }
+            val deviceId = checkNotNull(viewModel.userPreferences.value).midiDevices.keys.single()
+            runOnIdle { names.forEachIndexed { index, name -> viewModel.midiController.typeNumbers(name, deviceId, listOf(100 + index)) } }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.userPreferences.value?.midiNumbers?.size == names.size }
+            runOnIdle { viewModel.navigator.openSongInSetlist(setlist, setlist.songs[1]) }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 101 }
+            fun shown() = (viewModel.navigator.backStack.last() as CampfireDestination.SongDetails).let(viewModel.navigator::currentSongFileName)
+            waitForIdle()
+            val sentBefore = sentCount.get()
+            listOf(names[1], names[0]).forEach { name ->
+                check(File(songsFolder, name).delete())
+                runBlocking { KoinPlatform.getKoin().get<SongRepository>().refresh(setOf(name)) }
+                waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.libraryState.allSongs.value.none { it.fileName == name } && shown() == names[2] }
+                waitForIdle()
+            }
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            assertEquals(sentBefore, sentCount.get())
+            assertEquals(101, korg.songBookEntry)
+            onRoot().performTouchInput { swipeLeft() }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 103 }
             assertEquals(emptyList(), korg.unexpected)
         }
 
