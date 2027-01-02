@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -85,6 +85,8 @@ internal class LibraryFileLocalSourceImpl(
             LibraryCollections.SETLISTS -> StorageDirectory.SETLISTS
             LibraryCollections.STYLES -> StorageDirectory.STYLES
             LibraryCollections.FILES -> StorageDirectory.FILES
+            LibraryCollections.NOTES -> StorageDirectory.NOTES
+            LibraryCollections.NOTE_PICTURES -> StorageDirectory.NOTE_PICTURES
             else -> throw IllegalArgumentException("Not a collection of the library: $id")
         }
 }

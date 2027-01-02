@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.data.sync.implementation.NoSetlistComparison
 import com.pandulapeter.campfire.data.sync.implementation.RecordingStyleRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingImageRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingSetlistRepository
+import com.pandulapeter.campfire.data.sync.implementation.RecordingSongNotesRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingSongRepository
 import com.pandulapeter.campfire.data.sync.implementation.RunCounter
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
@@ -645,7 +646,7 @@ class SyncRemoteWatcherTest {
             folderDocument = folderDocument,
             steps = steps,
             indexStore = SyncIndexStore(FakeSyncIndexLocalSource(onLoadIndex = runs::onLoadIndex), libraryFileLocalSource.createdFiles, environment),
-            libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingStyleRepository(), RecordingImageRepository()), environment),
+            libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingStyleRepository(), RecordingSongNotesRepository(), RecordingImageRepository()), environment),
             stateHolder = stateHolder,
             environment = environment,
         )

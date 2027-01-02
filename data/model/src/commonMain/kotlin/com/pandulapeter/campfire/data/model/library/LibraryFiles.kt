@@ -252,6 +252,9 @@ object LibraryFiles {
     /** Whether [name] is a file of `library/files`: a picture or an attachment, see [LibraryCollections.FILES]. */
     fun isLibraryFileName(name: String) = isLibraryImageName(name) || isLibraryAttachmentName(name)
 
+    /** Whether [name] is a picture of `library/note-pictures`: always the whole SHA-256, which one of `library/files` hardly ever is. */
+    fun isNotePictureName(name: String) = isLibraryImageName(name) && name.indexOf('.') == MAX_IMAGE_NAME_DIGITS
+
     /**
      * Whether a library file called [name] holds content whose SHA-256 is [contentHashHex] (lowercase hex): what tells a
      * file that is what its name says from one damaged or put there by hand, which nothing copies anywhere.

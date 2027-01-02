@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -54,6 +54,30 @@ object LibraryCollections {
         id = "files",
         matches = LibraryFiles::isLibraryFileName,
         maxSize = ImportLimits.MAX_ATTACHMENT_FILE_SIZE,
+        role = SyncCollection.Role.CONTENT_FILE,
+    )
+
+    /**
+     * What the reader put on songs for themselves, a document per song (`SongNotes`), which stays when the song is deleted. Not in
+     * [all] until the app offers it: a release that synced it before would freeze how.
+     */
+    val NOTES = SyncCollection(
+        id = "notes",
+        matches = LibraryFiles::isNotesFileName,
+        maxSize = ImportLimits.MAX_TEXT_FILE_SIZE,
+        role = SyncCollection.Role.DOCUMENT,
+        countsAsLibrary = false,
+        foldsCopies = true,
+    )
+
+    /**
+     * The pictures [NOTES] show, in [all] when those are. Apart from [FILES], where a version without the notes would find no song
+     * naming them, and delete them on every device.
+     */
+    val NOTE_PICTURES = SyncCollection(
+        id = "note-pictures",
+        matches = LibraryFiles::isNotePictureName,
+        maxSize = ImportLimits.MAX_IMAGE_FILE_SIZE,
         role = SyncCollection.Role.CONTENT_FILE,
     )
 

@@ -103,6 +103,16 @@ class LibraryFilePredicatesTest {
     }
 
     @Test
+    fun `a picture of the private notes is named by a whole hash`() {
+        val digits = "3fa9c2e81b7d4f06".repeat(4)
+
+        assertTrue(LibraryFiles.isNotePictureName("$digits.png"))
+        assertFalse(LibraryFiles.isNotePictureName("${digits.drop(1)}.png"))
+        assertFalse(LibraryFiles.isNotePictureName("$digits.pdf"))
+        assertFalse(LibraryFiles.isNotePictureName("$digits.notes.json"))
+    }
+
+    @Test
     fun `a library file is what its name says only where its content hashes to that name`() {
         val hash = "3fa9c2e81b7d4f06" + "0".repeat(48)
 

@@ -322,14 +322,14 @@ internal class SyncEngine(
      * depend on each other, so they go at once, [CONCURRENT_TRANSFERS] at a time ([CONCURRENT_DOWNLOADS] for downloads):
      * enough to hide the latency, few enough that the service answers with files rather than with rate limiting.
      *
-     * The ordering that does matter is kept between the groups: outgoing content files, incoming files, other uploads,
-     * deletions. A document uploaded before the files it names, by a run killed in between, names files the folder
-     * lacks, and a conflict uploads this device's version of a document too, so the content files go first of all,
-     * needing nothing else on disk; a download has to be on disk before anything that reads the library acts on it, and
-     * a deletion that ran before a download would undo it. Remote deletions go to the provider together
-     * ([RemoteDeletions.delete]), and a content file's here as one batch ([ImageTransfers.deleteLocally]), neither spread over
-     * the permits. A large file moves alone besides ([largeFileThreshold]): a few attachments at 50 MB each, held whole,
-     * are more than a phone's heap.
+     * The ordering that does matter is kept between the groups: outgoing content files, incoming files, other uploads, those of
+     * copies the app empties ([DocumentTransfers.uploadFoldedCopy]), deletions. A document uploaded before the files it names,
+     * by a run killed in between, names files the folder lacks, and a conflict uploads this device's version of a document
+     * too, so the content files go first of all, needing nothing else on disk; a download has to be on disk before anything
+     * that reads the library acts on it, and a deletion that ran before a download would undo it. Remote deletions go to the
+     * provider together ([RemoteDeletions.delete]), and a content file's here as one batch ([ImageTransfers.deleteLocally]),
+     * neither spread over the permits. A large file moves alone besides ([largeFileThreshold]): a few attachments at 50 MB
+     * each, held whole, are more than a phone's heap.
      *
      * [SyncRun.onIndexChanged] is called under the same lock the results are merged under, so the snapshots arrive in
      * the order they were taken and the last one handed out is always the most complete. What is handed out is a way to
@@ -366,6 +366,7 @@ internal class SyncEngine(
             run.onIndexChanged { pass.unfinishedIndex(updated, folderDocument::ownedFieldsIn) }
         }
 
+        val entryOf: suspend (SyncKey) -> SyncIndexEntry? = { key -> results.withLock { updated[key] } }
         plan.groupBy { it.order }.entries.sortedBy { it.key }.forEach { (_, group) ->
             group.filterIsInstance<SyncOperation.DeleteRemote>().takeIf { it.isNotEmpty() }
                 ?.let { deletions ->
@@ -383,7 +384,7 @@ internal class SyncEngine(
                 val gate = if (operation.key in pass.largeFiles) largeFilePermit else null
                 val ofKind = if (operation is SyncOperation.Download) downloadPermits else permits
                 async {
-                    record(operation, gate.withOptionalPermit { ofKind.withPermit { if (run.accountFull.value == null) runOperation(pass, operation) else OperationOutcome() } })
+                    record(operation, gate.withOptionalPermit { ofKind.withPermit { if (run.accountFull.value == null) runOperation(pass, operation, entryOf) else OperationOutcome() } })
                 }
             }.awaitAll()
             run.accountFull.value?.let { throw it }
@@ -391,12 +392,16 @@ internal class SyncEngine(
         PassOutcome(summary = summary, index = updated, unresolved = unresolved)
     }
 
-    private suspend fun runOperation(pass: SyncPass, operation: SyncOperation): OperationOutcome = try {
+    private suspend fun runOperation(pass: SyncPass, operation: SyncOperation, entryOf: suspend (SyncKey) -> SyncIndexEntry?): OperationOutcome = try {
         when (operation) {
             // A content file's name is its content, so both sides holding one hold the same file or one of them is damaged:
             // there is never a conflict to keep two versions of.
             is SyncOperation.Download -> if (operation.isImage) imageTransfers.bringDown(pass, operation.key, operation.revision) else documentTransfers.download(pass, operation)
-            is SyncOperation.Upload -> if (operation.isImage) imageTransfers.sendUp(pass, operation) else documentTransfers.upload(pass, operation)
+            is SyncOperation.Upload -> when {
+                operation.isImage -> imageTransfers.sendUp(pass, operation)
+                operation.isFoldedCopy -> documentTransfers.uploadFoldedCopy(pass, operation, entryOf)
+                else -> documentTransfers.upload(pass, operation)
+            }
             is SyncOperation.Resolve -> if (operation.isImage) {
                 imageTransfers.bringDown(pass, operation.key, operation.revision)
             } else {

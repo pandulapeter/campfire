@@ -43,7 +43,7 @@ data class SongNotes(
     /** The name of the document this is a copy of, where sync numbered it, or its own. */
     val documentFileName get() = withoutConflictCopyNumbers(fileName)
 
-    /** Whether this is a version of a document that sync kept beside it, and holds what [foldedInto] would put there. */
+    /** Whether this is a version of a document that sync kept beside it, and holds what [mergedInto] would put there. */
     val isCopyToFold get() = fileName != documentFileName && (items.isNotEmpty() || removed.isNotEmpty())
 
     /**
@@ -79,11 +79,8 @@ data class SongNotes(
         removed = folder.removed + removed,
     ).tidied()
 
-    /** [mergedInto] the [document] this is a copy of, or what that document is to be where there is none. */
-    fun foldedInto(document: SongNotes?) = mergedInto(document ?: copy(fileName = documentFileName))
-
     /**
-     * What is left of a copy once it was [foldedInto] its document. Its items are not among the [removed], since they were moved and
+     * What is left of a copy once it was [mergedInto] its document. Its items are not among the [removed], since they were moved and
      * not taken out, and what a later version put into it besides them stays, as no merge takes that along.
      */
     fun emptied() = copy(items = emptyList(), removed = emptyList()).tidied()

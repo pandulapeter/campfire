@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -122,7 +122,7 @@ internal fun TestScope.syncRepository(
         folderDocument = folderDocument,
         steps = steps,
         indexStore = indexStore,
-        libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(songRepository, setlistRepository, RecordingStyleRepository(), imageRepository), environment),
+        libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(songRepository, setlistRepository, RecordingStyleRepository(), RecordingSongNotesRepository(), imageRepository), environment),
         stateHolder = stateHolder,
         environment = environment,
     )

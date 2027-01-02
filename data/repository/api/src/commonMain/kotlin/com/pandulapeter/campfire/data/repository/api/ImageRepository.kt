@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -31,8 +31,8 @@ import kotlinx.coroutines.flow.StateFlow
 interface ImageRepository {
 
     /**
-     * Changes whenever a picture of either shelf is written or deleted, by sync too: whoever shows one that was missing
-     * asks again.
+     * Changes whenever a picture of either shelf is written or deleted, by sync too, and whenever sync writes or deletes one of the
+     * private notes': whoever shows one that was missing asks again.
      */
     val changes: StateFlow<Long>
 
@@ -169,7 +169,7 @@ interface ImageRepository {
      */
     suspend fun <T> withPruningHeld(block: suspend () -> T): T
 
-    /** Told about library pictures sync wrote or deleted, or a rescan may find changed, which changes nothing but what is shown. */
+    /** Told about pictures of the library or of the private notes sync wrote or deleted, or a rescan may find changed, which changes nothing but what is shown. */
     fun onLibraryImagesChanged()
 }
 

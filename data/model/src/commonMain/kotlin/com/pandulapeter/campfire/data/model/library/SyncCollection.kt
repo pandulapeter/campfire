@@ -24,6 +24,9 @@ package com.pandulapeter.campfire.data.model.library
  * @param countsAsLibrary Whether files of this collection are what a library is judged by, where a run asks whether all or most
  *   of one is about to go, or whether a folder holds one already. Not for documents kept beside others that stay when those are
  *   deleted: they would hide that everything they were beside is gone. Such a collection is judged apart, by the same rules.
+ * @param foldsCopies Whether the app itself puts what a numbered copy holds into the document it is a copy of, and then empties the
+ *   copy. Such a copy goes up only once its document here is what the folder holds: emptied there first, what it held would be in
+ *   the folder under neither name until this device syncs again.
  */
 class SyncCollection(
     val id: String,
@@ -31,6 +34,7 @@ class SyncCollection(
     val maxSize: Long,
     val role: Role,
     val countsAsLibrary: Boolean = role == Role.DOCUMENT,
+    val foldsCopies: Boolean = false,
 ) {
 
     /** Whether files of this collection are what the user keeps rather than what follows from it, see [Role.DOCUMENT]. */

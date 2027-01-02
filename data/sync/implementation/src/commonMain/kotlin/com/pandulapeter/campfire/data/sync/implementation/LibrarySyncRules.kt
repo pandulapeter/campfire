@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
@@ -24,11 +25,18 @@ internal object LibrarySyncRules {
     /**
      * Songs name the pictures they show and the files they attach, read with `libraryFilesNamedBy`: the same generous
      * reading the library's pruning uses, so that sync never deletes a file the library keeps. Setlists name no content file;
-     * their songs are read only for planted files ([documentReferences]).
+     * their songs are read only for planted files ([documentReferences]). Private notes name the pictures they show, looked for in the
+     * document's text as it is, never by decoding it: a later version's must neither fail a run nor lose a picture.
      */
     val references: Map<SyncCollection, SyncReferences> = mapOf(
         LibraryCollections.SONGS to SyncReferences(LibraryCollections.FILES) { document -> libraryFilesNamedBy(document.decodeLibraryText()) },
+        LibraryCollections.NOTES to SyncReferences(LibraryCollections.NOTE_PICTURES) { document ->
+            NOTE_PICTURE_NAME.findAllInOnePass(document.decodeToString()).map { it.value }.filterTo(hashSetOf(), LibraryCollections.NOTE_PICTURES.matches)
+        },
     )
+
+    /** What [LibraryCollections.NOTE_PICTURES] matches, of a fixed length so that no text takes more than one look at each character. */
+    private val NOTE_PICTURE_NAME = Regex("""[0-9a-f]{64}\.[a-z]+""")
 
     /**
      * A setlist names songs by file name ([SetlistComparison.songFilesNamedBy], so the engine never sees the setlist

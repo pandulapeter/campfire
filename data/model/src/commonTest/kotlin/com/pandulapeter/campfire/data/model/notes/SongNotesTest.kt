@@ -130,23 +130,20 @@ class SongNotesTest {
         val document = shared.without("Wrong").with("Here")
         val copy = shared.with("There", song = "Changed words").numbered(2)
 
-        val folded = copy.foldedInto(document)
+        val folded = copy.mergedInto(document)
 
         assertTrue(copy.isCopyToFold)
         assertEquals(document.fileName, folded.fileName)
         assertEquals(listOf("Common", "Here", "There"), folded.texts)
-        assertEquals(folded, copy.foldedInto(folded))
+        assertEquals(folded, copy.mergedInto(folded))
         assertEquals(empty.numbered(2), copy.emptied())
         assertFalse(copy.emptied().isCopyToFold)
         assertFalse(document.isCopyToFold)
     }
 
     @Test
-    fun `a copy of a copy is the document’s and one whose document is gone becomes it`() {
-        val copy = empty.with("There").let { it.copy(fileName = conflictCopyName(conflictCopyName(it.fileName, 2), 3)) }
-
-        assertEquals(copy.copy(fileName = empty.fileName), copy.foldedInto(null))
-    }
+    fun `a copy of a copy is the document’s`() =
+        assertEquals(empty.fileName, empty.copy(fileName = conflictCopyName(conflictCopyName(empty.fileName, 2), 3)).documentFileName)
 
     @Test
     fun `what a later version put into a copy besides its items stays in it`() {

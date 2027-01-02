@@ -26,7 +26,10 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.data.source.local.api.SongNotesLocalSource
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -38,7 +41,8 @@ import kotlin.concurrent.Volatile
  * document to the cache update, as one [NonCancellable] step.
  *
  * A picture is written before the document that names it, under the same locks, and deleted once no document names it: by the
- * change that took it off, or at the first read of the process, where one was killed in between.
+ * change that took it off, or at the first read of the process, where one was killed in between. Neither that nor a fold goes on
+ * inside [withUpkeepHeld].
  */
 @Single
 internal class SongNotesRepositoryImpl(
@@ -58,6 +62,12 @@ internal class SongNotesRepositoryImpl(
     /** Set under [writeMutex]; read without it first, so that only the first read of the process waits for its turn. */
     @Volatile
     private var havePicturesBeenTidied = false
+
+    /** How many [withUpkeepHeld] blocks are running: counted before [writeMutex] is waited for, and asked under it. */
+    private val upkeepHolds = MutableStateFlow(0)
+
+    /** Whether pictures were to be tidied inside such a block, which the end of the last one then does. Guarded by [writeMutex]. */
+    private var isTidyingOwed = false
 
     override fun fileNameOf(item: SongNotes) = item.fileName
 
@@ -87,6 +97,22 @@ internal class SongNotesRepositoryImpl(
             replaceInCache(fileNames, reloaded)
         }
         foldCopies()
+    }
+
+    override suspend fun <T> withUpkeepHeld(block: suspend () -> T): T {
+        upkeepHolds.update { it + 1 }
+        try {
+            // A fold or a tidying under way ends first, so that the block never sees one half done.
+            writeMutex.withLock { }
+            return block()
+        } finally {
+            if (upkeepHolds.updateAndGet { it - 1 } == 0) {
+                withContext(NonCancellable) {
+                    foldCopies()
+                    writing { if (isTidyingOwed) deleteUnnamedPictures() }
+                }
+            }
+        }
     }
 
     override suspend fun changeNotes(song: NotedSong, text: String, added: List<NewSongNote>, removedIds: Set<String>) = writing {
@@ -131,7 +157,9 @@ internal class SongNotesRepositoryImpl(
 
     /**
      * Puts what sync kept in a numbered copy, as it does for a document changed on two devices, into the document itself, and then
-     * empties the copy. A copy whose document cannot be read or would grow too large stays as it is, for a later load.
+     * empties the copy. A copy whose document cannot be read or would grow too large stays as it is, for a later load, and so does
+     * one whose document is not there: it is still to come, or both are on their way out after a Delete library on another device,
+     * and a document made of the copy would be in the way of the first and undo the second.
      *
      * **One the document already holds all of is never emptied**, though it looks spent: sync may be about to replace a document
      * nobody changed here with the version the copy was kept beside (two files of one name on Google Drive, a conflict being
@@ -142,10 +170,11 @@ internal class SongNotesRepositoryImpl(
      */
     private suspend fun foldCopies() {
         val listed = currentState.data.orEmpty().associateBy { it.fileName }
-        val copies = listed.values.filter { it.isCopyToFold && it.foldedInto(listed[it.documentFileName]) != listed[it.documentFileName] }
+        val copies = listed.values.filter { copy -> copy.isCopyToFold && listed[copy.documentFileName].let { it != null && copy.mergedInto(it) != it } }
             .map { it.fileName }.sorted()
         if (copies.isEmpty()) return
         writing {
+            if (upkeepHolds.value > 0) return@writing
             copies.forEach { fileName ->
                 logger.recovering(describe = { "Could not fold the notes \"$fileName\": ${it::class.simpleName}" }, fallback = {}) { foldCopy(fileName) }
             }
@@ -155,8 +184,8 @@ internal class SongNotesRepositoryImpl(
     private suspend fun foldCopy(fileName: String) {
         // The file decides and not the cache: another refresh may have folded it meanwhile.
         val copy = songNotesLocalSource.load(fileName)?.takeIf { it.isCopyToFold } ?: return
-        val document = songNotesLocalSource.load(copy.documentFileName)
-        val folded = copy.foldedInto(document)
+        val document = songNotesLocalSource.load(copy.documentFileName) ?: return
+        val folded = copy.mergedInto(document)
         if (folded == document) return
         save(folded)
         save(copy.emptied())
@@ -177,7 +206,9 @@ internal class SongNotesRepositoryImpl(
      * Judged by the documents as the folder holds them, never by the cache, and only where every one of them can be read, and
      * sparing what a later version's members may name ([SongNotes.mayBeNamedUnknown]): a picture exists nowhere else. No document at all means the folder was taken away, since none is ever deleted while the library is not.
      */
-    private suspend fun deleteUnnamedPictures() =
+    private suspend fun deleteUnnamedPictures() {
+        isTidyingOwed = upkeepHolds.value > 0
+        if (isTidyingOwed) return
         logger.recovering(describe = { "Could not tidy the private pictures: ${it::class.simpleName}" }, fallback = {}) {
             val stored = imageLocalSource.listImageNames(ImageShelf.NOTES)
             if (stored.isEmpty()) return@recovering
@@ -189,6 +220,7 @@ internal class SongNotesRepositoryImpl(
             val named = documents.readable.flatMapTo(hashSetOf()) { it.pictureFileNames }
             stored.filter { name -> name !in named && documents.readable.none { it.mayBeNamedUnknown(name) } }.forEach { imageLocalSource.deleteImage(ImageShelf.NOTES, it) }
         }
+    }
 
     private suspend fun <T> writing(block: suspend () -> T): T = writeMutex.withLock {
         libraryFileLock.withLock { withContext(NonCancellable) { block() } }

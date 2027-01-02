@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation.run
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.library.withoutConflictCopyNumbers
 import com.pandulapeter.campfire.data.model.sync.SyncSummary
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -153,6 +154,18 @@ internal class DocumentTransfers(
                 OperationOutcome(isUnresolved = true)
             }
         }
+    }
+
+    /**
+     * [upload] of a numbered copy its app folds ([isFoldedCopy]), which may have been emptied into its document: it waits for a later
+     * pass or run unless that document, as it is here now, is what [entryOf] has the folder holding. One whose document is not here
+     * was not folded, and goes.
+     */
+    suspend fun uploadFoldedCopy(pass: SyncPass, operation: SyncOperation.Upload, entryOf: suspend (SyncKey) -> SyncIndexEntry?): OperationOutcome {
+        val document = operation.key.copy(name = withoutConflictCopyNumbers(operation.key.name))
+        val held = libraryFileLocalSource.readLibraryFile(document.kind, document.name)
+        if (held != null && localHashOf(document, held) != entryOf(document)?.localHash) return OperationOutcome()
+        return upload(pass, operation)
     }
 
     /**

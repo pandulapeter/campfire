@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -15,20 +15,22 @@ import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
+import com.pandulapeter.campfire.data.repository.api.SongNotesRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncLibraryObserver
 import kotlinx.coroutines.flow.first
 import org.koin.core.annotation.Single
 
 /**
- * Sync writes song, setlist, and style files behind these three repositories' backs, and pictures and attachments behind the
- * image repository's, so it is the one thing that has to tell them to read the library again.
+ * Sync writes song, setlist, and style files and private notes behind their repositories' backs, and pictures and attachments
+ * behind the image repository's, so it is the one thing that has to tell them to read the library again.
  */
 @Single
 internal class LibrarySyncObserver(
     private val songRepository: SongRepository,
     private val setlistRepository: SetlistRepository,
     private val styleRepository: StyleRepository,
+    private val songNotesRepository: SongNotesRepository,
     private val imageRepository: ImageRepository,
 ) : SyncLibraryObserver {
 
@@ -42,17 +44,19 @@ internal class LibrarySyncObserver(
         songRepository.refresh(keys.namesOf(LibraryCollections.SONGS))
         setlistRepository.refresh(keys.namesOf(LibraryCollections.SETLISTS))
         styleRepository.refresh(keys.namesOf(LibraryCollections.STYLES))
-        if (keys.any { it.kind == LibraryCollections.FILES }) imageRepository.onLibraryImagesChanged()
+        songNotesRepository.refresh(keys.namesOf(LibraryCollections.NOTES))
+        if (keys.any { it.kind == LibraryCollections.FILES || it.kind == LibraryCollections.NOTE_PICTURES }) imageRepository.onLibraryImagesChanged()
     }
 
     override suspend fun rescan() {
         songRepository.rescan()
         setlistRepository.rescan()
         styleRepository.rescan()
+        songNotesRepository.rescan()
         imageRepository.onLibraryImagesChanged()
     }
 
-    override suspend fun <T> duringRun(block: suspend () -> T): T = imageRepository.withPruningHeld(block)
+    override suspend fun <T> duringRun(block: suspend () -> T): T = imageRepository.withPruningHeld { songNotesRepository.withUpkeepHeld(block) }
 
     private fun Set<SyncKey>.namesOf(kind: SyncCollection) = filter { it.kind == kind }.mapTo(mutableSetOf()) { it.name }
 }

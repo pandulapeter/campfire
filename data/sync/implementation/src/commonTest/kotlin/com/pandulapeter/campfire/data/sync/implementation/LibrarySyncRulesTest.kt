@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -30,8 +30,21 @@ class LibrarySyncRulesTest {
     }
 
     @Test
-    fun `only songs reference library files`() =
-        assertEquals(setOf(LibraryCollections.SONGS), LibrarySyncRules.references.keys)
+    fun `private notes reference every picture their text names whatever wrote it`() {
+        val digits = "0123456789abcdef".repeat(4)
+        val other = "fedcba9876543210".repeat(4)
+        val document = """{"schema": 9, "items": [{"picture": "$digits.png"}, {"later": {"$other.webp": 1}}], "title": "$digits.exe 0123456789abcdef.png"}"""
+
+        val referenced = LibrarySyncRules.references.getValue(LibraryCollections.NOTES).of(document.encodeToByteArray())
+
+        assertEquals(setOf("$digits.png", "$other.webp"), referenced)
+    }
+
+    @Test
+    fun `songs reference library files and private notes their own pictures`() = assertEquals(
+        mapOf(LibraryCollections.SONGS to LibraryCollections.FILES, LibraryCollections.NOTES to LibraryCollections.NOTE_PICTURES),
+        LibrarySyncRules.references.mapValues { it.value.target },
+    )
 
     @Test
     fun `a setlist’s conflict policy answers as the setlist comparison does`() {
