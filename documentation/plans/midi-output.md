@@ -27,7 +27,7 @@ did not do ever changes a sound on stage.
 library's own data, never in the song file; learning a message is wanted, and comes before the tempo; no link to a
 device's own song list; every platform goes forward together, none left behind while a screen or a later feature is
 built; the user with the Korg is not asked for anything before he gets the finished first version, so the work rests on
-manuals, the simulator, and the owner's two devices; setups and numbers always sync, whatever the device shares, so
+manuals, the simulator, and the owner's devices; setups and numbers always sync, whatever the device shares, so
 everybody on a shared folder sees every member's; Linux is in the first version; followed songs send nothing in it.
 
 **What that user runs meanwhile** (a guide of 2026-12-31 he sent unasked; its scripts were not seen): a watcher of his
@@ -125,7 +125,7 @@ outputs need pairing or a permission in the app is found out for each, and not b
 
 ### 4. What only a device can show
 
-On every platform the owner's two devices can be connected to, from Settings → MIDI → Test; what they do corrects the
+On every platform the owner's devices can be connected to, from Settings → MIDI → Test; what they do corrects the
 simulator's models. The release notes name only what was tried. Campfire on a Korg stays unproven until its user answers, and so
 does whichever of Windows' two MIDI stacks the owner's machine does not run.
 
@@ -215,9 +215,9 @@ smaller one, and would be used on every song). Each has its section below, and c
 - **Still open**: whether opening and closing the output for each send is quick and safe with real Windows drivers. If
   not, it stays open while a song is shown and is opened again after an error.
 
-## The owner's two devices
+## The owner's devices
 
-At hand from about the new year. Neither has been tried yet; this is from their manuals:
+At hand from about the new year. None has been tried yet; this is from their manuals:
 
 - **Akai MPC Key 37**: a MIDI device over USB while standalone (USB MIDI Port 1 switched on in Preferences → MIDI /
   Sync), with a **MIDI Monitor** of what arrives. So it checks what any kind really puts on the wire, Korg's four
@@ -225,6 +225,8 @@ At hand from about the new year. Neither has been tried yet; this is from their 
 - **Line 6 HX Stomp XL**: 128 presets by program change on channel 1 by default, snapshots by CC 69, and its preset list
   shows the program number to send. It ignores banks. It **sends** a program change when a preset is picked by hand, so
   it can prove learning, and it follows MIDI clock, so it can prove the tempo.
+- **Valeton GP-200**: a floor multi-effects, for the tests of step 4 too. How it picks a preset over MIDI is not read up yet: its
+  manual's MIDI list comes first.
 
 ## A rig around an HX Stomp XL
 

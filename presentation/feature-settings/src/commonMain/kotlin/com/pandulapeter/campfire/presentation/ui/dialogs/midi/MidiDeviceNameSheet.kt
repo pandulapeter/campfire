@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.midi
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,7 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.components.changedTo
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
-import com.pandulapeter.campfire.presentation.ui.components.rememberFieldValue
+import com.pandulapeter.campfire.presentation.ui.components.FieldTextSaver
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
@@ -42,7 +46,7 @@ internal fun MidiDeviceNameSheet(
     onDismiss: () -> Unit,
     onNamed: (String) -> Unit,
 ) {
-    var value by rememberFieldValue(name)
+    var value by rememberSaveable(stateSaver = FieldTextSaver) { mutableStateOf(TextFieldValue(name, TextRange(name.length))) }
     val typed = value.text.trim()
     val isValid = typed.isNotEmpty() && typed != name
     val focusRequester = rememberFirstFieldFocusRequester()

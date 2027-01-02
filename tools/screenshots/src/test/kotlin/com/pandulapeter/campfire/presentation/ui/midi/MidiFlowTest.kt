@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.midi
 
 import com.pandulapeter.campfire.data.repository.api.SongRepository
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlinx.coroutines.runBlocking
 import org.koin.mp.KoinPlatform
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.midi
 import com.pandulapeter.campfire.presentation.resources.midi_kind_korg
 import com.pandulapeter.campfire.presentation.resources.midi_send_again
+import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -141,6 +143,17 @@ internal class MidiFlowTest {
             waitUntil(timeoutMillis = WAIT_MILLIS) { korg.songBookEntry == 103 }
             assertEquals(emptyList(), korg.unexpected)
         }
+
+    @Test
+    fun `a device is renamed by what is typed into its name`() = runAppTest(extraFakes = listOf(fakes)) {
+        setUpKeyboard()
+        val deviceId = checkNotNull(viewModel.userPreferences.value).midiDevices.keys.single()
+        runOnIdle { viewModel.dialogHost.setVisibleDialog(DialogType.MidiDeviceName(deviceId = deviceId, name = KEYBOARD)) }
+        waitForIdle()
+        onNode(hasSetTextAction()).performTextInput(" on top")
+        tap(hasText(string(Res.string.save)) and hasClickAction())
+        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.userPreferences.value?.midiDevices?.get(deviceId)?.name == "$KEYBOARD on top" }
+    }
 
     private fun AppTestScope.setUpKeyboard() {
         openSettingsCategory(string(Res.string.midi))
