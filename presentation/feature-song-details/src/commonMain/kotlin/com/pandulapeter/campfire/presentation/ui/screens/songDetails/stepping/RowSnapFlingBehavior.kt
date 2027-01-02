@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -177,7 +177,8 @@ internal class RowSnapFlingBehavior(
      *
      * Where only the viewport's height changed - the dock growing or shrinking under the page, a window's bottom edge
      * dragged - they are kept exactly where they are in their row: every row is padded to that height, so every divider below
-     * the top of the song moves with it, on every frame of the change. Any other layout is a reflow, which they are put in at
+     * the top of the song moves with it, on every frame of the change. Any other layout is a reflow, and so is a height changed at
+     * once, whose sections glide (the fullscreen mode, under bars that do not change the width): one they are put in at
      * [readerTarget], the sections gliding there from where they were seen ([glideCarry]). Where those do not glide the layout
      * is one of a burst, which the reader is held still through, the page turned to what plays only once it is over.
      *
@@ -193,7 +194,7 @@ internal class RowSnapFlingBehavior(
         this.reflow = null
         val currentPlace = place ?: return
         if (isHeld || scrollState.isScrollInProgress && !isGlideCut) return
-        if (reflow.isHeightAlone) {
+        if (reflow.isHeightAlone && !reflow.isGliding) {
             val target = offsetOf(currentPlace, rows) ?: return
             placeAt(target)
             // Short of it the scroll is not at the reader's place, and an anchor taken from there would be kept instead of theirs.

@@ -73,6 +73,7 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.koin.mp.KoinPlatform
 
@@ -253,6 +254,31 @@ internal class SongFullscreenTest {
             val end = firstLine()
             assertOneGlide(start, places, end)
             assertTrue((places[GLIDE_FRAMES] - end).getDistance() <= 2f, "The song took longer than one glide to $end: $places")
+        }
+    }
+
+    @Test
+    fun `a page further into the song moves to its place in one go on a phone`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        repeat(2) {
+            onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+            waitForIdle()
+        }
+        repeat(2) {
+            val start = lyricsInView().associate { it.lyrics() to it.positionInRoot }
+            mainClock.autoAdvance = false
+            onRoot().performKeyInput { pressKey(Key.F) }
+            val frames = List(LANDING_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                runWithoutImplicitWait { lyricsInView() }.associate { it.lyrics() to it.positionInRoot }
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val end = lyricsInView().associate { it.lyrics() to it.positionInRoot }
+            // A line bound for another page is off the screen before the bars rest, which is when that page takes its own place.
+            val kept = start.keys.intersect(end.keys)
+            assertTrue(kept.isNotEmpty(), "Nothing the reader saw is left: $start, $end")
+            kept.forEach { line -> assertOneGlide(start.getValue(line), frames.map { assertNotNull(it[line], "\"$line\" was gone on its way") }, end.getValue(line)) }
         }
     }
 
