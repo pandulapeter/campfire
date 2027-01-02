@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+import com.pandulapeter.campfire.data.sync.implementation.COLLECTIONS_WITH_MARGINALIA
 import com.pandulapeter.campfire.data.sync.implementation.DayBlindSetlistComparison
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
@@ -16,6 +17,7 @@ import com.pandulapeter.campfire.data.sync.implementation.GIG
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.indexOf
+import com.pandulapeter.campfire.data.sync.implementation.marginalia
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
@@ -74,6 +76,24 @@ class SyncEnginePlantedDemoTest {
         assertEquals(setOf(song(1), song(2)), local.files.keys)
         assertEquals(local.files.keys, provider.files.keys)
         assertContentEquals(there, local.files[song(1)])
+    }
+
+    @Test
+    fun `a planted demo song goes up into a folder holding only documents that do not count as the library`() = runTest {
+        val planted = "Demo".encodeToByteArray()
+        val provider = FakeSyncProvider(files = marginalia(2))
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to planted))
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            plantedContentHash = { key -> if (key == song(1)) localContentHash(planted) else null },
+            collections = COLLECTIONS_WITH_MARGINALIA,
+        )
+
+        assertEquals(marginalia(2).keys + song(1), provider.files.keys)
+        assertEquals(provider.files.keys, local.files.keys)
     }
 
     @Test

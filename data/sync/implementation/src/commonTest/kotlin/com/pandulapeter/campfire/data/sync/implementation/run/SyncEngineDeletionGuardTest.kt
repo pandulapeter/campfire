@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+import com.pandulapeter.campfire.data.sync.implementation.COLLECTIONS_WITH_MARGINALIA
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.GIG
@@ -17,6 +18,7 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.indexOf
 import com.pandulapeter.campfire.data.sync.implementation.librarySongs
+import com.pandulapeter.campfire.data.sync.implementation.marginalia
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
@@ -236,6 +238,24 @@ class SyncEngineDeletionGuardTest {
             result,
         )
         assertTrue((5..7).all { song(it) in local.files })
+    }
+
+    @Test
+    fun `songs gone from either side ask however many documents that do not count as the library stay`() = runTest {
+        val songs = librarySongs(4)
+        val beside = marginalia(6)
+        val whole = songs + beside
+
+        val here = FakeLibraryFileLocalSource(files = whole)
+        val emptiedThere = synchronize(here, FakeSyncProvider(files = beside), syncedIndexOf(whole), collections = COLLECTIONS_WITH_MARGINALIA)
+        assertEquals(SyncEngine.Result.DeletionsNeedConfirmation(count = 4, total = 10, direction = SyncDeletionDirection.LOCAL), emptiedThere)
+        assertEquals(whole.keys, here.files.keys)
+
+        // One song is gone from the folder as well, so that only the lost library folder can ask.
+        val provider = FakeSyncProvider(files = whole - song(1))
+        val lostHere = synchronize(FakeLibraryFileLocalSource(files = beside), provider, syncedIndexOf(whole), collections = COLLECTIONS_WITH_MARGINALIA)
+        assertEquals(SyncEngine.Result.DeletionsNeedConfirmation(count = 3, total = 10, direction = SyncDeletionDirection.REMOTE), lostHere)
+        assertEquals((whole - song(1)).keys, provider.files.keys)
     }
 
     @Test

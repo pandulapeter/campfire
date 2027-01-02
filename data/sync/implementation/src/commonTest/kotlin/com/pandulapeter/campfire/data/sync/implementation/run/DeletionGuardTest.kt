@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.sync.implementation.MARGINALIA
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -116,6 +117,24 @@ class DeletionGuardTest {
     }
 
     @Test
+    fun `documents that do not count as the library never hide that all of it goes`() {
+        val index = mapOf(LibraryCollections.SONGS to 4, MARGINALIA to 9)
+
+        assertEquals(question(4, 13, SyncDeletionDirection.LOCAL), check(local = mapOf(LibraryCollections.SONGS to 4), index = index))
+        assertEquals(question(4, 13, SyncDeletionDirection.REMOTE), check(remote = mapOf(LibraryCollections.SONGS to 4), index = index))
+        assertNull(check(local = mapOf(LibraryCollections.SONGS to 3, MARGINALIA to 4), index = index))
+    }
+
+    @Test
+    fun `documents that do not count as the library are judged as a whole of their own`() {
+        val index = mapOf(LibraryCollections.SONGS to 30, MARGINALIA to 3)
+
+        assertEquals(question(3, 33, SyncDeletionDirection.LOCAL), check(local = mapOf(MARGINALIA to 3), index = index))
+        assertEquals(question(3, 33, SyncDeletionDirection.REMOTE), check(remote = mapOf(MARGINALIA to 3), index = index))
+        assertNull(check(local = mapOf(MARGINALIA to 2), index = index))
+    }
+
+    @Test
     fun `an answer to delete carries out up to ten or a tenth more than its question showed`() {
         val shown = question(20, 40, SyncDeletionDirection.LOCAL)
         val many = question(200, 400, SyncDeletionDirection.REMOTE)
@@ -166,9 +185,6 @@ class DeletionGuardTest {
         policy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
         answeredQuestion: SyncEngine.Result.DeletionsNeedConfirmation? = null,
     ) = DeletionGuard.check(
-        localDeletions = local.values.sum(),
-        remoteDeletions = remote.values.sum(),
-        indexSize = index.values.sum(),
         localByCollection = local,
         remoteByCollection = remote,
         indexSizeByCollection = index,

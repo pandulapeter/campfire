@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -21,12 +21,16 @@ package com.pandulapeter.campfire.data.model.library
  * @param maxSize The largest file of the collection sync reads or downloads, in bytes: every file is held in memory
  *   whole. A larger one is left where it is and named as a failure.
  * @param role What the files are to the user, which decides the rules sync applies to them.
+ * @param countsAsLibrary Whether files of this collection are what a library is judged by, where a run asks whether all or most
+ *   of one is about to go, or whether a folder holds one already. Not for documents kept beside others that stay when those are
+ *   deleted: they would hide that everything they were beside is gone. Such a collection is judged apart, by the same rules.
  */
 class SyncCollection(
     val id: String,
     val matches: (name: String) -> Boolean,
     val maxSize: Long,
     val role: Role,
+    val countsAsLibrary: Boolean = role == Role.DOCUMENT,
 ) {
 
     /** Whether files of this collection are what the user keeps rather than what follows from it, see [Role.DOCUMENT]. */

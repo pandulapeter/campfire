@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.sync.implementation.LocalFileState
 import com.pandulapeter.campfire.data.sync.implementation.RemoteFileState
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
@@ -22,8 +23,8 @@ internal data class PlantedFilesPlan(val operations: List<SyncOperation>, val go
 
 /**
  * This plan with the upload of every document the app planted and nobody has touched since turned into its deletion
- * here, on a device joining a folder that already holds a document: a library in use has its own say about the demo
- * (its owner may have deleted it long ago), and uploading it would undo that on every device. A device joining is one
+ * here, on a device joining a folder that already holds a library ([SyncCollection.countsAsLibrary]): one in use has
+ * its own say about the demo (its owner may have deleted it long ago), and uploading it would undo that on every device. A device joining is one
  * no run of which has got to its end with this account's folder ([hasSynced]), so a first run cut short, stopped by a
  * question, or failed is still joining when it is taken up again; on one that has synced with the folder, a demo file
  * the index does not know is one the user asked back after deleting it, and goes up like any file they add. Into an
@@ -54,7 +55,7 @@ internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     }.mapNotNull { operation -> plantedContentHash(operation.key)?.let { operation.key to it } }.toMap()
     // The planted documents name each other (Campfire's demo setlist its songs): one edited here goes up, so they all do,
     // or it would name documents that exist nowhere.
-    val goUp = planted.isNotEmpty() && (remote.none { it.key.kind.isDocument } || planted.any { (key, hash) -> hash != localHashes[key] })
+    val goUp = planted.isNotEmpty() && (remote.none { it.key.kind.countsAsLibrary } || planted.any { (key, hash) -> hash != localHashes[key] })
     if (planted.isEmpty() || goUp) return PlantedFilesPlan(operations = this, goUp = goUp)
     val named = namedByUnplanted(planted.keys) ?: return PlantedFilesPlan(operations = this, goUp = false)
     val operations = map { operation ->

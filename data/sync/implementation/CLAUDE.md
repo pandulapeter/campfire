@@ -20,8 +20,9 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
 
 - **Collections** (`SyncCollection` in `:data:model`): an id (the folder and the index key prefix, so a stored name),
   what names it holds, a size limit, and a role. `DOCUMENT`s are counted by the deletion guard, each collection on its
-  own too, and kept both in a conflict; `CONTENT_FILE`s are named by their content, hashed by size, never a conflict,
-  kept while a document names them, and restored from the folder's history. → `LibraryCollections` (`songs`, `setlists`,
+  own too, and kept both in a conflict; one that stays when the documents it is about are deleted is not
+  `countsAsLibrary`, or it would hide from the guard that they are all gone; `CONTENT_FILE`s are named by their
+  content, hashed by size, never a conflict, kept while a document names them, and restored from the folder's history. → `LibraryCollections` (`songs`, `setlists`,
   `styles`, `files`).
 - **References** (`run/SyncReferences`, by collection): which content files a document names, and the one content
   collection they are in; a collection in the map is a referencing one, whose unreadable or oversized document holds back

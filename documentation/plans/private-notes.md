@@ -11,7 +11,7 @@
 # Plan: private notes, pictures, and drawings on a song
 
 **Status:** steps 1 (`ChordProMovedPlaces`, in `:libs:chordpro`) and 2 (`SongNotes` in `:data:model`, `SongNotesRepository`)
-are built, and nothing uses either yet; step 3 is next, in the three landings under "Sync and storage".
+are built, and nothing uses either yet; of step 3's three landings ("Sync and storage") the third is next.
 Written on 2027-01-02 from reading the code, and reviewed twice by a second reader; the sync part reviewed again, and
 changed, on the same day.
 
@@ -228,7 +228,8 @@ for good. Places are worked out off the main thread, once per pair of base and t
   asked first: four songs and one notes document, the songs gone from their folder, would be four of five. A collection says
   whether it counts, which the whole-library half of the deletion guard asks (`RunDeletions`, `SyncEngine`'s lost folder), and
   a joining device's demo library (`PlantedFiles`). Notes still count as a collection of their own, for a missing folder, and
-  as something deleted in the cloud, or a `notes` folder moved away would take every note from every device unasked.
+  as something deleted in the cloud, or a `notes` folder moved away would take every note from every device unasked: they are
+  judged as a whole of their own, so that even the only document asks, since nothing but Delete library deletes one.
 - Notes' file names are hashes, so Settings never lists them among what could not be synced or was kept twice.
 - **Accepted**: an emptied copy per conflict stays for good. Google Drive makes the folder of every collection at the first
   listing, notes or not. An offline device's changed notes outlive a Delete library made elsewhere, and may find a song
@@ -289,7 +290,7 @@ Each lands with its tests, and none is visible to users before step 7.
    1. (done) Content files' names kept by collection, with nothing of notes in it and nothing changed for a library: the tests there
       are stay as they are, and the planner before and after gives the same plans for random libraries (checked once, not
       kept).
-   2. Numbered notes documents and the fold, and the collections that do not count as the library.
+   2. (done) Numbered notes documents and the fold, and the collections that do not count as the library.
    3. The two collections, in the tests alone (see above): the pruning of private pictures held while a run downloads them
       ahead of their documents, the observer's refresh, and the cases in `TwoDeviceSyncTest` and `SyncSimulationTest` (both
       devices adding, one removing while the other adds, a rename there and back, by an older version and by a sender too, a

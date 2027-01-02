@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.data.sync.implementation.run.HeldContentFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
@@ -42,6 +44,19 @@ internal val CAMPFIRE_REFERENCING = LibrarySyncRules.references.keys
 internal fun song(number: Int) = song(name = "song_$number")
 
 internal fun song(name: String) = SyncKey(kind = LibraryCollections.SONGS, name = "$name.cho")
+
+/** Documents kept beside the library that do not count as it ([SyncCollection.countsAsLibrary]). */
+internal val MARGINALIA = SyncCollection(
+    id = "marginalia",
+    matches = { it.endsWith(".margin") },
+    maxSize = ImportLimits.MAX_TEXT_FILE_SIZE,
+    role = SyncCollection.Role.DOCUMENT,
+    countsAsLibrary = false,
+)
+
+internal val COLLECTIONS_WITH_MARGINALIA = SyncCollections(all = LibraryCollections.all + MARGINALIA)
+
+internal fun marginalia(count: Int) = (1..count).associate { SyncKey(kind = MARGINALIA, name = "$it.margin") to "Margin $it".encodeToByteArray() }
 
 internal fun foreign(name: String) = SyncKey(kind = LibraryCollections.SONGS, name = name)
 
@@ -104,6 +119,7 @@ internal suspend fun synchronize(
     heldPictures: () -> Set<String> = { emptySet() },
     restorablePictures: () -> Set<String>? = { emptySet() },
     onProgress: (SyncProgress) -> Unit = {},
+    collections: SyncCollections = LibraryCollections.all,
 ) = SyncEngine(
     libraryFileLocalSource = local,
     libraryFileLock = lock,
@@ -113,7 +129,7 @@ internal suspend fun synchronize(
     plantedContentHash = plantedContentHash,
     documentReferences = LibrarySyncRules.documentReferences(setlistComparison),
     logger = logger,
-    collections = LibraryCollections.all,
+    collections = collections,
     largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
     folderDocument = preferencesDocument(local),
     imageWritesGates = mapOf(LibraryCollections.FILES to { block -> block(HeldContentFiles(named = heldPictures(), restorable = restorablePictures())) }),

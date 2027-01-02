@@ -242,7 +242,7 @@ internal class SyncEngine(
             val question = runDeletions.check(
                 plan = plan,
                 knownKeys = prepared.knownKeys,
-                isLocalFolderLost = local.none { it.key.kind.isDocument } || deletesWhatMissingFoldersHeld,
+                isLocalFolderLost = local.none { it.key.kind.countsAsLibrary } || deletesWhatMissingFoldersHeld,
                 policy = deletionPolicy,
                 answeredQuestion = answeredQuestion,
             )?.copy(missingFolders = missingFolders)
