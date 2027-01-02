@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,9 +26,14 @@ class ChordProRequirementsTest {
 
     @Test
     fun `any other song does not`() {
-        listOf("", "{title: A}\n[C]La", "{x_campfire_requires}", "{x_campfire_requires: }", "{x_campfire_requires: ,}", "# {x_campfire_requires: a}", "{x_campfire_requires_not: a}").forEach {
+        listOf("", "{title: A}\n[C]La", "{x_campfire_requires}", "{x_campfire_requires: }", "{x_campfire_requires: a", "{x_campfire_requires: a} b", "{x_campfire_requires: ,}", "# {x_campfire_requires: a}", "{x_campfire_requires_not: a}").forEach {
             assertFalse(ChordProRequirements.needsNewerVersion(it), it)
         }
+    }
+
+    @Test
+    fun `a line that never closes takes time in proportion to its spaces`() {
+        assertTakesTimeInProportion(wholeSize = 262_144, inputOf = { "{x_campfire_requires" + " ".repeat(it) }) { ChordProRequirements.needsNewerVersion(it) }
     }
 
     @Test
