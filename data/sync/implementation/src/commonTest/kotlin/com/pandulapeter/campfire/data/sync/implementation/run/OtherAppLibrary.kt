@@ -93,22 +93,31 @@ internal object OtherAppLibrary {
         index = files.associate { (key, bytes) -> key to SyncIndexEntry(localHash = localHashOf(key, bytes), remoteRevision = "r1") },
     )
 
-    /** One completed run of an engine built over this library alone. */
-    suspend fun synchronize(local: LibraryFileLocalSource, provider: SyncFolder, document: SyncIndexDocument) =
+    /** An engine over this library alone, whose app holds what [gates] say. */
+    fun engine(local: LibraryFileLocalSource, gates: Map<SyncCollection, ContentWritesGate> = emptyMap()) = SyncEngine(
+        libraryFileLocalSource = local,
+        libraryFileLock = LibraryFileLock(),
+        createdFiles = FakeCreatedFiles(),
+        references = references,
+        conflictPolicies = conflictPolicies,
+        plantedContentHash = { null },
+        documentReferences = emptyMap(),
+        logger = Logger.Standard,
+        collections = collections,
+        largeFileThreshold = MAX_SIZE,
+        folderDocument = MergedFolderDocument(NotesSettingsCodec(), local, Logger.Standard),
+        imageWritesGates = gates,
+    )
+
+    /** One completed run of [engine]. */
+    suspend fun synchronize(
+        local: LibraryFileLocalSource,
+        provider: SyncFolder,
+        document: SyncIndexDocument,
+        engine: SyncEngine = engine(local),
+    ) =
         assertIs<SyncEngine.Result.Completed>(
-            SyncEngine(
-                libraryFileLocalSource = local,
-                libraryFileLock = LibraryFileLock(),
-                createdFiles = FakeCreatedFiles(),
-                references = references,
-                conflictPolicies = conflictPolicies,
-                plantedContentHash = { null },
-                documentReferences = emptyMap(),
-                logger = Logger.Standard,
-                collections = collections,
-                largeFileThreshold = MAX_SIZE,
-                folderDocument = MergedFolderDocument(NotesSettingsCodec(), local, Logger.Standard),
-            ).synchronize(
+            engine.synchronize(
                 provider = provider,
                 document = document,
                 accountId = ACCOUNT_ID,

@@ -150,12 +150,12 @@ internal object SyncPlanner {
                 operation is SyncOperation.DeleteLocal -> when {
                     isKept -> SyncOperation.Upload(key, expectedRevision = null)
                     mayDelete -> operation
-                    else -> null.also { holdsDeletionsBack = kept != null }
+                    else -> null.also { if (kept != null) holdsDeletionsBack = true }
                 }
                 operation is SyncOperation.DeleteRemote -> when {
                     isKept -> SyncOperation.Download(key, operation.revision)
                     mayDelete -> operation
-                    else -> null.also { holdsDeletionsBack = kept != null }
+                    else -> null.also { if (kept != null) holdsDeletionsBack = true }
                 }
                 else -> operation
             }

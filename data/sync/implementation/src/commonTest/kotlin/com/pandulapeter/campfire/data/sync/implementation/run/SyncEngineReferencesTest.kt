@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.blob
 import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.checklist
 import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.clip
+import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.engine
 import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.note
 import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.synchronize
 import com.pandulapeter.campfire.data.sync.implementation.run.OtherAppLibrary.syncedIndexOf
@@ -101,7 +103,46 @@ class SyncEngineReferencesTest {
         assertNull(cloud.files[BLOB])
     }
 
+    @Test
+    fun `what the app holds of one collection keeps no file of another`() = runTest {
+        val local = FakeLibraryFileLocalSource(mapOf(BLOB to BLOB_BYTES, CLIP to BLOB_BYTES))
+        val gates = mapOf<SyncCollection, ContentWritesGate>(CLIP.kind to { it(HeldContentFiles(named = setOf(CLIP.name))) })
+
+        synchronize(local, FakeSyncProvider(), syncedIndexOf(BLOB to BLOB_BYTES, CLIP to BLOB_BYTES), engine(local, gates))
+
+        assertEquals(setOf(CLIP), local.files.keys)
+    }
+
+    @Test
+    fun `an unreadable document keeps no file of a collection its kind names nothing of`() = runTest {
+        val local = FakeLibraryFileLocalSource(
+            files = mapOf(CHECKLIST to NAMING, BLOB to BLOB_BYTES, CLIP to BLOB_BYTES),
+            onRead = { if (it == CHECKLIST) throw IllegalStateException("unreadable") },
+        )
+        val cloud = FakeSyncProvider(mapOf(CHECKLIST to NAMING))
+
+        synchronize(local, cloud, syncedIndexOf(CHECKLIST to NAMING, BLOB to BLOB_BYTES, CLIP to BLOB_BYTES))
+
+        assertEquals(setOf(CHECKLIST, CLIP), local.files.keys)
+    }
+
+    @Test
+    fun `a damaged copy in one collection is fetched once and keeps no intact one of its name in another from coming down`() = runTest {
+        val local = FakeLibraryFileLocalSource(mapOf(CHECKLIST to NAMING))
+        val cloud = FakeSyncProvider(mapOf(CHECKLIST to NAMING))
+        cloud.files[BLOB] = DAMAGED to "r1"
+        val engine = engine(local)
+        val first = synchronize(local, cloud, syncedIndexOf(CHECKLIST to NAMING), engine)
+        cloud.files[CLIP] = BLOB_BYTES to "r1"
+        synchronize(local, cloud, first.index, engine)
+
+        assertEquals(emptyList(), first.summary.failed)
+        assertEquals(1, cloud.downloadCounts[BLOB])
+        assertContentEquals(BLOB_BYTES, local.files[CLIP])
+    }
+
     private companion object {
+        val DAMAGED = "not the photo".encodeToByteArray()
         val BLOB_BYTES = "a photo".encodeToByteArray()
         val BLOB = blob(BLOB_BYTES)
         val CLIP = clip(BLOB_BYTES)
