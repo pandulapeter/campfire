@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
-import kotlin.math.abs
 
 /** Where the lines of a text are in the text it was changed into meanwhile, by their words: a line's chords may have changed too. */
 internal object MovedLines {
@@ -29,7 +28,7 @@ internal object MovedLines {
         val changedBefore = before.subList(start, before.size - end).map(::wordsOf)
         val changedAfter = after.subList(start, after.size - end).map(::wordsOf)
         val inOrder = placesInOrder(changedBefore, changedAfter)
-        val taken = inOrder.filter { it >= 0 }.toMutableSet()
+        val free by lazy { FreePlaces(changedAfter, taken = inOrder.filter { it >= 0 }.toSet()) }
         return buildMap {
             wanted.sorted().forEach { place ->
                 val changed = place - start
@@ -37,11 +36,48 @@ internal object MovedLines {
                     changed < 0 -> put(place, place)
                     changed >= changedBefore.size -> put(place, place + after.size - before.size)
                     inOrder[changed] >= 0 -> put(place, start + inOrder[changed])
-                    else -> changedAfter.indices.filter { it !in taken && changedAfter[it] == changedBefore[changed] }.minByOrNull { abs(it - changed) }?.let {
-                        taken += it
-                        put(place, start + it)
-                    }
+                    else -> free.takeNearest(changedBefore[changed], changed)?.let { put(place, start + it) }
                 }
+            }
+        }
+    }
+
+    /** The places of [lines] no line has yet, by what the lines say; each but those [taken] is handed out once. */
+    private class FreePlaces(lines: List<String>, taken: Set<Int>) {
+
+        private val byWords = lines.indices.filter { it !in taken }.groupBy { lines[it] }.mapValues { (_, places) -> Places(places) }
+
+        fun takeNearest(words: String, place: Int): Int? = byWords[words]?.takeNearest(place)
+
+        /**
+         * Some places in order, each step leading past those handed out: a song of one line over and over would otherwise be
+         * looked through whole for each of them. [next] is the first one left from an index on, [previous] the one after the
+         * last one left before it.
+         */
+        private class Places(private val places: List<Int>) {
+
+            private val next = IntArray(places.size + 1) { it }
+            private val previous = IntArray(places.size + 1) { it }
+
+            /** The one nearest to [place], the earlier of two as near, null where none is left. */
+            fun takeNearest(place: Int): Int? {
+                val from = places.binarySearch(place).let { if (it < 0) -it - 1 else it }
+                val after = next.endOf(from)
+                val before = previous.endOf(from) - 1
+                val isBefore = before >= 0 && (after == places.size || place - places[before] <= places[after] - place)
+                val nearest = if (isBefore) before else after
+                if (nearest == places.size) return null
+                next[nearest] = nearest + 1
+                previous[nearest + 1] = nearest
+                return places[nearest]
+            }
+
+            private fun IntArray.endOf(from: Int): Int {
+                var end = from
+                while (this[end] != end) end = this[end]
+                var at = from
+                while (this[at] != end) at = this[at].also { this[at] = end }
+                return end
             }
         }
     }

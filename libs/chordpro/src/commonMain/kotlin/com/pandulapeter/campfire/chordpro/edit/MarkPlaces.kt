@@ -49,21 +49,27 @@ internal object MarkPlaces {
         val byLine = HashMap<Int, WrittenDrawnRun>()
         after.forEach { run -> run.lines.forEach { byLine[it] = run } }
         val moved = HashMap<Int, WrittenDrawnRun>()
+        val taken = HashSet<WrittenDrawnRun>()
+        fun take(run: WrittenDrawnRun, now: WrittenDrawnRun) {
+            moved[run.start] = now
+            taken += now
+        }
         // Two tunes opening with the same lines, or two grids sharing bars, may have changed places, which most of their lines do not tell.
         val equalBefore = before.groupBy { it.run.kind to it.words }
         val equalAfter = after.groupBy { it.run.kind to it.words }
         drawn.forEach { run ->
             val equal = run.run.kind to run.words
-            equalAfter[equal]?.takeIf { it.size == equalBefore.getValue(equal).size }?.let { moved[run.start] = it[equalBefore.getValue(equal).indexOf(run)] }
+            equalAfter[equal]?.takeIf { it.size == equalBefore.getValue(equal).size }?.let { take(run, it[equalBefore.getValue(equal).indexOf(run)]) }
         }
         drawn.filter { it.start !in moved }.forEach { run ->
             val found = run.lines.mapNotNull { places[it]?.let(byLine::get) }.groupingBy { it }.eachCount().maxByOrNull { it.value } ?: return@forEach
-            if (found.value * 2 > run.lines.size && found.key.run.kind == run.run.kind && found.key !in moved.values) moved[run.start] = found.key
+            if (found.value * 2 > run.lines.size && found.key.run.kind == run.run.kind && found.key !in taken) take(run, found.key)
         }
         val countsBefore = before.groupingBy { it.run.kind }.eachCount()
         val countsAfter = after.groupingBy { it.run.kind }.eachCount()
+        val byRun = after.associateBy { it.run }
         drawn.filter { it.start !in moved && countsBefore[it.run.kind] == countsAfter[it.run.kind] }.forEach { run ->
-            after.firstOrNull { it.run == run.run }?.takeIf { it !in moved.values }?.let { moved[run.start] = it }
+            byRun[run.run]?.takeIf { it !in taken }?.let { take(run, it) }
         }
         return moved.mapValues { it.value.start }
     }
@@ -74,11 +80,11 @@ internal object MarkPlaces {
         return ChordProLines.splitLines(text).withIndex().filter { it.index !in strokes }
     }
 
-    /** Where the strokes going down over several lines of [text] end in [current] ([LyricMark.fall]). */
-    class MovedFalls(text: String, current: String) {
+    /** Where the strokes going down over several lines of [text] end in [current] ([LyricMark.fall]), [reworded] being where more of its lines are. */
+    class MovedFalls(text: String, current: String, reworded: Map<Int, Int> = emptyMap()) {
         private val lines = ChordProLyricMarks.lyricLinesBelow(ChordProLyricMarks.lyricLinesOf(text))
         private val linesNow = ChordProLyricMarks.lyricLinesBelow(ChordProLyricMarks.lyricLinesOf(current))
-        private val places = movedLines(text, current, lines.keys, runs = emptyList(), runsNow = emptyList())
+        private val places = movedLines(text, current, lines.keys, runs = emptyList(), runsNow = emptyList()) + reworded
 
         /** The stroke [mark] on the line [from] of the one, now the line [to] of the other. */
         fun moved(mark: LyricMark, from: Int, to: Int): LyricMark {

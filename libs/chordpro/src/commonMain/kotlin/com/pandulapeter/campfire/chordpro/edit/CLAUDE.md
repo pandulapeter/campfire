@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -47,6 +47,9 @@
   above anything else it is nobody's, and stays in the file. Those numbers, and the characters of words typed on the
   Text pane, are set right once, as an editing is saved (`withMarksKept`), never per keystroke: a fret deleted to type
   another would move its strokes to the next one. A line not told with confidence keeps its strokes as written.
+- **A line whose words changed is found again only for what is kept beside a song** (`ChordProMovedPlaces`), placed anew
+  at every reading. What is written into the song (`withMarksMoved`) goes by exact words: a wrong guess would be in the
+  file for good.
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes

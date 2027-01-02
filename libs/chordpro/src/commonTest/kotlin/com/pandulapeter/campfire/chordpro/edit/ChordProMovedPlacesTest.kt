@@ -1,0 +1,208 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2027.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** Where what was put on the lines of a song stands once the song was changed by somebody else. */
+class ChordProMovedPlacesTest {
+
+    private val song = """
+        {title: Song}
+
+        {sov}
+        [G]Morning light is [C]on the river
+        [G]Carry me along the [D]shore
+        {eov}
+
+        {soc}
+        [C]Sing it out, sing it [G]loud
+        {eoc}
+
+        {sov}
+        [G]Evening comes and finds me waiting
+        [G]Nobody is at the [D]door
+        {eov}
+
+        {sot}
+        e|--0--3--|
+        B|--1--0--|
+        {eot}
+    """.trimIndent()
+
+    private val stroke = LyricMark(tool = LyricMark.Tool.PEN, color = LyricMark.Color.RED, position = 0, path = listOf(0, 0, 9, 9))
+
+    private fun lineOf(text: String, words: String) = text.lines().indexOfFirst { words in it.replace(Regex("\\[[^]]*]"), "") }
+
+    /** Checks that the line of [song] holding [words] is the one of [current] holding [wordsNow], or nowhere for null. */
+    private fun assertMoved(current: String, words: String, wordsNow: String? = words) {
+        val expected = wordsNow?.let { lineOf(current, it) }
+        assertTrue(expected != -1, "No \"$wordsNow\" in:\n$current")
+        assertEquals(expected, ChordProMovedPlaces(song, current).lineOf(lineOf(song, words)), "$words in:\n$current")
+    }
+
+    private fun markIn(text: String, current: String, line: Int, mark: LyricMark) = ChordProMovedPlaces(text, current).markOf(line, mark)
+
+    @Test
+    fun `a line is found once its chords changed and lines were added above it or its section moved`() {
+        assertMoved(ChordProTransposer.transposeText(song, 3), "Carry me")
+        assertMoved(song.replace("{sov}\n[G]Morning", "{comment: Slowly}\n{sov}\nA new first line\n[G]Morning"), "Carry me")
+        val parts = song.split("\n\n")
+        val reordered = (parts.take(1) + parts[3] + parts[2] + parts[1] + parts.drop(4)).joinToString("\n\n")
+        listOf("Morning", "Carry me", "Sing it", "Evening", "Nobody").forEach { assertMoved(reordered, it) }
+    }
+
+    @Test
+    fun `a line is found once its words were corrected or some of them replaced`() {
+        assertMoved(song.replace("Carry me along", "Cary me allong"), "Carry me", "Cary me")
+        assertMoved(song.replace("is at the [D]door", "was ever at my [D]door"), "Nobody")
+        // With lines taken out and put in beside it, and as the first and the last of the song.
+        assertMoved(song.replace("[G]Evening comes and finds me waiting", "Somebody is calling out my name\n[G]Evenings come and find me waiting"), "Evening", "Evenings")
+        assertEquals(0, ChordProMovedPlaces("Hello darkness\nold friend", "Hello, darkness!\nold friends").lineOf(0))
+        assertEquals(1, ChordProMovedPlaces("Hello darkness\nold friend", "Hello, darkness!\nold friends").lineOf(1))
+    }
+
+    @Test
+    fun `what is written into a song is never put on a line found by words that changed`() {
+        val line = lineOf(song, "Carry me")
+        val current = song.replace("Carry me along", "Cary me along")
+        assertMoved(current, "Carry me", "Cary me")
+        assertEquals(current, ChordProLyricMarks.withMarksMoved(song, current, setOf(line)) { _, _, _ -> listOf(stroke) })
+    }
+
+    @Test
+    fun `a reworded line is found in a section that moved`() {
+        val parts = song.split("\n\n")
+        val moved = (parts.take(1) + parts[3].replace("waiting", "waitin'") + parts[1].replace("Morning light", "Mornin' light") + parts[2] + parts.drop(4)).joinToString("\n\n")
+        assertMoved(moved, "Evening")
+        assertMoved(moved, "Morning", "Mornin'")
+        assertMoved(moved, "Nobody")
+    }
+
+    @Test
+    fun `equal lines corrected alike each stay in their own place`() {
+        val before = "Oh\nHaleluja\nHaleluja\nHaleluja\nAmen"
+        val places = ChordProMovedPlaces(before, before.replace("Haleluja", "Hallelujah"))
+        assertEquals(listOf<Int?>(0, 1, 2, 3, 4), (0..4).map(places::lineOf))
+    }
+
+    @Test
+    fun `a line taken out has no place and has it back once the line is`() {
+        val without = song.replace("[G]Carry me along the [D]shore\n", "")
+        assertMoved(without, "Carry me", null)
+        assertMoved(without, "Morning")
+        assertMoved(song.replace("[G]Carry me along the [D]shore", "[G]Somewhere birds begin to [D]call"), "Carry me", null)
+        // One word in common with a long line does not make a short one the same.
+        assertMoved(song.replace("[G]Carry me along the [D]shore", "[G]Carry"), "Carry me", null)
+        assertEquals(lineOf(song, "Carry me"), ChordProMovedPlaces(song, song).lineOf(lineOf(song, "Carry me")))
+    }
+
+    @Test
+    fun `a line is where it is whatever else was put on the song and a line of nothing to draw on is nowhere`() {
+        val places = ChordProMovedPlaces(song, song)
+        listOf("{title", "{sov}", "{eot}", "e|--0").forEach { assertEquals(null, places.lineOf(song.lines().indexOfFirst { line -> line.startsWith(it) }), it) }
+        assertEquals(null, places.lineOf(1))
+        assertEquals(null, places.lineOf(1_000))
+        // The strokes of either text are no lines a place is found by, nor is their own line anything to put something on.
+        val drawn = ChordProLyricMarks.withMarks(song, mapOf(lineOf(song, "Morning") to listOf(stroke), lineOf(song, "Carry me") to listOf(stroke)))
+        listOf("Morning", "Carry me", "Nobody").forEach { assertMoved(drawn, it) }
+        assertEquals(lineOf(song, "Carry me"), ChordProMovedPlaces(drawn, song).lineOf(lineOf(drawn, "Carry me")))
+        assertEquals(null, ChordProMovedPlaces(drawn, song).lineOf(lineOf(drawn, "Morning") - 1))
+    }
+
+    @Test
+    fun `a stroke on a word that was replaced or respelled stays between the words around it`() {
+        fun now(before: String, after: String, at: String) = markIn(before, after, line = 0, mark = stroke.copy(position = before.indexOf(at))).position
+        assertEquals("Hello, ".length, now("Hello darkness my friend", "Hello, darkness, my friend!", "darkness"))
+        assertEquals("Nobody ".length, now("Nobody is at the door", "Nobody was at the door", "is"))
+        assertEquals("Oh Hallel".length, now("Haleluja all day", "Oh Hallelujah all day", "uja"))
+        assertEquals("Carry me ".length, now("Carry me along the long shore", "Carry me the long shore", "along"))
+    }
+
+    @Test
+    fun `a stroke stays on its letters as its line is reworded and goes down to the line it did`() {
+        val text = "{sov}\nOne two three\nFour five six\nSeven eight nine\n{eov}"
+        val onThree = stroke.copy(position = 8, reach = LyricMark.Reach(position = 13, distance = 300))
+        val current = text.replace("One two three", "One and two three")
+        assertEquals(onThree.copy(position = 12, reach = LyricMark.Reach(position = 17, distance = 300)), markIn(text, current, line = 1, mark = onThree))
+        val down = stroke.copy(fall = LyricMark.Fall(lines = 2, distance = 800))
+        val spread = text.replace("Four five six", "Four five six\nAn added line").replace("Seven eight", "Seven, eight")
+        assertEquals(down.copy(fall = LyricMark.Fall(lines = 3, distance = 800)), markIn(text, spread, line = 1, mark = down))
+        assertEquals(down, markIn(text, text, line = 1, mark = down))
+    }
+
+    @Test
+    fun `a tab moved to another key keeps what was put on it and a stroke its note`() {
+        val start = song.lines().indexOf("{sot}")
+        val transposed = ChordProTransposer.transposeText("{comment: Capo}\n$song", 2)
+        val places = ChordProMovedPlaces(song, transposed)
+        assertEquals(start + 1, places.lineOf(start))
+        val onSecond = stroke.copy(position = 1, anchor = LyricMark.Anchor.NOTE)
+        assertEquals(onSecond, places.markOf(start, onSecond))
+        val longer = song.replace("e|--0--3--|\nB|--1--0--|", "e|--7--0--3--|\nB|--8--1--0--|")
+        assertEquals(onSecond.copy(position = 2), markIn(song, longer, start, onSecond))
+    }
+
+    @Test
+    fun `every line left alone keeps a place of its own among its words whatever was done around it`() {
+        val words = "love light river home again tonight never say a little heart of stone".split(' ')
+        repeat(1_500) { seed ->
+            val random = Random(seed)
+            fun line() = List(random.nextInt(1, 6)) { words.random(random) }.joinToString(" ")
+            val before = List(random.nextInt(1, 12)) { if (random.nextInt(5) == 0) "" else line() }
+            val current = before.flatMap { line ->
+                when (random.nextInt(8)) {
+                    0 -> emptyList()
+                    1 -> listOf(line(), line)
+                    2 -> if (line.isEmpty()) listOf(line) else listOf(line.dropLast(1))
+                    3 -> listOf("[G]$line")
+                    else -> listOf(line)
+                }
+            }
+            val places = ChordProMovedPlaces(before.joinToString("\n"), current.joinToString("\n"))
+            val found = before.indices.filter { before[it].isNotEmpty() }.mapNotNull { line -> places.lineOf(line)?.let { line to it } }
+            val context = "Seed $seed:\n${before.joinToString("\n")}\n---\n${current.joinToString("\n")}\n---\n$found"
+            assertEquals(found.size, found.distinctBy { it.second }.size, context)
+            assertTrue(found.all { (_, now) -> current.getOrNull(now).orEmpty().isNotEmpty() }, context)
+            found.forEach { (line, now) ->
+                repeat(before[line].length + 1) { at ->
+                    val moved = places.markOf(line, stroke.copy(position = at)).position
+                    assertTrue(moved in 0..current[now].removePrefix("[G]").length, "$at of $line is at $moved\n$context")
+                }
+            }
+            // A line there as often as before is never taken for gone, nor for another one.
+            before.filter { it.isNotEmpty() }.distinct().forEach { line ->
+                val now = current.map { it.removePrefix("[G]") }
+                if (now.count { it == line } < before.count { it == line }) return@forEach
+                before.indices.filter { before[it] == line }.forEach { assertEquals(line, now[assertNotNull(places.lineOf(it), context)], context) }
+            }
+        }
+    }
+
+    @Test
+    fun `places in a long song changed throughout are found in time in proportion`() {
+        val kinds = listOf<(Int) -> Pair<String, String>>(
+            { size -> List(size) { "Line number $it of the song" }.let { lines -> lines.joinToString("\n") to lines.joinToString("\n") { it.replace("song", "songs") } } },
+            { size -> List(size) { if (it % 2 == 0) "La la la" else "Other $it" }.let { it.joinToString("\n") to it.reversed().joinToString("\n") } },
+            { size -> List(size) { "Word$it here" }.let { lines -> lines.joinToString("\n") to lines.mapIndexed { index, line -> if (index % 2 == 0) line else "$line too" }.joinToString("\n") } },
+            { size -> List(size / 4) { "{sot}\ne|--${it % 20}--|\n{eot}\n" }.let { it.joinToString("\n") to it.joinToString("\n").replace("--|", "-5-|") } },
+        )
+        kinds.forEach { kind ->
+            assertTakesTimeInProportion(wholeSize = 12_800, inputOf = kind) { (before, current) -> ChordProMovedPlaces(before, current).lineOf(0) }
+        }
+    }
+}

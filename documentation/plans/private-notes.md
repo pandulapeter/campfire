@@ -10,8 +10,8 @@
 
 # Plan: private notes, pictures, and drawings on a song
 
-**Status:** not started. Written on 2027-01-02 from reading the code, and reviewed twice by a second reader; nothing
-here has been run.
+**Status:** step 1 is built (`ChordProMovedPlaces`, in `:libs:chordpro`), and nothing uses it yet; step 2 is next.
+Written on 2027-01-02 from reading the code, and reviewed twice by a second reader.
 
 ## Goal
 
@@ -182,15 +182,14 @@ content.
 
 ## Finding the place again
 
-`ChordProLyricMarks.withMarksMoved` does most of this already. It is split into finding the places and writing them,
-and the first half becomes a public function: from a base, the text now, and lines, to where each line is, and what
-its stroke is there. What it does for each change:
+`ChordProMovedPlaces` does this, made once from a base and the text now: where each line is, and what its stroke is there.
+It shares its finding of exact words with `ChordProLyricMarks.withMarksMoved`, which writes. What it does for each change:
 
 | The song changes | |
 |---|---|
-| Chords, lines added or removed, sections reordered | followed today (`MovedLines`) |
-| A tab in another key | followed today where as many tabs are there as before |
-| The marked line is reworded | **lost today**: lines are matched by their exact words. New: a line not found is compared, by `WordChange`, with the unmatched lines between its matched neighbours, and taken where one alone is enough alike |
+| Chords, lines added or removed, sections reordered | followed (`MovedLines`) |
+| A tab in another key | followed where as many tabs are there as before |
+| The marked line is reworded | followed where at least half of the letters of both are the same: the lines not found between two that were are paired, in order, with the new ones there, so that the most of their words are kept (`RewordedLines`). Several alike are paired too, or a repeated line corrected everywhere would lose every note on it |
 | The marked line is removed | no place; it returns with the line |
 | A repeated line, its twins moved | may land on a twin (accepted) |
 
@@ -256,7 +255,7 @@ for good. Places are worked out off the main thread, once per pair of base and t
 
 Each lands with its tests, and none is visible to users before step 7.
 
-1. **Places**: take the finding of places out of `withMarksMoved`, and add the reworded line for the private side
+1. **Places** (done): take the finding of places out of `withMarksMoved`, and add the reworded line for the private side
    alone. Tests for each row of the table, and that what the save of a song's drawings writes stays the same byte for
    byte.
 2. **The document**: model, format, merge, and its frozen fixture; the local source, the repository, and pruning of
