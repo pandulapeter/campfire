@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -23,6 +23,15 @@ class ConflictCopyNameTest {
         assertEquals(expected = "gig (3).setlist.json", actual = conflictCopyName("gig.setlist.json", 3))
 
     @Test
+    fun `numbers are taken off as often as they were put in and from nowhere else`() {
+        listOf("gig.setlist.json", "a (2)b.notes.json", "song_2.cho", "notes").forEach { name ->
+            assertEquals(name, withoutConflictCopyNumbers(name))
+            assertEquals(name, withoutConflictCopyNumbers(conflictCopyName(name, 2)))
+            assertEquals(name, withoutConflictCopyNumbers(conflictCopyName(conflictCopyName(name, 12), 3)))
+        }
+    }
+
+    @Test
     fun `a name without an extension ends in the number`() = assertEquals(expected = "notes (2)", actual = conflictCopyName("notes", 2))
 
     @Test
@@ -33,7 +42,7 @@ class ConflictCopyNameTest {
 
     @Test
     fun `every copy of any name is a file of its own of the same kind`() = HardName.entries.filter { it.canNameFile() }.forEach { hard ->
-        listOf("", ".cho", ".SETLIST.json").map { hard.text + it }.forEach { name ->
+        listOf("", ".cho", ".SETLIST.json", ".notes.json").map { hard.text + it }.forEach { name ->
             val copies = (2..3).map { conflictCopyName(name, it) }
             assertEquals(3, (copies + name).map(LibraryFiles::identityKey).toSet().size, name)
             copies.forEach { assertEquals(numberedNameExtension(name), numberedNameExtension(it), name) }

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.notes.NewSongNote
 import com.pandulapeter.campfire.data.model.notes.NewerSongNotesException
 import com.pandulapeter.campfire.data.model.notes.NotedSong
@@ -54,6 +55,17 @@ class SongNotesLocalSourceImplTest {
         assertNull(source.load(SongNotes.fileNameFor("d.cho")))
         assertFailsWith<IllegalArgumentException> { source.load(damaged) }
         assertFailsWith<NewerSongNotesException> { source.load(newer) }
+    }
+
+    @Test
+    fun `a copy sync numbered is listed and read and written like its document`() = runTest {
+        val notes = notesOf("a.cho")
+        val copy = notesOf("a.cho", note = "There").copy(fileName = conflictCopyName(notes.fileName, 2))
+        source.save(notes)
+        source.save(copy)
+
+        assertEquals(setOf(notes, copy), source.loadAll().readable.toSet())
+        assertEquals(copy, source.load(copy.fileName))
     }
 
     @Test

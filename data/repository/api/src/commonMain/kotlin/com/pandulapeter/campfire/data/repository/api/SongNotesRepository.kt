@@ -26,7 +26,11 @@ import kotlinx.coroutines.flow.Flow
  */
 interface SongNotesRepository {
 
-    /** One of every song that ever had notes, the emptied ones included; find a song's by `SongNotes.fileNameFor`. */
+    /**
+     * One of every song that ever had notes, the emptied ones included; find a song's by `SongNotes.fileNameFor`. Besides them
+     * the numbered copies sync kept of documents changed on two devices: every read folds them into their documents and empties
+     * them, so that one still holding notes is one whose document could not be read or written.
+     */
     val notes: Flow<DataState<List<SongNotes>>>
 
     /** Every document that can be read, or null if the folder could not be. */

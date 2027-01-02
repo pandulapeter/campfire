@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.data.model.notes
 
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -121,6 +123,40 @@ class SongNotesTest {
             assertEquals(folder.items.mapNotNull { it.base }.distinct().sorted(), folder.bases.keys.toList(), "seed $seed")
         }
     }
+
+    @Test
+    fun `a copy folded into its document gives it what it lacked but what was taken out there and is left empty`() {
+        val shared = empty.with("Common").with("Wrong")
+        val document = shared.without("Wrong").with("Here")
+        val copy = shared.with("There", song = "Changed words").numbered(2)
+
+        val folded = copy.foldedInto(document)
+
+        assertTrue(copy.isCopyToFold)
+        assertEquals(document.fileName, folded.fileName)
+        assertEquals(listOf("Common", "Here", "There"), folded.texts)
+        assertEquals(folded, copy.foldedInto(folded))
+        assertEquals(empty.numbered(2), copy.emptied())
+        assertFalse(copy.emptied().isCopyToFold)
+        assertFalse(document.isCopyToFold)
+    }
+
+    @Test
+    fun `a copy of a copy is the document’s and one whose document is gone becomes it`() {
+        val copy = empty.with("There").let { it.copy(fileName = conflictCopyName(conflictCopyName(it.fileName, 2), 3)) }
+
+        assertEquals(copy.copy(fileName = empty.fileName), copy.foldedInto(null))
+    }
+
+    @Test
+    fun `what a later version put into a copy besides its items stays in it`() {
+        val notes = empty.with("There", song = "Before")
+        val copy = notes.copy(unknownFields = """{"over":["${notes.bases.keys.single()}"]}""").numbered(2)
+
+        assertEquals(copy.copy(song = null, items = emptyList()), copy.emptied())
+    }
+
+    private fun SongNotes.numbered(number: Int) = copy(fileName = conflictCopyName(fileName, number))
 
     @Test
     fun `a text only a later version’s member names is kept`() {

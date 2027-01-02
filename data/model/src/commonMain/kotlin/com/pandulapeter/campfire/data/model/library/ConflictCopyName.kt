@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -22,9 +22,20 @@ fun conflictCopyName(name: String, number: Int): String {
     return nameWithSuffix(base = name.removeSuffix(extension), suffix = " ($number)$extension")
 }
 
-/** What a number is put in front of: a setlist's two-part extension whole, else everything from the last dot. */
-fun numberedNameExtension(name: String) = when {
-    name.endsWith(LibraryFiles.SETLIST_EXTENSION, ignoreCase = true) -> name.takeLast(LibraryFiles.SETLIST_EXTENSION.length)
-    name.contains('.') -> name.substring(name.lastIndexOf('.'))
-    else -> ""
+/** What a number is put in front of: the two-part extension of a setlist or of notes whole, else everything from the last dot. */
+fun numberedNameExtension(name: String) =
+    TWO_PART_EXTENSIONS.firstOrNull { name.endsWith(it, ignoreCase = true) }?.let { name.takeLast(it.length) }
+        ?: if (name.contains('.')) name.substring(name.lastIndexOf('.')) else ""
+
+/**
+ * [name] without the numbers [conflictCopyName] put into it, however many: a copy changed on both sides is numbered again.
+ * What was cut to make room for one stays cut.
+ */
+fun withoutConflictCopyNumbers(name: String): String {
+    val extension = numberedNameExtension(name)
+    return name.removeSuffix(extension).replace(CONFLICT_COPY_NUMBERS, "") + extension
 }
+
+private val TWO_PART_EXTENSIONS = listOf(LibraryFiles.SETLIST_EXTENSION, LibraryFiles.NOTES_EXTENSION)
+
+private val CONFLICT_COPY_NUMBERS = Regex("""( \(\d+\))+$""")

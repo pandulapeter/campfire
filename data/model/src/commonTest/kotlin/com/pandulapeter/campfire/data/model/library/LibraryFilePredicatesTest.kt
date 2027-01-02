@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -86,6 +86,20 @@ class LibraryFilePredicatesTest {
         assertTrue(LibraryFiles.isLibraryFileName("$digits.webp"))
         assertTrue(LibraryCollections.FILES.matches("$digits.mscz"))
         assertFalse(LibraryCollections.FILES.matches("$digits.sh"))
+    }
+
+    @Test
+    fun `notes are named by a whole hash and however often sync numbered it`() {
+        val name = "3fa9c2e81b7d4f06".repeat(4) + ".notes.json"
+
+        assertTrue(LibraryFiles.isNotesFileName(name))
+        assertTrue(LibraryFiles.isNotesFileName(conflictCopyName(name, 2)))
+        assertTrue(LibraryFiles.isNotesFileName(conflictCopyName(conflictCopyName(name, 2), 10)))
+        assertFalse(LibraryFiles.isNotesFileName(name.drop(1)))
+        assertFalse(LibraryFiles.isNotesFileName(name.replace(".notes", "_2.notes")))
+        assertFalse(LibraryFiles.isNotesFileName(name.replace(".notes", " copy.notes")))
+        assertFalse(LibraryFiles.isNotesFileName(name.uppercase()))
+        assertFalse(LibraryFiles.isNotesFileName("by hand (2).notes.json"))
     }
 
     @Test

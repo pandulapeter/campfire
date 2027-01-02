@@ -294,9 +294,13 @@ object LibraryFiles {
 
     /**
      * The same question about the notes folder, whose files are named by the whole SHA-256 of the song they are about in
-     * lowercase hex (`SongNotes.fileNameFor`), so anything else there was put there by hand and is left alone.
+     * lowercase hex (`SongNotes.fileNameFor`), or so and then numbered by [conflictCopyName]: one version of a document changed
+     * on two devices, which would be lost if it were not listed. Anything else there was put there by hand and is left alone.
      */
-    fun isNotesFileName(name: String) = name.endsWith(NOTES_EXTENSION) && isHex(name, length = name.length - NOTES_EXTENSION.length, lengths = 64..64)
+    fun isNotesFileName(name: String): Boolean {
+        val unnumbered = withoutConflictCopyNumbers(name)
+        return unnumbered.endsWith(NOTES_EXTENSION) && isHex(unnumbered, length = unnumbered.length - NOTES_EXTENSION.length, lengths = 64..64)
+    }
 
     /**
      * What stands between the artist and the title in a song's normalized file name, the one piece of a library name

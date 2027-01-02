@@ -25,7 +25,7 @@ library/styles/*.style                 one backing style the user saved per file
 library/files/<sha256 hex>.<ext>       the pictures songs show and the files they attach, named by content, deleted
                                        once no song names them
 library/notes/<hash>.notes.json        what the reader put on one song for themselves (`SongNotes`), named by the song's
-                                       identity; emptied, never deleted
+                                       identity; emptied, never deleted; a ` (2)` copy sync keeps is folded into it
 library/note-pictures/<sha256 hex>.<ext> the pictures those show, never in `library/files/`, where a version that does not
                                        know the notes deletes what no song names
 preferences/preferences.json           UserPreferences; never exported (.bad keeps the last undecodable one)

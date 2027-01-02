@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.model.notes
 
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.withoutConflictCopyNumbers
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -38,6 +39,12 @@ data class SongNotes(
 
     /** The private pictures shown here, by their names in `library/note-pictures`. */
     val pictureFileNames get() = items.mapNotNull { (it.content as? SongNote.Content.Picture)?.fileName }
+
+    /** The name of the document this is a copy of, where sync numbered it, or its own. */
+    val documentFileName get() = withoutConflictCopyNumbers(fileName)
+
+    /** Whether this is a version of a document that sync kept beside it, and holds what [foldedInto] would put there. */
+    val isCopyToFold get() = fileName != documentFileName && (items.isNotEmpty() || removed.isNotEmpty())
 
     /**
      * Whether a later version's item or member says [name] anywhere, which may be how it names a picture or a text of [bases]: what
@@ -71,6 +78,15 @@ data class SongNotes(
         items = folder.items + items,
         removed = folder.removed + removed,
     ).tidied()
+
+    /** [mergedInto] the [document] this is a copy of, or what that document is to be where there is none. */
+    fun foldedInto(document: SongNotes?) = mergedInto(document ?: copy(fileName = documentFileName))
+
+    /**
+     * What is left of a copy once it was [foldedInto] its document. Its items are not among the [removed], since they were moved and
+     * not taken out, and what a later version put into it besides them stays, as no merge takes that along.
+     */
+    fun emptied() = copy(items = emptyList(), removed = emptyList()).tidied()
 
     /** The one form the document is written in, whatever order and leftovers it was put together with or read from a file with. */
     fun tidied(): SongNotes {

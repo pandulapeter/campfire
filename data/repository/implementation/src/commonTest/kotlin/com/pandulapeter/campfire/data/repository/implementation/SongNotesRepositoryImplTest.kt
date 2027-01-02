@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 
 import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.notes.NewSongNote
 import com.pandulapeter.campfire.data.model.notes.NewerSongNotesException
 import com.pandulapeter.campfire.data.model.notes.NotedSong
@@ -20,6 +21,7 @@ import com.pandulapeter.campfire.data.repository.implementation.base.testEnviron
 import com.pandulapeter.campfire.data.source.local.api.ImageShelf
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.api.SongNotesLocalSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -166,6 +168,74 @@ class SongNotesRepositoryImplTest {
         assertEquals(listOf(synced), repository.listed())
     }
 
+    /** Another device's version of [NAME], as sync keeps it beside this one's. */
+    private fun putCopy(text: String, number: Int = 2) = SongNotes.emptyFor(SONG.fileName)
+        .changed(SONG, TEXT, added = listOf(NewSongNote(line = 0, content = SongNote.Content.Text(text))), removedIds = emptySet())
+        .copy(fileName = conflictCopyName(NAME, number))
+        .also { local.documents[it.fileName] = it }
+
+    private fun textsOf(name: String) = local.documents[name]?.items.orEmpty().map { (it.content as SongNote.Content.Text).text }.toSet()
+
+    @Test
+    fun `a load folds what sync kept beside a document into it and empties the copies`() = runTest {
+        repository().add("Here")
+        val copies = listOf(putCopy("There"), putCopy("Elsewhere", number = 3))
+
+        val loaded = repository().loadNotesIfNeeded()
+
+        assertEquals(setOf("Here", "There", "Elsewhere"), textsOf(NAME))
+        copies.forEach { assertEquals(it.emptied(), local.documents[it.fileName]) }
+        assertEquals(local.documents.values.toSet(), loaded?.toSet())
+    }
+
+    @Test
+    fun `a refresh and a rescan fold what sync has just kept and a copy without its document becomes it`() = runTest {
+        val repository = repository()
+        repository.loadNotesIfNeeded()
+        val first = putCopy("There")
+
+        repository.refresh(setOf(first.fileName))
+        assertEquals(setOf("There"), textsOf(NAME))
+
+        putCopy("Elsewhere", number = 3)
+        repository.rescan()
+        assertEquals(setOf("There", "Elsewhere"), textsOf(NAME))
+        assertEquals(local.documents.values.toSet(), repository.listed()?.toSet())
+    }
+
+    @Test
+    fun `a copy is left as it is while its document cannot be read or written and folded by a later refresh`() = runTest {
+        val copy = putCopy("There")
+        local.failures[NAME] = NewerSongNotesException()
+        val repository = repository()
+        repository.loadNotesIfNeeded()
+        assertEquals(mapOf(copy.fileName to copy), local.documents.toMap())
+
+        local.failures.clear()
+        local.unwritable = NAME
+        repository.refresh(setOf(NAME))
+        assertEquals(mapOf(copy.fileName to copy), local.documents.toMap())
+
+        local.unwritable = null
+        repository.refresh(setOf(NAME))
+        assertEquals(setOf("There"), textsOf(NAME))
+        assertEquals(copy.emptied(), local.documents[copy.fileName])
+    }
+
+    @Test
+    fun `a fold cut off before the copy was emptied is made good by the next load`() = runTest {
+        val copy = putCopy("There")
+        local.unwritable = copy.fileName
+        repository().loadNotesIfNeeded()
+        assertEquals(copy, local.documents[copy.fileName])
+        val folded = local.documents[NAME]
+
+        local.unwritable = null
+        repository().loadNotesIfNeeded()
+
+        assertEquals(mapOf(NAME to folded, copy.fileName to copy.emptied()), local.documents.toMap())
+    }
+
     private class FakeSongNotesLocalSource : SongNotesLocalSource {
 
         val documents = mutableMapOf<String, SongNotes>()
@@ -173,11 +243,15 @@ class SongNotesRepositoryImplTest {
         /** Documents that are there and cannot be read, and why. */
         val failures = mutableMapOf<String, Exception>()
 
+        /** The document every write of which fails. */
+        var unwritable: String? = null
+
         override suspend fun loadAll() = SongNotesLocalSource.LoadedNotes(readable = documents.values.toList(), unreadable = failures.keys.toSet())
 
         override suspend fun load(fileName: String): SongNotes? = failures[fileName]?.let { throw it } ?: documents[fileName]
 
         override suspend fun save(notes: SongNotes) {
+            if (notes.fileName == unwritable) throw LibraryStorageException("No room.")
             documents[notes.fileName] = notes
         }
     }

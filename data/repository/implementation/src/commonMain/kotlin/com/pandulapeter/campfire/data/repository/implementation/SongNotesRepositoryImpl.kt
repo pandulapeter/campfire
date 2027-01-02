@@ -63,10 +63,16 @@ internal class SongNotesRepositoryImpl(
 
     override suspend fun loadDataFromLocalSource() = songNotesLocalSource.loadAll().readable
 
-    override suspend fun loadNotesIfNeeded() = loadDataIfNeeded().also { if (it != null) tidyPicturesOnce() }
+    override suspend fun loadNotesIfNeeded(): List<SongNotes>? {
+        loadDataIfNeeded() ?: return null
+        foldCopies()
+        tidyPicturesOnce()
+        return currentState.data
+    }
 
     override suspend fun rescan() {
         reloadData()
+        foldCopies()
     }
 
     override suspend fun refresh(fileNames: Set<String>) {
@@ -80,6 +86,7 @@ internal class SongNotesRepositoryImpl(
             }
             replaceInCache(fileNames, reloaded)
         }
+        foldCopies()
     }
 
     override suspend fun changeNotes(song: NotedSong, text: String, added: List<NewSongNote>, removedIds: Set<String>) = writing {
@@ -120,6 +127,34 @@ internal class SongNotesRepositoryImpl(
         putInCache(notes)
         libraryChanges.onLibraryChanged()
         return notes
+    }
+
+    /**
+     * Puts what sync kept in a numbered copy, as it does for a document changed on two devices, into the document itself, and
+     * empties the copy. In this order, so that a kill in between leaves the notes twice, which the next fold makes good: one made
+     * twice changes nothing. A copy whose document cannot be read or would grow too large stays as it is, for a later load.
+     *
+     * In the order of their names, so that every device folding the same copies writes the same bytes. A picture only a copy still
+     * showed is left to the next process's [tidyPicturesOnce].
+     */
+    private suspend fun foldCopies() {
+        val copies = currentState.data.orEmpty().filter { it.isCopyToFold }.map { it.fileName }.sorted()
+        if (copies.isEmpty()) return
+        writing {
+            copies.forEach { fileName ->
+                logger.recovering(describe = { "Could not fold the notes \"$fileName\": ${it::class.simpleName}" }, fallback = {}) { foldCopy(fileName) }
+            }
+        }
+    }
+
+    private suspend fun foldCopy(fileName: String) {
+        // The file decides and not the cache: another refresh may have folded it meanwhile.
+        val copy = songNotesLocalSource.load(fileName)?.takeIf { it.isCopyToFold } ?: return
+        val document = songNotesLocalSource.load(copy.documentFileName)
+        val folded = copy.foldedInto(document)
+        if (folded != document) save(folded)
+        save(copy.emptied())
+        logger.log("Folded the notes \"$fileName\" into the document they are a copy of.")
     }
 
     private suspend fun tidyPicturesOnce() {
