@@ -1,5 +1,5 @@
 # This file is part of Campfire.
-# Copyright (c) Pandula Péter 2017-2026.
+# Copyright (c) Pandula Péter 2017-2027.
 # https://github.com/pandulapeter/campfire
 #
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -869,9 +869,10 @@ jobs:
       - name: Install Maestro
         run: bash .github/scripts/install_maestro.sh
       # What a user does in the first minutes, and what only iOS's own keyboard and its suspending of the app can break
-      # (run_ios_flows.sh), on the simulator the start booted.
+      # (run_ios_flows.sh), on the simulator the start booted. The bound holds them twice, 16 minutes each on a slow
+      # runner, since they run again where Maestro lost its driver.
       - name: Drive the release build through its flows on the simulator
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: >-
           bash .github/scripts/run_ios_flows.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app" ""
           "$RUNNER_TEMP/ios-flows"

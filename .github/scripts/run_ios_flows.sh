@@ -1,5 +1,5 @@
 # This file is part of Campfire.
-# Copyright (c) Pandula Péter 2017-2026.
+# Copyright (c) Pandula Péter 2017-2027.
 # https://github.com/pandulapeter/campfire
 #
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -16,7 +16,9 @@
 # waits on a confirmation), the second as the share extension leaves one (a folder in the App Group's ShareInbox,
 # announced by its Darwin notification). The app is installed afresh first, so that the first launch is one. Every wait
 # is for a condition, bounded; a failure prints the app's log and keeps what the simulator showed, and after every flow
-# neither the app's crash marker nor a crash report of the system may be there.
+# neither the app's crash marker nor a crash report of the system may be there. Where Maestro lost its own driver instead
+# (XCTest ends it when the simulator is too busy to tell it that the app it killed is gone), everything runs once more from
+# the fresh install, since a flow cannot start again from its middle; CAMPFIRE_FLOWS_AGAIN marks that second run.
 #
 #     MAESTRO=<maestro binary> bash .github/scripts/run_ios_flows.sh APP [DEVICE] [DEBUG_OUTPUT]
 #
@@ -57,14 +59,43 @@ fail() {
   exit 1
 }
 
-# Runs the flows named, then fails where Maestro did, or where anything crashed meanwhile.
+# Fails the flow $1 where the app crashed meanwhile.
+check_crashes() {
+  [ -e "$DATA/Library/Caches/campfire.crash" ] && fail "$1 (an exception nobody caught)"
+  [ -n "$(find "$REPORTS" -name 'Campfire*' -newer "$MARKER" 2> /dev/null)" ] && fail "$1 (a crash report)"
+}
+
+# Runs the flows named, then fails where Maestro did, or where anything crashed meanwhile. Maestro does not exit once an
+# exception ended its main thread, so it is stopped then, with the xcodebuild it started.
 flow() {
-  local name="$1"
+  local name="$1" output="$DEBUG_OUTPUT/$1.log" maestro children verdict
   shift
-  "$MAESTRO" --device "$DEVICE" test --platform ios --no-ansi --debug-output "$DEBUG_OUTPUT/$name" "$@" || \
-    fail "$name (Maestro, above)"
-  [ -e "$DATA/Library/Caches/campfire.crash" ] && fail "$name (an exception nobody caught)"
-  [ -n "$(find "$REPORTS" -name 'Campfire*' -newer "$MARKER" 2> /dev/null)" ] && fail "$name (a crash report)"
+  "$MAESTRO" --device "$DEVICE" test --platform ios --no-ansi --debug-output "$DEBUG_OUTPUT/$name" "$@" > "$output" 2>&1 &
+  maestro=$!
+  while kill -0 "$maestro" 2> /dev/null; do
+    if grep -q '^Exception in thread "main"' "$output"; then
+      # Maestro first, which might otherwise end by itself, and well, once its children are gone.
+      children=$(pgrep -P "$maestro")
+      kill -9 "$maestro" 2> /dev/null
+      [ -n "$children" ] && kill $children 2> /dev/null
+      break
+    fi
+    sleep 1
+  done
+  wait "$maestro" 2> /dev/null
+  verdict=$?
+  cat "$output"
+  if [ "$verdict" != 0 ] && grep -q "Device became unreachable" "$output"; then
+    # The system takes a few seconds to write a report.
+    sleep 10
+    check_crashes "$name"
+    [ -n "$CAMPFIRE_FLOWS_AGAIN" ] && fail "$name (Maestro lost its driver, twice)"
+    echo "::warning::Maestro lost its driver in $name, with no crash of the app: every flow runs once more."
+    rm -f "$MARKER"
+    CAMPFIRE_FLOWS_AGAIN=1 exec bash "$0" "$APP" "$DEVICE" "$DEBUG_OUTPUT/again"
+  fi
+  [ "$verdict" = 0 ] || fail "$name (Maestro, above)"
+  check_crashes "$name"
   echo "Passed: $name."
 }
 
