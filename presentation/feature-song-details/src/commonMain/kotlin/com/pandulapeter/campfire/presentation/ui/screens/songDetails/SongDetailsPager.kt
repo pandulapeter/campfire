@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -153,7 +153,7 @@ internal fun SongDetailsPager(
                 isMetronomeEnabled = isMetronomeEnabled,
                 canPage = canPage,
                 settledWidth = settledWidth,
-                pageContentPadding = restContentPadding?.underAppBar() ?: pagePadding,
+                pageContentPadding = restContentPadding?.underAppBar() ?: pagePadding, uncoveredInset = pagePadding.calculateBottomPadding(),
                 chordDiagrams = chordDiagrams,
                 isViewportSettled = isViewportSettled,
                 onBackingOffered = onBackingOffered,

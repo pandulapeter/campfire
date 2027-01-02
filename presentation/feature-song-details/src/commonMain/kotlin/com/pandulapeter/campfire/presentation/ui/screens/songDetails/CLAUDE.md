@@ -57,7 +57,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   song scrolling by itself keeps its controls beside it**: its speed has no place in the strip.
 - **The bars, the dock, and the song set off together, on one spring**: the song is laid out once, in the toggle's first
   frame, for the room it will rest in (`PagesRoom`), never for what the bars leave on their way. Where the window is about
-  to change size too, that waits for the window (`LocalWindowPhase`).
+  to change size too, that waits for the window (`LocalWindowPhase`). An iPad moves its status bar only a frame or two
+  later, which turns the glide as it sets off: that is not worth holding the glide back for.
 - **Back and Escape stop what plays, then leave the mode, then the song.** It belongs to the one screen it was entered
   on (`SongFullscreen`), kept through its setlist's songs and under a sheet, and is never a preference. **Another screen over
   the song (the editor, Export, an import) ends it for good** (`ModeEndings`): closing that never returns to it.

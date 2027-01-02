@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -144,6 +144,8 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHe
  * @param chordDiagrams What the song's diagrams in the dock are drawn with, null where it has none.
  * @param tabs Who the song's tabs are chosen for and moved to, null until the preferences are read.
  * @param showsDegrees Whether the model names each chord's step of the key it stands on.
+ * @param uncoveredInset What of the system's bottom bar nothing stands over at the moment, which one column fades out over: less
+ *   than what [contentPadding] keeps clear while a dock is on its way.
  * @param isContinuous Whether the song is laid out in one column that scrolls by itself (`SongLayout.CONTINUOUS`) rather
  *   than in pages: neither measured against the screen nor padded to it, and cut into a piece a line, so that its rows
  *   say where every line is, which is what it is timed by (see `autoScroll.AutoScrollTrack`).
@@ -189,7 +191,7 @@ internal fun SongDetailsPage(
     headsUnnamedSections: Boolean,
     chordSpelling: UserPreferences.ChordSpelling,
     settledWidth: Dp,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues, uncoveredInset: Dp,
     songRenderer: SongRenderer,
     onRetry: () -> Unit,
     timings: SongPageTimings,
@@ -318,7 +320,7 @@ internal fun SongDetailsPage(
             val endPadding = contentPadding.calculateEndPadding(layoutDirection) + PAGE_HORIZONTAL_PADDING
             SideEffect { flingBehavior.onPageComposed(if (isAcross) readingWindow.across(with(density) { (startPadding + endPadding).roundToPx() }) else readingWindow, isViewportSettled) }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
-            val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
+            val bottomInset = if (isContinuous) uncoveredInset else 0.dp
             CompositionLocalProvider(LocalSectionGlideCarry provides flingBehavior.glideCarry, flingBehavior.bringIntoViewSpec.provided(), LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalKeepsChordRows provides keepsChordRows(song.fileName, built.first.text), LocalChordsInline provides frame.areChordsInline, LocalChordBackgrounds provides frame.hasChordBackgrounds, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier

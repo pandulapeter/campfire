@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -263,11 +264,25 @@ internal class SongFullscreenTest {
             val last = lyricsInView().maxBy { it.boundsInRoot.bottom }.lyrics()
             mainClock.autoAdvance = false
             onRoot().performKeyInput { pressKey(Key.F) }
-            repeat(2) { mainClock.advanceTimeByFrame() }
+            // In the next one a section bound for another page may be on its way out of the window.
+            mainClock.advanceTimeByFrame()
             val shown = runWithoutImplicitWait { lyricsInView() }.map { it.lyrics() }
             assertTrue(last in shown, "\"$last\" was cut off before anything covered it: $shown")
             mainClock.autoAdvance = true
         }
+    }
+
+    @Test
+    fun `a song in one column does not fade out before the dock coming back covers it`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS, songLayout = SongLayout.CONTINUOUS) {
+        openSong()
+        pressF()
+        val before = inkAboveDockRoom()
+        mainClock.autoAdvance = false
+        onRoot().performKeyInput { pressKey(Key.F) }
+        repeat(2) { mainClock.advanceTimeByFrame() }
+        val after = runWithoutImplicitWait { inkAboveDockRoom() }
+        assertTrue(before > 50 && after > before / 2, "The song was drawn with $before dark pixels there, and then with $after")
+        mainClock.autoAdvance = true
     }
 
     @Test
@@ -400,6 +415,11 @@ internal class SongFullscreenTest {
             val distances = (listOf(start) + places).map { abs(axis(it) - axis(end)) }
             assertTrue(distances.zipWithNext().all { (before, after) -> after <= before + 1f }, "The song changed its mind on the way from $start to $end: $places")
         }
+    }
+
+    /** How much is written in the part of the window the dock takes last, where the song still shows as it sets off. */
+    private fun AppTestScope.inkAboveDockRoom() = captureWindow().toPixelMap().let { map ->
+        (map.height * 7 / 8 until map.height * 15 / 16).sumOf { y -> (0 until map.width).count { x -> map[x, y].luminance() < 0.05f } }
     }
 
     private fun AppTestScope.pagerBarTop() = onAllNodes(hasContentDescription(string(Res.string.song_details_next_song))).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y

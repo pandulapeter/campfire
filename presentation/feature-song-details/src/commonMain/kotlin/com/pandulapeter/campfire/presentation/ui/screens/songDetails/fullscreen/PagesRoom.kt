@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -34,8 +34,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockEx
  * entered or left in: the pages are laid out for it at once ([laidOutForRest]) while what is around them still glides, so that the
  * song moves once, together with it all. The heights are written as the bars are measured, which a column does before the pages.
  *
- * Until then the pages have all of the screen under the strip, and what the bars and the dock will cover of it as padding: that is
- * the same layout, and nothing of the song is cut off where a bar on its way back is yet to cover it.
+ * Until then the pages have all of the screen (under the strip, where that is coming), and what the bars and the dock will cover of
+ * it as padding: that is the same layout, and nothing of the song is cut off where a bar on its way back is yet to cover it. The
+ * strip on its way out has no say in it, whose height goes with the system's bars.
  */
 internal class PagesRoom {
 
@@ -71,7 +72,7 @@ internal class PagesRoom {
 
 /** What the bars of [rest] take of the height the pages have until then. */
 private fun PagesRoom.barsHeightOf(rest: BarsRest) =
-    (if (rest.isFullscreen) 0 else (appBarHeight - stripHeight).coerceAtLeast(0)) + if (rest.hasPagerBar) pagerBarHeight else 0
+    (if (rest.isFullscreen) 0 else appBarHeight) + if (rest.hasPagerBar) pagerBarHeight else 0
 
 /** What the pages are to keep clear for the [PagesRoom.rest], of the screen's own [contentPadding] and of what is to cover them; null without one. */
 @Composable
@@ -101,11 +102,12 @@ internal data class BarsRest(val isFullscreen: Boolean, val hasPagerBar: Boolean
     }
 }
 
-/** Gives the pages the whole screen under the strip while the bars and the dock of [stage] are on their way, see [PagesRoom]. */
-internal fun Modifier.laidOutForRest(stage: SongFullscreenStage?) = if (stage?.rest == null) this else laidOutUnderStrip(stage.pagesRoom)
+/** Gives the pages the whole screen while the bars and the dock of [stage] are on their way, see [PagesRoom]. */
+internal fun Modifier.laidOutForRest(stage: SongFullscreenStage?) = stage?.rest.let { rest -> if (stage == null || rest == null) this else laidOutForRest(stage.pagesRoom, rest) }
 
-private fun Modifier.laidOutUnderStrip(room: PagesRoom) = layout { measurable, constraints ->
-    val placeable = measurable.measure(Constraints.fixed(width = room.screen.width, height = (room.screen.height - room.stripHeight).coerceAtLeast(0)))
+private fun Modifier.laidOutForRest(room: PagesRoom, rest: BarsRest) = layout { measurable, constraints ->
+    val height = room.screen.height - if (rest.isFullscreen) room.stripHeight else 0
+    val placeable = measurable.measure(Constraints.fixed(width = room.screen.width, height = height.coerceAtLeast(0)))
     layout(constraints.maxWidth, constraints.maxHeight) { placeable.placeRelative(0, 0) }
 }
 

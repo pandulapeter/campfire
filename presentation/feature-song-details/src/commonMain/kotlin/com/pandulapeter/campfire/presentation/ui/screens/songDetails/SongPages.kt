@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -113,7 +113,7 @@ internal fun SongPages(
     isMetronomeEnabled: Boolean,
     canPage: Boolean,
     settledWidth: Dp,
-    pageContentPadding: PaddingValues,
+    pageContentPadding: PaddingValues, uncoveredInset: Dp,
     chordDiagrams: ChordDiagrams?,
     isViewportSettled: () -> Boolean,
     onBackingOffered: (Song) -> Unit,
@@ -234,7 +234,7 @@ internal fun SongPages(
             headsUnnamedSections = folds.headsUnnamedSections,
             chordSpelling = chordSpelling,
             settledWidth = settledWidth,
-            contentPadding = pageContentPadding,
+            contentPadding = pageContentPadding, uncoveredInset = uncoveredInset,
             songRenderer = songRenderer,
             onRetry = { songTextStore.loadSongContent(song.fileName) },
             timings = timings,
