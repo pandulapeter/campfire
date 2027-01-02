@@ -61,6 +61,11 @@ data class Setlist(
     val unknownFields: String = "",
     /** The breaks after the last song, which have no song to be kept on; the rest are its [Entry.breaks]. See [items]. */
     val closingBreaks: List<Break> = emptyList(),
+    /**
+     * Whether the file says it holds something only a later version of the app knows, kept in [unknownFields]: the setlist is
+     * whole but for that, which the user is told an update shows.
+     */
+    val needsNewerVersion: Boolean = false,
 ) {
 
     data class Entry(

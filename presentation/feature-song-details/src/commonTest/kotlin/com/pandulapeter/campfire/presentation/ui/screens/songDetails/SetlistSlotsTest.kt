@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -19,14 +19,31 @@ class SetlistSlotsTest {
     @Test
     fun `preserves positions including missing entries`() {
         val entries = listOf("first.cho", "missing.cho", "last.cho").map { Setlist.Entry(it) }
-        assertEquals(SetlistSlots(listOf(0, 2), 3), buildSetlistSlots(entries, listOf("first.cho", "last.cho")))
+        assertEquals(slots(listOf(0, 2), 3), buildSetlistSlots(entries, listOf("first.cho", "last.cho")))
     }
 
     @Test
     fun `duplicate names use first entry`() {
         val entries = listOf("song.cho", "song.cho").map { Setlist.Entry(it) }
-        assertEquals(SetlistSlots(listOf(0), 2), buildSetlistSlots(entries, listOf("song.cho")))
+        assertEquals(slots(listOf(0), 2), buildSetlistSlots(entries, listOf("song.cho")))
     }
+
+    @Test
+    fun `a page has the note of its entry and every break since the page before it`() {
+        val (first, second, third) = listOf("First", "Second", "Third").map { Setlist.Break(title = it) }
+        val entries = listOf(
+            Setlist.Entry("first.cho", note = "Capo"),
+            Setlist.Entry("missing.cho", note = "Gone", breaks = listOf(first)),
+            Setlist.Entry("last.cho", breaks = listOf(second, third)),
+        )
+        assertEquals(
+            SetlistSlots(slotByPage = listOf(0, 2), entryCount = 3, noteByPage = listOf("Capo", ""), breaksByPage = listOf(emptyList(), listOf(first, second, third))),
+            buildSetlistSlots(entries, listOf("first.cho", "last.cho")),
+        )
+    }
+
+    private fun slots(slotByPage: List<Int>, entryCount: Int) =
+        SetlistSlots(slotByPage = slotByPage, entryCount = entryCount, noteByPage = slotByPage.map { "" }, breaksByPage = slotByPage.map { emptyList() })
 
     @Test
     fun `unavailable pager song invalidates all slots`() {

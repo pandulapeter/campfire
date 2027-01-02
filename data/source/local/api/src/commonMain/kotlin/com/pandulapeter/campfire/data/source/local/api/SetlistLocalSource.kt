@@ -12,9 +12,16 @@ package com.pandulapeter.campfire.data.source.local.api
 import com.pandulapeter.campfire.data.model.setlist.NewerSetlistException
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 
 interface SetlistLocalSource {
+
+    /**
+     * The files the reads so far found in a format only a later version of the app knows ([NewerSetlistException]): they are in
+     * no list and nothing is written over them, so this is all that says they are there.
+     */
+    val newerFileNames: StateFlow<Set<String>>
 
     /**
      * Every `*.setlist.json` file in the library. Files that cannot be parsed are skipped, never deleted. Writes nothing:

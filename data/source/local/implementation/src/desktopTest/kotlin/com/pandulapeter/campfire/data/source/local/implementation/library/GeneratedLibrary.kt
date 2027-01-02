@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.source.TestPic
 import com.pandulapeter.campfire.testing.HardName
 import kotlinx.datetime.LocalDate
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.minutes
 
 /** A file picked for an import: an archive with its [entries] by path, or one loose file under its [name]. */
 internal class PickedFile(val name: String, val entries: Map<String, ByteArray>, val isArchive: Boolean)
@@ -68,6 +69,7 @@ internal class GeneratedLibrary(private val random: Random) {
         isCountdownShown = random.nextBoolean(),
         isArchived = random.nextInt(5) == 0,
         entries = List(if (songNames.isEmpty()) 0 else random.nextInt(5)) { entry(songNames.random(random)) }.distinctBy { LibraryFiles.identityKey(it.songFileName) },
+        closingBreaks = breaks(),
         size = 0,
     )
 
@@ -78,7 +80,13 @@ internal class GeneratedLibrary(private val random: Random) {
         transposition = random.nextInt(-2, 3),
         tempo = listOf(null, 90, 140).random(random),
         capo = listOf(null, 0, 3).random(random),
+        note = listOf("", "", "Capo on").random(random),
+        breaks = breaks(),
     )
+
+    fun breaks() = List(listOf(0, 0, 1, 2).random(random)) {
+        Setlist.Break(title = listOf("", "Interval").random(random), length = listOf(null, 20.minutes).random(random))
+    }
 
     fun overrides() = SongOverrides(
         transposition = listOf(null, -1, 4).random(random),

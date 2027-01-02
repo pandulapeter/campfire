@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -28,6 +28,9 @@ import com.pandulapeter.campfire.presentation.ui.components.relativeDay
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.resources.setlists_set_durations
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
 
@@ -39,18 +42,27 @@ internal fun SetlistWithSongs.hasSummary(isOpen: Boolean) =
     (isOpen && (isFollowed || setlist.description.isNotBlank())) || setlist.isCountdownShown || totalDuration != null
 
 /**
- * How long a setlist's songs take to play, where any of them says, with a `+` where some do not
+ * How long a setlist takes with its breaks, where any of its songs says, with a `+` where some do not
  * ([SetlistTotalDuration.isMinimum]); null where none of them says. Named a running time, so that it is not read as the
  * time the set starts at.
  */
 @Composable
 internal fun SetlistWithSongs.runningTimeText(): String? {
-    val duration = remember(entries) { totalDuration } ?: return null
-    val total = ChordProDuration.format(duration.total)
-    return stringResource(
-        Res.string.setlists_total_duration,
-        if (duration.isMinimum) stringResource(Res.string.setlists_total_duration_minimum, total) else total,
-    )
+    val duration = remember(this) { totalDuration } ?: return null
+    return stringResource(Res.string.setlists_total_duration, duration.text())
+}
+
+/** How long each of the setlist's sets takes, null where it is played in one ([setDurations]). */
+@Composable
+internal fun SetlistWithSongs.setTimesText(): String? {
+    val durations = remember(this) { setDurations }.ifEmpty { return null }
+    return textResource(Res.string.setlists_set_durations, durations.map { it.text() }.joinIsolated(" · "))
+}
+
+@Composable
+private fun SetlistTotalDuration.text(): String {
+    val text = ChordProDuration.format(total)
+    return if (isMinimum) stringResource(Res.string.setlists_total_duration_minimum, text) else text
 }
 
 /**

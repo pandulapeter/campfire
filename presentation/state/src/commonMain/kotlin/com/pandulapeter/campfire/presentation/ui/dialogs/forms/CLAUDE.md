@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -11,7 +11,7 @@
 
 # :presentation — ui/dialogs/forms
 
-- **First-field focus is per form**: new song, new and duplicate setlist, tag and language management, a picture's
+- **First-field focus is per form**: new song, new and duplicate setlist, a new break and a note of a setlist, tag and language management, a picture's
   address, and library deletion focus their first field; duplicate song, edit setlist, song metadata, links, and cover
   art do not, but for the metadata field pressed on the editor's Visual pane. Both assignment pickers leave search unfocused at every height.
 - Every typed field has a clear button, and every keyboard action does something (at least hiding the keyboard).

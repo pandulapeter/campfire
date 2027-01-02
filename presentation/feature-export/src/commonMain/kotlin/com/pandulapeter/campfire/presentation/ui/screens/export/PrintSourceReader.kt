@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -98,6 +98,8 @@ class PrintSourceReader(
                 artist = song?.artist,
                 filedArtist = song?.filedArtist,
                 index = if (setlist == null) null else index + 1,
+                note = entry.note,
+                breaks = entry.breaks,
                 transposition = transpositions[entry.songFileName, setlistFileName],
                 song = null,
                 text = getSongContent(entry.songFileName)?.text,
@@ -110,6 +112,7 @@ class PrintSourceReader(
             description = setlist?.description.orEmpty(),
             kind = if (setlist != null) PrintSource.Kind.SETLIST else if (dialog.songs.isNotEmpty()) PrintSource.Kind.SONGS else PrintSource.Kind.SONG,
             songs = printSongs,
+            closingBreaks = setlist?.closingBreaks.orEmpty(),
             instrument = preferences?.instrument,
             areDrawingsShown = preferences?.areDrawingsEnabled != false,
             isAnalysed = false,

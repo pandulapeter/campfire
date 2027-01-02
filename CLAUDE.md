@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -154,7 +154,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   Visual pane: `ui/songBacking`.
 - Transposition, capo, and tempo are overridden per setlist or for the library (synced); only the time signature is written, unless
   the sheet's Move to song file writes them into the file (the chords moved, never a header `{transpose}`): `ui/playing`.
-- Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in
+- Setlists show every song they name whatever the filters hide: `ui/screens/setlists`, with breaks between them and a
+  note on each song's place, both in the setlist's file. Selection mode never deletes in
   bulk: `ui/screens/songs`.
 - A song's title and artist are sorted as written, past no article of any language (the owner's), unless the song says
   what they are sorted by (`{sorttitle}`, `{sortartist}`): `domain/implementation`.

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -109,6 +109,24 @@ sealed interface DialogType {
     data class SetlistDate(val setlist: Setlist) : DialogType, OfSetlist {
         override val setlistFileName get() = setlist.fileName
         override fun followingTo(fileName: String) = copy(setlist = setlist.copy(fileName = fileName))
+    }
+
+    /**
+     * The form of a setlist's break: [setlistBreak] as it is, known by its [itemId] (`SetlistItem.id`), or a new one for null, which
+     * goes after the row [afterItemId], the last one for null.
+     */
+    data class SetlistBreak(
+        override val setlistFileName: String,
+        val itemId: String? = null,
+        val afterItemId: String? = null,
+        val setlistBreak: Setlist.Break = Setlist.Break(),
+    ) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
+    }
+
+    /** The form of the [note] on a song's place in a setlist. */
+    data class SetlistNote(override val setlistFileName: String, val songFileName: String, val songTitle: String, val note: String) : DialogType, OfSetlist {
+        override fun followingTo(fileName: String) = copy(setlistFileName = fileName)
     }
 
     data class DuplicateSetlist(val setlist: Setlist) : DialogType, OfSetlist {

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -18,10 +18,12 @@ import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.songLayout.joinCutSections
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
+import com.pandulapeter.campfire.presentation.ui.state.setlists.setlistBreakText
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
@@ -216,8 +218,8 @@ private class PrintLayouter(
     /**
      * The setlist's title, its date and description, across the page, then one entry per song in its running order, in
      * the running order's own columns ([PrintSettings.overviewColumns]), which start under the heading on its page. The
-     * date, the description, and the songs' artists follow [PrintSettings.showOverviewDetails], not the song sheets'
-     * artist option.
+     * date, the description, and the songs' artists and notes follow [PrintSettings.showOverviewDetails], not the song sheets'
+     * artist option. The setlist's breaks stand between its songs, unnumbered.
      */
     private suspend fun overview(source: PrintSource) {
         columns = 1
@@ -233,6 +235,7 @@ private class PrintLayouter(
         columnTop = y
         source.songs.forEach { entry ->
             pauseIfDue()
+            entry.breaks.forEach(::overviewBreak)
             val detail = entry.song?.metadata?.key?.takeIf { options.showKey }?.let { " (${labels.labelled(labels.key, it)})" }.orEmpty()
             val missing = if (entry.song == null) " [${labels.inAppDirection(labels.missing)}]" else ""
             val title = printRows.wrapped("${entry.index}. ${entry.title.setApart()}$detail$missing", printRows.chordStyle, columnWidth)
@@ -241,11 +244,19 @@ private class PrintLayouter(
             } else {
                 emptyList()
             }
-            place(title + artist)
+            val note = if (options.showOverviewDetails && entry.note.isNotBlank()) printRows.wrapped(entry.note, width = columnWidth) else emptyList()
+            place(title + artist + note)
             space(options.fontSize / 2f)
         }
+        source.closingBreaks.forEach(::overviewBreak)
         columns = options.columns
         columnWidth = columnWidthFor(columns)
+    }
+
+    private fun overviewBreak(setlistBreak: Setlist.Break) {
+        space(options.fontSize / 2f)
+        place(printRows.wrapped(setlistBreakText(setlistBreak, labels.unnamedBreak), printRows.detailStyle, columnWidth))
+        space(options.fontSize.toFloat())
     }
 
     /**

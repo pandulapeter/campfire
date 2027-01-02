@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.setlist.keepingSongs
 import com.pandulapeter.campfire.data.model.setlist.withDistinctSongs
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistBreakDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocument
+import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistSongDocument
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
@@ -41,6 +42,7 @@ internal fun SetlistDocument.toModel(fileName: String, size: Long, undatedDay: L
     size = size,
     unknownFields = unknownFields.toFieldsText(),
     closingBreaks = closingBreaks.map { it.toModel() },
+    needsNewerVersion = SetlistDocumentFormat.needsNewerVersion(this),
 )
     // A document that was edited by hand can leave a blank entry behind or name the same song twice. The second
     // mention is dropped and the first one wins, its transposition with it: the screens key their rows and the

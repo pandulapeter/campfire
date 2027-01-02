@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -117,6 +117,12 @@ sealed interface Message {
      * ([hasNotation]: an ABC tune with no chord symbols, or a block of another program's notation) it was written in.
      */
     data class NewSongFromText(val isConverted: Boolean, val hasChords: Boolean, val hasNotation: Boolean) : Message
+
+    /** A break titled [title], empty for one without a name, was taken out of a setlist. */
+    data class SetlistBreakRemoved(val title: String, val undo: () -> Unit) : Message
+
+    /** The library holds files with something in them only a later version of the app knows (`NewerVersionNotice`). */
+    data object NewerVersionNeeded : Message
 
     /** Paste from clipboard, or its shortcut, found no text on the clipboard. */
     data object ClipboardEmpty : Message

@@ -109,6 +109,7 @@ internal class RecordingSongRepository : SongRepositoryStub() {
 /** A [SetlistRepository] whose every member fails the same way, see [SongRepositoryStub]. */
 internal open class SetlistRepositoryStub : SetlistRepository {
     override val setlists: Flow<DataState<List<Setlist>>> get() = unexpected()
+    override val newerFileNames: Flow<Set<String>> get() = unexpected()
     override suspend fun loadSetlistsIfNeeded(): List<Setlist>? = unexpected()
     override suspend fun loadSetlistsNaming(songFileName: String): List<Setlist> = unexpected()
     override suspend fun rescan(): Unit = unexpected()

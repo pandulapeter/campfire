@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,19 +9,20 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
-/** The grid key of one song inside one setlist, since a song can appear in several of them. */
+/** The grid key of one row of a setlist, a song or a break by its [itemId] (`SetlistItem.id`), since a song can appear in several of them. */
 internal class SetlistItemKey(val string: String?) {
 
-    constructor(setlistFileName: String, songFileName: String) : this("$setlistFileName$TOKEN$songFileName")
+    constructor(setlistFileName: String, itemId: String) : this("$setlistFileName$TOKEN$itemId")
 
-    private val parts = string?.split(TOKEN)?.takeIf { it.size == 2 }
+    private val parts = string?.split(TOKEN, limit = 2)?.takeIf { it.size == 2 }
 
     val setlistFileName: String? = parts?.first()
 
-    val songFileName: String? = parts?.last()
+    val itemId: String? = parts?.last()
 
     companion object {
-        // Contains characters no normalized name can hold, so it can never occur inside a setlist's file name.
+        // Contains characters no normalized name can hold, so it can never occur inside a setlist's file name. A break's
+        // title can hold them, after the first.
         private const val TOKEN = "#*#"
 
         /** What a setlist's header is to the grid, and to the cards' fade, which is measured from the setlist being read. */

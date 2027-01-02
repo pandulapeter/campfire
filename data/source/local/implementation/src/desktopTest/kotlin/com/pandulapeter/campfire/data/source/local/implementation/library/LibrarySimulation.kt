@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -103,7 +103,7 @@ internal class LibrarySimulation(private val seed: Int) {
     private var hasUnsavedPreferences = false
     private var areRecordsWritten = true
 
-    /** An entry as a deletion found it, and the song it named, null where the library had none of the name. */
+    /** An entry as a deletion found it, without the breaks before it, which are not the song's, and the song it named, null where the library had none of the name. */
     private data class NamedEntry(val entry: Setlist.Entry, val songId: Int?)
 
     private sealed interface Deletion {
@@ -430,7 +430,7 @@ internal class LibrarySimulation(private val seed: Int) {
 
     private fun songIdOf(name: String) = songIds.entries.firstOrNull { LibraryFiles.isSameLibraryName(it.key, name) }?.value
 
-    private fun Setlist.named() = entries.map { NamedEntry(it, songIdOf(it.songFileName)) }
+    private fun Setlist.named() = entries.map { NamedEntry(it.copy(breaks = emptyList()), songIdOf(it.songFileName)) }
 
     private fun songDeletion(handle: RecentlyDeleted.Song, before: LibraryContents, name: String) = SongDeletion(
         handle = handle,
@@ -598,7 +598,7 @@ internal class LibrarySimulation(private val seed: Int) {
                 expected.copy(
                     songs = expected.songs - name,
                     setlists = expected.setlists.mapValues { (_, setlist) ->
-                        setlist.copy(entries = setlist.entries.filterNot { LibraryFiles.isSameLibraryName(it.songFileName, name) })
+                        setlist.withoutSong(name)
                     },
                     overrides = expected.overrides.withoutSong(name),
                 )
@@ -735,13 +735,27 @@ internal class LibrarySimulation(private val seed: Int) {
         return one.filter { it in other } == other.filter { it in one }
     }
 
-    private fun Setlist.Entry.sameSettingsAs(other: Setlist.Entry) = copy(songFileName = "") == other.copy(songFileName = "")
+    private fun Setlist.Entry.sameSettingsAs(other: Setlist.Entry) =
+        copy(songFileName = "", breaks = emptyList()) == other.copy(songFileName = "", breaks = emptyList())
+
+    /** The setlist once the song [name] is out of it, the breaks before it left where they stood: before the next song, or at the end. */
+    private fun Setlist.withoutSong(name: String): Setlist {
+        var left = emptyList<Setlist.Break>()
+        val kept = entries.mapNotNull { entry ->
+            val breaks = left + entry.breaks
+            val isTheSong = LibraryFiles.isSameLibraryName(entry.songFileName, name)
+            left = if (isTheSong) breaks else emptyList()
+            if (isTheSong) null else entry.copy(breaks = breaks)
+        }
+        return copy(entries = kept, closingBreaks = left + closingBreaks)
+    }
+
+    private val Setlist.breaks get() = entries.flatMap { it.breaks } + closingBreaks
 
     /** Fails where a setlist that held the song did not get it back where it stood, or one that never did got it. */
     private fun checkPlace(setlistName: String, before: Setlist, now: Setlist, place: List<NamedEntry>?, restored: String, isKnown: Boolean, isWhole: Boolean) {
         fun Setlist.Entry.isTheSong() = LibraryFiles.isSameLibraryName(songFileName, restored)
-        val others = now.copy(entries = now.entries.filterNot { it.isTheSong() })
-        assertEquals(before.copy(entries = before.entries.filterNot { it.isTheSong() }), others, "$setlistName beside the song brought back")
+        assertEquals(before.withoutSong(restored), now.withoutSong(restored), "$setlistName beside the song brought back")
         if (before.entries.any { it.isTheSong() }) return assertEquals(before, now, "$setlistName, which held the song already")
         val gained = now.entries.firstOrNull { it.isTheSong() }
         if (!isKnown) return
@@ -772,10 +786,12 @@ internal class LibrarySimulation(private val seed: Int) {
         if (order - songId == was - songId && setlistIds[setlistName] !in reordered) assertEquals(was, order, "Where the song brought back stands in $setlistName")
     }
 
+    private fun Setlist.withoutSongs() = copy(fileName = "", entries = emptyList(), closingBreaks = breaks)
+
     private fun restoreSetlist(deletion: SetlistDeletion): Operation {
         val record = latest(deletion) as RecentlyDeleted.Setlist
         val title = record.setlist.fileName
-        fun isIt(setlist: Setlist) = setlist.copy(fileName = "", entries = emptyList()) == deletion.setlist.copy(fileName = "", entries = emptyList())
+        fun isIt(setlist: Setlist) = setlist.withoutSongs() == deletion.setlist.withoutSongs()
         return Operation(name = "bring back $title", newSetlist = ::isIt, doesChangeIdentities = true, canThrowHalfway = true) {
             use<RestoreSetlistUseCase>()(record)
             Answer { actual ->
@@ -880,6 +896,7 @@ internal class LibrarySimulation(private val seed: Int) {
                 date = setlist.date,
                 isCountdownShown = setlist.isCountdownShown,
                 entries = setlist.entries,
+                closingBreaks = setlist.closingBreaks,
             ).fileName
             Answer {
                 requireFree(name, expected.setlists.keys + UNTOUCHED.keys)
@@ -913,8 +930,9 @@ internal class LibrarySimulation(private val seed: Int) {
         val name = expected.setlists.keys.randomOrNull(random) ?: return null
         val added = expected.songs.keys.shuffled(random).take(random.nextInt(4)).map(generated::entry)
         val setlist = expected.setlists.getValue(name)
-        val updated = when (random.nextInt(4)) {
+        val updated = when (random.nextInt(5)) {
             0 -> setlist.copy(entries = setlist.entries.shuffled(random))
+            2 -> setlist.copy(closingBreaks = generated.breaks())
             1 -> setlist.copy(entries = setlist.entries.drop(1), isArchived = !setlist.isArchived)
             else -> setlist.copy(entries = (setlist.entries + added).distinctBy { LibraryFiles.identityKey(it.songFileName) })
         }

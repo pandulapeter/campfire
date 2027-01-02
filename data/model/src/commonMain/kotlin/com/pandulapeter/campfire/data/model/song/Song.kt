@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -130,6 +130,11 @@ data class Song(
      * file stays one walk.
      */
     val backingChart: String? = null,
+    /**
+     * Whether the file says it holds something only a later version of the app knows (`:libs:chordpro`'s
+     * `ChordProRequirements`). It is a song like any other, which the user is told an update shows more of.
+     */
+    val needsNewerVersion: Boolean = false,
     /**
      * The song as the players of an instrument read it, for each instrument its conditional directives
      * (`{capo-guitar: 5}`, `:libs:chordpro`'s `ChordProConditionals`) make it another song: what it is played with (its

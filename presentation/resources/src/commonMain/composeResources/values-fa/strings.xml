@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -522,6 +522,26 @@
     <string name="setlists_total_duration">مدت اجرا: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">&#x2066;%1$s+&#x2069;</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">استراحت</string>
+    <string name="setlists_break_name">نام</string>
+    <string name="setlists_add_break">افزودن استراحت</string>
+    <string name="setlists_add_break_after">افزودن استراحت پس از این</string>
+    <string name="setlists_edit_break">ویرایش استراحت</string>
+    <string name="setlists_remove_break">برداشتن استراحت</string>
+    <string name="setlists_break_removed">«%1$s» از فهرست اجرا برداشته شد</string>
+    <string name="setlists_note">یادداشت</string>
+    <string name="setlists_note_hint">در فهرست اجرا و هنگام رسیدن به آهنگ دیده می‌شود. کسانی که فهرست اجرا را با آن‌ها به اشتراک می‌گذارید هم آن را می‌بینند.</string>
+    <string name="setlists_add_note">افزودن یادداشت</string>
+    <string name="setlists_edit_note">ویرایش یادداشت</string>
+    <string name="setlists_set_durations">بخش‌ها: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s فهرست اجرا به نسخهٔ جدیدتری از Campfire نیاز دارد</item>
+        <item quantity="other">%1$s فهرست اجرا به نسخهٔ جدیدتری از Campfire نیاز دارند</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">برای دیدن همهٔ فهرست‌های اجرایتان Campfire را به‌روز کنید</string>
+    <string name="library_newer_version">بخشی از کتابخانهٔ شما با نسخهٔ جدیدتری از Campfire ذخیره شده است. برای دیدن همهٔ آن Campfire را به‌روز کنید.</string>
     <string name="setlists_duplicate_setlist">رونوشت از فهرست اجرا</string>
     <string name="setlists_duplicate_title">%1$s (رونوشت)</string>
     <string name="setlists_archive">بایگانی فهرست اجرا</string>

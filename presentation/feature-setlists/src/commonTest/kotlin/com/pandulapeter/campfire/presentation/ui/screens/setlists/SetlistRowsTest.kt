@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.withItemOrder
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -17,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 class SetlistRowsTest {
 
@@ -25,20 +27,20 @@ class SetlistRowsTest {
 
     @Test
     fun `without a drag the rows are the entries`() = assertEquals(
-        first.entries.map { SetlistRow(entry = it, index = it.index) },
+        first.entries.map { SetlistRow.Song(entry = it, index = it.index, note = "", gridIndex = it.index) },
         first.rows(dragOrder = null),
     )
 
     @Test
     fun `a drag renumbers the rows by the slot they now sit in`() {
         val rows = first.rows(dragOrder = listOf("b", "a", "c"))
-        assertEquals(listOf("b", "a", "c"), rows.map { it.entry.songFileName })
-        assertEquals(listOf(0, 1, 2), rows.map { it.index })
+        assertEquals(listOf("b", "a", "c"), rows.map { it.id })
+        assertEquals(listOf(0, 1, 2), rows.map { (it as SetlistRow.Song).index })
     }
 
     @Test
     fun `a dragged name the setlist no longer has is left out`() =
-        assertEquals(listOf("c", "a"), first.rows(dragOrder = listOf("c", "gone", "a")).map { it.entry.songFileName })
+        assertEquals(listOf("c", "a"), first.rows(dragOrder = listOf("c", "gone", "a")).map { it.id })
 
     @Test
     fun `a header counts the headers and summaries before it and the open setlist’s entries`() {
@@ -84,9 +86,10 @@ class SetlistRowsTest {
     }
 
     @Test
-    fun `only a setlist in use with two songs or more can be reordered`() {
+    fun `only a setlist in use with two rows or more can be reordered`() {
         assertTrue(first.canReorder)
         assertFalse(second.canReorder)
+        assertTrue(second.withBreaks(before = "d", interval).canReorder)
         assertFalse(first.copy(setlist = first.setlist.copy(isArchived = true)).canReorder)
     }
 
@@ -94,14 +97,14 @@ class SetlistRowsTest {
     fun `a move within a setlist puts the song where it was dropped`() {
         val moved = null.afterMove(from = key("first", "a"), to = key("first", "c"), setlists = listOf(first, second))
 
-        assertEquals(DraggedSetlist(setlistFileName = "first.setlist.json", songFileNames = listOf("b", "c", "a")), moved)
+        assertEquals(DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf("b", "c", "a")), moved)
     }
 
     @Test
     fun `a move continues from the order the drag has put the setlist in`() {
-        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", songFileNames = listOf("c", "b", "a"))
+        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf("c", "b", "a"))
 
-        assertEquals(listOf("b", "c", "a"), dragged.afterMove(from = key("first", "c"), to = key("first", "b"), setlists = listOf(first))?.songFileNames)
+        assertEquals(listOf("b", "c", "a"), dragged.afterMove(from = key("first", "c"), to = key("first", "b"), setlists = listOf(first))?.itemIds)
     }
 
     @Test
@@ -112,22 +115,65 @@ class SetlistRowsTest {
 
     @Test
     fun `a drag settles once the library has its order`() {
-        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", songFileNames = listOf("a", "b", "c"))
+        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf("a", "b", "c"))
 
         assertTrue(dragged.isSettledBy(first))
-        assertFalse(dragged.copy(songFileNames = listOf("b", "a", "c")).isSettledBy(first))
+        assertFalse(dragged.copy(itemIds = listOf("b", "a", "c")).isSettledBy(first))
     }
 
     @Test
     fun `a drag is given up for a setlist that changed its songs or went or was archived`() {
-        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", songFileNames = listOf("b", "a"))
+        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf("b", "a"))
 
         assertTrue(dragged.isSettledBy(first))
         assertTrue(dragged.isSettledBy(null))
-        assertTrue(dragged.copy(songFileNames = listOf("b", "a", "c")).isSettledBy(first.copy(setlist = first.setlist.copy(isArchived = true))))
+        assertTrue(dragged.copy(itemIds = listOf("b", "a", "c")).isSettledBy(first.copy(setlist = first.setlist.copy(isArchived = true))))
     }
 
-    private fun key(setlist: String, song: String) = SetlistItemKey(setlistFileName = "$setlist.setlist.json", songFileName = song)
+    @Test
+    fun `a break is a row of its own that takes no number and starts the columns again`() {
+        val rows = first.withBreaks(before = "b", interval).rows(dragOrder = null)
+
+        assertEquals(listOf("a", null, "b", "c"), rows.map { (it as? SetlistRow.Song)?.id })
+        assertEquals(interval, (rows[1] as SetlistRow.Break).setlistBreak)
+        assertEquals(listOf(0, 1, 2), rows.filterIsInstance<SetlistRow.Song>().map { it.index })
+        assertEquals(listOf(0, 0, 1), rows.filterIsInstance<SetlistRow.Song>().map { it.gridIndex })
+    }
+
+    @Test
+    fun `a header counts the breaks of the open setlist before it`() {
+        val setlists = listOf(first.withBreaks(before = "b", interval, interval), second)
+        assertEquals(7, setlists.headerIndexOf("second.setlist.json", openFileName = "first.setlist.json"))
+        assertEquals(1, setlists.headerIndexOf("second.setlist.json", openFileName = null))
+    }
+
+    @Test
+    fun `a dragged break moves like a song and settles only once the library has it there`() {
+        val setlist = first.withBreaks(before = "b", interval)
+        val breakId = setlist.rows(dragOrder = null)[1].id
+        val moved = null.afterMove(from = key("first", breakId), to = key("first", "c"), setlists = listOf(setlist))
+
+        assertEquals(listOf("a", "b", "c", breakId), moved?.itemIds)
+        assertFalse(moved!!.isSettledBy(setlist))
+        assertTrue(moved.isSettledBy(setlist.copy(setlist = setlist.setlist.withItemOrder(moved.itemIds))))
+    }
+
+    @Test
+    fun `a break dragged past one that reads the same settles once the library has the order`() {
+        val setlist = first.withBreaks(before = "b", interval).let { it.copy(setlist = it.setlist.copy(closingBreaks = listOf(interval))) }
+        val ids = setlist.rows(dragOrder = null).map { it.id }
+        val dragged = DraggedSetlist(setlistFileName = "first.setlist.json", itemIds = listOf(ids[0], ids[2], ids[3], ids[4], ids[1]))
+
+        assertFalse(dragged.isSettledBy(setlist))
+        assertTrue(dragged.isSettledBy(setlist.copy(setlist = setlist.setlist.withItemOrder(dragged.itemIds))))
+    }
+
+    private val interval = Setlist.Break(title = "Interval", length = 20.minutes)
+
+    private fun SetlistWithSongs.withBreaks(before: String, vararg breaks: Setlist.Break) =
+        copy(setlist = setlist.copy(entries = setlist.entries.map { if (it.songFileName == before) it.copy(breaks = breaks.toList()) else it }))
+
+    private fun key(setlist: String, song: String) = SetlistItemKey(setlistFileName = "$setlist.setlist.json", itemId = song)
 
     private fun setlistWithSongs(
         name: String,

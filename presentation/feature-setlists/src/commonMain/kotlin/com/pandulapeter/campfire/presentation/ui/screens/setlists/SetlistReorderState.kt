@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -53,7 +53,7 @@ internal class SetlistReorder(
 internal fun rememberSetlistReorder(
     listState: LazyGridState,
     setlistsWithSongs: List<SetlistWithSongs>,
-    onReorder: (setlistFileName: String, songFileNames: List<String>, onNotWritten: () -> Unit) -> Unit,
+    onReorder: (setlistFileName: String, itemIds: List<String>, onNotWritten: () -> Unit) -> Unit,
     onStart: (setlistFileName: String) -> Unit,
 ): SetlistReorder {
     // The order the rows are drawn in while a drag is in flight, before any of it has been written down. The
@@ -81,7 +81,7 @@ internal fun rememberSetlistReorder(
     }
     // The drawn order is given up only once the library agrees with it, not the moment the finger lifts: the write
     // has to reach the disk and come back, and the rows would sit in their old order until it did. It is given up
-    // just as readily when the setlist turns out to hold different songs than the drag was working from, which is
+    // just as readily when the setlist turns out to hold different rows than the drag was working from, which is
     // what a removal or a sync landing mid drag looks like, and when it has been archived, since an archived setlist
     // is never reordered and the drag will not be written. A write that fails is told by reorderSetlist instead.
     // Watched through a snapshot flow rather than read here as an effect key: a read in this composition would
@@ -107,7 +107,7 @@ internal fun rememberSetlistReorder(
                 draggedSetlist.value?.let { dragged ->
                     // Compared by identity: a later drag of the same setlist that ended on the same order is another drag,
                     // whose own write is still on its way.
-                    latestOnReorder.value(dragged.setlistFileName, dragged.songFileNames) { if (draggedSetlist.value === dragged) draggedSetlist.value = null }
+                    latestOnReorder.value(dragged.setlistFileName, dragged.itemIds) { if (draggedSetlist.value === dragged) draggedSetlist.value = null }
                 }
             },
             startReordering = { latestOnStart.value(it) },

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -47,31 +47,23 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.labels.SelectionLanguag
 import com.pandulapeter.campfire.presentation.ui.dialogs.labels.ImportTagsSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.labels.SelectionTagsSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.NewSongDialog
-import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SetlistDatePickerSheet
-import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SetlistDetailsDialog
-import com.pandulapeter.campfire.presentation.ui.dialogs.forms.EditSetlistDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_replace_message
 import com.pandulapeter.campfire.presentation.resources.import_replace_title
 import com.pandulapeter.campfire.presentation.resources.setlists_remove_song
 import com.pandulapeter.campfire.presentation.resources.setlists_remove_song_confirmation
 import com.pandulapeter.campfire.presentation.resources.duplicate
-import com.pandulapeter.campfire.presentation.resources.setlists_duplicate_setlist
-import com.pandulapeter.campfire.presentation.resources.setlists_duplicate_title
-import com.pandulapeter.campfire.presentation.resources.setlists_new_setlist
 import com.pandulapeter.campfire.presentation.resources.settings_library_cover_art_cache_clear
 import com.pandulapeter.campfire.presentation.resources.settings_library_cover_art_cache_clear_action
 import com.pandulapeter.campfire.presentation.resources.settings_library_cover_art_cache_clear_confirmation
@@ -120,61 +112,8 @@ private fun CampfireDialog(
         // Drawn by ExportHost, which deals it over the screens rather than in a window of its own.
         is DialogType.Export -> Unit
         is DialogType.ExportLibrary -> ExportLibrarySheet(exportController = viewModel.exportController, dialog = dialog, onDismiss = dismissSheet)
-        DialogType.NewSetlist -> SetlistDetailsDialog(
-            title = stringResource(Res.string.setlists_new_setlist),
-            confirmLabel = stringResource(Res.string.create),
-            onDismiss = { viewModel.dialogHost.dismissSheet(dialog) },
-            onConfirm = { setlistTitle, description, date, isCountdownShown ->
-                viewModel.setlistsController.createSetlist(
-                    title = setlistTitle,
-                    description = description,
-                    date = date,
-                    isCountdownShown = isCountdownShown,
-                )
-            },
-        )
-
-        is DialogType.EditSetlist -> EditSetlistDialog(
-            editSetlist = viewModel.setlistsController::editSetlist,
-            onDismiss = dismissSheet,
-            dialog = dialog,
-        )
-
-        is DialogType.SetlistDate -> SetlistDatePickerSheet(
-            date = dialog.setlist.date,
-            // The other details are the ones offered, so the edit writes the day and nothing else.
-            onDateChange = { date ->
-                viewModel.setlistsController.editSetlist(
-                    offered = dialog.setlist,
-                    title = dialog.setlist.title,
-                    description = dialog.setlist.description,
-                    date = date,
-                    isCountdownShown = dialog.setlist.isCountdownShown,
-                )
-            },
-            onDismiss = { viewModel.dialogHost.dismissSheet(dialog) },
-        )
-
-        // Named before it is made rather than after: two setlists can carry the same title (a setlist is identified
-        // by its file name), so a copy nobody named would sit under the original's title until somebody noticed.
-        is DialogType.DuplicateSetlist -> SetlistDetailsDialog(
-            title = stringResource(Res.string.setlists_duplicate_setlist),
-            subtitle = dialog.setlist.title,
-            initialTitle = plainTextResource(Res.string.setlists_duplicate_title, dialog.setlist.title),
-            initialDescription = dialog.setlist.description,
-            initialIsCountdownShown = dialog.setlist.isCountdownShown,
-            confirmLabel = stringResource(Res.string.duplicate),
-            onDismiss = { viewModel.dialogHost.dismissSheet(dialog) },
-            onConfirm = { setlistTitle, description, date, isCountdownShown ->
-                viewModel.setlistsController.duplicateSetlist(
-                    setlist = dialog.setlist,
-                    title = setlistTitle,
-                    description = description,
-                    date = date,
-                    isCountdownShown = isCountdownShown,
-                )
-            },
-        )
+        DialogType.NewSetlist, is DialogType.EditSetlist, is DialogType.SetlistDate, is DialogType.DuplicateSetlist, is DialogType.SetlistBreak, is DialogType.SetlistNote,
+        -> SetlistFormDialog(viewModel = viewModel, dialog = dialog, dismissSheet = dismissSheet)
 
         DialogType.NewSong -> NewSongDialog(
             onDismiss = { viewModel.dialogHost.dismissSheet(dialog) },

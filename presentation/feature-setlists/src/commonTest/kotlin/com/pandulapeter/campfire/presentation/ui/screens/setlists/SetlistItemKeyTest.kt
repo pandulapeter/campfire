@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -22,14 +22,14 @@ class SetlistItemKeyTest {
         assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey.header(fileName)))
         assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey.summary(fileName)))
         assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey.chooseSongs(fileName)))
-        assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey(setlistFileName = fileName, songFileName = "a.cho").string))
+        assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey(setlistFileName = fileName, itemId = "a.cho").string))
     }
 
     @Test
     fun `a song of a setlist whose name starts like a header’s is still that setlist’s`() {
         val fileName = "setlist_rock.setlist.json"
 
-        assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey(setlistFileName = fileName, songFileName = "a.cho").string))
+        assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey(setlistFileName = fileName, itemId = "a.cho").string))
         assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey.header(fileName)))
     }
 
@@ -39,6 +39,14 @@ class SetlistItemKeyTest {
         assertEquals("summary_x.setlist.json", SetlistItemKey.setlistFileNameOf(SetlistItemKey.header("summary_x.setlist.json")))
         assertEquals("summary_x.setlist.json", SetlistItemKey.setlistFileNameOf(SetlistItemKey.chooseSongs("summary_x.setlist.json")))
         assertEquals("choose_songs_x.setlist.json", SetlistItemKey.setlistFileNameOf(SetlistItemKey.summary("choose_songs_x.setlist.json")))
+    }
+
+    @Test
+    fun `a break whose name holds what parts a key keeps its setlist and its whole name`() {
+        val key = SetlistItemKey(SetlistItemKey(setlistFileName = "summer.setlist.json", itemId = "//break:0::a#*#b").string)
+
+        assertEquals("summer.setlist.json", key.setlistFileName)
+        assertEquals("//break:0::a#*#b", key.itemId)
     }
 
     @Test

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -51,6 +51,17 @@ internal object SetlistDocumentFormat {
     private const val FORMAT_VERSION = 1
 
     /**
+     * What a later version writes for a change older ones can pass through but not show: the names of the features the setlist
+     * uses, an array of texts. Such a document is read and changed as any other, the key kept as [VERSION_KEY] is, and the user
+     * is told to update ([needsNewerVersion]). To be preferred over a bump of [FORMAT_VERSION] wherever the songs still make
+     * a setlist.
+     */
+    private const val REQUIRES_KEY = "requires"
+
+    /** The features this version knows, none so far; one that adds some names them here and writes them in the setlists using them. */
+    private val KNOWN_FEATURES = emptySet<String>()
+
+    /**
      * A song entry the app writes is at most about 9 tokens, so this holds over 10,000 songs, more than any library the
      * import's size budget admits, while the tree stays under about 15 MB.
      */
@@ -80,6 +91,10 @@ internal object SetlistDocumentFormat {
             },
         )
     }
+
+    /** Whether [document] names a feature in [REQUIRES_KEY] that is not among [KNOWN_FEATURES]. */
+    fun needsNewerVersion(document: SetlistDocument) = (document.unknownFields[REQUIRES_KEY] as? JsonArray).orEmpty()
+        .any { feature -> (feature as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { it !in KNOWN_FEATURES } == true }
 
     fun encode(document: SetlistDocument): String {
         val songs = JsonArray(document.songs.map { song -> JsonObject(json.encodeToJsonElement(song).jsonObject + song.unknownFields) })

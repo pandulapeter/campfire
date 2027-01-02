@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.resources.song_image_not_found
 import com.pandulapeter.campfire.presentation.ui.chords.chordTuningLabel
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.localization.plainTextResource
+import com.pandulapeter.campfire.presentation.resources.setlists_break
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 import com.pandulapeter.campfire.presentation.ui.print.LABELLED_LABEL
@@ -55,6 +56,7 @@ internal fun rememberPrintLabels(preferences: UserPreferences?): PrintLabels {
     val tempoValue = plainTextResource(Res.string.song_details_tempo, TEMPO_VALUE)
     val time = stringResource(Res.string.print_time)
     val missing = stringResource(Res.string.print_missing)
+    val unnamedBreak = stringResource(Res.string.setlists_break)
     val labelledValue = plainTextResource(Res.string.print_label_value, LABELLED_LABEL, LABELLED_VALUE)
     val scales = stringResource(Res.string.scales)
     val capoWithShapes = plainTextResource(Res.string.song_details_capo_shapes, LABELLED_VALUE, SHAPES_KEY)
@@ -74,7 +76,7 @@ internal fun rememberPrintLabels(preferences: UserPreferences?): PrintLabels {
         }
     }
     val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
-    return remember(key, transposition, capo, tempo, tempoValue, time, missing, sections, chordTuning, scales, labelledValue, capoWithShapes, capoSounding, imageNotFound, isRightToLeft) {
+    return remember(key, transposition, capo, tempo, tempoValue, time, missing, sections, chordTuning, unnamedBreak, scales, labelledValue, capoWithShapes, capoSounding, imageNotFound, isRightToLeft) {
         PrintLabels(
             key = key,
             transposition = transposition,
@@ -85,6 +87,7 @@ internal fun rememberPrintLabels(preferences: UserPreferences?): PrintLabels {
             missing = missing,
             sections = sections,
             chordTuning = chordTuning,
+            unnamedBreak = unnamedBreak,
             scales = scales,
             labelledValue = labelledValue,
             capoWithShapes = capoWithShapes,

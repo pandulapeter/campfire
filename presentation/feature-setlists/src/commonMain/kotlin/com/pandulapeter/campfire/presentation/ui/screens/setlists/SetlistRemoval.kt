@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.setlist.items
 import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import com.pandulapeter.campfire.presentation.ui.state.setlists.ListedSetlists
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
@@ -43,21 +44,21 @@ internal fun ListedSetlists.itemKeys(openFileName: String?, isPerformanceModeEna
         add(SetlistItemKey.header(fileName))
         if (setlistWithSongs.hasSummary(isOpen)) add(SetlistItemKey.summary(fileName))
         if (isOpen) {
-            setlistWithSongs.entries.forEach { add(SetlistItemKey(setlistFileName = fileName, songFileName = it.songFileName).string.orEmpty()) }
+            setlistWithSongs.setlist.items.forEach { add(SetlistItemKey(setlistFileName = fileName, itemId = it.id).string.orEmpty()) }
             if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) add(SetlistItemKey.chooseSongs(fileName))
         }
     }
 }
 
 /**
- * Whether this is [previous] with setlists, or songs of them, taken out and nothing put in: not a rename, which is a
+ * Whether this is [previous] with setlists, or songs or breaks of them, taken out and nothing put in: not a rename, which is a
  * removal and an addition in one place, nor a search, which sends the list to its top. The last setlist leaves to the
  * placeholder, which has its own cross fade.
  */
 internal fun ListedSetlists.isRemovalFrom(previous: ListedSetlists): Boolean {
     if (!previous.isLibraryRead || !isLibraryRead || filterKey != previous.filterKey || setlists.isEmpty()) return false
-    val songs = setlists.associate { setlist -> setlist.setlist.fileName to setlist.entries.map { it.songFileName } }
-    val previousSongs = previous.setlists.associate { setlist -> setlist.setlist.fileName to setlist.entries.mapTo(HashSet()) { it.songFileName } }
-    return songs.all { (fileName, names) -> previousSongs[fileName]?.containsAll(names) == true } &&
-        (songs.size < previousSongs.size || songs.any { (fileName, names) -> names.size < previousSongs.getValue(fileName).size })
+    val rows = setlists.associate { setlist -> setlist.setlist.fileName to setlist.setlist.items.map { it.id } }
+    val previousRows = previous.setlists.associate { setlist -> setlist.setlist.fileName to setlist.setlist.items.mapTo(HashSet()) { it.id } }
+    return rows.all { (fileName, ids) -> previousRows[fileName]?.containsAll(ids) == true } &&
+        (rows.size < previousRows.size || rows.any { (fileName, ids) -> ids.size < previousRows.getValue(fileName).size })
 }

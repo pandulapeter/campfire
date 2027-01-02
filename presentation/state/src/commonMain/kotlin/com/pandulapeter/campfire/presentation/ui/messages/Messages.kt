@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -156,7 +156,13 @@ import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.localization.plainTextResource
+import com.pandulapeter.campfire.presentation.resources.app_update_update
+import com.pandulapeter.campfire.presentation.resources.library_newer_version
+import com.pandulapeter.campfire.presentation.resources.setlists_break
+import com.pandulapeter.campfire.presentation.resources.setlists_break_removed
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
+import com.pandulapeter.campfire.presentation.ui.platform.appBuild
+import com.pandulapeter.campfire.presentation.ui.platform.updatePageUrl
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 
 /**
@@ -173,6 +179,7 @@ fun Messages(
     firstRunController: FirstRunController,
     sharedLinkFollowing: SharedLinkFollowing,
     followedLinksController: FollowedLinksController,
+    urlOpener: (String) -> Unit,
 ) {
     // Only the head of the view model's queue is read: the text of a message can only be built in a composition
     // (string resources are composable), and two identical results in a row are still two messages - which is what
@@ -190,8 +197,10 @@ fun Messages(
         is Message.MovedToSongFile -> current.undo
         is Message.SongDeleted -> current.undo
         is Message.SetlistDeleted -> current.undo
+        is Message.SetlistBreakRemoved -> current.undo
         else -> null
     }
+    val updateUrl = if (head?.value == Message.NewerVersionNeeded) updatePageUrl(appBuild) else null
     val unfollowableKeys by sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
     val linkToFollow = (head?.value as? Message.AlreadyInLibrary)?.followableLink?.takeIf { FollowedName.keyOf(it) !in unfollowableKeys }
     val actionLabel = when {
@@ -199,6 +208,7 @@ fun Messages(
         isClipboardLinkOffer -> stringResource(Res.string.onboarding_clipboard_link_open)
         undo != null -> stringResource(Res.string.song_editor_undo)
         alreadyFollowed != null -> stringResource(Res.string.followed_save_copy)
+        updateUrl != null -> stringResource(Res.string.app_update_update)
         else -> null
     }
     LaunchedEffect(head?.index) {
@@ -218,6 +228,7 @@ fun Messages(
                     isClipboardLinkOffer -> firstRunController.openClipboardLink()
                     undo != null -> undo()
                     alreadyFollowed != null -> followedLinksController.saveCopy(alreadyFollowed.key)
+                    updateUrl != null -> urlOpener(updateUrl)
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.
@@ -319,6 +330,8 @@ private fun messageText(current: Message?): String? =
         }
         Message.SongRestoredPartly -> stringResource(Res.string.songs_restore_song_partly)
         is Message.SetlistDeleted -> textResource(if (current.isKept) Res.string.setlists_setlist_deleted else Res.string.recently_deleted_not_kept, current.title)
+        is Message.SetlistBreakRemoved -> textResource(Res.string.setlists_break_removed, current.title.ifBlank { stringResource(Res.string.setlists_break) })
+        Message.NewerVersionNeeded -> stringResource(Res.string.library_newer_version)
         is Message.LinkNotOpened -> textResource(Res.string.error_link_not_opened, current.url)
         is Message.MetronomeStopped -> stringResource(
             when (current.reason) {

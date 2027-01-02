@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -61,6 +61,8 @@ class SetlistDialogsTest {
         DialogType.EditSetlist(setlist),
         DialogType.SetlistDate(setlist),
         DialogType.DuplicateSetlist(setlist),
+        DialogType.SetlistBreak(OLD, itemId = null, afterItemId = null),
+        DialogType.SetlistNote(OLD, "a.cho", songTitle = "A", note = ""),
         DialogType.ChordShape(song, OLD, "Am"),
         DialogType.Playing(song, OLD),
         DialogType.Tempo(song, OLD),

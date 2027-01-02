@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -61,6 +61,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalIsCoveredByRequiredUpdate
 import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
+import com.pandulapeter.campfire.presentation.ui.platform.updatePageUrl
 import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.flow.StateFlow
 

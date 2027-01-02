@@ -286,6 +286,7 @@ internal fun preferencesDocument(
  * rescans, and which files it was asked to refresh.
  */
 internal class RecordingSetlistRepository : SetlistRepository {
+    override val newerFileNames = MutableStateFlow(emptySet<String>())
 
     var rescanCount = 0
     val refreshed = mutableListOf<String>()

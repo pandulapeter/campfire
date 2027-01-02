@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_reorder
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.jsonArray
@@ -35,7 +36,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A song of a setlist taller than the screen dragged by its handle or by a long press on it, and held still over its new place, where a touch screen
+ * A song or a break of a setlist taller than the screen dragged by its handle or by a long press on it, and held still over its new place, where a touch screen
  * goes on reporting the finger without moving it: the list stays where it is under the finger.
  */
 internal class SetlistReorderDragTest {
@@ -45,6 +46,16 @@ internal class SetlistReorderDragTest {
 
     @Test
     fun `a song dragged by a long press and held still leaves the list where it is`() = assertListStaysUnderHeldSong(isLongPress = true)
+
+    @Test
+    fun `a break dragged by its handle past two songs is written where it was dropped`() = assertListStaysUnderHeldSong(isLongPress = false, breakBefore = 4)
+
+    @Test
+    fun `a break dragged by a long press past two songs is written where it was dropped`() = assertListStaysUnderHeldSong(isLongPress = true, breakBefore = 4)
+
+    @Test
+    fun `a break dragged between two columns of songs is written where it was dropped`() =
+        assertListStaysUnderHeldSong(isLongPress = false, breakBefore = 4, window = TestWindow.TABLET)
 
     @Test
     fun `a song’s own menu starts reordering its setlist and then offers it no more`() = runAppTest(libraryFiles = libraryFiles) {
@@ -61,11 +72,16 @@ internal class SetlistReorderDragTest {
         onNode(entry).assertDoesNotExist()
     }
 
-    private val libraryFiles get() = songFiles.associate { "songs/$it" to "{title: ${titleOf(it)}}\n{artist: Nobody}\n[C]La\n".encodeToByteArray() } +
-        ("setlists/$SETLIST" to """{"title": "A Long Evening", "songs": [${songFiles.joinToString { "{\"file\": \"$it\"}" }}]}""".encodeToByteArray())
+    private val libraryFiles get() = libraryFiles(breakBefore = null)
 
-    private fun assertListStaysUnderHeldSong(isLongPress: Boolean) = runAppTest(
-        libraryFiles = libraryFiles,
+    /** The setlist's songs, with a break before the one at [breakBefore]. */
+    private fun libraryFiles(breakBefore: Int?) = songFiles.associate { "songs/$it" to "{title: ${titleOf(it)}}\n{artist: Nobody}\n[C]La\n".encodeToByteArray() } +
+        ("setlists/$SETLIST" to """{"title": "A Long Evening", "songs": [${songFiles.withIndex().joinToString { (index, file) -> "{\"file\": \"$file\"${if (index == breakBefore) ", \"breaks\": [{\"title\": \"Interval\"}]" else ""}}" }}]}""".encodeToByteArray())
+
+    /** Drags the fifth row, which is the break where there is one ([breakBefore]), to the third place. */
+    private fun assertListStaysUnderHeldSong(isLongPress: Boolean, breakBefore: Int? = null, window: TestWindow = TestWindow.PHONE) = runAppTest(
+        window = window,
+        libraryFiles = libraryFiles(breakBefore),
     ) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }
@@ -99,13 +115,19 @@ internal class SetlistReorderDragTest {
         } finally {
             mainClock.autoAdvance = true
         }
-        waitForLibrary { storedOrder() == songFiles.toMutableList().apply { add(2, removeAt(4)) } }
+        waitForLibrary {
+            if (breakBefore == null) storedOrder() == songFiles.toMutableList().apply { add(2, removeAt(4)) } else storedOrder() == songFiles && storedBreakBefore() == songFiles[2]
+        }
         waitForIdle()
         assertEquals(witnessTop, topOf(witness), "The list moved as the song was dropped.")
     }
 
     private fun AppTestScope.topOf(songFile: String) =
         onAllNodes(hasText(titleOf(songFile), substring = true)).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+
+    /** The song the setlist's one break stands before in its file. */
+    private fun AppTestScope.storedBreakBefore() =
+        storedSetlist(SETLIST).getValue("songs").jsonArray.map { it.jsonObject }.singleOrNull { "breaks" in it }?.getValue("file")?.jsonPrimitive?.content
 
     private fun AppTestScope.storedOrder() = storedSetlist(SETLIST).getValue("songs").jsonArray.map { it.jsonObject.getValue("file").jsonPrimitive.content }
 }

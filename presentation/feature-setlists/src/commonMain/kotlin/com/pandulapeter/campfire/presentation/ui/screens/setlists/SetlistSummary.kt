@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -76,7 +76,8 @@ import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
  * @param onCountdownClick Opens the calendar of the setlist's date; null where it cannot be changed (read only mode, an
  *   archived setlist).
  * @param descriptionAlpha The description's fade as the setlist folds away or opens, read while drawn.
- * @param runningTime How long the setlist's songs take ([runningTimeText]), after the countdown.
+ * @param runningTime How long the setlist takes ([runningTimeText]), after the countdown.
+ * @param setTimes How long each of its sets does ([setTimesText]), after that.
  * @param scrollerColumn The list's, whose room the summary leaves whether or not it is there ([asWideAsBesideFastScroller]).
  * @param onClick What a click on the summary does, the header's own click, its press drawn by the header over both
  *   through their shared [interactionSource]; null where the summary takes no click. The countdown takes its own, the description
@@ -92,6 +93,7 @@ internal fun SetlistSummary(
     countdown: String?,
     onCountdownClick: (() -> Unit)?,
     runningTime: String?,
+    setTimes: String?,
     description: String,
     descriptionAlpha: () -> Float,
     contentPadding: PaddingValues,
@@ -154,6 +156,7 @@ internal fun SetlistSummary(
             val hasDescription = description.isNotBlank()
             SummaryLabel(isAnimated = isAnimated, text = countdown, mark = IconLabelMark.DATE, hasDescription = hasDescription, onClick = onCountdownClick)
             SummaryLabel(isAnimated = isAnimated, text = runningTime, mark = IconLabelMark.DURATION, hasDescription = hasDescription, onClick = null)
+            SummaryLabel(isAnimated = isAnimated, text = setTimes, mark = IconLabelMark.DURATION, hasDescription = hasDescription, onClick = null)
         }
         if (description.isNotBlank()) {
             SearchableText(

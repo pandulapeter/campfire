@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -37,6 +37,13 @@ sealed interface SavedDialog {
 
     @Serializable
     data class EditSetlist(val setlistFileName: String) : SavedDialog
+
+    /** [DialogType.SetlistBreak], whose break is [title] and [lengthSeconds] long. */
+    @Serializable
+    data class SetlistBreak(val setlistFileName: String, val itemId: String?, val afterItemId: String?, val title: String, val lengthSeconds: Long?) : SavedDialog
+
+    @Serializable
+    data class SetlistNote(val setlistFileName: String, val songFileName: String, val songTitle: String, val note: String) : SavedDialog
 
     @Serializable
     data class DuplicateSetlist(val setlistFileName: String) : SavedDialog
@@ -84,6 +91,8 @@ internal fun DialogType.toSavedDialog(): SavedDialog? = when (this) {
     is DialogType.DuplicateSong -> SavedDialog.DuplicateSong(song.fileName)
     DialogType.NewSetlist -> SavedDialog.NewSetlist
     is DialogType.EditSetlist -> SavedDialog.EditSetlist(setlist.fileName)
+    is DialogType.SetlistBreak -> SavedDialog.SetlistBreak(setlistFileName, itemId, afterItemId, setlistBreak.title, setlistBreak.length?.inWholeSeconds)
+    is DialogType.SetlistNote -> SavedDialog.SetlistNote(setlistFileName, songFileName, songTitle, note)
     is DialogType.DuplicateSetlist -> SavedDialog.DuplicateSetlist(setlist.fileName)
     is DialogType.SongPicker -> SavedDialog.SongPicker(setlist.fileName)
     is DialogType.SetlistPicker -> SavedDialog.SetlistPicker(songFileName = song.fileName, setlistFileName = setlistFileName)

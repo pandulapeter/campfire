@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -522,6 +522,26 @@
     <string name="setlists_total_duration">%1$s játékidő</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Szünet</string>
+    <string name="setlists_break_name">Név</string>
+    <string name="setlists_add_break">Szünet hozzáadása</string>
+    <string name="setlists_add_break_after">Szünet hozzáadása ez után</string>
+    <string name="setlists_edit_break">Szünet szerkesztése</string>
+    <string name="setlists_remove_break">Szünet eltávolítása</string>
+    <string name="setlists_break_removed">Eltávolítva a listáról: „%1$s”</string>
+    <string name="setlists_note">Megjegyzés</string>
+    <string name="setlists_note_hint">A listában látszik, és amikor a dalhoz érsz. Azok is látják, akikkel megosztod a listát.</string>
+    <string name="setlists_add_note">Megjegyzés hozzáadása</string>
+    <string name="setlists_edit_note">Megjegyzés szerkesztése</string>
+    <string name="setlists_set_durations">Blokkok: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s listához a Campfire újabb verziója kell</item>
+        <item quantity="other">%1$s listához a Campfire újabb verziója kell</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Frissítsd a Campfire-t, hogy minden listádat lásd</string>
+    <string name="library_newer_version">A könyvtárad egy részét a Campfire egy újabb verziója mentette. Frissítsd a Campfire-t, hogy mindent láthass belőle.</string>
     <string name="setlists_duplicate_setlist">Lista megkettőzése</string>
     <string name="setlists_duplicate_title">%1$s (másolat)</string>
     <string name="setlists_archive">Lista archiválása</string>

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,21 +12,31 @@ package com.pandulapeter.campfire.presentation.ui.screens.setlists
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.setlist.SetlistItem
+import com.pandulapeter.campfire.data.model.setlist.itemCount
+import com.pandulapeter.campfire.data.model.setlist.items
+import com.pandulapeter.campfire.data.model.setlist.withItemOrder
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 
 /**
  * One setlist's rows in the order they are drawn, which is the order a drag in flight has put them in rather than
- * the setlist's own. Each row takes the number of the slot it now sits in instead of the one it arrived with, so
- * that the rows a drag passes are renumbered as it passes them - and since the slots are the ones the visible rows
- * already occupied, the numbers do not change again when `SetlistsController.reorderSetlist` writes the same
- * dealing out to the file.
+ * the setlist's own ([dragOrder], by `SetlistItem.id`). Each song takes the number of the place it now has among the songs, a break
+ * taking none, so that the rows a drag passes are renumbered as it passes them, and the numbers do not change again when
+ * `SetlistsController.reorderSetlist` writes the same order to the file.
  */
 internal fun SetlistWithSongs.rows(dragOrder: List<String>?): List<SetlistRow> {
-    val songFileNames = dragOrder ?: return entries.map { SetlistRow(entry = it, index = it.index) }
+    val items = setlist.items
+    val ordered = if (dragOrder == null) items else items.associateBy { it.id }.let { byId -> dragOrder.mapNotNull { byId[it] } }
     val entriesBySongFileName = entries.associateBy { it.songFileName }
-    return songFileNames.mapIndexedNotNull { position, songFileName ->
-        entriesBySongFileName[songFileName]?.let { entry ->
-            SetlistRow(entry = entry, index = entries.getOrNull(position)?.index ?: entry.index)
+    var songCount = 0
+    var songsSinceBreak = 0
+    return ordered.mapNotNull { item ->
+        when (item) {
+            is SetlistItem.Break -> SetlistRow.Break(id = item.id, setlistBreak = item.setlistBreak).also { songsSinceBreak = 0 }
+            is SetlistItem.Song -> entriesBySongFileName[item.id]?.let { entry ->
+                SetlistRow.Song(entry = entry, index = songCount++, note = item.entry.note, gridIndex = songsSinceBreak++)
+            }
         }
     }
 }
@@ -44,12 +54,12 @@ internal class SetlistRowsCache {
     }
 
     fun rowsFor(setlist: SetlistWithSongs, draggedSetlist: DraggedSetlist?): SetlistRows {
-        val dragOrder = draggedSetlist?.takeIf { it.setlistFileName == setlist.setlist.fileName }?.songFileNames
+        val dragOrder = draggedSetlist?.takeIf { it.setlistFileName == setlist.setlist.fileName }?.itemIds
         val previous = cached[setlist.setlist.fileName]
         if (previous != null && previous.setlist === setlist && previous.dragOrder == dragOrder) return previous.rows
 
         val rows = setlist.rows(dragOrder)
-        val result = SetlistRows(rows = rows, songFileNames = rows.map { it.entry.songFileName })
+        val result = SetlistRows(rows = rows, itemIds = rows.map { it.id })
         cached[setlist.setlist.fileName] = CachedRows(setlist = setlist, dragOrder = dragOrder, rows = result)
         return result
     }
@@ -63,19 +73,31 @@ internal class SetlistRowsCache {
 
 internal class SetlistRows(
     val rows: List<SetlistRow>,
-    val songFileNames: List<String>,
+    val itemIds: List<String>,
 )
 
-/** One row of a setlist as it is drawn: the entry, and the place it sits in right now. */
-internal data class SetlistRow(
-    val entry: SetlistWithSongs.Entry,
-    val index: Int,
-)
+/** One row of a setlist as it is drawn, known by its `SetlistItem.id`. */
+internal sealed interface SetlistRow {
 
-/** The songs of one setlist in the order a drag has put them, which nothing outside this screen knows about yet. */
+    val id: String
+
+    /**
+     * A song of the setlist, with the [note] on its place there.
+     *
+     * @param index The place it has among the songs right now.
+     * @param gridIndex The same since the break before it, which takes a line of the grid's whole width: what its column is told by.
+     */
+    data class Song(val entry: SetlistWithSongs.Entry, val index: Int, val note: String, val gridIndex: Int) : SetlistRow {
+        override val id get() = entry.songFileName
+    }
+
+    data class Break(override val id: String, val setlistBreak: Setlist.Break) : SetlistRow
+}
+
+/** The rows of one setlist (`SetlistItem.id`) in the order a drag has put them, which nothing outside this screen knows about yet. */
 internal data class DraggedSetlist(
     val setlistFileName: String,
-    val songFileNames: List<String>,
+    val itemIds: List<String>,
 )
 
 /**
@@ -90,7 +112,7 @@ internal fun List<SetlistWithSongs>.headerIndexOf(setlistFileName: String?, open
         if (setlistWithSongs.setlist.fileName == setlistFileName) return index
         val isOpen = setlistWithSongs.setlist.fileName == openFileName
         index += 1 + (if (setlistWithSongs.hasSummary(isOpen)) 1 else 0) +
-            if (isOpen) setlistWithSongs.entries.size + (if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) 1 else 0) else 0
+            if (isOpen) setlistWithSongs.setlist.itemCount + (if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) 1 else 0) else 0
     }
     return null
 }
@@ -117,27 +139,27 @@ internal val SetlistWithSongs.isFollowed get() = FollowedName.isFollowed(setlist
 /** Whether what the setlist holds cannot be changed here: an archived one until it is taken out again, a followed one at all. */
 internal val SetlistWithSongs.isContentLocked get() = setlist.isArchived || isFollowed
 
-/** Whether a setlist's songs can be put in another order: one that is locked cannot, and one song has none. */
-internal val SetlistWithSongs.canReorder get() = !isContentLocked && entries.size > 1
+/** Whether a setlist's songs and breaks can be put in another order: one that is locked cannot, and one row has none. */
+internal val SetlistWithSongs.canReorder get() = !isContentLocked && setlist.itemCount > 1
 
 /**
  * The order a drag's move from [from] to [to] leaves the rows in, taken from the order the drag has put this setlist in
- * already or else from [setlists]; null for a move that changes nothing, since songs can only be reordered within their
+ * already or else from [setlists]; null for a move that changes nothing, since rows can only be reordered within their
  * own setlist.
  */
 internal fun DraggedSetlist?.afterMove(from: SetlistItemKey, to: SetlistItemKey, setlists: List<SetlistWithSongs>): DraggedSetlist? {
     val setlistFileName = from.setlistFileName ?: return null
-    val fromSongFileName = from.songFileName ?: return null
-    val toSongFileName = to.songFileName ?: return null
+    val fromId = from.itemId ?: return null
+    val toId = to.itemId ?: return null
     if (setlistFileName != to.setlistFileName) return null
-    val songFileNames = this?.takeIf { it.setlistFileName == setlistFileName }?.songFileNames
-        ?: setlists.firstOrNull { it.setlist.fileName == setlistFileName }?.entries?.map { it.songFileName }
+    val itemIds = this?.takeIf { it.setlistFileName == setlistFileName }?.itemIds
+        ?: setlists.firstOrNull { it.setlist.fileName == setlistFileName }?.setlist?.items?.map { it.id }
         ?: return null
     return DraggedSetlist(
         setlistFileName = setlistFileName,
-        songFileNames = songFileNames.toMutableList().apply {
-            val fromIndex = indexOf(fromSongFileName)
-            val toIndex = indexOf(toSongFileName)
+        itemIds = itemIds.toMutableList().apply {
+            val fromIndex = indexOf(fromId)
+            val toIndex = indexOf(toId)
             if (fromIndex >= 0 && toIndex >= 0) add(toIndex, removeAt(fromIndex))
         },
     )
@@ -145,10 +167,12 @@ internal fun DraggedSetlist?.afterMove(from: SetlistItemKey, to: SetlistItemKey,
 
 /**
  * Whether the drawn order can be given up for [setlist], the dragged one as the library has it now: once the library
- * agrees with it, and just as readily when the setlist turns out to hold different songs than the drag was working
- * from, when it has gone or when it has been archived, since an archived setlist is never reordered.
+ * agrees with it, and just as readily when the setlist turns out to hold different rows than the drag was working
+ * from, when it has gone or when it has been archived, since an archived setlist is never reordered. Agreeing is
+ * the order changing nothing rather than naming the same ids: two breaks that read the same swap theirs as they swap places.
  */
 internal fun DraggedSetlist.isSettledBy(setlist: SetlistWithSongs?): Boolean {
-    val libraryOrder = setlist?.entries?.map { it.songFileName }
-    return setlist?.setlist?.isArchived == true || libraryOrder == songFileNames || libraryOrder?.toSet() != songFileNames.toSet()
+    if (setlist == null || setlist.setlist.isArchived) return true
+    val libraryOrder = setlist.setlist.items.map { it.id }
+    return libraryOrder.toSet() != itemIds.toSet() || setlist.setlist.withItemOrder(itemIds).items.map { it.id } == libraryOrder
 }

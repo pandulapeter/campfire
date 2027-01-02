@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -575,6 +575,27 @@
     <string name="setlists_total_duration">Durată totală: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Pauză</string>
+    <string name="setlists_break_name">Nume</string>
+    <string name="setlists_add_break">Adaugă o pauză</string>
+    <string name="setlists_add_break_after">Adaugă o pauză după acesta</string>
+    <string name="setlists_edit_break">Editează pauza</string>
+    <string name="setlists_remove_break">Elimină pauza</string>
+    <string name="setlists_break_removed">Am eliminat „%1$s” din listă</string>
+    <string name="setlists_note">Notă</string>
+    <string name="setlists_note_hint">Apare în listă și când ajungi la cântec. O văd și cei cărora le trimiți lista.</string>
+    <string name="setlists_add_note">Adaugă o notă</string>
+    <string name="setlists_edit_note">Editează nota</string>
+    <string name="setlists_set_durations">Seturi: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s listă are nevoie de o versiune mai nouă de Campfire</item>
+        <item quantity="few">%1$s liste au nevoie de o versiune mai nouă de Campfire</item>
+        <item quantity="other">%1$s de liste au nevoie de o versiune mai nouă de Campfire</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Actualizează Campfire ca să-ți vezi toate listele</string>
+    <string name="library_newer_version">O parte din biblioteca ta a fost salvată de o versiune mai nouă de Campfire. Actualizează Campfire ca să o vezi pe toată.</string>
     <string name="setlists_duplicate_setlist">Duplică lista</string>
     <string name="setlists_duplicate_title">%1$s (copie)</string>
     <string name="setlists_archive">Arhivează lista</string>

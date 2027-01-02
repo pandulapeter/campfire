@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.update
 
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
-import com.pandulapeter.campfire.presentation.ui.platform.Distribution
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -79,16 +78,6 @@ internal fun isNewVersionPromptShown(
     isAllowed: Boolean,
 ) = isAppOnScreen && !isDialogShown && !isOnboardingOpen && !hasUnsavedEditorChanges && isAllowed
 
-/** Where the prompt's Update goes: the build's own store, or the GitHub release on Linux, which has none. */
-internal fun updatePageUrl(build: AppBuild): String? = when (build) {
-    AppBuild.ANDROID -> Distribution.PLAY_STORE.listingUrl
-    AppBuild.IOS -> Distribution.APP_STORE.listingUrl
-    AppBuild.MACOS -> Distribution.MAC_APP_STORE.listingUrl
-    AppBuild.WINDOWS -> Distribution.MICROSOFT_STORE.listingUrl
-    AppBuild.LINUX -> LINUX_RELEASE_URL
-    AppBuild.WEB -> null
-}
-
 /**
  * Whether the prompt asks to close Campfire before updating: the Microsoft Store, where [updatePageUrl] sends every
  * Windows build, cannot finish an update while the app is running, and Campfire cannot tell from the outside when the
@@ -114,5 +103,3 @@ internal fun updatePlatformOf(build: AppBuild): UpdatePlatform? = when (build) {
  * whose own daily `build.json` check is how it updates itself and is not optional.
  */
 internal fun hasUpdateCheckSwitch(build: AppBuild) = updatePlatformOf(build) != null
-
-private const val LINUX_RELEASE_URL = "https://github.com/pandulapeter/campfire/releases/latest"

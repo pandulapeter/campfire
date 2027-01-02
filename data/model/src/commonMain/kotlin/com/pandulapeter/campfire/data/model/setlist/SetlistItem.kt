@@ -42,6 +42,9 @@ sealed interface SetlistItem {
 /** The songs and the breaks of the setlist, in the order they are played. */
 val Setlist.items: List<SetlistItem> get() = setlistItemsOf(entries, closingBreaks)
 
+/** How many [items] the setlist has. */
+val Setlist.itemCount: Int get() = entries.sumOf { it.breaks.size + 1 } + closingBreaks.size
+
 /** [Setlist.items] of a setlist of [entries] and [closingBreaks]. */
 fun setlistItemsOf(entries: List<Setlist.Entry>, closingBreaks: List<Setlist.Break> = emptyList()): List<SetlistItem> {
     val occurrences = mutableMapOf<Setlist.Break, Int>()
@@ -87,6 +90,24 @@ fun Setlist.keepingSongs(isKept: (Setlist.Entry) -> Boolean): Setlist {
 fun Setlist.withDistinctSongs(keyOf: (Setlist.Entry) -> String = { it.songFileName }): Setlist {
     val seen = hashSetOf<String>()
     return keepingSongs { seen.add(keyOf(it)) }
+}
+
+/** The setlist with [setlistBreak] after the row [itemId] ([SetlistItem.id]), or at its end where that is null or has left the setlist. */
+fun Setlist.withBreakAfter(itemId: String?, setlistBreak: Setlist.Break): Setlist {
+    val items = items
+    val index = itemId?.let { id -> items.indexOfFirst { it.key == keyOf(id) } } ?: -1
+    return withItems(items.toMutableList().apply { add(if (index < 0) size else index + 1, SetlistItem.Break(setlistBreak, occurrence = 0)) })
+}
+
+/** The setlist with its break [itemId] made [transform]'s, or taken out where that is null; null where it has no such break. */
+fun Setlist.withBreakChanged(itemId: String, transform: (Setlist.Break) -> Setlist.Break?): Setlist? {
+    val items = items
+    if (items.none { it is SetlistItem.Break && it.id == itemId }) return null
+    return withItems(
+        items.mapNotNull { item ->
+            if (item is SetlistItem.Break && item.id == itemId) transform(item.setlistBreak)?.let { item.copy(setlistBreak = it) } else item
+        },
+    )
 }
 
 /**

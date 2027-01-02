@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -27,6 +27,13 @@ class SetlistRemovalTest {
     fun `a deleted setlist and a song taken out of one are removals`() {
         assertTrue(listed(first).isRemovalFrom(listed(first, second)))
         assertTrue(listed(setlistWithSongs("first", description = "", "b"), second).isRemovalFrom(listed(first, second)))
+    }
+
+    @Test
+    fun `a break taken out is a removal and one put in is not`() {
+        val withBreak = first.copy(setlist = first.setlist.copy(closingBreaks = listOf(Setlist.Break(title = "Interval"))))
+        assertTrue(listed(first).isRemovalFrom(listed(withBreak)))
+        assertFalse(listed(withBreak).isRemovalFrom(listed(first)))
     }
 
     @Test

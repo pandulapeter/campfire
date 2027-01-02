@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProRequirements
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProBackingLength
@@ -75,6 +76,7 @@ private fun Song.playedAs(summary: ChordProSummary, text: String): Song {
         capo = summary.metadata.capo,
         capoChartKey = capoChartKeyOf(key, summary.metadata.capo, text),
         backingChart = backingChartOf(text, summary.metadata),
+        needsNewerVersion = ChordProRequirements.needsNewerVersion(text),
     )
 }
 
@@ -114,6 +116,7 @@ private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: Strin
         sortArtist = summary.metadata.sortArtist?.takeIf { it.isNotBlank() },
         backingStyles = backingStylesOf(text),
         backingChart = backingChartOf(text, summary.metadata),
+        needsNewerVersion = ChordProRequirements.needsNewerVersion(text),
     )
 }
 

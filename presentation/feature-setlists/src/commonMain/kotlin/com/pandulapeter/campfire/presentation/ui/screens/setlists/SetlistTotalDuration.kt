@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.setlist.SetlistItem
+import com.pandulapeter.campfire.data.model.setlist.items
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlin.time.Duration
 
@@ -26,5 +28,28 @@ internal fun setlistTotalDuration(durations: List<Duration?>): SetlistTotalDurat
     return SetlistTotalDuration(total = known.fold(Duration.ZERO, Duration::plus), isMinimum = known.size < durations.size)
 }
 
+/**
+ * How long the evening of the setlist takes, its breaks included; null where none of its songs says. A break without a length adds
+ * nothing and leaves the total exact, as it may only part two sets.
+ */
 internal val SetlistWithSongs.totalDuration
-    get() = setlistTotalDuration(entries.map { (it as? SetlistWithSongs.Entry.Present)?.song?.shownDuration })
+    get() = setlistTotalDuration(entries.map { it.duration })?.let { songs ->
+        songs.copy(total = setlist.items.filterIsInstance<SetlistItem.Break>().fold(songs.total) { total, item -> total + (item.setlistBreak.length ?: Duration.ZERO) })
+    }
+
+/**
+ * How long each set takes to play, where breaks part the songs into more than one; empty where they do not, and where some set
+ * has no song saying how long it is, since the sets are only worth reading side by side.
+ */
+internal val SetlistWithSongs.setDurations: List<SetlistTotalDuration>
+    get() {
+        val sets = mutableListOf<MutableList<Duration?>>()
+        entries.forEachIndexed { index, entry ->
+            if (sets.isEmpty() || setlist.entries[index].breaks.isNotEmpty()) sets += mutableListOf<Duration?>()
+            sets.last() += entry.duration
+        }
+        val durations = sets.mapNotNull(::setlistTotalDuration)
+        return if (sets.size > 1 && durations.size == sets.size) durations else emptyList()
+    }
+
+private val SetlistWithSongs.Entry.duration get() = (this as? SetlistWithSongs.Entry.Present)?.song?.shownDuration

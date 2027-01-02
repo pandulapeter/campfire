@@ -38,6 +38,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The lock every write to a setlist file takes: the one thing that keeps a change the user just made from being
@@ -490,6 +491,7 @@ class SetlistRepositoryImplTest {
 
     /** A setlists directory held in a map, whose writes can be held back until the test lets them through. */
     private class FakeSetlistLocalSource(setlists: List<Setlist>) : SetlistLocalSource {
+        override val newerFileNames = MutableStateFlow(emptySet<String>())
 
         val files = setlists.associateBy { it.fileName }.toMutableMap()
 

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -41,12 +41,14 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists_missing_song
+import com.pandulapeter.campfire.presentation.ui.components.songCard.SongCardPlaceNote
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 
 /**
  * A setlist entry whose file is no longer in the library: it cannot be opened, but it can still be removed, so it is
  * shown greyed out rather than silently dropped - a setlist that quietly loses a song would look like the app lost it.
  *
+ * @param note What is written on the entry's place in the setlist.
  * @param onContextClick A shortcut to the row's overflow menu, as on a present song's row ([SongListItem]). It is a
  *   right click and a long press alone rather than a clickable, since a tap has nothing to open and a clickable would
  *   offer one to a screen reader all the same.
@@ -57,6 +59,7 @@ internal fun MissingSongListItem(
     index: Int,
     indexDigits: Int,
     songFileName: String,
+    note: String = "",
     cardPadding: PaddingValues = PaddingValues(horizontal = SONG_CARD_OUTER_PADDING, vertical = SONG_CARD_VERTICAL_PADDING),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     shadowElevation: Dp = 0.dp,
@@ -100,5 +103,6 @@ internal fun MissingSongListItem(
                 autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
             )
         },
+        labelsContent = if (note.isBlank()) null else ({ SongCardPlaceNote(note) }),
     )
 }

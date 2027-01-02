@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import com.pandulapeter.campfire.presentation.ui.state.SongLookup
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -137,6 +138,10 @@ class SavedDialogRestorer(
             is SavedDialog.DuplicateSong -> dialogHost.showDialog(duplicateSongDialogOf(songOf(saved.songFileName) ?: return false) ?: return false)
             SavedDialog.NewSetlist -> dialogHost.showDialog(DialogType.NewSetlist)
             is SavedDialog.EditSetlist -> dialogHost.showDialog(DialogType.EditSetlist(setlistOf(saved.setlistFileName) ?: return false))
+            is SavedDialog.SetlistBreak -> dialogHost.showDialog(
+                DialogType.SetlistBreak(saved.setlistFileName, saved.itemId, saved.afterItemId, Setlist.Break(title = saved.title, length = saved.lengthSeconds?.seconds)),
+            )
+            is SavedDialog.SetlistNote -> dialogHost.showDialog(DialogType.SetlistNote(saved.setlistFileName, saved.songFileName, saved.songTitle, saved.note))
             is SavedDialog.DuplicateSetlist -> dialogHost.showDialog(DialogType.DuplicateSetlist(setlistOf(saved.setlistFileName) ?: return false))
             is SavedDialog.SongPicker -> dialogHost.showDialog(DialogType.SongPicker(setlistOf(saved.setlistFileName) ?: return false))
             is SavedDialog.SetlistPicker -> dialogHost.showDialog(

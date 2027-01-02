@@ -19,6 +19,9 @@ interface SetlistRepository {
 
     val setlists: Flow<DataState<List<Setlist>>>
 
+    /** The setlist files in a format only a later version of the app knows, which [setlists] does not hold and nothing here changes. */
+    val newerFileNames: Flow<Set<String>>
+
     /** The saved setlists, or null if they could not be read. */
     suspend fun loadSetlistsIfNeeded(): List<Setlist>?
 

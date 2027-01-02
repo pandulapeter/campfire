@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -127,6 +127,34 @@ class SetlistLocalSourceTest {
     fun `a setlist document of a newer version is told apart from one that is no setlist`() = runBlocking {
         assertFailsWith<NewerSetlistException> { setlistLocalSource.parseSetlist("""{"version":99,"title":"Later"}""") }
         assertNull(setlistLocalSource.parseSetlist("""{"version":1}"""))
+    }
+
+    @Test
+    fun `a setlist a newer format wrote is named as such until it is gone or written in this one`() = runBlocking {
+        fileStorage.writeText(StorageDirectory.SETLISTS, "later.setlist.json", """{"version":99,"title":"Later"}""")
+        fileStorage.writeText(StorageDirectory.SETLISTS, "other.setlist.json", """{"version":99,"title":"Other"}""")
+        fileStorage.writeText(StorageDirectory.SETLISTS, "broken.setlist.json", "{")
+        setlistLocalSource.loadSetlists()
+        assertEquals(setOf("later.setlist.json", "other.setlist.json"), setlistLocalSource.newerFileNames.value)
+
+        setlistLocalSource.deleteSetlist("other.setlist.json")
+        fileStorage.writeText(StorageDirectory.SETLISTS, "later.setlist.json", """{"title":"Later"}""")
+        setlistLocalSource.loadSetlist("later.setlist.json")
+        assertEquals(emptySet(), setlistLocalSource.newerFileNames.value)
+    }
+
+    @Test
+    fun `a setlist requiring a feature this version lacks is read and keeps saying so when it is written`() = runBlocking {
+        fileStorage.writeText(StorageDirectory.SETLISTS, "later.setlist.json", """{"title":"Later","date":"2026-09-28","requires":["hologram"]}""")
+        val setlist = setlistLocalSource.loadSetlists().single().setlist
+        assertTrue(setlist.needsNewerVersion)
+
+        setlistLocalSource.saveSetlist(setlist.copy(title = "Renamed"))
+
+        val written = setlistLocalSource.loadSetlists().single().setlist
+        assertEquals("Renamed", written.title)
+        assertTrue(written.needsNewerVersion)
+        assertEquals(emptySet(), setlistLocalSource.newerFileNames.value)
     }
 
     @Test

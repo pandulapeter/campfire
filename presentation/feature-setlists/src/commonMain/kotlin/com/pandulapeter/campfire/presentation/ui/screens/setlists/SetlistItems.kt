@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemov
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -27,6 +28,8 @@ import androidx.compose.ui.unit.toOffset
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.ic_coffee
+import com.pandulapeter.campfire.presentation.resources.setlists_add_break
 import com.pandulapeter.campfire.presentation.resources.setlists_choose_songs
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
@@ -91,6 +94,7 @@ internal fun LazyGridScope.setlistSummary(
                 { dialogHost.showDialog(DialogType.SetlistDate(setlistWithSongs.setlist)) }
             },
             runningTime = setlistWithSongs.runningTimeText(),
+            setTimes = setlistWithSongs.setTimesText(),
             description = if (isOpen) setlistWithSongs.setlist.description else "",
             descriptionAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
             contentPadding = contentPadding,
@@ -113,7 +117,7 @@ private fun LazyGridState.summaryOffsetOf(fileName: String): Offset {
 
 /**
  * Every open setlist ends in the way to more songs, which for an empty one is also all there is under its header, so
- * the way to them is where the songs will be rather than behind the header's menu.
+ * the way to them is where the songs will be rather than behind the header's menu. One with songs can have a break after them too.
  */
 internal fun LazyGridScope.chooseSongsItem(
     setlistWithSongs: SetlistWithSongs,
@@ -133,16 +137,26 @@ internal fun LazyGridScope.chooseSongsItem(
         modifier = listItemAnimation(listState, hasLoadedLibrary).fadingWithRemoval(SetlistItemKey.chooseSongs(setlistWithSongs.setlist.fileName), LocalStagedRemoval.current),
         visible = !setlistWithSongs.setlist.isArchived,
     ) {
-        ActionListItem(
-            // Its press keeps as far from the last card above it and from the next header's as two cards are apart.
+        // Its presses keep as far from the last card above them and from the next header's as two cards are apart.
+        Column(
             modifier = Modifier
                 .graphicsLayer { alpha = folding.contentAlpha(setlistWithSongs.setlist.fileName) }
                 .fadingUnderListTop(topFade)
                 .padding(vertical = SONG_CARD_VERTICAL_PADDING),
-            title = stringResource(Res.string.setlists_choose_songs),
-            icon = painterResource(Res.drawable.ic_add),
-            onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },
-        )
+        ) {
+            ActionListItem(
+                title = stringResource(Res.string.setlists_choose_songs),
+                icon = painterResource(Res.drawable.ic_add),
+                onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },
+            )
+            AnimatedVisibility(visible = setlistWithSongs.entries.isNotEmpty()) {
+                ActionListItem(
+                    title = stringResource(Res.string.setlists_add_break),
+                    icon = painterResource(Res.drawable.ic_coffee),
+                    onClick = { dialogHost.showDialog(DialogType.SetlistBreak(setlistWithSongs.setlist.fileName)) },
+                )
+            }
+        }
     }
 }
 

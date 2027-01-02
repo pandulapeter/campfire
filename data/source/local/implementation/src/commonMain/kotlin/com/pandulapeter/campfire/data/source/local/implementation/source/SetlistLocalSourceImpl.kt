@@ -38,6 +38,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.koin.core.annotation.Single
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** Setlists are decoded on [Dispatchers.Default] for the reason the songs are parsed there (see [SongLocalSourceImpl]). */
 @Single
@@ -45,6 +48,9 @@ internal class SetlistLocalSourceImpl(
     private val fileStorage: FileStorage,
     private val logger: Logger,
 ) : SetlistLocalSource {
+
+    private val _newerFileNames = MutableStateFlow(emptySet<String>())
+    override val newerFileNames = _newerFileNames.asStateFlow()
 
     override suspend fun loadSetlists(): List<ParsedSetlist> = withContext(Dispatchers.Default) {
         val files = fileStorage.list(StorageDirectory.SETLISTS)
@@ -56,6 +62,7 @@ internal class SetlistLocalSourceImpl(
                     if (!isReadable) logger.log("Skipped the setlist \"${file.name}\": ${file.size} bytes is more than a setlist can hold.")
                 }
             }
+        val newerFileNames = mutableSetOf<String>()
         // Setlists are few, so they are read in one batch rather than in the song scan's bounded ones.
         files.zip(fileStorage.readTexts(StorageDirectory.SETLISTS, files.map { it.name })).mapNotNull { (file, answer) ->
             try {
@@ -68,19 +75,33 @@ internal class SetlistLocalSourceImpl(
                 }
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (exception: NewerSetlistException) {
+                newerFileNames += file.name
+                logger.log("Left the setlist \"${file.name}\" alone: ${exception.message}")
+                null
             } catch (exception: Exception) {
                 // Left on disk rather than deleted: a setlist the user hand-edited into invalid JSON is theirs to fix.
                 logger.log("Could not read the setlist \"${file.name}\": ${exception.message}")
                 null
             }
-        }
+        }.also { _newerFileNames.value = newerFileNames }
     }
 
     override suspend fun loadSetlist(fileName: String): Setlist? = withContext(Dispatchers.Default) {
-        val file = fileStorage.info(StorageDirectory.SETLISTS, fileName) ?: return@withContext null
+        val file = fileStorage.info(StorageDirectory.SETLISTS, fileName)
+        if (file == null) {
+            _newerFileNames.update { it - fileName }
+            return@withContext null
+        }
         if (file.size > ImportLimits.MAX_TEXT_FILE_SIZE) throw LibraryStorageException("\"$fileName\" is too large to be a setlist.")
-        fileStorage.readText(StorageDirectory.SETLISTS, fileName)
-            ?.let { SetlistDocumentFormat.decode(it).toDatedModel(file.name, size = file.size) }
+        val document = try {
+            fileStorage.readText(StorageDirectory.SETLISTS, fileName)?.let(SetlistDocumentFormat::decode)
+        } catch (exception: NewerSetlistException) {
+            _newerFileNames.update { it + fileName }
+            throw exception
+        }
+        _newerFileNames.update { it - fileName }
+        document?.toDatedModel(file.name, size = file.size)
     }
 
     /**
@@ -186,7 +207,10 @@ internal class SetlistLocalSourceImpl(
 
     override suspend fun noteCreated(fileName: String) = fileStorage.noteCreated(StorageDirectory.SETLISTS, listOf(fileName))
 
-    override suspend fun deleteSetlist(fileName: String) = fileStorage.delete(StorageDirectory.SETLISTS, fileName)
+    override suspend fun deleteSetlist(fileName: String) {
+        fileStorage.delete(StorageDirectory.SETLISTS, fileName)
+        _newerFileNames.update { it - fileName }
+    }
 
     /** The one place a setlist's document becomes the setlist everything above holds, its songs named as they are listed. */
     private fun SetlistDocument.toListedModel(fileName: String, size: Long) = toModel(fileName, size = size, undatedDay = today())

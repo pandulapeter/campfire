@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -86,6 +86,9 @@ public object ChordProVocabulary {
 
     /** The directive holding a stroke drawn on the line of lyrics, or the tab, grid, or notation, below it: a stored value, see [LyricMarkDirectives]. */
     internal const val MARK = "x_campfire_mark"
+
+    /** The directive naming the features a song needs its reader to know: a stored value, see [com.pandulapeter.campfire.chordpro.ChordProRequirements]. */
+    internal const val REQUIRES = "x_campfire_requires"
 
     /**
      * Whether [text] may hold a directive whose name starts with [name], in any case: the cheap search a reader makes before

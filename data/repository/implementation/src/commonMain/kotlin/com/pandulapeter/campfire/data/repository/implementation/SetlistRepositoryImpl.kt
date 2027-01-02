@@ -42,6 +42,8 @@ internal class SetlistRepositoryImpl(
 
     override val setlists = dataState
 
+    override val newerFileNames = setlistLocalSource.newerFileNames
+
     override fun fileNameOf(item: Setlist) = item.fileName
 
     /**

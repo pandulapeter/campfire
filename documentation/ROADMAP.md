@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,10 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- **Notes and breaks in a setlist**: a short note on a song's place in a setlist ("Transpose", "Switch to sound XY"),
-  shown in the setlist and on arriving at the song from it. Promised to a user for January 2027. With it, named breaks
-  between the songs ("Break", "Second set"), each with a length, and the running time of each set beside the whole
-  setlist's. The two are designed together, so that the setlist's format, which sync shares, changes once.
 - **Private notes on a followed song**: notes, pictures, and drawings of the reader's own on a song followed through a
   shared link, kept apart from the sender's copy, so that the sender's changes still arrive. An idea so far: how they
   stay in place as the song changes under them is open.

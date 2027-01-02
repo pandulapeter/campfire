@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.update.LocalUpdateChecker
 import com.pandulapeter.campfire.presentation.ui.update.operatingSystemName
-import com.pandulapeter.campfire.presentation.ui.update.updatePageUrl
+import com.pandulapeter.campfire.presentation.ui.platform.updatePageUrl
 import org.jetbrains.compose.resources.painterResource
 
 /**

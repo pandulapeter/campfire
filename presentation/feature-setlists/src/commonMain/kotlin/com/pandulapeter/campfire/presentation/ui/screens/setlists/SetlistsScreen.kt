@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -84,7 +84,6 @@ fun SetlistsScreen(
     LaunchedEffect(userPreferences?.setlistSortingMode) {
         holders.setlistsController.reorderingSetlistFileName = null
     }
-    val columnCount = layout.columnCount
     HideKeyboardWhenScrolledDown(listState, isEnabled = visibleDialog == null)
     SetlistRevealEffect(listState, listedSetlists, isPerformanceModeEnabled, holders.setlistsController)
     LaunchedEffect(holders, listState) {
@@ -109,6 +108,7 @@ fun SetlistsScreen(
                 modifier = Modifier.fillMaxSize().underAppBar { appBarReveal.value },
                 setlistsController = holders.setlistsController,
                 libraryState = holders.libraryState,
+                newerVersionItem = { state, hasLoaded, fade -> newerVersionItem(holders.newerVersionFiles, holders.openUrl, state, hasLoaded, fade) },
                 sharedSetlistKeysFlow = holders.sharedSetlistKeys,
                 userPreferencesFlow = holders.userPreferences,
                 preferencesController = holders.preferencesController,
@@ -120,7 +120,7 @@ fun SetlistsScreen(
                 songRenderer = holders.songRenderer,
                 navigator = holders.navigator,
                 listState = listState,
-                columnCount = columnCount,
+                columnCount = layout.columnCount,
                 contentPadding = contentPadding.withoutTopInset(),
                 appBarOverlap = appBarOverlap,
                 reorderingSetlistFileName = reorderingSetlistFileName,

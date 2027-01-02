@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -575,6 +575,27 @@
     <string name="setlists_total_duration">Тривалість: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Перерва</string>
+    <string name="setlists_break_name">Назва</string>
+    <string name="setlists_add_break">Додати перерву</string>
+    <string name="setlists_add_break_after">Додати перерву після цього</string>
+    <string name="setlists_edit_break">Редагувати перерву</string>
+    <string name="setlists_remove_break">Вилучити перерву</string>
+    <string name="setlists_break_removed">Вилучено із сетлиста: «%1$s»</string>
+    <string name="setlists_note">Нотатка</string>
+    <string name="setlists_note_hint">Її видно в сетлисті й коли доходиш до пісні. Її бачать і ті, з ким ти ділишся сетлистом.</string>
+    <string name="setlists_add_note">Додати нотатку</string>
+    <string name="setlists_edit_note">Редагувати нотатку</string>
+    <string name="setlists_set_durations">Сети: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s сетлист потребує новішої версії Campfire</item>
+        <item quantity="few">%1$s сетлисти потребують новішої версії Campfire</item>
+        <item quantity="other">%1$s сетлистів потребує новішої версії Campfire</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Онови Campfire, щоб бачити всі свої сетлисти</string>
+    <string name="library_newer_version">Частину твоєї бібліотеки збережено новішою версією Campfire. Онови Campfire, щоб бачити її всю.</string>
     <string name="setlists_duplicate_setlist">Дублювати сетлист</string>
     <string name="setlists_duplicate_title">%1$s (копія)</string>
     <string name="setlists_archive">Архівувати сетлист</string>

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -73,6 +73,8 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.EditSetlist(setlist = setlist) to emptyList(),
         DialogType.SetlistDate(setlist = setlist) to emptyList(),
         DialogType.DuplicateSetlist(setlist = setlist) to emptyList(),
+        DialogType.SetlistBreak(setlistFileName = setlist.fileName) to emptyList(),
+        DialogType.SetlistNote(setlistFileName = setlist.fileName, songFileName = song.fileName, songTitle = song.title, note = "") to emptyList(),
         DialogType.DeleteSong(song = song) to emptyList(),
         DialogType.SongInfo(song = song, target = target) to overSong,
         // The sheet closes itself on a chord its song does not hold, so it is given a text that holds it.

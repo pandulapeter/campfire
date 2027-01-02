@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.presentation.ui.chords.ChordDiagramGeometry
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import kotlinx.coroutines.test.runTest
@@ -33,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 internal class PrintLayoutTest {
     private val labels = PrintLabels("Key", "Transposition", "Capo", "Tempo", "$TEMPO_VALUE BPM", "Time", "Missing", DefaultSectionLabels(verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", intro = "Intro", preChorus = "Pre-chorus", solo = "Solo", outro = "Outro", abc = "ABC notation", lilyPond = "LilyPond", svg = "SVG"))
@@ -483,6 +485,17 @@ internal class PrintLayoutTest {
         val text = layout(source).pages.first().texts.map { it.text }
         assertEquals(listOf("1. First (Key: D)", "3. Missing song [Missing]", "5. Last (Key: D)"), text.filter { it.firstOrNull()?.isDigit() == true && it.length > 8 })
         assertFalse("First lyrics" in text)
+    }
+
+    @Test fun `the running order has the setlist’s breaks between its songs and its notes under them`() = runTest {
+        val first = song(lyrics(1)).copy(title = "First", index = 1, note = "Capo on")
+        val last = song(lyrics(1)).copy(title = "Last", index = 2, breaks = listOf(Setlist.Break(title = "Interval", length = 20.minutes), Setlist.Break()))
+        val source = PrintSource("Concert", kind = PrintSource.Kind.SETLIST, songs = listOf(first, last), closingBreaks = listOf(Setlist.Break(title = "Encore")))
+        val settings = PrintSettings(includeSongSheets = false, showKey = false)
+        fun List<PrintText>.rows() = groupBy { it.y }.values.map { row -> row.joinToString("") { it.text }.filterNot { it in '\u2066'..'\u2069' } }
+        val printed = layoutPrintDocument(source, settings, labels.copy(unnamedBreak = "Break"), ::measure).pages.single().texts.rows()
+        assertEquals(listOf("Concert", "1. First", "Artist", "Capo on", "Interval · 20:00", "Break", "2. Last", "Artist", "Encore"), printed)
+        assertFalse("Capo on" in layout(source, settings.copy(showOverviewDetails = false)).pages.single().texts.map { it.text })
     }
 
     @Test fun `the running order’s details follow their own switch not the song sheets’ artist`() = runTest {

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -209,7 +209,8 @@ private fun PagerButtonRow(
 
 /**
  * The setlist's name and the current song's place in it. Only the name gives way, and at last leaves with the separator
- * ([NameBeforeNote]): the position is short and always worth showing in full. A pill of the dock's where it opens the
+ * ([NameBeforeNote]): the position is short and always worth showing in full. The note on the song's place stands over the two, in
+ * smaller type, as it is what the player is to read on arriving at the song, whole in the songs the pill opens. A pill of the dock's where it opens the
  * setlist's songs ([onClick]), as high as its text, which the largest text sizes make nearly as high as the bar.
  */
 @Composable
@@ -230,7 +231,25 @@ private fun SetlistPosition(
         onClick = onClick,
     ) {
         Box(modifier = Modifier.padding(horizontal = if (onClick == null) 0.dp else DOCK_CHIP_PADDING), contentAlignment = Alignment.Center) {
-            NamedSetlistPosition(setlistTitle = setlistTitle, setlistSlots = setlistSlots, currentPage = currentPage, pageCount = pageCount)
+            val noteStyle = MaterialTheme.typography.labelLarge
+            val positionStyle = MaterialTheme.typography.labelMedium
+            val density = densityFitting(PAGER_CONTROLS_HEIGHT, listOf(noteStyle, positionStyle))
+            AnimatedContent(
+                targetState = setlistSlots?.noteByPage?.getOrNull(currentPage).orEmpty(),
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                contentAlignment = Alignment.Center,
+            ) { note ->
+                if (note.isBlank()) {
+                    NamedSetlistPosition(setlistTitle = setlistTitle, setlistSlots = setlistSlots, currentPage = currentPage, pageCount = pageCount)
+                } else {
+                    CompositionLocalProvider(LocalDensity provides density) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(text = note, style = noteStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            NamedSetlistPosition(setlistTitle = setlistTitle, setlistSlots = setlistSlots, currentPage = currentPage, pageCount = pageCount, style = positionStyle)
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -242,12 +261,13 @@ private fun NamedSetlistPosition(
     setlistSlots: SetlistSlots?,
     currentPage: Int,
     pageCount: Int,
+    style: TextStyle = MaterialTheme.typography.labelLarge,
 ) = NameBeforeNote(
     name = {
         if (setlistTitle != null) {
             Text(
                 text = setlistTitle,
-                style = MaterialTheme.typography.labelLarge,
+                style = style,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -265,7 +285,7 @@ private fun NamedSetlistPosition(
             Text(
                 modifier = Modifier.semantics { if (setlistTitle != null && isNameLeftOut()) contentDescription = setlistTitle + separator + text },
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = style,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 1,

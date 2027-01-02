@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -51,10 +51,10 @@
 
 ## Rows are dragged only in reorder mode
 
-- For a non-archived setlist of 2+ songs. While on, the screen shows that setlist alone (scrolled to its header first,
+- For a non-archived setlist of 2+ rows, a break being one. While on, the screen shows that setlist alone (scrolled to its header first,
   with temporary room after the list so one near the end gets there).
 - It ends on Done, Back / Escape / web Back (its own history entry there), leaving the screen, performance mode, the
-  setlist dropping below two songs or being archived or deleted, and opening Edit, Duplicate, or Export: editing may
+  setlist dropping below two rows or being archived or deleted, and opening Edit, Duplicate, or Export: editing may
   rename the file the mode is keyed by.
 - Remove from setlist uses a list-minus icon, not the bin (the song stays in the library).
 - A song opened from a setlist keeps that setlist's box disabled in Choose setlists: unticking it would pull the screen
@@ -66,6 +66,16 @@
 - Other setlists' rows are not drop targets: the reorderable state locks after each move until the list answers, and a
   cross-setlist move is never answered, freezing the drag. Rows are `ReorderableItem` only in reorder mode: it is too
   costly for every row.
+
+## Breaks and notes
+
+- **A break is a row like a song's**: dragged by its handle or a long press, moved by its menu, and written in the same
+  single write. Every order of the rows goes through `SetlistItem` ids, never song names alone, or a break is lost or
+  left behind as the songs around it move.
+- It takes the grid's whole width and no number: the songs are numbered across it, as the pager bar numbers them.
+- Removing one asks nothing, as the message offers it back; a song taken out leaves its breaks where they stood.
+- A note is of the song's place in the setlist, never of the song, and travels with the file to whoever it is shared with
+  (the owner's).
 
 ## An archived setlist is read only
 
@@ -84,7 +94,9 @@
   mode. A tap on it opens the calendar alone (writing only the day), outside read only mode and on a setlist not
   archived; its pressed pill is drawn in an outset, so the label stands where it would without it. The running time
   sums the songs' `{duration}`s, a song writing none counting its backing's length (`Song.shownDuration`) unmarked, as
-  the rows show it (`+` where some have neither).
+  the rows show it (`+` where some have neither), **and the breaks' lengths** (the owner's: how long the evening is). The
+  sets' own times leave the breaks out, and show only where there are several, each with a known time. A break without a
+  length never makes either a minimum.
 - Sorting by date puts the latest day first, same-day setlists by title.
 - An entry finds its song by identity (case and Unicode form folded): the app reads every setlist with its entries
   respelt as the library's files (`state/SetlistSpellings.kt`), and every write finds the entry by identity in the

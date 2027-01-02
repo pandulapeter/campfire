@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.data.model.setlist.items
+import com.pandulapeter.campfire.data.model.setlist.itemCount
 import com.pandulapeter.campfire.data.model.setlist.keepingSongs
 import com.pandulapeter.campfire.data.model.setlist.withItemOrder
 import com.pandulapeter.campfire.domain.api.library.ScreenData
@@ -113,6 +113,9 @@ class SetlistsController(
             reorderingFileName = value
             if (value != null) setlistExpansion = SetlistExpansion.Chosen(value)
         }
+
+    /** The setlists' breaks, and the notes on their songs. */
+    val breakEditing = SetlistBreakEditing(messageSink, ::updateEditableSetlist)
 
     val isSetlistReordering: Boolean
         get() = backStack.lastOrNull() == CampfireDestination.Setlists && reorderingSetlistFileName != null
@@ -382,7 +385,7 @@ class SetlistsController(
         updateSetlist(fileName) { setlist ->
             if (setlist.isArchived) setlist else transform(setlist)
         }.also { setlist ->
-            if (reorderingSetlistFileName == fileName && (setlist == null || setlist.isArchived || setlist.items.size < 2)) {
+            if (reorderingSetlistFileName == fileName && (setlist == null || setlist.isArchived || setlist.itemCount < 2)) {
                 reorderingSetlistFileName = null
             }
         }

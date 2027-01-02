@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -280,7 +280,6 @@ class CampfireViewModel(
     internal val shareLinkController: ShareLinkController = ShareLinkController(scope = viewModelScope, messageSink = messageSink, useCases = shareLinkUseCases, syncState = getSyncState())
 
     private val syncConsentOrigins: SyncConsentOrigins = SyncConsentOrigins(savedStateStore)
-
     internal val syncController: SyncController = SyncController(
         scope = viewModelScope,
         messageSink = messageSink,
@@ -508,6 +507,7 @@ class CampfireViewModel(
         normalizeSearchText = normalizeSearchText,
         changeUserPreferences = { preferencesController.changeUserPreferences(it) },
     )
+    internal val newerVersionNotice = newerVersionNotice(setlistUseCases)
     internal val setlistDeletionController = setlistDeletionController(useCases = deletionUseCases.setlists)
 
     internal val exportController: ExportController = ExportController(

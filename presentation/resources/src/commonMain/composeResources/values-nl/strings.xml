@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -522,6 +522,26 @@
     <string name="setlists_total_duration">%1$s speelduur</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Pauze</string>
+    <string name="setlists_break_name">Naam</string>
+    <string name="setlists_add_break">Pauze toevoegen</string>
+    <string name="setlists_add_break_after">Pauze hierna toevoegen</string>
+    <string name="setlists_edit_break">Pauze bewerken</string>
+    <string name="setlists_remove_break">Pauze verwijderen</string>
+    <string name="setlists_break_removed">\"%1$s\" uit de setlist verwijderd</string>
+    <string name="setlists_note">Notitie</string>
+    <string name="setlists_note_hint">Te zien in de setlist en wanneer je bij het nummer komt. Iedereen met wie je de setlist deelt ziet hem ook.</string>
+    <string name="setlists_add_note">Notitie toevoegen</string>
+    <string name="setlists_edit_note">Notitie bewerken</string>
+    <string name="setlists_set_durations">Sets: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s setlist heeft een nieuwere versie van Campfire nodig</item>
+        <item quantity="other">%1$s setlists hebben een nieuwere versie van Campfire nodig</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Update Campfire om al je setlists te zien</string>
+    <string name="library_newer_version">Een deel van je bibliotheek is opgeslagen door een nieuwere versie van Campfire. Update Campfire om alles te zien.</string>
     <string name="setlists_duplicate_setlist">Setlist dupliceren</string>
     <string name="setlists_duplicate_title">%1$s (kopie)</string>
     <string name="setlists_archive">Setlist archiveren</string>

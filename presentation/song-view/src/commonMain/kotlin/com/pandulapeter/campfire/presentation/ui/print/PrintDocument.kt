@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.presentation.ui.chords.ChordDiagramGeometry
 import com.pandulapeter.campfire.presentation.ui.chords.chordDiagramGeometryOf
 import com.pandulapeter.campfire.presentation.ui.chords.emptyChordDiagramGeometryOf
@@ -58,6 +59,8 @@ data class PrintSource(
     val date: String? = null,
     val kind: Kind = Kind.SONG,
     val songs: List<PrintSong>,
+    /** A setlist's breaks after its last song, the rest being their songs' [PrintSong.breaks]. */
+    val closingBreaks: List<Setlist.Break> = emptyList(),
     val instrument: Instrument? = null,
     val extras: Set<ChordProExtra> = emptySet(),
     val filedExtras: Set<ChordProExtra> = emptySet(),
@@ -92,6 +95,9 @@ data class PrintSong(
     val title: String,
     val artist: String?,
     val index: Int? = null,
+    /** What is written on the song's place in the setlist, and the setlist's breaks right before it, both for the running order. */
+    val note: String = "",
+    val breaks: List<Setlist.Break> = emptyList(),
     val transposition: Int = 0,
     val shapesKey: String? = null,
     val areChordsSounding: Boolean = false,
@@ -389,6 +395,8 @@ data class PrintLabels(
      * diagram says it), the tuning where it is not the standard one, and null where neither is named.
      */
     val chordTuning: String? = null,
+    /** What a setlist's break nobody named is called in its running order. */
+    val unnamedBreak: String = "",
     /** The heading over a song's suggested scales, the song details screen's own. */
     val scales: String? = null,
     /**

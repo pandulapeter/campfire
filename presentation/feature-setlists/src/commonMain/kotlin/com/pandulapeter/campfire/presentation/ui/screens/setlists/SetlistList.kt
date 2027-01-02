@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -97,12 +96,14 @@ import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 import androidx.compose.material3.FloatingActionButtonDefaults
+import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
 
 @Composable
 internal fun SetlistList(
     modifier: Modifier = Modifier,
     setlistsController: SetlistsController,
     libraryState: LibraryState,
+    newerVersionItem: LazyGridScope.(LazyGridState, hasLoadedLibrary: Boolean, ListTopFade) -> Unit,
     sharedSetlistKeysFlow: StateFlow<Set<String>>,
     userPreferencesFlow: StateFlow<UserPreferences?>,
     preferencesController: PreferencesController,
@@ -268,41 +269,39 @@ internal fun SetlistList(
                             scrollerColumn = scrollerColumn,
                         )
                         if (!isOpen) return@forEach
-                        val setlistRows = rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist)
-                        val rows = setlistRows.rows
-                        itemsIndexed(
-                            items = rows,
-                            key = { _, row -> SetlistItemKey(setlistFileName = setlistWithSongs.setlist.fileName, songFileName = row.entry.songFileName).string.orEmpty() },
-                            contentType = { _, _ -> "song" },
-                        ) { rowIndex, row ->
-                            // Built here, in the item's composition, rather than in the builder above, which runs again on
-                            // every move: there it would be a new lambda each time and keep every row from skipping the move.
-                            val songFileNames = { rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist).songFileNames }
-                            SetlistSongRow(
-                                setlistsController = setlistsController,
-                                songRenderer = songRenderer,
-                                dialogHost = dialogHost,
-                                navigator = navigator,
-                                songActions = songActions,
-                                setlistWithSongs = setlistWithSongs,
-                                row = row,
-                                rowIndex = rowIndex,
-                                isLastRow = rowIndex == rows.lastIndex,
-                                songFileNames = songFileNames,
-                                columnCount = columnCount,
-                                listState = listState,
-                                hasLoadedLibrary = hasLoadedLibrary,
-                                topFade = topFade,
-                                isReordering = isReordering,
-                                reorderingSetlistFileName = reorderingSetlistFileName,
-                                isPerformanceModeEnabled = isPerformanceModeEnabled,
-                                playingOverrides = playingOverrides,
-                                cardOptions = cardOptions,
-                                labelsOnEverySong = labelsOnEverySong,
-                                reorder = reorder,
-                                contentAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
-                            )
-                        }
+                        // Read as a step is taken, so that a move of another row, which changes the order, is not a new parameter of every row.
+                        val itemIds = { rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist).itemIds }
+                        val contentAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) }
+                        setlistRows(
+                            rows = rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist).rows,
+                            setlistFileName = setlistWithSongs.setlist.fileName,
+                            song = { rowIndex, row, isLastRow ->
+                                SetlistSongRow(
+                                    setlistsController = setlistsController,
+                                    songRenderer = songRenderer,
+                                    dialogHost = dialogHost,
+                                    navigator = navigator,
+                                    songActions = songActions,
+                                    setlistWithSongs = setlistWithSongs,
+                                    row = row, rowIndex = rowIndex,
+                                    isLastRow = isLastRow, itemIds = itemIds,
+                                    columnCount = columnCount,
+                                    listState = listState, hasLoadedLibrary = hasLoadedLibrary, topFade = topFade,
+                                    isReordering = isReordering, reorderingSetlistFileName = reorderingSetlistFileName, isPerformanceModeEnabled = isPerformanceModeEnabled,
+                                    playingOverrides = playingOverrides,
+                                    cardOptions = cardOptions,
+                                    labelsOnEverySong = labelsOnEverySong,
+                                    reorder = reorder,
+                                    contentAlpha = contentAlpha,
+                                )
+                            },
+                            pause = { rowIndex, row, isLastRow ->
+                                SetlistBreakRow(
+                                    setlistsController, dialogHost, setlistWithSongs, row, rowIndex, isLastRow, itemIds, listState, hasLoadedLibrary, topFade,
+                                    isReordering, reorderingSetlistFileName, isPerformanceModeEnabled, reorder, contentAlpha,
+                                )
+                            },
+                        )
                         if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) chooseSongsItem(setlistWithSongs, listState, hasLoadedLibrary, topFade, dialogHost, folding)
                     }
                 }
@@ -314,6 +313,7 @@ internal fun SetlistList(
                         scrollerColumn = scrollerColumn,
                     )
                 }
+                if (narrowedSetlistFileName == null) newerVersionItem(listState, hasLoadedLibrary, topFade)
             }
             // The visual copy can pass above the grid's clipped viewport, under the transparent app bar, as it fades away.
             PushedSetlistHeader(

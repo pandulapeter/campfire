@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -132,9 +132,9 @@ internal fun SongFullscreenStrip(
 /** What the strip says of the song read: its [name], led by its place in the setlist, and how it sounds ([note]). */
 internal data class FullscreenSong(val name: String, val note: String?)
 
-/** The [FullscreenSong] of a song titled [title] at [position] in its setlist, sounding in [key] with a capo as [capo] says. */
-internal fun fullscreenSongOf(title: String, position: String?, key: String?, capo: String?) = FullscreenSong(
-    name = listOfNotNull(position, title).joinIsolated(SEPARATOR),
+/** The [FullscreenSong] of a song titled [title] at [position] in its setlist, sounding in [key] with a capo as [capo] says, with the note on that place ([placeNote]). */
+internal fun fullscreenSongOf(title: String, position: String?, key: String?, capo: String?, placeNote: String? = null) = FullscreenSong(
+    name = listOfNotNull(position, title, placeNote?.takeIf { it.isNotBlank() }).joinIsolated(SEPARATOR),
     note = listOfNotNull(key, capo).takeIf { it.isNotEmpty() }?.joinIsolated(SEPARATOR),
 )
 

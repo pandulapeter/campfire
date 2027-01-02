@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -22,6 +22,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   restores its page index onto the wrong song over a partial batch. Once every song it names is gone from a read
   library, the screen closes itself.
 - The pager bar numbers by place in the setlist, missing entries included; pages are only the songs that exist.
+- **The note on a song's place in the setlist is over the bar's place** from the moment the song arrives, and in the
+  fullscreen strip's name, never on the page, whose lines it would move. The next song's prompt names the breaks before it.
 - **The bar's place opens the setlist's songs, and a song picked there is faded to**, never paged through: gliding would
   lay out every song on the way. Where the bar rests (drawing) or is hidden (fullscreen) nothing else opens them.
 - **In a setlist a step leaves a song's end only on the next press**, unless Confirm the next song is off: the first

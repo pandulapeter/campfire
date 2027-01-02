@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -21,6 +21,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
 
 class SavedDialogTest {
 
@@ -46,6 +47,11 @@ class SavedDialogTest {
         assertEquals(SavedDialog.NewSetlist, DialogType.NewSetlist.toSavedDialog())
         assertEquals(SavedDialog.EditSetlist("s.setlist.json"), DialogType.EditSetlist(setlist).toSavedDialog())
         assertEquals(SavedDialog.DuplicateSetlist("s.setlist.json"), DialogType.DuplicateSetlist(setlist).toSavedDialog())
+        assertEquals(
+            SavedDialog.SetlistBreak("s.setlist.json", itemId = null, afterItemId = "a.cho", title = "Tea", lengthSeconds = 300),
+            DialogType.SetlistBreak("s.setlist.json", afterItemId = "a.cho", setlistBreak = Setlist.Break(title = "Tea", length = 5.minutes)).toSavedDialog(),
+        )
+        assertEquals(SavedDialog.SetlistNote("s.setlist.json", "a.cho", "A", "Capo"), DialogType.SetlistNote("s.setlist.json", "a.cho", "A", "Capo").toSavedDialog())
         assertEquals(SavedDialog.SongPicker("s.setlist.json"), DialogType.SongPicker(setlist).toSavedDialog())
         assertEquals(
             SavedDialog.SetlistPicker(songFileName = "a.cho", setlistFileName = "s.setlist.json"),
@@ -106,6 +112,8 @@ class SavedDialogTest {
             SavedDialog.NewSetlist,
             SavedDialog.EditSetlist("s.setlist.json"),
             SavedDialog.DuplicateSetlist("s.setlist.json"),
+            SavedDialog.SetlistBreak("s.setlist.json", itemId = null, afterItemId = null, title = "", lengthSeconds = null),
+            SavedDialog.SetlistNote("s.setlist.json", "a.cho", "A", "Capo"),
             SavedDialog.SongPicker("s.setlist.json"),
             SavedDialog.SetlistPicker(songFileName = "a.cho", setlistFileName = null),
             SavedDialog.PictureLink("editor"),

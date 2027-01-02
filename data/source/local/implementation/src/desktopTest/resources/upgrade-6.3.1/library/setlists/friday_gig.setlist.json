@@ -1,0 +1,25 @@
+{
+    "title": "Friday gig",
+    "description": "Two sets, doors at eight",
+    "date": "2027-01-29",
+    "isCountdownShown": true,
+    "songs": [
+        {
+            "file": "oasis-wonderwall.cho",
+            "transposition": -2,
+            "capo": 4
+        },
+        {
+            "file": "leonard_cohen-hallelujah.cho",
+            "transposition": 3,
+            "tempo": 64
+        },
+        {
+            "file": "john_newton-amazing_grace.cho",
+            "capo": 0
+        },
+        {
+            "file": "nepdal-szol_a_kakas_mar.cho"
+        }
+    ]
+}

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -135,6 +135,24 @@ internal class ImportPlannerTest {
         )
 
         assertEquals(listOf(ImportPlan.Status.CONFLICTING), planned.map { it.status })
+    }
+
+    @Test
+    fun `a setlist that differs only by a note or a break is not the same`() {
+        val library = setlist(fileName = "summer_set.setlist.json", title = "Summer set").copy(entries = listOf(Setlist.Entry("a.cho")))
+        val pause = listOf(Setlist.Break(title = "Interval"))
+        fun statusOf(incoming: Setlist) = ImportPlanner.planSetlists(
+            incoming = listOf(ImportPlanner.IncomingSetlist(incoming, "summer_set.setlist.json")),
+            librarySetlists = listOf(library),
+            songFileNames = emptyMap(),
+        ).single().status
+        val same = statusOf(library)
+
+        listOf(
+            library.copy(entries = listOf(Setlist.Entry("a.cho", note = "Capo on"))),
+            library.copy(entries = listOf(Setlist.Entry("a.cho", breaks = pause))),
+            library.copy(closingBreaks = pause),
+        ).forEach { assertTrue(statusOf(it) != same, "$it") }
     }
 
     @Test

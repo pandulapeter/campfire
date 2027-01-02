@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -522,6 +522,26 @@
     <string name="setlists_total_duration">Durata: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Pausa</string>
+    <string name="setlists_break_name">Nome</string>
+    <string name="setlists_add_break">Aggiungi una pausa</string>
+    <string name="setlists_add_break_after">Aggiungi una pausa dopo</string>
+    <string name="setlists_edit_break">Modifica pausa</string>
+    <string name="setlists_remove_break">Rimuovi pausa</string>
+    <string name="setlists_break_removed">«%1$s» rimosso dalla scaletta</string>
+    <string name="setlists_note">Nota</string>
+    <string name="setlists_note_hint">Si vede nella scaletta e quando arrivi alla canzone. La vede anche chi riceve la scaletta da te.</string>
+    <string name="setlists_add_note">Aggiungi una nota</string>
+    <string name="setlists_edit_note">Modifica nota</string>
+    <string name="setlists_set_durations">Set: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s scaletta richiede una versione più recente di Campfire</item>
+        <item quantity="other">%1$s scalette richiedono una versione più recente di Campfire</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Aggiorna Campfire per vedere tutte le tue scalette</string>
+    <string name="library_newer_version">Una parte della tua libreria è stata salvata da una versione più recente di Campfire. Aggiorna Campfire per vederla tutta.</string>
     <string name="setlists_duplicate_setlist">Duplica scaletta</string>
     <string name="setlists_duplicate_title">%1$s (copia)</string>
     <string name="setlists_archive">Archivia scaletta</string>

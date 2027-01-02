@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -44,7 +44,7 @@ internal fun rememberSetlistRowMoves(
     setlistFileName: String,
     rowIndex: Int,
     isLastRow: Boolean,
-    songFileNames: () -> List<String>,
+    itemIds: () -> List<String>,
     canMove: Boolean,
     isReorderable: Boolean,
 ): SetlistRowMoves {
@@ -52,10 +52,10 @@ internal fun rememberSetlistRowMoves(
         { reorder.startReordering(setlistFileName) }
     } else null
     val onMoveUp: (() -> Unit)? = if (canMove && rowIndex > 0) {
-        { setlistsController.reorderSetlist(setlistFileName = setlistFileName, songFileNames = songFileNames().movedOnePlace(rowIndex, by = -1)) }
+        { setlistsController.reorderSetlist(setlistFileName = setlistFileName, itemIds = itemIds().movedOnePlace(rowIndex, by = -1)) }
     } else null
     val onMoveDown: (() -> Unit)? = if (canMove && !isLastRow) {
-        { setlistsController.reorderSetlist(setlistFileName = setlistFileName, songFileNames = songFileNames().movedOnePlace(rowIndex, by = 1)) }
+        { setlistsController.reorderSetlist(setlistFileName = setlistFileName, itemIds = itemIds().movedOnePlace(rowIndex, by = 1)) }
     } else null
     return remember(onReorder, onMoveUp, onMoveDown) { SetlistRowMoves(onReorder = onReorder, onMoveUp = onMoveUp, onMoveDown = onMoveDown) }
 }

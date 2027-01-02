@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -222,6 +222,7 @@ internal class WideItemHeightTest {
                     countdown = "In 12 days",
                     onCountdownClick = {},
                     runningTime = "1 h 12 min",
+                    setTimes = "Sets: 32:10 · 39:50",
                     description = description,
                     descriptionAlpha = { 1f },
                     contentPadding = PaddingValues(),

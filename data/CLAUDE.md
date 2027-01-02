@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -76,7 +76,11 @@ uninstall.
 
 - A stored document (setlist, preferences, synced preferences, sync index, shared links, credentials) only gains
   fields: a rename or retype is a new key, the old one still read; a change older versions cannot pass through bumps
-  the document's `version`, which they refuse. A change to one comes with an `upgrade-<version>` fixture of the file as
+  the document's `version`, which they refuse, telling the user to update. A change older versions can carry but not show
+  names its feature instead, in a setlist's `requires` or a song's `{x_campfire_requires: …}`: they keep the file usable and
+  say that an update shows the rest (`SetlistDocumentFormat`, `ChordProRequirements`; the feature joins `KNOWN_FEATURES`
+  with the code that reads it, and is written only in files that use it). Prefer that to a bump, and neither for a field
+  that losing sight of harms nothing. A change to one comes with an `upgrade-<version>` fixture of the file as
   the code before it writes it (from a worktree at the last tag, never regenerated) and a test reading it.
 - The backing format in songs and `.style` files (`documentation/BACKING_FORMAT.md`) has the same rule: each released
   version's files are frozen as fixtures (`:libs:chordpro`'s `backing/format/BackingFormatV1`), never edited, and

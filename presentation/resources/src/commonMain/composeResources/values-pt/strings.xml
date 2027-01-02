@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -523,6 +523,26 @@
     <string name="setlists_total_duration">Duração: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Intervalo</string>
+    <string name="setlists_break_name">Nome</string>
+    <string name="setlists_add_break">Adicionar um intervalo</string>
+    <string name="setlists_add_break_after">Adicionar um intervalo depois</string>
+    <string name="setlists_edit_break">Editar intervalo</string>
+    <string name="setlists_remove_break">Remover intervalo</string>
+    <string name="setlists_break_removed">\"%1$s\" removido do repertório</string>
+    <string name="setlists_note">Nota</string>
+    <string name="setlists_note_hint">Aparece no repertório e quando você chega à música. Quem recebe o repertório de você também vê.</string>
+    <string name="setlists_add_note">Adicionar uma nota</string>
+    <string name="setlists_edit_note">Editar nota</string>
+    <string name="setlists_set_durations">Blocos: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s repertório precisa de uma versão mais nova do Campfire</item>
+        <item quantity="other">%1$s repertórios precisam de uma versão mais nova do Campfire</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Atualize o Campfire para ver todos os seus repertórios</string>
+    <string name="library_newer_version">Parte da sua biblioteca foi salva por uma versão mais nova do Campfire. Atualize o Campfire para ver tudo.</string>
     <string name="setlists_duplicate_setlist">Duplicar repertório</string>
     <string name="setlists_duplicate_title">%1$s (cópia)</string>
     <string name="setlists_archive">Arquivar repertório</string>

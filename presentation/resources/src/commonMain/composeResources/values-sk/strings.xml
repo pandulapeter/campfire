@@ -1,6 +1,6 @@
 <!--
  This file is part of Campfire.
- Copyright (c) Pandula Péter 2017-2026.
+ Copyright (c) Pandula Péter 2017-2027.
  https://github.com/pandulapeter/campfire
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -572,6 +572,27 @@
     <string name="setlists_total_duration">Dĺžka: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
     <string name="setlists_total_duration_minimum">%1$s+</string>
+    <!-- A setlist's breaks between its songs, the note on a song's place in it, and how long each of its sets takes. -->
+    <string name="setlists_break">Prestávka</string>
+    <string name="setlists_break_name">Názov</string>
+    <string name="setlists_add_break">Pridať prestávku</string>
+    <string name="setlists_add_break_after">Pridať prestávku za toto</string>
+    <string name="setlists_edit_break">Upraviť prestávku</string>
+    <string name="setlists_remove_break">Odobrať prestávku</string>
+    <string name="setlists_break_removed">Zo setlistu odobrané: „%1$s“</string>
+    <string name="setlists_note">Poznámka</string>
+    <string name="setlists_note_hint">Vidno ju v setliste a keď prídeš k piesni. Uvidia ju aj tí, s ktorými setlist zdieľaš.</string>
+    <string name="setlists_add_note">Pridať poznámku</string>
+    <string name="setlists_edit_note">Upraviť poznámku</string>
+    <string name="setlists_set_durations">Sety: %1$s</string>
+    <!-- At the end of the setlists: the ones only a later version can read. Then the message about any such file of the library. -->
+    <plurals name="setlists_newer_version">
+        <item quantity="one">%1$s setlist potrebuje novšiu verziu Campfire</item>
+        <item quantity="few">%1$s setlisty potrebujú novšiu verziu Campfire</item>
+        <item quantity="other">%1$s setlistov potrebuje novšiu verziu Campfire</item>
+    </plurals>
+    <string name="setlists_newer_version_hint">Ak chceš vidieť všetky svoje setlisty, aktualizuj Campfire</string>
+    <string name="library_newer_version">Časť tvojej knižnice uložila novšia verzia Campfire. Ak ju chceš vidieť celú, aktualizuj Campfire.</string>
     <string name="setlists_duplicate_setlist">Duplikovať setlist</string>
     <string name="setlists_duplicate_title">%1$s (kópia)</string>
     <string name="setlists_archive">Archivovať setlist</string>

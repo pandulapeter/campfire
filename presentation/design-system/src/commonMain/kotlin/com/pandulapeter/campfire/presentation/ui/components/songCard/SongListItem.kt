@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -97,6 +97,7 @@ import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnCha
  *   moving from card to card never hears the header again.
  * @param shouldShowLabels False inside a setlist, which lists the songs somebody wrote down rather than a view of the
  *   library that a tag or a language could narrow, so neither says anything there about why the song is in it.
+ * @param placeNote What is written on the song's place in the setlist it is listed in, drawn where the labels are elsewhere.
  * @param songFilter What the song list is filtered by, whose pills are drawn selected.
  * @param painters The labels' icons, shared by every card of the list ([SongCardPainters]); null builds the card's own.
  * @param onTagClicked Toggles a tag in the song list's filter, exactly as its chip in the filters does. Null, together
@@ -132,6 +133,7 @@ fun SongListItem(
     labelsOnEverySong: LabelsOnEverySong,
     isArtistShown: Boolean = true,
     shouldShowLabels: Boolean = true,
+    placeNote: String = "",
     songFilter: SongFilter = SongFilter(),
     painters: SongCardPainters? = null,
     onTagClicked: ((String) -> Unit)? = null,
@@ -203,7 +205,9 @@ fun SongListItem(
                 }
             },
             isThreeLine = isArtistDrawn && hasDetails,
-            labelsContent = if (languages.isEmpty() && tags.isEmpty()) {
+            labelsContent = if (placeNote.isNotBlank()) {
+                { SongCardPlaceNote(placeNote) }
+            } else if (languages.isEmpty() && tags.isEmpty()) {
                 null
             } else {
                 {
