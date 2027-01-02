@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.components.list.minSongColumnWidth
+import com.pandulapeter.campfire.presentation.ui.components.sizeIn
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
@@ -107,8 +108,7 @@ internal fun CampfireContent(
     val railCapacity by remember(windowInfo, density, railLabelHeight, expandedRailLabelHeight) {
         derivedStateOf {
             val insets = railInsets.value
-            // In the interface's dp, as the items are drawn (ProvideInterfaceScale), not the window's own.
-            val railHeight = with(density) { (windowInfo.containerSize.height - insets.getTop(density) - insets.getBottom(density)).toDp() }
+            val railHeight = windowInfo.sizeIn(density).height - with(density) { (insets.getTop(density) + insets.getBottom(density)).toDp() }
             railCapacityIn(
                 railHeight = railHeight,
                 railLabelHeight = railLabelHeight,

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.presentation.resources.followed_follow_explanation
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -45,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -106,7 +106,7 @@ internal fun ImportPreviewBar(
     val last = rememberLast(importPreview)
     // A short window leaves the song a slot a few lines tall above the full card, which gives most of it back as one line
     // and its buttons, the page's choices going behind a button of their own.
-    val isCompact = LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT
+    val isCompact = interfaceWindowSize.height < SHORT_WINDOW_HEIGHT
     AnimatedVisibility(
         modifier = modifier,
         visible = importPreview != null,

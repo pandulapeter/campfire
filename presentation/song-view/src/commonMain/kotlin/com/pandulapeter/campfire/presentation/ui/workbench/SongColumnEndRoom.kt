@@ -10,11 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 
 /**
  * Whether a song's Visual page in a [windowWidth] window has its side panel: a wide window, with the backing shown. A
@@ -32,7 +31,6 @@ internal fun isSongPanelShown(windowWidth: Dp, isBackingShown: Boolean, hasBacki
  */
 @Composable
 fun songColumnEndRoom(isBackingShown: Boolean, hasBacking: Boolean): Dp {
-    // In the interface's dp, as the window size classes are counted (ProvideInterfaceScale), not the window's own.
-    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val windowWidth = interfaceWindowSize.width
     return if (isSongPanelShown(windowWidth = windowWidth, isBackingShown = isBackingShown, hasBacking = hasBacking)) songPanelWidthOf(windowWidth) else 0.dp
 }

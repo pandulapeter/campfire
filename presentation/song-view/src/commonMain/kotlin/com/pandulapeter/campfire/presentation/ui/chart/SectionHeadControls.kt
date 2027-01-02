@@ -17,10 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlayChip
 import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
@@ -69,8 +68,7 @@ internal fun SectionHeadControls(
  * window size classes' compact width), where a name and two chips on one line would cut the name short.
  */
 @Composable
-internal fun isSectionHeadNarrow(): Boolean =
-    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < NARROW_HEAD_WIDTH
+internal fun isSectionHeadNarrow(): Boolean = interfaceWindowSize.width < NARROW_HEAD_WIDTH
 
 /**
  * How far the controls are moved towards the start of their line, which keeps a [lead] gap before them of its own: to the

@@ -54,7 +54,6 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -72,6 +71,7 @@ import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndica
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.contentEdges
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.components.rememberSetlistDateText
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -285,7 +285,7 @@ internal fun ExportScreen(
         // the column they take, which is as wide as the wider of the two. The pill is set as wide as its text at its
         // widest for the PDF's page count, every digit counted as the widest one, and known before it is laid out, so the
         // page beside it is right from the first frame and does not move as the pages are turned.
-        val isShortWindow = LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT
+        val isShortWindow = interfaceWindowSize.height < SHORT_WINDOW_HEIGHT
         val density = LocalDensity.current
         val pageButtonsWidth = pageButtonsWidthFor(pageCount)
         var actionButtonWidth by remember { mutableStateOf(0.dp) }

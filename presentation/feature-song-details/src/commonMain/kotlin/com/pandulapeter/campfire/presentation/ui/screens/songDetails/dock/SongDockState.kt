@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
@@ -137,13 +138,16 @@ internal fun rememberSongDock(
     val rows = songRows.rows
     val isContinuous = rememberShownSongLayout(userPreferences) == SongLayout.CONTINUOUS
     val turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN
-    val windowSize = LocalWindowInfo.current.containerDpSize
+    val windowSize = interfaceWindowSize
+    // The platform's dp on purpose: counted in the interface's, the panel would come to the desktop's default window, where
+    // a song of long lines laid out in pages takes one more beside it than over the rows (PageCountTest).
+    val pagedPanelWindowWidth = LocalWindowInfo.current.containerDpSize.width
     val layoutDirection = LocalLayoutDirection.current
     val endInset = contentPadding.calculateEndPadding(layoutDirection)
     val panelWidth = dockPanelWidthOf(tempoChipWidth = dockTallTempoChipWidth())
     val isSidePanel = isDockSidePanel(
         rows = rows,
-        windowWidth = windowSize.width,
+        windowWidth = if (isContinuous) windowSize.width else pagedPanelWindowWidth,
         sideInsets = contentPadding.calculateStartPadding(layoutDirection) + endInset,
         panelWidth = panelWidth,
         isContinuous = isContinuous,

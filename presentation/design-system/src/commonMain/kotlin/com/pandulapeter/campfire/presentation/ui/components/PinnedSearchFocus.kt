@@ -27,7 +27,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import kotlinx.coroutines.flow.collectLatest
@@ -46,7 +45,7 @@ fun rememberPinnedSearchFocus(gridState: LazyGridState): Modifier {
     // Derived, so that the page recomposes as the keyboard comes and goes rather than on every frame it slides.
     val isKeyboardVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
     val isTypingSearch = isSearchFocused && isKeyboardVisible
-    CompactKeyboardEffect(isEnabled = isTypingSearch && LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT)
+    CompactKeyboardEffect(isEnabled = isTypingSearch && interfaceWindowSize.height < SHORT_WINDOW_HEIGHT)
     // Read through a state: every platform but Android hands out a new, fixed instance on every composition (see
     // KeyboardAwarePadding), which a flow started once would never see move.
     val imeState = rememberUpdatedState(ime)

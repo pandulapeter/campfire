@@ -30,7 +30,7 @@ import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
@@ -74,7 +74,7 @@ internal class SongCardHeightTest {
             listOf(true, false).flatMap { isNarrow ->
                 textScale = scale
                 isWindowNarrow = isNarrow
-                WIDTHS.reversed().filter { !isNarrow || it < NARROW_WINDOW.containerDpSize.width.value }.map { cardWidth ->
+                WIDTHS.reversed().filter { !isNarrow || it < NARROW_WINDOW.containerSize.width }.map { cardWidth ->
                     width = cardWidth
                     waitForIdle()
                     cardWidth to heights.copyOf()
@@ -158,7 +158,7 @@ internal class SongCardHeightTest {
         repeat(count) { Box(modifier = Modifier.size(48.dp)) }
     }
 
-    private class Window(override val containerDpSize: DpSize) : WindowInfo {
+    private class Window(override val containerSize: IntSize) : WindowInfo {
         override val isWindowFocused = true
     }
 
@@ -166,8 +166,8 @@ internal class SongCardHeightTest {
         const val SEED = 7
         val WIDTHS = 200..900 step 7
         val TEXT_SCALES = listOf(0.8f, 1f, 1.3f, 2f)
-        val NARROW_WINDOW = Window(DpSize(479.dp, 800.dp))
-        val WIDE_WINDOW = Window(DpSize(1_000.dp, 800.dp))
+        val NARROW_WINDOW = Window(IntSize(479, 800))
+        val WIDE_WINDOW = Window(IntSize(1_000, 800))
         const val LYRICS_ONLY = "no chords"
         val TIMES = listOf(null, "6/8")
         val NAMES = listOf(

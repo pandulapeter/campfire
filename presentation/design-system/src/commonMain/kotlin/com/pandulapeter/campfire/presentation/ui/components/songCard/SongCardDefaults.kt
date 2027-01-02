@@ -9,15 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScroller
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 
 /** Whether the window is a phone held upright, whose song cards give their text every dp they can spare. */
 internal val isNarrowSongCardWindow: Boolean
-    @Composable get() = LocalWindowInfo.current.containerDpSize.width < NARROW_SONG_CARD_WINDOW_WIDTH
+    @Composable get() = interfaceWindowSize.width < NARROW_SONG_CARD_WINDOW_WIDTH
 
 /**
  * How far a song card's text, or its cover, starts from the card's edge: as far as a three-line card's cover stands from

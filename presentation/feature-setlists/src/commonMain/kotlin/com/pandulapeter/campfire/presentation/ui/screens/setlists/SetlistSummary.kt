@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.sizeIn
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_TEXT_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
@@ -116,8 +118,9 @@ internal fun SetlistSummary(
     var isDescriptionExpanded by rememberSaveable { mutableStateOf(false) }
     // Derived, so that the keyboard sliding recomposes the item only as it crosses the threshold.
     val windowInfo = LocalWindowInfo.current
-    val isCompactHeight by remember(windowInfo, contentPadding) {
-        derivedStateOf { windowInfo.containerDpSize.height - contentPadding.calculateBottomPadding() < SHORT_WINDOW_HEIGHT }
+    val density = LocalDensity.current
+    val isCompactHeight by remember(windowInfo, density, contentPadding) {
+        derivedStateOf { windowInfo.sizeIn(density).height - contentPadding.calculateBottomPadding() < SHORT_WINDOW_HEIGHT }
     }
     // Whether the description is cut short, which is when a tap on it has something to open.
     var isDescriptionCut by remember { mutableStateOf(false) }

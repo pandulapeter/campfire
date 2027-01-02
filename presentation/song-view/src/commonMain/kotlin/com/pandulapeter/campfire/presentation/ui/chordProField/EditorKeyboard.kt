@@ -21,10 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import kotlinx.coroutines.flow.first
 
 /**
@@ -48,11 +48,11 @@ class EditorKeyboard(
 
 @Composable
 fun rememberEditorKeyboard(): EditorKeyboard {
-    val windowContainerSize = LocalWindowInfo.current.containerSize
+    val windowSize = interfaceWindowSize
     val density = LocalDensity.current
-    val isSmallScreen = with(density) { minOf(windowContainerSize.width, windowContainerSize.height).toDp() } < SMALL_SCREEN_SIZE
+    val isSmallScreen = minOf(windowSize.width, windowSize.height) < SMALL_SCREEN_SIZE
     val ime = WindowInsets.ime
-    val windowHeight = with(density) { windowContainerSize.height.toDp() }
+    val windowHeight = windowSize.height
     val isKeyboardVisibleState = remember(ime, density, windowHeight) {
         derivedStateOf { isKeyboardUp(imeHeight = with(density) { ime.getBottom(this).toDp() }, windowHeight = windowHeight) }
     }

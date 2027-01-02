@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.edit.ChordProCoverArt
@@ -52,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_set_cover_a
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import kotlinx.coroutines.Deferred
 
 /**
@@ -209,7 +209,7 @@ fun CoverArtSearchSheet(
  */
 @Composable
 private fun areFieldsPinned(): Boolean {
-    val windowSize = LocalWindowInfo.current.containerDpSize
+    val windowSize = interfaceWindowSize
     return minOf(windowSize.width, windowSize.height) >= MIN_WINDOW_SIZE_FOR_PINNED_FIELDS
 }
 

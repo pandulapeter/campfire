@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -67,6 +68,18 @@ internal class PageCountTest {
     fun `the long songs in a small desktop window take no more pages than the dock's bottom row cost them`() =
         assertWindow(TestWindow(width = 800.dp, height = 600.dp), risingSun = 4 to 5, longSong = 7 to 8)
 
+    /** The desktop draws its interface smaller, which gives this window the width class of the side panel but not its room. */
+    @Test
+    fun `a song of long lines in the desktop's default window takes no more pages than over the dock's rows`() = assertAtMost(
+        title = LONG_LINES_TITLE,
+        pageTurn = PageTurn.PAGE,
+        alone = 4,
+        inSetlist = null,
+        window = TestWindow(width = 800.dp, height = 600.dp),
+        extraSteps = 0,
+        platform = ImpersonatedPlatform.WINDOWS,
+    )
+
     @Test
     fun `the long songs in a laptop's window take no more pages than the dock's bottom row cost them`() =
         assertWindow(TestWindow.DESKTOP, risingSun = 3 to 3, longSong = 4 to 5)
@@ -80,17 +93,18 @@ internal class PageCountTest {
         assertAtMost(LONG_SONG_TITLE, PageTurn.PAGE, alone = longSong.first, inSetlist = longSong.second, window = window, extraSteps = 0)
     }
 
-    /** [alone] and [inSetlist] are the counts from before the dock, which [extraSteps] more are allowed past. */
+    /** [alone] and [inSetlist] are the counts from before the dock, which [extraSteps] more are allowed past; no setlist is opened without the second. */
     private fun assertAtMost(
         title: String,
         pageTurn: PageTurn,
         alone: Int,
-        inSetlist: Int,
+        inSetlist: Int?,
         window: TestWindow = TestWindow.PHONE,
         extraSteps: Int = MOST_EXTRA_STEPS,
+        platform: ImpersonatedPlatform = ImpersonatedPlatform.ANDROID,
     ) {
-        listOf(false to alone + extraSteps, true to inSetlist + extraSteps).forEach { (isInSetlist, most) ->
-            runAppTest(window = window, songs = listOf(LONG_SONG_FILE), setlists = listOf(SETLIST_FILE), pageTurn = pageTurn) {
+        listOfNotNull(false to alone + extraSteps, inSetlist?.let { true to it + extraSteps }).forEach { (isInSetlist, most) ->
+            runAppTest(window = window, songs = listOf(LONG_SONG_FILE, LONG_LINES_FILE), setlists = listOf(SETLIST_FILE), pageTurn = pageTurn, platform = platform) {
                 if (isInSetlist) {
                     tap(hasText(string(Res.string.setlists)) and hasClickAction())
                     // A setlist's row is numbered, which its text starts with.
@@ -128,4 +142,6 @@ private const val MOST_EXTRA_STEPS = 2
 private const val TITLE_DEPTH = 16f
 private const val LONG_SONG_TITLE = "The Lighthouse Keeper"
 private const val LONG_SONG_FILE = "campfire_tests-the_lighthouse_keeper.cho"
+private const val LONG_LINES_TITLE = "The Long Lines"
+private const val LONG_LINES_FILE = "campfire_tests-the_long_lines.cho"
 private const val SETLIST_FILE = "campfire_tests-page_counts.setlist.json"

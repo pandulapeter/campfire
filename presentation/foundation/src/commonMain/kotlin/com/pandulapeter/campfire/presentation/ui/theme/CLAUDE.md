@@ -55,6 +55,8 @@ Independent preferences: `themeColor` (palette), `accentColor` (second accent), 
 `ProvideInterfaceScale` scales `LocalDensity` by 0.85 where `isDesktopPlatform` (so the web follows its input, not its
 platform), 1 on touch. Not a setting. Window size classes follow it; song text size multiplies on top; the launch screen
 is excluded (it hands over from platform startup screens at their size); the desktop window minimum accounts for it.
+The window's size is read through `interfaceWindowSize` or `sizeIn` (`ui/components/WindowSize.kt`), never
+`containerDpSize`, whose dp are the platform's, but for the song dock's side panel in pages (`SongDockState`).
 
 ## Icons
 

@@ -47,7 +47,6 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -66,6 +65,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 import com.pandulapeter.campfire.presentation.ui.components.swallowCharacterPaletteKey
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.ignoresPresses
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
@@ -150,7 +150,7 @@ fun CampfireBottomSheet(
     content: @Composable BottomSheetContentScope.(contentPadding: PaddingValues) -> Unit,
 ) {
     val sheetState = rememberExpandedSheetState()
-    val windowHeight = LocalWindowInfo.current.containerDpSize.height
+    val windowHeight = interfaceWindowSize.height
     val scrollState = rememberScrollState()
     val closing = rememberSheetClosing(sheetState, onDismiss)
     val isResting = remember(closing, confirmation) { { closing.isClosing() || confirmation?.isConfirmed == true } }

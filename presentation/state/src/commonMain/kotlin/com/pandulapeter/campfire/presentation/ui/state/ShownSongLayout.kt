@@ -13,10 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
+import com.pandulapeter.campfire.presentation.ui.components.sizeIn
 
 /**
  * How a song is laid out in the window as it is now, [SongLayout.AUTOMATIC] answered with the layout it stands for, and
@@ -26,8 +28,9 @@ import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 @Composable
 fun rememberShownSongLayout(userPreferences: UserPreferences?): SongLayout? {
     val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
     // Derived, so that a window being resized composes the song's screen again only where its size changes the answer.
-    val windowSize by remember(windowInfo) { derivedStateOf { WindowSize.fromWidth(windowInfo.containerDpSize.width) } }
+    val windowSize by remember(windowInfo, density) { derivedStateOf { WindowSize.fromWidth(windowInfo.sizeIn(density).width) } }
     return userPreferences?.songLayout?.shownIn(windowSize)
 }
 

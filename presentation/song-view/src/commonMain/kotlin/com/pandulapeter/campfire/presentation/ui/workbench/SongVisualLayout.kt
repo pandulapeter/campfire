@@ -27,14 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.PaddingBesidePanel
 import com.pandulapeter.campfire.presentation.ui.components.SlidingSidePanel
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
@@ -60,8 +59,7 @@ internal fun SongVisualLayout(
     page: @Composable (contentPadding: PaddingValues, head: @Composable () -> Unit) -> Unit,
     playNote: @Composable BoxScope.(contentPadding: PaddingValues) -> Unit,
 ) = Box(modifier = modifier.fillMaxSize()) {
-    // In the interface's dp, as the window size classes are counted (ProvideInterfaceScale), not the window's own.
-    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val windowWidth = interfaceWindowSize.width
     val motion = rememberSongPanelMotion(isPanel = isSongPanelShown(windowWidth = windowWidth, isBackingShown = isBackingShown, hasBacking = hasBacking))
     val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
     val fullWidth = songPanelWidthOf(windowWidth) + endInset

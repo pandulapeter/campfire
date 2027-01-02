@@ -59,7 +59,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -76,6 +75,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_OVERLAP
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
@@ -214,7 +214,7 @@ fun SearchableTopAppBar(
     val ime = WindowInsets.ime
     // Derived, so that the bar recomposes as the keyboard comes and goes rather than on every frame it slides.
     val isKeyboardVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
-    CompactKeyboardEffect(isEnabled = isOpen && LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT && isKeyboardVisible)
+    CompactKeyboardEffect(isEnabled = isOpen && interfaceWindowSize.height < SHORT_WINDOW_HEIGHT && isKeyboardVisible)
     val endPadding = contentPadding.calculateEndPadding(layoutDirection) + APP_BAR_END_PADDING
     val containerColor = MaterialTheme.colorScheme.background
     val pillColor = MaterialTheme.colorScheme.surfaceContainerHigh

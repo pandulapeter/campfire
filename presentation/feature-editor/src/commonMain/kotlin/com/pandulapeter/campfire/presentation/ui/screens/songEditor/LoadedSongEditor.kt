@@ -33,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
@@ -56,6 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
+import com.pandulapeter.campfire.presentation.ui.components.interfaceWindowSize
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
@@ -146,7 +146,7 @@ internal fun LoadedSongEditor(
     val isKeyboardVisible by keyboard.isKeyboardVisibleState
     val isTypingInShortWindow by keyboard.isTypingInShortWindowState
     val isControlRowHidden by keyboard.isControlRowHiddenState
-    CompactKeyboardEffect(isEnabled = isTypingInShortWindow && LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT)
+    CompactKeyboardEffect(isEnabled = isTypingInShortWindow && interfaceWindowSize.height < SHORT_WINDOW_HEIGHT)
     var isToolbarExpanded by rememberSaveable { mutableStateOf(!keyboard.isSmallScreen) }
     // Nothing on the Visual pane takes an insertion, so the insertions leave with the field they write into.
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
@@ -193,7 +193,7 @@ internal fun LoadedSongEditor(
                     canSave = hasUnsavedChanges && !isSaving,
                     onSave = onSaveRequested,
                     menuMaxWidth = editorMenuMaxWidth(
-                        appBarWidth = LocalWindowInfo.current.containerDpSize.width -
+                        appBarWidth = interfaceWindowSize.width -
                             contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection),
                         isToolbarToggleShown = isControlRowHidden && panes.isFieldShown,
                         hasCover = userPreferences?.isCoverArtEnabled == true,
