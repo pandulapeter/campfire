@@ -14,7 +14,7 @@
 #
 #   store/            the store images as `--frame store` writes them: <store>/<language>/<device>-<n>.png
 #   website/          the website repository's own tree: assets/screenshots/**, assets/og-image.jpg (the website's only)
-#   readme/           documentation/screenshots/01-06.webp (the website's only)
+#   readme/           documentation/screenshots/*.webp (the website's only)
 #   contact-sheets/   a sheet per store row and one of the website, to look at what a run publishes
 #
 # Called by publish-all.yml when a release's description says <!-- screenshots: true --> (or the app gained a

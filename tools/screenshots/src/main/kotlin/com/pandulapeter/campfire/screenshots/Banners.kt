@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.data.model.preferences.UiMode
 
 /**
  * A set of the [shots] that one image shows at once, each on another device, which a [Composition] lays out: the
- * README's banners, the Play Store's feature graphic, Apple's header and search results images, and the website's link
+ * README's images, the Play Store's feature graphic, Apple's header and search results images, and the website's link
  * preview.
  *
  * @property folder The name of the folder the shots are rendered into.
@@ -31,29 +31,31 @@ internal class Banner(
 }
 
 /**
- * The two banners at the top of the README - the same five shots, in the dark theme from the phone to the Mac and in
- * the light one from the Mac back to the phone, whose editor is in full screen, its side panel editing the song's
- * backing style - Apple's product page header and search results images, the Play
- * Store's feature graphic, which is the Android phone's library
- * and song, and the website's link preview, the song on the Mac with the library on the iPhone in front of it.
+ * The README's two images, each in the dark and the light theme, between which its page switches: the hero, which is the
+ * website's iPad and iPhone in front of the Mac's editor, and the strip of phones over its features. Then the Play
+ * Store's feature graphic, which is the Android phone's library and song, Apple's product page header and search results
+ * images, and the website's link preview, the song on the Mac with the library on the iPhone in front of it.
+ *
+ * The hero's Mac is in full screen, its editor's side panel editing the song's backing style: the devices in front cover
+ * the lower corners of it, so what it shows has to be in the upper end of its screen.
  */
 internal val banners: List<Banner> by lazy {
-    val slots = listOf(
-        Device.ANDROID_PHONE to "songs",
-        Device.IPHONE to "tuner",
-        Device.IPAD to "song",
-        Device.ANDROID_SMALL_TABLET to "setlists",
-        Device.MAC_FULL_SCREEN to "editor",
-    ).map { (device, id) -> device to shot(id) }
-    listOf(
-        Banner(
-            folder = "GitHub - Banner 1",
-            slots = slots.map { (device, shot) -> device to shot.inTheme(UiMode.DARK) },
-        ),
-        Banner(
-            folder = "GitHub - Banner 2",
-            slots = slots.reversed().map { (device, shot) -> device to shot.inTheme(UiMode.LIGHT) },
-        ),
+    listOf(UiMode.DARK, UiMode.LIGHT).flatMap { uiMode ->
+        listOf(
+            Banner(
+                folder = "GitHub - Hero ${uiMode.id}",
+                slots = listOf(
+                    Device.MAC_FULL_SCREEN to shot("editor").inTheme(uiMode),
+                    Device.IPAD to websiteShot("tablet-song", uiMode),
+                    Device.IPHONE to websiteShot("phone-songs", uiMode),
+                ),
+            ),
+            Banner(
+                folder = "GitHub - Features ${uiMode.id}",
+                slots = listOf("backing", "setlists", "tuner").map { Device.IPHONE to shot(it).inTheme(uiMode) },
+            ),
+        )
+    } + listOf(
         Banner(
             folder = "Play Store - Banner",
             slots = listOf(Device.ANDROID_PHONE to shot("songs").inTheme(UiMode.DARK), Device.ANDROID_PHONE to shot("song")),

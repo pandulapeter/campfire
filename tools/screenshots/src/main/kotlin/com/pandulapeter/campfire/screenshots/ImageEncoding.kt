@@ -36,5 +36,5 @@ private fun Image.opaque(): Image {
     return surface.makeImageSnapshot()
 }
 
-/** Small enough for the README's banners to weigh a few dozen kilobytes each, with their screens' text still sharp. */
+/** Small enough for the README's images to weigh a few dozen kilobytes each, with their screens' text still sharp. */
 private const val WEBP_QUALITY = 82

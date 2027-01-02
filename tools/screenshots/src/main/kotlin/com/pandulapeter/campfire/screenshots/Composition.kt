@@ -11,13 +11,13 @@ package com.pandulapeter.campfire.screenshots
 
 /**
  * An image laid out by hand rather than one shot to a canvas: the stores' feature graphic, header, search results, icon,
- * poster and box art, the README's banners, and the website's link preview. Its [elements] are drawn back to front on
- * a canvas of [widthPx] by [heightPx], in its pixels, over [background], and it is written to [outputs]: one file, or a
- * panorama cut into as many equal parts side by side, each scaled by [scale] (the README's banners are drawn at their
- * stores' size and written at half of it). An output path's `{language}` is the language of an image drawn in every
- * language of the app, which one whose [banner] is for the stores is.
+ * poster and box art, the README's images, and the website's link preview. Its [elements] are drawn back to front on
+ * a canvas of [widthPx] by [heightPx], in its pixels, over [background], and it is written to [output],
+ * whose path's `{language}` is the language of an image drawn in every language of the app, which one whose [banner] is
+ * for the stores is.
  *
  * @property banner The folder of the [Banner] whose renders its screens show, by their slot.
+ * @property cornerRadius How round its corners are, in its pixels, what is outside them being transparent.
  */
 internal class Composition(
     val widthPx: Int,
@@ -25,10 +25,10 @@ internal class Composition(
     val background: Background,
     val banner: String? = null,
     val elements: List<Element>,
-    val outputs: List<Output>,
-    val scale: Float = 1f,
+    val output: Output,
+    val cornerRadius: Int = 0,
 ) {
-    /** Whether a store shows it: everything but the README's banners and the website's link preview. */
+    /** Whether a store shows it: everything but the README's images and the website's link preview. */
     val isForStores get() = banner?.let(::banner)?.isForStores ?: true
 
     enum class Background {
@@ -37,9 +37,6 @@ internal class Composition(
 
         /** Purple in the middle, running out into orange at the edges. */
         RADIAL_PURPLE,
-
-        /** Orange in the middle, running out into purple at the edges. */
-        RADIAL_ORANGE,
     }
 
     /** Something drawn on the canvas, in the box from [x], [y], [width] by [height] pixels. */

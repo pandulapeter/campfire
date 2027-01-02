@@ -16,14 +16,11 @@ import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.data.model.preferences.UiMode
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.skia.Image
-import org.jetbrains.skia.Rect
-import org.jetbrains.skia.Surface
 import java.io.File
-import kotlin.math.roundToInt
 
 /**
  * Draws the stores' [Composition]s, or where not [isForStores] the README's and the website's, from the banners' renders
- * in [renders] and writes their files: the README's banners into [readme], the others into [output]. One whose banner
+ * in [renders] and writes their files: the README's images into [readme], the others into [output]. One whose banner
  * is for the stores is drawn in every language whose texts are in [texts], from that language's renders, and so is one
  * whose output path names `{language}` without a banner (a store that keeps the same image per listing). With [stores],
  * only theirs are drawn. Returns how many images were missing a render.
@@ -40,10 +37,10 @@ internal suspend fun frameCompositions(
     val byLanguage = readAllListingTexts(texts)
     var missing = 0
     compositions.filter { composition ->
-        composition.isForStores == isForStores && (stores == null || composition.outputs.any { it.path.substringBefore('/') in stores })
+        composition.isForStores == isForStores && (stores == null || composition.output.path.substringBefore('/') in stores)
     }.forEach { composition ->
         val banner = composition.banner?.let(::banner)
-        val isPerLanguage = banner?.isForStores == true || composition.outputs.any { "{language}" in it.path }
+        val isPerLanguage = banner?.isForStores == true || "{language}" in composition.output.path
         val languages = if (isPerLanguage) byLanguage.keys.filter { onlyLanguages == null || it in onlyLanguages } else listOf(ENGLISH)
         languages.forEach { language ->
             val folder = if (banner?.isForStores == true) "${banner.folder}/$language" else banner?.folder
@@ -62,13 +59,11 @@ internal suspend fun frameCompositions(
                 texts = byLanguage[language].orEmpty(),
                 isRightToLeft = isRightToLeft(language),
             )
-            val partWidth = image.width / composition.outputs.size
-            composition.outputs.forEachIndexed { index, target ->
-                val file = File(if (target.isReadme) readme else output, target.path.replace("{language}", language))
-                file.parentFile.mkdirs()
-                file.writeBytes(encodeImage(image = image.part(left = index * partWidth, width = partWidth), extension = file.extension, hasAlpha = target.hasAlpha))
-                println("composed $file")
-            }
+            val target = composition.output
+            val file = File(if (target.isReadme) readme else output, target.path.replace("{language}", language))
+            file.parentFile.mkdirs()
+            file.writeBytes(encodeImage(image = image, extension = file.extension, hasAlpha = target.hasAlpha))
+            println("composed $file")
         }
     }
     return missing
@@ -83,9 +78,9 @@ private suspend fun draw(
     isRightToLeft: Boolean,
 ): Image {
     val scene = ImageComposeScene(
-        width = (composition.widthPx * composition.scale).roundToInt(),
-        height = (composition.heightPx * composition.scale).roundToInt(),
-        density = Density(composition.scale),
+        width = composition.widthPx,
+        height = composition.heightPx,
+        density = Density(1f),
         coroutineContext = Dispatchers.Main,
     ) {
         CompositionImage(composition = composition, screens = screens, lightSlots = lightSlots, texts = texts, isRightToLeft = isRightToLeft)
@@ -95,13 +90,6 @@ private suspend fun draw(
     } finally {
         scene.close()
     }
-}
-
-private fun Image.part(left: Int, width: Int): Image {
-    if (left == 0 && width == this.width) return this
-    val surface = Surface.makeRasterN32Premul(width, height)
-    surface.canvas.drawImageRect(this, Rect.makeXYWH(left.toFloat(), 0f, width.toFloat(), height.toFloat()), Rect.makeWH(width.toFloat(), height.toFloat()))
-    return surface.makeImageSnapshot()
 }
 
 private const val ENGLISH = "en"

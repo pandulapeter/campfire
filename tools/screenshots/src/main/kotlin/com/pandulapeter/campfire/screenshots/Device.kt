@@ -144,7 +144,7 @@ internal enum class Device(
         chrome = SystemChrome.MacOs,
     ),
 
-    /** The same Mac with the app in full screen, for the README's banners: the app alone, with no menu bar over it. */
+    /** The same Mac with the app in full screen, for the README's hero: the app alone, with no menu bar over it. */
     MAC_FULL_SCREEN(
         folder = "GitHub",
         platform = ImpersonatedPlatform.MACOS,

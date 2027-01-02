@@ -79,6 +79,9 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
     }
 }
 
+/** The website's English screenshot called [name] in [uiMode], for an image of another set that shows the same screen. */
+internal fun websiteShot(name: String, uiMode: UiMode) = websiteShots.first { it.first == "$name-${uiMode.id}" }.third
+
 private val byArtist = mapOf("sortingMode" to JsonPrimitive(SortingMode.BY_ARTIST.id))
 
 private val setlists = Shot(

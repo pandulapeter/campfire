@@ -18,7 +18,7 @@ description: Retake campfire-songbook.com's images — its screenshots in every 
 Made like the store images (the `store-screenshots` skill): the desktop build drawn offscreen as each platform by
 `tools/screenshots` (see its `CLAUDE.md`). A release whose description says `<!-- screenshots: true -->` renders and
 commits them itself, to the website and to main (`.github/CLAUDE.md`); this skill is for looking at a change locally. The website's screenshots go to the site as rendered; its link preview and
-the README banners are composed from the same tool's renders (`Compositions.kt`).
+the README's images are composed from the same tool's renders (`Compositions.kt`).
 
 ## What a run needs
 
@@ -34,7 +34,7 @@ the README banners are composed from the same tool's renders (`Compositions.kt`)
 |---|---|---|
 | Website screenshots | `Website.kt` | `../CampfireWebsite/assets/screenshots/*.webp` (or `../campfire-website/`) at each file's own size, the other languages in `assets/screenshots/<language>/` |
 | Website link preview | `Compositions.kt` | `../CampfireWebsite/assets/og-image.jpg`, 1200×630 |
-| README banners | `Compositions.kt` | `documentation/screenshots/01–06.webp`, 1200×900 |
+| README images | `Compositions.kt` | `documentation/screenshots/hero-*.webp`, 1660×980, and `features-*.webp`, 1660×760, each `dark` and `light` |
 
 The images are not committed, in either repository, unless the user asks: a release renders and commits them itself
 (above), so a local run is a preview, and CampfireWebsite is another repository this one's workflow does not govern.
@@ -50,7 +50,7 @@ An edit to the shots or the tools is code, committed as the `commit-messages` sk
    nothing loading, no stray dialog or snackbar, the rules below, text fitting. Fix the shot or the tool and render
    again rather than using a bad image.
 3. **Compose** the banners and the link preview: `./gradlew :tools:screenshots:run --args="--frame readme"` writes
-   the README's `documentation/screenshots/01–06.webp` and the link preview into
+   the README's images into `documentation/screenshots` and the link preview into
    `tools/screenshots/renders/link-preview.png`. Look at each.
 4. **The website**: `python3 -I .claude/skills/website-screenshots/scripts/website_screenshots.py
    tools/screenshots/renders/Website --link-preview tools/screenshots/renders/link-preview.png` writes every website
@@ -64,11 +64,13 @@ An edit to the shots or the tools is code, committed as the `commit-messages` sk
 
 ## The shots and their rules
 
-The README banners and the link preview show the store listing's shots, under its rules (the `store-screenshots`
-skill's "The shots and their rules"): the README banners are `songs`, `tuner`, `song`, `setlists`, and `editor` on the
-Android phone, iPhone, iPad, small Android tablet, and Mac — dark in banner 1, light and in reverse order in banner 2; the
-Mac's `editor` is in full screen, with no menu bar (`Device.MAC_FULL_SCREEN`), and has to show the side panel with the
-song's backing style. The link preview is the Mac's `song` and the iPhone's `songs`, dark.
+The README's images are composed in `Compositions.kt`, each in the dark and the light theme, between which the page
+switches, both on the link preview's gradient of the app's purple and orange. The hero is the website's own iPad and
+iPhone in front of the Mac's `editor`, which is in full screen, with no menu bar (`Device.MAC_FULL_SCREEN`), and has
+to show the side panel with the song's backing style: the devices in front cover the rest of it. The features are the
+iPhone's `backing`, `setlists`, and `tuner`. These, and the link preview (the Mac's `song` and the iPhone's `songs`,
+dark), are the store listing's shots, under its rules (the `store-screenshots` skill's "The shots and their rules").
+The README describes both images in their `alt` texts: a changed shot changes those too.
 
 The website's shots are in `Website.kt`, every one in every language of the app: the three devices of the home page's
 hero (the setlists on the Mac, Amazing Grace on the iPad, the song list on the iPhone) and the PDF export its tour

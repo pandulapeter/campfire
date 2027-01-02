@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -39,7 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.interFontFamily
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * [composition] drawn at a density of its scale, so that a dp is a pixel of it as laid out: its background, then its
+ * [composition] drawn at a density of 1, so that a dp is a pixel of it: its background, then its
  * elements back to front, a screen showing the render of its slot in [screens] in a light frame where [lightSlots] has
  * its slot, and a caption its text in [texts], the image's language's. Where [isRightToLeft], that text is set from the
  * right and every element's place and tilt are mirrored, as the screens themselves are, so that each shows and hides the
@@ -52,7 +54,12 @@ internal fun CompositionImage(
     lightSlots: Set<Int>,
     texts: Map<String, ListingText>,
     isRightToLeft: Boolean,
-) = Box(modifier = Modifier.fillMaxSize().drawBehind { drawRect(composition.background.brush(size.width, size.height)) }) {
+) = Box(
+    modifier = Modifier
+        .fillMaxSize()
+        .clip(RoundedCornerShape(composition.cornerRadius.dp))
+        .drawBehind { drawRect(composition.background.brush(size.width, size.height)) },
+) {
     composition.elements.forEach { element ->
         val x = if (isRightToLeft) composition.widthPx - element.x - element.width else element.x
         Box(
@@ -102,7 +109,6 @@ internal fun CompositionImage(
 private fun Composition.Background.brush(width: Float, height: Float) = when (this) {
     Composition.Background.LINEAR -> Brush.linearGradient(listOf(BRAND_PURPLE, BRAND_ORANGE), start = Offset.Zero, end = Offset(width, height))
     Composition.Background.RADIAL_PURPLE -> radial(BRAND_PURPLE, BRAND_ORANGE, width, height)
-    Composition.Background.RADIAL_ORANGE -> radial(BRAND_ORANGE, BRAND_PURPLE, width, height)
 }
 
 private fun radial(middle: Color, edge: Color, width: Float, height: Float) =
