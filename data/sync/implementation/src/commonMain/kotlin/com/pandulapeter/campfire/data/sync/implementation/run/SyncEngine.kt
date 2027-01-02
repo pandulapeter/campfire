@@ -248,10 +248,9 @@ internal class SyncEngine(
             )?.copy(missingFolders = missingFolders)
             if (question != null) {
                 logger.log("Sync: stopped to ask before ${question.count} of ${question.total} files are deleted (${question.direction})")
-                // An answer about this device is carried out first where a missing folder keeps the other question asked, or
-                // the two would alternate for ever. Any other question is remembered by nothing but its proportion, which
-                // the files moved here would dilute until a later run deleted the rest unasked.
-                if (question.direction == SyncDeletionDirection.LOCAL || !deletionPolicy.waivesLocalGuard || !deletesWhatMissingFoldersHeld) return question
+                // An answer about this device is carried out before the question about the folder is asked, or the two would
+                // alternate for ever.
+                if (question.direction == SyncDeletionDirection.LOCAL || !deletionPolicy.waivesLocalGuard) return question
             }
             val currentPass = SyncPass(
                 run = run,
@@ -265,15 +264,16 @@ internal class SyncEngine(
                 plantedFilesGoUp = goUp,
             )
             plantedFilesGoUp = goUp
-            val sending = index.withSent(plan, local)
+            // Narrowed after planning and not before it, whose rules look at the deletions of both sides.
+            val going = if (question == null) plan else plan.besideQuestionAboutFolder(prepared.knownKeys, isRemembered = deletesWhatMissingFoldersHeld)
+            val sending = index.withSent(going, local)
             val updated = sending.toMutableMap()
             val outcome = try {
                 onTransfersStarting { currentPass.unfinishedIndex(updated, folderDocument::ownedFieldsIn) }
                 apply(
                     pass = currentPass,
                     updated = updated,
-                    // Left out of the finished plan and not before planning, whose rules look at the deletions of both sides.
-                    plan = if (question == null) plan else plan.filterNot { it is SyncOperation.DeleteRemote },
+                    plan = going,
                 )
             } finally {
                 // What was only about to go is known now, unless the process ended first.
@@ -450,8 +450,8 @@ internal class SyncEngine(
 
         /**
          * The plan would have deleted [count] of the [total] files the index knows from the side [direction] names, and asks
-         * first. Nothing of it moved, unless the run had an answer about this device and the question is about a missing
-         * folder: then everything but the deletions in the cloud did. [missingFolders] are the document collections whose
+         * first. Nothing of it moved, unless the run had an answer about this device and the question is about the cloud:
+         * then that answer was carried out ([besideQuestionAboutFolder]). [missingFolders] are the document collections whose
          * folder is gone from this device, or was when an earlier run asked: remembered in the index for as long as the
          * question is open.
          */

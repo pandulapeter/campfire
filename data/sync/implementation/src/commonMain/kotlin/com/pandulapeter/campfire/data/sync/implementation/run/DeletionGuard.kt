@@ -32,9 +32,9 @@ internal object DeletionGuard {
      *
      * This device is asked about first: it is the side the user is looking at, and the one they can still fix. An
      * answer waives only the guard it was given for, so where both sides are due there are two questions, one per run -
-     * two questions about one folder are better than one answer that empties both of them. Both are due only beside a
-     * missing folder, since no file is gone from both sides, and [SyncEngine] then carries out the answer about this
-     * device before it returns the question about the folder.
+     * two questions about one folder are better than one answer that empties both of them. Both are due beside a missing
+     * folder, or where each side lost a collection, and [SyncEngine] then carries out the answer about this device
+     * before it returns the question about the folder.
      *
      * An answer to delete waives its direction only for about as many deletions as its question showed ([isCoveredBy]):
      * the question may have been asked while another device was still deleting, or the folder may have lost more while it

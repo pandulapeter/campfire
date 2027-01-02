@@ -388,6 +388,27 @@ class SyncEngineDeletionGuardTest {
     }
 
     @Test
+    fun `where each side lost a collection both questions can be answered one after the other`() = runTest {
+        val songs = librarySongs(8)
+        val setlists = (1..8).associate { SyncKey(LibraryCollections.SETLISTS, "gig_$it.setlist.json") to "{}".encodeToByteArray() }
+        val added = mapOf(song(20) to "Song 20".encodeToByteArray())
+        val local = FakeLibraryFileLocalSource(files = setlists + songs.filterKeys { it == song(1) })
+        val provider = FakeSyncProvider(files = songs + added)
+        var document = syncedIndexOf(songs + setlists)
+        suspend fun run(policy: SyncDeletionPolicy) =
+            synchronize(local, provider, document, onIndexChanged = { document = it() }, deletionPolicy = policy)
+
+        assertEquals(SyncDeletionDirection.LOCAL, assertIs<SyncEngine.Result.DeletionsNeedConfirmation>(run(SyncDeletionPolicy.ASK)).direction)
+        assertEquals(SyncDeletionDirection.REMOTE, assertIs<SyncEngine.Result.DeletionsNeedConfirmation>(run(SyncDeletionPolicy.DELETE_LOCALLY)).direction)
+        assertEquals(setOf(song(1)), local.files.keys.toSet(), "A song new to the index waits, since it would dilute the open question")
+        assertEquals((songs + added).keys, provider.files.keys.toSet())
+        assertEquals(SyncDeletionDirection.REMOTE, assertIs<SyncEngine.Result.DeletionsNeedConfirmation>(run(SyncDeletionPolicy.ASK)).direction)
+        assertIs<SyncEngine.Result.Completed>(run(SyncDeletionPolicy.DELETE_REMOTELY))
+        assertEquals(setOf(song(1), song(20)), local.files.keys.toSet())
+        assertEquals(setOf(song(1), song(20)), provider.files.keys.toSet())
+    }
+
+    @Test
     fun `a run with no index never asks`() = runTest {
         val result = synchronize(FakeLibraryFileLocalSource(files = emptyMap()), FakeSyncProvider(), SyncIndexDocument())
 

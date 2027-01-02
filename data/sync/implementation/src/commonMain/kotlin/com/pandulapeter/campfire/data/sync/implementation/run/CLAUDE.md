@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -97,10 +97,10 @@
     the last run ended with, in memory; a keep answer, or Settings' library deletion (no question), is not counted.
   - Deletions are counted out of the index as it was before a `KEEP_*` answer shrank it (`PreparedPass.knownKeys`), so an
     answer raises no question of its own.
-  - An answer about this device is carried out, but for the cloud's deletions, before a question about a missing folder
-    is returned, or the two would alternate for ever; every index saved meanwhile names the folder. Never the mirror image:
-    nothing remembers the question about this device but its proportion, which the files moved would dilute until a later
-    run deleted the rest unasked.
+  - An answer about this device is carried out, but for the cloud's deletions, before a question about the cloud is
+    returned, or the two would alternate for ever. Every index saved meanwhile names a missing folder; any other question
+    is remembered by nothing but its proportion, so documents new to the index wait too, or they would dilute it until a
+    later run deleted the rest unasked (`besideQuestionAboutFolder`). Never the mirror image, for the same reason.
   - Remote deletions go to `SyncProvider.delete` in one call, so the folder is half deleted (what another device's guard
     sees) as briefly as possible.
   - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling):
