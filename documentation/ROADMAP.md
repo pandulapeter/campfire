@@ -17,6 +17,9 @@ What's planned for Campfire, grouped by area.
   shown in the setlist and on arriving at the song from it. Promised to a user for January 2027. With it, named breaks
   between the songs ("Break", "Second set"), each with a length, and the running time of each set beside the whole
   setlist's. The two are designed together, so that the setlist's format, which sync shares, changes once.
+- **Private notes on a followed song**: notes, pictures, and drawings of the reader's own on a song followed through a
+  shared link, kept apart from the sender's copy, so that the sender's changes still arrive. An idea so far: how they
+  stay in place as the song changes under them is open.
 - **MIDI messages sent as a song opens**: a keyboard, an effects unit, or lights follow the song on screen, whatever
   their make. A song has a number per device, and the device's setup turns it into messages. Started: all that sends,
   on every platform but Linux, and a simulator of devices are in `libs/midi`; no screen uses it yet. Linux next, then the
@@ -29,9 +32,6 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
-- **Private notes on a followed song**: notes, pictures, and drawings of the reader's own on a song followed through a
-  shared link, kept apart from the sender's copy, so that the sender's changes still arrive. An idea so far: how they
-  stay in place as the song changes under them is open.
 - **Column editing in the editor**, on the desktop and desktop browsers: a column of a tab selected, typed over, copied,
   and pasted at once, and carets added by a click. Waits for the web's typing fix under Blocked.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
