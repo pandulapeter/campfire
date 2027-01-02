@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +31,13 @@ class SettledViewportTest {
     @Test
     fun `the settled width keeps the previous one while the side panel slides in`() {
         assertEquals(640.dp, settledSize(previous = 640.dp, live = 520.dp, isSettled = false))
+    }
+
+    @Test
+    fun `a width that is the live one but for its rounding is at rest already`() = with(Density(1.7f)) {
+        assertEquals(1612.5.dp, settledWidthOf(settled = 1612.9.dp, live = 1612.5.dp))
+        assertEquals(1614.dp, settledWidthOf(settled = 1614.dp, live = 1612.5.dp))
+        assertEquals(1612.5.dp, settledWidthOf(settled = 1500.dp, live = 1612.5.dp))
     }
 
     @Test

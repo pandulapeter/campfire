@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -30,6 +33,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockEx
  * The room the song's pages have once the bars and the dock are where the fullscreen mode puts them, known from the frame it is
  * entered or left in: the pages are laid out for it at once ([laidOutForRest]) while what is around them still glides, so that the
  * song moves once, together with it all. The heights are written as the bars are measured, which a column does before the pages.
+ *
+ * Until then the pages have all of the screen under the strip, and what the bars and the dock will cover of it as padding: that is
+ * the same layout, and nothing of the song is cut off where a bar on its way back is yet to cover it.
  */
 internal class PagesRoom {
 
@@ -63,6 +69,24 @@ internal class PagesRoom {
     }
 }
 
+/** What the bars of [rest] take of the height the pages have until then. */
+private fun PagesRoom.barsHeightOf(rest: BarsRest) =
+    (if (rest.isFullscreen) 0 else (appBarHeight - stripHeight).coerceAtLeast(0)) + if (rest.hasPagerBar) pagerBarHeight else 0
+
+/** What the pages are to keep clear for the [PagesRoom.rest], of the screen's own [contentPadding] and of what is to cover them; null without one. */
+@Composable
+internal fun PagesRoom.restPaddingOf(contentPadding: PaddingValues): PaddingValues? {
+    val rest = rest ?: return null
+    val padding = rest.pagesPadding(contentPadding, LocalLayoutDirection.current)
+    return with(LocalDensity.current) {
+        PaddingValues(
+            start = padding.calculateStartPadding(LocalLayoutDirection.current),
+            end = padding.calculateEndPadding(LocalLayoutDirection.current) + rest.panelWidth.roundToPx().toDp(),
+            bottom = padding.calculateBottomPadding() + (barsHeightOf(rest) + rest.dockHeight.roundToPx()).toDp(),
+        )
+    }
+}
+
 /** The bars the screen comes to rest with, and how much of it its dock then takes. */
 internal data class BarsRest(val isFullscreen: Boolean, val hasPagerBar: Boolean, val dockHeight: Dp, val panelWidth: Dp) {
 
@@ -77,17 +101,11 @@ internal data class BarsRest(val isFullscreen: Boolean, val hasPagerBar: Boolean
     }
 }
 
-/** Lays the pages out at the size the bars and the dock of [stage] leave them at rest, whatever they have while those are on their way. */
-internal fun Modifier.laidOutForRest(stage: SongFullscreenStage?) = stage?.rest.let { rest -> if (stage == null || rest == null) this else laidOutForRest(stage.pagesRoom, rest) }
+/** Gives the pages the whole screen under the strip while the bars and the dock of [stage] are on their way, see [PagesRoom]. */
+internal fun Modifier.laidOutForRest(stage: SongFullscreenStage?) = if (stage?.rest == null) this else laidOutUnderStrip(stage.pagesRoom)
 
-private fun Modifier.laidOutForRest(room: PagesRoom, rest: BarsRest) = layout { measurable, constraints ->
-    val bars = (if (rest.isFullscreen) room.stripHeight else room.appBarHeight) + if (rest.hasPagerBar) room.pagerBarHeight else 0
-    val placeable = measurable.measure(
-        Constraints.fixed(
-            width = (room.screen.width - rest.panelWidth.roundToPx()).coerceAtLeast(0),
-            height = (room.screen.height - bars - rest.dockHeight.roundToPx()).coerceAtLeast(0),
-        ),
-    )
+private fun Modifier.laidOutUnderStrip(room: PagesRoom) = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints.fixed(width = room.screen.width, height = (room.screen.height - room.stripHeight).coerceAtLeast(0)))
     layout(constraints.maxWidth, constraints.maxHeight) { placeable.placeRelative(0, 0) }
 }
 

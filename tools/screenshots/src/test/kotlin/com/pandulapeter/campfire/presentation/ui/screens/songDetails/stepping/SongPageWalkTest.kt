@@ -231,10 +231,10 @@ private class SongPageWalk(private val app: AppTestScope, private val random: Ra
         reading = null
     }
 
-    /** The mode with the window taken along by the system, as macOS does: announced, resized a frame later, and landed. */
+    /** The mode with the window taken along by the system, as macOS does: foretold, resized a frame later, and landed. */
     private fun toggleFullscreenWithWindow() {
-        press(Key.F)
         app.windowPhase = WindowPhase.ANIMATING
+        press(Key.F)
         app.mainClock.advanceTimeByFrame()
         app.resizeWindow(random.nextInt(360, 1_300).dp, random.nextInt(420, 900).dp)
         app.windowPhase = WindowPhase.LANDING

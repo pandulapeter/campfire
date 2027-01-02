@@ -17,6 +17,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -61,6 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.SystemChrome
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
@@ -254,6 +256,44 @@ internal class SongFullscreenTest {
     }
 
     @Test
+    fun `the end of the page is there until the dock coming back covers it`() = listOf(TestWindow.PHONE, DOCKED_WINDOW).forEach { window ->
+        runAppTest(window = window, platform = ImpersonatedPlatform.WINDOWS) {
+            openSong()
+            pressF()
+            val last = lyricsInView().maxBy { it.boundsInRoot.bottom }.lyrics()
+            mainClock.autoAdvance = false
+            onRoot().performKeyInput { pressKey(Key.F) }
+            repeat(2) { mainClock.advanceTimeByFrame() }
+            val shown = runWithoutImplicitWait { lyricsInView() }.map { it.lyrics() }
+            assertTrue(last in shown, "\"$last\" was cut off before anything covered it: $shown")
+            mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
+    fun `the bar of a setlist leaves from where it stood above the system’s own`() = runAppTest(
+        window = TestWindow.PHONE,
+        setlists = listOf(TWO_SONGS_SETLIST),
+        chrome = SystemChrome.AndroidPhone,
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText(FIRST_SONG_TITLE, substring = true) and hasClickAction())
+        repeat(2) {
+            mainClock.autoAdvance = false
+            val tops = listOfNotNull(pagerBarTop()).toMutableList()
+            runOnUiThread { viewModel.navigator.songFullscreen.toggle() }
+            repeat(LANDING_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                runWithoutImplicitWait { pagerBarTop() }?.let { tops += it }
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertTrue(tops.size > 5, "The bar was not seen on its way: $tops")
+            assertTrue(tops.zipWithNext().all { (before, after) -> abs(after - before) <= 16f }, "The bar jumped: $tops")
+        }
+    }
+
+    @Test
     fun `the step buttons and the dots are gone and back at once as the window lands`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
         openSong()
         assertEquals(1, count(stepButton()))
@@ -362,6 +402,14 @@ internal class SongFullscreenTest {
         }
     }
 
+    private fun AppTestScope.pagerBarTop() = onAllNodes(hasContentDescription(string(Res.string.song_details_next_song))).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+
+    /** A line's text without the places it may be broken at. */
+    private fun SemanticsNode.lyrics() = config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString().replace("\u200B", "")
+
+    private fun AppTestScope.lyricsInView() = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
+        .filter { node -> node.boundsInRoot.height > 2f && LYRICS.any { it in node.lyrics() } }
+
     /** How far above the window's bottom edge the dock's tempo ends. */
     private fun AppTestScope.dockRoom() = windowSize.height - runWithoutImplicitWait { onAllNodes(opensTempoSheet()).fetchSemanticsNodes().single() }.boundsInRoot.bottom
 
@@ -420,6 +468,9 @@ internal class SongFullscreenTest {
 private const val FIRST_SONG_TITLE = "Home on the Range"
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val MAX_STEPS = 20
+
+/** Words of its verses, which no bar or chip has. */
+private val LYRICS = listOf("gambler", "mother", "sweetheart", "glasses", "drunkard", "suitcase", "mama", "platform", "poor soul", "New Orleans")
 private val SHORT_SONGS = listOf("Campfire short song one", "Campfire short song two")
 
 /** Read whole at the smallest text size and in several pages at the largest. */

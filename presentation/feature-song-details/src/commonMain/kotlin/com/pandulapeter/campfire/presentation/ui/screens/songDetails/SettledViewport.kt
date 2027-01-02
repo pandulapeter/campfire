@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 
 /**
@@ -16,6 +17,12 @@ import androidx.compose.ui.unit.Dp
  * one otherwise, so that the dock's rows growing or its side panel sliding in lay the song out once, at their rest.
  */
 internal fun settledSize(previous: Dp, live: Dp, isSettled: Boolean) = if (isSettled) live else previous
+
+/**
+ * The [settled] width of a page that is [live] wide, where that is still changing. Less than a pixel apart they are the same one
+ * rounded: what the dock's panel leaves of a window is seldom a whole number of them.
+ */
+internal fun Density.settledWidthOf(settled: Dp, live: Dp) = if ((settled - live).toPx() < 1f) live else settled
 
 /** The height a page pads its rows to: the [live] one where it [followsViewport], the [settled] one otherwise. */
 internal fun pageViewportHeight(live: Dp, settled: Dp, followsViewport: Boolean) = if (followsViewport) live else settled

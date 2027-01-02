@@ -14,6 +14,7 @@ import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -58,6 +59,10 @@ internal class SongFullscreenStage(
 
     /** What the pages are to be laid out for instead of the room they have now, null where they have what they are to keep. */
     val rest get() = pagesRoom.rest.takeIf { !isWindowAnimated }
+
+    /** The padding the pages have for that, null where they are to keep what they have. */
+    @Composable
+    fun restPaddingOf(contentPadding: PaddingValues) = if (isWindowAnimated) null else pagesRoom.restPaddingOf(contentPadding)
 
     /**
      * Whether the song can be laid out for where the bars and the [dock] come to rest: on their way there with the mode it can at

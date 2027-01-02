@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -57,6 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.ScreenTour
 import com.pandulapeter.campfire.presentation.ui.ScreenTourResult
 import com.pandulapeter.campfire.presentation.ui.components.LocalIsPlayInvitationShown
+import com.pandulapeter.campfire.presentation.ui.components.LocalSettledContentEdges
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
@@ -271,7 +273,9 @@ private fun runApp(
                                 handedOver = handedOver,
                                 wrapApp = { viewModel, app ->
                                     val saveableStateHolder = rememberSaveableStateHolder()
-                                    CompositionLocalProvider(LocalIsPlayInvitationShown provides isPlayInvitationShown) {
+                                    // As Android has it, whose bars the fullscreen mode takes away; here they stay among the window's insets.
+                                    val settledEdges = if (chrome.navigationBar > 0.dp && viewModel.navigator.songFullscreen.isOnTop) WindowInsets(0) else null
+                                    CompositionLocalProvider(LocalIsPlayInvitationShown provides isPlayInvitationShown, LocalSettledContentEdges provides settledEdges) {
                                         inputMethod.Content {
                                             if (onScreenTourFinished == null) {
                                                 if (isAppComposed) saveableStateHolder.SaveableStateProvider(key = "app", content = app)
