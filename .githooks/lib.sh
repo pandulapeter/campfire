@@ -1,5 +1,5 @@
 # This file is part of Campfire.
-# Copyright (c) Pandula Péter 2017-2026.
+# Copyright (c) Pandula Péter 2017-2027.
 # https://github.com/pandulapeter/campfire
 #
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -29,10 +29,11 @@ sweep_dead_worktrees() {
     return 0
 }
 
-# The checks tests.yml runs that take seconds, and two that only a staged change can be judged by: a name a CLAUDE.md
-# newly gives that the code lacks, and a deleted iOS run configuration.
+# The checks tests.yml runs that take seconds, and three that only a staged change can be judged by: an edited file
+# whose copyright header ends in an earlier year, a name a CLAUDE.md newly gives that the code lacks, and a deleted iOS
+# run configuration.
 fast_checks() {
-    python3 .github/scripts/check_license_headers.py
+    python3 .github/scripts/check_license_headers.py --staged
     python3 .github/scripts/check_sizes.py
     python3 .github/scripts/check_layers.py
     python3 .github/scripts/check_sync_seams.py

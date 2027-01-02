@@ -16,7 +16,10 @@ This skill is about how the code reads.
 - **Every new file starts with the MPL-2.0 header**, copied verbatim from a sibling file: `.kt`, `.kts`,
   `.xml` (comment syntax), `.md` (HTML comment), `.gitignore`-style config (`#` lines). No exceptions —
   a new file without it is an incomplete change.
-- The year range stays as the siblings have it (`2017-2026`); don't invent a new one per file.
+- **Every file a change adds or edits has its header's year range end in the current year** (`2017-<current year>`), set in
+  the same edit; a sibling's may be older. Files the change does not touch keep theirs: never a sweep over all of them.
+  The pre-commit hook refuses an older year, and `python3 .github/scripts/check_license_headers.py --update-years` sets
+  it in every staged file, to be staged again.
 
 ## Comments
 
