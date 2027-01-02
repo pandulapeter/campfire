@@ -183,7 +183,7 @@ content.
 ## Finding the place again
 
 `ChordProMovedPlaces` does this, made once from a base and the text now: where each line is, and what its stroke is there.
-It finds tabs, grids, and notation as `ChordProLyricMarks.withMarksMoved` does, which writes, and lyrics by their letters.
+It finds tabs, grids, and notation as `ChordProLyricMarks.withMarksMoved` does, which writes, and lyrics by their words.
 What it does for each change:
 
 | The song changes | |
@@ -191,7 +191,8 @@ What it does for each change:
 | Chords, lines added or removed, sections reordered | followed (`MovedLines`) |
 | A tab in another key | followed where as many tabs are there as before |
 | The marked line is reworded | followed where at least half of the letters of both are the same: the lines not found between two that were are paired, in order, with the new ones there, so that the most of their words are kept (`RewordedLines`). Several alike are paired too, or a repeated line corrected everywhere would lose every note on it |
-| A line split, or joined to another | what was on it stays on the first half; the words joined to another line lose their place |
+| A line split, or joined to another | what was on it goes with the half holding most of its words; of lines joined, one keeps its place |
+| A line of chords alone (an intro) | the one in its place between the lines of words around it, whatever its chords |
 | The marked line is removed | no place; it returns with the line |
 | A repeated line, its twins moved | may land on a twin (accepted) |
 

@@ -9,19 +9,21 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.math.abs
 
 /**
  * The lines of lyrics that are not in the text it was changed into as they were, looked for among the new ones standing where
- * they did: a typo corrected, a word replaced. A guess, however good, so nothing found here may be written into a song.
+ * they did: a typo corrected, a word replaced, the chords of a line of them. A guess, however good, so nothing found here may
+ * be written into a song.
  */
 internal object RewordedLines {
 
     /**
-     * Where the lines of [before] that [places] has nowhere (-1) are in [after], both by their words: among the lines there that
-     * no line was before. Lines missing side by side keep their order, paired so that the most of their words are kept.
+     * Where the lines of [before] that [places] has nowhere (-1) are in [after]: among the lines there that no line was before.
+     * Lines missing side by side keep their order, paired so that the most of their words are kept.
      */
-    fun of(before: List<String>, after: List<String>, places: IntArray): Map<Int, Int> {
+    fun of(before: List<ChordProLine.Lyrics>, after: List<ChordProLine.Lyrics>, places: IntArray): Map<Int, Int> {
         val taken = places.filterTo(HashSet()) { it >= 0 }
         val found = HashMap<Int, Int>()
         var start = 0
@@ -51,35 +53,37 @@ internal object RewordedLines {
         }
     }
 
-    private fun pair(before: List<String>, lines: List<Int>, after: List<String>, candidates: List<Int>): List<Pair<Int, Int>> {
+    private fun pair(before: List<ChordProLine.Lyrics>, lines: List<Int>, after: List<ChordProLine.Lyrics>, candidates: List<Int>): List<Pair<Int, Int>> {
         if (lines.size.toLong() * candidates.size > MAX_PAIRS) return emptyList()
+        val added = candidates.size - lines.size
         val alike = lines.mapIndexed { line, place ->
-            val across = line * candidates.size / lines.size
-            candidates.mapIndexed { candidate, now -> if (abs(candidate - across) > REACH) 0 else LineRewording.of(before[place], after[now])?.keptLetters ?: 0 }
+            IntArray(candidates.size) { candidate -> if (minOf(abs(candidate - line), abs(candidate - line - added)) > REACH) 0 else alikenessOf(before[place], after[candidates[candidate]]) }
         }
-        // The most letters kept by the lines from one on among the candidates from one on.
-        val kept = Array(lines.size + 1) { IntArray(candidates.size + 1) }
-        for (line in lines.indices.reversed()) {
-            for (candidate in candidates.indices.reversed()) {
-                val paired = if (alike[line][candidate] > 0) alike[line][candidate] + kept[line + 1][candidate + 1] else 0
-                kept[line][candidate] = maxOf(paired, kept[line + 1][candidate], kept[line][candidate + 1])
-            }
-        }
-        val pairs = mutableListOf<Pair<Int, Int>>()
-        var line = 0
-        var candidate = 0
-        while (line < lines.size && candidate < candidates.size) {
-            val letters = alike[line][candidate]
-            when {
-                letters > 0 && kept[line][candidate] == letters + kept[line + 1][candidate + 1] -> pairs += lines[line++] to candidates[candidate++]
-                kept[line][candidate] == kept[line][candidate + 1] -> candidate++
-                else -> line++
-            }
-        }
-        return pairs
+        return AlikePairs.of(alike, candidates.size).map { (line, candidate) -> lines[line] to candidates[candidate] }
     }
 
-    /** How far from where it would be among the new lines a missing one is looked for, or every two lines of a long song would be compared. */
+    /**
+     * How much two lines have in common. Any two of chords alone are a pair, as all of the chords change in a song moved to
+     * another key, and two of the same chords the better one: but not by so much that as many rows as before are not each the
+     * one in its place, where one became what another was.
+     */
+    private fun alikenessOf(line: ChordProLine.Lyrics, lineNow: ChordProLine.Lyrics) = when {
+        line.isOfChordsAlone != lineNow.isOfChordsAlone -> 0
+        !line.isOfChordsAlone -> LineRewording.of(line.text, lineNow.text)?.keptLetters ?: 0
+        line.chords.map { it.name } == lineNow.chords.map { it.name } -> SAME_CHORDS
+        else -> OTHER_CHORDS
+    }
+
+    /** Whether the line is a row of chords with no words: nothing but its place and its chords tells it from another. */
+    val ChordProLine.Lyrics.isOfChordsAlone get() = chords.isNotEmpty() && text.none(Char::isLetterOrDigit)
+
+    private const val SAME_CHORDS = 3
+    private const val OTHER_CHORDS = 2
+
+    /**
+     * How far from where it would be, were all the lines added in one place after it or before it, a missing line is looked for:
+     * every two lines of a long song would be compared otherwise.
+     */
     private const val REACH = 20
 
     /** A thousand lines missing side by side, far over any song's. */

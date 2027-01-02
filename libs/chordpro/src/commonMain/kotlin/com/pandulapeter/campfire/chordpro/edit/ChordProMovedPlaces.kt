@@ -17,8 +17,8 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
  * song and placed anew at every reading. A line is a written line (0-based) as [ChordProLyricMarks] has them, of lyrics or the start
  * line of a tab, a grid, or notation, a hidden grid's too; the strokes in either text count as lines and are otherwise passed over.
  *
- * A run is found as [ChordProLyricMarks.withMarksMoved] finds it, and a line of lyrics by its letters alone, whatever its chords,
- * else by what is left of its words. That may be wrong: a place from here is for showing, never for writing into the song. Where
+ * A run is found as [ChordProLyricMarks.withMarksMoved] finds it, and a line of lyrics by its words, whatever its chords, else by
+ * what is left of them where it stood. That may be wrong: a place from here is for showing, never for writing into the song. Where
  * a line is never depends on what else was put on the song. Made once for a pair of texts, off the main thread.
  */
 public class ChordProMovedPlaces(text: String, current: String) {
@@ -66,28 +66,18 @@ public class ChordProMovedPlaces(text: String, current: String) {
     private fun placeIn(line: Int, position: Int) = changes[line]?.moved(position) ?: position
 
     /**
-     * Where each line of [before] is in [after], -1 for one that is gone: as it was written, else by its letters, else by what is
-     * left of its words. Lines of chords alone are told apart by their chords, unless there are as many as before: then each is
-     * the one in its place, as all of them change in a song moved to another key, where one may become what another was.
+     * Where each line of [before] is in [after], -1 for one that is gone. Lines whose words are as they were are found first, and
+     * the others between them, so that one of several alike is told from the rest by the words around it.
      */
     private fun placesOf(before: List<ChordProLine.Lyrics>, after: List<ChordProLine.Lyrics>): IntArray {
-        val isByChords = before.count { it.isOfChordsAlone } != after.count { it.isOfChordsAlone }
-        fun writtenOf(line: ChordProLine.Lyrics) = if (line.isOfChordsAlone) line.chords.takeIf { isByChords }.orEmpty().joinToString(" ", prefix = "[") { it.name } else line.text
+        val worded = before.indices.filterNot { with(RewordedLines) { before[it].isOfChordsAlone } }
+        val wordedNow = after.indices.filterNot { with(RewordedLines) { after[it].isOfChordsAlone } }
         val places = IntArray(before.size) { -1 }
-        fun find(nameOf: (ChordProLine.Lyrics) -> String) {
-            val taken = places.toSet()
-            val missing = before.indices.filter { places[it] < 0 }
-            val free = after.indices.filter { it !in taken }
-            MovedLines.placesOf(missing.map { nameOf(before[it]) }, free.map { nameOf(after[it]) }, missing.indices.toSet(), wordsOf = { it })
-                .forEach { (line, place) -> places[missing[line]] = free[place] }
-        }
-        find(::writtenOf)
-        find { line -> if (line.isOfChordsAlone) "[" else LineRewording.lettersOf(line.text).ifEmpty { line.text } }
-        RewordedLines.of(before.map { it.text }, after.map { it.text }, places).forEach { (line, place) -> places[line] = place }
+        MovedLines.placesOf(worded.map { before[it].text }, wordedNow.map { after[it].text }, worded.indices.toSet(), wordsOf = { it })
+            .forEach { (line, place) -> places[worded[line]] = wordedNow[place] }
+        RewordedLines.of(before, after, places).forEach { (line, place) -> places[line] = place }
         return places
     }
-
-    private val ChordProLine.Lyrics.isOfChordsAlone get() = chords.isNotEmpty() && text.none(Char::isLetterOrDigit)
 
     /** Every line of lyrics of [text], a continued one whole, by where it is written. */
     private fun lyricsOf(text: String): Map<Int, ChordProLine.Lyrics> = buildMap {

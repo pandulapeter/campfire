@@ -44,28 +44,14 @@ internal class LineRewording private constructor(private val kept: List<Pair<Int
             if (letters == lettersOf(after)) return LineRewording(listOf(before.indices to after.indices), keptLetters = letters.length, before = before, after = after)
             val words = wordsOf(before)
             val wordsNow = wordsOf(after)
-            val kept = Array(words.size + 1) { IntArray(wordsNow.size + 1) }
+            val lettersBefore = words.sumOf { it.letters.length }
+            val lettersNow = wordsNow.sumOf { it.letters.length }
+            if (minOf(lettersBefore, lettersNow) * 2 < maxOf(lettersBefore, lettersNow)) return null
             val alike = words.map { word -> IntArray(wordsNow.size) { keptLettersOf(word.letters, wordsNow[it].letters) } }
-            for (word in words.indices.reversed()) {
-                for (now in wordsNow.indices.reversed()) {
-                    val paired = if (alike[word][now] > 0) alike[word][now] + kept[word + 1][now + 1] else 0
-                    kept[word][now] = maxOf(paired, kept[word + 1][now], kept[word][now + 1])
-                }
-            }
-            val keptLetters = kept[0][0]
-            if (keptLetters == 0 || keptLetters * 2 < maxOf(words.sumOf { it.letters.length }, wordsNow.sumOf { it.letters.length })) return null
-            val pairs = mutableListOf<Pair<IntRange, IntRange>>()
-            var word = 0
-            var now = 0
-            while (word < words.size && now < wordsNow.size) {
-                val paired = alike[word][now]
-                when {
-                    paired > 0 && kept[word][now] == paired + kept[word + 1][now + 1] -> pairs += words[word++].range to wordsNow[now++].range
-                    kept[word][now] == kept[word][now + 1] -> now++
-                    else -> word++
-                }
-            }
-            return LineRewording(kept = pairs, keptLetters = keptLetters, before = before, after = after)
+            val pairs = AlikePairs.of(alike, wordsNow.size)
+            val keptLetters = pairs.sumOf { (word, now) -> alike[word][now] }
+            if (keptLetters == 0 || keptLetters * 2 < maxOf(lettersBefore, lettersNow)) return null
+            return LineRewording(pairs.map { (word, now) -> words[word].range to wordsNow[now].range }, keptLetters = keptLetters, before = before, after = after)
         }
 
         /** The letters two words have in common in order, 0 where those are not most of both: a corrected word, not another one. */

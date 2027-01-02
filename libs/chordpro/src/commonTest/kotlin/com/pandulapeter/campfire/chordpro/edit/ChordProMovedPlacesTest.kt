@@ -112,6 +112,39 @@ class ChordProMovedPlacesTest {
     }
 
     @Test
+    fun `a refrain corrected everywhere stays with its verse as one more is added or one taken out`() {
+        val before = "Oh yeah\nFirst verse\nOh yeah\nSecond verse\nOh yeah"
+        fun placesIn(current: String) = ChordProMovedPlaces(before, current).let { places -> before.lines().indices.map(places::lineOf) }
+        assertEquals(listOf<Int?>(1, 2, 3, 4, 5), placesIn("Hello\n" + before.replace("Oh yeah", "Oh, yeah!")))
+        assertEquals(listOf(null, 0, 1, 2, 3), placesIn(before.replace("Oh yeah", "Oh, yeah!").substringAfter('\n')))
+    }
+
+    @Test
+    fun `a line corrected is found under however many new ones and a split one is where most of it is`() {
+        val added = List(40) { "Number $it is new" }.joinToString("\n")
+        assertEquals(41, ChordProMovedPlaces("First\nCarry me along\nLast", "First\n$added\nCary me along\nLast").lineOf(1))
+        assertEquals(1, ChordProMovedPlaces("Carry me along the winding shore", "Carry me\nalong the winding shore").lineOf(0))
+    }
+
+    @Test
+    fun `rows of chords stay between their lines in a song moved to another key with one row more or less`() = repeat(1_000) { seed ->
+        val random = Random(seed)
+        val rows = listOf("[Am] [G]", "[F] [C]", "[C]", "[D]", "[G] [D] [Em]")
+        // The rows before, between, and after lines that stay as they are.
+        val before = List(5) { List(random.nextInt(3)) { rows.random(random) } }
+        val changed = before.indices.random(random)
+        val after = before.mapIndexed { part, partRows -> if (part != changed) partRows else if (random.nextBoolean()) partRows + rows.random(random) else partRows.drop(1) }
+        fun linesOf(parts: List<List<String>>) = parts.flatMapIndexed { part, partRows -> partRows.map { part to it } + (part to "Words of part $part") }
+        val current = ChordProTransposer.transposeText(linesOf(after).joinToString("\n") { it.second }, random.nextInt(12))
+        val places = ChordProMovedPlaces(linesOf(before).joinToString("\n") { it.second }, current)
+        linesOf(before).forEachIndexed { line, (part, _) ->
+            if (part == changed) return@forEachIndexed
+            val expected = line - linesOf(before).indexOfFirst { it.first == part } + linesOf(after).indexOfFirst { it.first == part }
+            assertEquals(expected, places.lineOf(line), "Seed $seed, line $line:\n${linesOf(before)}\n$current")
+        }
+    }
+
+    @Test
     fun `a stroke stays on its syllable as the words are divided otherwise`() {
         val before = "Hal - le - lu - jah"
         assertEquals(listOf(0, 3, 7), listOf("Hal", "le", "jah").map { markIn(before, "Hallelujah", line = 0, mark = stroke.copy(position = before.indexOf(it))).position })
@@ -239,10 +272,9 @@ class ChordProMovedPlacesTest {
                     assertTrue(moved in 0..current[now].removePrefix("[G]").length, "$at of $line is at $moved\n$context")
                 }
             }
-            // A line there as often as before is never taken for gone, nor for another one.
-            before.filter { it.isNotEmpty() }.distinct().forEach { line ->
-                // A line of chords alone may be found as another of them.
-                val now = current.map { if (it.endsWith(']')) "[Am] [G]" else it.removePrefix("[G]") }
+            // A line of words there as often as before is never taken for gone, nor for another one.
+            before.filter { it.isNotEmpty() && '[' !in it }.distinct().forEach { line ->
+                val now = current.map { it.removePrefix("[G]") }
                 if (now.count { it == line } < before.count { it == line }) return@forEach
                 before.indices.filter { before[it] == line }.forEach { assertEquals(line, now[assertNotNull(lineOf(it), context)], context) }
             }
