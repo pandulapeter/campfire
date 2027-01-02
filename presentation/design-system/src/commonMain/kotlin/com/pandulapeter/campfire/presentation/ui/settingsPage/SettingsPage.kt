@@ -57,7 +57,8 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
  * @param sectionColumns How many [MIN_COLUMN_WIDTH] wide columns the page has room for, see [PageWidthLayout].
  * @param contentPadding The window insets left to the screen, applied inside the scroll so the rows pass under the
  *   system bars instead of stopping short of them; a page that reaches the window's top (the wide settings screen's)
- *   carries the top inset in it, and fades out through the room under the status bar ([topEdgeFadeHeight]).
+ *   carries the top inset in it, and is hidden under the status bar where its titles are pinned below it
+ *   ([stickySectionTitlesViewport]), else fades out through that room ([topEdgeFadeHeight]).
  * @param header Rows above the sections that span every column, so that a control which reads as one row (the Tuner
  *   tab's strings) is not cut to the width of one column of a wide window.
  * @param section Left out by a page that is all header (the Tuner tab).
@@ -93,11 +94,10 @@ fun SettingsPage(
         modifier = modifier
             .fillMaxSize()
             .then(
-                when {
-                    stickyTitles == null -> Modifier.fadingTopEdge(scrollState, backgroundColor, height = topEdgeFadeHeight(topInset))
-                    // The titles are pinned under the status bar, and what leaves past them fades out through its room.
-                    topInset > 0.dp -> Modifier.stickySectionTitlesViewport(stickyTitles).fadingTopEdge(scrollState, backgroundColor, height = topInset)
-                    else -> Modifier.stickySectionTitlesViewport(stickyTitles)
+                if (stickyTitles == null) {
+                    Modifier.fadingTopEdge(scrollState, backgroundColor, height = topEdgeFadeHeight(topInset))
+                } else {
+                    Modifier.stickySectionTitlesViewport(stickyTitles)
                 },
             )
             .bounceVerticalScroll(scrollState)

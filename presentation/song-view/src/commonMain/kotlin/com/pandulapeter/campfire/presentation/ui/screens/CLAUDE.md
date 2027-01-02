@@ -18,14 +18,15 @@ What every screen shares; each destination's package has its own notes.
   lists scroll edge to edge; a top level screen's carries the top inset too (at least `MIN_TOP_EDGE`), since
   `TopLevelScreenSurface` reaches the window's top.
 - **A top level screen places itself against that top**: pinned controls stand below it (Metronome's panel, Tuner's
-  instrument line, the settings' page header and category pane), and what scrolls from the top starts below it and goes on
-  under the status bar, faded out through that room (`topEdgeFadeHeight`: the wide settings page, Chords, Scales). Songs
-  and Setlists keep their lists below it (`belowTopInset`): their cards vanish under the header row, so above it they
-  could only show in a strip of the status bar; the header pushed out goes on up under it, fading out by the window's
-  top (`fadingUpUnderStatusBar`). Settings pins its section titles inside its page (`PinnedTitleSection`). On Chords
-  and Scales the pinned search stays below the inset (`stickingBelowContentPadding`, as Foundation pins a sticky item at
-  the viewport's top whatever the padding), and the room above it fills in with its background as it arrives
-  (`pinnedSearchPageTopEdge`).
+  instrument line, the settings' page header and category pane), and what scrolls from the top starts below it and goes
+  on under the status bar, faded out through that room (`topEdgeFadeHeight`: Chords, Scales). Songs and Setlists keep
+  their lists below it (`belowTopInset`): their cards vanish under the header row, so above it they could only show in a
+  strip of the status bar; the header pushed out goes on up under it, fading out by the window's top
+  (`fadingUpUnderStatusBar`). Settings pins its section titles inside its pages and category pane
+  (`PinnedTitleSection`), the room above them painted over whole, never as a fade: rows gone under a title would show
+  again above it. On Chords and Scales the pinned search stays below the inset (`stickingBelowContentPadding`, as
+  Foundation pins a sticky item at the viewport's top whatever the padding), and the room above it fills in with its
+  background as it arrives (`pinnedSearchPageTopEdge`).
 - That padding follows the keyboard and the chrome's handover, read at use, not at creation (`KeyboardAwarePadding`), so
   they relayout lists without recomposing the app. Narrow it with `PaddingValues.only(…)`; taking it apart while
   composing brings the recomposition back.

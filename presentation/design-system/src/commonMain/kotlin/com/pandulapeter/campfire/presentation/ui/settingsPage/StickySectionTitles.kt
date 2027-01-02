@@ -18,6 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
@@ -69,8 +71,14 @@ fun rememberStickySectionTitles(
 /**
  * Marks the viewport the [titles] are pinned in. It belongs before the scrolling modifier, so that it is the page's
  * edge rather than its content's.
+ *
+ * The inset above the pinned place is painted over in the page's color, whole rather than as a fade: rows gone under a
+ * title would otherwise come back into sight above it.
  */
-fun Modifier.stickySectionTitlesViewport(titles: StickySectionTitles) = onPlaced { titles.viewport = it }
+fun Modifier.stickySectionTitlesViewport(titles: StickySectionTitles) = onPlaced { titles.viewport = it }.drawWithContent {
+    drawContent()
+    drawRect(color = titles.backgroundColor, size = Size(size.width, titles.topInset.toPx()))
+}
 
 /**
  * How far down from the start of its section a title is placed, in pixels: not at all until the section's start has

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,19 +31,20 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_PAGE_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.collapsingVertically
-import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
-import com.pandulapeter.campfire.presentation.ui.components.topEdgeFadeHeight
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
+import com.pandulapeter.campfire.presentation.ui.settingsPage.LocalStickySectionTitles
 import com.pandulapeter.campfire.presentation.ui.settingsPage.PAGE_TOP_PADDING
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SETTINGS_CATEGORY_PANE_WIDTH
-import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
+import com.pandulapeter.campfire.presentation.ui.settingsPage.rememberStickySectionTitles
+import com.pandulapeter.campfire.presentation.ui.settingsPage.stickySectionTitlesViewport
 
 /**
  * The categories of the settings screen at its start, for a window wide enough to hold the open one's page next to them,
  * grouped as the [SettingsCategoryList] is but without its lines, the page itself saying what is in it. It is
  * [SETTINGS_CATEGORY_PANE_WIDTH] wide, so that the page beside it can be told how much room it has left, and scrolls on
- * its own where the window is too short for every category.
+ * its own where the window is too short for every category, its groups' titles pinned as the sections' of the page are.
  *
  * @param isKeyboard Whether the Chords category's icon is the keyboard's, as the Chords screen's is.
  * @param badgedCategory A category holding something that waits for an answer, marked with a dot.
@@ -56,37 +59,49 @@ internal fun SettingsCategoryPane(
     badgedCategory: SettingsCategory?,
     isKeyboard: Boolean,
     onCategorySelected: (SettingsCategory) -> Unit,
-) = Column(
-    modifier = modifier
-        .fillMaxHeight()
-        .fadingTopEdge(scrollState, MaterialTheme.colorScheme.background, height = topEdgeFadeHeight(contentPadding.calculateTopPadding()))
-        .bounceVerticalScroll(scrollState)
-        .padding(contentPadding)
-        .width(SETTINGS_CATEGORY_PANE_WIDTH)
-        .padding(start = TOOL_PAGE_PADDING, end = 12.dp, top = PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),
 ) {
-    rememberSettingsCategoryPresences(categories).groupBy { it.category.group }.forEach { (group, items) ->
-        key(group) {
-            SettingsSectionTitle(
-                text = stringResource(group.title),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (group == SettingsCategoryGroup.entries.first()) 8.dp else 20.dp, bottom = 4.dp),
-            )
-            items.forEach { item ->
-                key(item.category) {
-                    NavigationDrawerItem(
-                        // The gap is the item's own, so that it closes with the item.
-                        modifier = Modifier.collapsingVertically(item.presence).padding(top = 4.dp),
-                        label = {
-                            Text(text = item.category.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = LocalTextStyle.current.fontSize.shrinkToFit())
-                        },
-                        icon = { SettingsCategoryIcon(category = item.category, isKeyboard = isKeyboard) },
-                        selected = item.category == openCategory,
-                        // A drawer item cannot be disabled, and a category on its way out has no page left to open.
-                        onClick = { if (item.isShown) onCategorySelected(item.category) },
-                        badge = if (item.category == badgedCategory) ({ Badge() }) else null,
-                    )
+    val stickyTitles = rememberStickySectionTitles(
+        scrollState = scrollState,
+        backgroundColor = MaterialTheme.colorScheme.background,
+        topInset = contentPadding.calculateTopPadding(),
+        topRoom = PAGE_TOP_PADDING,
+    )
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .stickySectionTitlesViewport(stickyTitles)
+            .bounceVerticalScroll(scrollState)
+            .padding(contentPadding)
+            .width(SETTINGS_CATEGORY_PANE_WIDTH)
+            .padding(start = TOOL_PAGE_PADDING, end = 12.dp, top = PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CompositionLocalProvider(LocalStickySectionTitles provides stickyTitles) {
+            rememberSettingsCategoryPresences(categories).groupBy { it.category.group }.forEach { (group, items) ->
+                key(group) {
+                    SettingsSection(title = stringResource(group.title), titlePadding = TITLE_PADDING) {
+                        items.forEach { item ->
+                            key(item.category) {
+                                NavigationDrawerItem(
+                                    // The gap is the item's own, so that it closes with the item.
+                                    modifier = Modifier.collapsingVertically(item.presence).padding(top = 4.dp),
+                                    label = {
+                                        Text(text = item.category.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = LocalTextStyle.current.fontSize.shrinkToFit())
+                                    },
+                                    icon = { SettingsCategoryIcon(category = item.category, isKeyboard = isKeyboard) },
+                                    selected = item.category == openCategory,
+                                    // A drawer item cannot be disabled, and a category on its way out has no page left to open.
+                                    onClick = { if (item.isShown) onCategorySelected(item.category) },
+                                    badge = if (item.category == badgedCategory) ({ Badge() }) else null,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+/** On the keyline of the drawer items' icons. */
+private val TITLE_PADDING = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)

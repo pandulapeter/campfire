@@ -9,13 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -25,8 +29,12 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.settings_category_group_app
+import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_group_extras
 import com.pandulapeter.campfire.presentation.resources.settings_group_online
 import com.pandulapeter.campfire.presentation.resources.settings_group_screens
@@ -36,8 +44,11 @@ import com.pandulapeter.campfire.presentation.resources.settings_song_details_lo
 import com.pandulapeter.campfire.presentation.resources.settings_songs_description
 import com.pandulapeter.campfire.presentation.resources.settings_tuner_description
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SystemChrome
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -124,6 +135,55 @@ internal class SettingsStickyTitlesTest {
         assertTrue(topOf(firstRow) < firstRowTop, "A wheel turn over the pinned Screens title moved nothing.")
     }
 
+    @Test
+    fun `no row shows above the pinned titles of the list of categories under the status bar`() = runAppTest(chrome = SystemChrome.IPhone) {
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
+        assertNothingShowsAbove(hasText(string(Res.string.settings_category_group_app)))
+    }
+
+    @Test
+    fun `no row shows above the pinned titles of a page beside the pane under the status bar`() =
+        runAppTest(window = WIDE_WINDOW, chrome = SystemChrome.IPhone) {
+            openSettingsCategory(string(Res.string.settings_features))
+            assertNothingShowsAbove(hasText(string(Res.string.settings_group_screens)))
+        }
+
+    @Test
+    fun `the pane’s group titles are pinned and no category shows above them under the status bar`() =
+        runAppTest(window = LOW_WIDE_WINDOW, chrome = SystemChrome.IPhone) {
+            tap(hasText(string(Res.string.settings)) and hasClickAction())
+            val app = hasText(string(Res.string.settings_category_group_app))
+            val firstCategory = hasText(string(Res.string.settings_general)) and isSelectable()
+            val pinnedTop = topOf(app)
+            val firstCategoryTop = topOf(firstCategory)
+            onNode(app).performMouseInput {
+                moveTo(center)
+                scroll(1f)
+            }
+            waitForIdle()
+            assertTrue(topOf(firstCategory) < firstCategoryTop, "The pane has not scrolled.")
+            assertEquals(pinnedTop, topOf(app))
+            assertNothingShowsAbove(app)
+        }
+
+    /** Scrolls the page whose first section is titled [firstTitle] on a little at a time, looking at the status bar's room over it. */
+    private fun AppTestScope.assertNothingShowsAbove(firstTitle: SemanticsMatcher) {
+        val title = onNode(firstTitle).fetchSemanticsNode().boundsInRoot
+        val statusBar = SystemChrome.IPhone.statusBar.value.toInt()
+        assertTrue(title.top >= statusBar, "The title, $title, is under the status bar.")
+        repeat(SCROLL_STEPS) { step ->
+            onRoot().performTouchInput {
+                val start = Offset(title.left + 100f, height * 0.7f)
+                swipe(start = start, end = start.copy(y = start.y - SCROLL_STEP), durationMillis = 1_000L)
+            }
+            waitForIdle()
+            val pixels = captureWindow().toPixelMap(startX = title.left.toInt(), startY = 0, width = title.width.toInt(), height = statusBar)
+            val colors = (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }.toSet()
+            assertEquals(1, colors.size, "Something shows above the pinned title after ${step + 1} scrolls.")
+        }
+        assertTrue(topOf(firstTitle) < title.top, "The page was not scrolled past its first section.")
+    }
+
     private fun AppTestScope.topOf(matcher: SemanticsMatcher) = onNode(matcher).fetchSemanticsNode().boundsInRoot.top
 
     private companion object {
@@ -132,5 +192,15 @@ internal class SettingsStickyTitlesTest {
 
         /** Further than the Extras section's first row is tall, less than both its rows. */
         const val SCROLLED_PAST = 150f
+
+        /** Less than a row is tall, so that every row is met on its way through the status bar's room. */
+        const val SCROLL_STEP = 50f
+        const val SCROLL_STEPS = 20
+
+        /** Wide enough for the category pane, and low enough for the page beside it to scroll. */
+        val WIDE_WINDOW = TestWindow(width = 1100.dp, height = 500.dp)
+
+        /** Low enough for the pane to scroll past its first group. */
+        val LOW_WIDE_WINDOW = TestWindow(width = 1100.dp, height = 380.dp)
     }
 }

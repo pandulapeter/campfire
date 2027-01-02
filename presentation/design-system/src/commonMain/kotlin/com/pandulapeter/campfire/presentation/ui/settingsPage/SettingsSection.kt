@@ -27,20 +27,23 @@ import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLI
  * keylines of the app bar and of every list in the app.
  *
  * On a page that pins its titles ([LocalStickySectionTitles]: the settings' pages, the Preferences' pages, the
- * Metronome) the title stays at the page's top while its rows are read ([StickySettingsSection]).
+ * Metronome, and the category pane) the title stays at the page's top while its rows are read ([StickySettingsSection]).
+ *
+ * @param titlePadding For rows that keep another keyline or gap than a list item's (the category pane's).
  */
 @Composable
 fun SettingsSection(
     modifier: Modifier = Modifier,
     title: String,
+    titlePadding: PaddingValues = TITLE_PADDING,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val stickyTitles = LocalStickySectionTitles.current
     if (stickyTitles != null) {
-        StickySettingsSection(modifier = modifier, title = title, titlePadding = TITLE_PADDING, titles = stickyTitles, content = content)
+        StickySettingsSection(modifier = modifier, title = title, titlePadding = titlePadding, titles = stickyTitles, content = content)
     } else {
         Column(modifier = modifier.fillMaxWidth()) {
-            SettingsSectionTitle(text = title, contentPadding = TITLE_PADDING)
+            SettingsSectionTitle(text = title, contentPadding = titlePadding)
             content()
         }
     }
