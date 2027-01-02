@@ -14,7 +14,7 @@ import androidx.compose.runtime.compositionLocalOf
 /** Where the app's window is on its way to another size the system gives it, as into its full screen and out of it. */
 enum class WindowPhase {
 
-    /** The window has the size it is staying at: always, but on the desktop. */
+    /** The window has the size it is staying at: always, but on the desktop and in a browser. */
     AT_REST,
 
     /** The window is about to get its new size, which a song waits for ([LANDING]) with the layout it has. The bars follow the window. */

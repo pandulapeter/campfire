@@ -13,6 +13,7 @@ package com.pandulapeter.campfire.presentation.ui
 
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import com.pandulapeter.campfire.presentation.ui.platform.findAppCanvas
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -108,6 +109,28 @@ class BrowserFullscreenTest {
         advanceUntilIdle()
         assertEquals(0, escapesOnCanvas())
         assertFalse(mode.isOnTop)
+    }
+
+    @Test
+    fun `the page is on its way to its other size from the press until the browser has given it that`() = fullscreenTest { browser ->
+        browser.expect(false)
+        assertEquals(WindowPhase.ANIMATING, browser.phase)
+        mode.toggle()
+        browser.follow(mode.isOnTop)
+        assertEquals(WindowPhase.LANDING, browser.phase)
+    }
+
+    @Test
+    fun `a page that has its size already is not waited for`() = fullscreenTest { browser ->
+        browser.expect(true)
+        assertEquals(WindowPhase.AT_REST, browser.phase)
+    }
+
+    @Test
+    fun `a browser that never answers is waited for only so long`() = fullscreenTest { browser ->
+        browser.expect(false)
+        browser.endPhase()
+        assertEquals(WindowPhase.AT_REST, browser.phase)
     }
 
     /** Runs [test] with the mode on and the page filling the screen, over a canvas that counts the Escapes it hears. */

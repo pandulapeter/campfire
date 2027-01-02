@@ -41,7 +41,8 @@ own, named in `:app:di`. Its tests sit in it; a test that drives the shell or tw
   label whose neighbour comes and goes by an animation of its own (`SetlistSummary`'s running time).
 - **A whole-page rearrangement is staged** (a song preference switched behind the Preferences sheet): what leaves fades
   out with the old layout held, everything glides by position (never size: `animateBounds` re-wraps chips at every
-  in-between size) on one spring, then what arrives fades in. Never a crossfade, nor every element at once.
+  in-between size) on one spring, then what arrives fades in. Never a crossfade, nor every element at once; the
+  fullscreen mode alone moves its bars with the song, on that one spring (`ui/screens/songDetails`).
 - **What scrolls runs edge to edge** under the navigation bar (not the keyboard: sheets pad above it outside their
   scroll), its last item kept clear only by content padding inside the scroll, the bottom inset plus 16 dp; no padding
   around it and no spacer after it. A gap above a list is its top content padding, so rows scroll under what is above.

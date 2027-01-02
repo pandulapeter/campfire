@@ -54,8 +54,10 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   a pedal, and the keys step it, so the arrows would only cost it lines. A slim strip says what those alone
   did: the song, its sounding key and capo, its place in the setlist, the next song waiting for its confirmation, the
   audience screen, the dots of its stops (whose actions step it for a screen reader), and its backing's play and stop. **A
-  song scrolling by itself keeps its controls beside it**: its speed has no place in the strip. The room changes hands
-  only with the bars at rest, or the song would be laid out twice.
+  song scrolling by itself keeps its controls beside it**: its speed has no place in the strip.
+- **The bars, the dock, and the song set off together, on one spring**: the song is laid out once, in the toggle's first
+  frame, for the room it will rest in (`PagesRoom`), never for what the bars leave on their way. Where the window is about
+  to change size too, that waits for the window (`LocalWindowPhase`).
 - **Back and Escape stop what plays, then leave the mode, then the song.** It belongs to the one screen it was entered
   on (`SongFullscreen`), kept through its setlist's songs and under a sheet, and is never a preference. **Another screen over
   the song (the editor, Export, an import) ends it for good** (`ModeEndings`): closing that never returns to it.
