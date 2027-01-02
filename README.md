@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,7 +13,7 @@
 
 Campfire keeps your repertoire ready for rehearsal and the stage, on whatever screen you play from, and makes backing tracks from your songs' own chords.
 
-**[Open in your browser](https://campfire-songbook.com/app/)** · [Download](#get-campfire) · [Guides](https://campfire-songbook.com/support/) · [Website](https://campfire-songbook.com/)
+[Website](https://campfire-songbook.com/) · [Download](#get-campfire)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="documentation/screenshots/hero-dark.webp">
@@ -51,12 +51,12 @@ The only thing counted is how many copies of the app are in use. The installed a
 
 The same app on every platform, and in the browser with nothing to install.
 
-<a href="https://campfire-songbook.com/app/"><img src="documentation/images/badge_web.png" alt="Campfire in the browser" height="40" /></a>
-<a href="https://play.google.com/store/apps/details?id=com.pandulapeter.campfire"><img src="documentation/images/badge_android.png" alt="Campfire for Android" height="40" /></a>
-<a href="https://apps.apple.com/app/id6815160850"><img src="documentation/images/badge_ios.png" alt="Campfire for iOS and iPadOS" height="40" /></a>
-<a href="https://apps.apple.com/app/id6815160850"><img src="documentation/images/badge_macos.png" alt="Campfire for macOS" height="40" /></a>
-<a href="https://apps.microsoft.com/detail/9MSR62F288M1"><img src="documentation/images/badge_windows.png" alt="Campfire for Windows" height="40" /></a>
-<a href="https://github.com/pandulapeter/campfire/releases/latest"><img src="documentation/images/badge_linux.png" alt="Campfire for Linux" height="40" /></a>
+<a href="https://campfire-songbook.com/app/"><img src="documentation/images/badge_web.png" alt="Campfire in the browser" height="32px" /></a>
+<a href="https://play.google.com/store/apps/details?id=com.pandulapeter.campfire"><img src="documentation/images/badge_android.png" alt="Campfire for Android" height="32px" /></a>
+<a href="https://apps.apple.com/app/id6815160850"><img src="documentation/images/badge_ios.png" alt="Campfire for iOS and iPadOS" height="32px" /></a>
+<a href="https://apps.apple.com/app/id6815160850"><img src="documentation/images/badge_macos.png" alt="Campfire for macOS" height="32px" /></a>
+<a href="https://apps.microsoft.com/detail/9MSR62F288M1"><img src="documentation/images/badge_windows.png" alt="Campfire for Windows" height="32px" /></a>
+<a href="https://github.com/pandulapeter/campfire/releases/latest"><img src="documentation/images/badge_linux.png" alt="Campfire for Linux" height="32px" /></a>
 
 ## Under the hood
 
@@ -86,7 +86,7 @@ Bug reports and ideas are welcome as [issues](https://github.com/pandulapeter/ca
 
 ## License
 
-Copyright (c) Péter Pandula 2017-2026. This software is licensed under the
+Copyright (c) Péter Pandula 2017-2027. This software is licensed under the
 [Mozilla Public License 2.0](LICENSE).
 
 The MPL is a file-level copyleft license, which means you are welcome to reuse any part of Campfire — the ChordPro
