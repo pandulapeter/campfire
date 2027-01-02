@@ -211,7 +211,8 @@ for good. Places are worked out off the main thread, once per pair of base and t
 - **The engine learns to merge**: today a document changed on both sides is kept twice, and a second notes file would
   belong to no song. `ConflictPolicy` gets an optional merge, asked in `ConflictResolver` before a copy is made; the
   result is written only over the bytes compared and uploaded against the revision read, a conflict starting over. An
-  unreadable or newer side is never merged: each side keeps its version, and the run names the file as failed.
+  unreadable or newer side is never merged: each side keeps its version, and the run names the file as failed; so
+  it does where the merged document would be larger than one may be (`SongNotesLocalSource.save`).
 - **A rename takes its notes along** in the same step (`RenameSongFileUseCase`, and the editor's Save that renames):
   written into the new name's document first, then emptied from the old, so that a kill between the two leaves them
   twice, never lost.
@@ -270,7 +271,7 @@ Each lands with its tests, and none is visible to users before step 7.
 4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
    copy, and the library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
-6. **The mode**: the two sides, Note and Picture, the strip, the draft, moving between the sides, an undo that puts a removed picture back (its file goes with the removal today), what lost its place;
+6. **The mode**: a stroke put on no line refused where it is made (read back, it is an item of an unknown kind), the two sides, Note and Picture, the strip, the draft, moving between the sides, an undo that puts a removed picture back (its file goes with the removal today), what lost its place;
    every platform, keyboard and screen reader included, at phone width and at 800 × 600. An offscreen test opens the mode in every row of "Where the strip stands", in
    pages and in one column, at 320 dp, on a short window, and at the largest text size, and holds that no line is
    covered, that the page stays where what rests is high enough, and that every line can still be reached and drawn on.
