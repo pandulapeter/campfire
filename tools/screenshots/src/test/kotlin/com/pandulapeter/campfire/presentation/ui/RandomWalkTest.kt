@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ApplicationScope
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.CrashRecorder
 import com.pandulapeter.campfire.screenshots.DATED_SETLIST
+import com.pandulapeter.campfire.screenshots.SystemChrome
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.WRITE_TIMEOUT_MILLIS
 import com.pandulapeter.campfire.screenshots.WalkFailure
@@ -53,6 +54,7 @@ class RandomWalkTest {
             CrashRecorder().use { crashes ->
                 runAppTest(
                     window = if (isDesktop) TestWindow.DESKTOP else TestWindow.PHONE,
+                    chrome = if (isDesktop) SystemChrome.None else SystemChrome.AndroidPhone,
                     platform = if (isDesktop) ImpersonatedPlatform.WINDOWS else ImpersonatedPlatform.ANDROID,
                     songs = WALK_SONGS,
                     setlists = listOf(DATED_SETLIST),
