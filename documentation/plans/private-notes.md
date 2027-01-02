@@ -11,8 +11,9 @@
 # Plan: private notes, pictures, and drawings on a song
 
 **Status:** steps 1 (`ChordProMovedPlaces`, in `:libs:chordpro`) and 2 (`SongNotes` in `:data:model`, `SongNotesRepository`)
-are built, and nothing uses either yet; step 3 is next.
-Written on 2027-01-02 from reading the code, and reviewed twice by a second reader.
+are built, and nothing uses either yet; step 3 is next, in the three landings under "Sync and storage".
+Written on 2027-01-02 from reading the code, and reviewed twice by a second reader; the sync part reviewed again, and
+changed, on the same day.
 
 ## Goal
 
@@ -204,15 +205,34 @@ for good. Places are worked out off the main thread, once per pair of base and t
 
 ## Sync and storage
 
-- Two collections (`LibraryCollections`): `NOTES`, a document, and `NOTE_PICTURES`, content files named by it
-  (`LibrarySyncRules.references`). Older versions leave folders they do not know alone, as they did `styles` and
-  `files`. The names kept are told apart by collection (`SyncPlanner` has one set for all), or a picture both a song
-  and a note show would be deleted and downloaded in turn for ever.
-- **The engine learns to merge**: today a document changed on both sides is kept twice, and a second notes file would
-  belong to no song. `ConflictPolicy` gets an optional merge, asked in `ConflictResolver` before a copy is made; the
-  result is written only over the bytes compared and uploaded against the revision read, a conflict starting over. An
-  unreadable or newer side is never merged: each side keeps its version, and the run names the file as failed; so
-  it does where the merged document would be larger than one may be (`SongNotesLocalSource.save`).
+- Two collections: `NOTES`, a document, and `NOTE_PICTURES`, content files named by it (`LibrarySyncRules.references`). Older
+  versions leave folders they do not know alone, as they did `styles` and `files`. **They join `LibraryCollections.all` in
+  step 7's commit, not before**: a release made in between would freeze how they sync while steps 4 to 6 may still change it.
+  Until then the tests pass the collections of each device, which also gives them a device of an older version.
+- **The engine does not learn to merge.** It keeps both versions of a document changed on both sides, as it does a song's, and
+  `SongNotesRepository` folds the numbered copy into the document its name was numbered from (`SongNotes.mergedInto`), then
+  empties the copy, at every load and refresh. Nothing in `ConflictResolver` changes for songs and setlists; a kill in
+  between is made good by the next load, since a fold made twice changes nothing; and it covers what an engine's merge could
+  not: Google Drive has no conditional write, so two devices writing at once, or a second `notes` folder there, leave two
+  files that the provider numbers itself (`DriveListing`). Copies are emptied without naming their items as removed, as a
+  moved document is; an unreadable, newer, or too large one is left as it is, for a later load, and fails no run. For this
+  **a numbered name has to be a notes document's**: `numberedNameExtension` has to know `.notes.json` and `isNotesFileName`
+  to take ` (2)`, or the copy is a file no listing shows, and one side's notes are lost with it.
+- **Names of content files are kept by collection** in all of the engine: the planner, the listing, `ImageTransfers`,
+  `LostFileRestorer`, and what the app holds (`HeldContentFiles`). In one set for all, a picture both a song and a note show
+  would be deleted and downloaded in turn for ever, one notes document that cannot be read would stop every deletion of a
+  song's picture, and each change of a note would put those off to another run.
+- What a notes document names is read by looking for names of content files in its raw text, never by decoding it, so that a
+  later version's document neither fails a run nor loses a picture.
+- **Notes do not count as the library.** Never deleted, they would stay when every song is gone, and hide that from the question
+  asked first: four songs and one notes document, the songs gone from their folder, would be four of five. A collection says
+  whether it counts, which the whole-library half of the deletion guard asks (`RunDeletions`, `SyncEngine`'s lost folder), and
+  a joining device's demo library (`PlantedFiles`). Notes still count as a collection of their own, for a missing folder, and
+  as something deleted in the cloud, or a `notes` folder moved away would take every note from every device unasked.
+- Notes' file names are hashes, so Settings never lists them among what could not be synced or was kept twice.
+- **Accepted**: an emptied copy per conflict stays for good. Google Drive makes the folder of every collection at the first
+  listing, notes or not. An offline device's changed notes outlive a Delete library made elsewhere, and may find a song
+  imported again. An older version's Delete library or move to another service leaves the notes' folders behind.
 - **A rename takes its notes along** in the same step (`RenameSongFileUseCase`, and the editor's Save that renames):
   written into the new name's document first, then emptied from the old, so that a kill between the two leaves them
   twice, never lost.
@@ -265,9 +285,17 @@ Each lands with its tests, and none is visible to users before step 7.
    byte.
 2. **The document** (done): model, format, merge, and its frozen fixture; the local source, the repository, and pruning of
    pictures; the system backup's rules, which the new folders could not do without.
-3. **Sync**: the pruning of private pictures held while a run downloads them ahead of their documents, kept names by collection, the merging policy, the two collections, and their cases in `TwoDeviceSyncTest`
-   and `SyncSimulationTest` (both devices adding, one removing while the other adds, a rename there and back, by an
-   older version and by a sender too, a killed run).
+3. **Sync**, in three landings, so that what could harm the libraries there are today lands alone:
+   1. Content files' names kept by collection, with nothing of notes in it and nothing changed for a library: the tests there
+      are stay as they are, and the planner before and after gives the same plans for random libraries (checked once, not
+      kept).
+   2. Numbered notes documents and the fold, and the collections that do not count as the library.
+   3. The two collections, in the tests alone (see above): the pruning of private pictures held while a run downloads them
+      ahead of their documents, the observer's refresh, and the cases in `TwoDeviceSyncTest` and `SyncSimulationTest` (both
+      devices adding, one removing while the other adds, a rename there and back, by an older version and by a sender too, a
+      killed run, a lost answer, two writes at once and two `notes` folders on Drive). The simulated devices run the real fold
+      and pruning, and once all are settled, every item added anywhere and removed nowhere is on every device, every one
+      removed is on none, and no song's picture is gone. Thousands of seeds by hand.
 4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
    copy, and the library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
@@ -275,10 +303,10 @@ Each lands with its tests, and none is visible to users before step 7.
    every platform, keyboard and screen reader included, at phone width and at 800 × 600. An offscreen test opens the mode in every row of "Where the strip stands", in
    pages and in one column, at 320 dp, on a short window, and at the largest text size, and holds that no line is
    covered, that the page stays where what rests is high enough, and that every line can still be reached and drawn on.
-7. **Offered**: the menu entry on followed songs, the Share screen's line, files and PDF, Settings' name for it,
+7. **Offered**: the collections joining `LibraryCollections.all`, after one live run per service on the test accounts with a device on the
+   released version, the menu entry on followed songs, the Share screen's line, files and PDF, Settings' name for it,
    strings in every language, and the documentation: the root `CLAUDE.md` (drawings on a followed song, what sync
-   carries), `ui/drawing`, `ui/state/following`, `data/CLAUDE.md`, and the sync engine's "a file changed on both sides
-   is never merged" in all the places that say it.
+   carries), `ui/drawing`, `ui/state/following`, and `data/CLAUDE.md`.
 
 ## Not in it
 
