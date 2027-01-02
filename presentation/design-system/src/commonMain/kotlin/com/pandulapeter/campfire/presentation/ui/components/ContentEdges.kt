@@ -10,10 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.dp
 
 /**
@@ -25,6 +30,17 @@ import androidx.compose.ui.unit.dp
  */
 val WindowInsets.Companion.contentEdges: WindowInsets
     @Composable get() = systemBars.union(displayCutout)
+
+/**
+ * The [contentEdges] a song's screen comes to with its fullscreen mode, where the system takes its time to move its bars there:
+ * the song is laid out for them once, instead of again on every frame of that. Null where the live ones are to be followed.
+ */
+val LocalSettledContentEdges = compositionLocalOf<WindowInsets?> { null }
+
+/** What a bar at the top of a screen keeps clear of: Material's default, or of the [LocalSettledContentEdges] while there are any. */
+val WindowInsets.Companion.topBarEdges: WindowInsets
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable get() = LocalSettledContentEdges.current?.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top) ?: TopAppBarDefaults.windowInsets
 
 /**
  * The least room the navigation rail and the top level screens keep above what they hold. A status bar or the desktop

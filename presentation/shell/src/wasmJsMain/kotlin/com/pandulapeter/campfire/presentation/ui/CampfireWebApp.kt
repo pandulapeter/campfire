@@ -121,7 +121,6 @@ fun CampfireWebApp(
     }
     PlainKeyShortcutsEffect(viewModel)
     val tuner = koinInject<Tuner>()
-    BrowserFullscreenEffect(viewModel.navigator.songFullscreen, isMicrophoneAskedFor = { tuner.state.value.listening is TunerListening.Starting })
     val metronome = koinInject<Metronome>()
     LaunchedEffect(viewModel, metronome) {
         WebMetronomeNotifier.forEachRequest(
@@ -167,15 +166,17 @@ fun CampfireWebApp(
     // browser from its find bar, its page zoom where the song's text is zoomed instead, its tabs and settings where a main
     // screen is selected, and from reading a paste, which arrives as an event of its own; the letters' (M, T, and U)
     // listen on the whole page, which has the keys before the canvas has the focus.
-    ProvideKeyboardInsets {
-        CompositionLocalProvider(LocalKeysLeftToShell provides KEYS_LEFT_TO_BROWSER) {
-            CampfireApp(
-                viewModel = viewModel,
-                urlOpener = ::openInNewTab,
-                filesToImport = remember(viewModel) { droppedFiles() },
-                shareLinks = remember { sharedLinks() },
-                onAppReady = ::showApp,
-            )
+    ProvideBrowserFullscreen(viewModel.navigator.songFullscreen, isMicrophoneAskedFor = { tuner.state.value.listening is TunerListening.Starting }) {
+        ProvideKeyboardInsets {
+            CompositionLocalProvider(LocalKeysLeftToShell provides KEYS_LEFT_TO_BROWSER) {
+                CampfireApp(
+                    viewModel = viewModel,
+                    urlOpener = ::openInNewTab,
+                    filesToImport = remember(viewModel) { droppedFiles() },
+                    shareLinks = remember { sharedLinks() },
+                    onAppReady = ::showApp,
+                )
+            }
         }
     }
 }

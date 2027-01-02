@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.LocalSongFullscreenStage
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.laidOutForRest
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import androidx.compose.foundation.layout.Box
@@ -86,6 +88,7 @@ internal fun SongDetailsPager(
     canPage: Boolean,
     settledWidth: Dp,
     pageContentPadding: PaddingValues,
+    restContentPadding: PaddingValues?,
     chordDiagrams: ChordDiagrams?,
     isViewportSettled: () -> Boolean,
     onBackingOffered: (Song) -> Unit,
@@ -116,7 +119,7 @@ internal fun SongDetailsPager(
         ),
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    val pagePadding = pageContentPadding.only(start = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING_UNDER_APP_BAR)
+    val pagePadding = pageContentPadding.underAppBar()
     val userPreferences = preferencesController.userPreferences.collectAsStateWithLifecycle().value
     CompositionLocalProvider(
         LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
@@ -125,7 +128,8 @@ internal fun SongDetailsPager(
         LocalChordDistance provides ChordDistance.emsOf(userPreferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
     ) {
-        SongDrawingSurface(fontScale = { fontScaleController.fontScale }) {
+        // Only the pages: the controls over them stand in the room there is now, and glide with its edges as they come and go.
+        SongDrawingSurface(modifier = Modifier.laidOutForRest(LocalSongFullscreenStage.current), fontScale = { fontScaleController.fontScale }) {
             SongPages(
                 songTextStore = songTextStore,
                 songTexts = songTexts,
@@ -149,7 +153,7 @@ internal fun SongDetailsPager(
                 isMetronomeEnabled = isMetronomeEnabled,
                 canPage = canPage,
                 settledWidth = settledWidth,
-                pageContentPadding = pagePadding,
+                pageContentPadding = restContentPadding?.underAppBar() ?: pagePadding,
                 chordDiagrams = chordDiagrams,
                 isViewportSettled = isViewportSettled,
                 onBackingOffered = onBackingOffered,
@@ -169,3 +173,5 @@ internal fun SongDetailsPager(
         isDrawing = drawingMode?.active != null,
     )
 }
+
+private fun PaddingValues.underAppBar() = only(start = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING_UNDER_APP_BAR)

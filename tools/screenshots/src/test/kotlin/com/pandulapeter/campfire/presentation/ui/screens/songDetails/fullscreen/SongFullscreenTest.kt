@@ -235,6 +235,25 @@ internal class SongFullscreenTest {
     }
 
     @Test
+    fun `a song whose window stays as it is moves to its place in one go as its bars and its dock leave and come back`() = runAppTest(window = DOCKED_WINDOW, platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        repeat(2) {
+            val start = firstLine()
+            mainClock.autoAdvance = false
+            onRoot().performKeyInput { pressKey(Key.F) }
+            val places = List(LANDING_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                runWithoutImplicitWait { firstLine() }
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val end = firstLine()
+            assertOneGlide(start, places, end)
+            assertTrue((places[GLIDE_FRAMES] - end).getDistance() <= 2f, "The song took longer than one glide to $end: $places")
+        }
+    }
+
+    @Test
     fun `the step buttons and the dots are gone and back at once as the window lands`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
         openSong()
         assertEquals(1, count(stepButton()))
@@ -334,6 +353,15 @@ internal class SongFullscreenTest {
         assertTrue(distances.last() <= 2f, "The song was still on its way to $end: $places")
     }
 
+    /** From [start] to [end] along both axes at once, and never back. */
+    private fun assertOneGlide(start: Offset, places: List<Offset>, end: Offset) {
+        assertTrue((start - end).getDistance() > 20f, "The song has nowhere to go: $places.")
+        listOf(Offset::x, Offset::y).forEach { axis ->
+            val distances = (listOf(start) + places).map { abs(axis(it) - axis(end)) }
+            assertTrue(distances.zipWithNext().all { (before, after) -> after <= before + 1f }, "The song changed its mind on the way from $start to $end: $places")
+        }
+    }
+
     /** How far above the window's bottom edge the dock's tempo ends. */
     private fun AppTestScope.dockRoom() = windowSize.height - runWithoutImplicitWait { onAllNodes(opensTempoSheet()).fetchSemanticsNodes().single() }.boundsInRoot.bottom
 
@@ -403,8 +431,14 @@ private fun shortSongFile(title: String) = "campfire_tests-${title.lowercase().r
 /** Tall enough for the first line to be on the first page of the song in it, as it is in the full screen. */
 private val TALL_WINDOW = TestWindow(width = 700.dp, height = 950.dp)
 
+/** Wide enough for the dock to be a panel beside the song, and for the song to be centred in what it leaves. */
+private val DOCKED_WINDOW = TestWindow(width = 1_500.dp, height = 950.dp)
+
 /** Longer than the bars take to follow the mode by themselves. */
 private const val ANIMATION_FRAMES = 45
 private const val LANDING_FRAMES = 60
+
+/** What the one spring everything moves on takes to all but end. */
+private const val GLIDE_FRAMES = 25
 private const val STRIP_HEIGHT = 28f
 private const val TIMEOUT_MILLIS = 5_000L

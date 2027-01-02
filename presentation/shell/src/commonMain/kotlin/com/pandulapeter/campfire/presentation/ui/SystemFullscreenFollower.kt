@@ -29,16 +29,15 @@ class SystemFullscreenFollower(
     private var isWanted = false
     private var state = State.NOT_OWNED
 
+    /** Whether [follow] would ask the system for a change, which the window then gets another size by. */
+    fun asksFor(isWanted: Boolean) = if (isWanted) state == State.NOT_OWNED && !isFilled else state == State.OWNED
+
     /** Follows whether the app wants the screen filled. */
     fun follow(isWanted: Boolean) {
         this.isWanted = isWanted
-        if (isWanted && state == State.NOT_OWNED && !isFilled) {
-            state = State.ENTERING
-            request(true)
-        } else if (!isWanted && state == State.OWNED) {
-            state = State.LEAVING
-            request(false)
-        }
+        if (!asksFor(isWanted)) return
+        state = if (isWanted) State.ENTERING else State.LEAVING
+        request(isWanted)
     }
 
     /** Told that the window fills the screen now, or that it no longer does, once the change is over. */

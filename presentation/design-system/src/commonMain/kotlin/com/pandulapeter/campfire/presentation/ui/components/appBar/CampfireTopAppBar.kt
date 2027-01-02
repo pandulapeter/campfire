@@ -14,12 +14,14 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.pandulapeter.campfire.presentation.ui.components.topBarEdges
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -59,6 +61,7 @@ fun CampfireTopAppBar(
             expandedHeight = animateDpAsState(if (isCompact) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight).value,
             navigationIcon = navigationIcon,
             actions = actions,
+            windowInsets = WindowInsets.topBarEdges,
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
                 scrolledContainerColor = Color.Transparent,

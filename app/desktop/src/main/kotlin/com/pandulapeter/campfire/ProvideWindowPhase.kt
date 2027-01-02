@@ -28,11 +28,15 @@ import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
-/** Tells the [content] of the [window]'s changes of size that its full screen brings ([LocalWindowPhase]). */
+/**
+ * Tells the [content] of the [window]'s changes of size that its full screen brings ([LocalWindowPhase]), one [songFullscreen]
+ * is about to ask for from the frame its mode changes in.
+ */
 @Composable
-internal fun ProvideWindowPhase(window: ComposeWindow, content: @Composable () -> Unit) =
-    ProvideWindowPhase(phase = rememberWindowPhase(window), content = content)
+internal fun ProvideWindowPhase(window: ComposeWindow, songFullscreen: SongFullscreenWindow, content: @Composable () -> Unit) =
+    ProvideWindowPhase(phase = rememberWindowPhase(window, songFullscreen), content = content)
 
 /**
  * Gives the [content] a new size only once it is composed with the [phase] that came with it. A frame composes before it lays
@@ -61,15 +65,29 @@ private class GivenConstraints(var constraints: Constraints? = null)
 /**
  * The [WindowPhase] of the [window]: macOS tells that its animation begins, and resizes the window once, right after, for all
  * of it. Elsewhere all there is to hear is that the screen has been filled or given back, which is a landing alone.
+ *
+ * None of it is heard before the system has got to it, a few frames after the mode changed, by when the song would be well on its
+ * way to a place in the window as it was: so a change [songFullscreen] is about to ask for counts as one begun.
  */
 @Composable
-private fun rememberWindowPhase(window: ComposeWindow): State<WindowPhase> {
+private fun rememberWindowPhase(window: ComposeWindow, songFullscreen: SongFullscreenWindow): State<WindowPhase> {
     val state = remember(window) { mutableStateOf(WindowPhase.AT_REST) }
     var phase by state
+    var isAnnounced by remember(window) { mutableStateOf(false) }
+    // Written before anything of this composition reads it, so that the mode's own first frame knows.
+    remember(window, songFullscreen.isWanted) {
+        if (phase != WindowPhase.ANIMATING && songFullscreen.isAboutToChange()) {
+            isAnnounced = false
+            phase = WindowPhase.ANIMATING
+        }
+    }
     DisposableEffect(window) {
         val stopListening = if (isMacOs) {
             window.listenForMacResize(
-                onAnnounced = { phase = WindowPhase.ANIMATING },
+                onAnnounced = {
+                    isAnnounced = true
+                    phase = WindowPhase.ANIMATING
+                },
                 onResized = { if (phase == WindowPhase.ANIMATING) phase = WindowPhase.LANDING },
             )
         } else {
@@ -84,11 +102,12 @@ private fun rememberWindowPhase(window: ComposeWindow): State<WindowPhase> {
         }
         onDispose { stopListening?.invoke() }
     }
-    LaunchedEffect(phase) {
+    LaunchedEffect(phase, isAnnounced) {
         when (phase) {
             WindowPhase.AT_REST -> return@LaunchedEffect
-            // Nothing is told of an animation macOS gives up, which would leave the song waiting for its new layout.
-            WindowPhase.ANIMATING -> delay(MAX_ANIMATION)
+            // Nothing is told of an animation macOS gives up, nor of a request the system drops, which would leave the song
+            // waiting for its new layout.
+            WindowPhase.ANIMATING -> delay(if (isAnnounced) MAX_ANIMATION else MAX_ANNOUNCEMENT)
             // The frame that lays the content out at its new size, and the next for what that layout hands up.
             WindowPhase.LANDING -> repeat(2) { withFrameNanos { } }
         }
@@ -99,6 +118,9 @@ private fun rememberWindowPhase(window: ComposeWindow): State<WindowPhase> {
 
 /** Well past the second or so the animation takes. */
 private val MAX_ANIMATION = 3.seconds
+
+/** Well past what the system takes to begin what it is asked for, or off macOS to be done with it. */
+private val MAX_ANNOUNCEMENT = 700.milliseconds
 
 /**
  * Tells of macOS's full screen being entered or left ([onAnnounced]), and of the window's resizes ([onResized]): its end counts

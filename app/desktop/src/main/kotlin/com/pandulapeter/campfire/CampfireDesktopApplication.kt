@@ -156,7 +156,8 @@ fun main(args: Array<String>) {
                 val currentViewModel = koinViewModel<CampfireViewModel>()
                 SideEffect { viewModel.value = currentViewModel }
                 TrainingRunEffect(viewModel = currentViewModel, exit = { leave(::exitApplication) { } })
-                SongFullscreenEffect(window, currentViewModel.navigator.songFullscreen, currentViewModel.audienceController) { isScreenFilled = it }
+                val songFullscreenWindow = rememberSongFullscreenWindow(window, currentViewModel.navigator.songFullscreen, currentViewModel.audienceController)
+                SongFullscreenEffect(songFullscreenWindow) { isScreenFilled = it }
                 AudienceScreensEffect(controller = currentViewModel.audienceController, appWindow = window)
                 titleBar?.let { TitleBarAppearance(window = window, titleBar = it, isFullscreen = isFullscreen, viewModel = currentViewModel) }
                 val app = @Composable {
@@ -171,7 +172,7 @@ fun main(args: Array<String>) {
                 if (isScreenTour) {
                     ScreenTour(viewModel = currentViewModel, onFinished = { exitProcess(if (it.failure == null) 0 else 1) }, app = app)
                 } else {
-                    ProvideWindowPhase(window = window, content = app)
+                    ProvideWindowPhase(window = window, songFullscreen = songFullscreenWindow, content = app)
                 }
             }
         }

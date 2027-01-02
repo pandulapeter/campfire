@@ -21,36 +21,56 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Has the app's [window] fill the screen while the song on top is fullscreen ([WindowFullscreen]); the window's own way out
- * of it (macOS's green button) leaves the mode too.
+ * The app's [window] filling the screen while the song on top is fullscreen ([WindowFullscreen]); the window's own way out of it
+ * (macOS's green button) leaves the mode too.
+ */
+internal class SongFullscreenWindow(window: ComposeWindow, private val fullscreen: SongFullscreen, private val audienceController: AudienceController) {
+
+    private val windowFullscreen = window.fullscreen()
+    private val follower = windowFullscreen?.let { SystemFullscreenFollower(isFilled = it.isFilled, request = it::fill, onLeft = { fullscreen.leave() }) }
+
+    val isWanted get() = fullscreen.isOnTop
+
+    /** Whether the window is to be asked for another size for the mode as it [isWanted] now, which [follow] does after this frame. */
+    fun isAboutToChange() = follower?.asksFor(isWanted) == true && canFollow()
+
+    fun follow() {
+        if (canFollow()) follower?.follow(isWanted)
+    }
+
+    fun onRefused() {
+        follower?.onRefused()
+    }
+
+    fun listen(onFilledChange: (Boolean) -> Unit) = windowFullscreen?.listen { isFilled ->
+        onFilledChange(isFilled)
+        follower?.onSystemChanged(isFilled)
+    }
+
+    private fun canFollow() = !isWanted || !isMacOs || canFillMacScreen(isAudienceShown = audienceController.target.value != null)
+}
+
+@Composable
+internal fun rememberSongFullscreenWindow(window: ComposeWindow, fullscreen: SongFullscreen, audienceController: AudienceController) =
+    remember(window, fullscreen, audienceController) { SongFullscreenWindow(window, fullscreen, audienceController) }
+
+/**
+ * Has the [songFullscreenWindow] follow the mode.
  *
  * @param onFilledChange Told whether the window fills the screen, by whomever it was asked to.
  */
 @Composable
-internal fun SongFullscreenEffect(
-    window: ComposeWindow,
-    fullscreen: SongFullscreen,
-    audienceController: AudienceController,
-    onFilledChange: (Boolean) -> Unit = {},
-) {
-    val windowFullscreen = remember(window) { window.fullscreen() } ?: return
-    val follower = remember(windowFullscreen, fullscreen) {
-        SystemFullscreenFollower(isFilled = windowFullscreen.isFilled, request = windowFullscreen::fill, onLeft = { fullscreen.leave() })
+internal fun SongFullscreenEffect(songFullscreenWindow: SongFullscreenWindow, onFilledChange: (Boolean) -> Unit = {}) {
+    DisposableEffect(songFullscreenWindow) {
+        val stopListening = songFullscreenWindow.listen(onFilledChange)
+        onDispose { stopListening?.invoke() }
     }
-    DisposableEffect(follower) {
-        val stopListening = windowFullscreen.listen { isFilled ->
-            onFilledChange(isFilled)
-            follower.onSystemChanged(isFilled)
-        }
-        onDispose { stopListening() }
-    }
-    val isWanted = fullscreen.isOnTop
-    LaunchedEffect(follower, isWanted) {
-        if (!isWanted || !isMacOs || canFillMacScreen(isAudienceShown = audienceController.target.value != null)) follower.follow(isWanted)
+    LaunchedEffect(songFullscreenWindow, songFullscreenWindow.isWanted) {
+        songFullscreenWindow.follow()
         // A request may be dropped without a word: by macOS while another window of the app is in its own animation, and by
         // a window manager without full screens.
         delay(REQUEST_WAIT)
-        follower.onRefused()
+        songFullscreenWindow.onRefused()
     }
 }
 

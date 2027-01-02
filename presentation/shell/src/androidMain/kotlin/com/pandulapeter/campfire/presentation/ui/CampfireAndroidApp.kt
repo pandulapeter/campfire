@@ -137,7 +137,6 @@ fun BoundedSavedStateScope.CampfireAndroidApp(
     AppLinksEffect(viewModel = viewModel, appLinks = appLinks, widgetFiles = widgetFiles)
     AudiencePresentationEffect(controller = viewModel.audienceController)
     val activity = LocalActivity.current as? ComponentActivity
-    SystemBarsEffect(activity = activity, fullscreen = viewModel.navigator.songFullscreen)
     // Android clears the view model with every activity that is destroyed outside a configuration change, finishing
     // or not ("Don't keep activities" destroys it on every trip to the background), and only a finishing one is the
     // app being left. Registered after ComponentActivity's own observer, so it hears ON_DESTROY first: the lifecycle
@@ -181,15 +180,17 @@ fun BoundedSavedStateScope.CampfireAndroidApp(
         LocalMetronomeNotifier provides metronomeNotifier,
         LocalSetlistWidgetPinner provides setlistWidgetPinner,
     ) {
-        Box(modifier = Modifier.fillMaxSize().libraryDropTarget(viewModel)) {
-            CampfireApp(
-                viewModel = viewModel,
-                urlOpener = { url -> if (!urlOpener(url, isDarkTheme)) viewModel.exportController.onLinkNotOpened(url) },
-                filesToImport = allFilesToImport,
-                sharedTexts = sharedTexts,
-                shareLinks = shareLinks,
-                onAppReady = onAppReady,
-            )
+        ProvideSystemBars(activity = activity, fullscreen = viewModel.navigator.songFullscreen) {
+            Box(modifier = Modifier.fillMaxSize().libraryDropTarget(viewModel)) {
+                CampfireApp(
+                    viewModel = viewModel,
+                    urlOpener = { url -> if (!urlOpener(url, isDarkTheme)) viewModel.exportController.onLinkNotOpened(url) },
+                    filesToImport = allFilesToImport,
+                    sharedTexts = sharedTexts,
+                    shareLinks = shareLinks,
+                    onAppReady = onAppReady,
+                )
+            }
         }
     }
 }

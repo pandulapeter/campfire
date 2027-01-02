@@ -32,6 +32,21 @@ class SystemFullscreenFollowerTest {
     }
 
     @Test
+    fun `a change is foretold exactly where one is asked for`() {
+        listOf(false, true).forEach { isFilled ->
+            val follower = follower(isFilled)
+            listOf(true, true, false, false, true).forEach { isWanted ->
+                val isForetold = follower.asksFor(isWanted)
+                val before = requests.size
+                follower.follow(isWanted)
+                assertEquals(isForetold, requests.size > before)
+                if (isForetold) follower.onSystemChanged(isWanted)
+            }
+        }
+        assertEquals(listOf(true, false, true), requests)
+    }
+
+    @Test
     fun `the user leaving the full screen is told once and asks for nothing more`() {
         val follower = follower()
         follower.follow(true)

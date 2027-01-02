@@ -12,11 +12,18 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import com.pandulapeter.campfire.presentation.ui.navigation.SongFullscreen
+import com.pandulapeter.campfire.presentation.ui.platform.LocalWindowPhase
+import com.pandulapeter.campfire.presentation.ui.platform.WindowPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -24,11 +31,12 @@ import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Has the browser fill the screen with the page while the song on top is fullscreen ([BrowserFullscreen]). The browser takes the
- * request only shortly after a press, and an iPhone's never: the mode goes on in the page then.
+ * Has the browser fill the screen with the page while the song on top is fullscreen ([BrowserFullscreen]), and tells the [content]
+ * of the other size the page gets by it ([LocalWindowPhase]). The browser takes the request only shortly after a press, and an
+ * iPhone's never: the mode goes on in the page then.
  */
 @Composable
-internal fun BrowserFullscreenEffect(fullscreen: SongFullscreen, isMicrophoneAskedFor: () -> Boolean) {
+internal fun ProvideBrowserFullscreen(fullscreen: SongFullscreen, isMicrophoneAskedFor: () -> Boolean, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val browserFullscreen = remember(fullscreen) { BrowserFullscreen(fullscreen, scope, isMicrophoneAskedFor) }
     DisposableEffect(browserFullscreen) {
@@ -36,7 +44,11 @@ internal fun BrowserFullscreenEffect(fullscreen: SongFullscreen, isMicrophoneAsk
         onDispose { browserFullscreen.stopWatching() }
     }
     val isWanted = fullscreen.isOnTop
+    // Written before the content reads it, so that the mode's own first frame knows of the page's other size.
+    remember(browserFullscreen, isWanted) { browserFullscreen.expect(isWanted) }
     LaunchedEffect(browserFullscreen, isWanted) { browserFullscreen.follow(isWanted) }
+    LaunchedEffect(browserFullscreen, browserFullscreen.phase) { browserFullscreen.endPhase() }
+    CompositionLocalProvider(LocalWindowPhase provides browserFullscreen.phase, content = content)
 }
 
 /**
@@ -58,14 +70,39 @@ internal class BrowserFullscreen(
     private val follower = SystemFullscreenFollower(isFilled = isPageFullscreen(), request = ::requestPageFullscreen, onLeft = ::onLeft)
     private var isPageAway = false
 
+    /** Where the page is on its way to the size the browser gives it for the mode. */
+    var phase by mutableStateOf(WindowPhase.AT_REST)
+        private set
+
+    /** Takes a change [follow] is about to ask for as one begun: the song waits for it instead of setting off for a place in the page as it was. */
+    fun expect(isWanted: Boolean) {
+        if (follower.asksFor(isWanted)) phase = WindowPhase.ANIMATING
+    }
+
+    /** Waits for the [phase] to have run its time. */
+    suspend fun endPhase() {
+        when (phase) {
+            WindowPhase.AT_REST -> return
+            // Not every browser says that it does nothing.
+            WindowPhase.ANIMATING -> delay(MAX_CHANGE)
+            // The frame that lays the page out at its new size, and the next for what that layout hands up.
+            WindowPhase.LANDING -> repeat(2) { withFrameNanos { } }
+        }
+        phase = WindowPhase.AT_REST
+    }
+
     fun follow(isWanted: Boolean) = follower.follow(isWanted)
 
     fun startWatching() = startWatchingPageFullscreen(
         onChanged = { isFilled, isPageAway ->
             this.isPageAway = isPageAway
+            if (phase == WindowPhase.ANIMATING) phase = WindowPhase.LANDING
             follower.onSystemChanged(isFilled)
         },
-        onRefused = follower::onRefused,
+        onRefused = {
+            phase = WindowPhase.AT_REST
+            follower.onRefused()
+        },
     )
 
     fun stopWatching() = stopWatchingPageFullscreen()
@@ -88,6 +125,9 @@ internal class BrowserFullscreen(
 }
 
 private val PAGE_HIDING_WAIT = 150.milliseconds
+
+/** Past what a browser takes to fill the screen with a page, or to give it back. */
+private val MAX_CHANGE = 700.milliseconds
 
 private fun isPageInFront(): Boolean = js("document.visibilityState === 'visible' && document.hasFocus()")
 

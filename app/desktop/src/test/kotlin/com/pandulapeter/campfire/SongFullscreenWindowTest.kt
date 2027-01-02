@@ -79,9 +79,10 @@ class SongFullscreenWindowTest {
                     // As the app's title bar asks, beside which the mode has to hear the window too.
                     rememberIsFullscreen(window = window, windowState = windowState, isScreenFilled = isScreenFilled)
                     val audienceController = remember { AudienceController(scope, flowOf(true), MessageSink(scope)) }
-                    SongFullscreenEffect(window, mode, audienceController) { isScreenFilled = it }
+                    val songFullscreenWindow = rememberSongFullscreenWindow(window, mode, audienceController)
+                    SongFullscreenEffect(songFullscreenWindow) { isScreenFilled = it }
                     LaunchedEffect(window) { this@SongFullscreenWindowTest.window = window }
-                    ProvideWindowPhase(window) {
+                    ProvideWindowPhase(window, songFullscreenWindow) {
                         val phase by rememberUpdatedState(LocalWindowPhase.current)
                         Box(
                             modifier = Modifier.fillMaxSize().onSizeChanged {

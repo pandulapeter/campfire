@@ -287,7 +287,7 @@ internal fun SongDetailsPage(
             // height, so what is on screen follows the dock frame by frame. Reading whether it is at rest is what
             // recomposes this once it comes to rest.
             val settled = remember { SettledViewport(maxHeight, maxOf(settledWidth, maxWidth)) }
-            settled.follow(liveHeight = maxHeight, liveWidth = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled(), holdsWidth = LocalSongFullscreenStage.current?.isSettled == false)
+            settled.follow(liveHeight = maxHeight, liveWidth = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled(), holdsWidth = LocalSongFullscreenStage.current?.isWindowAnimated == true)
             val pageWidth = settled.pageWidthOf(maxWidth)
             // The pages beside the one being read are off screen, so they keep the height the viewport last rested at
             // rather than laying themselves out again on every frame of it moving.

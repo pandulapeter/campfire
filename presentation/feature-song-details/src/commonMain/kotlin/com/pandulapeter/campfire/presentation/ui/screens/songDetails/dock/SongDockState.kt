@@ -9,17 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.VectorConverter
-import androidx.compose.runtime.LaunchedEffect
 import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -59,10 +54,7 @@ internal class SongDockState(
     val rows: DockRows,
     private val staged: DockStaged,
     val panelLayout: DockLayout?,
-    private val target: Dp,
-    animatedHeight: State<Dp>,
-    val panelTarget: Dp,
-    animatedPanelWidth: State<Dp>,
+    val extent: DockExtent,
     val pages: DockPages,
     val tuner: DockTuner?,
     val songKey: String?,
@@ -81,15 +73,15 @@ internal class SongDockState(
     val parts get() = staged.parts
 
     /** Whether the dock has a row under the song, rather than its controls on the setlist's pager bar or no dock. */
-    val hasRowsUnder get() = (layout?.height ?: 0.dp) > 0.dp
-    val height by animatedHeight
-    val panelWidth by animatedPanelWidth
+    val hasRowsUnder get() = !extent.isHidden && (layout?.height ?: 0.dp) > 0.dp
+    val height get() = extent.height
+    val panelWidth get() = extent.panelWidth
+    val panelTarget get() = extent.panelTarget
     val isSidePanel get() = panelLayout != null
-    val isHeightSettled get() = height == target
 
     /** The room under the rows that is the bottom inset they cover: none over a setlist's pager bar, which covers it. */
-    val rowsBottomInset get() = layout?.let { (target - it.height).coerceAtLeast(0.dp) } ?: 0.dp
-    val isSettled get() = isHeightSettled && panelWidth == panelTarget
+    val rowsBottomInset get() = layout?.let { (extent.shownHeight - it.height).coerceAtLeast(0.dp) } ?: 0.dp
+    val isSettled get() = extent.isSettled
 }
 
 /**
@@ -102,8 +94,8 @@ internal class SongDockState(
  * plays backings, [backing]), and whether it is a side panel ([isDockSidePanel], which the reading mode weighs too) or rows under the song, which get as much room as the
  * reading mode and a setlist's pager bar ([hasPagerBar]) leave them ([dockBudgetOf]) in a window that is not short and
  * outside an import preview ([isImportPreview]), whose card takes the room of a second row. Rows without the pager bar cover the bottom inset of
- * [contentPadding] too, and the panel its end inset. In the fullscreen mode ([isHidden]) nothing of it is drawn, while its
- * rows still say what the song has.
+ * [contentPadding] too, and the panel its end inset. In the fullscreen mode ([isHidden]) it has slid
+ * out over the screen's edge as it is, while its rows still say what the song has.
  */
 @Composable
 internal fun rememberSongDock(
@@ -169,9 +161,7 @@ internal fun rememberSongDock(
     val fitsPagerBar = hasPagerBar && controlsFitPagerBar(controlWidths, rowWidth)
     val panelFits = metronomePanelFitsBesideCard(controlWidths, rowWidth, dockMetronomePanelMinWidth())
     val isOneRow = windowSize.height < SHORT_WINDOW_HEIGHT || isImportPreview
-    val layout = if (isHidden) {
-        null
-    } else if (isSidePanel) {
+    val layout = if (isSidePanel) {
         dockLayoutOf(rows = rowsUnder, budget = 0.dp, isOneRow = true, rowHeight = rowHeight, bottomPadding = bottomPadding)
     } else {
         dockLayoutOf(
@@ -194,16 +184,13 @@ internal fun rememberSongDock(
         snaps = snaps,
     )
     // A setlist's pager bar, under both the rows and the side panel, covers the bottom inset for them.
-    val target = staged.layout?.let { it.height + if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding() } ?: 0.dp
+    val shownHeight = staged.layout?.let { it.height + if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding() } ?: 0.dp
     val panelTarget = if (panelLayout == null) 0.dp else panelWidth + endInset
     return SongDockState(
         rows = rows,
         staged = staged,
         panelLayout = panelLayout,
-        target = target,
-        animatedHeight = animateDockDp(target, snaps = snaps),
-        panelTarget = panelTarget,
-        animatedPanelWidth = animateDockDp(panelTarget, snaps = snaps),
+        extent = rememberDockExtent(shownHeight = shownHeight, panelTarget = panelTarget, isHidden = isHidden, snaps = snaps),
         pages = pages,
         tuner = tuner,
         songKey = songKey,
@@ -276,32 +263,6 @@ private class KnownSongRows(
     var songKey: String? = null,
     var switchedRows: DockRows? = null,
 )
-
-/**
- * [target] as the dock's height or the side panel's width follows it: animated, as a switch flipped, a window resized,
- * or a setlist's next song changes it, but snapped where [snaps] says the change is a song's page saying what it has,
- * and snapped in the very composition that learns of it rather than a frame later, so that the page is laid out once.
- */
-@Composable
-internal fun animateDockDp(target: Dp, snaps: Boolean): State<Dp> {
-    val dp = remember { DockDp(Animatable(target, Dp.VectorConverter)) }
-    // A value at its target already has nothing to snap to; one still gliding there is taken the rest of the way.
-    if (snaps && target != dp.animatable.value) dp.snapped = target
-    LaunchedEffect(target, snaps) {
-        if (snaps) dp.animatable.snapTo(target) else dp.animatable.animateTo(target)
-        dp.snapped = null
-    }
-    return dp
-}
-
-/**
- * The value of [animateDockDp]: the one it [snapped] to until its animatable has caught up, else the animatable's. Not
- * a state of its own: the snap is written and read in the same composition, and the animatable's value is one.
- */
-private class DockDp(val animatable: Animatable<Dp, *>) : State<Dp> {
-    var snapped: Dp? = null
-    override val value get() = snapped ?: animatable.value
-}
 
 /**
  * How tall the dock's row of chips is: they and the tempo chip are drawn at the interface's text size, which a large

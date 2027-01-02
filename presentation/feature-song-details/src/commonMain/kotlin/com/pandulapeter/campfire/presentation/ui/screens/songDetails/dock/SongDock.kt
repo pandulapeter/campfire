@@ -84,7 +84,7 @@ internal fun SongDock(
  * dock's bottom and its top edge moves over them as its height changes, so that a row it gains or loses (a switch in the
  * Preferences) is uncovered or covered at the top while the rows that stay keep their places, gliding where the change moves
  * them; what a change takes away has faded out before the height changes, and what it brings fades in after
- * ([rememberDockStage]).
+ * ([rememberDockStage]). Where the fullscreen mode takes or brings back the whole dock, they slide with its top edge.
  */
 @Composable
 private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: DockHold, contentPadding: PaddingValues, targetPage: Int, isAtRest: () -> Boolean) {
@@ -100,9 +100,9 @@ private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: Doc
         )
         Crossfade(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .align(if (dock.extent.isSliding) Alignment.TopStart else Alignment.BottomStart)
                 .fillMaxWidth()
-                .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
+                .wrapContentHeight(align = if (dock.extent.isSliding) Alignment.Top else Alignment.Bottom, unbounded = true)
                 .padding(bottom = dock.rowsBottomInset)
                 .height(layout.height),
             targetState = targetPage,

@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.PagerBarOutsideFullscreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.SongDetailsFullscreenStrip
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.rememberSongFullscreenStage
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.fullscreen.sharedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -170,7 +171,7 @@ fun SongDetailsScreen(
     val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull(), destination)
     val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly))
     val isDrawing = drawingMode.active != null
-    val fullscreen = rememberSongFullscreenStage(holders.navigator.songFullscreen, destination)
+    val fullscreen = rememberSongFullscreenStage(holders.navigator.songFullscreen, destination, dock, hasPagerControls)
     val steps = rememberSongDetailsSteps(
         pagerState = pagerState, steppers = dock.steppers,
         songs = songs,
@@ -188,7 +189,7 @@ fun SongDetailsScreen(
     AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
     Column(
         modifier = modifier
-            .fillMaxSize().keepScreenOn()
+            .fillMaxSize().keepScreenOn().sharedBy(fullscreen.pagesRoom)
             .drawingShortcuts(drawingMode, isUncovered)
             .songDetailsKeyboardShortcuts(
                 currentPageScrollState = { steps.current.scrollState },
@@ -272,16 +273,16 @@ fun SongDetailsScreen(
                             onBackingOffered = { song -> holders.editorSession.openEditor(song.fileName, addsBacking = true) },
                             canPage = canPage,
                             settledWidth = settledWidth - dock.panelTarget,
-                            pageContentPadding = pagesPadding(contentPadding, songPadding, bottomPadding),
+                            pageContentPadding = pagesPadding(contentPadding, songPadding, bottomPadding), restContentPadding = fullscreen.rest?.pagesPadding(contentPadding, LocalLayoutDirection.current),
                             chordDiagrams = chordDiagrams,
                             // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so
                             // the pages decide their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
-                            isViewportSettled = { dock.isSettled && fullscreen.isSettled },
+                            isViewportSettled = { fullscreen.isSettledBeside(dock) },
                             steps = steps,
                         )
                     }
                 }
-                SongDock(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = songPadding, targetPage = pagerState.targetPage, isAtRest = { dock.isSettled && fullscreen.isSettled })
+                SongDock(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = songPadding, targetPage = pagerState.targetPage, isAtRest = { fullscreen.isSettledBeside(dock) })
             }
             DockSidePanel(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = contentPadding, targetPage = pagerState.targetPage, hasPagerBar = hasPagerControls)
         }

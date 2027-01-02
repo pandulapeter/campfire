@@ -27,13 +27,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -63,6 +62,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
+import com.pandulapeter.campfire.presentation.ui.components.topBarEdges
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.NameBeforeNote
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.NextSong
@@ -74,7 +74,6 @@ import org.jetbrains.compose.resources.painterResource
  * press goes to ([nextSong]) in the setlist's pager bar's place, and goes on to it when selected ([onConfirmNextSong]).
  * [controls] are the song's own (`SongFullscreenControls`). The audience screen keeps its mark here, as nothing else on the screen would say that there is one.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SongFullscreenStrip(
     song: FullscreenSong,
@@ -90,7 +89,7 @@ internal fun SongFullscreenStrip(
         modifier = Modifier
             .fillMaxWidth()
             .background(background)
-            .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+            .windowInsetsPadding(WindowInsets.topBarEdges)
             .height(maxOf(MIN_HEIGHT, lineHeight + VERTICAL_PADDING * 2)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
