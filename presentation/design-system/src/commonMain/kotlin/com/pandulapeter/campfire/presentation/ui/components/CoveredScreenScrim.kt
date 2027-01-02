@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.chrome
+package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
  * screen slides over by hand. Clamped, since the spring it follows can overshoot either end. The destinations' own
  * transitions darken the screen underneath with a veil of [coveredScreenScrimColor] instead.
  */
-internal fun Modifier.coveredScreenScrim(color: Color, coverage: () -> Float) = drawWithContent {
+fun Modifier.coveredScreenScrim(color: Color, coverage: () -> Float) = drawWithContent {
     drawContent()
     val alpha = coverage().coerceIn(0f, 1f) * COVERED_SCREEN_SCRIM_ALPHA
     if (alpha > 0f) {
@@ -27,6 +27,6 @@ internal fun Modifier.coveredScreenScrim(color: Color, coverage: () -> Float) = 
 }
 
 /** What a fully covered screen is darkened to: Material's scrim behind a dialog or a modal sheet. */
-internal fun coveredScreenScrimColor(scrim: Color) = scrim.copy(alpha = COVERED_SCREEN_SCRIM_ALPHA)
+fun coveredScreenScrimColor(scrim: Color) = scrim.copy(alpha = COVERED_SCREEN_SCRIM_ALPHA)
 
 private const val COVERED_SCREEN_SCRIM_ALPHA = 0.32f

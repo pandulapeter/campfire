@@ -37,7 +37,8 @@ search either: the list's lines show where everything is, and a search would nee
 
 - No app bar; everything start-aligned. A narrow window's page has a header naming it, with the way back, which takes the
   screen's own insets (an app bar would add the window's).
-- A page opens from the list with a short slide and a fade, and the pane's change in place; predictive back seeks either.
+- A page is dealt over the list as song details is over the songs (the owner's; `components/CardTransitions.kt`), the
+  navigation chrome staying; the pane's change in place. Predictive back seeks either.
 - **Each page is one column**, capped at `THEME_COLOR_CHOICE_WIDTH`, at every width: two columns made pages look unlike
   each other and change with window width. Sections may sit side by side (`ui/settingsPage/`).
 - Every section is titled, has no background, and no page uses a card.

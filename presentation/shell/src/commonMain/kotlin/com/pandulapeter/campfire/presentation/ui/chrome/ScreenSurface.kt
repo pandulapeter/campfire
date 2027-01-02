@@ -10,17 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.chrome
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.pandulapeter.campfire.presentation.ui.components.ignoringTouchesWhile
 
 /**
  * One card of the deck that covers the navigation chrome: an opaque screen over the whole window. The screens have to
@@ -46,22 +43,7 @@ internal fun ScreenSurface(
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(hostLifecycle, entryLifecycle) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    // Asked when the finger comes down rather than for every event: a gesture that started on a screen
-                    // that had landed is the user's to finish, and one that started on a moving screen is not, even if
-                    // the screen lands before the finger is lifted. The down is consumed as well, or a child that does
-                    // not require an unconsumed down would still start its press ripple.
-                    if (hostLifecycle.currentState == Lifecycle.State.RESUMED && !entryLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                        down.consume()
-                        do {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            event.changes.forEach { it.consume() }
-                        } while (event.changes.any { it.pressed })
-                    }
-                }
-            },
+            .ignoringTouchesWhile { hostLifecycle.currentState == Lifecycle.State.RESUMED && !entryLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
         color = MaterialTheme.colorScheme.background,
         content = content,
     )

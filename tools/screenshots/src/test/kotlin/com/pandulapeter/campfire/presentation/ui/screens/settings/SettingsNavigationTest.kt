@@ -9,18 +9,26 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
@@ -46,6 +54,7 @@ import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -102,6 +111,47 @@ internal class SettingsNavigationTest {
         swipeBack()
         assertNull(openCategory())
         onNode(general).assertExists()
+    }
+
+    @Test
+    fun `a page follows the finger as a card over the list which gives way a short way under a scrim`() = runAppTest {
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
+        val general = row(string(Res.string.settings_general))
+        val back = hasContentDescription(string(Res.string.back)) and hasClickAction()
+        fun start(matcher: SemanticsMatcher) = onNode(matcher).fetchSemanticsNode().positionInRoot.x
+        // The list's background beside the row, which the page has uncovered by the middle of the gesture.
+        val probe = onNode(general).fetchSemanticsNode().boundsInRoot.run { IntOffset(2, center.y.roundToInt()) }
+        fun brightness() = onRoot().captureToImage().toPixelMap()[probe.x, probe.y].luminance()
+        val listStart = start(general)
+        val listBrightness = brightness()
+        val width = onRoot().fetchSemanticsNode().size.width
+
+        openSettingsCategory(string(Res.string.settings_features))
+        val pageStart = start(back)
+        startBackGesture()
+        waitForIdle()
+        dragBackGesture(0.5f)
+        waitForIdle()
+        assertEquals(pageStart + width * 0.5f, start(back), absoluteTolerance = width * 0.02f)
+        assertEquals(listStart - width * 0.06f, start(general), absoluteTolerance = width * 0.01f)
+        assertTrue(brightness() < listBrightness, "The list is not darkened under the page.")
+        cancelBackGesture()
+        waitForIdle()
+        assertEquals(pageStart, start(back))
+    }
+
+    @Test
+    fun `a press on the list while the page over it is still leaving opens nothing`() = runAppTest {
+        openSettingsCategory(string(Res.string.settings_features))
+        mainClock.autoAdvance = false
+        onNode(hasContentDescription(string(Res.string.back)) and hasClickAction()).performTouchInput { click() }
+        repeat(FRAMES_INTO_POP) { mainClock.advanceTimeByFrame() }
+        onNode(row(string(Res.string.settings_general))).performTouchInput { click(centerLeft + Offset(20f, 0f)) }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertNull(openCategory())
+        tap(row(string(Res.string.settings_general)))
+        assertEquals(SettingsCategory.GENERAL, openCategory())
     }
 
     @Test
@@ -165,6 +215,9 @@ internal class SettingsNavigationTest {
     private companion object {
         /** More frames than a category takes to come or go. */
         const val FRAMES = 60
+
+        /** Enough for the leaving page to have cleared the start of the list's rows, and too few for it to be gone. */
+        const val FRAMES_INTO_POP = 12
 
         /** Wide enough for the category pane. */
         val WIDE_WINDOW = TestWindow(width = 1100.dp, height = 800.dp)

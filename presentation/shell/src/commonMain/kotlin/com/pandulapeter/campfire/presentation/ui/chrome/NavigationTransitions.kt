@@ -14,28 +14,25 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.unveilIn
-import androidx.compose.animation.veilOut
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.scene.Scene
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabSwap
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.predictiveBackSpec
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.tabFadeInSpec
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.tabFadeOutSpec
+import com.pandulapeter.campfire.presentation.ui.components.cardPopTransition
+import com.pandulapeter.campfire.presentation.ui.components.cardPushTransition
+import com.pandulapeter.campfire.presentation.ui.components.predictiveCardPopTransition
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import kotlin.math.roundToInt
 
 /**
  * The screens are a deck of cards. Pushing one deals it over the top of the deck: it slides in from the end edge (the
@@ -84,58 +81,11 @@ internal fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.navigati
         !isAppShown -> ContentTransform(EnterTransition.None, ExitTransition.None)
         isOnboardingFinishing -> onboardingFinishTransition(motionScheme)
         from != null && to != null -> tabTransition()
-        targetState.zIndex < initialState.zIndex -> popTransition(motionScheme, scrimColor, targetState.zIndex)
+        targetState.zIndex < initialState.zIndex -> cardPopTransition(motionScheme, scrimColor, targetState.zIndex)
         // A card replaced by a tab (an import that opens its setlist): a tab is never dealt, so the card is taken off it.
-        to != null && targetState.zIndex == initialState.zIndex -> popTransition(motionScheme, scrimColor, targetState.zIndex - 0.5f)
-        else -> pushTransition(motionScheme, scrimColor)
+        to != null && targetState.zIndex == initialState.zIndex -> cardPopTransition(motionScheme, scrimColor, targetState.zIndex - 0.5f)
+        else -> cardPushTransition(motionScheme, scrimColor, targetState.zIndex)
     }
-}
-
-/**
- * The card being dealt slides in over the deck. The screen underneath follows in the same direction over a much
- * shorter distance, darkening as it is covered. [ExitTransition.KeepUntilTransitionsFinished] keeps it drawn until the
- * card has landed.
- */
-@OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3ExpressiveApi::class)
-private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.pushTransition(
-    motionScheme: MotionScheme,
-    scrimColor: Color,
-): ContentTransform {
-    val direction = AnimatedContentTransitionScope.SlideDirection.Start
-    val spec = motionScheme.slideSpec()
-    return ContentTransform(
-        targetContentEnter = slideIntoContainer(towards = direction, animationSpec = spec),
-        initialContentExit = slideOutOfContainer(
-            towards = direction,
-            animationSpec = spec,
-            targetOffset = ::backgroundSlideOffset,
-        ) + veilOut(motionScheme.veilSpec(), scrimColor) + ExitTransition.KeepUntilTransitionsFinished,
-        targetContentZIndex = targetState.zIndex,
-    )
-}
-
-/**
- * The top card slides away while the screen underneath follows it from a shorter offset, clearing as it is uncovered.
- * The z indices keep the card that is leaving above the screen it reveals, which [targetZIndex] is for: of two screens
- * with the same one, the arriving one is drawn on top.
- */
-@OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3ExpressiveApi::class)
-private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.popTransition(
-    motionScheme: MotionScheme,
-    scrimColor: Color,
-    targetZIndex: Float,
-): ContentTransform {
-    val direction = AnimatedContentTransitionScope.SlideDirection.End
-    val spec = motionScheme.slideSpec()
-    return ContentTransform(
-        targetContentEnter = slideIntoContainer(
-            towards = direction,
-            animationSpec = spec,
-            initialOffset = ::backgroundSlideOffset,
-        ) + unveilIn(motionScheme.veilSpec(), scrimColor),
-        initialContentExit = slideOutOfContainer(towards = direction, animationSpec = spec),
-        targetContentZIndex = targetZIndex,
-    )
 }
 
 /**
@@ -155,35 +105,9 @@ private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.onboardin
     targetContentZIndex = targetState.zIndex,
 )
 
-/** The underlying screen travels a small fraction of the card's full slide, using the same animation progress. */
-internal fun backgroundSlideOffset(fullSlideOffset: Int) = (fullSlideOffset * BACKGROUND_SLIDE_FRACTION).roundToInt()
-
-/**
- * The theme's default spatial spring, made to settle once the card is within a pixel of where it lands. The theme's
- * spring carries no visibility threshold, so on an [IntOffset] it runs on to a hundredth of a pixel: a screen that
- * has not moved a whole pixel for the last third of a second is still counted as moving, and [ScreenSurface] takes
- * no taps until it is not. An offset is drawn in whole pixels, so nothing past this one is ever seen.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private fun MotionScheme.slideSpec() = when (val spec = defaultSpatialSpec<IntOffset>()) {
-    is SpringSpec -> spring(dampingRatio = spec.dampingRatio, stiffness = spec.stiffness, visibilityThreshold = IntOffset.VisibilityThreshold)
-    else -> spec
-}
-
-/**
- * [slideSpec]'s spring for the veil darkening the screen underneath, critically damped: the slides may overshoot, but a
- * scrim that darkened past its color and back would flicker.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private fun MotionScheme.veilSpec() = when (val spec = defaultSpatialSpec<Color>()) {
-    is SpringSpec -> spring<Color>(stiffness = spec.stiffness)
-    else -> spec
-}
-
 /**
  * The pop driven by the predictive back gesture (Android) or the edge swipe (iOS): the same uncovering as
- * [popTransition], except that both screens follow the finger with linear specs. Their direction is fixed to the
- * horizontal pop, towards the end edge, regardless of which edge the gesture started from.
+ * [cardPopTransition], except that both screens follow the finger ([predictiveCardPopTransition]).
  *
  * Going back from Setlists or Settings to Songs is a swap of tabs rather than a card being taken off, so it cross
  * fades in place, for the reasons [navigationTransition] gives. It is a cross fade rather than [tabTransition]'s fade
@@ -208,14 +132,7 @@ internal fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.predicti
             targetContentZIndex = targetState.zIndex,
         )
     }
-    val towards = AnimatedContentTransitionScope.SlideDirection.End
-    val spec = predictiveBackSpec<IntOffset>()
-    return ContentTransform(
-        targetContentEnter = slideIntoContainer(towards, spec, initialOffset = ::backgroundSlideOffset) +
-            unveilIn(predictiveBackSpec(), scrimColor),
-        initialContentExit = slideOutOfContainer(towards, spec),
-        targetContentZIndex = targetState.zIndex,
-    )
+    return predictiveCardPopTransition(scrimColor, targetState.zIndex)
 }
 
 /**
@@ -237,7 +154,6 @@ private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.tabTransi
 private val Scene<CampfireDestination>.zIndex: Float
     get() = previousEntries.size.toFloat()
 
-private const val BACKGROUND_SLIDE_FRACTION = 0.12f
 private const val ONBOARDING_FINISH_APP_SCALE = 0.9f
 private const val ONBOARDING_FINISH_ONBOARDING_SCALE = 1.15f
 private val ONBOARDING_CONTENT_KEY = CampfireDestination.Onboarding(isOpenedFromSettings = false).contentKey

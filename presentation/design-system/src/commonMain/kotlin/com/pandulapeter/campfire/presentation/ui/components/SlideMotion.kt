@@ -26,7 +26,7 @@ fun endwardTranslation(distance: Float, layoutDirection: LayoutDirection) = when
 }
 
 /**
- * The navigation's slide spring (`slideSpec`, in `ui.chrome`) for a slide animated as the fraction of the width it has
+ * The navigation's slide spring (`slideSpec`, in `CardTransitions.kt`) for a slide animated as the fraction of the width it has
  * covered rather than as an offset, which keeps the two on the same curve. It settles within a thousandth of the width,
  * a pixel or less on any window it is seen in.
  */

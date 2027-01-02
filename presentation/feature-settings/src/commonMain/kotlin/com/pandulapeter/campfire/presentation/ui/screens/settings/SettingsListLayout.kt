@@ -11,11 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,9 +20,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.pandulapeter.campfire.presentation.ui.components.only
+import com.pandulapeter.campfire.presentation.ui.components.cardPopTransition
+import com.pandulapeter.campfire.presentation.ui.components.cardPushTransition
+import com.pandulapeter.campfire.presentation.ui.components.coveredScreenScrimColor
+import com.pandulapeter.campfire.presentation.ui.components.ignoringTouchesWhile
+import com.pandulapeter.campfire.presentation.ui.components.predictiveCardPopTransition
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.presentation.ui.screens.withoutTopInset
@@ -34,7 +37,8 @@ import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 
 /**
  * The settings screen where the window is too narrow for a page beside its categories: the [SettingsCategoryList], and a
- * category's page in its place once one is picked, under a header that names it and leads back.
+ * category's page as a card over it once one is picked, under a header that names it and leads back. The navigation
+ * chrome stays beside both, since the pages are still the Settings tab.
  *
  * @param backProgress How far a predictive back gesture towards the list has come, or null while there is none.
  */
@@ -53,43 +57,55 @@ internal fun SettingsListLayout(
     page: @Composable (SettingsCategory, PaddingValues) -> Unit,
 ) {
     val motionScheme = MaterialTheme.motionScheme
+    val scrimColor = coveredScreenScrimColor(MaterialTheme.colorScheme.scrim)
     rememberTransition(rememberCategoryTransition(navigator = navigator, backProgress = backProgress)).AnimatedContent(
         modifier = modifier.fillMaxSize(),
-        transitionSpec = { categoryTransition(motionScheme) },
+        transitionSpec = { categoryTransition(motionScheme, scrimColor, isBackGesture = backProgress() != null) },
     ) { category ->
-        if (category == null) {
-            SettingsCategoryList(
-                categories = categories,
-                badgedCategory = badgedCategory,
-                isKeyboard = isKeyboard,
-                syncController = syncController,
-                scrollState = listScrollState,
-                contentPadding = contentPadding,
-                onCategorySelected = { navigator.settingsCategory = it },
-            )
-        } else {
-            Column(modifier = Modifier.fillMaxSize()) {
-                SettingsPageHeader(
-                    modifier = Modifier.padding(contentPadding.only(start = true, top = true, end = true)),
-                    title = category.label(),
-                    onBack = navigator::navigateBack,
+        // Opaque, or the list would show through the page sliding over it. Neither takes a touch while they move, or the
+        // second tap of a double tap on Back would open whatever row of the list it landed on.
+        Surface(
+            modifier = Modifier.fillMaxSize().ignoringTouchesWhile { transition.isRunning || transition.currentState != transition.targetState },
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            if (category == null) {
+                SettingsCategoryList(
+                    categories = categories,
+                    badgedCategory = badgedCategory,
+                    isKeyboard = isKeyboard,
+                    syncController = syncController,
+                    scrollState = listScrollState,
+                    contentPadding = contentPadding,
+                    onCategorySelected = { navigator.settingsCategory = it },
                 )
-                page(category, contentPadding.withoutTopInset())
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    SettingsPageHeader(
+                        modifier = Modifier.padding(contentPadding.only(start = true, top = true, end = true)),
+                        title = category.label(),
+                        onBack = navigator::navigateBack,
+                    )
+                    page(category, contentPadding.withoutTopInset())
+                }
             }
         }
     }
 }
 
 /**
- * A page comes from the end and the list gives way towards the start, and the other way round on the way back. Only a
- * short way, fading: the pages are part of one screen, so a whole one is not dealt over another as the app's screens are.
+ * A page is dealt over the list, and taken off it again, as the app's other cards are (`CardTransitions.kt`), following
+ * the finger where [isBackGesture].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private fun AnimatedContentTransitionScope<SettingsCategory?>.categoryTransition(motionScheme: MotionScheme) =
-    (if (targetState == null) SlideDirection.End else SlideDirection.Start).let { direction ->
-        (slideIntoContainer(direction, motionScheme.defaultSpatialSpec()) { it / SLIDE_DIVISOR } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-            (slideOutOfContainer(direction, motionScheme.defaultSpatialSpec()) { it / SLIDE_DIVISOR } + fadeOut(motionScheme.defaultEffectsSpec()))
-    }
+private fun AnimatedContentTransitionScope<SettingsCategory?>.categoryTransition(
+    motionScheme: MotionScheme,
+    scrimColor: Color,
+    isBackGesture: Boolean,
+) = when {
+    targetState != null -> cardPushTransition(motionScheme, scrimColor, targetZIndex = PAGE_Z_INDEX)
+    isBackGesture -> predictiveCardPopTransition(scrimColor, targetZIndex = LIST_Z_INDEX)
+    else -> cardPopTransition(motionScheme, scrimColor, targetZIndex = LIST_Z_INDEX)
+}
 
-/** How many of its slides would make the screen's width. */
-private const val SLIDE_DIVISOR = 8
+private const val LIST_Z_INDEX = 0f
+private const val PAGE_Z_INDEX = 1f
