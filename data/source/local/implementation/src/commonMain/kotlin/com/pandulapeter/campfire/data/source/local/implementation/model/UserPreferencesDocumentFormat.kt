@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -64,8 +64,8 @@ internal object UserPreferencesDocumentFormat {
     /**
      * The field if a document holding nothing else decodes, which asks the serializer itself instead of repeating
      * the type of every field here - a field added to the document later is covered without being named. The
-     * transpositions, the tempos, the capos, the scroll speeds, the songs' accents, the folded sections, the tag colors, and the
-     * tunings (and the chord tunings they replaced) are the fields looked into, because they are the ones that are a
+     * transpositions, the tempos, the capos, the scroll speeds, the songs' accents, the folded sections, the MIDI devices
+     * and the songs' numbers for them, the tag colors, and the tunings (and the chord tunings they replaced) are the fields looked into, because they are the ones that are a
      * collection of the user's own choices: a
      * single entry of the wrong shape costs that entry and not the map.
      */
@@ -86,14 +86,19 @@ internal object UserPreferencesDocumentFormat {
 
             (key == TAG_COLORS_KEY || key == TUNINGS_KEY || key == CHORD_TUNINGS_KEY) && value is JsonObject -> JsonObject(value.filterValues { it is JsonPrimitive && it.isString })
 
+            (key == MIDI_DEVICES_KEY || key == MIDI_OUTPUTS_KEY || key == MIDI_NUMBERS_KEY) && value is JsonObject ->
+                JsonObject(value.filter { (entry, content) -> isReadable(key, JsonObject(mapOf(entry to content))) })
+
             else -> value
         }
-        return try {
-            val _ = json.decodeFromJsonElement<UserPreferencesDocument>(JsonObject(mapOf(key to field)))
-            key to field
-        } catch (_: IllegalArgumentException) {
-            null
-        }
+        return if (isReadable(key, field)) key to field else null
+    }
+
+    private fun isReadable(key: String, field: JsonElement) = try {
+        val _ = json.decodeFromJsonElement<UserPreferencesDocument>(JsonObject(mapOf(key to field)))
+        true
+    } catch (_: IllegalArgumentException) {
+        false
     }
 
     private const val TRANSPOSITIONS_KEY = "transpositions"
@@ -102,6 +107,9 @@ internal object UserPreferencesDocumentFormat {
     private const val AUTO_SCROLL_SPEEDS_KEY = "autoScrollSpeeds"
     private const val BEAT_LEVELS_KEY = "beatLevels"
     private const val FOLDED_SECTIONS_KEY = "foldedSections"
+    private const val MIDI_DEVICES_KEY = "midiDevices"
+    private const val MIDI_OUTPUTS_KEY = "midiOutputs"
+    private const val MIDI_NUMBERS_KEY = "midiNumbers"
     private const val TAG_COLORS_KEY = "tagColors"
     private const val TUNINGS_KEY = "tunings"
     private const val CHORD_TUNINGS_KEY = "chordTunings"

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.data.model.song.tagKey
 
 /**
  * Everything the user chose on this device, written as one document. What the devices of one cloud folder share of it is what
- * [preferenceSync] picks by [PreferenceCategory], the per-song values, [chordVoicings], and [tagColors]. Every map keyed by a song's file name is listed
+ * [preferenceSync] picks by [PreferenceCategory], the per-song values, [chordVoicings], [tagColors], and [midiDevices]. Every map keyed by a song's file name is listed
  * in [withSongRenamed] and [withoutSongOverrides], so that a new one is added there and a renamed or deleted song never
  * leaves an override behind for the next song written under its name.
  */
@@ -286,6 +286,12 @@ data class UserPreferences(
      * than one set's reading of it; never exported, but synced, like [tempos].
      */
     val beatLevels: Map<String, Map<String, List<String>>> = emptyMap(),
+    /** The [MidiDevice]s by an id generated here, which every device of a cloud folder sees. */
+    val midiDevices: Map<String, MidiDevice> = emptyMap(),
+    /** Where each of [midiDevices] is on this installation, by the same id; one with no output here sends nothing. Never synced. */
+    val midiOutputs: Map<String, MidiDeviceOutput> = emptyMap(),
+    /** Song file name to the numbers picking its sound ([MidiDevice.Kind]), by the device's id; synced, like [tempos]. */
+    val midiNumbers: Map<String, Map<String, List<Int?>>> = emptyMap(),
     /**
      * Song file name to the sections (the tabs and grids inside them, and the Chords and Scales sections) the reader has
      * folded away on the song details screen, as the opaque keys that screen names them by. One set per song, wherever

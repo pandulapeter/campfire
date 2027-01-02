@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -49,6 +49,7 @@ class RecentlyDeletedLocalSourceImplTest {
                 autoScrollSpeed = 4,
                 beatLevels = mapOf("4/4" to listOf("ACCENT", "NORMAL")),
                 foldedSections = setOf("chorus#1"),
+                midiNumbers = mapOf("synth" to listOf(17, null, 3)),
             ),
             unsavedTexts = listOf(EditorDraft(fileName = "катюша.cho", text = "{title: Катюша}\n[Am]Typed", startingTextHash = "1")),
         )

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -25,6 +25,7 @@ class UserPreferencesSongMapsTest {
         assertEquals(mapOf(NEW_SONG to BEAT_LEVELS), renamed.beatLevels)
         assertEquals(mapOf(NEW_SONG to setOf("chorus")), renamed.foldedSections)
         assertEquals(mapOf(NEW_SONG to 150), renamed.autoScrollSpeeds)
+        assertEquals(mapOf(NEW_SONG to MIDI_NUMBERS), renamed.midiNumbers)
     }
 
     @Test
@@ -37,6 +38,7 @@ class UserPreferencesSongMapsTest {
         assertEquals(emptyMap(), deleted.beatLevels)
         assertEquals(emptyMap(), deleted.foldedSections)
         assertEquals(emptyMap(), deleted.autoScrollSpeeds)
+        assertEquals(emptyMap(), deleted.midiNumbers)
     }
 
     @Test
@@ -78,10 +80,12 @@ class UserPreferencesSongMapsTest {
         val preferences = preferences(SONG).copy(
             chordVoicings = mapOf("guitar" to mapOf("F:0.4.7" to "x x 3 2 1 1")),
             demoLibraryContentHashes = mapOf("songs/demo.cho" to "0a1b"),
+            midiDevices = mapOf("synth" to MidiDevice(name = "Synth")),
+            midiOutputs = mapOf("synth" to MidiDeviceOutput(name = "USB Uno MIDI Interface")),
         )
 
         assertEquals(
-            preferences.copy(transpositions = emptyMap(), tempos = emptyMap(), capos = emptyMap(), beatLevels = emptyMap(), foldedSections = emptyMap(), autoScrollSpeeds = emptyMap()),
+            preferences.copy(transpositions = emptyMap(), tempos = emptyMap(), capos = emptyMap(), beatLevels = emptyMap(), foldedSections = emptyMap(), autoScrollSpeeds = emptyMap(), midiNumbers = emptyMap()),
             preferences.withoutSongOverrides(),
         )
     }
@@ -93,11 +97,13 @@ class UserPreferencesSongMapsTest {
         beatLevels = mapOf(fileName to BEAT_LEVELS),
         foldedSections = mapOf(fileName to setOf("chorus")),
         autoScrollSpeeds = mapOf(fileName to 150),
+        midiNumbers = mapOf(fileName to MIDI_NUMBERS),
     )
 
     private companion object {
         const val SONG = "song.cho"
         const val NEW_SONG = "new_song.cho"
+        val MIDI_NUMBERS = mapOf("synth" to listOf(17, null, 3))
         val BEAT_LEVELS = mapOf("3/4" to listOf("accent", "normal", "accent"))
     }
 }

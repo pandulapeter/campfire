@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -27,8 +27,8 @@ import kotlinx.serialization.json.intOrNull
  * The document is kept as a JSON tree rather than decoded into a class, so that it can grow without an older version
  * losing what a newer one wrote: a song's entry may gain a field, and settings that have nothing to do with the songs
  * may join [SONGS] at the top level, and a version that does not know them passes them through untouched. This
- * version only ever writes the paths it owns ([TRANSPOSITION], [TEMPO], [CAPO], [AUTO_SCROLL_SPEED] and [BEAT_LEVELS] under each song of [SONGS], the
- * shape of each chord under its instrument in [CHORDS], the color of each tag in [TAGS], and the [SyncedSettings] of the categories
+ * version only ever writes the paths it owns ([TRANSPOSITION], [TEMPO], [CAPO], [AUTO_SCROLL_SPEED], [BEAT_LEVELS] and [MIDI] under each song of [SONGS], the
+ * shape of each chord under its instrument in [CHORDS], the color of each tag in [TAGS], the devices of [MIDI_DEVICES] ([SyncedMidi]), and the [SyncedSettings] of the categories
  * this device shares in [SETTINGS]), and of those only the values it can read; everything else in
  * the document is carried over from the last synced one ([localDocument]), so to the merge it is simply unchanged here.
  *
@@ -50,7 +50,8 @@ import kotlinx.serialization.json.intOrNull
  * whatever the app wrote, which this version does not need to understand to keep: an instrument it does not know is
  * kept as it is, for the version that does. A chord's choice belongs to no song, so none is ever dropped with one.
  * Neither is a tag's color, which is keyed by the tag as `tagKey` files it and is a palette id this version does not
- * need to know either: a color a later version added travels on untouched.
+ * need to know either: a color a later version added travels on untouched. Nor is a MIDI device, nor a song's numbers with
+ * the device they are for.
  *
  * Songs are keyed by file name, as the library keys them, and an entry left with no fields is dropped, so the
  * document only ever names songs that something is set for. A song with transposition, tempo, capo, and one 16-beat
@@ -69,12 +70,17 @@ internal object SyncedPreferencesDocument {
     private const val CAPO = "capo"
     private const val AUTO_SCROLL_SPEED = "autoScrollSpeed"
     private const val BEAT_LEVELS = "beatLevels"
+    private const val MIDI = "midi"
     private const val CHORDS = "chords"
     private const val TAGS = "tags"
+    private const val MIDI_DEVICES = "midiDevices"
     const val SETTINGS = "settings"
 
+    private val SONG_FIELDS = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS, MIDI)
+    private val TOP_LEVEL_FIELDS = setOf(CHORDS, TAGS, MIDI_DEVICES)
+
     /** The fields this version owns ([localDocument] replaces them). */
-    val OWNED_FIELDS = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS, CHORDS, TAGS) + SyncedSettings.all.map { it.path }
+    val OWNED_FIELDS = SONG_FIELDS + TOP_LEVEL_FIELDS + SyncedSettings.all.map { it.path }
 
     /** What 4.7.0, the first version that synced this document, owned: an index with no list was written by it. */
     val OWNED_FIELDS_OF_4_7_0 = setOf(TRANSPOSITION, TEMPO, CAPO, CHORDS)
@@ -107,7 +113,7 @@ internal object SyncedPreferencesDocument {
         val baseSongs = base?.get(SONGS) as? JsonObject
         val readable = base?.let(::preferencesOf) ?: SyncedPreferences()
         val names = baseSongs?.keys.orEmpty() + preferences.transpositions.keys + preferences.tempos.keys + preferences.capos.keys +
-            preferences.autoScrollSpeeds.keys + preferences.beatLevels.keys
+            preferences.autoScrollSpeeds.keys + preferences.beatLevels.keys + preferences.midiNumbers.keys
         val songs = names.mapNotNull { name ->
             val understood = listOfNotNull(
                 TRANSPOSITION.takeIf { name in readable.transpositions },
@@ -115,8 +121,11 @@ internal object SyncedPreferencesDocument {
                 CAPO.takeIf { name in readable.capos },
                 AUTO_SCROLL_SPEED.takeIf { name in readable.autoScrollSpeeds },
                 BEAT_LEVELS.takeIf { name in readable.beatLevels },
+                MIDI.takeIf { name in readable.midiNumbers },
             )
-            val fields = (baseSongs?.get(name) as? JsonObject).orEmpty() - understood.toSet() + listOfNotNull(
+            val baseFields = (baseSongs?.get(name) as? JsonObject).orEmpty()
+            val midi = SyncedMidi.withNumbers(base = baseFields[MIDI], numbers = preferences.midiNumbers[name].orEmpty())
+            val fields = baseFields - understood.toSet() + listOfNotNull(
                 preferences.transpositions[name]?.let { TRANSPOSITION to JsonPrimitive(it) },
                 preferences.tempos[name]?.let { TEMPO to JsonPrimitive(it) },
                 preferences.capos[name]?.let { CAPO to JsonPrimitive(it) },
@@ -124,6 +133,7 @@ internal object SyncedPreferencesDocument {
                 preferences.beatLevels[name]?.let { bySignature ->
                     BEAT_LEVELS to JsonObject(bySignature.mapValues { (_, levels) -> JsonArray(levels.map(::JsonPrimitive)) })
                 },
+                midi.takeIf { it.isNotEmpty() }?.let { MIDI to JsonObject(it) },
             )
             fields.takeIf { it.isNotEmpty() }?.let { name to JsonObject(it) }
         }.toMap()
@@ -139,12 +149,16 @@ internal object SyncedPreferencesDocument {
         val tags = baseTags.orEmpty().filterValues { !it.isReadableShape } + preferences.tags.mapValues { JsonPrimitive(it.value) }
         // As the chords, so that a document from before the tag colors is left as it was too.
         val tagsMember = if (tags.isEmpty() && baseTags == null) emptyMap() else mapOf(TAGS to JsonObject(tags))
+        val baseDevices = base?.get(MIDI_DEVICES) as? JsonObject
+        val devices = SyncedMidi.withDevices(base = baseDevices, devices = preferences.midiDevices)
+        val devicesMember = if (devices.isEmpty() && baseDevices == null) emptyMap() else mapOf(MIDI_DEVICES to JsonObject(devices))
         return JsonObject(
             base.orEmpty() +
                 (VERSION to (base?.get(VERSION) ?: JsonPrimitive(FORMAT_VERSION))) +
                 (SONGS to JsonObject(songs)) +
                 chordsMember +
                 tagsMember +
+                devicesMember +
                 settingsMember(base, preferences),
         )
     }
@@ -162,8 +176,8 @@ internal object SyncedPreferencesDocument {
      * the whole category instead of following.
      */
     fun withoutFieldsNotOwnedBy(base: JsonObject, ownedByWriter: Set<String>): JsonObject {
-        val songFields = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS) - ownedByWriter
-        val topLevelFields = setOf(CHORDS, TAGS) - ownedByWriter
+        val songFields = SONG_FIELDS - ownedByWriter
+        val topLevelFields = TOP_LEVEL_FIELDS - ownedByWriter
         val songs = base[SONGS] as? JsonObject
         val strippedSongs = songs?.takeIf { songFields.isNotEmpty() }?.mapNotNull { (name, entry) ->
             if (entry is JsonObject) (entry - songFields).takeIf { it.isNotEmpty() }?.let { name to JsonObject(it) } else name to entry
@@ -257,6 +271,8 @@ internal object SyncedPreferencesDocument {
             tags = (document[TAGS] as? JsonObject).orEmpty()
                 .filterValues { it.isReadableShape && (it as JsonPrimitive).content.isNotBlank() }
                 .mapValues { (it.value as JsonPrimitive).content },
+            midiDevices = SyncedMidi.devicesOf(document[MIDI_DEVICES]),
+            midiNumbers = songs.mapValues { (_, entry) -> SyncedMidi.numbersOf((entry as? JsonObject)?.get(MIDI)) }.filterValues { it.isNotEmpty() },
         )
     }
 
@@ -290,7 +306,7 @@ internal object SyncedPreferencesDocument {
 
     /** [FolderDocumentJson.merge], without the entries it leaves empty that [localDocument] would never write. */
     fun merge(base: JsonObject?, local: JsonObject, remote: JsonObject?): JsonObject {
-        val merged = FolderDocumentJson.merge(base, local, remote)
+        val merged = withMidiSettled(FolderDocumentJson.merge(base, local, remote))
         // Each side can take a different field off one song, which leaves an entry neither of them holds any more.
         val withoutEmptySongs = withSongsWhere(merged) { (merged[SONGS] as? JsonObject)?.get(it) != JsonObject(emptyMap()) }
         val chords = withoutEmptySongs[CHORDS] as? JsonObject ?: return withoutEmptySongs
@@ -298,5 +314,18 @@ internal object SyncedPreferencesDocument {
         // one, so the next run would read it as a change and upload the document again; the chords member itself stays,
         // since that one [localDocument] does write once a base had it.
         return JsonObject(withoutEmptySongs + (CHORDS to JsonObject(chords.filterValues { it != JsonObject(emptyMap()) })))
+    }
+
+    /** [document] without what a merge leaves of a MIDI device removed on one side, and of a song's numbers each side took a different one off. */
+    private fun withMidiSettled(document: JsonObject): JsonObject {
+        val songs = (document[SONGS] as? JsonObject)?.mapValues { (_, entry) ->
+            if (entry is JsonObject && entry[MIDI] == JsonObject(emptyMap())) JsonObject(entry - MIDI) else entry
+        }
+        return JsonObject(
+            document + listOfNotNull(
+                songs?.let { SONGS to JsonObject(it) },
+                (document[MIDI_DEVICES] as? JsonObject)?.let { MIDI_DEVICES to SyncedMidi.settledDevices(it) },
+            ),
+        )
     }
 }

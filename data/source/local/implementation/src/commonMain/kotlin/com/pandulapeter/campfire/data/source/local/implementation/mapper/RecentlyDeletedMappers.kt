@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -50,6 +50,7 @@ internal fun DeletedSongDocument.toModel(listedNameOf: (String) -> String) = Del
         autoScrollSpeed = autoScrollSpeed,
         beatLevels = beatLevels,
         foldedSections = foldedSections,
+        midiNumbers = midiNumbers,
     ),
     unsavedTexts = unsavedTexts.map { it.toModel(listedNameOf) },
 )
@@ -67,6 +68,7 @@ internal fun DeletedSong.toDocument() = DeletedSongDocument(
     autoScrollSpeed = overrides.autoScrollSpeed,
     beatLevels = overrides.beatLevels,
     foldedSections = overrides.foldedSections,
+    midiNumbers = overrides.midiNumbers,
     unsavedTexts = unsavedTexts.map { it.toEditorDraftDocument() },
 )
 

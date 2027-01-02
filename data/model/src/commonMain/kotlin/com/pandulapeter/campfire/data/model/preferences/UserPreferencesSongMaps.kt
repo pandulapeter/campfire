@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -21,6 +21,7 @@ fun UserPreferences.withSongRenamed(fileName: String, newFileName: String?): Use
     autoScrollSpeeds = autoScrollSpeeds.movedTo(fileName, newFileName),
     beatLevels = beatLevels.movedTo(fileName, newFileName),
     foldedSections = foldedSections.movedTo(fileName, newFileName),
+    midiNumbers = midiNumbers.movedTo(fileName, newFileName),
 )
 
 /**
@@ -28,7 +29,7 @@ fun UserPreferences.withSongRenamed(fileName: String, newFileName: String?): Use
  * kept under both, the one under the other name wins, as in [withSongRenamed].
  */
 fun UserPreferences.withSongsRespelled(spelling: (fileName: String) -> String): UserPreferences =
-    listOf(transpositions, tempos, capos, autoScrollSpeeds, beatLevels, foldedSections)
+    listOf(transpositions, tempos, capos, autoScrollSpeeds, beatLevels, foldedSections, midiNumbers)
         .flatMapTo(linkedSetOf()) { it.keys }
         .fold(this) { preferences, fileName ->
             val spelt = spelling(fileName)
@@ -43,6 +44,7 @@ fun UserPreferences.songOverridesOf(fileName: String) = SongOverrides(
     autoScrollSpeed = autoScrollSpeeds[fileName],
     beatLevels = beatLevels[fileName],
     foldedSections = foldedSections[fileName],
+    midiNumbers = midiNumbers[fileName],
 )
 
 /** These preferences with [overrides] kept for the song filed as [fileName], but for what is kept for that name already. */
@@ -53,6 +55,7 @@ fun UserPreferences.withSongOverrides(fileName: String, overrides: SongOverrides
     autoScrollSpeeds = autoScrollSpeeds.withMissing(fileName, overrides.autoScrollSpeed),
     beatLevels = beatLevels.withMissing(fileName, overrides.beatLevels),
     foldedSections = foldedSections.withMissing(fileName, overrides.foldedSections),
+    midiNumbers = midiNumbers.withMissing(fileName, overrides.midiNumbers),
 )
 
 /** These preferences with nothing kept for any song, for a library that has been emptied. */
@@ -63,6 +66,7 @@ fun UserPreferences.withoutSongOverrides(): UserPreferences = copy(
     autoScrollSpeeds = emptyMap(),
     beatLevels = emptyMap(),
     foldedSections = emptyMap(),
+    midiNumbers = emptyMap(),
 )
 
 private fun <T : Any> Map<String, T>.withMissing(fileName: String, value: T?): Map<String, T> =

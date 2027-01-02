@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -31,6 +31,8 @@ import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.MidiDevice
+import com.pandulapeter.campfire.data.model.preferences.MidiDeviceOutput
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
 import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -38,6 +40,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.UserPref
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A value a newer or an older version wrote costs that one setting, never the document it is in. */
@@ -620,6 +623,34 @@ internal class UserPreferencesMappersTest {
             """{"beatLevels":{"a.cho":{"3/4":["accent","normal","normal"],"4/4":"loud"},"b.cho":[1,2]},"uiMode":"dark"}""",
         ).document.toModel()
         assertEquals(mapOf("a.cho" to mapOf("3/4" to listOf("accent", "normal", "normal"))), preferences.beatLevels)
+        assertEquals(UiMode.DARK, preferences.uiMode)
+    }
+
+    @Test
+    fun `the MIDI devices and the songs’ numbers survive saving and reloading - a kind of a later version too`() {
+        val preferences = UserPreferencesDocument().toModel().copy(
+            midiDevices = mapOf(
+                "korg" to MidiDevice(name = "Pa1000", channel = 15, kindId = MidiDevice.Kind.KORG_PA_SONG_BOOK.id),
+                "later" to MidiDevice(name = "Lights", channel = 1, kindId = "note", firstProgram = 1, firstBank = 1),
+            ),
+            midiOutputs = mapOf("korg" to MidiDeviceOutput(name = "USB Uno MIDI Interface", uniqueId = "12")),
+            midiNumbers = mapOf("a.cho" to mapOf("korg" to listOf(511), "later" to listOf(17, null, 3))),
+        )
+        val decoded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument()))
+        assertEquals(preferences, decoded.document.toModel())
+        assertTrue(decoded.isIntact)
+        assertNull(decoded.document.toModel().midiDevices.getValue("later").kind)
+    }
+
+    @Test
+    fun `a MIDI device or a song’s numbers of the wrong shape cost only themselves`() {
+        val preferences = UserPreferencesDocumentFormat.decode(
+            """{"midiDevices":{"a":{"name":"A","channel":99,"kind":"program"},"b":{"name":"B"}},"midiOutputs":{"a":{"name":"Out"},"b":1},""" +
+                """"midiNumbers":{"a.cho":{"a":[1]},"b.cho":{"a":"one"},"c.cho":{"a":[]}},"uiMode":"dark"}""",
+        ).document.toModel()
+        assertEquals(mapOf("a" to MidiDevice(name = "A", channel = 15, kindId = "program")), preferences.midiDevices)
+        assertEquals(mapOf("a" to MidiDeviceOutput(name = "Out")), preferences.midiOutputs)
+        assertEquals(mapOf("a.cho" to mapOf("a" to listOf<Int?>(1))), preferences.midiNumbers)
         assertEquals(UiMode.DARK, preferences.uiMode)
     }
 

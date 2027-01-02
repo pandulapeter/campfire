@@ -1,6 +1,6 @@
 <!--
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,8 +10,8 @@
 # data/sync/preferences
 
 `preferences.json`, Campfire's folder document (`merge/` settles it, by the rules there): the per-song overrides
-(transposition, tempo, capo, `autoScrollSpeed`, `beatLevels`), chord shapes (`chords`), tag colors (`tags`), and the
-preferences of the categories a device shares (`settings`); the last three are written only once there is something in
+(transposition, tempo, capo, `autoScrollSpeed`, `beatLevels`, `midi`), chord shapes (`chords`), tag colors (`tags`), MIDI
+devices (`midiDevices`), and the preferences of the categories a device shares (`settings`); the last four are written only once there is something in
 them, so older documents keep their bytes.
 
 - `SyncedPreferencesCodec` is its `MergedFolderDocumentCodec`, over `SyncedPreferencesDocument` and
@@ -19,7 +19,10 @@ them, so older documents keep their bytes.
   `LibrarySyncSteps.PREFERENCES`, and a newer format is a higher `version`.
 - A new field joins `SyncedPreferencesDocument.OWNED_FIELDS`; an index written by 4.7.0 records none, and its base's
   fields are `OWNED_FIELDS_OF_4_7_0`.
-- Chord and tag entries are never dropped with a song.
+- Chord, tag, and MIDI device entries are never dropped with a song.
+- **A MIDI device always has its name, channel, and kind**: every later version writes all three, since one without them is
+  what a merge left of a device removed on one side, and is dropped. A song's `midi` is readable by its shape alone
+  (`SyncedMidi`), and learned messages will be a field of their own.
 - **`settings`** (`SyncedSettings`, by `PreferenceCategory`): which categories a device takes part in is its own
   (`UserPreferences.preferenceSync`, never in the document), off by default since a folder may be shared with others. A
   category it does not share passes through untouched and is never applied.

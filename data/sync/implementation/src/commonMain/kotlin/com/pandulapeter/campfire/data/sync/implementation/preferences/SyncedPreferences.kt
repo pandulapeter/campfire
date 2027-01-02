@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.preferences
 
+import com.pandulapeter.campfire.data.model.preferences.MidiDevice
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
 import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -17,7 +18,7 @@ import kotlinx.serialization.json.JsonElement
 /**
  * The part of [UserPreferences] every device connected to one cloud folder shares: how each song of the library is
  * played when it is opened from the library rather than from a setlist, the shape the player chose for each chord
- * ([chords], [UserPreferences.chordVoicings]), the color of each tag ([tags], [UserPreferences.tagColors]), and the preferences of the
+ * ([chords], [UserPreferences.chordVoicings]), the color of each tag ([tags], [UserPreferences.tagColors]), the MIDI devices, and the preferences of the
  * categories the user picked ([settings]). A setlist's own overrides are in its file and travel with it, and everything
  * else in the preferences - the folded sections included - is one reader's own.
  *
@@ -33,6 +34,8 @@ internal data class SyncedPreferences(
     val beatLevels: Map<String, Map<String, List<String>>> = emptyMap(),
     val chords: Map<String, Map<String, String>> = emptyMap(),
     val tags: Map<String, String> = emptyMap(),
+    val midiDevices: Map<String, MidiDevice> = emptyMap(),
+    val midiNumbers: Map<String, Map<String, List<Int?>>> = emptyMap(),
     val settings: Map<PreferenceCategory, Map<String, JsonElement>> = emptyMap(),
     val preferenceSync: PreferenceSync = PreferenceSync(),
 ) {
@@ -50,6 +53,8 @@ internal data class SyncedPreferences(
         beatLevels = preferences.beatLevels.updated(from = since.beatLevels, to = beatLevels),
         chordVoicings = preferences.chordVoicings.flattened().updated(from = since.chords.flattened(), to = chords.flattened()).nested(),
         tagColors = preferences.tagColors.updated(from = since.tags, to = tags),
+        midiDevices = preferences.midiDevices.updated(from = since.midiDevices, to = midiDevices),
+        midiNumbers = preferences.midiNumbers.flattened().updated(from = since.midiNumbers.flattened(), to = midiNumbers.flattened()).nested(),
         preferenceSync = if (preferences.preferenceSync == since.preferenceSync) preferenceSync else preferences.preferenceSync,
     ).withSettings(since)
 
@@ -77,6 +82,7 @@ internal data class SyncedPreferences(
         capos = capos.respelled(spelling, isPreferred),
         autoScrollSpeeds = autoScrollSpeeds.respelled(spelling, isPreferred),
         beatLevels = beatLevels.respelled(spelling, isPreferred),
+        midiNumbers = midiNumbers.respelled(spelling, isPreferred),
     )
 
     private fun <T> Map<String, T>.respelled(spelling: (String) -> String, isPreferred: (String) -> Boolean) =
@@ -93,14 +99,14 @@ internal data class SyncedPreferences(
         return result
     }
 
-    /** The chords by instrument and chord as one map, so that they are settled value by value like the songs' fields. */
-    private fun Map<String, Map<String, String>>.flattened() = entries.flatMap { (instrument, shapes) ->
-        shapes.map { (chord, shape) -> "$instrument$KEY_SEPARATOR$chord" to shape }
+    /** The chords by instrument and chord, or the numbers by song and device, as one map, so that they are settled value by value like the songs' fields. */
+    private fun <T> Map<String, Map<String, T>>.flattened() = entries.flatMap { (key, values) ->
+        values.map { (innerKey, value) -> "$key$KEY_SEPARATOR$innerKey" to value }
     }.toMap()
 
-    private fun Map<String, String>.nested() = entries.groupBy({ it.key.substringBefore(KEY_SEPARATOR) }) {
+    private fun <T> Map<String, T>.nested() = entries.groupBy({ it.key.substringBefore(KEY_SEPARATOR) }) {
         it.key.substringAfter(KEY_SEPARATOR) to it.value
-    }.mapValues { (_, shapes) -> shapes.toMap() }
+    }.mapValues { (_, values) -> values.toMap() }
 
     companion object {
         fun of(preferences: UserPreferences) = SyncedPreferences(
@@ -111,13 +117,15 @@ internal data class SyncedPreferences(
             beatLevels = preferences.beatLevels,
             chords = preferences.chordVoicings,
             tags = preferences.tagColors,
+            midiDevices = preferences.midiDevices,
+            midiNumbers = preferences.midiNumbers,
             settings = with(preferences.preferenceSync) {
                 if (isEnabled) SyncedSettings.read(preferences, categories ?: PreferenceCategory.entries) else emptyMap()
             },
             preferenceSync = preferences.preferenceSync,
         )
 
-        /** No instrument id has one. */
+        /** No instrument id and no file name has one. */
         private const val KEY_SEPARATOR = '\u0000'
     }
 }

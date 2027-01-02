@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -124,6 +124,9 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     autoScrollSpeeds = autoScrollSpeeds.filterValues { it in SongLayout.AUTO_SCROLL_SPEED_RANGE },
     beatLevels = beatLevels.mapValues { (_, bySignature) -> bySignature.filterValues { it.isNotEmpty() } }.filterValues { it.isNotEmpty() },
     foldedSections = foldedSections.mapValues { (_, keys) -> keys.toSet() }.filterValues { it.isNotEmpty() },
+    midiDevices = midiDevices.mapValues { (_, device) -> device.toModel() },
+    midiOutputs = midiOutputs.mapValues { (_, output) -> output.toModel() },
+    midiNumbers = midiNumbers.mapValues { (_, byDevice) -> byDevice.filterValues { it.isNotEmpty() } }.filterValues { it.isNotEmpty() },
     tagMatchMode = MatchMode.entries.firstOrNull { it.id == tagMatchMode } ?: MatchMode.ANY,
     languageMatchMode = MatchMode.entries.firstOrNull { it.id == languageMatchMode } ?: MatchMode.ANY,
     tagSortingMode = LabelSortingMode.entries.firstOrNull { it.id == tagSortingMode } ?: LabelSortingMode.BY_USAGE,
@@ -232,6 +235,9 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     autoScrollSpeeds = autoScrollSpeeds,
     beatLevels = beatLevels,
     foldedSections = foldedSections.mapValues { (_, keys) -> keys.toList() },
+    midiDevices = midiDevices.mapValues { (_, device) -> device.toDocument() },
+    midiOutputs = midiOutputs.mapValues { (_, output) -> output.toDocument() },
+    midiNumbers = midiNumbers,
     tagMatchMode = tagMatchMode.id,
     languageMatchMode = languageMatchMode.id,
     tagSortingMode = tagSortingMode.id,
