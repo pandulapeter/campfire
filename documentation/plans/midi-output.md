@@ -30,6 +30,14 @@ built; the user with the Korg is not asked for anything before he gets the finis
 manuals, the simulator, and the owner's two devices; setups and numbers always sync, whatever the device shares, so
 everybody on a shared folder sees every member's; Linux is in the first version; followed songs send nothing in it.
 
+**What that user runs meanwhile** (a guide of 2026-12-31 he sent unasked; its scripts were not seen): a watcher of his
+own that takes a song file being read for the song being opened, and sends its SongBook number.
+
+- It sends what `KORG_PA_SONG_BOOK` does, on channel 16, with about 45 ms between the messages, and he reports the
+  keyboard following. So the preset is no longer from the manual alone; Campfire's own sending is still untried on a Korg.
+- The keyboard hangs on a generic adapter (its output is called "USB Uno MIDI Interface"), not on its own USB.
+- 37 songs have a number, in a file beside the library, of 411 entries he means to work through and about 1,300 songs.
+
 ## What is built
 
 Read the `CLAUDE.md` of `libs/midi/api`, `libs/midi/implementation`, and `libs/midi/testing` first.
@@ -114,10 +122,12 @@ outputs need pairing or a permission in the app is found out for each, and not b
 
 ### 4. The devices
 
-- **4a.** The stored setups, this installation's outputs, and their sync, with the format's tests and no UI: two devices
+- **4a.** `SoundSelection.Parameter` leaves 45 ms before each message but the first, the timing known to work on a Pa1000
+  (today it sends all four at once), with `SoundSelectionTest`. Nobody notices the 135 ms as a song opens.
+- **4b.** The stored setups, this installation's outputs, and their sync, with the format's tests and no UI: two devices
   editing, an unknown kind, a remnant (below), an older version's base, and a removal against an edit of each field.
-- **4b.** Settings → MIDI, listing and adding, on every platform at once, a phone's width included.
-- **4c.** Test. The owner's devices are then tried on every platform they can be connected to, and what they do corrects
+- **4c.** Settings → MIDI, listing and adding, on every platform at once, a phone's width included.
+- **4d.** Test. The owner's devices are then tried on every platform they can be connected to, and what they do corrects
   the models.
 
 ### 5. The song's number
@@ -130,18 +140,23 @@ outputs need pairing or a permission in the app is found out for each, and not b
   and finds the simulated Korg on its entry (`tools/screenshots`).
 
 **This completes the first version**, on every platform, the first the user with the Korg sees. The release notes name
-only what was tried, and call the Korg preset one made from the manual. A Korg stays unproven until its user answers,
-and so does whichever of Windows' two MIDI stacks the owner's machine does not run.
+only what was tried. Campfire on a Korg stays unproven until its user answers, and so does whichever of Windows' two
+MIDI stacks the owner's machine does not run.
 
 ### 6. After the first version
 
-Learning; then the song's tempo and Campfire controlled by MIDI, in an order still to be picked (the control is the
+**One list of every song with its number** first: a device's songs on one screen, each number typed in place, those
+without one easy to find. The user with the Korg has hundreds to set as his library fills, and the sheet takes a song
+opened for each. No import of a mapping file: the 37 he has are typed.
+
+Then learning; then the song's tempo and Campfire controlled by MIDI, in an order still to be picked (the control is the
 smaller one, and would be used on every song). Each has its section below, and comes to every platform before the next.
 
 ## What the player does
 
 1. **Settings → MIDI → Add device**: pick the output from the live list, then how the device picks its sound, in plain
-   words. The device is named after its output.
+   words. The device is named after its output, and the name can be changed on the spot: an output may be called after
+   the adapter in between ("USB Uno MIDI Interface") and not the instrument.
 2. **Test**, on the same page: type a number, and the device changes to it. This is where the channel (shown as 1 to 16)
    and the first number (0 or 1) are put right. "Nothing happened?" lists what is usually off on the device: its MIDI
    channel, receiving program changes, and MIDI over USB, and for a preset what its manual asks for (on a Korg Pa: the
@@ -257,7 +272,8 @@ when the top screen's pair differs from it, and nothing else sends by itself, so
   over the song naming the device, with "Send again" on it, once until a send succeeds, and stays on its row in the
   sheet and in Settings. There is one message whatever the number of devices ("2 devices not reached"), replaced by the
   next song's, never stacked; "once" is counted per device for the app's run. `Superseded` shows nothing. `Ambiguous`
-  asks for the output to be picked again.
+  asks for the output to be picked again. An output in use says that another program holds it, since a bridge or a DAW
+  left running is the likely cause on Windows.
 - **The log keeps what was sent**: `MidiSender` logs each sound's output, bytes, and outcome. Still to be logged are the
   outputs found (as Settings lists them) and a device's kind and options. A user whose device does not react can then
   send a log that says whether Campfire, the setup, or the device is wrong.
@@ -382,7 +398,7 @@ Learning brings the input it needs, and it is smaller than the tempo, since noth
 - **The backing's chords sent as notes**, after the tempo, whose timing they need: an arranger keyboard could play its
   own style over the song's chords, and a harmonizer or an arpeggiator follow them. To check in the manuals first (which
   channel a Korg Pa takes chords on). Every note has to end on a pause, a stop, and a quit, or it sounds on.
-- One list of every song with its number, and exporting it, if setting many songs one at a time proves slow.
+- Exporting the list of every song with its number.
 - Reading OnSong's `{midi: …}` on import. Its channels and programs count from zero.
 
 ## Not planned
