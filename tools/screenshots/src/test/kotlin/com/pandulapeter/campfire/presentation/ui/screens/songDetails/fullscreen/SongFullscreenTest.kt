@@ -258,6 +258,30 @@ internal class SongFullscreenTest {
     }
 
     @Test
+    fun `the app bar and the side panel slide out over the edges they stand at and back in over them`() = runAppTest(window = DOCKED_WINDOW, platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        fun appBarTop() = onAllNodes(hasContentDescription(string(Res.string.back))).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+        fun panelStart() = onAllNodes(opensTempoSheet()).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.x
+        val top = assertNotNull(appBarTop())
+        val start = assertNotNull(panelStart())
+        repeat(2) { way ->
+            mainClock.autoAdvance = false
+            onRoot().performKeyInput { pressKey(Key.F) }
+            val frames = List(LANDING_FRAMES) {
+                mainClock.advanceTimeByFrame()
+                runWithoutImplicitWait { appBarTop() to panelStart() }
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            // From the first place to past the edge, or the other way round.
+            val tops = frames.mapNotNull { it.first }.let { if (way == 0) it else it.reversed() }
+            val starts = frames.mapNotNull { it.second }.let { if (way == 0) it else it.reversed() }
+            assertTrue(tops.zipWithNext().all { (before, after) -> after <= before } && tops.last() < top - 40f, "The app bar did not slide from $top: $tops")
+            assertTrue(starts.zipWithNext().all { (before, after) -> after >= before } && starts.last() > start + 100f, "The side panel did not slide from $start: $starts")
+        }
+    }
+
+    @Test
     fun `a page further into the song moves to its place in one go on a phone`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
         openSong()
         repeat(2) {

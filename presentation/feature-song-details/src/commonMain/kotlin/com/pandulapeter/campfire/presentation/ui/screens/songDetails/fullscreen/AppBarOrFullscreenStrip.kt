@@ -15,18 +15,21 @@ import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.zIndex
 import com.pandulapeter.campfire.presentation.ui.components.LocalSettledContentEdges
 
 /**
- * What stands over the song: its [appBar], or in the fullscreen mode the [strip], which the bar's height glides to and
- * from, telling the pages' room ([PagesRoom]) the heights of both. The strip is drawn over the pages, as its button's touch target hangs down over them.
+ * What stands over the song: its [appBar], or in the fullscreen mode the [strip], which fades in as the bar slides out over the
+ * screen's top edge, and out as it slides back in. The height glides from one's to the other's, telling the pages' room ([PagesRoom]) the heights of both. The strip is drawn over the pages, as its button's touch target hangs down over them.
  */
 @Composable
 internal fun AppBarOrFullscreenStrip(
@@ -36,9 +39,12 @@ internal fun AppBarOrFullscreenStrip(
 ) = stage.transition.AnimatedContent(
     modifier = if (stage.isFullscreen) Modifier.zIndex(1f) else Modifier,
     transitionSpec = {
-        fadeIn(tween(durationMillis = ARRIVING_MILLIS, delayMillis = LEAVING_MILLIS)) togetherWith
-            fadeOut(tween(durationMillis = LEAVING_MILLIS)) using
-            SizeTransform(clip = false) { _, _ -> barGlide(IntSize.VisibilityThreshold) }
+        val change = if (targetState) {
+            fadeIn(tween(durationMillis = ARRIVING_MILLIS, delayMillis = LEAVING_MILLIS)) togetherWith slideOutVertically(barGlide(IntOffset.VisibilityThreshold)) { -it }
+        } else {
+            slideInVertically(barGlide(IntOffset.VisibilityThreshold)) { -it } togetherWith fadeOut(tween(durationMillis = LEAVING_MILLIS))
+        }
+        change using SizeTransform(clip = false) { _, _ -> barGlide(IntSize.VisibilityThreshold) }
     },
 ) { isFullscreen ->
     Box(modifier = Modifier.measuredHeight { if (isFullscreen) stage.pagesRoom.stripHeight = it else stage.pagesRoom.appBarHeight = it }) {

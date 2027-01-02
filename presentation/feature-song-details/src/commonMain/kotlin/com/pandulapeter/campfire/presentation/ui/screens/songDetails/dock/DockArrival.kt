@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -18,7 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 
 /**
- * Whether the rows under the song are on their way back after the dock had none ([hasRows]), as they are when the
+ * Whether the rows under the song are on their way back after the dock had none left to see ([hasRows]), as they are when the
  * fullscreen mode is left: until the bars and the dock have come to rest ([isAtRest]) and the song has been laid out for
  * that rest, what is on the screen is what the page showed without them, by which the scale chips would be put in one order
  * and then seen gliding to another. A dock the screen opens with is not on its way.

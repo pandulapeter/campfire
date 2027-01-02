@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.Dp
 /**
  * A wide window's panel at the end of a screen's content (song details' dock, the song editor's Visual pane): one
  * surface as tall as its parent, rounded at its top start corner by [corner], [width] wide of the [fullWidth] it is laid
- * out at. As [width] animates between none and [fullWidth] it grows in from the screen's end edge and shrinks back into
- * it, its [content] laid out at its full width all the while, so that it slides rather than reflows. What stands beside
+ * out at. As [width] animates between none and [fullWidth] it slides in over the screen's end edge and back out over it,
+ * its [content] going with its start edge at its full width all the while, never reflowed nor covered. What stands beside
  * it takes its end padding from [PaddingBesidePanel]. [panelModifier] is the surface's (its semantics, its gestures).
  */
 @Composable
@@ -43,8 +43,8 @@ fun SlidingSidePanel(
 ) = Box(modifier = modifier.fillMaxHeight().width(width).clipToBounds()) {
     Column(
         modifier = Modifier
-            .align(Alignment.TopEnd)
-            .wrapContentWidth(align = Alignment.End, unbounded = true)
+            .align(Alignment.TopStart)
+            .wrapContentWidth(align = Alignment.Start, unbounded = true)
             .width(fullWidth)
             .fillMaxHeight()
             .clip(RoundedCornerShape(topStart = corner))

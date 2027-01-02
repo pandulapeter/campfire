@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -41,9 +41,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 /**
  * The dock as a side panel at the end of the song (this package's `CLAUDE.md`), where a wide window puts it
  * ([isDockSidePanel]): one surface as tall as the song, rounded at its top start corner, as wide as [dock] says, the end
- * inset of [contentPadding] included. It grows in from the screen's end edge and shrinks back into it as the window
- * switches between the panel and the rows under the song, its content laid out at its full width all the while, so that
- * it slides rather than reflows. Its contents are the song's that the pager is on or heading for ([targetPage]),
+ * inset of [contentPadding] included. It slides in over the screen's end edge and back out over it as the window
+ * switches between the panel and the rows under the song, or the fullscreen mode takes it, its content laid out at its full
+ * width all the while. Its contents are the song's that the pager is on or heading for ([targetPage]),
  * crossfading as a page turns: the tall instrument pill ([DockInstrumentPill]) as wide as the panel and standing still
  * (an import preview's card stands under the song beside it, never here), then the diagrams in a grid ([DockPanelRows]), scrolling where the window is too short
  * for them, and at its foot the tall tempo chip, centred and standing still, the same size as at the end of the rows'
@@ -61,14 +61,14 @@ internal fun DockSidePanel(
     targetPage: Int,
     hasPagerBar: Boolean,
 ) {
-    // Kept while the panel leaves, so that it shrinks away as it was rather than as nothing.
+    // Kept while the panel leaves, so that it slides away as it was rather than as nothing.
     val last = remember { LastDockPanel() }
     val hold = remember { DockHold() }
     dock.panelLayout?.let {
         last.layout = it
         last.width = dock.panelTarget
     }
-    // Gone once it has shrunk away, so that nothing of it is still read or found beside the song.
+    // Gone once it has slid away, so that nothing of it is still read or found beside the song.
     if (dock.panelLayout == null && dock.panelWidth == 0.dp) return
     val layout = last.layout ?: return
     SlidingSidePanel(

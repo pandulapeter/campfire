@@ -88,7 +88,7 @@ internal fun SongDock(
  */
 @Composable
 private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: DockHold, contentPadding: PaddingValues, targetPage: Int, isAtRest: () -> Boolean) {
-    val isArriving = rememberIsDockArriving(hasRows = dock.hasRowsUnder, isAtRest = isAtRest())
+    val isArriving = rememberIsDockArriving(hasRows = dock.hasRowsUnder || dock.height > 0.dp, isAtRest = isAtRest())
     // Gone once it has shrunk away, so that nothing of it is still read or found under the pages.
     if (!dock.hasRowsUnder && dock.height == 0.dp) return
     Box(modifier = Modifier.fillMaxWidth().height(dock.height).clipToBounds()) {
