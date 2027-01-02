@@ -15,7 +15,6 @@ serious ones; how each was fixed is in git.
 
 | Platform or area | Axis | Day, commit | Serious finds of ours |
 |---|---|---|---|
-| Android | space | 2026-12-29, `720b7ebdf6` | none |
 | Android | update | 2026-12-29, `720b7ebdf6` | none |
 | Desktop | size | 2026-12-29, `720b7ebdf6` | none |
 | iOS | scripts | 2026-12-29, `9135c75c57` | songs named with й or ά listed twice over one file |
