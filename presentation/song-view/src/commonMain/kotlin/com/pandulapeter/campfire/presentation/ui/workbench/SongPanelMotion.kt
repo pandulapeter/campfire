@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
  * How a song's head (its card and style) travels between the top of the song and the side panel of a wide window
  * ([SongVisualLayout]), staged rather than crossfaded: what leaves fades out where it stands ([headAlpha] in the song,
  * [panelAlpha] in the panel), then everything glides by position on one spring ([glide], 0 with no panel, 1 with it:
- * the panel growing in from the end edge, the head's room in the song closing),
+ * the panel sliding in over the end edge, the head's room in the song closing),
  * then what arrives fades in. Starts where it already is, so that a window opened wide draws its panel on its first frame.
  */
 @Stable

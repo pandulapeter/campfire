@@ -41,15 +41,17 @@ fun SlidingSidePanel(
     panelModifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) = Box(modifier = modifier.fillMaxHeight().width(width).clipToBounds()) {
-    Column(
+    Box(
         modifier = Modifier
             .align(Alignment.TopStart)
             .wrapContentWidth(align = Alignment.Start, unbounded = true)
-            .width(fullWidth)
+            // A spring that overshoots is wider than the panel for a moment, and must not come off the screen's edge.
+            .width(maxOf(width, fullWidth))
             .fillMaxHeight()
             .clip(RoundedCornerShape(topStart = corner))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .then(panelModifier),
-        content = content,
-    )
+    ) {
+        Column(modifier = Modifier.width(fullWidth).fillMaxHeight(), content = content)
+    }
 }

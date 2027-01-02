@@ -102,6 +102,33 @@ internal class SongFullscreenTest {
     }
 
     @Test
+    fun `a second click where the fullscreen button was does not step the song`() = listOf(SystemChrome.None, SystemChrome.AndroidPhone).forEach { chrome ->
+        runAppTest(platform = ImpersonatedPlatform.WINDOWS, chrome = chrome) {
+            openSong()
+            repeat(3) {
+                onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+                waitForIdle()
+            }
+            val button = onNode(hasContentDescription(string(Res.string.song_details_fullscreen))).fetchSemanticsNode().boundsInRoot.center
+            onRoot().performTouchInput { click(button) }
+            waitForIdle()
+            assertEquals(0, count(readsPage(0)), "The song is on its first page, with nowhere to step back to.")
+            val afterOne = lyricsInView().map { it.lyrics() }
+            listOf(100L, 200L, 300L).forEach { gap ->
+                pressF()
+                mainClock.autoAdvance = false
+                onRoot().performTouchInput { click(button) }
+                mainClock.advanceTimeBy(gap)
+                onRoot().performTouchInput { click(button) }
+                mainClock.autoAdvance = true
+                waitForIdle()
+                assertFullscreen()
+                assertEquals(afterOne, lyricsInView().map { it.lyrics() }, "A second click after $gap ms stepped the song.")
+            }
+        }
+    }
+
+    @Test
     fun `a fullscreen song read in pages takes the room of its step buttons and is stepped by a tap`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
         openSong()
         assertTrue(count(stepButton()) > 0, "There were no step buttons to begin with.")
@@ -279,6 +306,25 @@ internal class SongFullscreenTest {
             assertTrue(tops.zipWithNext().all { (before, after) -> after <= before } && tops.last() < top - 40f, "The app bar did not slide from $top: $tops")
             assertTrue(starts.zipWithNext().all { (before, after) -> after >= before } && starts.last() > start + 100f, "The side panel did not slide from $start: $starts")
         }
+    }
+
+    @Test
+    fun `the scale chips stay drawn while the dock slides out`() = runAppTest(platform = ImpersonatedPlatform.WINDOWS) {
+        openSong()
+        val chip = hasText("minor", substring = true) and hasClickAction()
+        fun contrast() = onAllNodes(chip).fetchSemanticsNodes().first().boundsInRoot.let { bounds ->
+            val map = captureWindow().toPixelMap()
+            val rows = bounds.top.toInt() until minOf(bounds.bottom.toInt(), map.height)
+            val luminances = rows.flatMap { y -> (bounds.left.toInt() until bounds.right.toInt()).map { x -> map[x, y].luminance() } }
+            luminances.max() - luminances.min()
+        }
+        val before = contrast()
+        mainClock.autoAdvance = false
+        onRoot().performKeyInput { pressKey(Key.F) }
+        repeat(6) { mainClock.advanceTimeByFrame() }
+        val after = runWithoutImplicitWait { contrast() }
+        assertTrue(after > before * 0.8f, "The chip faded from a contrast of $before to $after")
+        mainClock.autoAdvance = true
     }
 
     @Test
