@@ -22,6 +22,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
+import kotlinx.coroutines.CancellationException
 import sh.calvin.reorderable.ReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
@@ -36,7 +37,7 @@ internal class SetlistReorder(
     val reorderableState: ReorderableLazyGridState,
     private val draggedSetlistState: State<DraggedSetlist?>,
     private val draggingSetlistFileNameState: State<String?>,
-    val onDragStarted: (setlistFileName: String) -> Unit,
+    val onDragStarted: (setlistFileName: String, DraggedRowOffset) -> Unit,
     val onDragStopped: () -> Unit,
     val startReordering: (setlistFileName: String) -> Unit,
 ) {
@@ -73,7 +74,11 @@ internal fun rememberSetlistReorder(
     val latestSetlists = rememberUpdatedState(setlistsWithSongs)
     val latestOnReorder = rememberUpdatedState(onReorder)
     val latestOnStart = rememberUpdatedState(onStart)
+    val draggedRowOffset = remember { mutableStateOf<DraggedRowOffset?>(null) }
     val reorderableState = rememberReorderableLazyGridState(listState) { from, to ->
+        // Only past a wider row, a break between columns: no other still has its middle covered once it is passed. Canceled rather than returned
+        // from, after which the reorderable state would answer nothing for the second it waits for the list to change.
+        if (from.size.width < to.size.width && draggedRowOffset.value?.y?.let { isTakenPast(from, to, draggedBy = it) } == false) throw CancellationException()
         draggedSetlist.value.afterMove(from = SetlistItemKey(from.key as? String), to = SetlistItemKey(to.key as? String), setlists = latestSetlists.value)?.let {
             draggedSetlist.value = it
             latestHapticFeedback.value.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
@@ -96,7 +101,8 @@ internal fun rememberSetlistReorder(
             reorderableState = reorderableState,
             draggedSetlistState = draggedSetlist,
             draggingSetlistFileNameState = draggingSetlistFileName,
-            onDragStarted = { setlistFileName ->
+            onDragStarted = { setlistFileName, rowOffset ->
+                draggedRowOffset.value = rowOffset
                 draggingSetlistFileName.value = setlistFileName
                 latestHapticFeedback.value.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
             },

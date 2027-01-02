@@ -58,6 +58,12 @@ internal class SetlistReorderDragTest {
         assertListStaysUnderHeldSong(isLongPress = false, breakBefore = 4, window = TestWindow.TABLET)
 
     @Test
+    fun `a song taken past the middle of a break between two columns of songs goes after it`() = assertSongRestsOverBreak(pastBreak = 30f, goesAfterBreak = true)
+
+    @Test
+    fun `a song held short of the middle of a break between two columns of songs stays before it`() = assertSongRestsOverBreak(pastBreak = -6f, goesAfterBreak = false)
+
+    @Test
     fun `a song’s own menu starts reordering its setlist and then offers it no more`() = runAppTest(libraryFiles = libraryFiles) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }
@@ -122,6 +128,43 @@ internal class SetlistReorderDragTest {
         assertEquals(witnessTop, topOf(witness), "The list moved as the song was dropped.")
     }
 
+    /**
+     * Drags the fourth song over the break after it, far enough towards the middle of the window to cover the break's own, and holds
+     * the finger [pastBreak] under it, which the card trails by what it took to lift it: on either side, no row goes on moving.
+     */
+    private fun assertSongRestsOverBreak(pastBreak: Float, goesAfterBreak: Boolean) = runAppTest(window = TestWindow.TABLET, libraryFiles = libraryFiles(breakBefore = 4)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.setlists_actions)))
+        tap(hasText(string(Res.string.setlists_reorder)) and hasClickAction())
+        waitForIdle()
+        val grips = onAllNodes(hasText(string(Res.string.setlists_reorder)), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot.center }
+        val from = grips[3]
+        val to = Offset(x = from.x - 200f, y = grips[4].y + pastBreak)
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performTouchInput { down(from) }
+            for (step in 1..MOVE_FRAMES) {
+                onRoot().performTouchInput { moveTo(from + (to - from) * (step.toFloat() / MOVE_FRAMES)) }
+                mainClock.advanceTimeByFrame()
+            }
+            repeat(SETTLE_FRAMES + HELD_FRAMES) { frame ->
+                val before = songFiles.drop(4).map { topOf(it) }
+                // A finger is never quite still, and every report of it is another chance to move a row.
+                onRoot().performTouchInput { moveTo(to + Offset(x = frame % 2f, y = 0f)) }
+                mainClock.advanceTimeByFrame()
+                if (frame >= SETTLE_FRAMES) assertEquals(before, songFiles.drop(4).map { topOf(it) }, "The rows go on moving under the song held still.")
+            }
+            onRoot().performTouchInput { up() }
+        } finally {
+            mainClock.autoAdvance = true
+        }
+        if (goesAfterBreak) waitForLibrary { storedBreakBefore() == songFiles[3] }
+        waitForIdle()
+        assertEquals(songFiles[if (goesAfterBreak) 3 else 4], storedBreakBefore())
+        assertEquals(songFiles, storedOrder())
+    }
+
     private fun AppTestScope.topOf(songFile: String) =
         onAllNodes(hasText(titleOf(songFile), substring = true)).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
 
@@ -141,6 +184,9 @@ private const val LONG_PRESS_FRAMES = 60
 /** How many frames the finger takes to the song's new place, and how many it is then held there. */
 private const val MOVE_FRAMES = 30
 private const val HELD_FRAMES = 20
+
+/** How many frames the rows take to glide to their places. */
+private const val SETTLE_FRAMES = 60
 
 /** More songs than a phone's screen has room for. */
 private val songFiles = (1..9).map { "nobody-song_$it.cho" }

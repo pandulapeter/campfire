@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,7 +64,8 @@ internal fun LazyGridItemScope.SetlistRowFrame(
     card: @Composable (SetlistRowCard) -> Unit,
 ) {
     val removal = LocalStagedRemoval.current
-    val onDragStarted: (Offset) -> Unit = { reorder.onDragStarted(setlistFileName) }
+    val rowOffset = remember { DraggedRowOffset() }
+    val onDragStarted: (Offset) -> Unit = { reorder.onDragStarted(setlistFileName, rowOffset) }
     val rowContent: @Composable (scope: ReorderableCollectionItemScope?, isBeingDragged: Boolean) -> Unit = { scope, isBeingDragged ->
         val rowModifier = moves.accessibilityActions()
             .graphicsLayer { alpha = contentAlpha() * removal.opacityOf(key.string.orEmpty()) }
@@ -71,7 +73,7 @@ internal fun LazyGridItemScope.SetlistRowFrame(
         card(
             SetlistRowCard(
                 modifier = if (scope == null) rowModifier else with(scope) {
-                    rowModifier.draggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = reorder.onDragStopped, dragGestureDetector = longPressDetector)
+                    rowModifier.then(rowOffset.rowModifier).draggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = reorder.onDragStopped, dragGestureDetector = longPressDetector)
                 },
                 handleModifier = if (isReorderable && scope != null) {
                     with(scope) { Modifier.draggableHandle(onDragStarted = onDragStarted, onDragStopped = reorder.onDragStopped, dragGestureDetector = pressDetector) }
@@ -94,6 +96,7 @@ internal fun LazyGridItemScope.SetlistRowFrame(
         ReorderableItem(
             state = reorder.reorderableState,
             key = key.string.orEmpty(),
+            modifier = rowOffset.placeModifier,
             enabled = reorder.draggingSetlistFileName.let { it == null || it == setlistFileName },
             animateItemModifier = listItemAnimation(
                 listState = listState,
