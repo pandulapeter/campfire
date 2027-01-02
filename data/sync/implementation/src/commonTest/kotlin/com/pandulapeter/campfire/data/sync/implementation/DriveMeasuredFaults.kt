@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -81,11 +81,12 @@ internal class DriveMeasuredFaults(private val drive: FakeDrive, private val ran
     }
 
     private fun isContentFile(file: FakeDriveFile) =
-        file.parents.any { drive.file(it)?.appProperties?.get(FakeDrive.CAMPFIRE_MARK) == LibraryCollections.FILES.id }
+        file.parents.any { drive.file(it)?.appProperties?.get(FakeDrive.CAMPFIRE_MARK) in CONTENT_FOLDERS }
 
     private companion object {
         val LONGEST_LAG = 30.seconds
         val SEARCH_LAG = 30.seconds
+        val CONTENT_FOLDERS = setOf(LibraryCollections.FILES.id, LibraryCollections.NOTE_PICTURES.id)
 
         /**
          * Off: a picture or an attachment Drive gives no checksum for is never found damaged from the listing, and the

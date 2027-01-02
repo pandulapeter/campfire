@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
@@ -120,14 +121,14 @@ internal class DropboxCloud(
         dropbox.onBatchDeleted = { request, file -> file.key?.let { deviceOf(request)?.deletion?.onDeleted(it, file) } }
     }
 
-    override fun connect(): () -> SyncProvider {
+    override fun connect(collections: () -> SyncCollections): () -> SyncProvider {
         val device = DropboxDevice(tag = "device${devices.size}").also { devices[it.tag] = it }
         val credentials = FakeDropboxCredentials()
         return {
             HookedSyncProvider(
                 cloud = this,
                 delegate = dropboxSyncProvider(
-                    configuration = CONFIGURATION,
+                    configuration = CONFIGURATION.copy(collections = collections()),
                     credentials = credentials,
                     logger = logger,
                     dispatcher = dispatcher,
@@ -182,7 +183,7 @@ internal class DropboxCloud(
         }
         onRequest(
             CloudRequest(
-                key = request.path?.removePrefix("/")?.let { SyncKey.fromPath(it, LibraryCollections.all) },
+                key = request.path?.removePrefix("/")?.let { SyncKey.fromPath(it, COLLECTIONS_WITH_NOTES) },
                 isWrite = request.isWrite,
                 dropConnection = {
                     lostAnswers += request
@@ -219,7 +220,7 @@ internal class DropboxCloud(
         }
     }
 
-    private val FakeDropboxEntry.key get() = SyncKey.fromPath(path.removePrefix("/"), LibraryCollections.all)
+    private val FakeDropboxEntry.key get() = SyncKey.fromPath(path.removePrefix("/"), COLLECTIONS_WITH_NOTES)
 
     private fun FakeDropboxEntry.stored() = StoredFile(bytes = bytes!!, revision = revision!!)
 

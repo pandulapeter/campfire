@@ -56,7 +56,11 @@ internal class LibrarySyncObserver(
         imageRepository.onLibraryImagesChanged()
     }
 
-    override suspend fun <T> duringRun(block: suspend () -> T): T = imageRepository.withPruningHeld { songNotesRepository.withUpkeepHeld(block) }
+    override suspend fun <T> duringRun(block: suspend () -> T): T = imageRepository.withPruningHeld {
+        // Folds what a run cut off with the process left behind, before this one may delete the document it is a copy of.
+        songNotesRepository.loadNotesIfNeeded()
+        songNotesRepository.withUpkeepHeld(block)
+    }
 
     private fun Set<SyncKey>.namesOf(kind: SyncCollection) = filter { it.kind == kind }.mapTo(mutableSetOf()) { it.name }
 }

@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -48,7 +48,7 @@ internal class SimulatedPutBacks(private val random: Random) {
         // An import goes on after whatever came between, a run included, or never does.
         announced.remove(device)?.takeIf { random.nextBoolean() }?.let { files -> import(device, files.filter { (key, _) -> device.isFree(key) }) }?.let { return it }
         if (random.nextInt(ODDS) != 0) return null
-        val held = device.library.files.filterKeys { it.kind.isDocument }.toList().sortedBy { it.first.path }.randomOrNull(random)
+        val held = device.library.files.filterKeys { it.kind.countsAsLibrary }.toList().sortedBy { it.first.path }.randomOrNull(random)
         return when (random.nextInt(12)) {
             0 -> held?.let { (key, bytes) -> PutBack.Again(key, bytes.decodeToString()) }
             1 -> held?.let { (key, _) -> PutBack.FoundThere(key) }

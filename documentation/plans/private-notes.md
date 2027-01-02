@@ -10,8 +10,8 @@
 
 # Plan: private notes, pictures, and drawings on a song
 
-**Status:** steps 1 (`ChordProMovedPlaces`, in `:libs:chordpro`) and 2 (`SongNotes` in `:data:model`, `SongNotesRepository`)
-are built, and nothing uses either yet; of step 3's three landings ("Sync and storage") the third is next.
+**Status:** steps 1 (`ChordProMovedPlaces`, in `:libs:chordpro`), 2 (`SongNotes` in `:data:model`, `SongNotesRepository`), and 3
+(sync, whose two collections only the tests pass until step 7) are built, and nothing uses them yet; step 4 is next.
 Written on 2027-01-02 from reading the code, and reviewed twice by a second reader; the sync part reviewed again, and
 changed, on the same day.
 
@@ -294,16 +294,13 @@ Each lands with its tests, and none is visible to users before step 7.
       are stay as they are, and the planner before and after gives the same plans for random libraries (checked once, not
       kept).
    2. (done) Numbered notes documents and the fold, and the collections that do not count as the library.
-   3. The two collections, in the tests alone (see above): the pruning of private pictures held while a run downloads them
-      ahead of their documents, the observer's refresh, and the cases in `TwoDeviceSyncTest` and `SyncSimulationTest` (both
-      devices adding, one removing while the other adds, a rename there and back, by an older version and by a sender too, a
-      killed run, a run failing or a fold made between the download of a copy and of its document, a lost answer, two writes at
-      once and two `notes` folders on Drive). The simulated devices run the real fold and pruning, and once all are settled, every item added anywhere and removed nowhere is on every device, every one
-      removed is on none, and no song's picture is gone. Thousands of seeds by hand.
-      To settle there: a copy whose document is missing must not become it while a run is going (the document may be still to
-      come, or both be on their way out after a Delete library elsewhere), and an emptied copy should not go up before the
-      document that took its notes, or the folder lacks them until this device's next run.
-4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
+   3. (done) The two collections, in the tests alone (see above), whose simulated devices run the real fold and pruning
+      (`DeviceNotes`, `SimulatedNotes`, `TwoDeviceNotesTest`). Settled there: nothing is folded or pruned while a run goes, and
+      what an earlier process left is folded before one; a copy whose document is missing waits for it; and an emptied copy goes
+      up after the other documents, and only once the folder has the document as it is here.
+4. **Library life**: rename (which, as a fold, must not empty the old name's document where the new one's held all of it already:
+   renamed back while another device's run was cut off between the two, the notes were lost everywhere, which
+   `DeviceNotes.move` shows), delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
    copy, and the library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
 6. **The mode**: a stroke put on no line refused where it is made (read back, it is an item of an unknown kind), the two sides, Note and Picture, the strip, the draft, moving between the sides, an undo that puts a removed picture back (its file goes with the removal today), what lost its place;

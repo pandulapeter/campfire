@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -13,6 +13,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -53,6 +54,8 @@ import kotlin.time.TimeSource
  * after the preferences, as [buildNumber] builds them, as `SyncRunner` does; [sharing] is what the app's sharing actions
  * and its notes of renames and deletions go through, over the same mirror and journal. Its file system compares names by
  * [naming], and [clock] is its own time, which it dates shares and the files it writes by. What sync logs goes to [logger].
+ * Its version of the app syncs [collections]: with the private notes among them it has a [DeviceNotes] per process, which
+ * every run goes through as the app's do, and without them it is an older version, until [update].
  */
 internal class Device(
     files: Map<SyncKey, ByteArray> = emptyMap(),
@@ -60,10 +63,22 @@ internal class Device(
     naming: FileSystemNaming = FileSystemNaming.EXACT,
     clock: Clock = Clock.System,
     private val logger: Logger = Logger.Standard,
+    collections: SyncCollections = LibraryCollections.all,
 ) {
+
+    var collections = collections
+        private set
+
+    val hasNotes get() = LibraryCollections.NOTES in collections
 
     val library = FakeLibraryFileLocalSource(files, naming = naming, clock = clock)
     private val lock = LibraryFileLock()
+
+    /** This process's private notes, read again by the next one. */
+    var notes = newNotes()
+        private set
+
+    private fun newNotes() = DeviceNotes(library, lock, logger)
     private val preferencesSync = preferences?.let { preferencesDocument(library, it) }
     private val createdFiles = library.createdFiles.apply { isRecording = false }
 
@@ -123,7 +138,7 @@ internal class Device(
     private fun cloudOf(provider: FakeSyncProvider) = fakeClouds.getOrPut(provider) { FakeCloud(provider) }
 
     /** This process's provider for [cloud], connecting first where the device never has. */
-    private fun providerFor(cloud: TestCloud) = providers.getOrPut(cloud) { connections.getOrPut(cloud) { cloud.connect() }() }
+    private fun providerFor(cloud: TestCloud) = providers.getOrPut(cloud) { connections.getOrPut(cloud) { cloud.connect { collections } }() }
 
     /** The hashes sent of a document since the index had it as [over], whatever came of them but a refusal. */
     private class Sent(val over: Pair<String, String>, val hashes: MutableSet<String> = mutableSetOf())
@@ -134,7 +149,7 @@ internal class Device(
     private val SyncIndexEntry.pair get() = localHash to remoteRevision
 
     private fun notingSent(provider: SyncProvider): SyncFolder {
-        val before = index.toIndex(LibraryCollections.all).entries.associate { (key, entry) -> key.folded() to entry.pair }
+        val before = index.toIndex(collections).entries.associate { (key, entry) -> key.folded() to entry.pair }
         return object : SyncFolder by provider {
             override suspend fun upload(kind: SyncCollection, name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
                 val key = SyncKey(kind, name).folded()
@@ -195,7 +210,7 @@ internal class Device(
     /** Whether [bytes] under [key] are what the index has, with nothing else [sent] from here since. */
     fun isAsIndexed(key: SyncKey, bytes: ByteArray): Boolean {
         val hashes = listOf(bytes, DayBlindSetlistComparison.withoutDate(bytes)).map(::localContentHash)
-        return index.toIndex(LibraryCollections.all).any { (other, entry) -> other.folded() == key.folded() && entry.localHash in hashes && sent[key.folded()]?.takeIf { it.over == entry.pair }?.hashes.orEmpty().all { it == hashes.first() } }
+        return index.toIndex(collections).any { (other, entry) -> other.folded() == key.folded() && entry.localHash in hashes && sent[key.folded()]?.takeIf { it.over == entry.pair }?.hashes.orEmpty().all { it == hashes.first() } }
     }
 
     /** The files marked as its user's that the last run did not settle. */
@@ -217,8 +232,18 @@ internal class Device(
      * A run however it ends, keeping the index the way `SyncRunner` does: a completed run's, with the synced preferences
      * and the shared copies settled after it, and otherwise the last one the engine reported, so that a run that stops,
      * fails or asks first keeps the files it did move. Every index the run reported is kept in [writtenIndexes] as well.
+     * [survivesEnd] is asked at the end of a completed run whether the process gets to what the app does after it.
      */
-    suspend fun attempt(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy): SyncEngine.Result {
+    suspend fun attempt(
+        cloud: TestCloud,
+        deletionPolicy: SyncDeletionPolicy,
+        survivesEnd: () -> Boolean = { true },
+    ): SyncEngine.Result {
+        suspend fun run() = run(cloud, deletionPolicy).also { if (it is SyncEngine.Result.Completed && !survivesEnd()) notes.die() }
+        return if (hasNotes) notes.duringRun { run() } else run()
+    }
+
+    private suspend fun run(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy): SyncEngine.Result {
         var reported: () -> SyncIndexDocument = index.let { stored -> { stored } }
         val wasCutOff = index.isRunInProgress
         var isCutOff = wasCutOff
@@ -237,6 +262,8 @@ internal class Device(
                 lock = lock,
                 heldPictures = { heldPictures },
                 restorablePictures = { restorablePictures },
+                onLocalFileChanged = { notes.onFileChanged(it) },
+                collections = collections,
                 onIndexChanged = { snapshot ->
                     reported = snapshot
                     writtenIndexes += snapshot()
@@ -287,7 +314,22 @@ internal class Device(
     }
 
     /** The app closed and opened again between two runs: a process of its own over the stored connections. */
-    fun restarted() = providers.clear()
+    fun restarted() {
+        providers.clear()
+        reopenNotes()
+    }
+
+    /** What the next process reads of the private notes, and tidies, without the rest of one. */
+    fun reopenNotes() {
+        notes.die()
+        notes = newNotes()
+    }
+
+    /** The app is updated to a version with the private notes, by a process of its own. */
+    fun update() {
+        collections = COLLECTIONS_WITH_NOTES
+        restarted()
+    }
 
     /**
      * The preferences and the shared copies after a completed run, failing as `SyncRunner`'s steps fail: what ends a run
@@ -295,9 +337,9 @@ internal class Device(
      */
     private suspend fun settle(cloud: TestCloud, completed: SyncEngine.Result.Completed) {
         val unchanged = preferencesSync?.unchangedIn(index, accountIdOf(cloud), completed.documentRevisions)
-        val heldFiles = index.takeIf { it.accountId == accountIdOf(cloud) }?.toIndex(LibraryCollections.all).orEmpty().keys
+        val heldFiles = index.takeIf { it.accountId == accountIdOf(cloud) }?.toIndex(collections).orEmpty().keys
         // Whatever went out before, a completed run left the two sides in step.
-        completed.index.toIndex(LibraryCollections.all).forEach { (key, entry) ->
+        completed.index.toIndex(collections).forEach { (key, entry) ->
             if (key.name !in completed.summary.failed && library.files[key]?.let(::localContentHash) == entry.localHash) sent -= key.folded()
         }
         index = completed.index
@@ -325,7 +367,7 @@ internal class Device(
                 buildNumber = buildNumber,
             ).synchronize(
                 folder = providerFor(cloud),
-                index = completed.index.toIndex(LibraryCollections.all),
+                index = completed.index.toIndex(collections),
                 sharedFiles = completed.sharedFiles,
                 registryRevision = completed.documentRevisions[SharedLinksFormat.NAME],
             )
@@ -361,13 +403,13 @@ internal class Device(
     }
 
     /** What the index says the last run saw, by path: what a round of runs changed besides the files. */
-    val indexState get() = index.toIndex(LibraryCollections.all).entries.associate { (key, entry) -> key.path to entry.toString() }
+    val indexState get() = index.toIndex(collections).entries.associate { (key, entry) -> key.path to entry.toString() }
 
     /**
-     * The songs and setlists the index knew at any point of the last [attempt]: when it started, and in every index it
+     * The songs, setlists, and other documents the index knew at any point of the last [attempt]: when it started, and in every index it
      * reported since. What the deletion guard measures a run's deletions against.
      */
-    val documentIndexKeysOfLastAttempt get() = reportedIndexes.flatMapTo(mutableSetOf()) { written -> written.toIndex(LibraryCollections.all).keys.filter { it.kind.isDocument } }
+    val documentIndexKeysOfLastAttempt get() = reportedIndexes.flatMapTo(mutableSetOf()) { written -> written.toIndex(collections).keys.filter { it.kind.isDocument } }
 
     /** What the app's rename and deletion of a shared item leave for the next run. */
     suspend fun journal(entry: SharedLinksJournal.Entry) = sharedLinksJournal.append(listOf(entry))
@@ -381,6 +423,7 @@ internal class Device(
         lock = lock,
         deletionPolicy = deletionPolicy,
         accountId = accountIdOf(cloud),
+        collections = collections,
     )
 
     /** The same person's account on whichever service [cloud] is, filed as [ACCOUNT_ID] is on Dropbox. */

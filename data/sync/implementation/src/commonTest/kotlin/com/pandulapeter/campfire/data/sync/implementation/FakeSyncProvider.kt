@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation
 
-import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
@@ -447,11 +446,11 @@ internal class FakeSyncProvider(
     override suspend fun changesSince(cursor: String): RemoteChanges {
         onChangesSince()
         val changed = feed.value.drop(cursor.toInt()).toSet()
-        val keys = changed.mapNotNull { SyncKey.fromPath(it, LibraryCollections.all) }
+        val keys = changed.mapNotNull { SyncKey.fromPath(it, COLLECTIONS_WITH_NOTES) }
         return RemoteChanges(
             files = keys.mapNotNull { key -> files[key]?.let { (bytes, revision) -> remoteFile(key, bytes, revision) } },
             deletedFiles = keys.filter { it !in files }.map { RemoteChanges.DeletedFile(kind = it.kind, name = it.name) },
-            documents = changed.filterTo(mutableSetOf()) { SyncKey.fromPath(it, LibraryCollections.all) == null },
+            documents = changed.filterTo(mutableSetOf()) { SyncKey.fromPath(it, COLLECTIONS_WITH_NOTES) == null },
             cursor = feed.value.size.toString(),
         )
     }

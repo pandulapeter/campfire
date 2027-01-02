@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -52,8 +52,9 @@ kotlin {
             }
         }
         // The engine's end-to-end suites run over every cloud: Google Drive's through its public factory, on the
-        // in-memory Drive (TwoDeviceSyncTest, SyncSimulationTest).
+        // in-memory Drive (TwoDeviceSyncTest, SyncSimulationTest), and their devices fold the private notes as the app does.
         commonTest.dependencies {
+            implementation(project(":data:repository:implementation"))
             implementation(project(":data:source:remote:implementation"))
             implementation(project(":data:source:remote:testing"))
             implementation(project(":libs:testing"))

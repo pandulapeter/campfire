@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -55,7 +55,8 @@ import kotlin.time.Instant
  * stale, as a service's with a paging bug or an eventually consistent one may be, and a batch deletion may be seen in
  * pieces. Songs show pictures and attach files, a device's editor may hold unsaved text naming some, a writer outside
  * Campfire may put other bytes under a picture's name in the folder, and every device's clock is off in its own way
- * ([SkewedClock]), which nothing in sync may read.
+ * ([SkewedClock]), which nothing in sync may read. Where the seed has private notes ([SimulatedNotes]), one of the devices may
+ * run an older version that knows none, until it is updated.
  * What it checks:
  * - no version a user saved or put back ([SimulatedPutBacks]), and nobody replaced or deleted since, is gone from every
  *   device and the folder: an edit beats a deletion, and a conflict keeps both versions, but for a setlist's day, of
@@ -82,6 +83,7 @@ internal class SyncSimulation(
     private val logger: Logger = QUIET,
     isRestoring: Boolean = true,
     isPuttingBack: Boolean = true,
+    isNoting: Boolean = false,
 ) {
 
     private val random = Random(seed)
@@ -114,12 +116,18 @@ internal class SyncSimulation(
      */
     private val stepTime = if (random.nextInt(4) == 0) 1.minutes else 2.seconds
     private val clocks = CLOCK_OFFSETS.shuffled(random).map { SkewedClock(world = { worldTime }, offset = it) }
-    private val devices = List(2 + random.nextInt(2)) { Device(naming = PLATFORMS.random(random), clock = clocks[it], logger = logger) }
+    private val notesRandom = Random(seed + NOTES_SEED_OFFSET)
+    private val outdated = if (isNoting && notesRandom.nextInt(3) == 0) notesRandom.nextInt(3) else null
+    private val devices = List(2 + random.nextInt(2)) {
+        val collections = if (isNoting && it != outdated) COLLECTIONS_WITH_NOTES else LibraryCollections.all
+        Device(naming = PLATFORMS.random(random), clock = clocks[it], logger = logger, collections = collections)
+    }
 
     /** The files each device's editor named when its unsaved text last changed and the device held them. */
     private val drafts = mutableMapOf<Device, Set<SyncKey>>()
     private val log = mutableListOf<String>()
     private val sharing = SimulatedSharing(cloud, random)
+    private val notes = if (isNoting) SimulatedNotes(notesRandom, devices, cloud) { device, text -> log += "${device.label} $text" } else null
 
     /** Every version a user saved that no user has replaced or deleted since: what sync must never lose. */
     private val saved = mutableSetOf<String>()
@@ -254,10 +262,12 @@ internal class SyncSimulation(
     private suspend fun userStep(device: Device, isInsideItsRequest: Boolean = false) {
         if (device in lostLibraries) return
         if (restoreRandom?.nextInt(8) == 0 && restore(device)) return
+        if (notes != null && !device.hasNotes && device !in syncing && notesRandom.nextInt(20) == 0) return update(device)
+        if (notes?.step(device, isRunning = device in syncing) { device.library.files.keys.filter { it.kind.countsAsLibrary }.forEach { delete(device, it) } } == true) return
         putBacks?.next(device)?.let { return putBack(device, it) }
         val files = device.library.files
         // Pictures are added and deleted only with the songs naming them: a save stores them, [prune] deletes them.
-        val existing = files.keys.filter { it.kind.isDocument }.sortedBy { it.path }
+        val existing = files.keys.filter { it.kind.countsAsLibrary }.sortedBy { it.path }
         // Never a sharing action from inside the device's own shared-copy step, which a save during the run may come
         // from: the app's actions wait for that step, which here would wait for them. Nor, over a provider that is not
         // reentrant, from inside a request of the device's own.
@@ -286,6 +296,7 @@ internal class SyncSimulation(
      * the device until a run has brought them back, since a new file would make it a library deleted all but one file.
      */
     private fun loseLibrary(device: Device) {
+        notes?.onLibraryLost(device)
         // Gone with the folder may be any version the device held: one it had not sent yet, or one it had sent and
         // then moved to a name it had not sent, whose old name another device has deleted since.
         device.library.files.values.forEach { saved -= it.decodeToString() }
@@ -313,6 +324,13 @@ internal class SyncSimulation(
         if (sharing.hasPendingStops(device) && random.nextBoolean()) {
             reconnect(device, "disconnects with a stop still noted, and connects again")
         }
+    }
+
+    /** [device]'s app updated to a version with the private notes, which has to take in what the others put there meanwhile. */
+    private fun update(device: Device) {
+        device.update()
+        if (cloud.forgetsOwnWritesOnRestart) restarted += device
+        log += "${device.label} is updated to a version with private notes"
     }
 
     /**
@@ -438,7 +456,9 @@ internal class SyncSimulation(
         if (view.deleted.isEmpty()) return
         val held = (devices.flatMap { it.library.files.toList() } + view.files.map { (key, file) -> key to file.bytes })
             .filter { (key, bytes) -> isIntact(key, bytes) || key.kind.isDocument }.mapTo(mutableSetOf()) { it.first }
+        val notePictures = notes?.picturesOnlyInTrash().orEmpty()
         if (!cloud.purgeTrash()) return
+        notes?.lose(notePictures)
         lostOutsideSync += view.deleted.map { it.first }.filter { it.kind == LibraryCollections.FILES && it !in held }.map { it.name }
         log += (if (during) "  meanwhile " else "") + "the folder's trash is emptied"
     }
@@ -644,9 +664,15 @@ internal class SyncSimulation(
         var attempt: Attempt = Attempt.Stopped
         var violation: AssertionError? = null
         startCounting(device, policy)
+        var isKilledAtEnd = false
         val job = scope.launch {
             attempt = try {
-                Attempt.Ended(device.attempt(cloud, policy))
+                Attempt.Ended(
+                    device.attempt(cloud, policy) {
+                        isKilledAtEnd = !killedInRequest && fault == Fault.KILLED && random.nextBoolean()
+                        !isKilledAtEnd
+                    },
+                )
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -674,7 +700,7 @@ internal class SyncSimulation(
             log += "  ${device.label}'s process ends inside a request"
             attempt = Attempt.Killed
         }
-        if (fault == Fault.KILLED && (attempt as? Attempt.Ended)?.result is SyncEngine.Result.Completed && random.nextBoolean()) {
+        if (isKilledAtEnd) {
             log += "  ${device.label}'s run completed, killed before writing its index"
             attempt = Attempt.Killed
         }
@@ -703,6 +729,7 @@ internal class SyncSimulation(
     /** A request that can suspend. */
     private suspend fun onRequest(request: CloudRequest) {
         if (random.nextInt(PURGE_ODDS_PER_REQUEST) == 0) purgeTrash(during = true)
+        actor?.takeIf { it.hasNotes && notes?.isRefreshing() == true }?.notes?.refresh()
         // An answer lost alone matters where the request changed the folder, and the resend meets that change.
         if (fault == Fault.ANSWER_LOST && request.isWrite == false) return
         val due = dueFault(canRunElsewhere = true) ?: return
@@ -751,7 +778,7 @@ internal class SyncSimulation(
     private fun startCounting(device: Device, policy: SyncDeletionPolicy) {
         endedBeforeRun[device] = (deletedOn.entries + replacedOn.entries).filter { device in it.value }.mapTo(mutableListOf()) { it.key }
         deletedByRun[device] = RunDeletions(
-            listsAnything = device.library.files.keys.any { it.kind.isDocument },
+            listsAnything = device.library.files.keys.any { it.kind.countsAsLibrary },
             policy = policy,
         )
         actor = device
@@ -786,6 +813,7 @@ internal class SyncSimulation(
             Fault.KILLED -> if (random.nextBoolean()) {
                 if (request?.dropConnection == null) throw ProcessKilled()
                 killedInRequest = true
+                runningDevice!!.notes.die()
                 running?.cancel()
             } else {
                 runningDevice!!.library.let { library ->
@@ -798,7 +826,7 @@ internal class SyncSimulation(
                 // The file the request is about, as often as not, since that is where a save meets the run's own change.
                 val device = runningDevice!!.takeIf { it !in lostLibraries } ?: return
                 // Never a picture: nothing in the app writes over one.
-                val local = key?.takeIf { it.kind.isDocument }?.let { device.library.files.keys.firstOrNull { file -> file.isSameFileAs(it) } }
+                val local = key?.takeIf { it.kind.countsAsLibrary }?.let { device.library.files.keys.firstOrNull { file -> file.isSameFileAs(it) } }
                 if (local != null && random.nextBoolean()) save(device, local) else userStep(device, isInsideItsRequest = true)
             }
             Fault.READ_FAILS -> runningDevice!!.library.let { library ->
@@ -828,7 +856,7 @@ internal class SyncSimulation(
 
     /**
      * [device]'s run, however it ended, deleted no more on a side its answer did not waive than the guard lets through,
-     * all its passes together: more than half of the songs and setlists its index knew at any point (at least
+     * all its passes together, the private notes judged as a whole of their own: more than half of the songs and setlists its index knew at any point (at least
      * [DeletionGuard.MIN_DELETIONS_TO_ASK]) or all of them asks, as does more than half of either collection alone (at
      * least as many), and so does any remote deletion from a device whose library listed nothing. A file a first pass brought down counts as one the run knew, so a second pass deleting it
      * again counts as well. The index a plan is made from is never larger than the one the device reported, so a count
@@ -836,7 +864,12 @@ internal class SyncSimulation(
      */
     private fun checkGuard(device: Device) {
         val run = deletedByRun.remove(device) ?: return
-        val index = device.documentIndexKeysOfLastAttempt.mapTo(mutableSetOf()) { it.folded() }
+        val (library, beside) = device.documentIndexKeysOfLastAttempt.partition { it.kind.countsAsLibrary }
+        checkGuard(device, run, library.mapTo(mutableSetOf()) { it.folded() }, isLibrary = true)
+        checkGuard(device, run, beside.mapTo(mutableSetOf()) { it.folded() }, isLibrary = false)
+    }
+
+    private fun checkGuard(device: Device, run: RunDeletions, index: Set<String>, isLibrary: Boolean) {
         val indexSize = index.size
         val deletedLocally = run.local.filter { it in index }
         val deletedRemotely = run.remote.filter { it in index }
@@ -851,7 +884,7 @@ internal class SyncSimulation(
         }
         if (!run.policy.waivesRemoteGuard) {
             check(!deletedRemotely.isTooMany()) { "${device.label}: ${deletedRemotely.size} of $indexSize files deleted remotely without asking" }
-            check(run.listsAnything || indexSize == 0 || deletedRemotely.isEmpty()) {
+            check(!isLibrary || run.listsAnything || indexSize == 0 || deletedRemotely.isEmpty()) {
                 "${device.label}: an empty library deleted from the folder without asking"
             }
         }
@@ -892,6 +925,7 @@ internal class SyncSimulation(
         val heldPictures = (devices.flatMap { it.library.files.toList() } + view.files.map { (key, file) -> key to file.bytes } + view.deleted)
             .filter { (key, bytes) -> key.kind == LibraryCollections.FILES && isIntact(key, bytes) }.mapTo(mutableSetOf()) { it.first.name }
         val namedBySaved = saved.flatMapTo(mutableSetOf()) { namedIn(it) } - lostOutsideSync
+        notes?.checkAlways()
         check(heldPictures.containsAll(namedBySaved)) { "Pictures saved songs name lost from every device, the folder, and its history: ${namedBySaved - heldPictures}" }
         devices.forEach { device ->
             val damaged = device.library.files.filter { (key, bytes) -> key.kind == LibraryCollections.FILES && !isIntact(key, bytes) }.keys
@@ -923,6 +957,7 @@ internal class SyncSimulation(
     private suspend fun settle(scope: TestScope): Map<Device, Set<String>> {
         repeat(MAXIMUM_SETTLING_ROUNDS) {
             val before = worldState()
+            notes?.reopenAll()
             // A round a minute after the last, each run a step after the one before it: no service's listing lags behind
             // the previous round, as the measured lags are seconds.
             cloud.elapse(1.minutes)
@@ -960,7 +995,8 @@ internal class SyncSimulation(
         val folder = intact.associate { (key, file) -> key.folded() to file.bytes.decodeToString() }
         devices.forEach { device ->
             val library = device.library.files.entries.associate { (key, bytes) -> key.folded() to bytes.decodeToString() }
-            check(library == folder) { "${device.label} settled on another library than the folder's" }
+            val known = device.collections.mapTo(mutableSetOf()) { it.id }
+            check(library == folder.filterKeys { it.substringBefore('/') in known }) { "${device.label} settled on another library than the folder's" }
             val marks = device.marksLeft()
             check(marks.isEmpty()) { "${device.label} settled with files marked as its user's still: $marks" }
             val reported = damaged.intersect(device.namedPictures())
@@ -977,6 +1013,7 @@ internal class SyncSimulation(
         val namedBySaved = saved.flatMapTo(mutableSetOf()) { namedIn(it) } - lostOutsideSync
         check(pictures.containsAll(namedBySaved)) { "Settled without pictures saved songs name: ${namedBySaved - pictures}" }
         sharing.checkSettled()
+        notes?.checkSettled()
         cloud.settledProblems().let { problems -> check(problems.isEmpty()) { "The folder settled breaking its service's rules: $problems" } }
     }
 
@@ -1083,6 +1120,7 @@ internal class SyncSimulation(
         const val MAXIMUM_SETTLING_ROUNDS = 6
         const val RESTORE_SEED_OFFSET = 1_000_003
         const val PUT_BACK_SEED_OFFSET = 2_000_003
+        const val NOTES_SEED_OFFSET = 3_000_017
 
         /**
          * What sync logs on the way, dropped by default: thousands of runs log megabytes, which the suite's report keeps

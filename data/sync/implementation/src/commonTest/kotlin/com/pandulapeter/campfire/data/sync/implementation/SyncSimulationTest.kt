@@ -1,6 +1,6 @@
 /*
  * This file is part of Campfire.
- * Copyright (c) Pandula Péter 2017-2026.
+ * Copyright (c) Pandula Péter 2017-2027.
  * https://github.com/pandulapeter/campfire
  *
  * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -54,7 +54,7 @@ abstract class SyncSimulationTest {
         partSeeds.forEach { seed ->
             // A pinned seed replays the steps it was found with, which had nothing put back.
             val isFound = seed in pinnedSeeds
-            SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed), isRestoring = !isFound, isPuttingBack = !isFound).run(this)
+            SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed), isRestoring = !isFound, isPuttingBack = !isFound, isNoting = !isFound && seed % 2 == 0).run(this)
         }
     }
 

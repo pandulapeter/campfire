@@ -29,7 +29,7 @@ internal class RecordingSongNotesRepository : SongNotesRepository {
 
     override val notes: Flow<DataState<List<SongNotes>>> = MutableStateFlow(DataState.Idle(emptyList()))
 
-    override suspend fun loadNotesIfNeeded(): List<SongNotes>? = throw UnsupportedOperationException()
+    override suspend fun loadNotesIfNeeded(): List<SongNotes>? = emptyList()
 
     override suspend fun rescan() {
         rescanCount++

@@ -56,6 +56,9 @@ internal val MARGINALIA = SyncCollection(
 
 internal val COLLECTIONS_WITH_MARGINALIA = SyncCollections(all = LibraryCollections.all + MARGINALIA)
 
+/** Campfire's collections with the private notes, which join [LibraryCollections.all] only once the app offers them. */
+internal val COLLECTIONS_WITH_NOTES = SyncCollections(all = LibraryCollections.all + LibraryCollections.NOTES + LibraryCollections.NOTE_PICTURES)
+
 internal fun marginalia(count: Int) = (1..count).associate { SyncKey(kind = MARGINALIA, name = "$it.margin") to "Margin $it".encodeToByteArray() }
 
 internal fun foreign(name: String) = SyncKey(kind = LibraryCollections.SONGS, name = name)
