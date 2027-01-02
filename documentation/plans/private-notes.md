@@ -233,7 +233,8 @@ for good. Places are worked out off the main thread, once per pair of base and t
   judged as a whole of their own, so that even the only document asks, since nothing but Delete library deletes one.
 - Notes' file names are hashes, so Settings never lists them among what could not be synced or was kept twice.
 - **Accepted**: an emptied copy per conflict stays for good. So does one its document held all of already, with its notes
-  and their pictures, which the document's `removed` keeps from coming back; a rename folds the old name's copies first. Google Drive makes the folder of every collection at the first
+  and their pictures; what is taken out of the document stays out by its `removed`. A rename names nothing there, so it has to
+  fold the old name's copies into the new document and empty them itself, or they would fill the old one again. Google Drive makes the folder of every collection at the first
   listing, notes or not. An offline device's changed notes outlive a Delete library made elsewhere, and may find a song
   imported again. An older version's Delete library or move to another service leaves the notes' folders behind.
 - **A rename takes its notes along** in the same step (`RenameSongFileUseCase`, and the editor's Save that renames):
@@ -299,6 +300,9 @@ Each lands with its tests, and none is visible to users before step 7.
       killed run, a run failing or a fold made between the download of a copy and of its document, a lost answer, two writes at
       once and two `notes` folders on Drive). The simulated devices run the real fold and pruning, and once all are settled, every item added anywhere and removed nowhere is on every device, every one
       removed is on none, and no song's picture is gone. Thousands of seeds by hand.
+      To settle there: a copy whose document is missing must not become it while a run is going (the document may be still to
+      come, or both be on their way out after a Delete library elsewhere), and an emptied copy should not go up before the
+      document that took its notes, or the folder lacks them until this device's next run.
 4. **Library life**: rename, delete and restore (whose pictures the pruning has to spare), Delete library, unfollow, Save a
    copy, and the library's zip and its import.
 5. **The page**: the layer, notes and pictures laid out with their lines, and the audience test in the same commit.
